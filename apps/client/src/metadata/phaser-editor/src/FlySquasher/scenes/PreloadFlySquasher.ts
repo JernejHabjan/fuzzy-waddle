@@ -5,7 +5,7 @@
 import Phaser from 'phaser';
 import PreloadBarUpdaterScript from '../../Template/script-nodes/PreloadBarUpdaterScript';
 /* START-USER-IMPORTS */
-import assetPackUrl from '../../../static/assets/asset-pack.json';
+import assetPackUrl from '../../../static/assets/asset-pack-fly-squasher.json';
 /* END-USER-IMPORTS */
 
 export default class PreloadFlySquasher extends Phaser.Scene {
