@@ -1,7 +1,7 @@
 {
     "anims": [
         {
-            "key": "warrior_hurt",
+            "key": "hurt",
             "type": "frame",
             "frames": [
                 {
@@ -40,7 +40,7 @@
             "repeat": -1
         },
         {
-            "key": "idle_upwarrior_idle",
+            "key": "idle_up",
             "type": "frame",
             "frames": [
                 {
@@ -61,7 +61,7 @@
             "repeat": -1
         },
         {
-            "key": "idle_leftwarrior_idle",
+            "key": "idle_left",
             "type": "frame",
             "frames": [
                 {
@@ -82,7 +82,7 @@
             "repeat": -1
         },
         {
-            "key": "idle_downwarrior_idle",
+            "key": "idle_down",
             "type": "frame",
             "frames": [
                 {
@@ -103,7 +103,7 @@
             "repeat": -1
         },
         {
-            "key": "idle_rightwarrior_idle",
+            "key": "idle_right",
             "type": "frame",
             "frames": [
                 {
@@ -124,7 +124,7 @@
             "repeat": -1
         },
         {
-            "key": "thrust_upwarrior_thrust",
+            "key": "thrust_up",
             "type": "frame",
             "frames": [
                 {
@@ -175,7 +175,7 @@
             "repeat": -1
         },
         {
-            "key": "thrust_leftwarrior_thrust",
+            "key": "thrust_left",
             "type": "frame",
             "frames": [
                 {
@@ -226,7 +226,7 @@
             "repeat": -1
         },
         {
-            "key": "thrust_downwarrior_thrust",
+            "key": "thrust_down",
             "type": "frame",
             "frames": [
                 {
@@ -277,7 +277,7 @@
             "repeat": -1
         },
         {
-            "key": "thrust_rightwarrior_thrust",
+            "key": "thrust_right",
             "type": "frame",
             "frames": [
                 {
@@ -328,7 +328,7 @@
             "repeat": -1
         },
         {
-            "key": "walk_upwarrior_walk",
+            "key": "walk_up",
             "type": "frame",
             "frames": [
                 {
@@ -385,7 +385,7 @@
             "repeat": -1
         },
         {
-            "key": "walk_leftwarrior_walk",
+            "key": "walk_left",
             "type": "frame",
             "frames": [
                 {
@@ -442,7 +442,7 @@
             "repeat": -1
         },
         {
-            "key": "walk_downwarrior_walk",
+            "key": "walk_down",
             "type": "frame",
             "frames": [
                 {
@@ -499,7 +499,7 @@
             "repeat": -1
         },
         {
-            "key": "walk_rightwarrior_walk",
+            "key": "walk_right",
             "type": "frame",
             "frames": [
                 {
