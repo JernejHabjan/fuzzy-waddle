@@ -1,7 +1,7 @@
 {
     "anims": [
         {
-            "key": "hurt",
+            "key": "skaduwee_warrior_male_hurt",
             "type": "frame",
             "frames": [
                 {
@@ -35,12 +35,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 5,
             "skipMissedFrames": true,
-            "repeat": -1
+            "repeat": 0
         },
         {
-            "key": "idle_up",
+            "key": "skaduwee_warrior_male_idle_up",
             "type": "frame",
             "frames": [
                 {
@@ -56,12 +56,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 1,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "idle_left",
+            "key": "skaduwee_warrior_male_idle_left",
             "type": "frame",
             "frames": [
                 {
@@ -77,12 +77,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 1,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "idle_down",
+            "key": "skaduwee_warrior_male_idle_down",
             "type": "frame",
             "frames": [
                 {
@@ -98,12 +98,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 1,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "idle_right",
+            "key": "skaduwee_warrior_male_idle_right",
             "type": "frame",
             "frames": [
                 {
@@ -119,12 +119,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 1,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "islash_up",
+            "key": "skaduwee_warrior_male_islash_up",
             "type": "frame",
             "frames": [
                 {
@@ -158,12 +158,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "islash_left",
+            "key": "skaduwee_warrior_male_islash_left",
             "type": "frame",
             "frames": [
                 {
@@ -197,12 +197,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "islash_down",
+            "key": "skaduwee_warrior_male_islash_down",
             "type": "frame",
             "frames": [
                 {
@@ -236,12 +236,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "islash_right",
+            "key": "skaduwee_warrior_male_islash_right",
             "type": "frame",
             "frames": [
                 {
@@ -275,12 +275,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "smash_up",
+            "key": "skaduwee_warrior_male_smash_up",
             "type": "frame",
             "frames": [
                 {
@@ -308,12 +308,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "smash_left",
+            "key": "skaduwee_warrior_male_smash_left",
             "type": "frame",
             "frames": [
                 {
@@ -341,12 +341,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "smash_down",
+            "key": "skaduwee_warrior_male_smash_down",
             "type": "frame",
             "frames": [
                 {
@@ -374,12 +374,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "smash_right",
+            "key": "skaduwee_warrior_male_smash_right",
             "type": "frame",
             "frames": [
                 {
@@ -407,12 +407,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "slash_up",
+            "key": "skaduwee_warrior_male_slash_up",
             "type": "frame",
             "frames": [
                 {
@@ -446,12 +446,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "slash_left",
+            "key": "skaduwee_warrior_male_slash_left",
             "type": "frame",
             "frames": [
                 {
@@ -485,12 +485,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "slash_down",
+            "key": "skaduwee_warrior_male_slash_down",
             "type": "frame",
             "frames": [
                 {
@@ -524,12 +524,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "slash_right",
+            "key": "skaduwee_warrior_male_slash_right",
             "type": "frame",
             "frames": [
                 {
@@ -563,12 +563,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "walk_up",
+            "key": "skaduwee_warrior_male_walk_up",
             "type": "frame",
             "frames": [
                 {
@@ -620,12 +620,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "walk_left",
+            "key": "skaduwee_warrior_male_walk_left",
             "type": "frame",
             "frames": [
                 {
@@ -677,12 +677,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "walk_down",
+            "key": "skaduwee_warrior_male_walk_down",
             "type": "frame",
             "frames": [
                 {
@@ -734,12 +734,12 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         },
         {
-            "key": "walk_right",
+            "key": "skaduwee_warrior_male_walk_right",
             "type": "frame",
             "frames": [
                 {
@@ -791,7 +791,7 @@
                     "keyframe": false
                 }
             ],
-            "frameRate": 24,
+            "frameRate": 10,
             "skipMissedFrames": true,
             "repeat": -1
         }
