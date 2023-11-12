@@ -16,11 +16,10 @@
             "type": "Sprite",
             "id": "b783a307-b034-4706-a996-8daabb3655ca",
             "label": "skaduwee_worker_male_idle_down",
-            "hitArea.shape": "ELLIPSE",
+            "hitArea.shape": "CIRCLE",
             "hitArea.x": 32,
             "hitArea.y": 32,
-            "hitArea.width": 64,
-            "hitArea.height": 64,
+            "hitArea.radius": 32,
             "texture": {
                 "key": "worker_male_idle",
                 "frame": 4
