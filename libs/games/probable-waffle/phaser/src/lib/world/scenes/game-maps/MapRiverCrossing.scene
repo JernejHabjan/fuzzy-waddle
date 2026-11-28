@@ -3086,9 +3086,9 @@
       "components": [
         "EditorOwner"
       ],
-      "EditorOwner.owner_id": "1",
-      "x": 832,
-      "y": 624
+      "EditorOwner.owner_id": "2",
+      "x": 1152,
+      "y": 1024
     },
     {
       "prefabId": "746b212e-6641-4c87-8319-fee76842b8d0",
@@ -3101,7 +3101,7 @@
       "components": [
         "EditorOwner"
       ],
-      "EditorOwner.owner_id": "1",
+      "EditorOwner.owner_id": "2",
       "x": 832,
       "y": 432
     },
@@ -3116,9 +3116,9 @@
       "components": [
         "EditorOwner"
       ],
-      "EditorOwner.owner_id": "1",
-      "x": 960,
-      "y": 688
+      "EditorOwner.owner_id": "2",
+      "x": 1216,
+      "y": 880
     },
     {
       "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
@@ -3164,6 +3164,51 @@
       "EditorOwner.owner_id": "1",
       "x": -352,
       "y": 864
+    },
+    {
+      "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
+      "id": "3629815f-4e39-48eb-b8b3-ad90a9038388",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "catapult_1",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "2",
+      "x": 1056,
+      "y": 1040
+    },
+    {
+      "prefabId": "02aa91e5-6168-45c0-905a-1c7227941b3b",
+      "id": "1fea3877-eda5-4b17-b65d-efa2262fe5bb",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "ballista_1",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "2",
+      "x": 1120,
+      "y": 1088
+    },
+    {
+      "prefabId": "07cf7a72-e819-4e0f-86de-1503ef3dee20",
+      "id": "72b2ad5a-8cc8-4c94-93b8-c5cc26d46111",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "cannon_1",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "2",
+      "x": 1184,
+      "y": 1120
     },
     {
       "prefabId": "fe335e95-a540-43e1-9865-32bb3234755c",

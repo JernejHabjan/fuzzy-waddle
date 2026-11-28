@@ -1151,7 +1151,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(tivaraSiegeWorkshop);
 
     // skaduweeGranary
-    const skaduweeGranary = new SkaduweeGranary(this, 832, 624);
+    const skaduweeGranary = new SkaduweeGranary(this, 1152, 1024);
     this.add.existing(skaduweeGranary);
 
     // skaduweeDock
@@ -1159,7 +1159,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(skaduweeDock);
 
     // skaduweeSiegeWorkshop
-    const skaduweeSiegeWorkshop = new SkaduweeSiegeWorkshop(this, 960, 688);
+    const skaduweeSiegeWorkshop = new SkaduweeSiegeWorkshop(this, 1216, 880);
     this.add.existing(skaduweeSiegeWorkshop);
 
     // catapult
@@ -1173,6 +1173,18 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // cannon
     const cannon = new Cannon(this, -352, 864);
     this.add.existing(cannon);
+
+    // catapult_1
+    const catapult_1 = new Catapult(this, 1056, 1040);
+    this.add.existing(catapult_1);
+
+    // ballista_1
+    const ballista_1 = new Ballista(this, 1120, 1088);
+    this.add.existing(ballista_1);
+
+    // cannon_1
+    const cannon_1 = new Cannon(this, 1184, 1120);
+    this.add.existing(cannon_1);
 
     // undeadLandDeadTreeAnim3
     const undeadLandDeadTreeAnim3 = new UndeadLandDeadTreeAnim3(this, 181, 803);
@@ -1832,15 +1844,15 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
 
     // skaduweeGranary (components)
     const skaduweeGranaryEditorOwner = new EditorOwner(skaduweeGranary);
-    skaduweeGranaryEditorOwner.owner_id = "1";
+    skaduweeGranaryEditorOwner.owner_id = "2";
 
     // skaduweeDock (components)
     const skaduweeDockEditorOwner = new EditorOwner(skaduweeDock);
-    skaduweeDockEditorOwner.owner_id = "1";
+    skaduweeDockEditorOwner.owner_id = "2";
 
     // skaduweeSiegeWorkshop (components)
     const skaduweeSiegeWorkshopEditorOwner = new EditorOwner(skaduweeSiegeWorkshop);
-    skaduweeSiegeWorkshopEditorOwner.owner_id = "1";
+    skaduweeSiegeWorkshopEditorOwner.owner_id = "2";
 
     // catapult (components)
     const catapultEditorOwner = new EditorOwner(catapult);
@@ -1853,6 +1865,18 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // cannon (components)
     const cannonEditorOwner = new EditorOwner(cannon);
     cannonEditorOwner.owner_id = "1";
+
+    // catapult_1 (components)
+    const catapult_1EditorOwner = new EditorOwner(catapult_1);
+    catapult_1EditorOwner.owner_id = "2";
+
+    // ballista_1 (components)
+    const ballista_1EditorOwner = new EditorOwner(ballista_1);
+    ballista_1EditorOwner.owner_id = "2";
+
+    // cannon_1 (components)
+    const cannon_1EditorOwner = new EditorOwner(cannon_1);
+    cannon_1EditorOwner.owner_id = "2";
 
     // commonBoat (components)
     const commonBoatEditorOwner = new EditorOwner(commonBoat);
