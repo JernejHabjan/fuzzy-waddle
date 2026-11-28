@@ -1,0 +1,74 @@
+{
+    "id": "a1c8e210-4b11-4f92-9c01-100000000010",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 128,
+        "borderHeight": 240
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "a1c8e210-4b11-4f92-9c01-100000000011",
+            "label": "container_1",
+            "x": 64,
+            "y": 211,
+            "list": [
+                {
+                    "prefabId": "a1c8e210-4b11-4f92-9c01-100000000001",
+                    "id": "a1c8e210-4b11-4f92-9c01-100000000012",
+                    "unlock": [
+                        "x",
+                        "y",
+                        "visible"
+                    ],
+                    "label": "woodenTowerCursor",
+                    "scope": "CLASS",
+                    "x": 0,
+                    "y": 0,
+                    "visible": false
+                },
+                {
+                    "prefabId": "a1c8e210-4b11-4f92-9c01-100000000003",
+                    "id": "a1c8e210-4b11-4f92-9c01-100000000013",
+                    "unlock": [
+                        "x",
+                        "y",
+                        "visible"
+                    ],
+                    "label": "woodenTowerFoundation",
+                    "scope": "CLASS",
+                    "x": 0,
+                    "y": 0,
+                    "visible": false
+                },
+                {
+                    "prefabId": "a1c8e210-4b11-4f92-9c01-100000000005",
+                    "id": "a1c8e210-4b11-4f92-9c01-100000000014",
+                    "unlock": [
+                        "x",
+                        "y"
+                    ],
+                    "label": "woodenTowerLevel1",
+                    "scope": "CLASS",
+                    "x": 0,
+                    "y": 0
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}
