@@ -21,6 +21,13 @@ export function deriveHud(state: GameState): TrumpDefenseHud {
   const selectedUpgradeCost = selectedTower?.tower
     ? level.rules.towers[selectedTower.tower.kind].upgradeCost
     : level.rules.towers.SniperTower.upgradeCost;
+  const selectionLabel = selectedTower?.tower
+    ? `${level.rules.towers[selectedTower.tower.kind].label} Lv.${selectedTower.weapon?.level ?? 1}${
+        selectedTower.weapon?.level === 1 ? " · Upgrade ready" : " · Max"
+      }`
+    : selectedKey && !state.occupied.has(selectedKey)
+      ? "Build site selected"
+      : null;
 
   return {
     money,
@@ -37,6 +44,7 @@ export function deriveHud(state: GameState): TrumpDefenseHud {
       !!selectedTower?.weapon &&
       !!selectedTower.tower &&
       selectedTower.weapon.level === 1 &&
-      money >= selectedUpgradeCost
+      money >= selectedUpgradeCost,
+    selectionLabel
   } satisfies TrumpDefenseHud;
 }
