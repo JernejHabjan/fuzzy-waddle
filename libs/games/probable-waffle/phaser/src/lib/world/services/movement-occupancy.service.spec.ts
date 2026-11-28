@@ -37,4 +37,12 @@ describe("MovementOccupancyService air destinations", () => {
     service.releaseAirDestination("flyer-a", replacementToken);
     expect(service.reserveAirDestination("flyer-b", { x: 4, y: 4 }, 0)).toBeDefined();
   });
+  it("retains an arrived slot and releases it when the actor moves elsewhere", () => {
+    const service = createService();
+    service.reserveAirDestination("flyer-a", { x: 3, y: 4 }, 0);
+    service.releaseAirDestinationUnlessMatching("flyer-a", { x: 3, y: 4 }, 0);
+    expect(service.reserveAirDestination("flyer-b", { x: 3, y: 4 }, 0)).toBeUndefined();
+    service.releaseAirDestinationUnlessMatching("flyer-a", { x: 5, y: 4 }, 0);
+    expect(service.reserveAirDestination("flyer-b", { x: 3, y: 4 }, 0)).toBeDefined();
+  });
 });

@@ -20,9 +20,17 @@ describe("getAirFormationCandidates", () => {
   it("clamps edge candidates and removes duplicates created by clamping", () => {
     const candidates = getAirFormationCandidates({ x: 0, y: 0 }, bounds, 2);
 
-    expect(candidates).toEqual(expect.arrayContaining([{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]));
+    expect(candidates).toEqual(
+      expect.arrayContaining([
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1 }
+      ])
+    );
     expect(new Set(candidates.map((candidate) => `${candidate.x},${candidate.y}`)).size).toBe(candidates.length);
-    expect(candidates.every((candidate) => candidate.x >= 0 && candidate.x <= 4 && candidate.y >= 0 && candidate.y <= 4)).toBe(true);
+    expect(
+      candidates.every((candidate) => candidate.x >= 0 && candidate.x <= 4 && candidate.y >= 0 && candidate.y <= 4)
+    ).toBe(true);
   });
 
   it("assigns the same unique slots when command selection order changes", () => {

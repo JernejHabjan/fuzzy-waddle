@@ -134,6 +134,14 @@ export class MovementOccupancyService {
     return token;
   }
 
+  /** Discard a slot when another movement sends the actor elsewhere. */
+  releaseAirDestinationUnlessMatching(actorId: ActorId, tile: Vector2Simple, heightLayer: number): void {
+    const reservation = this.airDestinationReservations.get(actorId);
+    if (reservation && !reservation.keys.includes(this.toKey(tile, heightLayer))) {
+      this.airDestinationReservations.delete(actorId);
+    }
+  }
+
   /**
    * Releases the current air-formation slot when its order ends or is replaced.
    * A token prevents a cancelled older tween from clearing its replacement's slot.
