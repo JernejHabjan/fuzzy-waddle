@@ -79,11 +79,17 @@ export class MovementSystem {
         if (!cmd.queue) this.movementRequest++;
         this.destinationGeneration++;
         this.runtime.movementOccupancyService?.releaseDestination(actorId);
-        const newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds as ActorId[]);
         const payerPawnAiController = getActorComponent(this.gameObject, PawnAiController);
+        // Queued flyers must not replace the active order's reservation before they start moving.
+        const deferredAirFormation =
+          !!cmd.queue && !!payerPawnAiController && !!getActorComponent(this.gameObject, FlyingComponent);
+        const newWorldVec3 = deferredAirFormation
+          ? await Promise.resolve(cmd.tileVec3)
+          : await this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds as ActorId[]);
         if (payerPawnAiController) {
           const newOrder = new OrderData(OrderType.Move, {
             targetTileLocation: newWorldVec3,
+            pendingAirFormationActorIds: deferredAirFormation ? [...cmd.actorIds] : undefined,
             commandContext: cmd.execution
               ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds }
               : undefined
@@ -497,6 +503,11 @@ export class MovementSystem {
       y: closestUnoccupiedTile.y,
       z: tileVec3.z
     };
+  }
+
+  /** Resolve a queued flying formation only once its order is active. */
+  getAirFormationDestination(tile: Vector3Simple, actorIds: readonly ActorId[]): Vector3Simple {
+    return this.formation.getAirDestination(tile, [...actorIds]);
   }
 
   /** Allocate a flight slot for an individually produced unit. */

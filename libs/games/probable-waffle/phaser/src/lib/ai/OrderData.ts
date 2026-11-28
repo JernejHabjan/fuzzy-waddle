@@ -17,6 +17,8 @@ export class OrderData {
     public data: {
       targetGameObject?: GameObject;
       targetTileLocation?: Vector3Simple;
+      /** Selection for a queued air formation, resolved only when this order becomes active. */
+      pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
       /** Tile where the current AI pursuit target was first acquired. */
       pursuitTargetOrigin?: Vector3Simple;
@@ -35,6 +37,7 @@ export class OrderData {
       orderType: order.orderType,
       data: {
         targetTileLocation: order.data.targetTileLocation,
+        pendingAirFormationActorIds: order.data.pendingAirFormationActorIds?.slice(),
         targetGameObjectId: order.data.targetGameObject
           ? getActorComponent(order.data.targetGameObject, IdComponent)?.id
           : order.data.targetGameObjectId,
@@ -52,6 +55,7 @@ export class OrderData {
     const data: {
       targetGameObject?: GameObject;
       targetTileLocation?: Vector3Simple;
+      pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
       pursuitTargetOrigin?: Vector3Simple;
       pursuitReleasedTargetActorId?: string;
@@ -63,6 +67,13 @@ export class OrderData {
     } = {};
     if (record.data?.targetTileLocation) {
       data.targetTileLocation = record.data.targetTileLocation as Vector3Simple;
+    }
+
+    if (
+      Array.isArray(record.data?.pendingAirFormationActorIds) &&
+      record.data.pendingAirFormationActorIds.every((id: unknown) => typeof id === "string")
+    ) {
+      data.pendingAirFormationActorIds = [...record.data.pendingAirFormationActorIds];
     }
 
     if (record.data?.targetGameObjectId) {

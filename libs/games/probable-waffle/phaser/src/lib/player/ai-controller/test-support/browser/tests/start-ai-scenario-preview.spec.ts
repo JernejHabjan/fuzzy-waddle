@@ -13,20 +13,33 @@ describe("interactive AI scenario startup", () => {
   const scheduleSetup = jest.mocked(scheduleAiRuntimePresetSetup);
 
   beforeEach(() => jest.clearAllMocks());
-  afterEach(() => { delete window.__fuzzyWaddleAiRuntimeBrowserTest; });
+  afterEach(() => {
+    delete window.__fuzzyWaddleAiRuntimeBrowserTest;
+  });
 
   it("resumes an interactive game only from its queued setup callback", () => {
     window.__fuzzyWaddleAiRuntimeBrowserTest = {
-      game: scene.game, interactive: true, config: { schemaVersion: 1, enabled: true, startPaused: true, seed: 42 }
-    } as AiRuntimeBrowserTestHost;
+      schemaVersion: 1,
+      initialStateByPlayer: {},
+      game: scene.game,
+      interactive: true,
+      config: { schemaVersion: 1, enabled: true, startPaused: true, seed: 42 }
+    } satisfies AiRuntimeBrowserTestHost;
     startAiScenarioPreview(scene, ticks as unknown as SimulationTickService);
     expect(ticks.resumeTick).not.toHaveBeenCalled();
-    scheduleSetup.mock.calls[0][1]();
+    const callback = scheduleSetup.mock.calls[0]?.[1];
+    expect(callback).toBeDefined();
+    callback?.();
     expect(ticks.resumeTick).toHaveBeenCalledWith(SimulationPauseReason.Manual);
   });
 
   it("leaves an automated game paused for its driver", () => {
-    window.__fuzzyWaddleAiRuntimeBrowserTest = { game: scene.game } as AiRuntimeBrowserTestHost;
+    window.__fuzzyWaddleAiRuntimeBrowserTest = {
+      schemaVersion: 1,
+      initialStateByPlayer: {},
+      game: scene.game,
+      config: { schemaVersion: 1, enabled: true, startPaused: true, seed: 42 }
+    } satisfies AiRuntimeBrowserTestHost;
     startAiScenarioPreview(scene, ticks as unknown as SimulationTickService);
     expect(scheduleSetup).not.toHaveBeenCalled();
     expect(ticks.resumeTick).not.toHaveBeenCalled();

@@ -11,6 +11,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../../controller/pawn-ai-blackboard";
 import { PawnAgentMovement } from "../pawn-agent-movement";
 import { PawnAgentOrders } from "../../orders/pawn-agent-orders";
+import { FlyingComponent } from "../../../../entity/components/movement/flying-component";
 import { AttackComponent } from "../../../../entity/components/combat/components/attack-component";
 import * as gameObjectHelpers from "../../../../data/game-object-helper";
 import { DistanceHelper } from "../../../../library/distance-helper";
@@ -112,6 +113,31 @@ describe("native Move refusal settles its command", () => {
     expect(f.board.getCurrentOrder()).toBeUndefined();
     expect(f.board.anyOrderInQueue()).toBe(false);
     expect(f.cancelMovement).toHaveBeenCalledTimes(1);
+  });
+
+  it("allocates a queued air slot before checking range and only once", async () => {
+    const f = fixture();
+    f.order.data.pendingAirFormationActorIds = ["pawn", "other"];
+    const allocate = jest.fn(() => ({ x: 26, y: 28, z: 0 }));
+    Object.assign(f.movementSystem, { getAirFormationDestination: allocate });
+    jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(1);
+    await f.move.InRange("move");
+    await f.move.InRange("move");
+    expect(allocate).toHaveBeenCalledTimes(1);
+    expect(allocate).toHaveBeenCalledWith({ x: 25, y: 28, z: 0 }, ["pawn", "other"]);
+    expect(f.order.data.targetTileLocation).toEqual({ x: 26, y: 28, z: 0 });
+    expect(f.order.data.pendingAirFormationActorIds).toBeUndefined();
+  });
+
+  it("requires a flyer to reach its exact slot over non-navigable terrain", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, token) => (token === FlyingComponent ? ({} as never) : lookup?.(actor, token)));
+    f.movementSystem.isLocationNavigable.mockReturnValue(false);
+    jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(1);
+    expect(await f.move.InRange("move")).toBe(State.FAILED);
   });
 
   it("considers a blocked location reached from one tile away", async () => {

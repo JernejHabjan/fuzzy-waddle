@@ -12,6 +12,7 @@ import { AttackComponent } from "../../../entity/components/combat/components/at
 import { getActorSystem } from "../../../data/actor-system";
 import { getRandomTileInNavigableRadius, MovementSystem } from "../../../entity/systems/movement.system";
 import { OrderType } from "../../../ai/order-type";
+import { FlyingComponent } from "../../../entity/components/movement/flying-component";
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../controller/pawn-ai-blackboard";
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
 import type { Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
@@ -54,6 +55,7 @@ export class PawnAgentMovement {
 
   /** Attack range and weapon admission share one behavior update; physical checks must not yield. */
   InRange(type: PlayerPawnRangeType): State | Promise<State> {
+    if (type === "move") this.resolvePendingAirFormation();
     const target = this.blackboard.getCurrentOrder()?.data.targetGameObject;
     if (type === "attack" && target) {
       const attack = getActorComponent(this.gameObject, AttackComponent)?.getAttack(target) ?? null;
@@ -151,6 +153,7 @@ export class PawnAgentMovement {
           throw new Error("Invalid range type");
       }
     } else if (targetLocation) {
+      if (getActorComponent(this.gameObject, FlyingComponent)) return 0;
       const movementSystem = getActorSystem(this.gameObject, MovementSystem);
       return movementSystem?.isLocationNavigable(targetLocation) === false ? 1 : 0;
     }
@@ -239,8 +242,7 @@ export class PawnAgentMovement {
           nextPursuitCheckTick = clock.currentTick + 5;
         }
         if (
-          (DistanceHelper.getTileDistanceBetweenGameObjectAndTile(target, pursuitOrigin) ?? 0) >
-          AI_PURSUIT_RADIUS_TILES
+          (DistanceHelper.getTileDistanceBetweenGameObjectAndTile(target, pursuitOrigin) ?? 0) > AI_PURSUIT_RADIUS_TILES
         ) {
           const targetId = getActorComponent(target, IdComponent)?.id ?? currentOrder.data.targetGameObjectId;
           if (targetId) this.blackboard.remember(RELEASED_PURSUIT_TARGET_MEMORY_KEY, targetId);
@@ -305,8 +307,21 @@ export class PawnAgentMovement {
     }
   }
 
+  /** Resolve before range checks, so an actor already at the anchor still reaches its assigned slot. */
+  private resolvePendingAirFormation(): void {
+    const order = this.blackboard.getCurrentOrder();
+    const ids = order?.data.pendingAirFormationActorIds;
+    const tile = order?.data.targetTileLocation;
+    if (!order || !ids || !tile) return;
+    const movement = getActorSystem(this.gameObject, MovementSystem);
+    if (!movement) return;
+    order.data.targetTileLocation = movement.getAirFormationDestination(tile, ids);
+    delete order.data.pendingAirFormationActorIds;
+  }
+
   /** The attack-move callback mutates this invocation's order and cancels its native movement. */
   MoveToLocation(): Promise<State> {
+    this.resolvePendingAirFormation();
     const currentOrder = this.blackboard.getCurrentOrder();
     if (!currentOrder) return Promise.resolve(State.FAILED);
     return this.runMovementForOrder(currentOrder, () => this.moveToLocationForOrder(currentOrder));

@@ -641,6 +641,75 @@ describe("movement facade boundaries", () => {
     expect(f.occupancy.releaseDestination).toHaveBeenCalledWith("actor:1");
   });
 
+  it("keeps an active flyer reservation when a later move is queued", async () => {
+    const f = fixture();
+    const board = new PawnAiBlackboard();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === PawnAiController
+          ? ({ blackboard: board } as never)
+          : component === FlyingComponent
+            ? ({} as never)
+            : lookup?.(actor, component)
+      );
+    const formation = jest.spyOn(MovementFormation.prototype, "getTileVec3ByDynamicFlocking");
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1", "actor:2"],
+      queue: true,
+      tileVec3: { x: 8, y: 9, z: 0 },
+      worldVec3: { x: 80, y: 90, z: 0 }
+    } satisfies MoveCommand;
+    await f.deliver(command);
+    expect(formation).not.toHaveBeenCalled();
+    expect(board.peekNextPlayerOrder()?.data).toMatchObject({
+      targetTileLocation: command.tileVec3,
+      pendingAirFormationActorIds: command.actorIds
+    });
+    expect(f.occupancy.reserveAirDestination).not.toHaveBeenCalled();
+  });
+
+  it("admits a same-tick queued flight after its preceding immediate move", async () => {
+    const f = fixture();
+    const board = new PawnAiBlackboard();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === PawnAiController
+          ? ({ blackboard: board } as never)
+          : component === FlyingComponent
+            ? ({} as never)
+            : lookup?.(actor, component)
+      );
+    jest.spyOn(MovementFormation.prototype, "getTileVec3ByDynamicFlocking").mockImplementation(async (tile) => tile);
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1"],
+      queue: false,
+      tileVec3: { x: 3, y: 3, z: 0 },
+      worldVec3: { x: 30, y: 30, z: 0 }
+    } satisfies MoveCommand;
+    const admitted: OrderData[] = [];
+    jest.spyOn(board, "overrideOrderQueueAndActiveOrder").mockImplementation((order) => {
+      admitted.push(order);
+    });
+    jest.spyOn(board, "addOrder").mockImplementation((order) => {
+      admitted.push(order);
+    });
+    await Promise.all([f.deliver(command), f.deliver({ ...command, queue: true, tileVec3: { x: 8, y: 9, z: 0 } })]);
+    expect(admitted.map((order) => order.data.targetTileLocation)).toEqual([
+      { x: 3, y: 3, z: 0 },
+      { x: 8, y: 9, z: 0 }
+    ]);
+  });
+
   it("keeps direct non-pawn outcomes and native formation failure reporting", async () => {
     const f = fixture(),
       command = {
