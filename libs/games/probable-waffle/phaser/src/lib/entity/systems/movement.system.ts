@@ -42,6 +42,8 @@ export class MovementSystem {
   private readonly tween: MovementTween;
   private readonly pathExecution: MovementPathExecution;
   private readonly formation: MovementFormation;
+  /** Slot owned by the active direct flight, not a later replacement order. */
+  private activeAirReservation?: { actorId: ActorId; token: number };
   private movementRequest = 0;
   private destinationGeneration = 0;
 
@@ -147,6 +149,11 @@ export class MovementSystem {
       const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
       if (actorId)
         this.runtime.movementOccupancyService?.releaseAirDestinationUnlessMatching(actorId, tileVec3, tileVec3.z);
+      const reservationToken = actorId
+        ? this.runtime.movementOccupancyService?.getAirDestinationToken(actorId)
+        : undefined;
+      const reservation = actorId && reservationToken !== undefined ? { actorId, token: reservationToken } : undefined;
+      this.activeAirReservation = reservation;
       completion?.destination(tileVec3);
       return this.tween
         .moveDirectlyToLocationWithoutPathfinding(tileVec3, pathMoveConfig, completion)
@@ -155,8 +162,13 @@ export class MovementSystem {
           return true;
         })
         .catch(() => {
+          if (reservation && this.activeAirReservation === reservation)
+            this.runtime.movementOccupancyService?.releaseAirDestination(reservation.actorId, reservation.token);
           completion?.returned(false);
           return false;
+        })
+        .finally(() => {
+          if (this.activeAirReservation === reservation) this.activeAirReservation = undefined;
         });
     }
 
@@ -518,6 +530,11 @@ export class MovementSystem {
   }
 
   cancelMovement() {
+    if (this.activeAirReservation) {
+      const { actorId, token } = this.activeAirReservation;
+      this.runtime.movementOccupancyService?.releaseAirDestination(actorId, token);
+      this.activeAirReservation = undefined;
+    }
     this.movementRequest++;
     this.pathExecution.cancel();
     this.tween.cancelMovement();

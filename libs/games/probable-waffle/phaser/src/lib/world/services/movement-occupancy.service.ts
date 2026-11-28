@@ -134,6 +134,11 @@ export class MovementOccupancyService {
     return token;
   }
 
+  /** Identify the reservation owned by a movement so cancellation cannot release its replacement. */
+  getAirDestinationToken(actorId: ActorId): number | undefined {
+    return this.airDestinationReservations.get(actorId)?.token;
+  }
+
   /** Discard a slot when another movement sends the actor elsewhere. */
   releaseAirDestinationUnlessMatching(actorId: ActorId, tile: Vector2Simple, heightLayer: number): void {
     const reservation = this.airDestinationReservations.get(actorId);

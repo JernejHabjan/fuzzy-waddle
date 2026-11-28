@@ -710,6 +710,71 @@ describe("movement facade boundaries", () => {
     ]);
   });
 
+  it("releases only the active flight reservation when movement is cancelled", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    let finish: (() => void) | undefined;
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 7);
+    finish?.();
+    await movement;
+  });
+
+  it("retains the reservation after an uninterrupted flight has arrived", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockResolvedValue();
+    await f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).not.toHaveBeenCalled();
+  });
+
+  it("keeps a replacement flight with the same slot after an older flight settles", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    const finish: Array<() => void> = [];
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish.push(resolve);
+        })
+    );
+    const tile = { x: 4, y: 5, z: 0 };
+    const first = f.system.moveToLocationByFollowingStaticPath(tile);
+    const second = f.system.moveToLocationByFollowingStaticPath(tile);
+    finish[0]?.();
+    await first;
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 7);
+    finish[1]?.();
+    await second;
+  });
+
   it("keeps direct non-pawn outcomes and native formation failure reporting", async () => {
     const f = fixture(),
       command = {
