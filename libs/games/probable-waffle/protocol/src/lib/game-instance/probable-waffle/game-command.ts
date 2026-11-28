@@ -3,6 +3,7 @@ import type { OrderType } from "../../probable-waffle/order-type";
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import type { ObjectNames } from "./object-names";
 import type { ResearchType } from "./research-type";
+import type { GateControlAction } from "./gate-state";
 
 export const ProbableWaffleGameCommandTypes = {
   Move: "MOVE",
@@ -11,7 +12,8 @@ export const ProbableWaffleGameCommandTypes = {
   Production: "PRODUCTION",
   CancelProduction: "CANCEL_PRODUCTION",
   Research: "RESEARCH",
-  CancelResearch: "CANCEL_RESEARCH"
+  CancelResearch: "CANCEL_RESEARCH",
+  GateControl: "GATE_CONTROL"
 } as const;
 
 export type ProbableWaffleGameCommandType =
@@ -76,6 +78,14 @@ export interface CancelResearchCommand {
   readonly actorIds: readonly ActorId[];
 }
 
+export interface GateControlCommand {
+  readonly type: typeof ProbableWaffleGameCommandTypes.GateControl;
+  readonly tick: number;
+  readonly playerNumber: PlayerNumber;
+  readonly actorIds: readonly ActorId[];
+  readonly action: GateControlAction;
+}
+
 export type GameCommand =
   | MoveCommand
   | ActorActionCommand
@@ -83,7 +93,8 @@ export type GameCommand =
   | ProductionCommand
   | CancelProductionCommand
   | ResearchCommand
-  | CancelResearchCommand;
+  | CancelResearchCommand
+  | GateControlCommand;
 
 export type GameCommandInput =
   | Omit<MoveCommand, "tick">
@@ -92,4 +103,5 @@ export type GameCommandInput =
   | Omit<ProductionCommand, "tick">
   | Omit<CancelProductionCommand, "tick">
   | Omit<ResearchCommand, "tick">
-  | Omit<CancelResearchCommand, "tick">;
+  | Omit<CancelResearchCommand, "tick">
+  | Omit<GateControlCommand, "tick">;

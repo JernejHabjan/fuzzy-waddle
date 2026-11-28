@@ -6,6 +6,8 @@ import type { PrerequisiteType } from "./prereque-type";
 import type { StatusEffectData } from "../../probable-waffle/status-effect";
 import type { PreRequirement } from "./pre-requirement";
 import type { ResearchType } from "./research-type";
+import type { GateOrientation } from "./gate-orientation";
+import type { GateControlMode, GateState } from "./gate-state";
 
 /**
  * Defines the structured vision component data contract for this module. Its declared surface makes visibility
@@ -784,3 +786,15 @@ export interface LevelComponentData {
    */
   maxLevel?: number;
 }
+
+/**
+ * Serializable gate state persisted across save/load and host snapshots.
+ */
+export interface GateComponentData {
+  orientation?: GateOrientation;
+  state?: GateState;
+  controlMode?: GateControlMode;
+  transitionElapsedMs?: number;
+  reopenElapsedMs?: number;
+}
+

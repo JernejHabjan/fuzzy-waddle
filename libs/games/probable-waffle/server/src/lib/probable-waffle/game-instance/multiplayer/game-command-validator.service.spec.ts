@@ -240,4 +240,38 @@ describe("GameCommandValidatorService", () => {
     const result = service.validate(createMoveEvent(640, 0, 93), createGameInstance(), { id: "user-1" } as never);
     expect(result).toEqual({ valid: true });
   });
+
+  it("accepts valid GATE_CONTROL commands and relays empty on invalid action", () => {
+    expect(
+      service.validate(
+        createQueueEvent({
+          type: "GATE_CONTROL",
+          tick: 0,
+          playerNumber: 1,
+          actorIds: ["actor-1"],
+          action: "toggle"
+        }),
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: true });
+
+    expect(
+      service.validate(
+        {
+          ...createQueueEvent({
+            type: "GATE_CONTROL",
+            tick: 1,
+            playerNumber: 1,
+            actorIds: ["actor-1"],
+            action: "destroy" as never
+          }),
+          tick: 1
+        },
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: false, relayEmpty: true, reason: "invalid action for GATE_CONTROL" });
+  });
 });
+

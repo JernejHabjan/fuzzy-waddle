@@ -2,6 +2,8 @@ import { Injectable, Logger } from "@nestjs/common";
 import {
   type ActorDefinition,
   AllOrderTypes,
+  GATE_CONTROL_ACTIONS,
+  type GateControlAction,
   type GameCommand,
   ObjectNames,
   OrderType,
@@ -50,6 +52,7 @@ export class GameCommandValidatorService {
   private static readonly KNOWN_ORDER_TYPES = new Set(AllOrderTypes);
   private static readonly KNOWN_ACTOR_NAMES = new Set(Object.values(ObjectNames));
   private static readonly KNOWN_RESEARCH_TYPES = new Set(Object.values(ResearchType));
+  private static readonly KNOWN_GATE_CONTROL_ACTIONS = new Set<GateControlAction>(GATE_CONTROL_ACTIONS);
   private static readonly KNOWN_COMMAND_TYPES = new Set<ProbableWaffleGameCommandType>(
     Object.values(ProbableWaffleGameCommandTypes)
   );
@@ -362,6 +365,12 @@ export class GameCommandValidatorService {
         return null;
       case ProbableWaffleGameCommandTypes.CancelResearch:
         return null;
+      case ProbableWaffleGameCommandTypes.GateControl:
+        if (!this.isKnownGateControlAction(payload.action)) {
+          this.logger.warn(`[GameCommand] Invalid action for GATE_CONTROL in ${gameInstanceId}`);
+          return `invalid action for GATE_CONTROL`;
+        }
+        return null;
     }
   }
 
@@ -406,6 +415,13 @@ export class GameCommandValidatorService {
 
   private isKnownResearchType(value: unknown): value is ResearchType {
     return typeof value === "string" && GameCommandValidatorService.KNOWN_RESEARCH_TYPES.has(value as ResearchType);
+  }
+
+  private isKnownGateControlAction(value: unknown): value is GateControlAction {
+    return (
+      typeof value === "string" &&
+      GameCommandValidatorService.KNOWN_GATE_CONTROL_ACTIONS.has(value as GateControlAction)
+    );
   }
 
   private isValidTileVector3(value: unknown): boolean {
@@ -455,6 +471,7 @@ type RawGameCommand = {
   actorName?: unknown;
   queueIndex?: unknown;
   researchType?: unknown;
+  action?: unknown;
 };
 
 type PartialVector3 = {

@@ -14,6 +14,7 @@ import type {
   ContainerComponentData,
   ConvertibleComponentData,
   GathererComponentData,
+  GateComponentData,
   HealingComponentData,
   HousingComponentData,
   IdComponentData,
@@ -281,6 +282,10 @@ export interface ActorDefinition {
    * for producers, validators, and consumers; do not replace it with a broader inferred shape.
    */
   container?: Partial<ContainerComponentData>;
+  /**
+   * Optional gate state carried by {@link ActorDefinition} for rotatable gate structures.
+   */
+  gate?: Partial<GateComponentData>;
   /**
    * Optional resource drain value carried by {@link ActorDefinition}. Its declared type is the compatibility
    * boundary for producers, validators, and consumers; do not replace it with a broader inferred shape.
