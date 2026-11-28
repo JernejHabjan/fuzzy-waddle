@@ -8,6 +8,29 @@
     "lint": {
       "executor": "@nx/eslint:lint"
     },
+    "vitest-build-options": {
+      "executor": "@angular/build:application",
+      "options": {
+        "tsConfig": "libs/games/probable-waffle/interface/tsconfig.spec.json",
+        "outputPath": "dist/vitest/probable-waffle-interface",
+        "inlineStyleLanguage": "scss",
+        "polyfills": ["zone.js"]
+      }
+    },
+    "test-vitest": {
+      "executor": "@angular/build:unit-test",
+      "outputs": ["{workspaceRoot}/coverage/probable-waffle-interface"],
+      "options": {
+        "buildTarget": "probable-waffle-interface:vitest-build-options",
+        "include": ["lib/gui/campaign/chapter-card/chapter-card.component.spec.ts"]
+      },
+      "configurations": {
+        "ci": {
+          "coverage": true,
+          "watch": false
+        }
+      }
+    },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],

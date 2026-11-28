@@ -13,6 +13,11 @@ const configValues = {
       sourceMap: true,
       assets: ["./src/assets"]
     },
+    swc: {
+      // Nx's SWC loader emits Nest's legacy decorators and their metadata.
+      compiler: "swc",
+      typeCheckOptions: { async: false }
+    },
     production: {
       optimization: true,
       extractLicenses: true,
