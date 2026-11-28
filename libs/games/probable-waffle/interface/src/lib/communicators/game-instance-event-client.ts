@@ -88,9 +88,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
                 await this.router.navigate(["aota/game"]);
                 break;
               case GameSessionState.ToScoreScreen:
-                await this.ngZone.run(async () => {
-                  await this.router.navigate(["aota/score-screen"]);
-                });
+                await this.router.navigate(["aota/score-screen"]);
                 break;
               case GameSessionState.Stopped:
                 await this.stopListeningToGameInstanceEvents();
