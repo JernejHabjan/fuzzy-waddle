@@ -2,7 +2,7 @@
 export default {
   displayName: "probable-waffle-desktop",
   preset: "../../jest.preset.js",
-  setupFilesAfterEnv: ["<rootDir>/../../tools/testing/angular/test-setup.ts"],
+  setupFilesAfterEnv: ["<rootDir>/../../tools/testing/angular/test-setup-zoneless.ts"],
   coverageDirectory: "../../coverage/apps/probable-waffle-desktop",
   transform: {
     "^.+\\.(ts|mjs|js|html)$": [
