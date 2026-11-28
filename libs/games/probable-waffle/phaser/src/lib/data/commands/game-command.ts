@@ -4,6 +4,7 @@ export type {
   CancelResearchCommand,
   GameCommand,
   GameCommandInput,
+  GateControlCommand,
   MoveCommand,
   ProductionCommand,
   ResearchCommand,

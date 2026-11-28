@@ -28,11 +28,7 @@ export const woodenWallDefinition = {
     info: {
       name: "Wooden Wall",
       description: "Wooden defense wall",
-      tooltipDescription: [
-        "Blocks enemy movement",
-        "Can be drag-placed for efficiency",
-        "Units can walk on top"
-      ],
+      tooltipDescription: ["Blocks enemy movement", "Can be drag-placed for efficiency", "Units can walk on top"],
       smallImage: {
         key: "factions",
         frame: "buildings/shared/wooden_wall/wall_top_right_bottom_left.png",

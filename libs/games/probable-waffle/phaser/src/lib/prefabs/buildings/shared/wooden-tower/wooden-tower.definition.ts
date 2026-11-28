@@ -29,11 +29,7 @@ export const woodenTowerDefinition = {
     info: {
       name: "Wooden Tower",
       description: "Wooden defense tower",
-      tooltipDescription: [
-        "Defensive structure with ranged attack",
-        "Extended vision range",
-        "Units can walk on top"
-      ],
+      tooltipDescription: ["Defensive structure with ranged attack", "Extended vision range", "Units can walk on top"],
       smallImage: {
         key: "factions",
         frame: "buildings/shared/wooden_tower/wooden_tower_without_roof.png",

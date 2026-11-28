@@ -43,6 +43,7 @@ import Stairs from "../prefabs/buildings/tivara/stairs/Stairs";
 import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
 import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
 import StonePile from "../prefabs/outside/resources/stone-pile/StonePile";
 import { SkaduweeWorker } from "../prefabs/characters/skaduwee/skaduwee-worker/SkaduweeWorker";
 import { TivaraWorker } from "../prefabs/characters/tivara/tivara-worker/TivaraWorker";
@@ -54,6 +55,7 @@ import { HealingComponent } from "../entity/components/combat/components/healing
 import { BuilderComponent } from "../entity/components/construction/builder-component";
 import { GathererComponent } from "../entity/components/resource/gatherer-component";
 import { ContainerComponent } from "../entity/components/building/container-component";
+import { GateComponent } from "../entity/components/building/gate-component";
 import { ResourceDrainComponent } from "../entity/components/resource/resource-drain-component";
 import { ResourceSourceComponent } from "../entity/components/resource/resource-source-component";
 import { ProductionComponent } from "../entity/components/production/production-component";
@@ -406,6 +408,7 @@ export class ActorManager {
     [ObjectNames.WoodenStairs]: WoodenStairs,
     [ObjectNames.WoodenTower]: WoodenTower,
     [ObjectNames.WoodenWall]: WoodenWall,
+    [ObjectNames.WoodenGate]: WoodenGate,
     [ObjectNames.WorkMill]: WorkMill,
     [ObjectNames.MiningCamp]: MiningCamp,
     [ObjectNames.Granary]: Granary,
@@ -436,6 +439,7 @@ export class ActorManager {
     [ObjectNames.WoodenStairs]: WoodenStairs,
     [ObjectNames.WoodenTower]: WoodenTower,
     [ObjectNames.WoodenWall]: WoodenWall,
+    [ObjectNames.WoodenGate]: WoodenGate,
     [ObjectNames.MiningCamp]: MiningCamp,
     [ObjectNames.Granary]: Granary,
     [ObjectNames.Field]: Field
@@ -619,7 +623,6 @@ export class ActorManager {
     ...ActorManager.spells
   } as const;
 
-
   static getActorDefinitionFromActor(actor: GameObject): ActorDefinition | undefined {
     const actorName = actor.name as ObjectNames;
     if (!this.actorMap[actorName]) {
@@ -642,6 +645,7 @@ export class ActorManager {
       builder: getActorComponent(actor, BuilderComponent)?.getData(),
       gatherer: getActorComponent(actor, GathererComponent)?.getData(),
       container: getActorComponent(actor, ContainerComponent)?.getData(),
+      gate: getActorComponent(actor, GateComponent)?.getData(),
       resourceDrain: getActorComponent(actor, ResourceDrainComponent)?.getData(),
       resourceSource: getActorComponent(actor, ResourceSourceComponent)?.getData(),
       production: getActorComponent(actor, ProductionComponent)?.getData(),

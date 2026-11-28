@@ -119,6 +119,10 @@ export class PlayerActionsHandler {
     const listIndex = this.HOTKEYS.findIndex((h) => this.mapKeyToCode(h) === code);
     if (listIndex !== -1) {
       if (this.buildingModeActive) {
+        const buildingCursor = getSceneComponent(this.scene, BuildingCursor);
+        if (code === "KeyR" && buildingCursor?.isPlacingRotatable()) {
+          return;
+        }
         // In build mode, don't handle here - let ActorActions handle it via button emission
         this.scene.events.emit(PlayerActionsHandler.BUILDING_MODE_SHORTCUT_PRESSED, listIndex);
         e.preventDefault();

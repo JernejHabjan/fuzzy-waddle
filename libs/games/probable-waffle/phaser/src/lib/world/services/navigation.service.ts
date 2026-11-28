@@ -15,7 +15,11 @@ import Phaser, { GameObjects } from "phaser";
 import { getActorComponent } from "../../data/actor-component";
 import { NavigableComponent } from "../../entity/components/movement/navigable-component";
 import { ColliderComponent } from "../../entity/components/movement/collider-component";
-import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../library/tile-under-object";
+import {
+  getBlockingTileCoordsUnderObject,
+  getCenterTileCoordUnderObject,
+  getTileCoordsUnderObject
+} from "../../library/tile-under-object";
 import { drawDebugPath } from "../../debug/debug-path";
 import { drawDebugPoint } from "../../debug/debug-point";
 import { getSceneComponent, getSceneService } from "./scene-component-helpers";
@@ -491,7 +495,7 @@ export class NavigationService {
       const colliderComponent = getActorComponent(child, ColliderComponent);
       if (!colliderComponent) return;
       if (!colliderComponent.colliderDefinition?.enabled) return;
-      const tilesUnderObject = getTileCoordsUnderObject(this.tilemap, child);
+      const tilesUnderObject = getBlockingTileCoordsUnderObject(this.tilemap, child);
       colliders.push(...tilesUnderObject);
     });
     return colliders;

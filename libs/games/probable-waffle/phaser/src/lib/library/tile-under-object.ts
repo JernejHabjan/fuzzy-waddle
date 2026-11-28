@@ -5,12 +5,53 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import { drawDebugPoint } from "../debug/debug-point";
 import { getActorComponent } from "../data/actor-component";
 import { ColliderComponent } from "../entity/components/movement/collider-component";
+import { GateComponent } from "../entity/components/building/gate-component";
+
+function getTileCoordsFromOffsets(
+  tilemap: Phaser.Tilemaps.Tilemap,
+  gameObject: Phaser.GameObjects.GameObject,
+  offsets: readonly Vector2Simple[]
+): Vector2Simple[] {
+  const bounds = getGameObjectBounds(gameObject);
+  const logicalTransform = getGameObjectLogicalTransform(gameObject);
+  if (!bounds || !logicalTransform) return [];
+
+  const originX = bounds.left + bounds.width / 2;
+  const originY = logicalTransform.y;
+  const logicalTileUnderOrigin = tilemap.getTileAtWorldXY(originX, originY + 32);
+  if (!logicalTileUnderOrigin) return [];
+
+  return offsets.map((offset) => ({
+    x: logicalTileUnderOrigin.x + offset.x,
+    y: logicalTileUnderOrigin.y + offset.y
+  }));
+}
+
+/**
+ * Returns tile coordinates currently blocking ground movement for an actor.
+ * Gates dynamically exclude their center doorway tile when open.
+ */
+export function getBlockingTileCoordsUnderObject(
+  tilemap: Phaser.Tilemaps.Tilemap,
+  gameObject: Phaser.GameObjects.GameObject
+): Vector2Simple[] {
+  const gateComponent = getActorComponent(gameObject, GateComponent);
+  if (gateComponent) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, gateComponent.getBlockingTileOffsets());
+  }
+  return getTileCoordsUnderObject(tilemap, gameObject);
+}
 
 export function getTileCoordsUnderObject(
   tilemap: Phaser.Tilemaps.Tilemap,
   gameObject: Phaser.GameObjects.GameObject
 ): Vector2Simple[] {
   const DEBUG = false;
+
+  const gateComponent = getActorComponent(gameObject, GateComponent);
+  if (gateComponent) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, gateComponent.getFootprintTileOffsets());
+  }
 
   const bounds = getGameObjectBounds(gameObject);
   if (!bounds) return [];

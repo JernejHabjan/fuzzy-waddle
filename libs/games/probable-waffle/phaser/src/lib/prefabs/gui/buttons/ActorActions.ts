@@ -39,6 +39,7 @@ import { findProductionBuildingWithLeastRemainingTime } from "../../../entity/co
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import {
   dispatchCancelResearchCommand,
+  dispatchGateControlCommand,
   dispatchProductionCommand,
   dispatchResearchCommand
 } from "../../../data/commands/queue-command-dispatch";
@@ -57,6 +58,7 @@ import { researchDefinitions } from "@fuzzy-waddle/probable-waffle-gameplay/enti
 import { QueueComponent } from "../../../entity/components/queue/queue-component";
 import { QueueItemType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/queue/queue-item";
 import { ContainerComponent } from "../../../entity/components/building/container-component";
+import { GateComponent } from "../../../entity/components/building/gate-component";
 import { NavigationService } from "../../../world/services/navigation.service";
 import { isWaterUnit } from "../../../data/game-object-helper";
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
@@ -229,6 +231,9 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private spellUpdateTimer?: Phaser.Time.TimerEvent;
   /** Documents the container movement subscription member and its declared contract at this boundary. */
   private containerMovementSubscription?: Subscription;
+  private gateStateActor?: Phaser.GameObjects.GameObject;
+  private gateStateListener?: () => void;
+  private placingStateSubscription?: Subscription;
   private contentAllowanceUnsubscribe?: () => void;
 
   /** Documents the subscribe to player selection member and its declared contract at this boundary. */
@@ -650,6 +655,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       index = this.showSpellIcons(actor, allActors, index);
       index = this.showGatherIcons(actor, allActors, index);
       index = this.showContainerIcons(actor, allActors, index);
+      index = this.showGateIcons(actor, allActors, index);
       index = this.showProductionIcons(actor, allActors, index);
       index = this.showResearchIcons(actor, allActors, index);
       index = this.showBuilderIcons(actor, allActors, index);
@@ -907,6 +913,93 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         this.refreshForCurrentSelection();
       });
     }
+
+    return index;
+  }
+
+  private clearGateStateListener(): void {
+    if (this.gateStateActor && this.gateStateListener) {
+      this.gateStateActor.off(GateComponent.StateChangedEvent, this.gateStateListener, this);
+    }
+    this.gateStateActor = undefined;
+    this.gateStateListener = undefined;
+  }
+
+  private showGateIcons(
+    actor: Phaser.GameObjects.GameObject,
+    allActors: Phaser.GameObjects.GameObject[],
+    index: number
+  ): number {
+    this.clearGateStateListener();
+
+    const gateComponent = getActorComponent(actor, GateComponent);
+    if (!gateComponent) return index;
+
+    const currentPlayer = getCurrentPlayerNumber(this.mainSceneWithActors);
+    const selectedGates = allActors.filter((candidate) => !!getActorComponent(candidate, GateComponent));
+    const gateState = gateComponent.getState();
+    const isCurrentlyOpen = gateState === "open" || gateState === "opening";
+    const toggleAction = this.actor_actions[index];
+    if (toggleAction) {
+      toggleAction.setup({
+        icon: {
+          key: "factions",
+          frame: isCurrentlyOpen
+            ? "buildings/shared/wooden_gate/wooden_gate_closed.png"
+            : "buildings/shared/wooden_gate/wooden_gate_top_left_open.png",
+          origin: { x: 0.5, y: 0.5 }
+        },
+        visible: true,
+        action: () => {
+          if (!currentPlayer) return;
+          dispatchGateControlCommand(this.mainSceneWithActors, selectedGates, currentPlayer, "toggle");
+        },
+        tooltipInfo: {
+          title: isCurrentlyOpen ? "Close Gate" : "Open Gate",
+          description: isCurrentlyOpen
+            ? "Manually close the gate and lock out automatic reopening"
+            : "Manually open the gate and override automatic enemy closing",
+          iconKey: "factions",
+          iconFrame: isCurrentlyOpen
+            ? "buildings/shared/wooden_gate/wooden_gate_closed.png"
+            : "buildings/shared/wooden_gate/wooden_gate_top_left_open.png",
+          iconOrigin: { x: 0.5, y: 0.5 }
+        },
+        shortcut: "g"
+      } satisfies ActorActionSetup);
+      index++;
+    }
+
+    if (gateComponent.getControlMode() !== "auto") {
+      const autoAction = this.actor_actions[index];
+      if (autoAction) {
+        autoAction.setup({
+          icon: {
+            key: "gui",
+            frame: "action_icons/rally.png",
+            origin: { x: 0.5, y: 0.5 }
+          },
+          visible: true,
+          action: () => {
+            if (!currentPlayer) return;
+            dispatchGateControlCommand(this.mainSceneWithActors, selectedGates, currentPlayer, "auto");
+          },
+          tooltipInfo: {
+            title: "Auto Gate",
+            description: "Return gate to automatic mode (closes on enemy approach, reopens after 15s)",
+            iconKey: "gui",
+            iconFrame: "action_icons/rally.png",
+            iconOrigin: { x: 0.5, y: 0.5 }
+          },
+          shortcut: "t"
+        } satisfies ActorActionSetup);
+        index++;
+      }
+    }
+
+    this.gateStateActor = actor;
+    this.gateStateListener = () => this.refreshForCurrentSelection();
+    actor.on(GateComponent.StateChangedEvent, this.gateStateListener, this);
 
     return index;
   }
@@ -1334,6 +1427,39 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       shortcut: "esc"
     });
 
+    const buildingCursor = getSceneComponent(this.mainSceneWithActors, BuildingCursor);
+    if (buildingCursor && !this.placingStateSubscription) {
+      this.placingStateSubscription = buildingCursor.placingStateChanged.subscribe(() => {
+        if (this.buildingMode) {
+          this.refreshForCurrentSelection();
+        }
+      });
+    }
+    if (buildingCursor?.isPlacingRotatable()) {
+      const rotateSlot = this.actor_actions[8];
+      if (rotateSlot && index < 8) {
+        rotateSlot.setup({
+          icon: {
+            key: "gui",
+            frame: "action_icons/arrow.png",
+            origin: { x: 0.5, y: 0.5 }
+          },
+          visible: true,
+          action: () => {
+            buildingCursor.rotatePreview();
+          },
+          tooltipInfo: {
+            title: "Rotate Gate",
+            description: "Rotate gate orientation (R)",
+            iconKey: "gui",
+            iconFrame: "action_icons/arrow.png",
+            iconOrigin: { x: 0.5, y: 0.5 }
+          },
+          shortcut: "r"
+        } satisfies ActorActionSetup);
+      }
+    }
+
     return index;
   }
 
@@ -1556,6 +1682,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.actorKillSubscription?.unsubscribe();
     this.actorConstructionSubscription?.unsubscribe();
     this.buildingModeSubscription?.unsubscribe();
+    this.placingStateSubscription?.unsubscribe();
+    this.clearGateStateListener();
     this.resourceChangedSubscription?.unsubscribe();
     this.actorUnlockSubscription?.unsubscribe();
     this.contentAllowanceUnsubscribe?.();

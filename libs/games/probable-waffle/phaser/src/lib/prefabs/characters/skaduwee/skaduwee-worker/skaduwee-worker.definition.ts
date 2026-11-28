@@ -66,7 +66,8 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
               ObjectNames.Stairs,
               ObjectNames.WoodenTower,
               ObjectNames.WoodenWall,
-              ObjectNames.WoodenStairs
+              ObjectNames.WoodenStairs,
+              ObjectNames.WoodenGate
             ])
           ])
         ]

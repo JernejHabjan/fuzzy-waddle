@@ -274,4 +274,3 @@ describe("GameCommandValidatorService", () => {
     ).toEqual({ valid: false, relayEmpty: true, reason: "invalid action for GATE_CONTROL" });
   });
 });
-

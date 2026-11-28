@@ -16,6 +16,12 @@ import { BuildingCursor } from "./building-cursor";
 type Pointer = Phaser.Input.Pointer;
 type GameObject = Phaser.GameObjects.GameObject;
 import { PlayerActionsHandler } from "./player-actions-handler";
+import { GateComponent } from "../../entity/components/building/gate-component";
+import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
+import { OwnerComponent } from "../../entity/components/owner-component";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { getCurrentPlayerNumber, getPlayer } from "../../data/scene-data";
+import { dispatchGateControlCommand } from "../../data/commands/queue-command-dispatch";
 
 export class SingleSelectionHandler {
   private readonly debug = false;
@@ -82,6 +88,9 @@ export class SingleSelectionHandler {
           this.lastClickTime = now;
           this.lastClickedObjectId = objectId;
 
+          if (isLeftClick && !isShiftDown && !isCtrlDown && this.tryToggleSelectedGate(objectId)) {
+            return;
+          }
           if (isDoubleClick) {
             this.sendDoubleClick(objectId);
             return;
@@ -200,6 +209,23 @@ export class SingleSelectionHandler {
         ctrlKey
       } satisfies ProbableWaffleSelectionData
     });
+  }
+
+  private tryToggleSelectedGate(objectId: ActorId): boolean {
+    const currentPlayer = getCurrentPlayerNumber(this.scene);
+    if (!currentPlayer) return false;
+    const currentSelection = getPlayer(this.scene)?.getSelection() ?? [];
+    if (currentSelection.length !== 1 || currentSelection[0] !== objectId) return false;
+
+    const actorIndex = getSceneService(this.scene, ActorIndexSystem);
+    const gate = actorIndex?.getActorById(objectId);
+    if (!gate) return false;
+    if (!getActorComponent(gate, GateComponent)) return false;
+    if (getActorComponent(gate, OwnerComponent)?.getOwner() !== currentPlayer) return false;
+    const constructionSite = getActorComponent(gate, ConstructionSiteComponent);
+    if (constructionSite && !constructionSite.isFinished) return false;
+
+    return dispatchGateControlCommand(this.scene, [gate], currentPlayer, "toggle");
   }
 
   private destroy() {
