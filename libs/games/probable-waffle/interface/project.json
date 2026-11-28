@@ -14,7 +14,8 @@
         "tsConfig": "libs/games/probable-waffle/interface/tsconfig.spec.json",
         "outputPath": "dist/vitest/probable-waffle-interface",
         "inlineStyleLanguage": "scss",
-        "polyfills": ["zone.js"]
+        "polyfills": ["zone.js"],
+        "stylePreprocessorOptions": { "includePaths": ["libs/platform/game-host/src/styles"] }
       }
     },
     "test-vitest": {
