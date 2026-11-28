@@ -26,7 +26,21 @@ pnpm tauri:dev
 pnpm tauri:build
 ```
 
-Output: `apps/probable-waffle-desktop/src-tauri/target/release/bundle/nsis/Ashes of the Ancients_<version>_x64-setup.exe`
+Bundles are written under `apps/probable-waffle-desktop/src-tauri/target/release/bundle/`.
+On Windows, the NSIS installer is in `nsis/`; on Linux, the Debian package is in `deb/`.
+
+## Install on Linux
+
+Download the `.deb` package from the project's [GitHub releases](https://github.com/JernejHabjan/fuzzy-waddle/releases)
+on a supported 64-bit Debian or Ubuntu system, then install it with:
+
+```bash
+sudo apt install ./package-name.deb
+```
+
+Replace `package-name.deb` with the downloaded filename (quote it if it contains spaces).
+Launch **Ashes of the Ancients** from the application menu. Each main release publishes the Linux package
+after the Windows installer; it may appear later if the Linux build is still running.
 
 ## Release Versioning
 
