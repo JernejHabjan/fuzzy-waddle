@@ -54,7 +54,6 @@ This page describes command definitions; it is not evidence that every command h
 | `lint`                           | Run all Nx lint targets.                                                                                                                                              |
 | `lint-fix`                       | Run all Nx lint targets with automatic fixes enabled; modifies source files.                                                                                          |
 | `lint-staged`                    | Run all Nx lint targets with `--with-deps`. Despite its name, this script does not select only staged files.                                                          |
-| `lint:source-structure:baseline` | Rewrite the legacy source-structure hash baseline across apps, libs and tools. This changes lint exemptions; use only for an intentional baseline maintenance change. |
 | `format`                         | Alias of `format:write`; apply Nx formatting to its selected files.                                                                                                   |
 | `format:write`                   | Apply Nx formatting to its selected files; modifies files.                                                                                                            |
 | `format:check`                   | Check formatting for the files selected by Nx without rewriting them.                                                                                                 |

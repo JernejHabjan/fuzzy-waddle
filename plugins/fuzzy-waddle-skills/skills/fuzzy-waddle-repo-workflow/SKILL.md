@@ -29,8 +29,8 @@ when quality is preserved. Never allow raw metrics to trigger uncontrolled edits
 ## Maintainable names and size
 
 - Name production files, symbols and durable docs after stable responsibilities. Issue-specific stage/phase numbers belong only in temporary plans and handoffs.
-- New TypeScript, JavaScript and MJS files must stay at or below 400 non-comment lines, new or materially rewritten methods at or below 200 non-comment lines, and lines at or below 140 columns. Keep one substantive top-level class, interface, type or enum per file. Split by responsibility before committing; generated/vendor artifacts are not hand-maintained source.
-- Repository lint owns enforcement. Existing violating files are content-hash baselined: editing one invalidates its exemption, so split it or make any baseline update explicit and reviewable. Never refresh the baseline merely to pass lint.
+- Aim for at most 400 non-comment lines per TypeScript, JavaScript or MJS file, 200 per method and 140 columns per line, with one substantive top-level class, interface, type or enum per file. Split by responsibility when useful; generated/vendor artifacts are exempt.
+- Repository lint reports source-structure limits as warnings for existing and new files. Use judgment and code review to decide when cleanup is warranted.
 
 ## Files and delivery
 

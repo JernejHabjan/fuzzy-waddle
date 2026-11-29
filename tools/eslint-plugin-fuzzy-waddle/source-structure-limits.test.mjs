@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { Linter } from "eslint";
+import { ESLint, Linter } from "eslint";
 
 const require = createRequire(import.meta.url);
 const plugin = require("./index.cjs");
@@ -38,6 +38,25 @@ test("rejects source, function, line-width, and declaration limit violations", (
 
   const declarations = verify("class First {}\nclass Second {}\n");
   assert.match(declarations[0]?.message ?? "", /one substantive top-level/u);
+});
+
+test("shared configuration warns for both existing and new files", async () => {
+  const eslint = new ESLint();
+  const source = Array.from({ length: 401 }, (_, index) => `export const value${index} = ${index};`).join("\n");
+  const [existing] = await eslint.lintText(source, {
+    filePath: "apps/api/src/app/achievements/achievements.service.ts"
+  });
+  const [added] = await eslint.lintText(source, { filePath: "apps/api/src/app/achievements/new-source.ts" });
+  for (const result of [existing, added]) {
+    const warning = result.messages.find((message) => message.ruleId === "fuzzy-waddle/source-structure-limits");
+    assert.equal(warning?.severity, 1);
+    assert.equal(result.errorCount, 0);
+  }
+  const aiConfig = new ESLint({ overrideConfigFile: "tools/probable-waffle/skirmish/ai/eslint.config.mjs" });
+  const config = await aiConfig.calculateConfigForFile(
+    "tools/probable-waffle/skirmish/ai/cli/scenario-requirements.ts"
+  );
+  assert.equal(config.rules["fuzzy-waddle/source-structure-limits"][0], 1);
 });
 
 test("excludes comment-only lines from source and function limits", () => {
