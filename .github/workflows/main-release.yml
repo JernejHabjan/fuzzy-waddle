@@ -52,7 +52,7 @@ jobs:
 
   github_pages:
     needs: prepare
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
@@ -159,7 +159,7 @@ jobs:
   tauri_linux_release:
     # The Windows job creates the release and tag; upload only after it succeeds.
     needs: [prepare, tauri_release]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     env:

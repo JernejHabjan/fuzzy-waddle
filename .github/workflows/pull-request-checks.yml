@@ -50,8 +50,7 @@ jobs:
 
   build:
     if: github.event.pull_request.draft == false
-    # Ubuntu 26.04 currently fails to load Angular's Oxc native parser during builds.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # This job validates code but does not publish its build output, so it can retain LFS pointers.
     env:
       FUZZY_WADDLE_ALLOW_LFS_POINTERS: "true"
@@ -117,6 +116,41 @@ jobs:
         env:
           NX_BRANCH: ${{ github.event.number }}
           NX_RUN_GROUP: ${{ github.run_id }}
+
+      - name: Diagnose Angular Oxc native binding
+        run: |
+          node <<'NODE'
+          const { createRequire } = require('node:module');
+          const angularRequire = createRequire(require.resolve('@angular/build/package.json'));
+          const oxcPath = angularRequire.resolve('oxc-parser');
+          const oxcRequire = createRequire(oxcPath);
+
+          console.log(`Node ${process.version}, ${process.platform}-${process.arch}`);
+          console.log(`Oxc parser: ${oxcPath}`);
+          for (const name of ['@oxc-parser/binding-linux-x64-gnu', '@oxc-parser/binding-linux-x64-musl']) {
+            try {
+              const bindingPath = oxcRequire.resolve(name);
+              console.log(`${name}: ${bindingPath}`);
+              oxcRequire(name);
+            } catch (error) {
+              console.error(`${name}: unavailable`);
+              for (let cause = error; cause; cause = cause.cause) {
+                console.error(`${cause.code || cause.name}: ${cause.message}`);
+              }
+            }
+          }
+
+          try {
+            const parser = angularRequire('oxc-parser');
+            parser.parseSync('smoke.ts', 'const x: number = 1;');
+            console.log('Oxc parser smoke test: passed');
+          } catch (error) {
+            console.error('Oxc parser smoke test: failed');
+            for (let cause = error; cause; cause = cause.cause) {
+              console.error(`${cause.code || cause.name}: ${cause.message}`);
+            }
+          }
+          NODE
 
       - name: Test build
         run: pnpm nx affected -t build --configuration=production
