@@ -10,7 +10,16 @@ Probable Waffle can be built as a standalone desktop app using [Tauri v2](https:
 | Node.js + pnpm          | As for normal web dev (see [Getting Started](./getting-started.md))                                                             |
 | **Windows**             | [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) + WebView2 (bundled with Windows 10/11) |
 | **macOS**               | Xcode Command Line Tools: `xcode-select --install`                                                                              |
-| **Linux**               | `libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf` (Debian/Ubuntu)                                              |
+| **Linux**               | System build packages listed below (Debian/Ubuntu)                                                                               |
+
+On Debian/Ubuntu, install the native build and packaging prerequisites with:
+
+```bash
+sudo apt-get update && sudo apt-get install -y build-essential libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+```
+
+The AppIndicator development package is needed to bundle the Linux installer, even if the app compiles without it.
+If APT reports a conflict with an older `libappindicator3-1` package, review the packages APT proposes removing before proceeding.
 
 ## Dev
 
@@ -26,7 +35,21 @@ pnpm tauri:dev
 pnpm tauri:build
 ```
 
-Output: `apps/probable-waffle-desktop/src-tauri/target/release/bundle/nsis/Ashes of the Ancients_<version>_x64-setup.exe`
+Bundles are written under `apps/probable-waffle-desktop/src-tauri/target/release/bundle/`.
+On Windows, the NSIS installer is in `nsis/`; on Linux, the Debian package is in `deb/`.
+
+## Install on Linux
+
+Download the `.deb` package from the project's [GitHub releases](https://github.com/JernejHabjan/fuzzy-waddle/releases)
+on a supported 64-bit Debian or Ubuntu system, then install it with:
+
+```bash
+sudo apt install ./package-name.deb
+```
+
+Replace `package-name.deb` with the downloaded filename (quote it if it contains spaces).
+Launch **Ashes of the Ancients** from the application menu. Each main release publishes the Linux package
+after the Windows installer; it may appear later if the Linux build is still running.
 
 ## Release Versioning
 
