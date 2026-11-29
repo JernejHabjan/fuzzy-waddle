@@ -45,7 +45,7 @@ describe("MatchmakingComponent", () => {
     found.next({ gameInstanceId: "match", userIds: [] });
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Joining game in 3 seconds");
-    service.navigatingText = "Joining game in 2 seconds...";
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Joining game in 2 seconds");
   });

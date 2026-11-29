@@ -1,7 +1,9 @@
-import { provideZonelessChangeDetection } from "@angular/core";
+import { signal, provideZonelessChangeDetection } from "@angular/core";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, DeferBlockState, TestBed } from "@angular/core/testing";
 
+import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
+import { chatServiceStub } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service.stub";
 import { HomePageComponent } from "./home-page.component";
 import { FontAwesomeTestingModule } from "@fortawesome/angular-fontawesome/testing";
 import { HomePageNavTestingComponent } from "./home-page-nav/home-page-nav.component.spec";
@@ -15,14 +17,25 @@ import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angula
 describe("HomePageComponent", () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
+  const signedIn = signal(false);
 
   beforeEach(async () => {
+    signedIn.set(false);
     await TestBed.configureTestingModule({
       imports: [HomePageComponent, FontAwesomeTestingModule],
       providers: [
         provideRouter([]),
+        { provide: ChatService, useValue: chatServiceStub },
         provideZonelessChangeDetection(),
-        { provide: AuthService, useValue: authServiceStub },
+        {
+          provide: AuthService,
+          useValue: {
+            ...authServiceStub,
+            get isAuthenticated() {
+              return signedIn();
+            }
+          }
+        },
         { provide: ServerHealthService, useValue: serverHealthServiceStub }
       ]
     })
@@ -53,10 +66,12 @@ describe("HomePageComponent", () => {
     );
   });
   it("renders account restrictions after the profile loads", async () => {
-    jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValueOnce(true);
+    jest.spyOn(TestBed.inject(AuthService), "isAuthenticated", "get").mockReturnValueOnce(true);
     const profileService = TestBed.inject(CurrentUserProfileService);
     jest.spyOn(profileService, "getCurrentUserProfile").mockResolvedValueOnce({
-      isBanned: true, bannedUntil: null, moderationNote: "Restricted"
+      isBanned: true,
+      bannedUntil: null,
+      moderationNote: "Restricted"
     } as Awaited<ReturnType<CurrentUserProfileService["getCurrentUserProfile"]>>);
     await component.ngOnInit();
     await fixture.whenStable();
@@ -64,4 +79,15 @@ describe("HomePageComponent", () => {
     expect(fixture.nativeElement.textContent).toContain("Restricted");
   });
 
+  it("removes deferred chat after sign-out", async () => {
+    signedIn.set(true);
+    const [chat] = await fixture.getDeferBlocks();
+    await chat.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector("fuzzy-waddle-chat-float")).toBeTruthy();
+
+    signedIn.set(false);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector("fuzzy-waddle-chat-float")).toBeNull();
+  });
 });

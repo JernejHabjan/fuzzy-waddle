@@ -1,14 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectorRef,
+  DestroyRef,
+  Injector,
   Component,
   effect,
   ElementRef,
-  HostListener,
   inject,
   type OnDestroy,
   type OnInit,
   input,
   output,
+  untracked,
   viewChild,
   ChangeDetectionStrategy
 } from "@angular/core";
@@ -35,11 +38,11 @@ const SCROLL_THRESHOLD = 50;
   templateUrl: "./chat.component.html",
   styleUrls: ["./chat.component.scss"],
   imports: [FormsModule, FaIconComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: AngularHost.contentFlexFullHeight
 })
 export class ChatComponent implements OnInit, OnDestroy {
-  readonly chatBody = viewChild.required<ElementRef>("chatBody");
+  readonly chatBody = viewChild<ElementRef<HTMLDivElement>>("chatBody");
 
   readonly messageListener = input.required<Observable<ChatMessage> | undefined>();
   readonly gameInstanceId = input<string | null | undefined>(undefined);
@@ -80,44 +83,56 @@ export class ChatComponent implements OnInit, OnDestroy {
   private readonly chatService = inject(ChatService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     // The stream can arrive after the component is created, and socket callbacks run outside Angular.
     effect((onCleanup) => {
-      const subscription = this.messageListener()?.subscribe((msg: ChatMessage) => {
-        this.messages.push(msg);
-        this.clearReportStatusMessage();
-        this.cdr.markForCheck();
-        this.scrollToBottom();
-      });
+      const subscription = this.messageListener()?.subscribe((msg) =>
+        untracked(() => {
+          const body = this.chatBody()?.nativeElement;
+          if (body && body.scrollHeight - body.scrollTop - body.clientHeight <= 1) {
+            this.scrollAfterRender((element) => element.scrollHeight);
+          }
+          this.messages.push(msg);
+          this.clearReportStatusMessage();
+          this.cdr.markForCheck();
+        })
+      );
       onCleanup(() => subscription?.unsubscribe());
     });
   }
 
-  async ngOnInit(): Promise<void> {
-    // Fetch previous messages
-    await this.loadPreviousMessages();
-    this.scrollToBottomForce();
-
-    // Set up debounced scroll handler
+  ngOnInit(): void {
     this.scrollSubscription = this.scrollSubject.pipe(debounceTime(200)).subscribe(() => {
-      this.onScrollDebounced();
+      if ((this.chatBody()?.nativeElement.scrollTop ?? Infinity) <= SCROLL_THRESHOLD) {
+        void this.loadPreviousMessages(false);
+      }
     });
-
-    // this.newMessage?.emit(this.createMessage("Joined the chat"));
+    void this.loadPreviousMessages(true);
   }
 
-  private async loadPreviousMessages(): Promise<void> {
+  /** Capture the viewport before prepending history and restore it after Angular renders the rows. */
+  private async loadPreviousMessages(initial: boolean): Promise<void> {
     if (this.isLoading || !this.hasMoreMessages) return;
 
     this.isLoading = true;
+    this.cdr.markForCheck();
     try {
       const response = await this.chatService.getMessages(
         DEFAULT_PAGE_SIZE,
         this.offset,
         this.gameInstanceId() ?? undefined
       );
+      if (this.destroyRef.destroyed) return;
       if (response.messages.length > 0) {
+        const body = this.chatBody()?.nativeElement;
+        const previousHeight = body?.scrollHeight ?? 0;
+        const previousTop = body?.scrollTop ?? 0;
+        this.scrollAfterRender((element) =>
+          initial ? element.scrollHeight : previousTop + element.scrollHeight - previousHeight
+        );
         for (const message of response.messages) {
           if (message.id && message.reportedByCurrentUser) {
             this.locallyReportedMessageIds.add(message.id);
@@ -140,42 +155,16 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.scrollSubject.next();
   }
 
-  private async onScrollDebounced(): Promise<void> {
-    const chatBody = this.chatBody();
-    if (chatBody && chatBody.nativeElement.scrollTop <= SCROLL_THRESHOLD) {
-      const previousScrollHeight = chatBody.nativeElement.scrollHeight;
-      await this.loadPreviousMessages();
-      // Maintain scroll position after prepending messages
-      setTimeout(() => {
-        const newScrollHeight = chatBody.nativeElement.scrollHeight;
-        chatBody.nativeElement.scrollTop = newScrollHeight - previousScrollHeight;
-      }, 0);
-    }
-  }
-
-  private scrollToBottomForce() {
-    setTimeout(() => {
-      const chatBody = this.chatBody();
-      if (chatBody) {
-        chatBody.nativeElement.scrollTop = chatBody.nativeElement.scrollHeight;
-      }
-    }, 0);
-  }
-
-  private scrollToBottom() {
-    const chatBody = this.chatBody();
-    if (chatBody) {
-      // scroll to bottom only if we are already at the bottom, otherwise stick to the current position
-      const scrollBottom = chatBody.nativeElement.scrollTop + chatBody.nativeElement.clientHeight;
-      setTimeout(() => {
-        if (
-          scrollBottom + 1 >=
-          this.chatBody().nativeElement.scrollHeight - this.chatBody().nativeElement.clientHeight
-        ) {
-          this.chatBody().nativeElement.scrollTop = this.chatBody().nativeElement.scrollHeight;
+  private scrollAfterRender(position: (element: HTMLDivElement) => number): void {
+    afterNextRender(
+      {
+        mixedReadWrite: () => {
+          const element = this.chatBody()?.nativeElement;
+          if (element) element.scrollTop = position(element);
         }
-      }, 0);
-    }
+      },
+      { injector: this.injector }
+    );
   }
 
   protected sendMessage() {
@@ -218,6 +207,7 @@ export class ChatComponent implements OnInit, OnDestroy {
         reason: this.reportReason,
         details: this.reportDetails.trim() || undefined
       });
+      if (this.destroyRef.destroyed) return;
       this.locallyReportedMessageIds.add(message.id);
       message.reportedByCurrentUser = true;
       message.currentUserReportStatus = null;
@@ -260,13 +250,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     );
   }
 
-  @HostListener("window:beforeunload")
-  async onBeforeUnload() {
-    this.ngOnDestroy();
-  }
-
   ngOnDestroy(): void {
-    // this.newMessage?.emit(this.createMessage("Left the chat"));
     this.scrollSubscription?.unsubscribe();
     this.scrollSubject.complete();
     this.clearReportStatusTimer();

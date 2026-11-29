@@ -52,6 +52,27 @@ describe("ChatComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("scrolls to the bottom after new rows render and preserves a scrolled-up viewport", async () => {
+    const messages = new Subject<ChatMessage>();
+    fixture.componentRef.setInput("messageListener", messages);
+    await fixture.whenStable();
+    const body = fixture.nativeElement.querySelector(".chat-body") as HTMLDivElement;
+    Object.defineProperty(body, "clientHeight", { value: 20 });
+    Object.defineProperty(body, "scrollHeight", {
+      get: () => 40 + 40 * body.querySelectorAll(".chat-message").length
+    });
+    body.scrollTop = 20;
+    const msg = { text: "New message", userId: "user", fullName: "Player", createdAt: new Date() };
+    messages.next(msg);
+    await fixture.whenStable();
+    expect(body.scrollTop).toBe(80);
+
+    body.scrollTop = 5;
+    messages.next({ ...msg, text: "Another message" });
+    await fixture.whenStable();
+    expect(body.scrollTop).toBe(5);
+  });
+
   it("renders messages from a stream provided after initialization without another UI event", async () => {
     await fixture.whenStable();
     const messages = new Subject<ChatMessage>();
