@@ -37,10 +37,13 @@ export class PawnAgentCombat {
 
   Attack() {
     const currentOrder = this.blackboard.getCurrentOrder();
-    if (!currentOrder) return State.FAILED;
+    const target = currentOrder?.data.targetGameObject;
+    return target ? this.attackTarget(target) : State.FAILED;
+  }
+
+  /** Uses the native attack without replacing the pawn’s current order. */
+  attackTarget(target: Phaser.GameObjects.GameObject): State {
     if (!this.agent.SelfIsAlive()) return State.FAILED;
-    const target = currentOrder.data.targetGameObject;
-    if (!target) return State.FAILED;
     const targetHealth = getActorComponent(target, HealthComponent);
     if (targetHealth && !targetHealth.alive) return State.FAILED;
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
@@ -190,12 +193,14 @@ export class PawnAgentCombat {
   }
 
   /** Shared with attack-move; selects only native visible, attackable actors using deterministic ties. */
-  getClosestAttackableVisibleEnemy(): Phaser.GameObjects.GameObject | null {
+  getClosestAttackableVisibleEnemy(
+    matches?: (enemy: Phaser.GameObjects.GameObject) => boolean
+  ): Phaser.GameObjects.GameObject | null {
     const visionComponent = getActorComponent(this.gameObject, VisionComponent);
     if (!visionComponent) return null;
 
     const visibleEnemies = visionComponent.getVisibleEnemies();
-    const attackableEnemies = visibleEnemies.filter((enemy) => this.canAttackTarget(enemy));
+    const attackableEnemies = visibleEnemies.filter((enemy) => this.canAttackTarget(enemy) && (matches?.(enemy) ?? true));
     const currentOrder = this.blackboard.getCurrentOrder();
     const rememberedReleasedTargetId = this.blackboard.recall<string>(RELEASED_PURSUIT_TARGET_MEMORY_KEY);
     if (
@@ -207,7 +212,8 @@ export class PawnAgentCombat {
     const releasedTargetId =
       currentOrder?.data.pursuitReleasedTargetActorId ??
       this.blackboard.recall<string>(RELEASED_PURSUIT_TARGET_MEMORY_KEY);
-    if (releasedTargetId) {
+    // Standing orders gate targets by their own range and leash, independently of automatic pursuit.
+    if (releasedTargetId && !this.blackboard.getStandingOrder()) {
       const eligibleEnemies = attackableEnemies.filter(
         (enemy) => getActorComponent(enemy, IdComponent)?.id !== releasedTargetId
       );

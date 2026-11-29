@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { getActorComponent } from "../../../data/actor-component";
-import { getInterpolatedSimulationNow } from "../../../world/services/simulation-time";
+import { getInterpolatedSimulationNow, getSimulationNow } from "../../../world/services/simulation-time";
 import { ActorTranslateComponent } from "../../components/movement/actor-translate-component";
 import { RepresentableComponent } from "../../components/representable-component";
 import { MovementPresentation } from "../movement-presentation";
@@ -37,7 +37,10 @@ jest.mock("../../../data/game-object-helper", () => ({
   isGameObjectActiveInActiveScene: jest.fn(),
   isSceneActive: jest.fn()
 }));
-jest.mock("../../../world/services/simulation-time", () => ({ getInterpolatedSimulationNow: jest.fn() }));
+jest.mock("../../../world/services/simulation-time", () => ({
+  getInterpolatedSimulationNow: jest.fn(),
+  getSimulationNow: jest.fn()
+}));
 jest.mock("../../../campaign/campaign-progression-modifier", () => ({ applyCampaignProgressionModifiers: () => 1 }));
 
 function fixture() {
@@ -65,6 +68,7 @@ function fixture() {
   const animation = jest.spyOn(presentation, "playMovementAnimation").mockImplementation(() => undefined);
   const tween = new MovementTween(f.runtime, presentation);
   jest.mocked(getInterpolatedSimulationNow).mockReturnValue(0);
+  jest.mocked(getSimulationNow).mockReturnValue(0);
   return { ...f, tween, presentation, positions, animation };
 }
 
@@ -207,6 +211,19 @@ describe("movement interpolation/reservation extraction (unrun until final gate)
     await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 1 }));
 
     expect(f.positions.at(-1)).toEqual({ x: 1, y: 1, z: 0 });
+  });
+
+  it("stops a standing order at simulation progress instead of the destination or render position", async () => {
+    const f = fixture();
+    const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 });
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(75);
+    jest.mocked(getSimulationNow).mockReturnValue(25);
+    update(f);
+
+    f.tween.cancelMovement(true);
+    await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
+    expect(f.positions.at(-1)).toEqual({ x: 0.25, y: 0, z: 0 });
+    expect(f.occupancy.releaseStep).toHaveBeenCalledWith("actor:1");
   });
 
   it("resolves through the original shutdown cancellation callback and removes both listeners", async () => {

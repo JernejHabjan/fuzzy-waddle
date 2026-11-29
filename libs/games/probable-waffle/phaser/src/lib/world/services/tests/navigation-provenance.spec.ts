@@ -103,7 +103,10 @@ describe("native navigation provenance", () => {
       if (kind === "ground") {
         expect(cached).toEqual([tile]);
         expect(cached).not.toBe(path);
-      } else expect(cached).toBe(path);
+      } else {
+        expect(cached).toEqual([tile]);
+        expect(cached).not.toBe(path);
+      }
       expect(f.queries[1]).toMatchObject({
         queryId: 2,
         cache: "hit",

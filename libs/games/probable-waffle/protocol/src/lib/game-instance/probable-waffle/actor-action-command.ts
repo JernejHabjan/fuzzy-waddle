@@ -6,6 +6,7 @@ import { ProbableWaffleGameCommandTypes } from "./probable-waffle-game-command-t
 import type { GameCommandBase } from "./game-command-base";
 export interface ActorActionCommand extends GameCommandBase {
   readonly type: typeof ProbableWaffleGameCommandTypes.ActorAction;
+  /** Patrol takes one tile. Hold Position takes no target. Both replace standing orders. */
   readonly orderType?: OrderType;
   readonly targetObjectIds?: readonly ActorId[];
   readonly tileVec3?: Vector3Simple;

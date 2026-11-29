@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { Blackboard } from "../../../ai/blackboard";
 import { OrderData } from "../../../ai/OrderData";
+import { OrderType } from "../../../ai/order-type";
 import { Subject } from "rxjs";
 import { PawnOrderObservation } from "../orders/pawn-order-observation";
 
@@ -11,9 +12,15 @@ export class PawnAiBlackboard extends Blackboard {
   private currentOrder?: OrderData;
   /** Runtime-only cancellation generation; pending lookups cannot enqueue across replacement or restore. */
   private revision = 0;
+  private standingRevision = 0;
 
   get orderRevision(): number {
     return this.revision;
+  }
+
+  /** Records standing-order replacements even if the new order has already ended when a Move lookup resolves. */
+  get standingOrderRevision(): number {
+    return this.standingRevision;
   }
   private memory: Map<string, any> = new Map();
   private status: "idle" | "executing" | "paused" = "idle";
@@ -34,6 +41,19 @@ export class PawnAiBlackboard extends Blackboard {
     this.revision += 1;
     this.orderQueue.push(order);
     PawnOrderObservation.enqueued(this, order);
+  }
+
+  /** Standing orders occupy the queue head until an explicit player order replaces them. */
+  getStandingOrder(): OrderData | undefined {
+    const head = this.peekNextPlayerOrder() ?? this.currentOrder;
+    if (head?.orderType === OrderType.Patrol || head?.orderType === OrderType.HoldPosition) return head;
+    return undefined;
+  }
+
+  /** A queued input replaces a standing order because that order has no natural end. */
+  applyPlayerOrder(order: OrderData, queue: boolean): void {
+    if (queue && !this.getStandingOrder()) this.addOrder(order);
+    else this.overrideOrderQueueAndActiveOrder(order);
   }
 
   anyOrderInQueue(): boolean {
@@ -78,6 +98,9 @@ export class PawnAiBlackboard extends Blackboard {
   }
 
   overrideOrderQueueAndActiveOrder(orderData: OrderData): void {
+    if (orderData.orderType === OrderType.Patrol || orderData.orderType === OrderType.HoldPosition) {
+      this.standingRevision += 1;
+    }
     const queuedOrders = this.orderQueue.filter((order) => order !== this.currentOrder);
     this.resetCurrentOrder();
     if (queuedOrders.length > 0) this.queuedOrderCancellationHandler?.(queuedOrders);
@@ -140,6 +163,7 @@ export class PawnAiBlackboard extends Blackboard {
   }
   setData(data: Partial<Record<string, any>>, scene: Phaser.Scene): void {
     this.revision += 1;
+    this.standingRevision += 1;
     if (data.orderQueue) {
       this.orderQueue = data.orderQueue.map((order: Record<string, any>) =>
         OrderData.mapFromRecordToOrderDataClass(order, scene)

@@ -14,6 +14,7 @@ import { PawnAgentResources } from "../resources/pawn-agent-resources";
 import { PawnAgentConstruction } from "../actions/pawn-agent-construction";
 import { PawnAgentTending } from "../actions/pawn-agent-tending";
 import { PawnAgentBoarding } from "../actions/pawn-agent-boarding";
+import { PawnAgentStandingOrders } from "../actions/pawn-agent-standing-orders";
 import { PawnAgentSpells } from "../actions/pawn-agent-spells";
 
 /** Behavior-tree entry point. Focused actor-local owners share the original blackboard and read components lazily. */
@@ -22,6 +23,7 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
   private readonly movement: PawnAgentMovement;
   private readonly orders: PawnAgentOrders;
   private readonly combat: PawnAgentCombat;
+  private readonly standingOrders: PawnAgentStandingOrders;
   private readonly resources: PawnAgentResources;
   private readonly construction: PawnAgentConstruction;
   private readonly tending: PawnAgentTending;
@@ -32,6 +34,7 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     this.status = new PawnAgentStatus(gameObject, blackboard);
     this.orders = new PawnAgentOrders(gameObject, blackboard);
     this.combat = new PawnAgentCombat(gameObject, blackboard, this);
+    this.standingOrders = new PawnAgentStandingOrders(gameObject, blackboard, this.combat);
     this.resources = new PawnAgentResources(gameObject, blackboard, this);
     this.construction = new PawnAgentConstruction(gameObject, blackboard, this);
     this.tending = new PawnAgentTending(gameObject, blackboard);
@@ -136,6 +139,14 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
 
   Attack() {
     return this.combat.Attack();
+  }
+
+  HoldPosition() {
+    return this.standingOrders.holdPosition();
+  }
+
+  Patrol() {
+    return this.standingOrders.patrol();
   }
 
   AnyEnemyVisible() {
