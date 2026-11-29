@@ -6,13 +6,16 @@ import { GameInstanceClientService } from "@fuzzy-waddle/probable-waffle-interfa
 import type { ProbableWaffleCommunicators } from "@fuzzy-waddle/probable-waffle-interface/communicators/probable-waffle.communicators";
 import { SceneCommunicatorClientService } from "@fuzzy-waddle/probable-waffle-interface/communicators/scene-communicator-client.service";
 import { GameModeDefinitionComponent } from "@fuzzy-waddle/probable-waffle-interface/gui/lobby/game-mode-definition/game-mode-definition.component";
+import { TriggerComponent } from "@fuzzy-waddle/probable-waffle-interface/gui/lobby/trigger/trigger.component";
 import { LobbyComponent } from "@fuzzy-waddle/probable-waffle-interface/gui/lobby/lobby.component";
 import {
   type ProbableWaffleGameInstanceMetadataChangeEvent,
   type ProbableWaffleGameModeDataChangeEvent,
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility,
-  ProbableWaffleMapEnum
+  ProbableWaffleMapEnum,
+  ProbableWafflePlayerType,
+  type ProbableWafflePlayerDataChangeEvent
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/auth.service.stub";
@@ -21,10 +24,11 @@ import { NEVER, Subject } from "rxjs";
 it("renders host changes received by a zoneless multiplayer lobby without a local UI event", async () => {
   const gameModeEvents = new Subject<ProbableWaffleGameModeDataChangeEvent>();
   const metadataEvents = new Subject<ProbableWaffleGameInstanceMetadataChangeEvent>();
+  const playerEvents = new Subject<ProbableWafflePlayerDataChangeEvent>();
   const events = {
     gameInstanceObservable: metadataEvents,
     gameModeObservable: gameModeEvents,
-    playerObservable: NEVER,
+    playerObservable: playerEvents,
     spectatorObservable: NEVER,
     gameStateObservable: NEVER
   } satisfies NonNullable<ProbableWaffleCommunicators>;
@@ -42,7 +46,10 @@ it("renders host changes received by a zoneless multiplayer lobby without a loca
       }
     ]
   }).overrideComponent(LobbyComponent, {
-    set: { imports: [GameModeDefinitionComponent], template: "<probable-waffle-game-mode-definition />" }
+    set: {
+      imports: [GameModeDefinitionComponent, TriggerComponent],
+      template: "<probable-waffle-game-mode-definition /><probable-waffle-trigger />"
+    }
   });
 
   const client = TestBed.inject(GameInstanceClientService);
@@ -70,6 +77,48 @@ it("renders host changes received by a zoneless multiplayer lobby without a loca
 
   expect(instance.gameMode?.data.mapTuning.unitCap).toBe(150);
   expect(unitCap?.value).toBe("150");
+
+  playerEvents.next({
+    ...event,
+    property: "joined",
+    data: {
+      playerControllerData: {
+        userId: null,
+        playerDefinition: {
+          player: { playerNumber: 2, joined: false },
+          playerType: ProbableWafflePlayerType.NetworkOpen
+        }
+      }
+    }
+  });
+  const guestEvent = { gameInstanceId, emitterUserId: "local-player" };
+  playerEvents.next({
+    ...guestEvent,
+    property: "joinedFromNetwork",
+    data: { playerControllerData: { userId: "local-player" }, playerName: "Guest" }
+  });
+  await fixture.whenStable();
+
+  const ready = host.querySelector<HTMLButtonElement>(".start-game");
+  if (!ready) throw new Error("Expected a Ready button");
+  expect(ready.textContent).toContain("Mark as Ready");
+  const send = jest.spyOn(client, "playerChanged").mockImplementation(async (property, data) => {
+    playerEvents.next({ ...guestEvent, property, data });
+  });
+  try {
+    ready.click();
+    await fixture.whenStable();
+    expect(send).toHaveBeenCalledWith(
+      "playerController.data.playerDefinition.player.ready",
+      expect.objectContaining({
+        playerNumber: 2
+      })
+    );
+    expect(ready.textContent).toContain("Ready");
+    expect(ready.textContent).not.toContain("Mark as Ready");
+  } finally {
+    send.mockRestore();
+  }
 
   metadataEvents.next({ ...event, property: "currentHostUserId", data: { currentHostUserId: "local-player" } });
   await fixture.whenStable();

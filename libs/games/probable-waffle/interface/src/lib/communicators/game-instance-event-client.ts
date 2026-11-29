@@ -246,6 +246,10 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
     if (!this.communicators) return;
     this.communicatorSubscriptions.push(
       this.communicators.playerObservable.subscribe((payload) => {
+        if (payload.gameInstanceId !== this.currentGameInstanceId) return;
+        const joiningUserId = payload.data.playerControllerData?.userId;
+        // A late echo can arrive after the HTTP snapshot has already recorded this join.
+        if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId)) return;
         ProbableWaffleListeners.playerChanged(this.gameInstance, payload);
         let currentUserHasJoined = false;
         switch (payload.property) {
