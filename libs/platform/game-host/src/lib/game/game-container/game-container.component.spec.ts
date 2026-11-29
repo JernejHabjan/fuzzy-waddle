@@ -30,4 +30,14 @@ describe("GameContainerComponent", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("destroys the Phaser game when the host is removed", () => {
+    const destroy = jest.spyOn(Phaser.Game.prototype, "destroy");
+    try {
+      fixture.destroy();
+      expect(destroy).toHaveBeenCalledWith(true);
+    } finally {
+      destroy.mockRestore();
+    }
+  });
 });

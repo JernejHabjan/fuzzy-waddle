@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode, NgZone, type OnDestroy, type OnInit, ViewChild, input, ChangeDetectionStrategy } from "@angular/core";
+import { Component, isDevMode, type OnDestroy, type OnInit, ViewChild, input, ChangeDetectionStrategy } from "@angular/core";
 import { BaseGame } from "../phaser/game/base-game";
 import type { Types } from "phaser";
 import { type BaseGameData } from "../phaser/game/base-game-data";
@@ -20,8 +20,6 @@ export class GameContainerComponent implements OnInit, OnDestroy {
 
   private gameRef?: BaseGame;
 
-  private readonly ngZone = inject(NgZone);
-
   private _gameContainerElement!: HTMLDivElement;
 
   async ngOnInit(): Promise<void> {
@@ -38,14 +36,7 @@ export class GameContainerComponent implements OnInit, OnDestroy {
   // noinspection JSUnusedGlobalSymbols
   set gameContainerElement(value: HTMLDivElement) {
     this._gameContainerElement = value;
-    // noinspection JSIgnoredPromiseFromCall
-    this.setupGameContainer();
-  }
-
-  private async setupGameContainer() {
-    await this.ngZone.runOutsideAngular(async () => {
-      this.gameRef = new BaseGame(this.gameConfig(), this.gameData());
-    });
+    this.gameRef = new BaseGame(this.gameConfig(), this.gameData());
   }
 
   ngOnDestroy(): void {

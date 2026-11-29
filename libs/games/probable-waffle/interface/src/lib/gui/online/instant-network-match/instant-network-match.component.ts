@@ -1,4 +1,6 @@
-import { Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  ChangeDetectorRef, Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy
+} from "@angular/core";
 
 import { LoaderComponent } from "@fuzzy-waddle/platform-game-host/angular/loader/loader.component";
 import { MatchmakingService } from "../matchmaking/matchmaking.service";
@@ -28,12 +30,14 @@ import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular
 export class InstantNetworkMatchComponent implements OnInit, OnDestroy {
   protected readonly matchmakingService = inject(MatchmakingService);
   private readonly serverHealthService = inject(ServerHealthService);
+  private readonly cdr = inject(ChangeDetectorRef);
   protected errorText: string | null = null;
 
   async ngOnInit(): Promise<void> {
     await this.serverHealthService.checkHealth();
     if (this.serverHealthService.serverUnavailable) {
       this.errorText = "Server is unavailable";
+      this.cdr.markForCheck();
       return;
     }
     await this.matchmakingService.init();

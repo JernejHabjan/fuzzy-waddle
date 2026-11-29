@@ -1,4 +1,4 @@
-import { Component, inject, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, type OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { DatePipe } from "@angular/common";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
@@ -88,6 +88,7 @@ export class HomePageComponent implements OnInit {
 
   protected readonly authService = inject(AuthService);
   protected readonly serverHealthService = inject(ServerHealthService);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly moderationService = inject(ModerationService);
   private readonly currentUserProfileService = inject(CurrentUserProfileService);
 
@@ -105,6 +106,7 @@ export class HomePageComponent implements OnInit {
         !!profile &&
         !profile.isBanned &&
         (profile.role === AppUserRole.Moderator || profile.role === AppUserRole.Admin);
+      this.cdr.markForCheck();
       if (!this.isModerator) {
         return;
       }
@@ -113,6 +115,8 @@ export class HomePageComponent implements OnInit {
       this.pendingModerationCount = summary.pendingReportCount;
     } catch {
       this.isModerator = false;
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 }

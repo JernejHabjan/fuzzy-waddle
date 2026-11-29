@@ -15,10 +15,16 @@ const littleMuncherRoutes = [
     children: [
       {
         path: "",
-        loadComponent: () =>
-          import("@fuzzy-waddle/little-muncher-interface/little-muncher.component").then(
-            (m) => m.LittleMuncherComponent
-          )
+        loadComponent: async () => {
+          // Phaser 4's ESM entry does not expose the global Rex Swipe requires.
+          const phaserModule = await import("phaser");
+          Reflect.set(globalThis, "Phaser", phaserModule.default);
+
+          const { LittleMuncherComponent } = await import(
+            "@fuzzy-waddle/little-muncher-interface/little-muncher.component"
+          );
+          return LittleMuncherComponent;
+        }
       },
       {
         path: "high-score",

@@ -90,20 +90,26 @@ function parseTauriAuthCallback(callbackUrl: string, expectedNonce: string): URL
   providedIn: "root"
 })
 export class AuthService implements AuthServiceInterface {
-  processing: Promise<unknown> | null = null;
+  private readonly processingState = signal<Promise<unknown> | null>(null);
+  get processing(): Promise<unknown> | null {
+    return this.processingState();
+  }
+  set processing(value: Promise<unknown> | null) {
+    this.processingState.set(value);
+  }
   readonly isDesktopSignInPending = signal(false);
 
   private readonly dataAccessService = inject(DataAccessService);
   private readonly desktopAuthBridge = inject(DESKTOP_AUTH_BRIDGE, { optional: true });
   private desktopSignInAttempt: DesktopSignInAttempt | null = null;
 
-  private _session: Session | null = null;
+  private readonly sessionState = signal<Session | null>(null);
   private readonly sessionChangesSubject = new BehaviorSubject<Session | null>(null);
   /** Emits after each local authentication transition so offline feature queues can resume safely. */
   readonly sessionChanges: Observable<Session | null> = this.sessionChangesSubject.asObservable();
 
   get session() {
-    return this._session;
+    return this.sessionState();
   }
 
   get fullName(): string | null {
@@ -123,7 +129,7 @@ export class AuthService implements AuthServiceInterface {
   }
 
   get isAuthenticated() {
-    return this._session !== null;
+    return this.sessionState() !== null;
   }
 
   async signInWithGoogle() {
@@ -338,19 +344,19 @@ export class AuthService implements AuthServiceInterface {
   async ensureAuthReady(): Promise<Session | null> {
     if (this.processing) {
       await this.processing;
-      return this._session;
+      return this.sessionState();
     }
 
     if (!this.isAuthenticated) {
       return this.autoSignIn();
     }
 
-    return this._session;
+    return this.sessionState();
   }
 
   /** Keeps the session getter and reactive consumers in lockstep after every auth path. */
   private updateSession(session: Session | null): void {
-    this._session = session;
+    this.sessionState.set(session);
     this.sessionChangesSubject.next(session);
   }
 }

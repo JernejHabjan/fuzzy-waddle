@@ -1,3 +1,5 @@
+import { provideZonelessChangeDetection } from "@angular/core";
+import type { ChatMessage } from "../../chat";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { ChatComponent } from "./chat.component";
@@ -23,6 +25,7 @@ describe("ChatComponent", () => {
     await TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        provideZonelessChangeDetection(),
         {
           provide: AvatarProviderService,
           useValue: avatarProviderServiceStub
@@ -47,5 +50,39 @@ describe("ChatComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("scrolls to the bottom after new rows render and preserves a scrolled-up viewport", async () => {
+    const messages = new Subject<ChatMessage>();
+    fixture.componentRef.setInput("messageListener", messages);
+    await fixture.whenStable();
+    const body = fixture.nativeElement.querySelector(".chat-body") as HTMLDivElement;
+    Object.defineProperty(body, "clientHeight", { value: 20 });
+    Object.defineProperty(body, "scrollHeight", {
+      get: () => 40 + 40 * body.querySelectorAll(".chat-message").length
+    });
+    body.scrollTop = 20;
+    const msg = { text: "New message", userId: "user", fullName: "Player", createdAt: new Date() };
+    messages.next(msg);
+    await fixture.whenStable();
+    expect(body.scrollTop).toBe(80);
+
+    body.scrollTop = 5;
+    messages.next({ ...msg, text: "Another message" });
+    await fixture.whenStable();
+    expect(body.scrollTop).toBe(5);
+  });
+
+  it("renders messages from a stream provided after initialization without another UI event", async () => {
+    await fixture.whenStable();
+    const messages = new Subject<ChatMessage>();
+    fixture.componentRef.setInput("messageListener", messages);
+    await fixture.whenStable();
+    messages.next({ text: "First message", userId: "user", fullName: "Player", createdAt: new Date() });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("First message");
+    messages.next({ text: "Second message", userId: "user", fullName: "Player", createdAt: new Date() });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("Second message");
   });
 });

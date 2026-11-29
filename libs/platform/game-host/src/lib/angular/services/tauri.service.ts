@@ -1,4 +1,4 @@
-import { inject, Injectable, NgZone, signal } from "@angular/core";
+import { Injectable, signal } from "@angular/core";
 import { Subject } from "rxjs";
 import { isTauri } from "../../game/tauri";
 
@@ -29,11 +29,6 @@ export class TauriService {
    * title bar appears / disappears.
    */
   readonly windowIsFullscreen = signal(true);
-
-  // Tauri event callbacks fire outside Angular's NgZone.  We must re-enter the
-  // zone when emitting to deepLink$ so that any downstream async work (e.g.
-  // Supabase exchangeCodeForSession) triggers change detection when it settles.
-  private readonly ngZone = inject(NgZone);
 
   /** Returns true when running inside a Tauri desktop window. */
   get isTauri(): boolean {
@@ -79,11 +74,9 @@ export class TauriService {
 
     await onOpenUrl((urls) => {
       console.log("[TauriService] onOpenUrl fired");
-      this.ngZone.run(() => {
-        for (const url of urls) {
-          this.deepLink$.next(url);
-        }
-      });
+      for (const url of urls) {
+        this.deepLink$.next(url);
+      }
     });
 
     console.log("[TauriService] deep-link listeners registered");

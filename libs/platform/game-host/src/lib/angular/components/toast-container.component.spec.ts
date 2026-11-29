@@ -21,10 +21,10 @@ describe("ToastContainerComponent", () => {
     fixture = TestBed.createComponent(ToastContainerComponent);
   });
 
-  it("renders emitted toasts and delegates removal", () => {
-    fixture.detectChanges();
+  it("renders emitted toasts and delegates removal", async () => {
+    await fixture.whenStable();
     toasts.next([{ id: 3, header: "Saved", body: "Complete", type: "success" }]);
-    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(fixture.nativeElement.textContent).toContain("Saved");
     fixture.componentInstance.removeToast(3);

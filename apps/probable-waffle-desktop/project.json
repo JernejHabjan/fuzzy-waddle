@@ -18,7 +18,7 @@
         },
         "index": "apps/probable-waffle-desktop/src/index.html",
         "browser": "apps/probable-waffle-desktop/src/main.ts",
-        "polyfills": ["libs/platform/game-host/src/lib/angular/polyfills.ts", "@angular/localize/init"],
+        "polyfills": ["@angular/localize/init"],
         "tsConfig": "apps/probable-waffle-desktop/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [

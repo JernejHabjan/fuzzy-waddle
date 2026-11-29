@@ -1,6 +1,6 @@
 /// <reference types="@angular/localize" />
 
-import { enableProdMode, importProvidersFrom, isDevMode, provideZoneChangeDetection } from "@angular/core";
+import { enableProdMode, importProvidersFrom, isDevMode } from "@angular/core";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 
 import { environment } from "@fuzzy-waddle/environments/environment";
@@ -21,7 +21,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZoneChangeDetection(),
     provideRouter(portalRoutes, withComponentInputBinding()),
     importProvidersFrom(
       BrowserModule,

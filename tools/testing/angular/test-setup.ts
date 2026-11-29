@@ -1,8 +1,8 @@
 import "jest-canvas-mock";
-import { setupZoneTestEnv } from "jest-preset-angular/setup-env/zone";
+import { setupZonelessTestEnv } from "jest-preset-angular/setup-env/zoneless";
 import failOnConsole from "jest-fail-on-console";
 
-setupZoneTestEnv();
+setupZonelessTestEnv();
 
 globalThis.structuredClone ??= <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 

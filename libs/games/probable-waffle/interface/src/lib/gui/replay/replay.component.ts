@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import type { OnInit } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
@@ -21,6 +21,7 @@ import { DatePipe } from "@angular/common";
   styleUrls: ["./replay.component.scss"]
 })
 export class ReplayComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly gameSaveService = inject(GameSaveService);
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly router = inject(Router);
@@ -31,6 +32,7 @@ export class ReplayComponent implements OnInit {
       .filter(
         (record) => record.gameInstanceData.gameInstanceMetadataData?.type === ProbableWaffleGameInstanceType.Replay
       );
+    this.cdr.markForCheck();
   }
 
   protected getMapName(gameInstanceData: ProbableWaffleGameInstanceData): string {
@@ -53,5 +55,6 @@ export class ReplayComponent implements OnInit {
       .filter(
         (record) => record.gameInstanceData.gameInstanceMetadataData?.type === ProbableWaffleGameInstanceType.Replay
       );
+    this.cdr.markForCheck();
   }
 }

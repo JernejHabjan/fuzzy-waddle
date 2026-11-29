@@ -1,7 +1,7 @@
 /// <reference types="@angular/localize" />
 
 import { provideHttpClient, withInterceptors, withXhr } from "@angular/common/http";
-import { enableProdMode, importProvidersFrom, provideZoneChangeDetection } from "@angular/core";
+import { enableProdMode, importProvidersFrom } from "@angular/core";
 import { bootstrapApplication, BrowserModule } from "@angular/platform-browser";
 import { provideRouter, type Routes, withComponentInputBinding } from "@angular/router";
 import { ServiceWorkerModule } from "@angular/service-worker";
@@ -27,7 +27,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZoneChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
     importProvidersFrom(
       BrowserModule,

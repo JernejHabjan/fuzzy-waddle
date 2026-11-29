@@ -45,6 +45,21 @@ describe("TauriService", () => {
     expect(onOpenUrlMock).toHaveBeenCalledTimes(1);
   });
 
+  it("forwards every URL received from the native deep-link listener", async () => {
+    (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
+    onOpenUrlMock.mockResolvedValue(jest.fn());
+    const service = TestBed.inject(TauriService);
+    const received = jest.fn();
+    const subscription = service.deepLink$.subscribe(received);
+
+    await service.initDeepLinkListener();
+    const urls = ["com.fuzzywaddle.probablewaffle://auth/callback", "com.fuzzywaddle.probablewaffle://other"];
+    onOpenUrlMock.mock.calls[0]![0](urls);
+
+    expect(received.mock.calls).toEqual(urls.map((url) => [url]));
+    subscription.unsubscribe();
+  });
+
   it("propagates native opener failures to the owning workflow", async () => {
     (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
     const openerError = new Error("opener failed");

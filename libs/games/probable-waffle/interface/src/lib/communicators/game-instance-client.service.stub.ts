@@ -13,12 +13,13 @@ import {
   type ProbableWaffleGameStateData
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { GameInstanceId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
-import { Observable, Subject } from "rxjs";
+import { NEVER, Observable, Subject } from "rxjs";
 import { type GameInstanceClientServiceInterface } from "./game-instance-client.service.interface";
 import type { MatchmakingOptions } from "../gui/online/matchmaking/matchmaking-options";
 
 export const gameInstanceClientServiceStub = {
   gameInstance: undefined as ProbableWaffleGameInstance | undefined,
+  lobbyStateChanges: NEVER,
   gameInstanceToGameComponentCommunicator: new Subject<"refresh">(),
   get currentGameInstanceId(): string | null {
     return null;
