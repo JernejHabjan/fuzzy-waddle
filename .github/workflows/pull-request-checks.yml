@@ -75,6 +75,40 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Verify Angular Oxc native binding
+        run: |
+          node <<'NODE'
+          const { createRequire } = require('node:module');
+          const { execFileSync } = require('node:child_process');
+          const { readFileSync } = require('node:fs');
+          const angularRequire = createRequire(require.resolve('@angular/build/package.json'));
+          const oxcPath = angularRequire.resolve('oxc-parser');
+          const oxcRequire = createRequire(oxcPath);
+
+          console.log(`Node ${process.version}, ${process.platform}-${process.arch}`);
+          console.log(`glibc runtime: ${process.report.getReport().header.glibcVersionRuntime}`);
+          console.log(`ldd mentions musl: ${readFileSync('/usr/bin/ldd', 'utf8').includes('musl')}`);
+          console.log(`pnpm optional config: ${execFileSync('pnpm', ['config', 'get', 'optional'], { encoding: 'utf8' }).trim()}`);
+          console.log(`npm_config_optional: ${process.env.npm_config_optional}`);
+          console.log(`PNPM_CONFIG_OPTIONAL: ${process.env.PNPM_CONFIG_OPTIONAL}`);
+          console.log(`Oxc parser: ${oxcPath}`);
+
+          try {
+            const bindingPath = oxcRequire.resolve('@oxc-parser/binding-linux-x64-gnu');
+            console.log(`GNU binding: ${bindingPath}`);
+            oxcRequire('@oxc-parser/binding-linux-x64-gnu');
+            const parser = angularRequire('oxc-parser');
+            parser.parseSync('smoke.ts', 'const x: number = 1;');
+            console.log('Oxc parser smoke test: passed');
+          } catch (error) {
+            console.error('Oxc parser smoke test: failed');
+            for (let cause = error; cause; cause = cause.cause) {
+              console.error(`${cause.code || cause.name}: ${cause.message}`);
+            }
+            process.exitCode = 1;
+          }
+          NODE
+
       - name: Check skirmish test catalog
         run: pnpm ai:skirmish:catalog
 
@@ -116,41 +150,6 @@ jobs:
         env:
           NX_BRANCH: ${{ github.event.number }}
           NX_RUN_GROUP: ${{ github.run_id }}
-
-      - name: Diagnose Angular Oxc native binding
-        run: |
-          node <<'NODE'
-          const { createRequire } = require('node:module');
-          const angularRequire = createRequire(require.resolve('@angular/build/package.json'));
-          const oxcPath = angularRequire.resolve('oxc-parser');
-          const oxcRequire = createRequire(oxcPath);
-
-          console.log(`Node ${process.version}, ${process.platform}-${process.arch}`);
-          console.log(`Oxc parser: ${oxcPath}`);
-          for (const name of ['@oxc-parser/binding-linux-x64-gnu', '@oxc-parser/binding-linux-x64-musl']) {
-            try {
-              const bindingPath = oxcRequire.resolve(name);
-              console.log(`${name}: ${bindingPath}`);
-              oxcRequire(name);
-            } catch (error) {
-              console.error(`${name}: unavailable`);
-              for (let cause = error; cause; cause = cause.cause) {
-                console.error(`${cause.code || cause.name}: ${cause.message}`);
-              }
-            }
-          }
-
-          try {
-            const parser = angularRequire('oxc-parser');
-            parser.parseSync('smoke.ts', 'const x: number = 1;');
-            console.log('Oxc parser smoke test: passed');
-          } catch (error) {
-            console.error('Oxc parser smoke test: failed');
-            for (let cause = error; cause; cause = cause.cause) {
-              console.error(`${cause.code || cause.name}: ${cause.message}`);
-            }
-          }
-          NODE
 
       - name: Test build
         run: pnpm nx affected -t build --configuration=production

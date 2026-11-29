@@ -2,6 +2,10 @@ packages:
   - 'apps/**'
   - 'libs/**'
 supportedArchitectures:
+  os:
+    - current
+  cpu:
+    - current
   libc:
     - current
     - glibc
