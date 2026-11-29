@@ -41,9 +41,9 @@ export class RepresentableComponent {
     if (transformComponent) {
       this.logicalWorldTransform = {
         x: transformComponent.x ?? 0,
-        // #519 - adjusted by flying height offset so spawned prefab from Phaser Editor gets correct "logical" transform
-        // This also fixes an issue where flying units would be weirdly offset from save-game
-        y: (transformComponent.y ?? 0) + this.flyingHeightOffset,
+        // Editor coordinates are already projected: undo elevation before storing logical position.
+        // Restored logical transforms bypass this conversion in setData.
+        y: (transformComponent.y ?? 0) + (transformComponent.z ?? 0) + this.flyingHeightOffset,
         // z component may be assigned in editor itself from prefab properties "z" property
         z: transformComponent.z ?? 0
       };

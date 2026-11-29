@@ -33,7 +33,7 @@ it.each([false, true])(
     const original = fixture(flying, 300, 64);
     original.ready();
     const expected = { x: original.actor.x, y: original.actor.y };
-    expect(expected).toEqual({ x: 400, y: 236 });
+    expect(expected).toEqual({ x: 400, y: 300 });
     let saved = JSON.parse(JSON.stringify(original.component.getData()));
     const logical = { ...saved.logicalWorldTransform };
     for (let cycle = 0; cycle < 3; cycle++) {
@@ -48,6 +48,28 @@ it.each([false, true])(
     }
   }
 );
+
+it.each([
+  [160, 0, 160],
+  [128, 32, 160],
+  [96, 64, 160],
+  [64, 92, 156],
+  [32, 128, 160],
+  [0, 160, 160]
+])("preserves editor position y=%i at elevation z=%i", (editorY, editorZ, logicalY) => {
+  const original = fixture(false, editorY, editorZ);
+  original.ready();
+  expect(original.actor.y).toBe(editorY);
+  expect(original.component.logicalWorldTransform).toEqual({ x: 400, y: logicalY, z: editorZ });
+});
+
+it("does not apply editor elevation again when the transform is read before the ready callback", () => {
+  const original = fixture(false, 32, 128);
+  expect(original.component.logicalWorldTransform).toEqual({ x: 400, y: 160, z: 128 });
+  original.ready();
+  expect(original.actor.y).toBe(32);
+  expect(original.component.logicalWorldTransform).toEqual({ x: 400, y: 160, z: 128 });
+});
 
 it("preserves a restored transform if ready initialization already ran on constructor defaults", () => {
   const restored = fixture(false, 17, 0);
