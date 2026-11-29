@@ -1,6 +1,6 @@
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import type { ProductionDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/production-definition";
-import type { Vector2Simple } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
 import type { NavigationService } from "../../../world/services/navigation.service";
 
