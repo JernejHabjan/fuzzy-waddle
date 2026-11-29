@@ -1,5 +1,7 @@
 import {
+  ChangeDetectorRef,
   Component,
+  effect,
   ElementRef,
   HostListener,
   inject,
@@ -67,7 +69,6 @@ export class ChatComponent implements OnInit, OnDestroy {
     [ChatReportReason.PersonalInformation]: "Personal information",
     [ChatReportReason.Other]: "Other"
   };
-  private messageSubscription?: Subscription;
   private scrollSubscription?: Subscription;
   private offset = 0;
   private reportStatusTimeoutId?: ReturnType<typeof setTimeout>;
@@ -78,17 +79,25 @@ export class ChatComponent implements OnInit, OnDestroy {
   protected readonly authService = inject(AuthService);
   private readonly chatService = inject(ChatService);
   private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  constructor() {
+    // The stream can arrive after the component is created, and socket callbacks run outside Angular.
+    effect((onCleanup) => {
+      const subscription = this.messageListener()?.subscribe((msg: ChatMessage) => {
+        this.messages.push(msg);
+        this.clearReportStatusMessage();
+        this.cdr.markForCheck();
+        this.scrollToBottom();
+      });
+      onCleanup(() => subscription?.unsubscribe());
+    });
+  }
 
   async ngOnInit(): Promise<void> {
     // Fetch previous messages
     await this.loadPreviousMessages();
     this.scrollToBottomForce();
-
-    this.messageSubscription = this.messageListener()?.subscribe((msg: ChatMessage) => {
-      this.messages.push(msg);
-      this.clearReportStatusMessage();
-      this.scrollToBottom();
-    });
 
     // Set up debounced scroll handler
     this.scrollSubscription = this.scrollSubject.pipe(debounceTime(200)).subscribe(() => {
@@ -123,6 +132,7 @@ export class ChatComponent implements OnInit, OnDestroy {
       console.error("Failed to load previous messages:", error);
     } finally {
       this.isLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
@@ -218,6 +228,8 @@ export class ChatComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error("Failed to report chat message:", error);
       this.reportErrorMessage = "Could not submit report.";
+    } finally {
+      this.cdr.markForCheck();
     }
   }
 
@@ -255,7 +267,6 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     // this.newMessage?.emit(this.createMessage("Left the chat"));
-    this.messageSubscription?.unsubscribe();
     this.scrollSubscription?.unsubscribe();
     this.scrollSubject.complete();
     this.clearReportStatusTimer();
@@ -274,6 +285,7 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.clearReportStatusTimer();
     this.reportStatusTimeoutId = setTimeout(() => {
       this.reportStatusMessage = "";
+      this.cdr.markForCheck();
     }, 3000);
   }
 

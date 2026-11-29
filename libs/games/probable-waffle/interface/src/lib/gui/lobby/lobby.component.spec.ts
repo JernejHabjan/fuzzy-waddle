@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { LobbyComponent } from "./lobby.component";
-import { Component } from "@angular/core";
+import { Component, provideZonelessChangeDetection } from "@angular/core";
+import { Subject } from "rxjs";
+import { ProbableWaffleGameInstanceType, ProbableWaffleGameInstanceVisibility } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PlayerDefinitionTestingComponent } from "./player-definition/player-definition.component.spec";
 import { MapDefinitionTestingComponent } from "./map-definition/map-definition.component.spec";
 import { GameModeDefinitionTestingComponent } from "./game-mode-definition/game-mode-definition.component.spec";
@@ -23,10 +25,14 @@ export class LobbyTestingComponent {}
 describe("ProbableWaffleLobbyLobbyComponent", () => {
   let component: LobbyComponent;
   let fixture: ComponentFixture<LobbyComponent>;
+  let lobbyStateChanges: Subject<void>;
+  let service: typeof gameInstanceClientServiceStub;
 
   beforeEach(async () => {
+    lobbyStateChanges = new Subject<void>();
+    service = { ...gameInstanceClientServiceStub, lobbyStateChanges };
     await TestBed.configureTestingModule({
-      providers: [{ provide: GameInstanceClientService, useValue: gameInstanceClientServiceStub }],
+      providers: [provideZonelessChangeDetection(), { provide: GameInstanceClientService, useValue: service }],
       imports: [LobbyComponent]
     })
       .overrideComponent(LobbyComponent, {
@@ -60,5 +66,19 @@ describe("ProbableWaffleLobbyLobbyComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("refreshes the lobby after a mutable game instance update", async () => {
+    await fixture.whenStable();
+    service.gameInstance = await service.createGameInstance(
+      "Lobby", ProbableWaffleGameInstanceVisibility.Public, ProbableWaffleGameInstanceType.SelfHosted
+    );
+    lobbyStateChanges.next();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("Lobby Chat");
+    service.gameInstance.gameInstanceMetadata.data.type = ProbableWaffleGameInstanceType.Skirmish;
+    lobbyStateChanges.next();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).not.toContain("Lobby Chat");
   });
 });
