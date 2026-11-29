@@ -212,7 +212,8 @@ export class PawnAgentCombat {
     const releasedTargetId =
       currentOrder?.data.pursuitReleasedTargetActorId ??
       this.blackboard.recall<string>(RELEASED_PURSUIT_TARGET_MEMORY_KEY);
-    if (releasedTargetId) {
+    // Standing orders gate targets by their own range and leash, independently of automatic pursuit.
+    if (releasedTargetId && !this.blackboard.getStandingOrder()) {
       const eligibleEnemies = attackableEnemies.filter(
         (enemy) => getActorComponent(enemy, IdComponent)?.id !== releasedTargetId
       );

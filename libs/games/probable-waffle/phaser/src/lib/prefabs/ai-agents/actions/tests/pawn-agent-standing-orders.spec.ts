@@ -55,7 +55,8 @@ function fixture() {
   const movement = {
     moveToLocationByFollowingStaticPath: jest.fn(async () => true),
     moveToActorByAdjustingPathDynamically: jest.fn(() => new Promise<boolean>(() => {})),
-    cancelMovement: jest.fn()
+    cancelMovement: jest.fn(),
+    cancelMovementForStandingOrder: jest.fn()
   };
   jest.mocked(getActorSystem).mockReturnValue(movement as never);
 
@@ -92,7 +93,7 @@ describe("standing pawn orders", () => {
 
     expect(f.combat.attackTarget).toHaveBeenCalledTimes(1);
     expect(f.combat.attackTarget).toHaveBeenCalledWith(f.enemy);
-    expect(f.movement.cancelMovement).toHaveBeenCalledTimes(1);
+    expect(f.movement.cancelMovementForStandingOrder).toHaveBeenCalledTimes(1);
     expect(f.movement.moveToActorByAdjustingPathDynamically).not.toHaveBeenCalled();
     expect(f.movement.moveToLocationByFollowingStaticPath).not.toHaveBeenCalled();
     expect(f.blackboard.getCurrentOrder()).toBe(hold);
@@ -115,6 +116,7 @@ describe("standing pawn orders", () => {
 
     f.blackboard.setData(saved, f.scene);
     f.standing.patrol();
+    expect(f.movement.cancelMovementForStandingOrder).toHaveBeenCalledTimes(2);
     expect(f.movement.moveToLocationByFollowingStaticPath).toHaveBeenLastCalledWith(f.start, undefined, undefined);
   });
 

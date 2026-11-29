@@ -12,9 +12,15 @@ export class PawnAiBlackboard extends Blackboard {
   private currentOrder?: OrderData;
   /** Runtime-only cancellation generation; pending lookups cannot enqueue across replacement or restore. */
   private revision = 0;
+  private standingRevision = 0;
 
   get orderRevision(): number {
     return this.revision;
+  }
+
+  /** Records standing-order replacements even if the new order has already ended when a Move lookup resolves. */
+  get standingOrderRevision(): number {
+    return this.standingRevision;
   }
   private memory: Map<string, any> = new Map();
   private status: "idle" | "executing" | "paused" = "idle";
@@ -91,6 +97,9 @@ export class PawnAiBlackboard extends Blackboard {
   }
 
   overrideOrderQueueAndActiveOrder(orderData: OrderData): void {
+    if (orderData.orderType === OrderType.Patrol || orderData.orderType === OrderType.HoldPosition) {
+      this.standingRevision += 1;
+    }
     const queuedOrders = this.orderQueue.filter((order) => order !== this.currentOrder);
     this.resetCurrentOrder();
     if (queuedOrders.length > 0) this.queuedOrderCancellationHandler?.(queuedOrders);
@@ -153,6 +162,7 @@ export class PawnAiBlackboard extends Blackboard {
   }
   setData(data: Partial<Record<string, any>>, scene: Phaser.Scene): void {
     this.revision += 1;
+    this.standingRevision += 1;
     if (data.orderQueue) {
       this.orderQueue = data.orderQueue.map((order: Record<string, any>) =>
         OrderData.mapFromRecordToOrderDataClass(order, scene)

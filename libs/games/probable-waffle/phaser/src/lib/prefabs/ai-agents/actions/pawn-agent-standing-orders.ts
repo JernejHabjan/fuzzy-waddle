@@ -28,7 +28,7 @@ function tileDistance(a: Vector2Simple, b: Vector2Simple): number {
 /** Standing orders stay active between behavior-tree steps and keep idle auto-acquisition from starting a chase. */
 export class PawnAgentStandingOrders {
   // Only the order owns saved state. A replacement or restored order has a new identity and ignores old results.
-  private holdingOrder?: OrderData;
+  private activeOrder?: OrderData;
   private move?: { order: OrderData; chasing: boolean; result?: boolean; from: Vector2Simple };
 
   constructor(
@@ -39,12 +39,8 @@ export class PawnAgentStandingOrders {
 
   holdPosition(): State {
     const order = this.blackboard.getCurrentOrder();
-    if (this.holdingOrder !== order) {
-      // Also cancels movement on the first step after restoring a Hold snapshot.
-      this.holdingOrder = order;
-      this.move = undefined;
-      getActorSystem(this.actor, MovementSystem)?.cancelMovement();
-    }
+    if (!order) return State.SUCCEEDED;
+    this.beginOrder(order, getActorSystem(this.actor, MovementSystem));
     const target = this.combat.getClosestAttackableVisibleEnemy((enemy) => this.isLive(enemy) && this.inRange(enemy));
     if (target) this.combat.attackTarget(target);
     return State.SUCCEEDED;
@@ -56,7 +52,7 @@ export class PawnAgentStandingOrders {
     const from = getGameObjectCurrentTile(this.actor);
     const movement = getActorSystem(this.actor, MovementSystem);
     if (!order || !state || !from || !movement) return State.SUCCEEDED;
-    if (this.move?.order !== order) this.move = undefined;
+    this.beginOrder(order, movement);
     const clock = getSceneService(this.actor.scene, SimulationTickService);
     const tick =
       clock?.currentTick ?? Math.floor(getSimulationNow(this.actor.scene) / SimulationTickService.TICK_INTERVAL_MS);
@@ -95,6 +91,14 @@ export class PawnAgentStandingOrders {
       this.trackMove(order, false, from, movement.moveToLocationByFollowingStaticPath(destination, undefined, context));
     }
     return State.SUCCEEDED;
+  }
+
+  /** Restored orders must retire an earlier live path before starting from the restored position. */
+  private beginOrder(order: OrderData, movement: MovementSystem | undefined): void {
+    if (this.activeOrder === order) return;
+    this.activeOrder = order;
+    this.move = undefined;
+    movement?.cancelMovementForStandingOrder();
   }
 
   private findPatrolTarget(state: PatrolOrderState, from: Vector2Simple): Phaser.GameObjects.GameObject | null {

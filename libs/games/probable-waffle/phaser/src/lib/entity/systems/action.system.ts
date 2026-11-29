@@ -223,7 +223,7 @@ export class ActionSystem {
         patrol: start && tileVec3 ? { start, destination: { ...tileVec3 }, returning: false } : undefined
       });
       if (orderType === OrderType.Patrol && !action.data.patrol) return false;
-      getActorSystem(this.gameObject, MovementSystem)?.cancelMovement();
+      getActorSystem(this.gameObject, MovementSystem)?.cancelMovementForStandingOrder();
     } else if (orderType) {
       const boundAiPursuit =
         orderType === OrderType.Attack && !!targetGameObject && commandContext?.execution.source === "ai";

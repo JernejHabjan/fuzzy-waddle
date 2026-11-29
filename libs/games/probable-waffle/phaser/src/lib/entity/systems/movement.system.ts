@@ -81,14 +81,18 @@ export class MovementSystem {
         this.runtime.movementOccupancyService?.releaseDestination(actorId);
         const blackboard = getActorComponent(this.gameObject, PawnAiController)?.blackboard;
         const standingAtDispatch = blackboard?.getStandingOrder();
-        const isStandingOrderUnchanged = () => blackboard?.getStandingOrder() === standingAtDispatch;
+        const standingRevision = blackboard?.standingOrderRevision;
+        const mayApplyMove = () =>
+          isGameObjectActiveInActiveScene(this.gameObject) &&
+          blackboard?.standingOrderRevision === standingRevision &&
+          blackboard?.getStandingOrder() === standingAtDispatch;
         const newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(
           cmd.tileVec3,
           cmd.actorIds as ActorId[],
-          isStandingOrderUnchanged
+          mayApplyMove
         );
         // A later standing order can apply while this earlier Move is planning its formation slot.
-        if (!isStandingOrderUnchanged()) {
+        if (!mayApplyMove()) {
           commandBus.reportOutcome(cmd, "cancelled", "cancelled", [actorId]);
           return;
         }
@@ -504,6 +508,14 @@ export class MovementSystem {
     this.movementRequest++;
     this.pathExecution.cancel();
     this.tween.cancelMovement();
+  }
+
+  /** Releases a queued Move's reserved destination when a standing order takes over. */
+  cancelMovementForStandingOrder(): void {
+    this.cancelMovement();
+    this.destinationGeneration++;
+    const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
+    if (actorId) this.runtime.movementOccupancyService?.releaseDestination(actorId);
   }
 
   /** Whether this actor can occupy the requested location using its native movement terrain. */
