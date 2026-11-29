@@ -170,7 +170,7 @@ export class PlayerActionsHandler {
         e.preventDefault();
         break;
       case "KeyH":
-        if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Heal, this.currentSelectedActors);
+        this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
         e.preventDefault();
         break;
       case "KeyP":
@@ -178,7 +178,7 @@ export class PlayerActionsHandler {
         e.preventDefault();
         break;
       case "KeyJ":
-        this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
+        if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Heal, this.currentSelectedActors);
         e.preventDefault();
         break;
       case "KeyS":
@@ -424,8 +424,8 @@ export class PlayerActionsHandler {
     if (playerNumber === undefined) return;
 
     if (orderType === OrderType.Patrol) {
-      const eligible = this.currentSelectedActors.filter((actor) =>
-        canUseStandingOrder(actor) && !!getPatrolStartTile(actor, tileVec3)
+      const eligible = this.currentSelectedActors.filter(
+        (actor) => canUseStandingOrder(actor) && !!getPatrolStartTile(actor, tileVec3)
       );
       const actorIds = this.getOwnedActorIds(eligible, playerNumber);
       if (actorIds.length) {

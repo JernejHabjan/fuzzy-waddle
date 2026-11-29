@@ -504,15 +504,15 @@ export class MovementSystem {
     };
   }
 
-  cancelMovement() {
+  cancelMovement(stopAtSimulationPosition = false) {
     this.movementRequest++;
     this.pathExecution.cancel();
-    this.tween.cancelMovement();
+    this.tween.cancelMovement(stopAtSimulationPosition);
   }
 
   /** Releases a queued Move's reserved destination when a standing order takes over. */
   cancelMovementForStandingOrder(): void {
-    this.cancelMovement();
+    this.cancelMovement(true);
     this.destinationGeneration++;
     const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
     if (actorId) this.runtime.movementOccupancyService?.releaseDestination(actorId);
