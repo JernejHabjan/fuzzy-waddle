@@ -1,3 +1,4 @@
+import { provideZonelessChangeDetection } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ModerationService } from "../../data-access/moderation/moderation.service";
 import { ModerationComponent } from "./moderation.component";
@@ -16,10 +17,10 @@ describe("ModerationComponent", () => {
     jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [ModerationComponent],
-      providers: [{ provide: ModerationService, useValue: moderationService }]
+      providers: [provideZonelessChangeDetection(), { provide: ModerationService, useValue: moderationService }]
     })
       .overrideComponent(ModerationComponent, {
-        set: { imports: [], template: "" }
+        set: { imports: [], template: "{{ queue.pendingReportCount }} / {{ isLoading }}" }
       })
       .compileComponents();
 
@@ -33,5 +34,12 @@ describe("ModerationComponent", () => {
 
     expect(component).toBeTruthy();
     expect(moderationService.getReports).toHaveBeenCalledTimes(1);
+  });
+  it("renders asynchronously loaded reports without another event", async () => {
+    moderationService.getReports.mockResolvedValueOnce({ ...queue, pendingReportCount: 4 });
+    fixture.detectChanges();
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("4 / false");
   });
 });

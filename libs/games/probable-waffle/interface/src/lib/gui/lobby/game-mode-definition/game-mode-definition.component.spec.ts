@@ -45,7 +45,8 @@ describe("GameModeDefinitionComponent", () => {
     const instance = await service.createGameInstance(
       "Lobby", ProbableWaffleGameInstanceVisibility.Public, ProbableWaffleGameInstanceType.SelfHosted
     );
-    instance.gameMode.data.map = Object.values(ProbableWaffleMapEnum)[0];
+    if (!instance.gameMode) throw new Error("Expected game mode");
+    instance.gameMode.data.map = ProbableWaffleMapEnum.RiverCrossing;
     jest.spyOn(instance, "isHost").mockReturnValue(true);
     service.gameInstance = instance;
     const send = jest.spyOn(service, "gameModeChanged");

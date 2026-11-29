@@ -68,7 +68,7 @@ it("renders host changes received by a zoneless multiplayer lobby without a loca
   gameModeEvents.next({ ...event, property: "mapTuning.unitCap", data: { mapTuning: { unitCap: 150 } } });
   await fixture.whenStable();
 
-  expect(instance.gameMode.data.mapTuning.unitCap).toBe(150);
+  expect(instance.gameMode?.data.mapTuning.unitCap).toBe(150);
   expect(unitCap?.value).toBe("150");
 
   metadataEvents.next({ ...event, property: "currentHostUserId", data: { currentHostUserId: "local-player" } });

@@ -1,3 +1,5 @@
+import { provideZonelessChangeDetection } from "@angular/core";
+import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { HomePageComponent } from "./home-page.component";
@@ -19,6 +21,7 @@ describe("HomePageComponent", () => {
       imports: [HomePageComponent, FontAwesomeTestingModule],
       providers: [
         provideRouter([]),
+        provideZonelessChangeDetection(),
         { provide: AuthService, useValue: authServiceStub },
         { provide: ServerHealthService, useValue: serverHealthServiceStub }
       ]
@@ -49,4 +52,16 @@ describe("HomePageComponent", () => {
       expect.arrayContaining([expect.objectContaining({ name: "Trump Defense 2016", route: "trump-defense" })])
     );
   });
+  it("renders account restrictions after the profile loads", async () => {
+    jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValueOnce(true);
+    const profileService = TestBed.inject(CurrentUserProfileService);
+    jest.spyOn(profileService, "getCurrentUserProfile").mockResolvedValueOnce({
+      isBanned: true, bannedUntil: null, moderationNote: "Restricted"
+    } as Awaited<ReturnType<CurrentUserProfileService["getCurrentUserProfile"]>>);
+    await component.ngOnInit();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("Account restricted");
+    expect(fixture.nativeElement.textContent).toContain("Restricted");
+  });
+
 });

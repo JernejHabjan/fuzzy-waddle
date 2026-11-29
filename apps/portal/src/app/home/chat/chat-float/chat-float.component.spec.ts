@@ -1,5 +1,6 @@
 import { provideZonelessChangeDetection } from "@angular/core";
 import { Subject } from "rxjs";
+import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ChatFloatComponent } from "./chat-float.component";
 import { FontAwesomeTestingModule } from "@fortawesome/angular-fontawesome/testing";
@@ -26,7 +27,7 @@ describe("ChatFloatComponent", () => {
   });
 
   it("publishes a listener that resolves after initialization", async () => {
-    const listener = new Subject();
+    const listener = new Subject<ChatMessage>();
     jest.spyOn(chatServiceStub, "getMessageListener").mockResolvedValueOnce(listener);
     await component.ngOnInit();
     expect(component["messageListener"]()).toBe(listener);

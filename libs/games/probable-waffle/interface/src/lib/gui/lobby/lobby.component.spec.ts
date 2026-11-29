@@ -26,7 +26,7 @@ describe("ProbableWaffleLobbyLobbyComponent", () => {
   let component: LobbyComponent;
   let fixture: ComponentFixture<LobbyComponent>;
   let lobbyStateChanges: Subject<void>;
-  let service: typeof gameInstanceClientServiceStub;
+  let service: Omit<typeof gameInstanceClientServiceStub, "lobbyStateChanges"> & { lobbyStateChanges: Subject<void> };
 
   beforeEach(async () => {
     lobbyStateChanges = new Subject<void>();
