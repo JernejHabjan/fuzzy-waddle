@@ -92,6 +92,8 @@ export default class ActorAction extends Phaser.GameObjects.Container {
   // Small shortcut label rendered on top of the button
   private shortcutText?: Phaser.GameObjects.Text;
 
+  private lockIndicator?: Phaser.GameObjects.Graphics;
+
   // Cooldown overlay mask and countdown text
   private cooldownMask?: Phaser.GameObjects.Graphics;
   private cooldownText?: Phaser.GameObjects.Text;
@@ -109,7 +111,11 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.action = setup.action;
     this.onRightClickAction = setup.onRightClick;
     this.setShortcutLabel(setup.shortcut);
-    this.setCooldownProgress(setup.cooldownProgress, setup.cooldownRemaining);
+    this.setLockIndicator(setup.availability === "locked");
+    this.setCooldownProgress(
+      setup.availability === "locked" ? undefined : setup.cooldownProgress,
+      setup.cooldownRemaining
+    );
     this.setAutocastIndicator(setup.autocastEnabled ?? false);
   }
 
@@ -165,6 +171,26 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.game_action_icon.setTint(this.disabled ? 0x666666 : 0xffffff);
     // adjust shortcut alpha too
     this.shortcutText?.setAlpha(this.disabled ? 0.5 : 1);
+  }
+
+  private setLockIndicator(locked: boolean) {
+    if (!locked) {
+      this.lockIndicator?.setVisible(false);
+      return;
+    }
+    if (!this.lockIndicator) {
+      const indicator = this.scene.add.graphics();
+      indicator.setDepth(10);
+      indicator.lineStyle(2, 0xffffff, 1);
+      indicator.strokeRoundedRect(5, -10, 7, 8, 3);
+      indicator.fillStyle(0x222222, 1);
+      indicator.fillRoundedRect(3, -5, 11, 8, 2);
+      indicator.lineStyle(1, 0xffffff, 1);
+      indicator.strokeRoundedRect(3, -5, 11, 8, 2);
+      this.add(indicator);
+      this.lockIndicator = indicator;
+    }
+    this.lockIndicator.setVisible(true);
   }
 
   private setCooldownProgress(progress?: number, remainingMs?: number) {

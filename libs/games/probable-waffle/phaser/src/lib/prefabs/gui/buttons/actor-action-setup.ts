@@ -10,6 +10,7 @@ export type ActorActionSetup = {
     };
   };
   disabled?: boolean;
+  availability?: "ready" | "cooldown" | "locked";
   visible: boolean;
   action?: () => void;
   onRightClick?: () => void;

@@ -739,10 +739,6 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     return index;
   }
 
-  /**
-   * Rebuilds the relevant actor-action controls from the selected actor's current capabilities and requirements.
-   * It disposes obsolete controls, preserves existing command authorities, and keeps UI availability aligned with the shared production/research state.
-   */
   private showSpellIcons(
     actor: Phaser.GameObjects.GameObject,
     allActors: Phaser.GameObjects.GameObject[],
@@ -759,11 +755,6 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
       const isResearched = spellComponent.isSpellResearched(spellType);
 
-      // Hide spells that require research but haven't been researched yet
-      if (!isResearched && spellData.requiresResearch) {
-        return;
-      }
-
       const action = this.actor_actions[index];
       if (!action) {
         console.error("Action button not found at index", index);
@@ -774,8 +765,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       const cooldownRemaining = spellComponent.getCooldownRemaining(spellType);
       const autocastEnabled = spellComponent.isAutocastEnabled(spellType);
 
-      // Use validation state similar to production
       const { disabled, unmetRequirements } = this.getSpellValidationState(spellType, spellComponent);
+      const availability = !isResearched ? "locked" : disabled ? "cooldown" : "ready";
 
       action.setup({
         icon: {
@@ -785,17 +776,19 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         },
         visible: true,
         disabled,
+        availability,
         cooldownProgress: cooldownProgress < 100 ? cooldownProgress : undefined,
         cooldownRemaining: cooldownRemaining > 0 ? cooldownRemaining : undefined,
         autocastEnabled: isResearched && autocastEnabled,
         action: () => {
-          if (disabled) return;
+          if (!spellComponent.isSpellResearched(spellType) || !spellComponent.canCastSpell(spellType)) return;
           // Activate spell cursor for ground-target spells
           if (spellCursor) {
             spellCursor.startCastingSpell.emit(spellType);
           }
         },
         onRightClick: () => {
+          if (!spellComponent.isSpellResearched(spellType)) return;
           // Toggle autocast on right-click
           spellComponent.toggleAutocast(spellType);
           // Update autocast indicator immediately
