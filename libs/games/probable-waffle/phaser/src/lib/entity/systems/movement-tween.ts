@@ -12,7 +12,7 @@ import { ActorTranslateComponent } from "../components/movement/actor-translate-
 import { HealthComponent } from "../components/combat/components/health-component";
 import { RepresentableComponent } from "../components/representable-component";
 import { throttle } from "../../library/throttle";
-import { getInterpolatedSimulationNow } from "../../world/services/simulation-time";
+import { getInterpolatedSimulationNow, getSimulationNow } from "../../world/services/simulation-time";
 import { applyCampaignProgressionModifiers } from "../../campaign/campaign-progression-modifier";
 import { MovementStepBlockedError } from "./movement-step-blocked-error";
 import { MovementStepInterruptedError } from "./movement-step-interrupted-error";
@@ -28,7 +28,7 @@ export class MovementTween {
   // Active movement is driven from interpolated simulation time so visuals freeze
   // with lockstep instead of reaching the tile early and waiting for the next
   // authoritative simulation tick to unlock the following step.
-  private _cancelCurrentMovement?: () => void;
+  private _cancelCurrentMovement?: (stopAtSimulationPosition?: boolean) => void;
 
   constructor(
     private readonly runtime: MovementRuntime,
@@ -112,8 +112,8 @@ export class MovementTween {
     this.runtime.actorTranslateComponent.moveActorToLogicalPosition(logicalTransform);
   };
 
-  cancelMovement() {
-    this._cancelCurrentMovement?.();
+  cancelMovement(stopAtSimulationPosition = false) {
+    this._cancelCurrentMovement?.(stopAtSimulationPosition);
     this._cancelCurrentMovement = undefined;
     const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
     if (actorId) this.runtime.movementOccupancyService?.releaseStep(actorId);
@@ -220,11 +220,12 @@ export class MovementTween {
       );
       const startTransform = { ...logicalTransform };
       const startTime = getInterpolatedSimulationNow(scene);
+      const startSimulationTime = getSimulationNow(scene);
       let settled = false;
 
       const cleanup = () => {
         scene.events.off(Phaser.Scenes.Events.UPDATE, updateMovement);
-        scene.events.off(Phaser.Scenes.Events.SHUTDOWN, cancelMovement);
+        scene.events.off(Phaser.Scenes.Events.SHUTDOWN, shutdownMovement);
         if (this._cancelCurrentMovement === cancelMovement) {
           this._cancelCurrentMovement = undefined;
         }
@@ -250,13 +251,22 @@ export class MovementTween {
         }
       };
 
-      const cancelMovement = () => {
+      const cancelMovement = (stopAtSimulationPosition = false) => {
         if (settled) {
           return;
         }
         settled = true;
         cleanup();
-        if (interruptedStep) this.tweenUpdate({ ...newLogicalTransform });
+        if (stopAtSimulationPosition) {
+          // Hold uses the simulation clock, not a render frame's interpolated position.
+          const elapsed = Math.max(0, getSimulationNow(scene) - startSimulationTime);
+          const progress = duration <= 0 ? 1 : Phaser.Math.Clamp(elapsed / duration, 0, 1);
+          this.tweenUpdate({
+            x: Phaser.Math.Linear(startTransform.x, newLogicalTransform.x, progress),
+            y: Phaser.Math.Linear(startTransform.y, newLogicalTransform.y, progress),
+            z: Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress)
+          });
+        } else if (interruptedStep) this.tweenUpdate({ ...newLogicalTransform });
         if (onStop) {
           onStop();
         } else {
@@ -266,6 +276,8 @@ export class MovementTween {
         if (interruptedStep) reject(interruptedStep);
         else resolve();
       };
+
+      const shutdownMovement = () => cancelMovement();
 
       const updateMovement = () => {
         if (!isGameObjectActiveInActiveScene(this.runtime.gameObject) || !isSceneActive(scene)) {
@@ -290,7 +302,7 @@ export class MovementTween {
       // pauses, so the next path segment cannot be delayed behind a wall-clock tween.
       this._cancelCurrentMovement = cancelMovement;
       scene.events.on(Phaser.Scenes.Events.UPDATE, updateMovement);
-      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, cancelMovement);
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, shutdownMovement);
       updateMovement();
     });
   }

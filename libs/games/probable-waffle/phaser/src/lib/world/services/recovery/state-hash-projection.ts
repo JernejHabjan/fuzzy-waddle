@@ -281,7 +281,7 @@ export class StateHashProjection {
 
   /**
    * Reduce an order object to the deterministic intent that should affect future sim:
-   * order type, stable actor target id, and logical tile target. Volatile runtime
+   * order type, stable actor target id, logical tile target and patrol progress. Volatile runtime
    * references and bookkeeping fields are intentionally excluded from the hash.
    */
   private summarizeOrderForHash(order: unknown): StableSerializable {
@@ -303,7 +303,8 @@ export class StateHashProjection {
       orderType: this.toStableScalar(orderRecord.orderType),
       data: {
         targetGameObjectId: this.toStableScalar(data?.targetGameObjectId),
-        targetTileLocation
+        targetTileLocation,
+        ...(data?.patrol ? { patrol: this.toStableSerializable(data.patrol) } : {})
       }
     };
   }
