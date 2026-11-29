@@ -641,6 +641,57 @@ describe("movement facade boundaries", () => {
     expect(f.occupancy.releaseDestination).toHaveBeenCalledWith("actor:1");
   });
 
+  it("does not admit an older Move after Hold replaced it and was then stopped", async () => {
+    const f = fixture();
+    const board = new PawnAiBlackboard();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === PawnAiController ? ({ blackboard: board } as never) : lookup?.(actor, component)
+      );
+    let finishFormation: (() => void) | undefined;
+    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockImplementationOnce(
+      (_actor, destination) =>
+        new Promise((resolve) => {
+          finishFormation = () => resolve([{ x: 0, y: 0 }, destination]);
+        })
+    );
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1", "actor:2"],
+      queue: false,
+      tileVec3: { x: 1, y: 0, z: 0 },
+      worldVec3: { x: 1, y: 0, z: 0 }
+    } satisfies MoveCommand;
+
+    const pendingMove = f.deliver(command);
+    const hold = new OrderData(OrderType.HoldPosition);
+    board.applyPlayerOrder(hold, false);
+    board.setCurrentOrder(hold);
+    board.resetCurrentOrder();
+    board.popCurrentOrderFromQueue();
+    if (!finishFormation) throw new Error("formation_path_not_pending");
+    finishFormation();
+    await pendingMove;
+
+    expect(f.occupancy.reserveDestination).not.toHaveBeenCalled();
+    expect(board.peekNextPlayerOrder()).toBeUndefined();
+    expect(f.commandBus.reportOutcome).toHaveBeenCalledWith(command, "cancelled", "cancelled", ["actor:1"]);
+  });
+
+  it("releases the previous Move reservation when a standing order interrupts movement", () => {
+    const f = fixture();
+    const stop = jest.spyOn(f.system, "cancelMovement");
+
+    f.system.cancelMovementForStandingOrder();
+
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(f.occupancy.releaseDestination).toHaveBeenCalledWith("actor:1");
+  });
+
   it("keeps direct non-pawn outcomes and native formation failure reporting", async () => {
     const f = fixture(),
       command = {

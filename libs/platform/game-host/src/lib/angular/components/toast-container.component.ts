@@ -1,15 +1,13 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import type { OnInit } from "@angular/core";
-import { NgClass } from "@angular/common";
-import { type Toast, ToastService } from "../services/toast.service";
+import { AsyncPipe, NgClass } from "@angular/common";
+import { ToastService } from "../services/toast.service";
 
 @Component({
   selector: "app-toast-container",
-  standalone: true,
-  imports: [NgClass],
+  imports: [AsyncPipe, NgClass],
   template: `
     <div class="toast-container position-fixed top-0 end-0 p-3">
-      @for (toast of toasts; track toast) {
+      @for (toast of toasts$ | async; track toast.id) {
         <div
           class="toast show"
           [ngClass]="'bg-' + toast.type + ' text-light'"
@@ -26,7 +24,7 @@ import { type Toast, ToastService } from "../services/toast.service";
       }
     </div>
   `,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
       .toast-container {
@@ -35,16 +33,9 @@ import { type Toast, ToastService } from "../services/toast.service";
     `
   ]
 })
-export class ToastContainerComponent implements OnInit {
-  toasts: Toast[] = [];
-
+export class ToastContainerComponent {
   private readonly toastService = inject(ToastService);
-
-  ngOnInit(): void {
-    this.toastService.getToasts().subscribe((toasts) => {
-      this.toasts = toasts;
-    });
-  }
+  protected readonly toasts$ = this.toastService.getToasts();
 
   removeToast(id: number): void {
     this.toastService.remove(id);
