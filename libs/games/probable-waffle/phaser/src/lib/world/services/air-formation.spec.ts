@@ -33,6 +33,12 @@ describe("getAirFormationCandidates", () => {
     ).toBe(true);
   });
 
+  it("expands around the nearest map tile when the anchor is far outside the bounds", () => {
+    expect(getAirFormationCandidates({ x: -100, y: -100 }, bounds, 1)).toEqual(
+      getAirFormationCandidates({ x: 0, y: 0 }, bounds, 1)
+    );
+  });
+
   it("assigns the same unique slots when command selection order changes", () => {
     const candidates = getAirFormationCandidates({ x: 2, y: 2 }, bounds, 1);
 

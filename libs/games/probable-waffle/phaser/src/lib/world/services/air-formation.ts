@@ -27,6 +27,11 @@ export function getAirFormationCandidates(
 ): Vector2Simple[] {
   const candidates: Vector2Simple[] = [];
   const seen = new Set<string>();
+  // Expand from the nearest valid tile, even when the requested anchor is far outside the map.
+  anchor = {
+    x: Math.min(Math.max(anchor.x, bounds.minX), bounds.maxX),
+    y: Math.min(Math.max(anchor.y, bounds.minY), bounds.maxY)
+  };
 
   for (let radius = 0; radius <= maxRadius; radius++) {
     if (radius === 0) {
