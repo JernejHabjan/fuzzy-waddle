@@ -4,13 +4,14 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import test from "node:test";
 import { parseArguments, runAgentCommand, writePacket } from "./run-agent-command.mjs";
+import { inspectSourceStructure } from "./repository-inspection.mjs";
 
 const inspection = {
   provenance: { revision: "a".repeat(40), worktreeStatus: [] },
   runtime: { node: "v24.0.0", packageManager: "pnpm@11.14.0", nxProjectCount: 1 },
   projects: [{ name: "portal", path: "apps/portal/project.json", targets: ["lint"] }],
   indexes: ["source-index.md"],
-  sourceStructure: { baseline: "baseline/pinned-reference-implementation.json", legacyEntries: 1, changedBaselinedFiles: [] },
+  sourceStructure: { exemptions: "legacy-source-paths.txt", legacyEntries: 1, changedExemptFiles: [] },
   adapters: [
     {
       id: "generic",
@@ -20,6 +21,13 @@ const inspection = {
     }
   ]
 };
+
+test("reports changed paths using the fixed source exemptions", () => {
+  const existing = "tools/eslint-plugin-fuzzy-waddle/index.cjs";
+  const result = inspectSourceStructure(process.cwd(), [` M ${existing}`, "?? tools/new-file.mjs"]);
+  assert.ok(result.legacyEntries > 0);
+  assert.deepEqual(result.changedExemptFiles, [existing]);
+});
 
 test("parses only supported bounded commands", () => {
   assert.deepEqual(parseArguments(["doctor"]), {

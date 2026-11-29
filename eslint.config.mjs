@@ -14,6 +14,10 @@ export default [
   ...nx.configs["flat/base"],
   { plugins: { "fuzzy-waddle": eslintPluginFuzzyWaddle } },
   {
+    files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
+    rules: { "fuzzy-waddle/source-structure-limits": "error" }
+  },
+  {
     files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
     rules: {
       "fuzzy-waddle/require-phaser-import": "error",

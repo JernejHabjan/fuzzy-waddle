@@ -197,9 +197,9 @@ function summarize(options, inspection, plan, selection, execution) {
   const adapterSummary = inspection.adapters.map((adapter) => adapter.id).join(",");
   const sourceStructure = inspection.sourceStructure;
   const structureSummary = [
-    `baseline=${sourceStructure.baseline}`,
+    `exemptions=${sourceStructure.exemptions}`,
     `legacyEntries=${sourceStructure.legacyEntries}`,
-    `changed=${sourceStructure.changedBaselinedFiles.length}`
+    `changed=${sourceStructure.changedExemptFiles.length}`
   ].join(" ");
   const lines = [
     `AGENT ${command} status=passed revision=${inspection.provenance.revision}`,

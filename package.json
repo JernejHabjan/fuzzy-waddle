@@ -25,7 +25,6 @@
     "lint": "nx run-many --all --target=lint",
     "lint-fix": "nx run-many --all --target=lint --fix",
     "lint-staged": "nx run-many --all --target=lint --with-deps",
-    "lint:source-structure:baseline": "node tools/source-quality/generate-source-structure-baseline.mjs",
     "format": "nx format:write",
     "format:write": "nx format:write",
     "format:check": "nx format:check",

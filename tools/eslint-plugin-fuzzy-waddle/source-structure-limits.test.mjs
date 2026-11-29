@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
-import { Linter } from "eslint";
+import { ESLint, Linter } from "eslint";
 
 const require = createRequire(import.meta.url);
 const plugin = require("./index.cjs");
@@ -38,6 +38,26 @@ test("rejects source, function, line-width, and declaration limit violations", (
 
   const declarations = verify("class First {}\nclass Second {}\n");
   assert.match(declarations[0]?.message ?? "", /one substantive top-level/u);
+});
+
+test("exempts existing paths regardless of content while enforcing new paths", () => {
+  const oversized = Array.from({ length: 401 }, (_, index) => `const value${index} = ${index};`).join("\n");
+  assert.deepEqual(verify(oversized, "tools/eslint-plugin-fuzzy-waddle/source-structure-limits.test.mjs"), []);
+  assert.match(verify(oversized, "tools/source-quality/new-file.mjs")[0]?.message ?? "", /maximum is 400/u);
+});
+
+test("shared configuration applies the rule to new files and exempts existing ones", async () => {
+  const eslint = new ESLint();
+  const source = Array.from({ length: 401 }, (_, index) => `export const value${index} = ${index};`).join("\n");
+  const [existing] = await eslint.lintText(source, {
+    filePath: "tools/eslint-plugin-fuzzy-waddle/source-structure-limits.test.mjs"
+  });
+  const [added] = await eslint.lintText(source, { filePath: "tools/eslint-plugin-fuzzy-waddle/new-source.mjs" });
+  assert.equal(
+    existing.messages.some((message) => message.ruleId === "fuzzy-waddle/source-structure-limits"),
+    false
+  );
+  assert.ok(added.messages.some((message) => message.ruleId === "fuzzy-waddle/source-structure-limits"));
 });
 
 test("excludes comment-only lines from source and function limits", () => {

@@ -80,16 +80,16 @@ function inspectIndexes(root, indexes) {
   });
 }
 
-function inspectSourceStructure(root, worktreeStatus) {
-  const path = "tools/eslint-plugin-fuzzy-waddle/source-structure-baseline.json";
-  const baseline = readJson(root, path);
-  const entries = Object.entries(baseline);
-  if (entries.some(([file, digest]) => file.startsWith("../") || !/^[0-9a-f]{64}$/u.test(digest)))
-    throw new Error("invalid_source_structure_baseline");
-  const changedBaselinedFiles = worktreeStatus
+export function inspectSourceStructure(root, worktreeStatus) {
+  const path = "tools/eslint-plugin-fuzzy-waddle/legacy-source-paths.txt";
+  const entries = readFileSync(resolveInside(root, path), "utf8").split(/\r?\n/u).filter(Boolean);
+  if (entries.some((file) => file.startsWith("../") || isAbsolute(file)) || new Set(entries).size !== entries.length)
+    throw new Error("invalid_source_structure_exemptions");
+  const exemptions = new Set(entries);
+  const changedExemptFiles = worktreeStatus
     .map((entry) => entry.slice(3).split(" -> ").at(-1))
-    .filter((file) => Object.hasOwn(baseline, file));
-  return { baseline: path, legacyEntries: entries.length, changedBaselinedFiles };
+    .filter((file) => exemptions.has(file));
+  return { exemptions: path, legacyEntries: entries.length, changedExemptFiles };
 }
 
 function inspectAdapters(root, adapters, projects) {
