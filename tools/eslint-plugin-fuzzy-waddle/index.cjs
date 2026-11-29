@@ -3,8 +3,21 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
+// The installed package can live under node_modules, while IDEs can start ESLint in a project subdirectory.
+function findWorkspaceRoot(start) {
+  let directory = start;
+  for (;;) {
+    if (fs.existsSync(path.join(directory, "nx.json"))) return directory;
+    const parent = path.dirname(directory);
+    if (parent === directory) return null;
+    directory = parent;
+  }
+}
+
+const workspaceRoot = findWorkspaceRoot(process.cwd()) ?? findWorkspaceRoot(__dirname);
+if (!workspaceRoot) throw new Error("Could not find the Fuzzy Waddle workspace root for the ESLint plugin.");
 const sourceStructureBaseline = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "tools/eslint-plugin-fuzzy-waddle/source-structure-baseline.json"), "utf8")
+  fs.readFileSync(path.join(workspaceRoot, "tools/eslint-plugin-fuzzy-waddle/source-structure-baseline.json"), "utf8")
 );
 
 const sourceDeclarationTypes = new Set([
@@ -33,7 +46,7 @@ function countNonCommentLines(maskedSource, range) {
 }
 
 function sourcePath(filename) {
-  return path.relative(process.cwd(), filename).split(path.sep).join("/");
+  return path.relative(workspaceRoot, filename).split(path.sep).join("/");
 }
 
 function isBaselined(filename, sourceText) {
