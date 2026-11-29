@@ -1,14 +1,6 @@
 packages:
   - 'apps/**'
   - 'libs/**'
-supportedArchitectures:
-  os:
-    - current
-  cpu:
-    - current
-  libc:
-    - current
-    - glibc
 strictDepBuilds: true
 allowBuilds:
   '@nestjs/core@11.1.18': true
