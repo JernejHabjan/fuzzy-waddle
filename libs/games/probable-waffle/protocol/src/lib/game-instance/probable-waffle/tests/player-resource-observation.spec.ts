@@ -28,7 +28,7 @@ describe("native player resource observation", () => {
       }
     );
     f.player.addResources({ wood: 1 });
-    expect(f.player.getResources().wood).toBe(205);
+    expect(f.player.getResources().wood).toBe(505);
     expect(f.losses).toContain("recipient_mutation_listener_failed");
     extra();
     f.release();
@@ -49,16 +49,16 @@ describe("native player resource observation", () => {
     ]);
     expect(f.events[0]?.request).toBe(request);
     expect(f.events[0]?.operation).toBe(f.events[1]?.operation);
-    expect(f.events[1]).toMatchObject({ before: { wood: 200 }, after: { wood: 207 }, bindingValid: true });
+    expect(f.events[1]).toMatchObject({ before: { wood: 500 }, after: { wood: 507 }, bindingValid: true });
     expect(f.losses).toEqual([]);
     f.release();
   });
   it("records native rejection without any partial resource deduction", () => {
     const f = fixture();
-    expect(() => f.player.payAllResources({ wood: 1, food: 201 })).toThrow("Not enough resources");
-    expect(f.player.getResources().wood).toBe(200);
+    expect(() => f.player.payAllResources({ wood: 1, food: 501 })).toThrow("Not enough resources");
+    expect(f.player.getResources().wood).toBe(500);
     expect(f.events).toHaveLength(2);
-    expect(f.events[1]).toMatchObject({ phase: "threw", after: { wood: 200, food: 200 } });
+    expect(f.events[1]).toMatchObject({ phase: "threw", after: { wood: 500, food: 500 } });
     expect(f.losses).toContain("recipient_mutation_incomplete");
     f.release();
   });
@@ -79,7 +79,7 @@ describe("native player resource observation", () => {
       }
     );
     f.player.addResources({ wood: 1 });
-    expect(f.player.getResources().wood).toBe(203);
+    expect(f.player.getResources().wood).toBe(503);
     expect(f.losses).toContain("recipient_mutation_reentrancy");
     let woodBeforeReset: number | undefined;
     const reset = PlayerResourceObservation.subscribe(
@@ -90,9 +90,9 @@ describe("native player resource observation", () => {
       }
     );
     f.player.playerState.resetData();
-    expect(woodBeforeReset).toBe(203);
+    expect(woodBeforeReset).toBe(503);
     expect(f.losses).toContain("recipient_state_reset");
-    expect(() => f.player.payResources(ResourceType.Wood, 201)).toThrow("Not enough resources");
+    expect(() => f.player.payResources(ResourceType.Wood, 501)).toThrow("Not enough resources");
     reset();
     extra();
     f.release();
@@ -122,6 +122,6 @@ describe("native player resource observation", () => {
     rejected();
     f.release();
     f.player.addResources({ wood: 1 });
-    expect(f.player.getResources().wood).toBe(203);
+    expect(f.player.getResources().wood).toBe(503);
   });
 });
