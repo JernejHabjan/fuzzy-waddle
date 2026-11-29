@@ -7,6 +7,7 @@ import { getActorComponent } from "../../../../../data/actor-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { ResourceSourceComponent } from "../../../../../entity/components/resource/resource-source-component";
 import { GathererComponent } from "../../../../../entity/components/resource/gatherer-component";
+import { BuilderComponent } from "../../../../../entity/components/construction/builder-component";
 import { getPwActorDefinition } from "../../../../../prefabs/definitions/actor-definitions";
 import { emitResource, getPlayer } from "../../../../../data/scene-data";
 import { AI_RUNTIME_RECOVERY_SETUP_EVENT, type AiRuntimeRecoverySetup } from "./ai-runtime-recovery-setup";
@@ -38,16 +39,10 @@ export function applyAiRuntimeRecoveryStart(scene: ProbableWaffleScene, branch: 
     sources.push({ actorId, resourceType: source.getResourceType(), available: source.getCurrentResources(), renewable: false });
   }
   if (!sources.length) throw new Error("recovery_setup_source_inventory_missing");
-  const workerConstructable = new Set<ObjectNames>();
   const workerBuilderDef = getPwActorDefinition(workerObjectName, null)?.components?.builder?.constructableBuildings;
-  if (workerBuilderDef) {
-    for (const building of workerBuilderDef.buildings ?? []) workerConstructable.add(building);
-    for (const category of workerBuilderDef.categories ?? []) {
-      for (const group of category.buildings ?? []) {
-        for (const building of group.buildings ?? []) workerConstructable.add(building);
-      }
-    }
-  }
+  const workerConstructable = new Set<ObjectNames>(
+    workerBuilderDef ? BuilderComponent.getFlatConstructableBuildings(workerBuilderDef) : []
+  );
   const steps: AiRuntimeRecoverySetup["steps"][number][] = [], visited = new Set<ObjectNames>();
   const existing = new Set(self.map((actor) => actor.name));
   const price = (name: ObjectNames) => {
