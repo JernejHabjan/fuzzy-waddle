@@ -44,9 +44,9 @@ test("shared configuration warns for both existing and new files", async () => {
   const eslint = new ESLint();
   const source = Array.from({ length: 401 }, (_, index) => `export const value${index} = ${index};`).join("\n");
   const [existing] = await eslint.lintText(source, {
-    filePath: "tools/eslint-plugin-fuzzy-waddle/source-structure-limits.test.mjs"
+    filePath: "apps/api/src/app/achievements/achievements.service.ts"
   });
-  const [added] = await eslint.lintText(source, { filePath: "tools/eslint-plugin-fuzzy-waddle/new-source.mjs" });
+  const [added] = await eslint.lintText(source, { filePath: "apps/api/src/app/achievements/new-source.ts" });
   for (const result of [existing, added]) {
     const warning = result.messages.find((message) => message.ruleId === "fuzzy-waddle/source-structure-limits");
     assert.equal(warning?.severity, 1);
