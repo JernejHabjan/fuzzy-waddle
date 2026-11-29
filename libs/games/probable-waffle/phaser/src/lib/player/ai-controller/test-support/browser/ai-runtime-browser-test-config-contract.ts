@@ -1,4 +1,13 @@
+import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiRuntimePresetWorld } from "../presets/setup/ai-runtime-preset-world";
+
+/** Default starting resources for AI runtime scenarios when a scenario does not override startingResources. */
+export const AI_SCENARIO_DEFAULT_STARTING_RESOURCES: Readonly<Record<ResourceType, number>> = {
+  [ResourceType.Food]: 200,
+  [ResourceType.Wood]: 200,
+  [ResourceType.Stone]: 200,
+  [ResourceType.Minerals]: 200
+};
 
 /** Explicit developer-harness input. Ordinary skirmish navigation never creates this value. */
 export interface AiRuntimeBrowserTestConfig {
@@ -6,6 +15,8 @@ export interface AiRuntimeBrowserTestConfig {
   readonly enabled: true;
   readonly seed: number;
   readonly startPaused: true;
+  /** Optional per-scenario starting resources applied to all players before boot; omitted resources default to 200. */
+  readonly startingResources?: Readonly<Partial<Record<ResourceType, number>>>;
   /** Explicit raw authority diagnostics; this does not enable a production oracle or preset brain state. */
   readonly captureProduction?: true;
   /** Diagnostic trace stores movement completion and admitted route orders without the production ledger. */
@@ -15,4 +26,16 @@ export interface AiRuntimeBrowserTestConfig {
   /** Decision-boundary tactical facts without subscribing to every combat event. */
   readonly captureTactics?: true;
   readonly presetWorld?: AiRuntimePresetWorld;
+}
+
+export function resolveAiScenarioStartingResources(
+  config: Pick<AiRuntimeBrowserTestConfig, "startingResources">
+): Record<ResourceType, number> {
+  return {
+    [ResourceType.Food]: config.startingResources?.[ResourceType.Food] ?? AI_SCENARIO_DEFAULT_STARTING_RESOURCES[ResourceType.Food],
+    [ResourceType.Wood]: config.startingResources?.[ResourceType.Wood] ?? AI_SCENARIO_DEFAULT_STARTING_RESOURCES[ResourceType.Wood],
+    [ResourceType.Stone]: config.startingResources?.[ResourceType.Stone] ?? AI_SCENARIO_DEFAULT_STARTING_RESOURCES[ResourceType.Stone],
+    [ResourceType.Minerals]:
+      config.startingResources?.[ResourceType.Minerals] ?? AI_SCENARIO_DEFAULT_STARTING_RESOURCES[ResourceType.Minerals]
+  };
 }

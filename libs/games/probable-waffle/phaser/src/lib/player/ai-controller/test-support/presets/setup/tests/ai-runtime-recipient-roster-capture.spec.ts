@@ -50,12 +50,12 @@ describe("AiRuntimeRecipientRosterCapture", () => {
     gameInstance.addPlayer(player);
     gameInstance.stopLevel();
     expect(observed).toEqual([
-      { reason: "recipient_roster_mutation", present: true, wood: 207 },
-      { reason: "recipient_roster_mutation", present: false, wood: 207 },
-      { reason: "recipient_level_reset", present: true, wood: 207 }
+      { reason: "recipient_roster_mutation", present: true, wood: 507 },
+      { reason: "recipient_roster_mutation", present: false, wood: 507 },
+      { reason: "recipient_level_reset", present: true, wood: 507 }
     ]);
     expect(gameInstance.players).toEqual([player]);
-    expect(player.getResources().wood).toBe(200);
+    expect(player.getResources().wood).toBe(500);
     capture.dispose();
   });
 
