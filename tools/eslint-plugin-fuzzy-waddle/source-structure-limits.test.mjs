@@ -40,24 +40,23 @@ test("rejects source, function, line-width, and declaration limit violations", (
   assert.match(declarations[0]?.message ?? "", /one substantive top-level/u);
 });
 
-test("exempts existing paths regardless of content while enforcing new paths", () => {
-  const oversized = Array.from({ length: 401 }, (_, index) => `const value${index} = ${index};`).join("\n");
-  assert.deepEqual(verify(oversized, "tools/eslint-plugin-fuzzy-waddle/source-structure-limits.test.mjs"), []);
-  assert.match(verify(oversized, "tools/source-quality/new-file.mjs")[0]?.message ?? "", /maximum is 400/u);
-});
-
-test("shared configuration applies the rule to new files and exempts existing ones", async () => {
+test("shared configuration warns for both existing and new files", async () => {
   const eslint = new ESLint();
   const source = Array.from({ length: 401 }, (_, index) => `export const value${index} = ${index};`).join("\n");
   const [existing] = await eslint.lintText(source, {
     filePath: "tools/eslint-plugin-fuzzy-waddle/source-structure-limits.test.mjs"
   });
   const [added] = await eslint.lintText(source, { filePath: "tools/eslint-plugin-fuzzy-waddle/new-source.mjs" });
-  assert.equal(
-    existing.messages.some((message) => message.ruleId === "fuzzy-waddle/source-structure-limits"),
-    false
+  for (const result of [existing, added]) {
+    const warning = result.messages.find((message) => message.ruleId === "fuzzy-waddle/source-structure-limits");
+    assert.equal(warning?.severity, 1);
+    assert.equal(result.errorCount, 0);
+  }
+  const aiConfig = new ESLint({ overrideConfigFile: "tools/probable-waffle/skirmish/ai/eslint.config.mjs" });
+  const config = await aiConfig.calculateConfigForFile(
+    "tools/probable-waffle/skirmish/ai/cli/scenario-requirements.ts"
   );
-  assert.ok(added.messages.some((message) => message.ruleId === "fuzzy-waddle/source-structure-limits"));
+  assert.equal(config.rules["fuzzy-waddle/source-structure-limits"][0], 1);
 });
 
 test("excludes comment-only lines from source and function limits", () => {

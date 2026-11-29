@@ -195,17 +195,10 @@ function standardSelection(inspection, plan, options) {
 function summarize(options, inspection, plan, selection, execution) {
   const command = options.command;
   const adapterSummary = inspection.adapters.map((adapter) => adapter.id).join(",");
-  const sourceStructure = inspection.sourceStructure;
-  const structureSummary = [
-    `exemptions=${sourceStructure.exemptions}`,
-    `legacyEntries=${sourceStructure.legacyEntries}`,
-    `changed=${sourceStructure.changedExemptFiles.length}`
-  ].join(" ");
   const lines = [
     `AGENT ${command} status=passed revision=${inspection.provenance.revision}`,
     `RUNTIME node=${inspection.runtime.node} package=${inspection.runtime.packageManager} nxProjects=${inspection.runtime.nxProjectCount}`,
-    `OWNERS projects=${inspection.projects.length} indexes=${inspection.indexes.length} adapters=${adapterSummary}`,
-    `STRUCTURE ${structureSummary}`
+    `OWNERS projects=${inspection.projects.length} indexes=${inspection.indexes.length} adapters=${adapterSummary}`
   ];
   if (command === "verify" || command === "scenario") {
     lines.push(

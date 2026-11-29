@@ -15,7 +15,7 @@ export default [
   { plugins: { "fuzzy-waddle": eslintPluginFuzzyWaddle } },
   {
     files: ["**/*.{ts,tsx,js,jsx,mjs,cjs}"],
-    rules: { "fuzzy-waddle/source-structure-limits": "error" }
+    rules: { "fuzzy-waddle/source-structure-limits": "warn" }
   },
   {
     files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],

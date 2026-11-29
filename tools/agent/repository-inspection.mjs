@@ -13,7 +13,6 @@ export function inspectRepository(root, { execute = runCommand } = {}) {
     runtime: inspectRuntime(root, packageJson, execute),
     projects,
     indexes: inspectIndexes(root, registry.indexes),
-    sourceStructure: inspectSourceStructure(root, provenance.worktreeStatus),
     adapters: inspectAdapters(root, registry.adapters, projects)
   };
 }
@@ -78,18 +77,6 @@ function inspectIndexes(root, indexes) {
     if (!statSync(target).isFile()) throw new Error(`missing_source_index:${path}`);
     return path;
   });
-}
-
-export function inspectSourceStructure(root, worktreeStatus) {
-  const path = "tools/eslint-plugin-fuzzy-waddle/legacy-source-paths.txt";
-  const entries = readFileSync(resolveInside(root, path), "utf8").split(/\r?\n/u).filter(Boolean);
-  if (entries.some((file) => file.startsWith("../") || isAbsolute(file)) || new Set(entries).size !== entries.length)
-    throw new Error("invalid_source_structure_exemptions");
-  const exemptions = new Set(entries);
-  const changedExemptFiles = worktreeStatus
-    .map((entry) => entry.slice(3).split(" -> ").at(-1))
-    .filter((file) => exemptions.has(file));
-  return { exemptions: path, legacyEntries: entries.length, changedExemptFiles };
 }
 
 function inspectAdapters(root, adapters, projects) {

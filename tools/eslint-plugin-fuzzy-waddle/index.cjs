@@ -1,14 +1,6 @@
 "use strict";
 
-const fs = require("node:fs");
 const path = require("node:path");
-// Fixed snapshot of source files predating the rule; edits do not change their exemption.
-const legacySourcePaths = new Set(
-  fs
-    .readFileSync(path.join(process.cwd(), "tools/eslint-plugin-fuzzy-waddle/legacy-source-paths.txt"), "utf8")
-    .split(/\r?\n/u)
-    .filter(Boolean)
-);
 
 const sourceDeclarationTypes = new Set([
   "ClassDeclaration",
@@ -35,10 +27,6 @@ function countNonCommentLines(maskedSource, range) {
     .filter((line) => line.trim().length > 0).length;
 }
 
-function sourcePath(filename) {
-  return path.relative(process.cwd(), filename).split(path.sep).join("/");
-}
-
 function isGeneratedOrDeclarationFile(filename) {
   const normalized = filename.split(path.sep).join("/");
   return normalized.endsWith(".d.ts") || normalized.includes("/generated/") || normalized.includes("/vendor/");
@@ -56,8 +44,6 @@ module.exports = {
         const sourceCode = context.sourceCode;
         const filename = context.getFilename();
         if (filename === "<input>" || isGeneratedOrDeclarationFile(filename)) return {};
-        if (legacySourcePaths.has(sourcePath(filename))) return {};
-
         const maskedSource = maskComments(sourceCode);
         const functionNodes = [];
 
