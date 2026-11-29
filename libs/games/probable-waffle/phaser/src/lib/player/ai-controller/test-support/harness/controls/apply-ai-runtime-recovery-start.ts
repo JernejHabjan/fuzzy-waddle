@@ -7,6 +7,7 @@ import { getActorComponent } from "../../../../../data/actor-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { ResourceSourceComponent } from "../../../../../entity/components/resource/resource-source-component";
 import { GathererComponent } from "../../../../../entity/components/resource/gatherer-component";
+import { BuilderComponent } from "../../../../../entity/components/construction/builder-component";
 import { getPwActorDefinition } from "../../../../../prefabs/definitions/actor-definitions";
 import { emitResource, getPlayer } from "../../../../../data/scene-data";
 import { AI_RUNTIME_RECOVERY_SETUP_EVENT, type AiRuntimeRecoverySetup } from "./ai-runtime-recovery-setup";
@@ -38,6 +39,10 @@ export function applyAiRuntimeRecoveryStart(scene: ProbableWaffleScene, branch: 
     sources.push({ actorId, resourceType: source.getResourceType(), available: source.getCurrentResources(), renewable: false });
   }
   if (!sources.length) throw new Error("recovery_setup_source_inventory_missing");
+  const workerBuilderDef = getPwActorDefinition(workerObjectName, null)?.components?.builder?.constructableBuildings;
+  const workerConstructable = new Set<ObjectNames>(
+    workerBuilderDef ? BuilderComponent.getFlatConstructableBuildings(workerBuilderDef) : []
+  );
   const steps: AiRuntimeRecoverySetup["steps"][number][] = [], visited = new Set<ObjectNames>();
   const existing = new Set(self.map((actor) => actor.name));
   const price = (name: ObjectNames) => {
@@ -49,6 +54,12 @@ export function applyAiRuntimeRecoveryStart(scene: ProbableWaffleScene, branch: 
     if (!cost || Object.values(cost).some((amount) => amount === undefined || !Number.isFinite(amount) || amount < 0))
       throw new Error("recovery_setup_missing_definition_price");
     for (const required of definition?.components?.requirements?.actors ?? []) price(required);
+    for (const required of definition?.components?.buildingPrerequisites?.requiresAllOf ?? []) price(required);
+    const anyOf = definition?.components?.buildingPrerequisites?.requiresAnyOf ?? [];
+    if (anyOf.length > 0 && !anyOf.some((candidate) => existing.has(candidate))) {
+      const preferred = anyOf.find((candidate) => workerConstructable.has(candidate)) ?? anyOf[0]!;
+      price(preferred);
+    }
     steps.push({ objectName: name, cost: { ...cost } });
     existing.add(name);
     visited.delete(name);

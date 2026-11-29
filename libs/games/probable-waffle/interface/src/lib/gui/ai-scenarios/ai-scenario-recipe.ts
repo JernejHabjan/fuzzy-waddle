@@ -1,3 +1,4 @@
+import type { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiRuntimePresetWorld } from "../main/ai-runtime-browser-test-host";
 
 /** Only the authored setup and lobby inputs are consumed during visual playback. */
@@ -31,6 +32,7 @@ export interface AiScenarioVariant {
   readonly difficulty: "Easy" | "Normal" | "Hard";
   readonly setupRationale?: string;
   readonly requiresMultiplayer?: boolean;
+  readonly startingResources?: Readonly<Partial<Record<ResourceType, number>>>;
   readonly presetWorld?: Omit<AiRuntimePresetWorld, "provenance">;
   readonly perturbations?: readonly unknown[];
   readonly lobbyTeams?: readonly { readonly playerNumber: number; readonly team: number }[];

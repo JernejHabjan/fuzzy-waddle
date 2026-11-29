@@ -11,7 +11,11 @@ export const AI_RUNTIME_BROWSER_TEST_CONFIG_KEY = "fuzzy-waddle:ai-runtime-brows
 export const AI_RUNTIME_BROWSER_TEST_HOST_KEY = "__fuzzyWaddleAiRuntimeBrowserTest";
 
 export type { AiRuntimeBrowserInitialState } from "./ai-runtime-browser-initial-state";
-export type { AiRuntimeBrowserTestConfig } from "./ai-runtime-browser-test-config-contract";
+export {
+  AI_SCENARIO_DEFAULT_STARTING_RESOURCES,
+  resolveAiScenarioStartingResources,
+  type AiRuntimeBrowserTestConfig
+} from "./ai-runtime-browser-test-config-contract";
 export type { AiRuntimeBrowserTestHost } from "./ai-runtime-browser-test-host";
 export type { AiRuntimePresetApplication } from "../presets/setup/ai-runtime-preset-application";
 export type { AiRuntimePresetWorld } from "../presets/setup/ai-runtime-preset-world";

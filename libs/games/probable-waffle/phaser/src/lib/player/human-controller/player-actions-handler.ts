@@ -4,7 +4,7 @@ import { OrderType } from "../../ai/order-type";
 import { CursorHandler, CursorType } from "./cursor.handler";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { canActorTraverseTile } from "../../data/game-object-helper";
+import { canActorTraverseTile, getGameObjectCurrentTile } from "../../data/game-object-helper";
 import { getCurrentPlayerNumber, listenToSelectionEvents } from "../../data/scene-data";
 import { SingleSelectionHandler } from "./single-selection.handler";
 import { BehaviorSubject, Subscription } from "rxjs";
@@ -14,6 +14,7 @@ import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-con
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import { BuildingCursor } from "./building-cursor";
 import { ProductionComponent } from "../../entity/components/production/production-component";
+import { canProductionBuildingRallyToTile } from "../../entity/components/production/production-rally-terrain";
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
 import { AttackComponent } from "../../entity/components/combat/components/attack-component";
 import { ActorTranslateComponent } from "../../entity/components/movement/actor-translate-component";
@@ -27,6 +28,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { canUseStandingOrder, getPatrolStartTile } from "../../entity/systems/standing-order-target";
 import { NavigationService } from "../../world/services/navigation.service";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
 type GameObject = Phaser.GameObjects.GameObject;
 
@@ -457,8 +459,30 @@ export class PlayerActionsHandler {
       this.primarySelectedActor &&
       getActorComponent(this.primarySelectedActor, ProductionComponent);
     if (hasProductionRallyPointOrder && !!tileVec3 && !!worldVec3) {
-      const producerActorIds = this.currentSelectedActors
-        .filter((actor) => getActorComponent(actor, ProductionComponent))
+      const navigationService = getSceneService(this.scene, NavigationService);
+      const targetActor = targetGameObjectId
+        ? getSceneService(this.scene, ActorIndexSystem)?.getActorById(targetGameObjectId)
+        : undefined;
+      const rallyTargetTile = (targetActor ? getGameObjectCurrentTile(targetActor) : undefined) ?? tileVec3;
+      const producerActors = this.currentSelectedActors.filter((actor) => getActorComponent(actor, ProductionComponent));
+      const compatibleProducers = navigationService
+        ? producerActors.filter((actor) => {
+            const production = getActorComponent(actor, ProductionComponent);
+            return (
+              !production ||
+              canProductionBuildingRallyToTile(production.productionDefinition, navigationService, rallyTargetTile)
+            );
+          })
+        : producerActors;
+      if (compatibleProducers.length === 0) {
+        const cursorHandler = getSceneComponent(this.hudScene, CursorHandler);
+        if (cursorHandler) {
+          cursorHandler.setCursor(CursorType.Impossible);
+          setTimeout(() => cursorHandler.setCursor(CursorType.Default), 400);
+        }
+        return;
+      }
+      const producerActorIds = compatibleProducers
         .map((actor) => getActorComponent(actor, IdComponent)?.id)
         .filter((id): id is string => !!id);
       if (producerActorIds.length === 0) return;

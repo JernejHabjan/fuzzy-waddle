@@ -1,3 +1,4 @@
+import type { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { RuntimePresetWorld } from "./skirmish-ai-runtime-preset-world";
 import type { RuntimePerturbation } from "../contracts/skirmish-ai-runtime-perturbation";
 
@@ -24,6 +25,7 @@ export interface RuntimeVariant {
   }[];
   /** Initial supported team relations; not an in-match diplomacy command. */
   readonly lobbyTeams?: readonly { readonly playerNumber: number; readonly team: number }[];
+  readonly startingResources?: Readonly<Partial<Record<ResourceType, number>>>;
   readonly presetWorld?: RuntimePresetWorld;
   /** H-32's real multiplayer first match has no preset; this setup belongs exclusively to its ordinary next match. */
   readonly nextMatchPresetWorld?: RuntimePresetWorld;

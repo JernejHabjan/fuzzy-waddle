@@ -172,8 +172,8 @@ describe("native drain credit policy", () => {
       settle();
       expect(await pending).toBe(3);
       expect(returned).toHaveBeenCalledWith([ResourceType.Wood, 3, actor]);
-      expect(requireAiTestEntry(players, 0).getResources().wood).toBe(200);
-      expect(requireAiTestEntry(players, 1).getResources().wood).toBe(economy === "normal" ? 203 : 200);
+      expect(requireAiTestEntry(players, 0).getResources().wood).toBe(500);
+      expect(requireAiTestEntry(players, 1).getResources().wood).toBe(economy === "normal" ? 503 : 500);
       expect(records.at(-1)).toMatchObject({
         kind: "resource_credit",
         ownerArgument: 2,

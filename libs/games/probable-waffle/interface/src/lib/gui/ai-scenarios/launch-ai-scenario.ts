@@ -75,6 +75,7 @@ export async function launchAiScenario(
     enabled: true,
     startPaused: true,
     seed: variant.seed,
+    ...(variant.startingResources ? { startingResources: variant.startingResources } : {}),
     ...(variant.presetWorld
       ? {
           presetWorld: { ...variant.presetWorld, provenance: { sourceRevision, fixtureDigest: scenario.recipe.digest } }

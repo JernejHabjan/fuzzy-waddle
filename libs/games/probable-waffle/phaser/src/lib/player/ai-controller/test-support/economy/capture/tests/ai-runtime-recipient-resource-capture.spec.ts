@@ -75,7 +75,7 @@ describe("all-recipient native resource journal", () => {
     f.player.addResources({ wood: 3 });
     f.journal.reconcile();
     expect(f.coverage.read()).toMatchObject({ lost: true, losses: ["resource_actor_owner_change"] });
-    expect(f.facts.at(-1)).toMatchObject({ mutation: { phase: "returned", after: { wood: 203 }, lossEpoch: 1 } });
+    expect(f.facts.at(-1)).toMatchObject({ mutation: { phase: "returned", after: { wood: 503 }, lossEpoch: 1 } });
     f.journal.dispose();
     const disposed = f.coverage.read();
     owner.clearOwner();
@@ -87,10 +87,10 @@ describe("all-recipient native resource journal", () => {
       throw new Error("append");
     });
     f.player.addResources({ wood: 1 });
-    expect(f.player.getResources().wood).toBe(201);
+    expect(f.player.getResources().wood).toBe(501);
     expect(f.coverage.read().losses).toContain("recipient_mutation_listener_failed");
-    expect(() => f.player.payAllResources({ wood: 1, food: 201 })).toThrow("Not enough resources");
-    expect(f.player.getResources()).toMatchObject({ wood: 201, food: 200 });
+    expect(() => f.player.payAllResources({ wood: 1, food: 501 })).toThrow("Not enough resources");
+    expect(f.player.getResources()).toMatchObject({ wood: 501, food: 500 });
     append.mockRestore();
     f.journal.dispose();
   });
@@ -112,7 +112,7 @@ describe("all-recipient native resource journal", () => {
     expect(terminal.mutation).toMatchObject({
       operationId: 1,
       phase: "returned",
-      after: { wood: 207 }
+      after: { wood: 507 }
     });
     f.journal.reconcile();
     expect(f.coverage.read().lost).toBe(false);
@@ -122,8 +122,8 @@ describe("all-recipient native resource journal", () => {
   });
   it("records rejected payment without partial debit and fences alias mismatch, replacement and restore", () => {
     const f = fixture();
-    expect(() => f.player.payAllResources({ wood: 1, food: 201 })).toThrow("Not enough resources");
-    expect(f.facts.at(-1)).toMatchObject({ mutation: { phase: "threw", after: { wood: 200, food: 200 } } });
+    expect(() => f.player.payAllResources({ wood: 1, food: 501 })).toThrow("Not enough resources");
+    expect(f.facts.at(-1)).toMatchObject({ mutation: { phase: "threw", after: { wood: 500, food: 500 } } });
     f.player.getResources().wood++;
     f.journal.reconcile();
     expect(f.coverage.read().losses).toContain("recipient_unobserved_balance_change");
