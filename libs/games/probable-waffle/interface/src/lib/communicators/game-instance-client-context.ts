@@ -1,4 +1,4 @@
-import { inject, Injectable, NgZone } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { Subject, Subscription } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import {
@@ -42,7 +42,6 @@ export abstract class GameInstanceClientContext {
   protected readonly gameSaveService = inject(GameSaveService);
   protected readonly modalService = inject(NgbModal);
   protected readonly router = inject(Router);
-  protected readonly ngZone = inject(NgZone);
   protected readonly toastService = inject(ToastService);
   protected communicators?: ProbableWaffleCommunicators;
   protected communicatorSubscriptions: Subscription[] = [];
@@ -100,9 +99,7 @@ export abstract class GameInstanceClientContext {
   protected async handleSelfRemovedFromGameInstance(): Promise<void> {
     await this.cleanupLocalGameState();
     if (this.gameInstance) return;
-    await this.ngZone.run(async () => {
-      await this.router.navigate(["aota"]);
-    });
+    await this.router.navigate(["aota"]);
   }
 
   protected shouldUseServerTransportForCurrentGame(): boolean {

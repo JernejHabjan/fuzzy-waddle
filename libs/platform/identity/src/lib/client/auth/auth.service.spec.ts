@@ -1,9 +1,16 @@
+import { Component, inject, provideZonelessChangeDetection } from "@angular/core";
+import type { Session } from "@supabase/supabase-js";
 import { TestBed } from "@angular/core/testing";
 
 import { AuthService } from "./auth.service";
 import { DataAccessService } from "../data-access.service";
 import { DESKTOP_AUTH_BRIDGE } from "./desktop-auth-bridge";
 import { Subject } from "rxjs";
+
+@Component({ template: "{{ auth.processing ? 'loading' : (auth.isAuthenticated ? auth.userId : 'signed out') }}" })
+class AuthStatusTestComponent {
+  protected readonly auth = inject(AuthService);
+}
 
 describe("AuthService", () => {
   let service: AuthService;
@@ -20,6 +27,8 @@ describe("AuthService", () => {
       signInWithOAuth: jest.Mock;
       exchangeCodeForSession: jest.Mock;
       setSession: jest.Mock;
+      getSession: jest.Mock;
+      signOut: jest.Mock;
     };
   };
 
@@ -43,12 +52,15 @@ describe("AuthService", () => {
           };
         }),
         exchangeCodeForSession: jest.fn().mockResolvedValue({ data: { session: null }, error: null }),
-        setSession: jest.fn().mockResolvedValue({ data: { session: null }, error: null })
+        setSession: jest.fn().mockResolvedValue({ data: { session: null }, error: null }),
+        getSession: jest.fn(),
+        signOut: jest.fn().mockResolvedValue({ error: null })
       }
     };
 
     TestBed.configureTestingModule({
       providers: [
+        provideZonelessChangeDetection(),
         { provide: DataAccessService, useValue: { supabase } },
         { provide: DESKTOP_AUTH_BRIDGE, useValue: desktopAuthBridge }
       ]
@@ -58,6 +70,24 @@ describe("AuthService", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it("updates template auth state after asynchronous sign in and sign out", async () => {
+    const fixture = TestBed.createComponent(AuthStatusTestComponent);
+    fixture.detectChanges();
+    const session = { user: { id: "player" } } as Session;
+    let finishSignIn: (result: { data: { session: Session }; error: null }) => void = () => {};
+    supabase.auth.getSession.mockReturnValue(new Promise((resolve) => { finishSignIn = resolve; }));
+    const signIn = service.autoSignIn();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("loading");
+    finishSignIn({ data: { session }, error: null });
+    await signIn;
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("player");
+    await service.signOut();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain("signed out");
   });
 
   it("should be created", () => {

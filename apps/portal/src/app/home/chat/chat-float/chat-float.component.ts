@@ -1,5 +1,5 @@
 import type { OnInit } from "@angular/core";
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { faWindowMaximize, faWindowMinimize } from "@fortawesome/free-solid-svg-icons";
 import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
 
@@ -19,7 +19,7 @@ export class ChatFloatComponent implements OnInit {
   protected readonly faWindowMinimize = faWindowMinimize;
   protected readonly faWindowMaximize = faWindowMaximize;
   protected readonly chatService = inject(ChatService);
-  protected messageListener: Observable<ChatMessage> | undefined;
+  protected readonly messageListener = signal<Observable<ChatMessage> | undefined>(undefined);
   protected maximized = false;
 
   protected toggleChatVisibility() {
@@ -27,6 +27,6 @@ export class ChatFloatComponent implements OnInit {
   }
 
   async ngOnInit() {
-    this.messageListener = await this.chatService.getMessageListener();
+    this.messageListener.set(await this.chatService.getMessageListener());
   }
 }
