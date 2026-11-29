@@ -26,7 +26,8 @@ import { findProductionBuildingWithLeastRemainingTime } from "../../entity/compo
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { NavigationService } from "../../world/services/navigation.service";
-import { dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
+import { dispatchGateControlCommand, dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
+import { GateComponent } from "../../entity/components/building/gate-component";
 type GameObject = Phaser.GameObjects.GameObject;
 
 export class PlayerActionsHandler {
@@ -168,8 +169,26 @@ export class PlayerActionsHandler {
         e.preventDefault();
         break;
       case "KeyG":
-        if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Gather, this.currentSelectedActors);
+        if (this.currentSelectedActors.length) {
+          const selectedGates = this.currentSelectedActors.filter((a) => !!getActorComponent(a, GateComponent));
+          const playerNumber = getCurrentPlayerNumber(this.scene);
+          if (selectedGates.length > 0 && playerNumber) {
+            dispatchGateControlCommand(this.scene, selectedGates, playerNumber, "toggle");
+          } else {
+            this.startOrderCommand(OrderType.Gather, this.currentSelectedActors);
+          }
+        }
         e.preventDefault();
+        break;
+      case "KeyT":
+        if (this.currentSelectedActors.length) {
+          const selectedGates = this.currentSelectedActors.filter((a) => !!getActorComponent(a, GateComponent));
+          const playerNumber = getCurrentPlayerNumber(this.scene);
+          if (selectedGates.length > 0 && playerNumber) {
+            dispatchGateControlCommand(this.scene, selectedGates, playerNumber, "auto");
+            e.preventDefault();
+          }
+        }
         break;
       case "KeyH":
         if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Heal, this.currentSelectedActors);

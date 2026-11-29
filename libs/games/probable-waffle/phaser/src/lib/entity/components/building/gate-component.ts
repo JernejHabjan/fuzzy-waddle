@@ -7,8 +7,10 @@ import {
   type GateControlMode,
   type GateOrientation,
   type GateState,
-  ProbableWaffleGameCommandTypes
+  ProbableWaffleGameCommandTypes,
+  type ProbableWafflePlayer
 } from "@fuzzy-waddle/probable-waffle-protocol";
+import { getPlayersFromScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import type { GateDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-definition";
 import {
   getGateFootprintOffsets,
@@ -35,6 +37,7 @@ import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
 import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
+import { OwnerComponent } from "../owner-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
 import { ColliderComponent } from "../movement/collider-component";
@@ -205,8 +208,14 @@ export class GateComponent {
     const actorIndex = getSceneService(scene, ActorIndexSystem);
     if (!tilemap || !actorIndex) return false;
 
+    const gateOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    if (gateOwner === undefined) return false;
+
     const gateCenter = getCenterTileCoordUnderObject(tilemap, this.gameObject);
     if (!gateCenter) return false;
+
+    const teamByPlayer = this.buildTeamByPlayerMap(scene);
+    const gateTeam = teamByPlayer.get(gateOwner);
 
     const radiusSq = this.gateDefinition.detectRadiusTiles * this.gateDefinition.detectRadiusTiles;
     const enemies = actorIndex.getEnemyCandidates(this.gameObject);
@@ -214,6 +223,12 @@ export class GateComponent {
       if (!enemy.active) continue;
       // Ignore static buildings; only mobile actors approaching the gate trigger auto-close.
       if (!getActorComponent(enemy, ActorTranslateComponent)) continue;
+      const enemyOwner = getActorComponent(enemy, OwnerComponent)?.getOwner();
+      if (enemyOwner === undefined) continue;
+      const enemyTeam = teamByPlayer.get(enemyOwner);
+      if (gateTeam !== undefined && enemyTeam !== undefined && gateTeam === enemyTeam) {
+        continue;
+      }
       const enemyTile = getCenterTileCoordUnderObject(tilemap, enemy);
       if (!enemyTile) continue;
       const dx = enemyTile.x - gateCenter.x;
@@ -223,6 +238,19 @@ export class GateComponent {
       }
     }
     return false;
+  }
+
+  private buildTeamByPlayerMap(scene: Phaser.Scene): Map<number, number> {
+    const teamByPlayer = new Map<number, number>();
+    const players = getPlayersFromScene<ProbableWafflePlayer>(scene);
+    for (const player of players) {
+      const playerNumber = player.playerNumber;
+      const team = player.playerController?.data?.playerDefinition?.team;
+      if (playerNumber !== undefined && team !== undefined) {
+        teamByPlayer.set(playerNumber, team);
+      }
+    }
+    return teamByPlayer;
   }
 
   /**
@@ -260,6 +288,7 @@ export class GateComponent {
       const currentZ = getGameObjectLogicalTransform(unit)?.z ?? 0;
       const targetWorld: Vector3Simple = { x: worldPos.x, y: worldPos.y, z: currentZ };
       const movementSystem = getActorSystem(unit, MovementSystem);
+      movementSystem?.cancelMovement();
       movementSystem?.instantlyMoveToWorldCoordinates(targetWorld);
     }
   }
