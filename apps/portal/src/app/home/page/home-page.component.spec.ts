@@ -82,6 +82,7 @@ describe("HomePageComponent", () => {
   it("removes deferred chat after sign-out", async () => {
     signedIn.set(true);
     const [chat] = await fixture.getDeferBlocks();
+    if (!chat) throw new Error("Expected a deferred chat block");
     await chat.render(DeferBlockState.Complete);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector("fuzzy-waddle-chat-float")).toBeTruthy();
