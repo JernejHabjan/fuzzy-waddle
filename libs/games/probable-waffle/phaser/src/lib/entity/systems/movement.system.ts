@@ -79,22 +79,28 @@ export class MovementSystem {
         if (!cmd.queue) this.movementRequest++;
         this.destinationGeneration++;
         this.runtime.movementOccupancyService?.releaseDestination(actorId);
-        const newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds as ActorId[]);
-        const payerPawnAiController = getActorComponent(this.gameObject, PawnAiController);
-        if (payerPawnAiController) {
+        const blackboard = getActorComponent(this.gameObject, PawnAiController)?.blackboard;
+        const standingAtDispatch = blackboard?.getStandingOrder();
+        const isStandingOrderUnchanged = () => blackboard?.getStandingOrder() === standingAtDispatch;
+        const newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(
+          cmd.tileVec3,
+          cmd.actorIds as ActorId[],
+          isStandingOrderUnchanged
+        );
+        // A later standing order can apply while this earlier Move is planning its formation slot.
+        if (!isStandingOrderUnchanged()) {
+          commandBus.reportOutcome(cmd, "cancelled", "cancelled", [actorId]);
+          return;
+        }
+        if (blackboard) {
           const newOrder = new OrderData(OrderType.Move, {
             targetTileLocation: newWorldVec3,
             commandContext: cmd.execution
               ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds }
               : undefined
           });
-          if (cmd.queue) {
-            payerPawnAiController.blackboard.addOrder(newOrder);
-          } else {
-            payerPawnAiController.blackboard.overrideOrderQueueAndActiveOrder(newOrder);
-          }
-
-          this.presentation.playOrderSound(payerPawnAiController.blackboard.peekNextPlayerOrder()!);
+          blackboard.applyPlayerOrder(newOrder, cmd.queue);
+          this.presentation.playOrderSound(blackboard.peekNextPlayerOrder()!);
           commandBus.reportOutcome(cmd, "applied", "applied", [actorId]);
         } else {
           const accepted = await this.moveToLocationByFollowingStaticPath(newWorldVec3);

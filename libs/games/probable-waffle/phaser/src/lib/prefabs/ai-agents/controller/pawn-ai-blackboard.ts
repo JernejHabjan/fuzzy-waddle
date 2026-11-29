@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { Blackboard } from "../../../ai/blackboard";
 import { OrderData } from "../../../ai/OrderData";
+import { OrderType } from "../../../ai/order-type";
 import { Subject } from "rxjs";
 import { PawnOrderObservation } from "../orders/pawn-order-observation";
 
@@ -34,6 +35,18 @@ export class PawnAiBlackboard extends Blackboard {
     this.revision += 1;
     this.orderQueue.push(order);
     PawnOrderObservation.enqueued(this, order);
+  }
+
+  /** Standing orders occupy the queue head until an explicit player order replaces them. */
+  getStandingOrder(): OrderData | undefined {
+    const head = this.peekNextPlayerOrder() ?? this.currentOrder;
+    if (head?.orderType === OrderType.Patrol || head?.orderType === OrderType.HoldPosition) return head;
+  }
+
+  /** A queued input replaces a standing order because that order has no natural end. */
+  applyPlayerOrder(order: OrderData, queue: boolean): void {
+    if (queue && !this.getStandingOrder()) this.addOrder(order);
+    else this.overrideOrderQueueAndActiveOrder(order);
   }
 
   anyOrderInQueue(): boolean {

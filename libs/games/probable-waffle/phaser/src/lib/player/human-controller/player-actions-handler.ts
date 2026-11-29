@@ -25,6 +25,7 @@ import { OwnerComponent } from "../../entity/components/owner-component";
 import { findProductionBuildingWithLeastRemainingTime } from "../../entity/components/production/production-helpers";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
+import { canUseStandingOrder, getPatrolStartTile } from "../../entity/systems/standing-order-target";
 import { NavigationService } from "../../world/services/navigation.service";
 import { dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
 type GameObject = Phaser.GameObjects.GameObject;
@@ -172,19 +173,16 @@ export class PlayerActionsHandler {
         if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Heal, this.currentSelectedActors);
         e.preventDefault();
         break;
+      case "KeyP":
+        this.startOrderCommand(OrderType.Patrol, this.currentSelectedActors);
+        e.preventDefault();
+        break;
+      case "KeyJ":
+        this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
+        e.preventDefault();
+        break;
       case "KeyS":
-        // Stop current orders immediately
-        if (this.currentSelectedActors.length) {
-          const stopPlayerNumber = getCurrentPlayerNumber(this.scene);
-          const stopActorIds = this.currentSelectedActors
-            .map((a) => getActorComponent(a, IdComponent)?.id)
-            .filter((id): id is string => !!id);
-          if (stopPlayerNumber && stopActorIds.length) {
-            const commandBus = getSceneService(this.scene, CommandBusService);
-            commandBus?.dispatch({ type: "STOP", playerNumber: stopPlayerNumber, actorIds: stopActorIds });
-          }
-        }
-        this.stopOrderCommand();
+        this.issueImmediateOrder(OrderType.Stop, this.currentSelectedActors);
         e.preventDefault();
         break;
       case "KeyB":
@@ -271,7 +269,9 @@ export class PlayerActionsHandler {
 
     const objectId = interactiveObjectIds.length > 0 ? interactiveObjectIds[0] : undefined;
 
-    this.initiateCommand(clickedTileXY, clickedWorldVec2, objectId);
+    if (this.handlingActions.orderType !== OrderType.Patrol || pointer.leftButtonReleased()) {
+      this.initiateCommand(clickedTileXY, clickedWorldVec2, objectId);
+    }
 
     // reset handling actions after all macro events are handled (all other pointer up events)
     setTimeout(() => {
@@ -295,6 +295,8 @@ export class PlayerActionsHandler {
   private selectionSupportsOrder(orderType: OrderType, actors: GameObject[]): boolean {
     return actors.some((actor) => {
       switch (orderType) {
+        case OrderType.Patrol:
+          return canUseStandingOrder(actor);
         case OrderType.Attack:
           return !!getActorComponent(actor, AttackComponent);
         case OrderType.Move:
@@ -345,6 +347,7 @@ export class PlayerActionsHandler {
         cursorType = CursorType.ChopGreen;
         break;
       case OrderType.Move:
+      case OrderType.Patrol:
         cursorType = CursorType.TargetMoveA;
         break;
       case OrderType.ReturnResources:
@@ -367,6 +370,31 @@ export class PlayerActionsHandler {
         break;
     }
     cursorHandler.setCursor(cursorType);
+  }
+
+  /** Instant commands share the same lockstep entry point for keyboard and HUD input. */
+  issueImmediateOrder(orderType: OrderType.HoldPosition | OrderType.Stop, actors: GameObject[]): void {
+    if (this.scene.isSpectator || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
+    const playerNumber = getCurrentPlayerNumber(this.scene);
+    if (playerNumber === undefined) return;
+    const eligible = orderType === OrderType.HoldPosition ? actors.filter(canUseStandingOrder) : actors;
+    const actorIds = this.getOwnedActorIds(eligible, playerNumber);
+    const commandBus = getSceneService(this.scene, CommandBusService);
+    if (actorIds.length && commandBus) {
+      if (orderType === OrderType.Stop) {
+        commandBus.dispatch({ type: "STOP", playerNumber, actorIds });
+      } else {
+        commandBus.dispatch({ type: "ACTOR_ACTION", orderType, playerNumber, actorIds, queue: false });
+      }
+    }
+    this.stopOrderCommand();
+  }
+
+  private getOwnedActorIds(actors: GameObject[], playerNumber: number): string[] {
+    return actors
+      .filter((actor) => getActorComponent(actor, OwnerComponent)?.getOwner() === playerNumber)
+      .map((actor) => getActorComponent(actor, IdComponent)?.id)
+      .filter((id): id is string => !!id);
   }
 
   private initiateCommand(
@@ -394,6 +422,24 @@ export class PlayerActionsHandler {
 
     const playerNumber = getCurrentPlayerNumber(this.scene);
     if (playerNumber === undefined) return;
+
+    if (orderType === OrderType.Patrol) {
+      const eligible = this.currentSelectedActors.filter((actor) =>
+        canUseStandingOrder(actor) && !!getPatrolStartTile(actor, tileVec3)
+      );
+      const actorIds = this.getOwnedActorIds(eligible, playerNumber);
+      if (actorIds.length) {
+        getSceneService(this.scene, CommandBusService)?.dispatch({
+          type: "ACTOR_ACTION",
+          playerNumber,
+          actorIds,
+          orderType,
+          tileVec3,
+          queue: false
+        });
+      }
+      return;
+    }
 
     // Capture shift state at dispatch time so all clients apply the same queue/override decision
     const queue = this.shiftKey?.isDown ?? false;
