@@ -73,9 +73,14 @@ export class LobbiesComponent implements OnInit, OnDestroy {
       return;
     }
     if (!this.selectedRoom?.gameInstanceMetadataData?.gameInstanceId) return;
-    await this.gameInstanceClientService.joinGameInstanceAsPlayer(
-      this.selectedRoom.gameInstanceMetadataData.gameInstanceId
-    );
+    try {
+      await this.gameInstanceClientService.joinGameInstanceAsPlayer(
+        this.selectedRoom.gameInstanceMetadataData.gameInstanceId
+      );
+    } catch (error) {
+      this.toastService.showWarning("Cannot join as player", error instanceof Error ? error.message : "Join failed.");
+      return;
+    }
     await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
   }
 

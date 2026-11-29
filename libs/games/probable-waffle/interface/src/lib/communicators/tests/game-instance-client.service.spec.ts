@@ -10,7 +10,7 @@ import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/se
 import { provideHttpClient } from "@angular/common/http";
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { SceneCommunicatorClientService } from "../scene-communicator-client.service";
-import { Subscription } from "rxjs";
+import { NEVER, Subject, Subscription } from "rxjs";
 import {
   CAMPAIGN_MISSION_RUNTIME_SCHEMA_VERSION,
   FactionType,
@@ -19,6 +19,7 @@ import {
   ProbableWaffleGameState,
   ProbableWaffleAiDifficulty,
   ProbableWafflePlayerType,
+  type ProbableWafflePlayerDataChangeEvent,
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -58,6 +59,68 @@ describe("GameInstanceClientService", () => {
     } finally {
       authentication.mockRestore();
       availability.mockRestore();
+    }
+  });
+
+  it.each(["socket", "snapshot", "rejected"] as const)("confirms lobby membership via %s before opening it", async (route) => {
+    jest.useFakeTimers();
+    const auth = jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValue(true);
+    const user = jest.spyOn(authServiceStub, "userId", "get").mockReturnValue("guest");
+    const health = jest.spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get").mockReturnValue(true);
+    const profile = jest.spyOn(TestBed.inject(CurrentUserProfileService), "getCurrentUserProfile").mockResolvedValue(null);
+    const players = new Subject<ProbableWafflePlayerDataChangeEvent>();
+    const scenes = TestBed.inject(SceneCommunicatorClientService);
+    const connect = jest.spyOn(scenes, "createCommunicators").mockResolvedValue({
+      gameInstanceObservable: NEVER, gameModeObservable: NEVER, playerObservable: players,
+      spectatorObservable: NEVER, gameStateObservable: NEVER
+    });
+    const disconnect = jest.spyOn(scenes, "destroyCommunicators").mockResolvedValue();
+    const lobby = new ProbableWaffleGameInstance();
+    lobby.gameInstanceMetadata.data.gameInstanceId = "game";
+    lobby.gameInstanceMetadata.data.type = ProbableWaffleGameInstanceType.SelfHosted;
+    const definition = { player: { playerNumber: 2, joined: false }, playerType: ProbableWafflePlayerType.NetworkOpen };
+    lobby.addPlayer(lobby.initPlayer({ userId: null, playerDefinition: definition }));
+    const snapshot = jest.spyOn(service, "getGameInstanceData").mockImplementation(async () => lobby.data);
+    const sent = jest.spyOn(service, "playerChanged").mockResolvedValue();
+    try {
+      const joining = service.joinGameInstanceAsPlayer("game");
+      const complete = jest.fn(() => "joined");
+      const outcome = joining.then(complete, (error: Error) => error.message);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(complete).not.toHaveBeenCalled();
+      expect(sent).toHaveBeenCalledWith("joinedFromNetwork", expect.objectContaining({
+        playerControllerData: { userId: "guest" }
+      }));
+      expect(service.currentPlayerNumber).toBeUndefined();
+      const echo = {
+        gameInstanceId: "game", emitterUserId: "guest", property: "joinedFromNetwork",
+        data: { playerControllerData: { userId: "guest" }, playerName: "Guest" }
+      } satisfies ProbableWafflePlayerDataChangeEvent;
+      if (route === "socket") players.next(echo);
+      if (route === "snapshot") {
+        const slot = lobby.getPlayerByNumber(2)?.playerController.data;
+        if (!slot?.playerDefinition) throw new Error("Expected open player slot");
+        slot.userId = "guest";
+        slot.playerDefinition.playerType = ProbableWafflePlayerType.Human;
+        slot.playerDefinition.player.joined = true;
+      }
+      await jest.advanceTimersByTimeAsync(2000);
+      if (route === "rejected") {
+        expect(await outcome).toBe("The server did not confirm your player slot.");
+        expect(service.gameInstance).toBeUndefined();
+      } else {
+        expect(await outcome).toBe("joined");
+        expect(service.currentPlayerNumber).toBe(2);
+        expect(service.gameInstance?.getPlayerByNumber(2)?.playerController.data.playerDefinition?.playerType)
+          .toBe(ProbableWafflePlayerType.Human);
+        // A delayed echo must not consume another slot or throw after snapshot recovery.
+        if (route === "snapshot") players.next(echo);
+      }
+      expect(snapshot).toHaveBeenCalledTimes(route === "socket" ? 1 : 2);
+    } finally {
+      players.complete();
+      for (const mock of [auth, user, health, profile, connect, disconnect, snapshot, sent]) mock.mockRestore();
+      jest.useRealTimers();
     }
   });
 

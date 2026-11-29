@@ -9,6 +9,8 @@ import { VisionComponent } from "../../../../entity/components/vision-component"
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../../controller/pawn-ai-blackboard";
 import { PawnAgentCombat } from "../pawn-agent-combat";
 import { ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { OrderData } from "../../../../ai/OrderData";
+import { OrderType } from "../../../../ai/order-type";
 
 jest.mock("../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../../data/game-object-helper", () => ({ getGameObjectCurrentTile: jest.fn() }));
@@ -75,6 +77,18 @@ describe("pawn AI pursuit selection", () => {
     expect(f.combat.AssignEnemy("retaliation")).toBe(State.FAILED);
     expect(f.blackboard.getQueuedOrders()).toEqual([]);
   });
+
+  it.each([OrderType.HoldPosition, OrderType.Patrol])(
+    "lets %s apply its own restriction to a previously released target",
+    (type) => {
+      const f = fixture(ProbableWafflePlayerType.AI);
+      f.blackboard.remember(RELEASED_PURSUIT_TARGET_MEMORY_KEY, "enemy-1");
+      f.blackboard.setCurrentOrder(new OrderData(type));
+
+      expect(f.combat.getClosestAttackableVisibleEnemy(() => true)).toBe(f.enemy);
+      expect(f.combat.getClosestAttackableVisibleEnemy(() => false)).toBeNull();
+    }
+  );
 
   it("leaves human retaliation outside the AI pursuit policy", () => {
     const f = fixture(ProbableWafflePlayerType.Human);

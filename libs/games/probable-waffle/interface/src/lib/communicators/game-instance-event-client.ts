@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { filter, firstValueFrom } from "rxjs";
+import { filter, firstValueFrom, Subject } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import {
   type DifficultyModifiers,
@@ -22,6 +22,10 @@ import { GameInstanceClientContext } from "./game-instance-client-context";
 /** Owns communicator subscriptions, modal event routing and autosave lifetime for one instance. */
 @Injectable()
 export abstract class GameInstanceEventClient extends GameInstanceClientContext {
+  private readonly lobbyStateChange = new Subject<void>();
+  /** Emits after the communicator applies changes that the lobby reads from the mutable game instance. */
+  readonly lobbyStateChanges = this.lobbyStateChange.asObservable();
+
   async createGameInstance(
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
@@ -76,6 +80,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         const instance = this.gameInstance;
         if (payload.gameInstanceId !== this.currentGameInstanceId) return;
         ProbableWaffleListeners.gameInstanceMetadataChanged(instance, payload);
+        this.lobbyStateChange.next();
         switch (payload.property) {
           case "sessionState":
             switch (payload.data.sessionState) {
@@ -83,9 +88,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
                 await this.router.navigate(["aota/game"]);
                 break;
               case GameSessionState.ToScoreScreen:
-                await this.ngZone.run(async () => {
-                  await this.router.navigate(["aota/score-screen"]);
-                });
+                await this.router.navigate(["aota/score-screen"]);
                 break;
               case GameSessionState.Stopped:
                 await this.stopListeningToGameInstanceEvents();
@@ -232,9 +235,10 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
   listenToGameModeDataEvents(): void {
     if (!this.communicators) return;
     this.communicatorSubscriptions.push(
-      this.communicators.gameModeObservable.subscribe((payload) =>
-        ProbableWaffleListeners.gameModeChanged(this.gameInstance, payload)
-      )
+      this.communicators.gameModeObservable.subscribe((payload) => {
+        ProbableWaffleListeners.gameModeChanged(this.gameInstance, payload);
+        this.lobbyStateChange.next();
+      })
     );
   }
 
@@ -242,6 +246,10 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
     if (!this.communicators) return;
     this.communicatorSubscriptions.push(
       this.communicators.playerObservable.subscribe((payload) => {
+        if (payload.gameInstanceId !== this.currentGameInstanceId) return;
+        const joiningUserId = payload.data.playerControllerData?.userId;
+        // A late echo can arrive after the HTTP snapshot has already recorded this join.
+        if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId)) return;
         ProbableWaffleListeners.playerChanged(this.gameInstance, payload);
         let currentUserHasJoined = false;
         switch (payload.property) {
@@ -275,6 +283,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
             }
             break;
         }
+        this.lobbyStateChange.next();
       })
     );
   }
@@ -282,9 +291,10 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
   listenToSpectatorEvents(): void {
     if (!this.communicators) return;
     this.communicatorSubscriptions.push(
-      this.communicators.spectatorObservable.subscribe((payload) =>
-        ProbableWaffleListeners.spectatorChanged(this.gameInstance, payload)
-      )
+      this.communicators.spectatorObservable.subscribe((payload) => {
+        ProbableWaffleListeners.spectatorChanged(this.gameInstance, payload);
+        this.lobbyStateChange.next();
+      })
     );
   }
 
