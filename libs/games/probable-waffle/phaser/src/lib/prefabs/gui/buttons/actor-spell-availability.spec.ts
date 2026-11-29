@@ -5,6 +5,11 @@ import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compone
 import { ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
 import * as actorComponents from "../../../data/actor-component";
 import * as sceneComponents from "../../../world/services/scene-component-helpers";
+import * as selection from "../../../data/selection-helpers";
+import * as sceneData from "../../../data/scene-data";
+import { PlayerActionsHandler } from "../../../player/human-controller/player-actions-handler";
+import { SpellComponent } from "../../../entity/components/combat/components/spell-component";
+import { OwnerComponent } from "../../../entity/components/owner-component";
 
 describe("spell action availability", () => {
   it("suppresses the cooldown overlay while locked and restores it on unlock", () => {
@@ -22,6 +27,71 @@ describe("spell action availability", () => {
     button.setup({ visible: true, availability: "cooldown", cooldownProgress: 40, cooldownRemaining: 3000 });
     expect(button.setLockIndicator).toHaveBeenLastCalledWith(false);
     expect(button.setCooldownProgress).toHaveBeenLastCalledWith(40, 3000);
+  });
+
+  it("routes the displayed key through the selected spell button and its availability guards", () => {
+    const actor = {};
+    const cast = jest.fn();
+    let researched = false;
+    let canCast = false;
+    const spell = {
+      availableSpells: [SpellType.Snowstorm],
+      isSpellResearched: () => researched,
+      canCastSpell: () => canCast,
+      getCooldownProgress: () => 100,
+      getCooldownRemaining: () => 0,
+      isAutocastEnabled: () => false
+    };
+    jest.spyOn(actorComponents, "getActorComponent").mockImplementation((_, type) => {
+      if (type === SpellComponent) return spell as never;
+      if (type === OwnerComponent) return { getOwner: () => 1 } as never;
+      return undefined;
+    });
+    jest.spyOn(sceneData, "getCurrentPlayerNumber").mockReturnValue(1);
+    jest.spyOn(selection, "getPrimarySelectedActor").mockReturnValue({
+      selectedActors: [actor],
+      actorsByPriority: [actor],
+      primaryActor: actor
+    } as never);
+    jest.spyOn(sceneComponents, "getSceneService").mockReturnValue({ startCastingSpell: { emit: cast } } as never);
+
+    let setup: ActorActionSetup | undefined;
+    const button = {
+      visible: true,
+      setup: (value: ActorActionSetup) => (setup = value),
+      triggerAction: () => setup?.action?.()
+    };
+    const hud = Object.create(ActorActions.prototype) as any;
+    hud.actor_actions = [button];
+    hud.spellShortcuts = new Map();
+    hud.playerActionsHandler = { getListHotkeys: () => ["q"] };
+    hud.mainSceneWithActors = {};
+    hud.showSpellIcons(actor, [], 0);
+
+    const handler = Object.create(PlayerActionsHandler.prototype) as any;
+    handler.HOTKEYS = ["q"];
+    handler.scene = {
+      isSpectator: false,
+      baseGameData: { gameInstance: { gameInstanceMetadata: { isReplay: () => false } } },
+      events: { emit: (_event: string, selected: object, index: number) => hud.onSpellShortcut(selected, index) }
+    };
+    handler.primarySelectedActor = actor;
+    const event = { code: "KeyQ", preventDefault: jest.fn() };
+    handler.onKeyDown(event);
+    expect(cast).not.toHaveBeenCalled();
+    researched = true;
+    handler.onKeyDown(event);
+    expect(cast).not.toHaveBeenCalled();
+    canCast = true;
+    handler.onKeyDown(event);
+    expect(cast).toHaveBeenCalledWith(SpellType.Snowstorm);
+    expect(event.preventDefault).toHaveBeenCalledTimes(3);
+    handler.externalModalOpen = true;
+    handler.onKeyDown(event);
+    expect(cast).toHaveBeenCalledTimes(1);
+    hud.onSpellShortcut({}, 0);
+    expect(cast).toHaveBeenCalledTimes(1);
+    jest.restoreAllMocks();
   });
 
   it("keeps slots stable and guards casting and autocast through research and cooldown transitions", () => {
@@ -47,6 +117,7 @@ describe("spell action availability", () => {
     }));
     const hud = Object.create(ActorActions.prototype) as any;
     hud.actor_actions = actions;
+    hud.spellShortcuts = new Map();
     hud.mainSceneWithActors = {};
     hud.playerActionsHandler = { getListHotkeys: () => ["q", "w"] };
     const refresh = () => hud.showSpellIcons({}, [], 0);

@@ -200,6 +200,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       this.onBuildModeKeyDown,
       this
     );
+    this.mainSceneWithActors.events.on(PlayerActionsHandler.SPELL_SHORTCUT_PRESSED, this.onSpellShortcut, this);
     /* END-USER-CTR-CODE */
   }
 
@@ -227,6 +228,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private resourceChangedSubscription?: Subscription;
   private actorUnlockSubscription?: Subscription;
   private researchEventSubscriptions: Subscription[] = [];
+  private readonly spellShortcuts = new Map<number, { actor: Phaser.GameObjects.GameObject; action: ActorAction }>();
   private spellCooldownSubscriptions: Subscription[] = [];
   private spellUpdateTimer?: Phaser.Time.TimerEvent;
   /** Documents the container movement subscription member and its declared contract at this boundary. */
@@ -305,6 +307,14 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     const action = this.actor_actions[hotkeyIndex];
     if (action && action.visible) {
       action.triggerAction();
+    }
+  }
+
+  // Selection can change before the HUD refreshes; never invoke a shortcut from the previous actor.
+  private onSpellShortcut(actor: Phaser.GameObjects.GameObject, index: number) {
+    const shortcut = this.spellShortcuts.get(index);
+    if (!this.buildingMode && shortcut?.actor === actor && shortcut.action.visible) {
+      shortcut.action.triggerAction();
     }
   }
 
@@ -603,6 +613,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   /** Documents the show actor actions member and its declared contract at this boundary. */
   private showActorActions(actor: Phaser.GameObjects.GameObject, allActors: Phaser.GameObjects.GameObject[]) {
     this.hideAllIcons();
+    this.spellShortcuts.clear();
     let index = 0;
 
     if (!this.canShowIcons(actor)) return;
@@ -810,6 +821,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         // Use hotkey from position (Q, W, E, R, T, Y, U, I, O)
         shortcut: this.HOTKEYS[localIndex]
       } satisfies ActorActionSetup);
+      this.spellShortcuts.set(localIndex, { actor, action });
       index++;
     });
 
@@ -1573,6 +1585,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.stopSpellCooldownTimer();
     this.categoryNavigationStack = [];
     this.tabHandlerSubscription?.unsubscribe();
+    this.spellShortcuts.clear();
+    this.mainSceneWithActors.events.off(PlayerActionsHandler.SPELL_SHORTCUT_PRESSED, this.onSpellShortcut, this);
     this.mainSceneWithActors.events.off(
       PlayerActionsHandler.BUILDING_MODE_SHORTCUT_PRESSED,
       this.onBuildModeKeyDown,
