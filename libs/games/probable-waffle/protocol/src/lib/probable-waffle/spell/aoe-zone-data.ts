@@ -1,5 +1,6 @@
 import type { StatusEffectData } from "../status-effect";
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { SpellSounds } from "./spell-sounds";
 
 export interface AoeZoneData {
   id: string; // unique zone ID
@@ -15,7 +16,7 @@ export interface AoeZoneData {
   affectsEnemies: boolean; // can affect enemy units
   visualEffect?: string; // animation/particle effect name
   tintColor?: number; // zone tint color
-  sounds?: { cast?: string; impact?: string; loop?: string }; // sound effects
+  sounds?: SpellSounds; // sound effects
   sourcePlayerId: number; // who created this zone
   lastTickTime?: number; // timestamp of last tick
 }

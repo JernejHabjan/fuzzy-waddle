@@ -1,6 +1,13 @@
 import { SpellType } from "./spell-type";
-import { DamageType, type ObjectNames, ResearchType, SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  DamageType,
+  type ObjectNames,
+  ResearchType,
+  type SpellSounds,
+  SpellTargetType
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProjectileData } from "./projectile-data";
+import type { SpellEffectKey } from "./spell-effect-key";
 import { AnimationType } from "../animation/animation-type";
 
 export interface SpellData {
@@ -49,10 +56,12 @@ export interface SpellData {
   };
 
   // Visual & Audio
-  projectile?: ProjectileData;
-  impactAnimation?: string;
+  projectile?: Omit<ProjectileData, "impactAnimation"> & {
+    impactAnimation?: { anims: SpellEffectKey[]; tint?: number };
+  };
+  impactAnimation?: { anims: SpellEffectKey[]; tint?: number };
   castAnimation?: AnimationType | string;
-  sounds?: { cast?: string; impact?: string; loop?: string };
+  sounds?: SpellSounds;
   icon: { key: string; frame: string };
 
   // Research & Autocast
