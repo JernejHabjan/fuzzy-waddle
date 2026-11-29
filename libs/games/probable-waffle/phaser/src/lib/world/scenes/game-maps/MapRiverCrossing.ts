@@ -9,6 +9,10 @@ import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorOwner from "../editor-components/EditorOwner";
 import Wall from "../../../prefabs/buildings/tivara/wall/Wall";
+import WoodenWall from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall";
+import WoodenStairs from "../../../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
+import WoodenTower from "../../../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import WoodenGate from "../../../prefabs/buildings/shared/wooden-gate/WoodenGate";
 import ChristmasTree from "../../../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
 import Sheep from "../../../prefabs/animals/sheep/Sheep";
 import Hedgehog from "../../../prefabs/animals/hedgehog/Hedgehog";
@@ -1476,6 +1480,46 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     corpyCounterattackSpawnSet.pointIds = "counterattack-point-a,counterattack-point-b";
     corpyCounterattackSpawnSet.scenarioId = "corpy-counterattack-spawn-set";
 
+    // woodenStairs_1
+    const woodenStairs_1 = new WoodenStairs(this, 160, 544);
+    this.add.existing(woodenStairs_1);
+
+    // woodenWall_1
+    const woodenWall_1 = new WoodenWall(this, 192, 528);
+    this.add.existing(woodenWall_1);
+
+    // woodenWall_2
+    const woodenWall_2 = new WoodenWall(this, 224, 512);
+    this.add.existing(woodenWall_2);
+
+    // woodenTower_1
+    const woodenTower_1 = new WoodenTower(this, 256, 496);
+    this.add.existing(woodenTower_1);
+
+    // woodenGate_1
+    const woodenGate_1 = new WoodenGate(this, 128, 672);
+    this.add.existing(woodenGate_1);
+
+    // woodenStairs_2
+    const woodenStairs_2 = new WoodenStairs(this, 1088, 832);
+    this.add.existing(woodenStairs_2);
+
+    // woodenWall_3
+    const woodenWall_3 = new WoodenWall(this, 1120, 816);
+    this.add.existing(woodenWall_3);
+
+    // woodenWall_4
+    const woodenWall_4 = new WoodenWall(this, 1152, 800);
+    this.add.existing(woodenWall_4);
+
+    // woodenTower_2
+    const woodenTower_2 = new WoodenTower(this, 1184, 784);
+    this.add.existing(woodenTower_2);
+
+    // woodenGate_2
+    const woodenGate_2 = new WoodenGate(this, 1344, 832);
+    this.add.existing(woodenGate_2);
+
     // spawn (components)
     const spawnEditorOwner = new EditorOwner(spawn);
     spawnEditorOwner.owner_id = "1";
@@ -1834,6 +1878,46 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const corpyEditorScenarioReference = new EditorScenarioReference(corpy);
     corpyEditorScenarioReference.scenarioId = "bridge-guardian";
     corpyEditorScenarioReference.tags = "corpy-guardian";
+
+    // woodenStairs_1 (components)
+    const woodenStairs_1EditorOwner = new EditorOwner(woodenStairs_1);
+    woodenStairs_1EditorOwner.owner_id = "1";
+
+    // woodenWall_1 (components)
+    const woodenWall_1EditorOwner = new EditorOwner(woodenWall_1);
+    woodenWall_1EditorOwner.owner_id = "1";
+
+    // woodenWall_2 (components)
+    const woodenWall_2EditorOwner = new EditorOwner(woodenWall_2);
+    woodenWall_2EditorOwner.owner_id = "1";
+
+    // woodenTower_1 (components)
+    const woodenTower_1EditorOwner = new EditorOwner(woodenTower_1);
+    woodenTower_1EditorOwner.owner_id = "1";
+
+    // woodenGate_1 (components)
+    const woodenGate_1EditorOwner = new EditorOwner(woodenGate_1);
+    woodenGate_1EditorOwner.owner_id = "1";
+
+    // woodenStairs_2 (components)
+    const woodenStairs_2EditorOwner = new EditorOwner(woodenStairs_2);
+    woodenStairs_2EditorOwner.owner_id = "2";
+
+    // woodenWall_3 (components)
+    const woodenWall_3EditorOwner = new EditorOwner(woodenWall_3);
+    woodenWall_3EditorOwner.owner_id = "2";
+
+    // woodenWall_4 (components)
+    const woodenWall_4EditorOwner = new EditorOwner(woodenWall_4);
+    woodenWall_4EditorOwner.owner_id = "2";
+
+    // woodenTower_2 (components)
+    const woodenTower_2EditorOwner = new EditorOwner(woodenTower_2);
+    woodenTower_2EditorOwner.owner_id = "2";
+
+    // woodenGate_2 (components)
+    const woodenGate_2EditorOwner = new EditorOwner(woodenGate_2);
+    woodenGate_2EditorOwner.owner_id = "2";
 
     this.tilemap = tilemap;
 
