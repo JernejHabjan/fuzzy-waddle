@@ -13,7 +13,8 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Keep the verified runner until Angular's Oxc parser works on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     # This job validates code but does not publish its build output, so it can retain LFS pointers.
     env:
       FUZZY_WADDLE_ALLOW_LFS_POINTERS: "true"

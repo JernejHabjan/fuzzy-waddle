@@ -50,7 +50,8 @@ jobs:
 
   build:
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04 currently fails to load Angular's Oxc native parser during builds.
+    runs-on: ubuntu-24.04
     # This job validates code but does not publish its build output, so it can retain LFS pointers.
     env:
       FUZZY_WADDLE_ALLOW_LFS_POINTERS: "true"
