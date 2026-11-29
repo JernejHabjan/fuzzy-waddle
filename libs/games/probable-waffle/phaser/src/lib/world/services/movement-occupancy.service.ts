@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import type { ActorId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorId, Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorDefinition } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../data/actor-component";
 import { isGameObjectActiveInActiveScene } from "../../data/game-object-helper";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
@@ -137,6 +138,30 @@ export class MovementOccupancyService {
   /** Identify the reservation owned by a movement so cancellation cannot release its replacement. */
   getAirDestinationToken(actorId: ActorId): number | undefined {
     return this.airDestinationReservations.get(actorId)?.token;
+  }
+
+  /** Snapshot the claimed tile; movement tokens are local and must not be persisted. */
+  getAirDestination(actorId: ActorId): Vector3Simple | null {
+    const key = this.airDestinationReservations.get(actorId)?.keys[0];
+    if (!key) return null;
+    const [x, y, z] = key.split(",").map(Number);
+    return { x: x!, y: y!, z: z! };
+  }
+
+  /** Replace air claims as a batch before resumed commands can allocate destinations. */
+  restoreAirDestinations(actors: readonly ActorDefinition[]): void {
+    this.airDestinationReservations.clear();
+    const ordered = [...actors].sort((a, b) => {
+      const left = a.id?.id ?? "";
+      const right = b.id?.id ?? "";
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+    for (const actor of ordered) {
+      const id = actor.id?.id;
+      const tile = actor.airDestination;
+      if (!id || !tile || !Number.isFinite(tile.x) || !Number.isFinite(tile.y) || !Number.isFinite(tile.z)) continue;
+      this.reserveAirDestination(id, tile, tile.z);
+    }
   }
 
   /** Discard a slot when another movement sends the actor elsewhere. */

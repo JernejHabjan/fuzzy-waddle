@@ -45,4 +45,33 @@ describe("MovementOccupancyService air destinations", () => {
     service.releaseAirDestinationUnlessMatching("flyer-a", { x: 5, y: 4 }, 0);
     expect(service.reserveAirDestination("flyer-b", { x: 3, y: 4 }, 0)).toBeDefined();
   });
+
+  it("restores saved in-flight claims before a new flyer can reserve the same destination", () => {
+    const beforeSave = createService();
+    const destination = { x: 3, y: 4, z: 2 };
+    beforeSave.reserveAirDestination("flyer-a", destination, destination.z);
+    const snapshot = JSON.parse(
+      JSON.stringify([{ id: { id: "flyer-a" }, airDestination: beforeSave.getAirDestination("flyer-a") }])
+    );
+    const afterLoad = createService();
+
+    afterLoad.restoreAirDestinations(snapshot);
+    const restoredToken = afterLoad.getAirDestinationToken("flyer-a");
+    expect(restoredToken).toBeDefined();
+    expect(afterLoad.reserveAirDestination("flyer-b", destination, destination.z)).toBeUndefined();
+    afterLoad.releaseAirDestination("flyer-a", restoredToken);
+    expect(afterLoad.reserveAirDestination("flyer-b", destination, destination.z)).toBeDefined();
+  });
+
+  it("replaces stale claims as a batch when restoring swapped destinations", () => {
+    const service = createService();
+    service.reserveAirDestination("flyer-a", { x: 1, y: 1 }, 0);
+    service.reserveAirDestination("flyer-b", { x: 2, y: 2 }, 0);
+    service.restoreAirDestinations([
+      { id: { id: "flyer-a" }, airDestination: { x: 2, y: 2, z: 0 } },
+      { id: { id: "flyer-b" }, airDestination: { x: 1, y: 1, z: 0 } }
+    ]);
+    expect(service.getAirDestination("flyer-a")).toEqual({ x: 2, y: 2, z: 0 });
+    expect(service.getAirDestination("flyer-b")).toEqual({ x: 1, y: 1, z: 0 });
+  });
 });

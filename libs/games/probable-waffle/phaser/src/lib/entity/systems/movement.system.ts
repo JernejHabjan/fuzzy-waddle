@@ -529,6 +529,15 @@ export class MovementSystem {
     return this.formation.getAirDestination(tile, id ? [id] : []);
   }
 
+  /** A correction replaces service tokens; keep an already-running flight attached to its restored claim. */
+  rebindAirReservationAfterSnapshot(): void {
+    if (!this.activeAirReservation) return;
+    const actorId = this.activeAirReservation.actorId;
+    const token = this.runtime.movementOccupancyService?.getAirDestinationToken(actorId);
+    if (token === undefined) this.activeAirReservation = undefined;
+    else this.activeAirReservation.token = token;
+  }
+
   cancelMovement() {
     if (this.activeAirReservation) {
       const { actorId, token } = this.activeAirReservation;

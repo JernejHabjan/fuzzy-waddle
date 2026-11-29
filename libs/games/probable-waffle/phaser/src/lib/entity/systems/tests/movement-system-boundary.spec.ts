@@ -748,6 +748,31 @@ describe("movement facade boundaries", () => {
     expect(f.occupancy.releaseAirDestination).not.toHaveBeenCalled();
   });
 
+  it("cancels an active flight using the token restored by snapshot correction", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    let finish: (() => void) | undefined;
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.occupancy.getAirDestinationToken.mockReturnValue(8);
+    f.system.rebindAirReservationAfterSnapshot();
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 8);
+    finish?.();
+    await movement;
+  });
+
   it("keeps a replacement flight with the same slot after an older flight settles", async () => {
     const f = fixture();
     const lookup = jest.mocked(getActorComponent).getMockImplementation();
