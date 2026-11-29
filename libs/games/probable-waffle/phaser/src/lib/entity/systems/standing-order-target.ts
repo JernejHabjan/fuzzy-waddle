@@ -30,4 +30,5 @@ export function getPatrolStartTile(
     return;
   const start = getGameObjectCurrentTile(actor);
   if (start && (start.x !== destination.x || start.y !== destination.y)) return { ...start, z: 0 };
+  return undefined;
 }

@@ -27,6 +27,6 @@ export function standingOrderAction(
       iconFrame: frame,
       iconOrigin: origin
     },
-    shortcut: patrol ? "p" : "j"
+    shortcut: patrol ? "p" : "h"
   };
 }

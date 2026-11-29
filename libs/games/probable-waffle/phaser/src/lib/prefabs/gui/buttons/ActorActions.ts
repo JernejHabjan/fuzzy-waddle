@@ -475,7 +475,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         iconFrame: "action_icons/heal.png",
         iconOrigin: { x: 0.5, y: 0.5 }
       },
-      shortcut: "h"
+      shortcut: "j"
     }) satisfies ActorActionSetup;
 
   private readonly gatherAction = (actors: Phaser.GameObjects.GameObject[]) =>

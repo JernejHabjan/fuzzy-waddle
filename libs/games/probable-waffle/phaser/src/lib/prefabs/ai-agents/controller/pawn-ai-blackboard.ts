@@ -47,6 +47,7 @@ export class PawnAiBlackboard extends Blackboard {
   getStandingOrder(): OrderData | undefined {
     const head = this.peekNextPlayerOrder() ?? this.currentOrder;
     if (head?.orderType === OrderType.Patrol || head?.orderType === OrderType.HoldPosition) return head;
+    return undefined;
   }
 
   /** A queued input replaces a standing order because that order has no natural end. */
