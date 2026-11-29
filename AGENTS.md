@@ -16,6 +16,7 @@ Use the smallest matching set.
 - Debugging or regression work: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-debugging/SKILL.md`
 - Plan or progress file: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-task-tracking/SKILL.md`
 - Phaser gameplay or GUI: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-phaser/SKILL.md`
+- Sprite atlas bundling / TexturePacker: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-texture-packer/SKILL.md`
 - Angular app work: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-angular/SKILL.md`
 - NestJS backend work: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-nestjs/SKILL.md`
 - Commit message request: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-commit-message/SKILL.md`
