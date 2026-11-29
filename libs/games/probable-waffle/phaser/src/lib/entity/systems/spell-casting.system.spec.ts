@@ -42,7 +42,7 @@ describe("spell impact feedback", () => {
       spellComponent: { startCooldown: jest.fn() },
       canCastSpell: jest.fn(() => true),
       isInRange: jest.fn(() => true),
-      applySpellEffects: jest.fn()
+      applySpellEffects: jest.fn(() => true)
     });
     jest.spyOn(sceneHelpers, "getSceneComponent").mockImplementation(
       () =>
@@ -92,6 +92,16 @@ describe("spell impact feedback", () => {
     expect(EffectsAnims.createAndPlayEffectAnimation).not.toHaveBeenCalled();
     expect(system.audioService.playSpatialAudioSprite).not.toHaveBeenCalled();
     expect(system.applySpellEffects).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not play projectile feedback when the impact is rejected", () => {
+    system.applySpellEffects.mockReturnValue(false);
+    system.onProjectileImpact(
+      { ...spellDefinitions[SpellType.Snowstorm], sounds: { impact: { key: "loaded", spriteName: "clip" } } },
+      tile,
+      world
+    );
+    expect(system.audioService.playSpatialAudioSprite).not.toHaveBeenCalled();
   });
 
   it("plays instant impact feedback once and gates cast audio by caster visibility", () => {

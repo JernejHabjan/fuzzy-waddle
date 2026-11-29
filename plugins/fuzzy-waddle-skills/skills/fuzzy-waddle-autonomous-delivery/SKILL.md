@@ -1,6 +1,6 @@
 ---
 name: fuzzy-waddle-autonomous-delivery
-description: Deliver a single well-scoped Fuzzy Waddle GitHub issue from investigation through a verified draft PR. Use for issues labeled agent-ready, decision-pr, or research; use it when Codex may create branches, commits, pushes, and draft PRs but must stop for product or high-risk decisions.
+description: Deliver a single well-scoped Fuzzy Waddle GitHub issue from investigation through a verified draft PR. Use for issues labeled agent-ready, decision-pr, or research; use it when the coding agent may create branches, commits, pushes, and draft PRs but must stop for product or high-risk decisions.
 ---
 
 # Fuzzy Waddle Autonomous Delivery
@@ -13,12 +13,15 @@ description: Deliver a single well-scoped Fuzzy Waddle GitHub issue from investi
 
 ## Agent-ready workflow
 
+Read repo workflow for verification/ownership rules. For a user-approved staged integration plan, the plan's stage boundary and single-branch policy override generic whole-issue continuation: use [stage delivery](../fuzzy-waddle-stage-delivery/SKILL.md), publish the current authorized stage, and stop if requested. Do not create one PR per internal stage unless asked.
+
 1. Confirm the issue is self-contained and identify the owning code, contracts, registrations, tests, and manual playtest path.
 2. Stop before changing code if UX, balance, asset licensing, multiplayer authority, persistence, security, or scope is materially ambiguous.
 3. Implement the smallest complete change and update meaningful tests.
 4. Run focused validation, self-review, omission audit, and final closure audit.
 5. Commit only task-owned files, push a focused branch, and open a draft PR.
-6. In the PR, state the issue, behavior change, checks, manual playtest, risks, and any follow-up.
+6. Write the PR for a reviewer seeing the complete diff: summarize the outcome, group meaningful changes by responsibility, and state actual checks, limitations and relevant follow-ups. Scale detail to the change; omit empty sections and never imply unrun checks passed.
+7. Preserve real Markdown line breaks and blank lines. With `gh`, write multiline text to a temporary UTF-8 file and use `--body-file` (do not pass literal `\\n` sequences). Read the published body back and verify the headings and paragraphs render as intended; correct malformed line breaks before finishing.
 
 ## Decision-pr protocol
 
