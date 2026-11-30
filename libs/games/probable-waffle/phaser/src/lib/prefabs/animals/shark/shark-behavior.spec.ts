@@ -51,7 +51,9 @@ describe("SharkBehavior", () => {
       active: true,
       scene,
       setFrame: jest.fn(),
-      once: jest.fn((event: string, callback: () => void) => handlers.set(event, callback)),
+      once: jest.fn((event: string, callback: () => void, context: unknown) => {
+        handlers.set(event, () => callback.call(context));
+      }),
       off: jest.fn()
     };
     const prey = { x: 100, y: 100, active: true };
