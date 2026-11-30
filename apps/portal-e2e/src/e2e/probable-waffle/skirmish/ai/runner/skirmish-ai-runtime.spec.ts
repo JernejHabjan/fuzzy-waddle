@@ -6,6 +6,7 @@ import { evaluateScenario } from "../evaluation/controls/skirmish-ai-runtime-eva
 import { evaluateRuntimeVariant } from "../evaluation/controls/skirmish-ai-runtime-variant-evaluation";
 import { parseRequest } from "./skirmish-ai-runtime-request-parser";
 import { runRegisteredRuntimeVariant } from "../setup/skirmish-ai-runtime-registered-variant";
+import { focusedRuntimeRuns } from "./skirmish-ai-runtime-focused-runs";
 import { last } from "../contracts/skirmish-ai-runtime-value";
 import { checkRuntimeProductionReportBridge } from "../production/evidence/skirmish-ai-runtime-production-report";
 import { publishRuntimeResult } from "./skirmish-ai-runtime-result-output";
@@ -28,13 +29,14 @@ if (!runtimeRequestText) {
 } else {
   const request = parseRequest(runtimeRequestText);
   const fixtureGroups = groupScenariosByFixture(request.scenarioIds, request.fixtures);
-  const groupByTitle = new Map<string, { partIndex: number; scenarioIds: string[] }>();
+  const groupByTitle = new Map<string, { partIndex: number; scenarioIds: string[]; deferred?: boolean }>();
 
   test.afterEach(({ browserName }, testInfo) => {
     void browserName;
     if (!resultArtifactPath) return;
     const entry = groupByTitle.get(testInfo.title);
     if (!entry || existsSync(runtimePartPath(resultArtifactPath, entry.partIndex))) return;
+    if (entry.deferred && testInfo.status === "passed") return;
     const reason =
       testInfo.status === "timedOut"
         ? `runtime_test_timeout:${testInfo.timeout}ms`
@@ -60,14 +62,46 @@ if (!runtimeRequestText) {
 
   for (const [partIndex, group] of fixtureGroups.entries()) {
     const title = `executes AI runtime [${group.scenarioIds.join(", ")}]`;
+    const { variants: applicableVariants, split } = focusedRuntimeRuns(
+      group.fixture, group.scenarioIds, request.diagnosticSelection
+    );
+    if (split) {
+      const maximumTick = Math.max(...group.scenarioIds.map((id) => group.fixture.assertions[id]?.maximumTick ?? 0));
+      test.describe.serial(title, () => {
+        test.describe.configure({ retries: 0 });
+        const executed: RuntimeVariantResult[] = [];
+        const fixtureErrors: string[] = [];
+        for (const variant of applicableVariants) {
+          for (let repetition = 1; repetition <= (variant.repetitions ?? 1); repetition += 1) {
+            const variantTitle = `${title} ${variant.id} repetition ${repetition}`;
+            groupByTitle.set(variantTitle, { partIndex, scenarioIds: group.scenarioIds, deferred: true });
+            test(variantTitle, async ({ browser }) => {
+              test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumTick));
+              try {
+                executed.push({ ...(await runRegisteredRuntimeVariant(browser, group.fixture, variant, request)), repetition });
+              } catch (error) {
+                fixtureErrors.push(
+                  `runtime_variant_failed:${variant.id}:${repetition}:${(error instanceof Error
+                    ? error.message
+                    : String(error)
+                  ).slice(0, 1024)}`
+                );
+              }
+            });
+          }
+        }
+        const evaluationTitle = `${title} complete recipe`;
+        groupByTitle.set(evaluationTitle, { partIndex, scenarioIds: group.scenarioIds });
+        test(evaluationTitle, () => {
+          test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumTick));
+          finishFixture(request, group.fixture, group.scenarioIds, executed, fixtureErrors, partIndex);
+        });
+      });
+      continue;
+    }
     groupByTitle.set(title, { partIndex, scenarioIds: group.scenarioIds });
     test(title, async ({ browser }) => {
       const { fixture, scenarioIds } = group;
-      const applicableVariants = fixture.recipe.variants.filter(
-        (variant) =>
-          (variant.scenarioIds === undefined || variant.scenarioIds.some((id) => scenarioIds.includes(id))) &&
-          (request.diagnosticSelection === undefined || variant.id === request.diagnosticSelection.variantId)
-      );
       const variantRuns = applicableVariants.reduce(
         (count, variant) => count + (request.diagnosticSelection ? 1 : (variant.repetitions ?? 1)),
         0
@@ -104,51 +138,62 @@ if (!runtimeRequestText) {
         }
       }
 
-      const scenarioResults = scenarioIds.map((scenarioId) => {
-        const applicableVariantIds = new Set(
-          fixture.recipe.variants
-            .filter((variant) => variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId))
-            .map((variant) => variant.id)
-        );
-        const scenarioVariants = executed.filter((variant) => applicableVariantIds.has(variant.variantId));
-        const bridgeFailures = scenarioVariants.flatMap((variant) =>
-          checkRuntimeProductionReportBridge(scenarioId, variant)
-        );
-        const diagnosticVariant = scenarioVariants[0];
-        const assertion = fixture.assertions[scenarioId];
-        let failures: string[];
-        try {
-          failures = request.diagnosticSelection
-            ? scenarioVariants.length === 1 && diagnosticVariant
-              ? assertion
-                ? evaluateRuntimeVariant(scenarioId, assertion, diagnosticVariant, fixture)
-                : [`runtime_assertions_missing:${scenarioId}`]
-              : ["diagnostic_variant_missing_or_ambiguous"]
-            : evaluateScenario(scenarioId, fixture, scenarioVariants);
-        } catch (error) {
-          failures = [
-            `runtime_oracle_failed:${(error instanceof Error ? error.message : String(error)).slice(0, 1024)}`
-          ];
-        }
-        failures.push(...bridgeFailures, ...fixtureErrors);
-        return { scenarioId, passed: failures.length === 0, failures, variants: scenarioVariants };
-      });
-
-      const partReport = buildPartReport(request, scenarioResults, executed);
-      for (const scenario of scenarioResults) {
-        const detail = scenario.passed ? "" : ` -> ${(scenario.failures[0] ?? "failed").slice(0, 140)}`;
-        process.stdout.write(`  [${scenario.passed ? "PASS" : "FAIL"}] ${scenario.scenarioId}${detail}\n`);
-      }
-      if (resultArtifactPath) {
-        writeRuntimePart(resultArtifactPath, partIndex, partReport);
-      } else {
-        publishRuntimeResult(partReport, undefined);
-      }
-      expect(partReport.workCounts.decisions).toBeGreaterThan(0);
-      expect(partReport.workCounts.ticks).toBeGreaterThan(0);
-      expect(scenarioResults.flatMap((result) => result.failures)).toEqual([]);
+      finishFixture(request, fixture, scenarioIds, executed, fixtureErrors, partIndex);
     });
   }
+}
+
+function finishFixture(
+  request: ReturnType<typeof parseRequest>,
+  fixture: RuntimeFixture,
+  scenarioIds: readonly string[],
+  executed: RuntimeVariantResult[],
+  fixtureErrors: string[],
+  partIndex: number
+): void {
+  const scenarioResults = scenarioIds.map((scenarioId) => {
+    const applicableVariantIds = new Set(
+      fixture.recipe.variants
+        .filter((variant) => variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId))
+        .map((variant) => variant.id)
+    );
+    const scenarioVariants = executed.filter((variant) => applicableVariantIds.has(variant.variantId));
+    const bridgeFailures = scenarioVariants.flatMap((variant) =>
+      checkRuntimeProductionReportBridge(scenarioId, variant)
+    );
+    const diagnosticVariant = scenarioVariants[0];
+    const assertion = fixture.assertions[scenarioId];
+    let failures: string[];
+    try {
+      failures = request.diagnosticSelection
+        ? scenarioVariants.length === 1 && diagnosticVariant
+          ? assertion
+            ? evaluateRuntimeVariant(scenarioId, assertion, diagnosticVariant, fixture)
+            : [`runtime_assertions_missing:${scenarioId}`]
+          : ["diagnostic_variant_missing_or_ambiguous"]
+        : evaluateScenario(scenarioId, fixture, scenarioVariants);
+    } catch (error) {
+      failures = [
+        `runtime_oracle_failed:${(error instanceof Error ? error.message : String(error)).slice(0, 1024)}`
+      ];
+    }
+    failures.push(...bridgeFailures, ...fixtureErrors);
+    return { scenarioId, passed: failures.length === 0, failures, variants: scenarioVariants };
+  });
+
+  const partReport = buildPartReport(request, scenarioResults, executed);
+  for (const scenario of scenarioResults) {
+    const detail = scenario.passed ? "" : ` -> ${(scenario.failures[0] ?? "failed").slice(0, 140)}`;
+    process.stdout.write(`  [${scenario.passed ? "PASS" : "FAIL"}] ${scenario.scenarioId}${detail}\n`);
+  }
+  if (resultArtifactPath) {
+    writeRuntimePart(resultArtifactPath, partIndex, partReport);
+  } else {
+    publishRuntimeResult(partReport, undefined);
+  }
+  expect(partReport.workCounts.decisions).toBeGreaterThan(0);
+  expect(partReport.workCounts.ticks).toBeGreaterThan(0);
+  expect(scenarioResults.flatMap((result) => result.failures)).toEqual([]);
 }
 
 function groupScenariosByFixture(

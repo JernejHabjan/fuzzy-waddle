@@ -30,11 +30,14 @@ headroom, rounded to a checkpoint. Preserve legal setup, completion time and sch
 need a meaningful observation window; absence at an early checkpoint does not prove sustained restraint.
 Wall time depends on setup, simulation and capture cost and cannot be inferred from ticks alone.
 
-The enclosing Playwright runtime test has a hard three-minute budget, shared by every selected serial world.
+Each Playwright runtime test has a hard three-minute budget, shared by the worlds it executes.
 Native evidence worlds additionally have a 120-second watchdog. The outer matrix invocation retains its separate
 30-minute process safeguard; that does not grant an individual test 30 minutes. Oversized selections must be split
-and oversized recipes must be refocused rather than increasing the test timeout. H-10's real 128-command backlog
-workload still needs refocusing to fit this budget; retain its admission, identity-retention, drain and income controls.
+and oversized recipes must be refocused rather than increasing the test timeout. Multi-world focused single-player
+recipes run each world as a separate serial test and evaluate the complete recipe after all worlds finish.
+H-10 retains all eight backlog worlds and the configured 128-command capacity.
+Its admission, identity-retention, drain and income controls remain mandatory; shortened workloads still need
+native timing confirmation before their budget can be considered proven.
 An over-budget or incomplete run fails and supplies no complete-recipe certification.
 
 Run each focused positive/control world once unless repeatability is part of acceptance. Repeatability requires
