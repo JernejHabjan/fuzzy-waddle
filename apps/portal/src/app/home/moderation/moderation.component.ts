@@ -1,4 +1,4 @@
-import { Component, inject, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, type OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { DatePipe } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ChatReportStatus, UserAccountStatus } from "@fuzzy-waddle/platform-database-schema";
@@ -30,6 +30,7 @@ export class ModerationComponent implements OnInit {
   protected readonly getRoleIcon = getRoleIcon;
   protected readonly getRoleLabel = getRoleLabel;
   private readonly moderationService = inject(ModerationService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   async ngOnInit(): Promise<void> {
     await this.loadReports();
@@ -38,6 +39,7 @@ export class ModerationComponent implements OnInit {
   protected async loadReports(): Promise<void> {
     this.isLoading = true;
     this.errorMessage = "";
+    this.cdr.markForCheck();
     try {
       this.queue = await this.moderationService.getReports();
     } catch (error) {
@@ -45,6 +47,7 @@ export class ModerationComponent implements OnInit {
       this.errorMessage = "Could not load moderation reports.";
     } finally {
       this.isLoading = false;
+      this.cdr.markForCheck();
     }
   }
 

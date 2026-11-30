@@ -1,11 +1,6 @@
 "use strict";
 
-const crypto = require("node:crypto");
-const fs = require("node:fs");
 const path = require("node:path");
-const sourceStructureBaseline = JSON.parse(
-  fs.readFileSync(path.join(process.cwd(), "tools/eslint-plugin-fuzzy-waddle/source-structure-baseline.json"), "utf8")
-);
 
 const sourceDeclarationTypes = new Set([
   "ClassDeclaration",
@@ -32,25 +27,9 @@ function countNonCommentLines(maskedSource, range) {
     .filter((line) => line.trim().length > 0).length;
 }
 
-function sourcePath(filename) {
-  return path.relative(process.cwd(), filename).split(path.sep).join("/");
-}
-
-function isBaselined(filename, sourceText) {
-  const relativePath = sourcePath(filename);
-  const expectedDigest = sourceStructureBaseline[relativePath];
-  if (!expectedDigest) return false;
-  return crypto.createHash("sha256").update(sourceText).digest("hex") === expectedDigest;
-}
-
 function isGeneratedOrDeclarationFile(filename) {
   const normalized = filename.split(path.sep).join("/");
-  return (
-    normalized.endsWith(".d.ts") ||
-    normalized.includes("/generated/") ||
-    normalized.includes("/vendor/") ||
-    normalized.endsWith("/source-structure-baseline.json")
-  );
+  return normalized.endsWith(".d.ts") || normalized.includes("/generated/") || normalized.includes("/vendor/");
 }
 
 module.exports = {
@@ -65,8 +44,6 @@ module.exports = {
         const sourceCode = context.sourceCode;
         const filename = context.getFilename();
         if (filename === "<input>" || isGeneratedOrDeclarationFile(filename)) return {};
-        if (isBaselined(filename, sourceCode.text)) return {};
-
         const maskedSource = maskComments(sourceCode);
         const functionNodes = [];
 
