@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
-import { backlogFailures, evaluateNativeAuthority } from "./skirmish-ai-native-authority-evaluation";
+import {
+  backlogFailures,
+  evaluateNativeAuthority,
+  hasPaidHeldQueueCommand
+} from "./skirmish-ai-native-authority-evaluation";
 
 test("H-10 resumed income is measured from its own receipt release", () => {
   const identity = { actorId: "worker", playerNumber: 2, active: true, alive: true, indexed: true, finished: true };
@@ -125,5 +129,41 @@ test("H-10 resumed income is measured from its own receipt release", () => {
   expect(backlogFailures("resumed", terminalAfterDrain, commands)).toContain(
     "authority_backlog_did_not_drain_and_resume_native_work"
   );
+});
+
+test("H-10 ties a real nonzero queue charge to a held AI effect", () => {
+  const charge = {
+    kind: "queue_resource",
+    resource: {
+      originatingCommandContext: { execution: { source: "ai", effectId: "held-effect" } },
+      ownerNumber: 2,
+      operation: "immediate_charge",
+      payment: "immediate",
+      storedPrice: { [ResourceType.Wood]: 20 },
+      gaps: [],
+      emission: {
+        phase: "finished",
+        status: "returned",
+        callbackCount: 1,
+        balanceMatches: true,
+        nestedEmission: false,
+        snapshotRestoreInProgress: false,
+        requested: { [ResourceType.Wood]: 20 }
+      }
+    }
+  };
+  const facts = (resource: typeof charge.resource) =>
+    [{ ...charge, resource }] as unknown as ReturnType<typeof nativeScenarioContext>["facts"];
+  expect(hasPaidHeldQueueCommand(facts(charge.resource), ["held-effect"])).toBe(true);
+  expect(hasPaidHeldQueueCommand(facts(charge.resource), ["other-effect"])).toBe(false);
+  expect(
+    hasPaidHeldQueueCommand(facts({ ...charge.resource, storedPrice: { [ResourceType.Wood]: 0 } }), ["held-effect"])
+  ).toBe(false);
+  expect(
+    hasPaidHeldQueueCommand(
+      facts({ ...charge.resource, emission: { ...charge.resource.emission, requested: { [ResourceType.Wood]: 19 } } }),
+      ["held-effect"]
+    )
+  ).toBe(false);
 });
 

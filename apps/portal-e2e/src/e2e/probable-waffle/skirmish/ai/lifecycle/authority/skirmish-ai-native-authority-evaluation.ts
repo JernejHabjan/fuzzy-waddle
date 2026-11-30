@@ -32,6 +32,14 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   const held = deliveries.filter(({ value }) => value.phase === "held" && value.outcome);
   const commands = [...new Set(held.flatMap(({ value }) => (value.outcome ? [value.outcome.commandId] : [])))];
   if (!commands.length) failures.push("authority_no_original_ai_receipt_actually_held");
+  if (
+    id === "H-10" &&
+    !hasPaidHeldQueueCommand(
+      context.facts,
+      held.flatMap(({ value }) => (value.outcome?.effectId ? [value.outcome.effectId] : []))
+    )
+  )
+    failures.push("authority_backlog_has_no_normally_paid_held_command");
   // H-10 proves the original backlog through shared outcomes and receipts; it
   // does not require the per-output production join used by H-06 and H-07.
   const paid = id === "H-10" ? [] : nativePaidMissionOutputs(context);
@@ -176,6 +184,40 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   )
     failures.push("authority_unrelated_native_income_did_not_continue");
   return [...new Set(failures)];
+}
+
+/** A held effect must include a real, nonzero, correctly charged native queue purchase. */
+export function hasPaidHeldQueueCommand(
+  facts: ReturnType<typeof nativeScenarioContext>["facts"],
+  heldEffectIds: readonly string[]
+): boolean {
+  return facts.some((fact) => {
+    if (fact.kind !== "queue_resource") return false;
+    const value = fact.resource;
+    const execution = value.originatingCommandContext?.execution;
+    const price = value.storedPrice;
+    return (
+      execution?.source === "ai" &&
+      !!execution.effectId &&
+      heldEffectIds.includes(execution.effectId) &&
+      value.ownerNumber === 2 &&
+      value.operation === "immediate_charge" &&
+      value.payment === "immediate" &&
+      value.emission.phase === "finished" &&
+      value.emission.status === "returned" &&
+      value.emission.callbackCount === 1 &&
+      value.emission.balanceMatches &&
+      !value.emission.nestedEmission &&
+      !value.emission.snapshotRestoreInProgress &&
+      !value.gaps.length &&
+      !!price &&
+      !!value.emission.requested &&
+      Object.values(price).some((amount) => amount > 0) &&
+      Object.values(ResourceType).every(
+        (resource) => (price[resource] ?? 0) === (value.emission.requested?.[resource] ?? 0)
+      )
+    );
+  });
 }
 
 /** The actual configured threshold governs admission; unresolved identities survive until real receipts resume. */
