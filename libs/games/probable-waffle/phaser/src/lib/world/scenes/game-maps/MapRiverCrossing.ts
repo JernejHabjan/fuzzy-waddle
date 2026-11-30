@@ -735,11 +735,11 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(stairs_2);
 
     // seagulls
-    const seagulls = new SoundEffectMarker(this, 928, 448);
+    const seagulls = new SoundEffectMarker(this, 1120, 608);
     this.add.existing(seagulls);
 
     // waterSeagull
-    const waterSeagull = new WaterSeagull(this, 928, 480);
+    const waterSeagull = new WaterSeagull(this, 1120, 640);
     this.add.existing(waterSeagull);
 
     // shark

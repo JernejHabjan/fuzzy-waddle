@@ -24,6 +24,7 @@ const STEP_TICKS = 10;
 const MOVE_INTERVAL_TICKS = 40;
 const BOAT_RADIUS = 160;
 const PREY_RADIUS = 320;
+const MIN_CHASE_DISTANCE = 64;
 
 /** Host chooses destinations; the command relay applies each movement to every simulation peer. */
 export class SharkBehavior {
@@ -75,7 +76,13 @@ export class SharkBehavior {
 
   ChasePrey(): State {
     return reactToNearby(
-      () => nearestActor(this.shark, getAmbientTargets(this.shark.scene), PREY_RADIUS, (bird) => bird.active),
+      () => nearestActor(
+        this.shark,
+        getAmbientTargets(this.shark.scene),
+        PREY_RADIUS,
+        // A coincident bird makes a zero-distance MOVE and would otherwise suppress the wander action.
+        (bird) => bird.active && Math.hypot(bird.x - this.shark.x, bird.y - this.shark.y) >= MIN_CHASE_DISTANCE
+      ),
       (bird) => this.moveToWorld("chase", bird.x, bird.y)
     );
   }
@@ -116,10 +123,11 @@ export class SharkBehavior {
     const playerNumber = scene.player.playerNumber;
     const bus = getSceneService(scene, CommandBusService);
     if (!tile || !id || playerNumber == null || !bus) return;
-    bus.dispatch({
+    const receipt = bus.dispatch({
       type: "MOVE", playerNumber, actorIds: [id], queue: false,
       tileVec3: { x: tile.x, y: tile.y, z: 0 }, worldVec3: { x, y, z: 0 }
     });
+    if (receipt.status !== "dispatched") return;
     this.lastMoveTick = this.tick;
     this.lastKind = kind;
   }
