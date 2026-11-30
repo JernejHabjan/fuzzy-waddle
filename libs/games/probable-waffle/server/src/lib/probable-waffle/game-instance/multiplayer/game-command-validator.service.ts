@@ -371,6 +371,13 @@ export class GameCommandValidatorService {
           this.logger.warn(`[GameCommand] Unknown orderType ${orderType} in ${gameInstanceId}`);
           return `unknown orderType "${orderType}"`;
         }
+        if (knownOrderType === OrderType.Patrol || knownOrderType === OrderType.HoldPosition) {
+          const requiresTile = knownOrderType === OrderType.Patrol;
+          const tile = payload.tileVec3 as PartialVector3 | undefined;
+          if (payload.queue || payload.targetObjectIds !== undefined || (requiresTile ? tile?.z !== 0 : !!tile)) {
+            return `invalid target or queue for ${knownOrderType}`;
+          }
+        }
         if (payload.targetObjectIds !== undefined) {
           const targetIds = this.readActorIds(payload.targetObjectIds);
           if (!targetIds || targetIds.length > GameCommandValidatorService.MAX_TARGET_IDS_PER_COMMAND) {

@@ -172,7 +172,7 @@ describe("native health mutation during drain wait", () => {
         if (mutation !== "damage") {
           expect(returned).not.toHaveBeenCalled();
           expect(emitResource).not.toHaveBeenCalled();
-          expect(player.getResources().wood).toBe(200);
+          expect(player.getResources().wood).toBe(500);
           expect(records.some((event) => event.kind === "resource_credit")).toBe(false);
           expect(facts.map((fact) => fact.kind)).toEqual(["recipient_resources_installed"]);
           expect(coverage.read().lost).toBe(true);
@@ -181,7 +181,7 @@ describe("native health mutation during drain wait", () => {
           continue;
         }
         expect(returned).toHaveBeenCalledWith([ResourceType.Wood, 3, actor]);
-        expect(player.getResources().wood).toBe(economy === "normal" ? 203 : 200);
+        expect(player.getResources().wood).toBe(economy === "normal" ? 503 : 500);
         expect(records.at(-1)).toMatchObject({
           kind: "resource_credit",
           context,

@@ -13,10 +13,10 @@ export class ProbableWafflePlayerState extends BasePlayerState<ProbableWafflePla
     super.resetData();
     this.data = {
       resources: {
-        [ResourceType.Food]: 200,
-        [ResourceType.Wood]: 200,
-        [ResourceType.Stone]: 200,
-        [ResourceType.Minerals]: 200
+        [ResourceType.Food]: 500,
+        [ResourceType.Wood]: 500,
+        [ResourceType.Stone]: 500,
+        [ResourceType.Minerals]: 500
       },
       housing: {
         currentHousing: 0,

@@ -15,7 +15,7 @@ export class WaterNavigationHelper {
   private pathCache = new Map<
     string,
     {
-      path: Vector2Simple[] | null;
+      path: readonly Readonly<Vector2Simple>[] | null;
       timestamp: number;
       query: NavigationNativeQuery | null;
     }
@@ -57,13 +57,13 @@ export class WaterNavigationHelper {
     );
     if (hit && cached) {
       this.provenance.completed(query);
-      return Promise.resolve(cached.path);
+      return Promise.resolve(this.copyPath(cached.path));
     }
 
     return new Promise((resolve) => {
       this.easyStar.findPath(from.x, from.y, to.x, to.y, (path) => {
         const result = !path ? null : path.length === 0 ? [] : path;
-        this.pathCache.set(key, { path: result, timestamp: now, query });
+        this.pathCache.set(key, { path: this.copyPath(result), timestamp: now, query });
         this.provenance.completed(query);
         if (this.pathCache.size > 500) this.cleanCache(now);
         resolve(result);
@@ -175,6 +175,11 @@ export class WaterNavigationHelper {
   clearCache(): void {
     this.pathCache.clear();
     this.provenance.cleared("water");
+  }
+
+  /** Movement consumes its route in place. Keep cached routes isolated from movement and HUD consumers. */
+  private copyPath(path: readonly Readonly<Vector2Simple>[] | null): Vector2Simple[] | null {
+    return path?.map((tile) => ({ ...tile })) ?? null;
   }
 
   private cleanCache(now: number): void {
