@@ -1,5 +1,6 @@
 import type { PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import {
+  ObjectNames,
   type GameCommand,
   type GameCommandInput,
   type GameCommandOutcomeReason,
@@ -90,7 +91,14 @@ export function getInputAddressError(
     if (!actor) return "missing_actor";
     if (!actor.active) return "inactive_actor";
     if (actor.getData("campaign.controllable") === false) return "invalid_owner";
-    if (getActorComponent(actor, OwnerComponent)?.getOwner() !== command.playerNumber) return "invalid_owner";
+    const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
+    // The server independently restricts neutral shark movement to the host.
+    const hostNeutralSharkMove =
+      scene.isHost &&
+      command.type === ProbableWaffleGameCommandTypes.Move &&
+      actor.name === ObjectNames.Shark &&
+      owner === undefined;
+    if (owner !== command.playerNumber && !hostNeutralSharkMove) return "invalid_owner";
   }
   if (command.type === ProbableWaffleGameCommandTypes.ActorAction) {
     if (command.targetObjectIds?.some((targetId) => !actorIndex.getActorById(targetId))) return "invalid_target";
@@ -123,7 +131,12 @@ export function getApplicationAddressError(
     const actor = actorIndex.getActorById(actorId);
     if (!actor) return "missing_actor";
     if (!actor.active) return "inactive_actor";
-    if (getActorComponent(actor, OwnerComponent)?.getOwner() !== command.playerNumber) return "invalid_owner";
+    const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
+    const neutralSharkMove =
+      command.type === ProbableWaffleGameCommandTypes.Move &&
+      actor.name === ObjectNames.Shark &&
+      owner === undefined;
+    if (owner !== command.playerNumber && !neutralSharkMove) return "invalid_owner";
   }
   if (command.type === ProbableWaffleGameCommandTypes.ActorAction) {
     if (command.targetObjectIds?.some((targetId) => !actorIndex.getActorById(targetId))) return "invalid_target";

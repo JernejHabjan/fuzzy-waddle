@@ -322,7 +322,16 @@ export class GameCommandValidatorService {
         unknownActorIds.push(actorId);
         continue;
       }
-      if (actor.owner?.ownerId !== commandPlayerNumber) {
+      const hostUserId =
+        (gameInstance.gameInstanceMetadata?.data as { currentHostUserId?: string | null } | undefined)
+          ?.currentHostUserId ?? gameInstance.gameInstanceMetadata?.data?.createdBy;
+      // Neutral wildlife has no player owner. Only the host may relay its movement.
+      const hostNeutralSharkMove =
+        hostUserId === user.id &&
+        type === ProbableWaffleGameCommandTypes.Move &&
+        actor.name === ObjectNames.Shark &&
+        actor.owner?.ownerId == null;
+      if (actor.owner?.ownerId !== commandPlayerNumber && !hostNeutralSharkMove) {
         this.logger.warn(
           `[GameCommand] Ownership violation for actor ${actorId} by player ${commandPlayerNumber} in ${gameInstanceId}`
         );
