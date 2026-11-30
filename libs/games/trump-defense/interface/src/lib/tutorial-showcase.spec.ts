@@ -85,4 +85,23 @@ describe("TutorialShowcase", () => {
     expect(showcase.root.children.some((child) => child instanceof SpotLight)).toBe(false);
     showcase.dispose();
   });
+
+  it("frames the showcase clear of the card on mobile landscape and narrow portrait viewports", () => {
+    const bank = new ModelBank();
+    jest.mocked(bank.create).mockImplementation(createModel);
+    const camera = new PerspectiveCamera(45, 1, 0.5, 500);
+    const showcase = new TutorialShowcase(bank, camera);
+    const level = levelOne as unknown as LevelDefinition;
+
+    showcase.set(level, ["Cannon", "SniperTower"], 844, 390);
+    expect(showcase.active).toBe(true);
+    expect(camera.position.x).toBeGreaterThan(0);
+    expect(camera.position.y).toBe(10);
+
+    showcase.updateCamera(390, 844);
+    expect(camera.position.x).toBe(0);
+    expect(camera.position.y).toBeLessThan(10);
+    expect(camera.position.z).toBeGreaterThan(52);
+    showcase.dispose();
+  });
 });

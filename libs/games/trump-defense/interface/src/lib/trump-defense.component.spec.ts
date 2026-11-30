@@ -30,10 +30,16 @@ jest.mock("./three-scene", () => ({
     rotateShowcase: jest.fn(),
     pick: jest.fn().mockReturnValue([8, 8]),
     pan: jest.fn(),
+    panByScreenDelta: jest.fn(),
     zoom: jest.fn(),
     dispose: jest.fn()
   }))
 }));
+
+function tapViewport(viewport: HTMLElement): void {
+  viewport.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  viewport.dispatchEvent(new Event("pointerup", { bubbles: true }));
+}
 
 describe("TrumpDefenseComponent", () => {
   let fixture: ComponentFixture<TrumpDefenseComponent>;
@@ -109,7 +115,7 @@ describe("TrumpDefenseComponent", () => {
   it("starts from a user gesture and builds on a picked tile", () => {
     const root = fixture.nativeElement as HTMLElement;
     const viewport: HTMLElement = fixture.nativeElement.querySelector(".td-viewport");
-    viewport.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    tapViewport(viewport);
     fixture.detectChanges();
     const cannon = Array.from(root.querySelectorAll("button")).find((button) => button.textContent?.includes("Cannon"));
     const upgrade = Array.from(root.querySelectorAll("button")).find((button) =>
@@ -125,7 +131,7 @@ describe("TrumpDefenseComponent", () => {
   });
 
   it("keeps the level-one sniper locked even after selecting a build site", () => {
-    fixture.nativeElement.querySelector(".td-viewport").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    tapViewport(fixture.nativeElement.querySelector(".td-viewport"));
     fixture.detectChanges();
     const sniper = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>("button")
@@ -167,7 +173,7 @@ describe("TrumpDefenseComponent", () => {
     const audio = jest.mocked(GameAudio).mock.results.at(-1)?.value as jest.Mocked<GameAudio>;
     expect(audio.play).toHaveBeenCalledWith(expect.objectContaining({ kind: "spawn" }), undefined);
     audio.play.mockClear();
-    fixture.nativeElement.querySelector(".td-viewport").dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    tapViewport(fixture.nativeElement.querySelector(".td-viewport"));
     expect(audio.play).toHaveBeenCalledTimes(1);
     expect(audio.play).toHaveBeenCalledWith(expect.objectContaining({ kind: "select" }), 64);
     jest.restoreAllMocks();

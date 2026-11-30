@@ -1,4 +1,4 @@
-<main class="td-game">
+<main class="td-game" [class.td-in-stage]="phase() !== 'selecting'">
   <header class="td-header">
     <button type="button" class="td-page-back" (click)="goBack()">← BACK</button>
     <h1>Trump Defense 2016</h1>
@@ -55,7 +55,10 @@
       <div
         #viewport
         class="td-viewport"
-        (pointerdown)="onPointer($event)"
+        (pointerdown)="onViewportPointer($event)"
+        (pointermove)="onViewportPointer($event)"
+        (pointerup)="onViewportPointer($event)"
+        (pointercancel)="onViewportPointer($event)"
         (webglcontextlost)="onContextLost($event)"
       ></div>
 
@@ -92,14 +95,32 @@
       </button>
 
       @if (phase() === "playing") {
+        @if (hud().selectionLabel; as label) {
+          <div class="td-selection-status" aria-live="polite">{{ label }}</div>
+        }
         <div class="td-controls" aria-label="Game controls">
-          <button type="button" [disabled]="!hud().canPlaceSniper" (click)="buy('SniperTower')">
+          <button
+            type="button"
+            [class.td-action-ready]="hud().canPlaceSniper && !!hud().selectionLabel"
+            [disabled]="!hud().canPlaceSniper"
+            (click)="buy('SniperTower')"
+          >
             Sniper · ${{ hud().sniperCost }} <kbd>B</kbd>
           </button>
-          <button type="button" [disabled]="!hud().canPlaceCannon" (click)="buy('Cannon')">
+          <button
+            type="button"
+            [class.td-action-ready]="hud().canPlaceCannon && !!hud().selectionLabel"
+            [disabled]="!hud().canPlaceCannon"
+            (click)="buy('Cannon')"
+          >
             Cannon · ${{ hud().cannonCost }} <kbd>C</kbd>
           </button>
-          <button type="button" [disabled]="!hud().canUpgrade" (click)="upgrade()">
+          <button
+            type="button"
+            [class.td-action-ready]="hud().canUpgrade"
+            [disabled]="!hud().canUpgrade"
+            (click)="upgrade()"
+          >
             Upgrade · ${{ hud().upgradeCost }} <kbd>U</kbd>
           </button>
           <button type="button" (click)="wall()">Raise wall · ${{ hud().wallCost }} <kbd>Space</kbd></button>
@@ -159,6 +180,19 @@
         </div>
       }
     </section>
+  }
+
+  @if (landscapePrompt.visible()) {
+    <div class="td-rotate-prompt" role="dialog" aria-modal="true" aria-labelledby="td-rotate-title">
+      <div class="td-panel td-rotate-card">
+        <div class="td-rotate-icon" aria-hidden="true">↻</div>
+        <h2 id="td-rotate-title">ROTATE TO LANDSCAPE</h2>
+        <p>Turn your device sideways for the best view of the battlefield and briefings.</p>
+        <button type="button" class="td-rotate-dismiss" (click)="landscapePrompt.dismiss()">
+          Continue in portrait
+        </button>
+      </div>
+    </div>
   }
   <p class="td-sr-only" aria-live="polite">{{ message() }}</p>
 </main>

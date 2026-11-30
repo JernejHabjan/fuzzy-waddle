@@ -32,6 +32,9 @@ import { ThreeScene } from "./three-scene";
 import { emptyHud, levelChoices } from "./trump-defense-ui-config";
 import type { TutorialShowcaseSelection } from "@fuzzy-waddle/trump-defense-gameplay";
 import type { TrumpDefensePhase } from "./trump-defense-ui-state";
+import { LandscapePromptState } from "./landscape-prompt-state";
+import { handleTrumpDefenseKeydown } from "./trump-defense-shortcuts";
+import { ViewportInput } from "./viewport-input";
 
 @Component({
   selector: "fuzzy-waddle-trump-defense",
@@ -39,12 +42,21 @@ import type { TrumpDefensePhase } from "./trump-defense-ui-state";
   styleUrl: "./trump-defense.component.scss",
   imports: [LevelTutorialComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: "td-shell", "(window:keydown)": "onKeydown($event)" }
+  host: {
+    class: "td-shell",
+    "(window:keydown)": "onKeydown($event)",
+    "(window:resize)": "landscapePrompt.refresh()",
+    "(window:orientationchange)": "landscapePrompt.refresh()"
+  }
 })
 export class TrumpDefenseComponent implements OnDestroy {
   private readonly location = inject(Location);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>("viewport");
   private readonly audio = new GameAudio();
+  private readonly input = new ViewportInput(
+    () => this.scene,
+    (event) => this.selectAtPointer(event)
+  );
   private scene: ThreeScene | null = null;
   private game: GameState | null = null;
   private frameId = 0;
@@ -63,15 +75,12 @@ export class TrumpDefenseComponent implements OnDestroy {
   protected readonly hud = signal(emptyHud);
   protected readonly message = signal("Select an unlocked level to begin.");
   protected readonly muted = signal(false);
+  protected readonly landscapePrompt = new LandscapePromptState();
 
   /** A level owns fresh simulation, scene, and audio state; stale async loads are ignored. */
   private async load(index: 1 | 2 | 3): Promise<void> {
     const token = ++this.loadToken;
-    cancelAnimationFrame(this.frameId);
-    this.audio.stop();
-    this.scene?.dispose();
-    this.scene = null;
-    this.game = null;
+    this.teardownRun();
     this.phase.set("loading");
     this.levelNumber.set(index);
     this.message.set(`Loading level ${index}…`);
@@ -190,28 +199,18 @@ export class TrumpDefenseComponent implements OnDestroy {
     }
   }
 
-  protected onPointer(event: PointerEvent): void {
-    if (!this.game || this.phase() !== "playing") return;
-    const tile = this.scene?.pick(event);
-    if (tile) this.apply(selectTile(this.game, tile));
+  protected onViewportPointer(event: PointerEvent): void {
+    this.input.handle(event, this.phase() === "playing");
   }
 
   protected onWheel(event: WheelEvent): void {
     event.preventDefault();
-    if (this.phase() === "tutorial") return;
-    this.scene?.zoom(event.deltaY);
-    this.scene?.render();
-  }
-
-  protected panCamera(dx: number, dz: number): void {
-    this.scene?.pan(dx, dz);
-    // The next active frame renders and remixes audio from the updated camera.
+    if (this.phase() !== "tutorial") this.input.zoom(event.deltaY);
   }
 
   protected buy(kind: TowerKind): void {
     if (this.game) this.apply(buyTower(this.game, kind, Math.random));
   }
-
   protected upgrade(): void {
     if (this.game) this.apply(upgradeTower(this.game));
   }
@@ -221,6 +220,7 @@ export class TrumpDefenseComponent implements OnDestroy {
 
   protected pause(): void {
     if (!this.game || (this.phase() !== "playing" && this.phase() !== "paused")) return;
+    this.input.reset();
     togglePause(this.game);
     this.phase.set(this.game.status === "paused" ? "paused" : "playing");
     if (this.game.status === "paused") {
@@ -237,23 +237,16 @@ export class TrumpDefenseComponent implements OnDestroy {
     this.muted.update((value) => !value);
     this.audio.setMuted(this.muted());
   }
-
   protected toggleProjectInfo(): void {
     this.showProjectInfo.update((visible) => !visible);
   }
-
   protected retry(): void {
     void this.load(this.levelNumber());
   }
   /** Leaves the current run and rebuilds the campaign picker on the next level choice. */
   protected returnToSelection(): void {
     this.loadToken++;
-    cancelAnimationFrame(this.frameId);
-    cancelAnimationFrame(this.showcaseFrameId);
-    this.audio.stop();
-    this.scene?.dispose();
-    this.scene = null;
-    this.game = null;
+    this.teardownRun();
     this.phase.set("selecting");
     this.message.set("Select an unlocked level to begin.");
   }
@@ -262,25 +255,37 @@ export class TrumpDefenseComponent implements OnDestroy {
     if (index < 3) this.chooseLevel((index + 1) as 1 | 2 | 3);
   }
 
+  private selectAtPointer(event: PointerEvent): void {
+    if (!this.game || this.phase() !== "playing") return;
+    const tile = this.scene?.pick(event);
+    if (tile) this.apply(selectTile(this.game, tile));
+  }
+  private teardownRun(disposeAudio = false): void {
+    this.input.reset();
+    cancelAnimationFrame(this.frameId);
+    cancelAnimationFrame(this.showcaseFrameId);
+    if (disposeAudio) this.audio.dispose();
+    else this.audio.stop();
+    this.scene?.dispose();
+    this.scene = null;
+    this.game = null;
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
-    const key = event.key.toLowerCase();
-    if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) event.preventDefault();
-    if (key === "enter" && this.phase() === "tutorial") return this.start();
-    if (key === "enter" && this.phase() === "selecting") return this.chooseLevel(1);
-    if (key === "enter" && this.phase() === "won") return this.finalLevel() ? this.returnToSelection() : this.next();
-    if (key === "enter" && this.phase() === "lost") return this.retry();
-    if (key === "enter" && this.phase() === "error") return this.retry();
-    if (key === "p") return this.pause();
-    if (this.phase() !== "playing") return;
-    if (key === "b") this.buy("SniperTower");
-    else if (key === "c") this.buy("Cannon");
-    else if (key === "u") this.upgrade();
-    else if (key === " ") this.wall();
-    else {
-      const dx = key === "arrowleft" || key === "a" ? -8 : key === "arrowright" || key === "d" ? 8 : 0;
-      const dz = key === "arrowup" || key === "w" ? -8 : key === "arrowdown" || key === "s" ? 8 : 0;
-      if (dx || dz) this.panCamera(dx, dz);
-    }
+    handleTrumpDefenseKeydown(event, {
+      phase: this.phase(),
+      finalLevel: this.finalLevel(),
+      start: () => this.start(),
+      chooseLevel: (index) => this.chooseLevel(index),
+      returnToSelection: () => this.returnToSelection(),
+      next: () => this.next(),
+      retry: () => this.retry(),
+      pause: () => this.pause(),
+      buy: (kind) => this.buy(kind),
+      upgrade: () => this.upgrade(),
+      wall: () => this.wall(),
+      pan: (dx, dz) => this.scene?.pan(dx, dz)
+    });
   }
 
   protected onContextLost(event: Event): void {
@@ -294,9 +299,6 @@ export class TrumpDefenseComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.loadToken++;
-    cancelAnimationFrame(this.frameId);
-    cancelAnimationFrame(this.showcaseFrameId);
-    this.audio.dispose();
-    this.scene?.dispose();
+    this.teardownRun(true);
   }
 }

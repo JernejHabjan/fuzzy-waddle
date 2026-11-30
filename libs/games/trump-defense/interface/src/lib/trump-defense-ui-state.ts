@@ -14,4 +14,6 @@ export interface TrumpDefenseHud {
   canPlaceSniper: boolean;
   canPlaceCannon: boolean;
   canUpgrade: boolean;
+  /** Short HUD feedback for the currently selected build site or tower, or null when nothing is selected. */
+  selectionLabel: string | null;
 }
