@@ -109,6 +109,12 @@ test("H-10 resumed income is measured from its own receipt release", () => {
   expect(backlogFailures("resumed", backlogContext, commands)).not.toContain(
     "authority_backlog_did_not_drain_and_resume_native_work"
   );
+  expect(backlogFailures("resumed", backlogContext, commands)).not.toContain(
+    "authority_peak_pending_identities_do_not_match_held_receipts"
+  );
+  expect(backlogFailures("resumed", backlogContext, ["different-command", ...commands.slice(1)])).toContain(
+    "authority_peak_pending_identities_do_not_match_held_receipts"
+  );
   const missingTerminal = {
     ...backlogContext,
     facts: backlogContext.facts.filter(

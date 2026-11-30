@@ -253,6 +253,12 @@ export function backlogFailures(
   if (commands.length !== target || !peak) failures.push("authority_native_capacity_boundary_not_actually_reached");
   const during = context.frames.filter((frame) => frame.tick >= (peak?.tick ?? Infinity) && frame.tick < releaseTick);
   const heldAtPeak = peak?.decision.missionState?.authority.pendingCommandIds ?? [];
+  const heldCommandIds = new Set(commands.map((id) => `command:${id}`));
+  if (
+    peak &&
+    (heldCommandIds.size !== heldAtPeak.length || heldAtPeak.some((id) => !heldCommandIds.has(id)))
+  )
+    failures.push("authority_peak_pending_identities_do_not_match_held_receipts");
   if (
     during.some((frame) =>
       heldAtPeak.some((id) => !frame.decision.missionState?.authority.pendingCommandIds.includes(id))
