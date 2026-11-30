@@ -3,7 +3,7 @@ import { provideRouter, RouterOutlet } from "@angular/router";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
-import { signal } from "@angular/core";
+import { provideZonelessChangeDetection, signal } from "@angular/core";
 import { AppComponent } from "./app.component";
 
 describe("AppComponent", () => {
@@ -18,6 +18,7 @@ describe("AppComponent", () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter([]),
         { provide: AuthService, useValue: authService },
         { provide: ServerHealthService, useValue: serverHealthService },
@@ -33,9 +34,9 @@ describe("AppComponent", () => {
       .compileComponents();
   });
 
-  it("starts authentication and health checks", () => {
+  it("starts authentication and health checks with zoneless change detection", async () => {
     const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(authService.autoSignIn).toHaveBeenCalled();
     expect(serverHealthService.checkHealth).toHaveBeenCalled();

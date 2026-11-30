@@ -29,6 +29,11 @@ import { GameSessionState, type PlayerNumber } from "@fuzzy-waddle/platform-game
 import { ProbableWaffleSceneEventName } from "./probable-waffle-scene-events";
 import { createMultiplayerClientLogger } from "../multiplayer/multiplayer-client-logger";
 import { getNgxSocketIoRawSocket, type NgxSocketIoRawSocket } from "../../../core/ngx-socket-io-access";
+import { SummonExpiryService } from "../../../entity/systems/summon-expiry.service";
+import { AoeZoneManager } from "../../../entity/systems/aoe-zone-manager";
+import { MovementOccupancyService } from "../movement-occupancy.service";
+import { getActorSystem } from "../../../data/actor-system";
+import { MovementSystem } from "../../../entity/systems/movement.system";
 
 /**
  * Handles the reconnect flow for a client that drops and rejoins mid-game.
@@ -300,6 +305,12 @@ export class ReconnectService {
         );
       }
 
+      // Apply all claims together so swapped destinations do not conflict with stale local reservations.
+      getSceneService(scene, MovementOccupancyService)?.restoreAirDestinations(snapshot.actors as ActorDefinition[]);
+      for (const actor of actorIndex.getAllIdActors()) {
+        getActorSystem(actor, MovementSystem)?.rebindAirReservationAfterSnapshot();
+      }
+
       // Restore per-player state data (resources, housing, summary, selection).
       for (const [playerNumberStr, stateData] of Object.entries(snapshot.playerStates)) {
         const playerNumber = Number(playerNumberStr) as PlayerNumber;
@@ -344,7 +355,14 @@ export class ReconnectService {
         gameStateData.campaignMission = snapshot.campaignMission
           ? structuredClone(snapshot.campaignMission)
           : undefined;
+        gameStateData.commandAuthority = snapshot.commandAuthority
+          ? structuredClone(snapshot.commandAuthority)
+          : undefined;
+        gameStateData.summonExpiries = structuredClone(snapshot.summonExpiries ?? []);
+        gameStateData.aoeZones = structuredClone(snapshot.aoeZones ?? []);
       }
+      getSceneService(scene, SummonExpiryService)?.setData(snapshot.summonExpiries ?? []);
+      getSceneService(scene, AoeZoneManager)?.setData(snapshot.aoeZones ?? []);
 
       // Advance sim clock to match the snapshot so command sequences stay coherent.
       simTick?.fastForwardTo(snapshot.tick);
@@ -354,7 +372,8 @@ export class ReconnectService {
           tick: batch.tick,
           playerNumber: batch.playerNumber,
           commands: batch.commands
-        }))
+        })),
+        snapshot.commandAuthority
       );
 
       simTick?.resumeTick(pauseReason);

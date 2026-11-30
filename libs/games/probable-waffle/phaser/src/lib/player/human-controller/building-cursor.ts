@@ -7,7 +7,6 @@ import { ActorManager } from "../../data/actor-manager";
 import { getGameObjectBounds, getGameObjectLogicalTransform, onSceneInitialized } from "../../data/game-object-helper";
 import { DepthHelper } from "../../world/services/depth.helper";
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
-import { upgradeFromCoreToConstructingActorData } from "../../data/actor-data";
 import { getCurrentPlayerNumber, getPlayer } from "../../data/scene-data";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
@@ -17,7 +16,7 @@ import { getActorComponent } from "../../data/actor-component";
 import { ConstructionGameObjectInterfaceComponent } from "../../entity/components/construction/construction-game-object-interface-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
-import { getTileCoordsUnderObject } from "../../library/tile-under-object";
+import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../library/tile-under-object";
 import { NavigationService } from "../../world/services/navigation.service";
 import { AudioService } from "../../world/services/audio.service";
 import { UiFeedbackBuildDeniedSound } from "../../hud/UiFeedbackSfx";
@@ -27,17 +26,25 @@ import { ProductionValidator } from "../../data/tech-tree/production-validator";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { ActorTranslateComponent } from "../../entity/components/movement/actor-translate-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
-import { PawnAiController } from "../../prefabs/ai-agents/pawn-ai-controller";
+import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-controller";
 import { OrderData } from "../../ai/OrderData";
 import { OrderType } from "../../ai/order-type";
 import { getCostForObjectName } from "../../entity/components/production/cost-utils";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
-import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import {
   emitStructureTopologyChanged,
   emitStructureTopologyChangedAtTile
 } from "../../prefabs/buildings/tivara/navigation-topology.events";
+import { BuilderComponent } from "../../entity/components/construction/builder-component";
+import type {
+  ConstructionPlacementRule
+} from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
+import {
+  createNavigationTerrainProbe,
+  isConstructionFootprintValidForRule,
+  isConstructionTileEligibleForRule
+} from "../../entity/components/construction/construction-placement-validator";
 const Vector2 = Phaser.Math.Vector2;
 type Vector2 = Phaser.Math.Vector2;
 
@@ -123,7 +130,7 @@ export class BuildingCursor {
    */
   private canActorBeAutoMoved(actor: GameObjects.GameObject): boolean {
     const currentPlayer = getCurrentPlayerNumber(this.scene);
-    if (!currentPlayer) return false;
+    if (currentPlayer === undefined) return false;
 
     // Check if actor is owned by current player
     const ownerComponent = getActorComponent(actor, OwnerComponent);
@@ -435,7 +442,9 @@ export class BuildingCursor {
   private _canPlaceAt(
     tiles: Vector2Simple[],
     ignoreGameObjects: GameObjects.GameObject[] = [],
-    trackActorsToMove: boolean = false
+    trackActorsToMove: boolean = false,
+    placementRule: ConstructionPlacementRule = "ground",
+    singleTilePreview: boolean = false
   ): boolean {
     if (!this.tileMapComponent || !this.navigationService || !this.fogOfWarComponent) return false;
 
@@ -446,9 +455,12 @@ export class BuildingCursor {
     });
     if (!allTilesVisible) return false;
 
-    // 2. Check Walkability
-    const allTilesNavigable = tiles.every((tile) => this.navigationService!.isTileNavigable(tile));
-    if (!allTilesNavigable) return false;
+    // 2. Check Terrain Placement Rule (ground vs coastal)
+    const terrainProbe = createNavigationTerrainProbe(this.navigationService, false);
+    const terrainValid = singleTilePreview
+      ? tiles.every((tile) => isConstructionTileEligibleForRule(tile, placementRule, terrainProbe))
+      : isConstructionFootprintValidForRule(tiles, placementRule, terrainProbe);
+    if (!terrainValid) return false;
 
     // 3. Check for collisions with other actors. Owned mobile actors can be
     // ignored here because placement will order them to move before commit.
@@ -502,8 +514,10 @@ export class BuildingCursor {
 
     // Create the list of objects to ignore (don't collide with self or with objects in the ignore list)
     const objectsToIgnore = [building, ...ignoreGameObjects];
+    const placementRule =
+      getPwActorDefinition(building.name as ObjectNames, null)?.components?.constructable?.placementRule ?? "ground";
 
-    return this._canPlaceAt(tilesUnderBuilding, objectsToIgnore, trackActorsToMove);
+    return this._canPlaceAt(tilesUnderBuilding, objectsToIgnore, trackActorsToMove, placementRule, false);
   }
 
   private drawPlacementGrid(location: Vector2Simple) {
@@ -528,6 +542,10 @@ export class BuildingCursor {
     const outerRangeX = innerRangeX + 2; // 2 tiles beyond
     const outerRangeY = innerRangeY + 2; // 2 tiles beyond
 
+    const placementRule =
+      getPwActorDefinition(this.building.name as ObjectNames, null)?.components?.constructable?.placementRule ??
+      "ground";
+
     // Helper function to check if a specific tile position is occupied
     const isTileOccupied = (worldX: number, worldY: number): boolean => {
       if (!this.tileMapComponent) return true;
@@ -539,7 +557,7 @@ export class BuildingCursor {
       tileCoord.y = Math.ceil(tileCoord.y);
 
       const ignoreList = [this.building!, ...this.spawnedCursorGameObjects];
-      return !this._canPlaceAt([tileCoord], ignoreList, false);
+      return !this._canPlaceAt([tileCoord], ignoreList, false, placementRule, true);
     };
 
     const drawDiamond = (isoX: number, isoY: number, color: number, fill: boolean, outline: boolean) => {
@@ -886,19 +904,16 @@ export class BuildingCursor {
     // Move actors out of the way before placing buildings, wait for them to complete
     await this.moveActorsOutOfTheWay(buildingsBeingPlaced);
 
-    const constructionSites: GameObjects.GameObject[] = [];
     if (this.isDragging && objectsToPlace.length) {
       buildingToPlace?.destroy();
       for (const gameObject of objectsToPlace) {
-        constructionSites.push(this.spawnConstructionSite(gameObject));
+        this.spawnConstructionSite(gameObject);
       }
     } else if (buildingToPlace) {
-      constructionSites.push(this.spawnConstructionSite(buildingToPlace));
+      this.spawnConstructionSite(buildingToPlace);
     } else {
       throw new Error("No building to place");
     }
-
-    await this.orderSelectedBuildersForConstructionSites(constructionSites);
 
     this.pointerLocation = undefined;
     this.downPointerLocation = undefined;
@@ -907,48 +922,28 @@ export class BuildingCursor {
     this.isDragging = false;
   }
 
-  private spawnConstructionSite(gameObject: GameObjects.GameObject): GameObjects.GameObject {
+  private spawnConstructionSite(gameObject: GameObjects.GameObject) {
     const currentPlayer = getCurrentPlayerNumber(this.scene);
-    const actorDefinition = {
-      ...(currentPlayer && {
-        owner: {
-          ownerId: currentPlayer
-        }
-      })
-    } satisfies ActorDefinition;
-
-    upgradeFromCoreToConstructingActorData(gameObject, actorDefinition);
-    // todo Save to game state
-    return gameObject;
-  }
-
-  /**
-   * Sends one command per selected builder after every placement is committed. Reservations only
-   * model this command batch; construction assignment remains owned by {@link CommandBusService}.
-   */
-  private async orderSelectedBuildersForConstructionSites(constructionSites: readonly GameObjects.GameObject[]): Promise<void> {
-    const currentPlayer = getCurrentPlayerNumber(this.scene);
+    const objectName = gameObject.name as ObjectNames;
+    const tile = this.tileMapComponent
+      ? getCenterTileCoordUnderObject(this.tileMapComponent.tilemap, gameObject)
+      : undefined;
+    gameObject.destroy();
+    if (currentPlayer === undefined || !tile) return;
+    const selectedActorIds = (getPlayer(this.scene)?.getSelection() ?? []).filter((actorId) => {
+      const builder = this.actorIndex.getActorById(actorId);
+      return !!builder && getActorComponent(builder, BuilderComponent)?.constructableBuildings.includes(objectName);
+    });
+    if (selectedActorIds.length === 0) return;
     const commandBus = getSceneService(this.scene, CommandBusService);
-    if (!currentPlayer || !commandBus || constructionSites.length === 0) return;
-
-    const selectedActorIds = getPlayer(this.scene)?.getSelection() ?? [];
-    const reservations = new Map<GameObjects.GameObject, number>();
-    for (const builderActor of this.actorIndex.getActorsByIds(selectedActorIds)) {
-      const builder = getActorComponent(builderActor, BuilderComponent);
-      const builderId = getActorComponent(builderActor, IdComponent)?.id;
-      if (!builder || !builderId) continue;
-      const target = await builder.getClosestConstructionSite(builder.getConstructionSeekRange(), constructionSites, reservations);
-      const targetId = target ? getActorComponent(target, IdComponent)?.id : undefined;
-      if (!target || !targetId) continue;
-      reservations.set(target, (reservations.get(target) ?? 0) + 1);
-      commandBus.dispatch({
-        type: "ACTOR_ACTION",
-        playerNumber: currentPlayer,
-        actorIds: [builderId],
-        targetObjectIds: [targetId],
-        queue: false
-      });
-    }
+    commandBus?.dispatch({
+      type: "CONSTRUCT",
+      playerNumber: currentPlayer,
+      actorIds: selectedActorIds,
+      actorName: objectName,
+      tileVec3: { x: tile.x, y: tile.y, z: 0 },
+      siteKey: `${currentPlayer}:${objectName}:${tile.x}:${tile.y}`
+    });
   }
 
   static spawnBuildingForPlayer(
