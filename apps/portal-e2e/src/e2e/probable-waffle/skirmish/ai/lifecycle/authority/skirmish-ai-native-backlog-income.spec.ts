@@ -95,6 +95,7 @@ test("H-10 resumed income is measured from its own receipt release", () => {
   );
   const frame = (tick: number, pendingCommandIds: string[]) => ({
     tick,
+    sequence: tick,
     decision: {
       missionState: { authority: { pendingLimit: 128, pendingCommandIds } },
       decisions: [],
@@ -103,7 +104,16 @@ test("H-10 resumed income is measured from its own receipt release", () => {
   });
   const backlogContext = {
     ...context,
-    facts: [{ kind: "authority_delivery", delivery: { phase: "history_unavailable" } }, ...outcomeFacts],
+    facts: [
+      { kind: "authority_delivery", delivery: { phase: "history_unavailable" } },
+      ...commands.map((commandId) => ({
+        kind: "authority_delivery",
+        tick: 500,
+        sequence: 500,
+        delivery: { phase: "held", outcome: { commandId } }
+      })),
+      ...outcomeFacts
+    ],
     frames: [frame(1000, commands.map((id) => `command:${id}`)), frame(1600, [])]
   } as unknown as ReturnType<typeof nativeScenarioContext>;
   expect(backlogFailures("resumed", backlogContext, commands)).not.toContain(
@@ -113,6 +123,28 @@ test("H-10 resumed income is measured from its own receipt release", () => {
     "authority_peak_pending_identities_do_not_match_held_receipts"
   );
   expect(backlogFailures("resumed", backlogContext, ["different-command", ...commands.slice(1)])).toContain(
+    "authority_peak_pending_identities_do_not_match_held_receipts"
+  );
+  const heldTooLate = {
+    ...backlogContext,
+    facts: backlogContext.facts.map((fact) =>
+      fact.kind === "authority_delivery" && fact.delivery.outcome?.commandId === commands[0]
+        ? { ...fact, tick: 1001, sequence: 1001 }
+        : fact
+    )
+  };
+  expect(backlogFailures("resumed", heldTooLate, commands)).toContain(
+    "authority_peak_pending_identities_do_not_match_held_receipts"
+  );
+  const heldLaterButBeforeRelease = {
+    ...heldTooLate,
+    frames: [
+      frame(1000, commands.map((id) => `command:${id}`)),
+      frame(1100, commands.map((id) => `command:${id}`)),
+      frame(1600, [])
+    ]
+  } as unknown as typeof backlogContext;
+  expect(backlogFailures("resumed", heldLaterButBeforeRelease, commands)).not.toContain(
     "authority_peak_pending_identities_do_not_match_held_receipts"
   );
   const missingTerminal = {

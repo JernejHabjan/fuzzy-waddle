@@ -254,9 +254,20 @@ export function backlogFailures(
   const during = context.frames.filter((frame) => frame.tick >= (peak?.tick ?? Infinity) && frame.tick < releaseTick);
   const heldAtPeak = peak?.decision.missionState?.authority.pendingCommandIds ?? [];
   const heldCommandIds = new Set(commands.map((id) => `command:${id}`));
+  const firstHeldSequence = new Map<string, number>();
+  for (const fact of context.facts) {
+    if (fact.kind !== "authority_delivery" || fact.delivery.phase !== "held" || !fact.delivery.outcome) continue;
+    const id = `command:${fact.delivery.outcome.commandId}`;
+    firstHeldSequence.set(id, Math.min(firstHeldSequence.get(id) ?? Infinity, fact.sequence));
+  }
+  const allHeldBeforeRelease = during.some((frame) =>
+    heldAtPeak.every((id) => (firstHeldSequence.get(id) ?? Infinity) < frame.sequence)
+  );
   if (
     peak &&
-    (heldCommandIds.size !== heldAtPeak.length || heldAtPeak.some((id) => !heldCommandIds.has(id)))
+    (heldCommandIds.size !== heldAtPeak.length ||
+      !allHeldBeforeRelease ||
+      heldAtPeak.some((id) => !heldCommandIds.has(id)))
   )
     failures.push("authority_peak_pending_identities_do_not_match_held_receipts");
   if (
