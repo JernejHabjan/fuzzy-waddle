@@ -3,16 +3,18 @@ import { readFileSync } from "node:fs";
 import { nativeScenarioWorld, tile, melee, producer } from "./native-scenario-worlds.ts";
 import { control } from "./native-domain-worlds.ts";
 import { actor, defaultContactRoles } from "./native-world-geometry.ts";
+import { removeSharedOpponentEconomy } from "./native-scenario-roster-focus.ts";
 
 /** Actual scarce/stress budgets, native duties and consumer-only receipt faults; no brain/claim/payment state injection. */
 export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
   const world = nativeScenarioWorld(id, faction, branch),
     enemy = faction === "Tivara" ? "Skaduwee" : "Tivara";
   world.actors = world.actors.filter((a) => !defaultContactRoles.includes(a.fixtureActorId));
-  if (["H-06", "H-07"].includes(id)) {
+  if (["H-06", "H-07", "H-10"].includes(id)) {
     // These cases need a real paid unit whose receipt can be withheld. The shared
     // eight-unit opening already satisfies the Skaduwee force target, so it only
     // researches and never reaches the authored production-receipt boundary.
+    // H-10 also needs real new commands to fill its backlog; start with that same production deficit.
     world.actors = world.actors.filter(
       (actor) => !actor.fixtureActorId.startsWith("army-") || ["army-0", "army-1"].includes(actor.fixtureActorId)
     );
@@ -21,6 +23,10 @@ export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
   world.initialOrders.push({ workerFixtureActorId: "worker-1", sourceFixtureActorId: "own-source", kind: "gather" });
   for (let i = 0; i < 4; i++)
     world.actors.push(actor(`authority-house-${i}`, faction === "Tivara" ? "Olival" : "Emberstone", 2, 43, 28 + i * 4));
+  if (["H-10", "H-13"].includes(id)) {
+    // These authority scenarios need the explicit target and own economy, not an opponent economy.
+    removeSharedOpponentEconomy(world);
+  }
   if (["H-06", "H-07", "H-10", "H-15"].includes(id)) {
     world.receiptFault = {
       id: "original-ai-receipt",

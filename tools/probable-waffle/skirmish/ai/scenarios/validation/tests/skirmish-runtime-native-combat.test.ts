@@ -4,6 +4,24 @@ import { nativeScenarioBindings, nativeScenarioFixture } from "../../registratio
 import { tile } from "../../worlds/native-world-geometry.ts";
 import { validNativeScenarioFixture } from "../skirmish-runtime-native-scenario-fixture.ts";
 
+test("FIGHT-02 proof checkpoints follow the real attack on the damaged ranged actor", () => {
+  const fixture = nativeScenarioFixture("FIGHT-02");
+  const binding = nativeScenarioBindings.cases["FIGHT-02"];
+  assert.deepEqual(binding.evidenceCheckpoints, [800, 1200, 1600]);
+  for (const variant of fixture.recipe.variants) {
+    const world = variant.presetWorld;
+    assert.ok(world.healthStarts?.some((entry) => entry.fixtureActorId === "ranged-probe" && entry.healthPermille === 400));
+    assert.ok(world.controls.some((control) => control.producerFixtureActorId === "contact-group" && control.applicationTick === 200));
+    assert.ok(world.controls.every((control) => control.applicationTick < binding.evidenceCheckpoints[0]));
+    const roles = new Set(world.actors.map((actor) => actor.fixtureActorId));
+    assert.ok(roles.has("ranged-probe") && roles.has("contact-group"));
+    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]) {
+      assert.ok(!roles.has(role), `${variant.id}: ${role}`);
+    }
+    assert.ok(world.initialOrders.every((order) => order.workerFixtureActorId !== "enemy-worker"));
+  }
+});
+
 test("FIGHT-01 starts its favorable contact close to the authored army", () => {
   const fixture = nativeScenarioFixture("FIGHT-01");
   for (const variant of fixture.recipe.variants) {

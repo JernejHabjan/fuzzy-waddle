@@ -51,6 +51,21 @@ test("C-01 funds all four pre-tick infantry queue commands before the post-queue
   }
 });
 
+test("DOMAIN-02 checks the coastal paid-ship outcome without shortening its other controls", () => {
+  const binding = nativeScenarioBindings.cases["DOMAIN-02"];
+  const fixture = nativeScenarioFixture("DOMAIN-02");
+  const branches = fixture.assertions["DOMAIN-02"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 2400]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["coast"]);
+  const coast = fixture.recipe.variants.filter((variant) => branches[variant.id] === "coast");
+  assert.equal(coast.length, 1);
+  assert.equal(coast[0].aiFaction, "Tivara");
+  assert.equal(coast[0].additionalAiPlayers, undefined);
+  assert.ok(coast[0].presetWorld.actors.some((actor) => actor.fixtureActorId === "contact-group"));
+  assert.ok(fixture.recipe.variants.some((variant) => branches[variant.id] === "unsupported"));
+  assert.ok(fixture.recipe.variants.some((variant) => branches[variant.id] === "unreachable"));
+});
+
 test("C-04 keeps only the real scouting decision roster and bounds its repeated-observation window", () => {
   const fixture = nativeScenarioFixture("C-04"),
     binding = nativeScenarioBindings.cases["C-04"];

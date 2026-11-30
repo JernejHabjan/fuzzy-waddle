@@ -4,6 +4,89 @@ import { test } from "node:test";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { validNativeScenarioFixture } from "../skirmish-runtime-native-scenario-fixture.ts";
 
+test("recovery proof checkpoints respect early and late obstruction releases", () => {
+  for (const id of ["H-01", "H-04"]) {
+    const binding = nativeScenarioBindings.cases[id];
+    const fixture = nativeScenarioFixture(id);
+    const branches = fixture.assertions[id].requiredNativeScenario.branchByVariant;
+    assert.deepEqual(binding.evidenceCheckpoints, [800, 1200, 1600, 2000, 3000]);
+    for (const variant of fixture.recipe.variants) {
+      const expectedRelease = ["clears_early", "relevant_child"].includes(branches[variant.id]) ? 400 : 2400;
+      assert.equal(variant.presetWorld.events.find((event) => event.id === "loss-recovery-door")?.tick, expectedRelease);
+      assert.ok(binding.evidenceCheckpoints.some((tick) => tick > expectedRelease));
+    }
+  }
+});
+
+test("blocked recovery keeps the original actor, door and independent income without an opponent economy", () => {
+  for (const id of ["H-01", "H-02", "H-04"]) {
+    const fixture = nativeScenarioFixture(id);
+    const branches = fixture.assertions[id].requiredNativeScenario.branchByVariant;
+    for (const variant of fixture.recipe.variants) {
+      const world = variant.presetWorld;
+      const roles = new Set(world.actors.map((actor) => actor.fixtureActorId));
+      for (const role of ["army-0", "mission-target", "recovery-door", "worker-1"]) {
+        assert.ok(roles.has(role), `${variant.id}: ${role}`);
+      }
+      for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]) {
+        assert.ok(!roles.has(role), `${variant.id}: ${role}`);
+      }
+      assert.ok(world.initialOrders.every((order) => order.workerFixtureActorId !== "enemy-worker"));
+      if (id === "H-04" && branches[variant.id] === "income_parent") {
+        assert.ok(roles.has("blocked-source") && roles.has("unrelated-field"));
+      } else {
+        assert.ok(roles.has("own-source"));
+      }
+    }
+  }
+});
+
+test("false-progress proof follows the complete motion and obstruction schedule", () => {
+  const binding = nativeScenarioBindings.cases["H-02"];
+  const fixture = nativeScenarioFixture("H-02");
+  assert.deepEqual(binding.evidenceCheckpoints, [3000]);
+  for (const variant of fixture.recipe.variants) {
+    const world = variant.presetWorld;
+    assert.equal(world.events.find((event) => event.id === "loss-recovery-door")?.tick, 2400);
+    assert.equal(world.controls.filter((control) => control.id.startsWith("recovery-")).length, 6);
+    assert.ok(world.controls.every((control) => control.applicationTick <= 1200));
+  }
+});
+
+test("optional release retains the full original decision deadline before stopping", () => {
+  const binding = nativeScenarioBindings.cases["H-05"];
+  const fixture = nativeScenarioFixture("H-05");
+  assert.deepEqual(binding.evidenceCheckpoints, [2000, 2400]);
+  for (const variant of fixture.recipe.variants) {
+    assert.ok(variant.presetWorld.events.some((event) => event.id === "loss-optional-purpose" && event.tick === 400));
+    assert.ok(!variant.presetWorld.receiptFault || variant.presetWorld.receiptFault.throughTick < 2000);
+    const roles = new Set(variant.presetWorld.actors.map((actor) => actor.fixtureActorId));
+    assert.ok(roles.has("authority-target") && roles.has("release-alternative"));
+    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]) {
+      assert.ok(!roles.has(role), `${variant.id}: ${role}`);
+    }
+    assert.ok(variant.presetWorld.initialOrders.every((order) => order.workerFixtureActorId !== "enemy-worker"));
+  }
+});
+
+test("H-20 can close stable-route branches after the storm while retaining disposal", () => {
+  const binding = nativeScenarioBindings.cases["H-20"];
+  const fixture = nativeScenarioFixture("H-20");
+  const branchByVariant = fixture.assertions["H-20"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["unrelated", "corridor"]);
+  assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 3000]);
+  for (const variant of fixture.recipe.variants) {
+    const world = variant.presetWorld;
+    const dispose = branchByVariant[variant.id] === "dispose";
+    assert.equal(world.events.filter((event) => event.id.startsWith("loss-churn-wall-")).length, 6);
+    assert.equal(world.routeOutages.some((outage) => outage.id === "churn-disposal-query"), dispose);
+    if (!dispose) {
+      assert.ok(world.events.every((event) => event.tick < binding.evidenceCheckpoints[0]));
+      assert.ok(world.routeOutages.every((outage) => outage.throughTick < binding.evidenceCheckpoints[0]));
+    }
+  }
+});
+
 test("H-30 holds the faction's late native queue command and samples after release", () => {
   const fixture = nativeScenarioFixture("H-30"),
     contract = fixture.assertions["H-30"].requiredNativeScenario;

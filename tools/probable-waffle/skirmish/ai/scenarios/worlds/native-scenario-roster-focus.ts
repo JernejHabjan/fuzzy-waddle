@@ -1,4 +1,12 @@
 import type { NativeActorLayoutContext } from "../../contracts/scenarios/native-actor-layout-context.ts";
+import type { NativeScenarioWorld } from "../../contracts/scenarios/native-scenario-world.ts";
+
+/** Drop the generic opponent economy when a focused world supplies its own opponent premise. */
+export function removeSharedOpponentEconomy(world: NativeScenarioWorld): void {
+  const roles = new Set(["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]);
+  world.actors = world.actors.filter((entry) => !roles.has(entry.fixtureActorId));
+  world.initialOrders = world.initialOrders.filter((order) => order.workerFixtureActorId !== "enemy-worker");
+}
 
 /** Removes unrelated default actors while preserving each focused world's authored roster order. */
 export function focusNativeScenarioRoster(context: NativeActorLayoutContext) {

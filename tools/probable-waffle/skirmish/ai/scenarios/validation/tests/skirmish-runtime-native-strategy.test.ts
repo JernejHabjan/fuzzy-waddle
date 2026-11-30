@@ -3,6 +3,45 @@ import { test } from "node:test";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { tile } from "../../worlds/native-world-geometry.ts";
 
+test("STRAT-04 proof checkpoints cover both noise cycles and the commitment window", () => {
+  const binding = nativeScenarioBindings.cases["STRAT-04"];
+  const fixture = nativeScenarioFixture("STRAT-04");
+  const branches = fixture.assertions["STRAT-04"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [1200, 1600]);
+  for (const variant of fixture.recipe.variants) {
+    const controls = variant.presetWorld.controls;
+    assert.ok(controls.every((control) => control.applicationTick <= 1000));
+    if (branches[variant.id] !== "quiet") {
+      assert.equal(controls.filter((control) => control.producerFixtureActorId === "noise-scout").length, 4);
+    }
+  }
+});
+
+test("STRAT-09 can stop viable comebacks after proof while keeping the elimination control", () => {
+  const binding = nativeScenarioBindings.cases["STRAT-09"];
+  const fixture = nativeScenarioFixture("STRAT-09");
+  const branches = fixture.assertions["STRAT-09"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [1200, 1600, 2000, 2400, 3000]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["raid", "denial", "path_outage"]);
+  for (const variant of fixture.recipe.variants) {
+    const branch = branches[variant.id];
+    const roles = new Set(variant.presetWorld.actors.map((actor) => actor.fixtureActorId));
+    assert.ok(roles.has("main-target"));
+    if (branch !== "unrecoverable") assert.ok(roles.has("enemy-army-observer"));
+    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]) {
+      assert.ok(!roles.has(role), `${variant.id}: ${role}`);
+    }
+    assert.ok(variant.presetWorld.initialOrders.every((order) => order.workerFixtureActorId !== "enemy-worker"));
+    if (branch === "path_outage") {
+      assert.ok(variant.presetWorld.routeOutages?.some((outage) => outage.throughTick === 800));
+    }
+    if (branch === "unrecoverable") {
+      assert.equal(binding.evidenceCheckpointBranches.includes(branch), false);
+      assert.ok(variant.presetWorld.events.some((event) => event.id === "loss-last-home"));
+    }
+  }
+});
+
 test("STRAT-12 bounds the own-service raid to the decision and recovery window", () => {
   const fixture = nativeScenarioFixture("STRAT-12"),
     binding = nativeScenarioBindings.cases["STRAT-12"];
@@ -98,16 +137,12 @@ test("STRAT-13 stages a compact force at two focused, reachable fronts", () => {
   }
 });
 
-test("STRAT-09 target-specific variants separate an equivalent competing drop-off", () => {
+test("STRAT-09 target-specific variants stage the real comeback target", () => {
   const fixture = nativeScenarioFixture("STRAT-09");
   for (const id of ["strat-09-skaduwee-raid", "strat-09-tivara-path-outage"]) {
     const variant = fixture.recipe.variants.find((candidate) => candidate.id === id);
     assert.ok(variant);
-    assert.deepEqual(variant.presetWorld.actors.find((actor) => actor.fixtureActorId === "enemy-deposit")?.position, {
-      x: -640,
-      y: 576,
-      z: 0
-    });
+    assert.equal(variant.presetWorld.actors.some((actor) => actor.fixtureActorId === "enemy-deposit"), false);
     assert.deepEqual(
       variant.presetWorld.actors.find((actor) => actor.fixtureActorId === "main-target")?.position,
       id === "strat-09-skaduwee-raid" ? { x: 32, y: 848, z: 0 } : { x: -96, y: 880, z: 0 }
@@ -119,11 +154,6 @@ test("STRAT-09 target-specific variants separate an equivalent competing drop-of
       );
     }
   }
-  const unmodifiedControl = fixture.recipe.variants.find((candidate) => candidate.id === "strat-09-skaduwee-denial");
-  assert.deepEqual(
-    unmodifiedControl?.presetWorld.actors.find((actor) => actor.fixtureActorId === "enemy-deposit")?.position,
-    { x: -320, y: 736, z: 0 }
-  );
   const denial = fixture.recipe.variants.find((candidate) => candidate.id === "strat-09-tivara-denial");
   assert.deepEqual(denial?.presetWorld.actors.find((actor) => actor.fixtureActorId === "main-target")?.position, {
     x: -256,

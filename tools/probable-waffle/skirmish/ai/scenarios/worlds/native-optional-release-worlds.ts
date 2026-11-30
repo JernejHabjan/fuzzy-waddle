@@ -1,11 +1,13 @@
 import type { NativeScenarioWorld } from "../../contracts/scenarios/native-scenario-world.ts";
 import { nativeAuthorityWorld } from "./native-authority-worlds.ts";
 import { tile, melee } from "./native-scenario-worlds.ts";
+import { removeSharedOpponentEconomy } from "./native-scenario-roster-focus.ts";
 
 /** Native purpose loss and original paid/unknown work; saved undispatched leases belong to the approved pure control. */
 export function nativeOptionalReleaseWorld(faction, branch): NativeScenarioWorld {
   const world = nativeAuthorityWorld("H-06", faction, "applied");
   delete world.receiptFault;
+  removeSharedOpponentEconomy(world);
   world.actors.push({ fixtureActorId: "release-alternative", actorName: "WorkMill", owner: 1, position: tile(22, 34) });
   world.events.push({
     id: "loss-optional-purpose",

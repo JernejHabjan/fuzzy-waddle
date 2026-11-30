@@ -1,7 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
+import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { tile } from "../../worlds/native-scenario-worlds.ts";
+
+test("H-22 preserves the native departure and rediscovery controls before proof checkpoints", () => {
+  const fixture = nativeScenarioFixture("H-22");
+  const binding = nativeScenarioBindings.cases["H-22"];
+  const branches = fixture.assertions["H-22"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [1200, 1600, 2000, 2400]);
+  for (const variant of fixture.recipe.variants) {
+    assert.equal(variant.captureCombat, true);
+    assert.ok(variant.presetWorld.controls.some((control) =>
+      control.producerFixtureActorId === "contact-group" && control.applicationTick === 200
+    ));
+    assert.ok(variant.presetWorld.controls.every((control) => control.applicationTick < 1200));
+    assert.ok(["departed", "remains", "alternate"].includes(branches[variant.id]));
+  }
+});
 
 test("H-14 keeps a reachable scouting route and affordable production demand beside harmless noise", () => {
   const fixture = nativeScenarioFixture("H-14");

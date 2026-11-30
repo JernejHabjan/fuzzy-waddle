@@ -2,6 +2,7 @@ import type { NativeScenarioWorld } from "../../contracts/scenarios/native-scena
 import { nativeScenarioWorld, tile, melee, producer } from "./native-scenario-worlds.ts";
 import { control } from "./native-domain-worlds.ts";
 import { actor, defaultContactRoles } from "./native-world-geometry.ts";
+import { removeSharedOpponentEconomy } from "./native-scenario-roster-focus.ts";
 
 /** Recovery premises are native obstructions, jobs and paid work; no saved planner state or synthetic progress is seeded. */
 export function nativeRecoveryWorld(id, faction, branch): NativeScenarioWorld {
@@ -68,6 +69,9 @@ export function nativeRecoveryWorld(id, faction, branch): NativeScenarioWorld {
       world.actors.push(actor("alternative-target", "WorkMill", 1, 27, 36));
       world.actors.push(actor("alternative-observer", melee(faction), 2, 29, 36));
     }
+    // Recovery owns a staged mission target and independent local work. The inherited opponent
+    // gathering job and production building do not participate in that causal episode.
+    removeSharedOpponentEconomy(world);
   }
   if (id === "H-03") {
     if (branch === "training" || branch === "crop") {

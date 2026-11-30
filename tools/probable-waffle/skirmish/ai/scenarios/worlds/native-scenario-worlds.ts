@@ -1,4 +1,5 @@
 import { tile } from "./native-world-geometry.ts";
+import { removeSharedOpponentEconomy } from "./native-scenario-roster-focus.ts";
 import type { NativeWorldSetupContext } from "../../contracts/scenarios/native-world-setup-context.ts";
 import { configureNativeStrategicControls } from "./setup/native-strategic-controls.ts";
 import { configureNativeCombatControls } from "./setup/native-combat-controls.ts";
@@ -167,6 +168,10 @@ export function nativeScenarioWorld(id: string, faction: string, branch: string)
   configureNativeStrategicControls(context);
   configureNativeCombatControls(context);
   configureNativeConstructionControls(context);
+  if (["FIGHT-02", "H-27", "H-28"].includes(id)) {
+    // These scenarios keep their authored contact while omitting the shared opponent economy.
+    removeSharedOpponentEconomy(world);
+  }
   return world;
 }
 

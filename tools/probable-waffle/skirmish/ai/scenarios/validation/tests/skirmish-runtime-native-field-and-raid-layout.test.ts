@@ -1,7 +1,23 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tile } from "../../worlds/native-world-geometry.ts";
-import { nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
+import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
+
+test("RAID-01 retains the protected control while checking positive physical outcomes early", () => {
+  const binding = nativeScenarioBindings.cases["RAID-01"];
+  const fixture = nativeScenarioFixture("RAID-01");
+  const branches = fixture.assertions["RAID-01"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [800, 1200, 1600, 2000]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["workers", "expansion", "unfinished"]);
+  for (const variant of fixture.recipe.variants) {
+    if (branches[variant.id] === "protected") {
+      assert.equal(binding.evidenceCheckpointBranches.includes(branches[variant.id]), false);
+    }
+    if (branches[variant.id] === "unfinished") {
+      assert.ok(variant.presetWorld.constructionOrders?.some((order) => order.fixtureActorId === "contact-group"));
+    }
+  }
+});
 
 test("PLACE-01 uses one-tile clearance and early physical transit probes", () => {
   const fixture = nativeScenarioFixture("PLACE-01"),
