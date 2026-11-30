@@ -20,8 +20,6 @@ import { ProbableWaffleSceneEventName } from "../../../world/services/recovery/p
 import { OrderType } from "../../../ai/order-type";
 import { getActorSystem } from "../../../data/actor-system";
 import { ActionSystem } from "../../systems/action.system";
-import { MovementSystem } from "../../systems/movement.system";
-import { FlyingComponent } from "../movement/flying-component";
 import {
   PRODUCTION_SPATIAL_AUTHORITY_EVENT,
   type ProductionSpatialAuthorityEvent
@@ -151,15 +149,8 @@ function executeSpawnRallyAction(
   const targetTile = rallyPoint.getTargetTileVec3();
   if (targetTile) {
     observeProductionOutput(producer, queueItem, newGameObject, "tile_action", null, targetTile);
-    const movement = getActorComponent(newGameObject, FlyingComponent)
-      ? getActorSystem<MovementSystem>(newGameObject, MovementSystem)
-      : undefined;
     observeProductionRallyAction(producer, queueItem, newGameObject, () =>
-      actionSystem.executeAction(
-        OrderType.Move,
-        undefined,
-        movement?.getAirFormationDestinationForSequentialRally(targetTile) ?? targetTile
-      )
+      actionSystem.executeAction(OrderType.Move, undefined, targetTile)
     );
   } else {
     observeProductionOutput(producer, queueItem, newGameObject, "no_target");

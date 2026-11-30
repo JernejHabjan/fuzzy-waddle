@@ -30,6 +30,9 @@ import { MovementQueryObservation } from "./movement-query-observation";
 import { MovementCompletionObservation } from "./movement-completion-observation";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 
+/** Actor approaches may add a flyer-specific destination constraint to the normal tween options. */
+export type ActorApproachConfig = PathMoveConfig & { airApproach?: AirActorApproach };
+
 /**
  * Actor-system token and public movement facade. Shared MOVE admission stays here; actor-local owners handle
  * readiness dependencies, formation, native path execution, interpolation and presentation. No save state is added.
@@ -43,7 +46,7 @@ export class MovementSystem {
   private readonly pathExecution: MovementPathExecution;
   private readonly formation: MovementFormation;
   /** Slot owned by the active direct flight, not a later replacement order. */
-  private activeAirReservation?: { actorId: ActorId; token: number };
+  private activeAirReservation?: { actorId: ActorId; token: number; destination: Vector3Simple };
   private movementRequest = 0;
   private destinationGeneration = 0;
 
@@ -90,19 +93,18 @@ export class MovementSystem {
           blackboard?.getStandingOrder() === standingAtDispatch;
         const flying = !!getActorComponent(this.gameObject, FlyingComponent);
         // Queued flyers must not replace the active order's reservation before they start moving.
-        const deferredAirFormation = !!cmd.queue && !!blackboard && flying;
-        const occupancy = this.runtime.movementOccupancyService;
-        const previousAirToken = flying ? occupancy?.getAirDestinationToken(actorId) : undefined;
-        const destination = deferredAirFormation
-          ? cmd.tileVec3
-          : this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds as ActorId[], mayApplyMove);
-        const admittedAirToken = flying ? occupancy?.getAirDestinationToken(actorId) : undefined;
-        const newWorldVec3 = await destination;
+        const deferredAirFormation = flying && !!blackboard;
+        // Pawn flights also start in command order without a path-query microtask.
+        let newWorldVec3 = cmd.tileVec3;
+        if (flying) {
+          if (!deferredAirFormation && mayApplyMove()) {
+            newWorldVec3 = this.formation.getAirDestination(cmd.tileVec3, cmd.actorIds);
+          }
+        } else {
+          newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds, mayApplyMove);
+        }
         // A later standing order can apply while this earlier Move is planning its formation slot.
         if (!mayApplyMove()) {
-          if (admittedAirToken !== undefined && admittedAirToken !== previousAirToken) {
-            occupancy?.releaseAirDestination(actorId, admittedAirToken);
-          }
           commandBus.reportOutcome(cmd, "cancelled", "cancelled", [actorId]);
           return;
         }
@@ -288,11 +290,10 @@ export class MovementSystem {
 
   async moveToActorByAdjustingPathDynamically(
     gameObject: Phaser.GameObjects.GameObject,
-    pathMoveConfig?: Partial<PathMoveConfig>,
-    queryContext?: MovementQueryContext,
-    airApproach?: AirActorApproach
+    pathMoveConfig?: ActorApproachConfig,
+    queryContext?: MovementQueryContext
   ): Promise<boolean> {
-    return this.moveToActorByFollowingDeterministicSnapshotPath(gameObject, pathMoveConfig, queryContext, airApproach);
+    return this.moveToActorByFollowingDeterministicSnapshotPath(gameObject, pathMoveConfig, queryContext);
   }
 
   /** Checks whether a flyer already in weapon range has a free alternative to its shared tile. */
@@ -310,9 +311,8 @@ export class MovementSystem {
 
   private async moveToActorByFollowingDeterministicSnapshotPath(
     destinationGameObject: Phaser.GameObjects.GameObject,
-    pathMoveConfig?: Partial<PathMoveConfig>,
-    queryContext?: MovementQueryContext,
-    airApproach?: AirActorApproach
+    pathMoveConfig?: ActorApproachConfig,
+    queryContext?: MovementQueryContext
   ): Promise<boolean> {
     const request = ++this.movementRequest;
     const flyingComponent = getActorComponent(this.gameObject, FlyingComponent);
@@ -323,6 +323,7 @@ export class MovementSystem {
     );
     if (!usePathfinding) {
       const targetTile = getGameObjectCurrentTile(destinationGameObject);
+      const airApproach = pathMoveConfig?.airApproach;
       const destination = targetTile
         ? airApproach
           ? this.formation.getAirActorDestination(targetTile, airApproach)
@@ -450,7 +451,7 @@ export class MovementSystem {
     const occupancy = this.runtime.movementOccupancyService;
     if (actorId) occupancy?.releaseAirDestinationUnlessMatching(actorId, tile, tile.z);
     const token = actorId ? occupancy?.getAirDestinationToken(actorId) : undefined;
-    const reservation = actorId && token !== undefined ? { actorId, token } : undefined;
+    const reservation = actorId && token !== undefined ? { actorId, token, destination: { ...tile } } : undefined;
     this.activeAirReservation = reservation;
     completion?.destination(tile);
     try {
@@ -537,7 +538,7 @@ export class MovementSystem {
 
   /** Resolve a queued flying formation only once its order is active. */
   getAirFormationDestination(tile: Vector3Simple, actorIds: readonly ActorId[]): Vector3Simple {
-    return this.formation.getAirDestination(tile, [...actorIds]);
+    return this.formation.getAirDestination(tile, actorIds);
   }
 
   /** Allocate a flight slot for an individually produced unit. */
@@ -549,11 +550,24 @@ export class MovementSystem {
 
   /** A correction replaces service tokens; keep an already-running flight attached to its restored claim. */
   rebindAirReservationAfterSnapshot(): void {
-    if (!this.activeAirReservation) return;
-    const actorId = this.activeAirReservation.actorId;
-    const token = this.runtime.movementOccupancyService?.getAirDestinationToken(actorId);
-    if (token === undefined) this.activeAirReservation = undefined;
-    else this.activeAirReservation.token = token;
+    const active = this.activeAirReservation;
+    if (!active) return;
+    const occupancy = this.runtime.movementOccupancyService;
+    const restored = occupancy?.getAirDestination(active.actorId);
+    const token = occupancy?.getAirDestinationToken(active.actorId);
+    if (
+      restored &&
+      token !== undefined &&
+      restored.x === active.destination.x &&
+      restored.y === active.destination.y &&
+      restored.z === active.destination.z
+    ) {
+      active.token = token;
+      return;
+    }
+    // The restored claim belongs to the restored order. Cancel the obsolete flight without releasing the claim.
+    this.activeAirReservation = undefined;
+    this.cancelMovement();
   }
 
   cancelMovement(stopAtSimulationPosition = false) {

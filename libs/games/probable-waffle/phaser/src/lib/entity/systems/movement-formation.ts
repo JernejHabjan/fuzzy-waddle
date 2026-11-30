@@ -9,6 +9,7 @@ import { getSceneComponent, getSceneService } from "../../world/services/scene-c
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { getAirFormationCandidateForActor, getAirFormationCandidates } from "../../world/services/air-formation";
+import { getTileCoordsUnderObject } from "../../library/tile-under-object";
 import type { MovementRuntime } from "./movement-runtime";
 
 // Formation expansion stops after a bounded connected-component search so large
@@ -38,7 +39,7 @@ export class MovementFormation {
    */
   async getTileVec3ByDynamicFlocking(
     tileVec3: Vector3Simple,
-    selectedActorObjectIds: ActorId[],
+    selectedActorObjectIds: readonly ActorId[],
     mayReserve: () => boolean = () => true
   ): Promise<Vector3Simple> {
     if (getActorComponent(this.runtime.gameObject, FlyingComponent)) {
@@ -233,30 +234,41 @@ export class MovementFormation {
     });
     const preferred = getAirFormationCandidateForActor(id, flyers.length ? flyers : [id], candidates);
     if (!preferred) return candidates;
-    const start = candidates.indexOf(preferred);
-    return start ? [...candidates.slice(start), ...candidates.slice(0, start)] : candidates;
+    return preferred === candidates[0] ? candidates : [preferred, ...candidates.filter((tile) => tile !== preferred)];
   }
 
   private findAirSlot(candidates: Vector2Simple[], z: number, probeOnly = false): Vector3Simple | undefined {
     const actor = this.runtime.gameObject;
     const id = getActorComponent(actor, IdComponent)?.id;
     const occupancy = this.runtime.movementOccupancyService;
-    if (!id || !occupancy) return undefined;
-    const index = getSceneService(actor.scene, ActorIndexSystem);
+    if (!id || !occupancy || !candidates.length) return undefined;
+    const occupied = this.getOccupiedAirTiles();
     for (const candidate of candidates) {
-      const occupied = index
-        ?.getActorsAtTile(candidate)
-        .some(
-          (other) =>
-            other !== actor && isGameObjectActiveInActiveScene(other) && !!getActorComponent(other, FlyingComponent)
-        );
-      if (occupied) continue;
+      if (occupied.has(`${candidate.x},${candidate.y}`)) continue;
       const available = probeOnly
         ? occupancy.isAirDestinationAvailable(id, candidate, z)
         : occupancy.reserveAirDestination(id, candidate, z) !== undefined;
       if (available) return { ...candidate, z };
     }
     return undefined;
+  }
+
+  /** Sample live flyer footprints once per search, independent of ground occupants and reservations. */
+  private getOccupiedAirTiles(): Set<string> {
+    const actor = this.runtime.gameObject;
+    const index = getSceneService(actor.scene, ActorIndexSystem);
+    const tilemap = this.runtime.tileMapComponent?.tilemap ?? getSceneComponent(actor.scene, TilemapComponent)?.tilemap;
+    const occupied = new Set<string>();
+    if (!index || !tilemap) return occupied;
+    for (const other of index.getAllIdActors()) {
+      if (other === actor || !isGameObjectActiveInActiveScene(other) || !getActorComponent(other, FlyingComponent)) {
+        continue;
+      }
+      for (const tile of getTileCoordsUnderObject(tilemap, other)) {
+        occupied.add(`${tile.x},${tile.y}`);
+      }
+    }
+    return occupied;
   }
 
   private sameAirTile(a: Vector2Simple, b: Vector2Simple): boolean {

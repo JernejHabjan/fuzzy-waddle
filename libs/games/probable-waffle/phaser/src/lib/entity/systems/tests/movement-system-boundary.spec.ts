@@ -641,7 +641,7 @@ describe("movement facade boundaries", () => {
     expect(f.occupancy.releaseDestination).toHaveBeenCalledWith("actor:1");
   });
 
-  it("keeps an active flyer reservation when a later move is queued", async () => {
+  it.each([false, true])("defers flight reservations until a pawn Move starts (queue=%p)", async (queue) => {
     const f = fixture();
     const board = new PawnAiBlackboard();
     const lookup = jest.mocked(getActorComponent).getMockImplementation();
@@ -660,7 +660,7 @@ describe("movement facade boundaries", () => {
       tick: 10,
       playerNumber: 1,
       actorIds: ["actor:1", "actor:2"],
-      queue: true,
+      queue,
       tileVec3: { x: 8, y: 9, z: 0 },
       worldVec3: { x: 80, y: 90, z: 0 }
     } satisfies MoveCommand;
@@ -686,7 +686,6 @@ describe("movement facade boundaries", () => {
             ? ({} as never)
             : lookup?.(actor, component)
       );
-    jest.spyOn(MovementFormation.prototype, "getTileVec3ByDynamicFlocking").mockImplementation(async (tile) => tile);
     const command = {
       type: "MOVE",
       tick: 10,
@@ -703,7 +702,10 @@ describe("movement facade boundaries", () => {
     jest.spyOn(board, "addOrder").mockImplementation((order) => {
       admitted.push(order);
     });
-    await Promise.all([f.deliver(command), f.deliver({ ...command, queue: true, tileVec3: { x: 8, y: 9, z: 0 } })]);
+    const immediate = f.deliver(command);
+    expect(admitted[0]?.data.targetTileLocation).toEqual(command.tileVec3);
+    const queued = f.deliver({ ...command, queue: true, tileVec3: { x: 8, y: 9, z: 0 } });
+    await Promise.all([immediate, queued]);
     expect(admitted.map((order) => order.data.targetTileLocation)).toEqual([
       { x: 3, y: 3, z: 0 },
       { x: 8, y: 9, z: 0 }
@@ -766,9 +768,38 @@ describe("movement facade boundaries", () => {
     );
     const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
     f.occupancy.getAirDestinationToken.mockReturnValue(8);
+    f.occupancy.getAirDestination.mockReturnValue({ x: 4, y: 5, z: 0 });
     f.system.rebindAirReservationAfterSnapshot();
     f.system.cancelMovement();
     expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 8);
+    finish?.();
+    await movement;
+  });
+
+  it("does not let an obsolete local flight take ownership of a different restored destination", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    let finish: (() => void) | undefined;
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const cancel = jest.spyOn(MovementTween.prototype, "cancelMovement");
+    const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.occupancy.getAirDestinationToken.mockReturnValue(8);
+    f.occupancy.getAirDestination.mockReturnValue({ x: 7, y: 5, z: 0 });
+
+    f.system.rebindAirReservationAfterSnapshot();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(f.occupancy.releaseAirDestination).not.toHaveBeenCalled();
     finish?.();
     await movement;
   });

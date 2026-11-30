@@ -10,7 +10,11 @@ import { getActorComponent } from "../../../data/actor-component";
 import { DistanceHelper } from "../../../library/distance-helper";
 import { AttackComponent } from "../../../entity/components/combat/components/attack-component";
 import { getActorSystem } from "../../../data/actor-system";
-import { getRandomTileInNavigableRadius, MovementSystem } from "../../../entity/systems/movement.system";
+import {
+  getRandomTileInNavigableRadius,
+  MovementSystem,
+  type ActorApproachConfig
+} from "../../../entity/systems/movement.system";
 import { OrderType } from "../../../ai/order-type";
 import { FlyingComponent } from "../../../entity/components/movement/flying-component";
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../controller/pawn-ai-blackboard";
@@ -280,6 +284,7 @@ export class PawnAgentMovement {
         target,
         {
           radiusTilesAroundDestination: range,
+          ...(airApproach ? { airApproach } : {}),
           // Simulation ticks keep leash behavior stable under fast-forward and render-rate changes.
           ...(clock ? { onUpdate: checkPursuitLeash } : {}),
           onUpdateThrottled: () => {
@@ -291,9 +296,8 @@ export class PawnAgentMovement {
               this.agent.Stop("MoveToTarget");
             }
           }
-        } satisfies Partial<PathMoveConfig>,
-        MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "actor_movement"),
-        airApproach
+        } satisfies ActorApproachConfig,
+        MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "actor_movement")
       );
       // console.log("[Build] MoveToTarget: Movement result=", success ? "SUCCESS" : "FAILED");
       if (

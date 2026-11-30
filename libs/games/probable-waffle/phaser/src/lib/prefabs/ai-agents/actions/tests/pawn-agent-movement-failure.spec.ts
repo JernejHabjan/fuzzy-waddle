@@ -192,9 +192,11 @@ describe("native Move refusal settles its command", () => {
     expect(f.order.data.targetGameObject).toBe(target);
     expect(f.nativeMove).toHaveBeenCalledWith(
       target,
-      expect.objectContaining({ radiusTilesAroundDestination: 4 }),
-      undefined,
-      expect.objectContaining({ actorIds: ["pawn", "other"], canAttackFrom: expect.any(Function) })
+      expect.objectContaining({
+        radiusTilesAroundDestination: 4,
+        airApproach: expect.objectContaining({ actorIds: ["pawn", "other"], canAttackFrom: expect.any(Function) })
+      }),
+      undefined
     );
   });
 

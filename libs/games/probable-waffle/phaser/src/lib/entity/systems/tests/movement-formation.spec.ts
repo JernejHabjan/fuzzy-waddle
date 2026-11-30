@@ -1,4 +1,3 @@
-import type Phaser from "phaser";
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene } from "../../../data/game-object-helper";
@@ -9,6 +8,7 @@ import { movementTestFixture } from "../movement-test-fixture";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { MovementOccupancyService } from "../../../world/services/movement-occupancy.service";
+import { getTileCoordsUnderObject } from "../../../library/tile-under-object";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../world/services/scene-component-helpers", () => ({
@@ -20,6 +20,7 @@ jest.mock("../../../data/game-object-helper", () => ({
   isGameObjectActiveInActiveScene: jest.fn(),
   isSceneActive: jest.fn()
 }));
+jest.mock("../../../library/tile-under-object", () => ({ getTileCoordsUnderObject: jest.fn() }));
 
 describe("native formation selection", () => {
   beforeEach(() => jest.clearAllMocks());
@@ -38,9 +39,9 @@ describe("native formation selection", () => {
     });
     const index = {
       getActorById: (id: string) => actors.get(id),
-      getActorsAtTile: (tile: Vector2Simple): Phaser.GameObjects.GameObject[] =>
-        tile.x === current.x && tile.y === current.y ? [...actors.values()] : []
+      getAllIdActors: () => [...actors.values()]
     };
+    jest.mocked(getTileCoordsUnderObject).mockReturnValue([current]);
     jest
       .mocked(getSceneService)
       .mockImplementation((_scene, service) =>
@@ -91,6 +92,13 @@ describe("native formation selection", () => {
       return tile;
     });
     expect(new Set(destinations.map((destination) => JSON.stringify(destination))).size).toBe(5);
+  });
+
+  it("checks the nearest free tiles first when the preferred friendly slot is reserved", () => {
+    const { formations, ids, occupancy } = flyingGroup(2, { x: 1, y: 1 });
+    occupancy.reserveAirDestination("other-flyer", { x: 8, y: 7 }, 0);
+
+    expect(formations[1]!.getAirActorDestination({ x: 7, y: 7 }, { actorIds: ids })).toEqual({ x: 7, y: 6, z: 0 });
   });
 
   it("checks for room to spread without reserving and allows an overlap when there is only one firing tile", () => {
