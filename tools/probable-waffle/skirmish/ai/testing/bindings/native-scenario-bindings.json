@@ -1382,6 +1382,7 @@
       }
     },
     "C-02": {
+      "evidenceCheckpoints": [1600, 2000, 2400, 3000],
       "latestTick": 4000,
       "branches": ["upgrade_ready", "window_closed", "optional_delayed"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1414,6 +1415,8 @@
       }
     },
     "C-03": {
+      "evidenceCheckpoints": [1600, 2000, 2400, 3000],
+      "evidenceCheckpointBranches": ["deficit", "fulfilled", "paid_queue"],
       "latestTick": 4000,
       "branches": ["deficit", "fulfilled", "paid_queue", "need_removed"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],

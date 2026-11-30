@@ -2,6 +2,46 @@ import { expect, test } from "@playwright/test";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
 import { evaluateNativeClassic } from "./skirmish-ai-native-classic-evaluation";
 
+test("fulfilled army demand retains its complete quiet spending window", () => {
+  const name = "TivaraMacemanMale";
+  const frame = (tick: number, intents: object[] = []) => ({
+    tick,
+    decision: {
+      acceptedIntents: intents,
+      economyProduction: {
+        demands: [
+          {
+            preferredObjectNames: [name],
+            satisfiedActorIds: ["unit"],
+            queuedIds: [],
+            constructingIds: [],
+            acceptedNotObservedEffectIds: [],
+            desired: 1
+          }
+        ]
+      }
+    }
+  });
+  const context = {
+    facts: [],
+    frames: [frame(800), frame(1199)],
+    capture: undefined,
+    role: (role: string) => role,
+    result: { aiFaction: "Tivara", presetInitialQueueItems: [], perturbations: [] }
+  } as unknown as ReturnType<typeof nativeScenarioContext>;
+  const quietWindow = "classic_fulfilled_demand_has_no_complete_settled_window";
+  expect(evaluateNativeClassic("C-03", "fulfilled", context)).toContain(quietWindow);
+  const complete = { ...context, frames: [frame(800), frame(1200)] } as unknown as typeof context;
+  expect(evaluateNativeClassic("C-03", "fulfilled", complete)).not.toContain(quietWindow);
+  const excess = {
+    ...context,
+    frames: [frame(800), frame(1000, [{ kind: "produce", objectName: name }]), frame(1200)]
+  } as unknown as typeof context;
+  expect(evaluateNativeClassic("C-03", "fulfilled", excess)).toContain(
+    "classic_fulfilled_demand_keeps_buying_extra_copies"
+  );
+});
+
 function evidenceContext(confidence: number[]) {
   return {
     roles: { "contact-group": "contact" },

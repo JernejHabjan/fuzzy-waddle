@@ -7,6 +7,19 @@ import { readNativeScenarioFixture } from "../../registration/read-native-scenar
 import { validNativeScenarioFixture } from "../skirmish-runtime-native-scenario-fixture.ts";
 import { producer, tile } from "../../worlds/native-scenario-worlds.ts";
 
+test("classic proof checkpoints follow the authored window closure and mission removal", () => {
+  for (const id of ["C-02", "C-03"]) {
+    const binding = nativeScenarioBindings.cases[id];
+    const fixture = nativeScenarioFixture(id);
+    assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 2400, 3000]);
+    if (id === "C-03") assert.deepEqual(binding.evidenceCheckpointBranches, ["deficit", "fulfilled", "paid_queue"]);
+    for (const variant of fixture.recipe.variants) {
+      assert.ok(variant.presetWorld.controls.every((control) => control.applicationTick < 1600));
+      assert.ok(variant.presetWorld.events.every((event) => event.tick < 1600));
+    }
+  }
+});
+
 test("all native bindings retain their full branches and original acceptance obligations", () => {
   const ids = Object.keys(nativeScenarioBindings.cases);
   assert.equal(ids.length, 85);
