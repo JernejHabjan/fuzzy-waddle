@@ -43,6 +43,26 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   // H-10 proves the original backlog through shared outcomes and receipts; it
   // does not require the per-output production join used by H-06 and H-07.
   const paid = id === "H-10" ? [] : nativePaidMissionOutputs(context);
+  const outcomesByCommand = new Map<string, (typeof context.facts)[number][]>();
+  const chargeCountsByEffect = new Map<string, number>();
+  for (const fact of context.facts) {
+    if (fact.kind === "outcome") {
+      const outcomes = outcomesByCommand.get(fact.outcome.commandId) ?? [];
+      outcomes.push(fact);
+      outcomesByCommand.set(fact.outcome.commandId, outcomes);
+    }
+    if (
+      fact.kind === "queue_resource" &&
+      fact.resource.originatingCommandContext?.execution.effectId &&
+      fact.resource.ownerNumber === 2 &&
+      fact.resource.operation === "immediate_charge" &&
+      fact.resource.emission.phase === "finished" &&
+      fact.resource.emission.status === "returned"
+    ) {
+      const effectId = fact.resource.originatingCommandContext.execution.effectId;
+      if (effectId) chargeCountsByEffect.set(effectId, (chargeCountsByEffect.get(effectId) ?? 0) + 1);
+    }
+  }
   for (const commandId of commands) {
     const original = held.find(({ value }) => value.outcome?.commandId === commandId)?.value.outcome;
     const releases = deliveries.filter(
@@ -51,6 +71,7 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
     const released = releases[0];
     if (
       !original ||
+      !original.effectId ||
       !released ||
       releases.some(
         ({ value }) =>
@@ -62,31 +83,26 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
       failures.push("authority_original_receipt_identity_not_retained_through_release");
       continue;
     }
-    const raw = context.facts.filter((fact) => fact.kind === "outcome" && fact.outcome.commandId === commandId);
+    const raw = outcomesByCommand.get(commandId) ?? [];
     const terminalTick = nativeCommandTerminalTick(raw, commandId);
     const delayedHistory = id === "H-05" && branch === "uncertain";
-    const reconciled = context.frames.find(
-      (frame) =>
-        (delayedHistory
-          ? frame.tick >= released.fact.tick && frame.tick <= released.fact.tick + 40
-          : frame.tick < released.fact.tick) &&
-        !frame.decision.missionState?.authority.pendingCommandIds.includes(`command:${commandId}`) &&
-        frame.decision.missionState?.pendingOutcomes.some(
-          (outcome) =>
-            outcome.identity.commandId === `command:${commandId}` &&
-            ["completed", "rejected", "failed", "cancelled"].includes(outcome.kind)
-        )
-    );
-    const charges = context.facts.filter(
-      (fact) =>
-        fact.kind === "queue_resource" &&
-        fact.resource.originatingCommandContext?.execution.effectId === original.effectId &&
-        fact.resource.ownerNumber === 2 &&
-        fact.resource.operation === "immediate_charge" &&
-        fact.resource.emission.phase === "finished" &&
-        fact.resource.emission.status === "returned"
-    );
-    if (charges.length > 1) failures.push("authority_original_effect_charged_more_than_once");
+    const reconciled =
+      id === "H-10"
+        ? undefined
+        : context.frames.find(
+            (frame) =>
+              (delayedHistory
+                ? frame.tick >= released.fact.tick && frame.tick <= released.fact.tick + 40
+                : frame.tick < released.fact.tick) &&
+              !frame.decision.missionState?.authority.pendingCommandIds.includes(`command:${commandId}`) &&
+              frame.decision.missionState?.pendingOutcomes.some(
+                (outcome) =>
+                  outcome.identity.commandId === `command:${commandId}` &&
+                  ["completed", "rejected", "failed", "cancelled"].includes(outcome.kind)
+              )
+          );
+    const chargeCount = original.effectId ? (chargeCountsByEffect.get(original.effectId) ?? 0) : 0;
+    if (chargeCount > 1) failures.push("authority_original_effect_charged_more_than_once");
     const requested = context.facts.find(
       (fact) =>
         fact.kind === "intent_dispatch" &&
@@ -118,13 +134,13 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
     if (
       id !== "H-10" &&
       !(id === "H-06" && branch === "rejected") &&
-      (charges.length !== 1 || paid.filter((entry) => entry.item.commandId === commandId).length !== 1)
+      (chargeCount !== 1 || paid.filter((entry) => entry.item.commandId === commandId).length !== 1)
     )
       failures.push("authority_original_paid_output_not_created_exactly_once");
     if (
       id === "H-06" &&
       branch === "rejected" &&
-      (charges.length ||
+      (chargeCount ||
         !raw.some((fact) => fact.kind === "outcome" && ["failed", "rejected"].includes(fact.outcome.kind)) ||
         !deliveries.some(({ value }) => value.phase === "queue_contended"))
     )

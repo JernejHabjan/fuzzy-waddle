@@ -246,6 +246,7 @@ test("one actor terminal does not settle a multi-actor authority command", () =>
     tick: 20,
     playerNumber: 2,
     commandId,
+    effectId: "effect:multi-actor-command",
     authorityEpoch: 0,
     sequence: 17,
     actorIds
@@ -293,6 +294,20 @@ test("one actor terminal does not settle a multi-actor authority command", () =>
 
   expect(evaluateNativeAuthority("H-10", "over_capacity", context)).not.toContain(
     "authority_late_original_receipt_resurrected_settled_work"
+  );
+  expect(evaluateNativeAuthority("H-10", "over_capacity", context)).not.toContain(
+    "authority_original_receipt_identity_not_retained_through_release"
+  );
+  const missingEffect = {
+    ...context,
+    facts: context.facts.map((fact) =>
+      fact.kind === "authority_delivery" && fact.delivery.outcome
+        ? { ...fact, delivery: { ...fact.delivery, outcome: { ...fact.delivery.outcome, effectId: undefined } } }
+        : fact
+    )
+  };
+  expect(evaluateNativeAuthority("H-10", "over_capacity", missingEffect)).toContain(
+    "authority_original_receipt_identity_not_retained_through_release"
   );
 });
 
