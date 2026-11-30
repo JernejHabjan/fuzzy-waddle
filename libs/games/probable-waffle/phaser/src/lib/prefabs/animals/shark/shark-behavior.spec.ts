@@ -7,7 +7,6 @@ import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { NavigationService } from "../../../world/services/navigation.service";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
-import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
 import { getAmbientTargets } from "../behavior/ambient-targets";
 import { SharkBehavior } from "./shark-behavior";
 
@@ -32,7 +31,13 @@ describe("SharkBehavior", () => {
       dispatchStatus === "dispatched" ? { status: "dispatched", command: {} } : { status: "rejected", reason: "invalid_owner" }
     );
     const tilemap = {
-      worldToTileXY: jest.fn((x: number, y: number) => ({ x: Math.round(x / 64), y: Math.round(y / 32) }))
+      worldToTileXY: jest.fn((x: number, y: number, snapToFloor?: boolean) =>
+        snapToFloor ? { x: Math.floor(x / 64), y: Math.floor(y / 32) } : { x: x / 64, y: y / 32 }
+      )
+    };
+    const navigation = {
+      isTileNavigable: ({ x, y }: { x: number; y: number }) => Number.isInteger(x) && Number.isInteger(y),
+      findNearestWaterTile: jest.fn(() => null)
     };
     const scene = Object.assign(new ProbableWaffleScene(), {
       isHost: true,
@@ -53,9 +58,8 @@ describe("SharkBehavior", () => {
 
     jest.mocked(getSceneService).mockImplementation((_scene, token) => {
       if (token === SimulationTickService) return { tick$: ticks } as never;
-      if (token === NavigationService) return { isTileNavigable: jest.fn(() => true) } as never;
+      if (token === NavigationService) return navigation as never;
       if (token === CommandBusService) return { dispatch } as never;
-      if (token === TilemapComponent) return { tilemap } as never;
       if (token === ActorIndexSystem) return { getAllIdActors: () => [] } as never;
       return undefined;
     });
@@ -74,13 +78,13 @@ describe("SharkBehavior", () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it("wanders instead of chasing prey at the same position", () => {
+  it("wanders to an integer water tile when prey is at the same position", () => {
     const state = setup();
 
     state.ticks.next(10);
 
     expect(state.dispatch).toHaveBeenCalledTimes(1);
-    expect(state.dispatch.mock.calls[0][0].tileVec3).not.toEqual({ x: 2, y: 3, z: 0 });
+    expect(state.dispatch).toHaveBeenCalledWith(expect.objectContaining({ tileVec3: { x: 4, y: 3, z: 0 } }));
     state.handlers.get(Phaser.GameObjects.Events.DESTROY)?.();
   });
 

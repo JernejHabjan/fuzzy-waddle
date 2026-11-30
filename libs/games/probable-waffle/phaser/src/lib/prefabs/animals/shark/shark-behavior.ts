@@ -113,9 +113,9 @@ export class SharkBehavior {
     const scene = this.shark.scene;
     if (!(scene instanceof ProbableWaffleScene) || !scene.isHost) return;
     const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
-    // Convert even out-of-bounds points: getTileAtWorldXY returns null at the map edge,
-    // preventing the water search from finding a nearby in-bounds destination.
-    const rawTile = tilemap?.worldToTileXY(x, y);
+    // The water grid needs integer indices. Keep out-of-bounds indices so the
+    // nearby-water search can still resolve destinations just beyond the map edge.
+    const rawTile = tilemap?.worldToTileXY(x, y, true);
     const navigation = getSceneService(scene, NavigationService);
     const tile = rawTile && navigation?.isTileNavigable(rawTile, MovementTerrainType.Water)
       ? rawTile : rawTile && navigation?.findNearestWaterTile(rawTile, 4);
