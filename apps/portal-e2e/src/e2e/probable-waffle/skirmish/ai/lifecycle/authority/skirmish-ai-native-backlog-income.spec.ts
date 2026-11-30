@@ -1,0 +1,129 @@
+import { expect, test } from "@playwright/test";
+import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
+import { backlogFailures, evaluateNativeAuthority } from "./skirmish-ai-native-authority-evaluation";
+
+test("H-10 resumed income is measured from its own receipt release", () => {
+  const identity = { actorId: "worker", playerNumber: 2, active: true, alive: true, indexed: true, finished: true };
+  const source = { ...identity, actorId: "tree", playerNumber: null };
+  const deposit = { ...identity, actorId: "mill" };
+  const common = {
+    kind: "resource_service",
+    clockTick: 1500,
+    sceneActive: true,
+    snapshotRestoreInProgress: false,
+    source: identity,
+    sourceInCaptureScene: true,
+    targetInCaptureScene: true,
+    cargoId: 1,
+    attemptId: 1,
+    lifetimeValid: true,
+    gaps: []
+  };
+  const fact = (sequence: number, spatial: object) => ({
+    kind: "spatial_authority",
+    sequence,
+    tick: 1500,
+    playerNumber: 2,
+    spatial: { ...common, ...spatial }
+  });
+  const facts = [
+    fact(1, {
+      phase: "cargo_changed",
+      target: source,
+      transferId: null,
+      change: { reason: "added", resourceType: ResourceType.Wood, delta: 5 }
+    }),
+    fact(2, {
+      phase: "cargo_offered",
+      target: deposit,
+      transferId: 1,
+      cargo: { amount: 5, resourceType: ResourceType.Wood }
+    }),
+    fact(3, {
+      phase: "resource_credit",
+      target: deposit,
+      transferId: 1,
+      emissionRestoreInProgress: false,
+      resourceType: ResourceType.Wood,
+      amount: 5,
+      channel: "drop_off",
+      ownerArgument: 2,
+      beneficiary: 2,
+      status: "returned",
+      before: { food: 0, wood: 10, stone: 0, minerals: 0 },
+      after: { food: 0, wood: 15, stone: 0, minerals: 0 },
+      callbackAmounts: { wood: 5 },
+      callbackCount: 1,
+      interference: false,
+      balanceMatches: true
+    })
+  ];
+  const context = {
+    facts: [],
+    frames: [
+      {
+        tick: 1600,
+        decision: {
+          missionState: { authority: { pendingLimit: 128, pendingCommandIds: [] }, pendingOutcomes: [] },
+          decisions: [],
+          acceptedIntents: []
+        }
+      }
+    ],
+    capture: { facts }
+  } as unknown as ReturnType<typeof nativeScenarioContext>;
+
+  expect(evaluateNativeAuthority("H-10", "resumed", context)).not.toContain(
+    "authority_unrelated_native_income_did_not_continue"
+  );
+  expect(evaluateNativeAuthority("H-10", "over_capacity", context)).toContain(
+    "authority_unrelated_native_income_did_not_continue"
+  );
+
+  const commands = Array.from({ length: 128 }, (_, index) => `held-${index}`);
+  const outcomeFacts = commands.flatMap((commandId) =>
+    ["dispatched", "completed"].map((kind) => ({
+      kind: "outcome",
+      tick: kind === "dispatched" ? 500 : 1300,
+      outcome: { commandId, kind, actorIds: ["worker"] }
+    }))
+  );
+  const frame = (tick: number, pendingCommandIds: string[]) => ({
+    tick,
+    decision: {
+      missionState: { authority: { pendingLimit: 128, pendingCommandIds } },
+      decisions: [],
+      acceptedIntents: []
+    }
+  });
+  const backlogContext = {
+    ...context,
+    facts: [{ kind: "authority_delivery", delivery: { phase: "history_unavailable" } }, ...outcomeFacts],
+    frames: [frame(1000, commands.map((id) => `command:${id}`)), frame(1600, [])]
+  } as unknown as ReturnType<typeof nativeScenarioContext>;
+  expect(backlogFailures("resumed", backlogContext, commands)).not.toContain(
+    "authority_backlog_did_not_drain_and_resume_native_work"
+  );
+  const missingTerminal = {
+    ...backlogContext,
+    facts: backlogContext.facts.filter(
+      (entry) => entry.kind !== "outcome" || entry.outcome.commandId !== commands[0] || entry.outcome.kind !== "completed"
+    )
+  };
+  expect(backlogFailures("resumed", missingTerminal, commands)).toContain(
+    "authority_backlog_did_not_drain_and_resume_native_work"
+  );
+  const terminalAfterDrain = {
+    ...backlogContext,
+    facts: backlogContext.facts.map((entry) =>
+      entry.kind === "outcome" && entry.outcome.commandId === commands[0] && entry.outcome.kind === "completed"
+        ? { ...entry, tick: 1700 }
+        : entry
+    )
+  };
+  expect(backlogFailures("resumed", terminalAfterDrain, commands)).toContain(
+    "authority_backlog_did_not_drain_and_resume_native_work"
+  );
+});
+

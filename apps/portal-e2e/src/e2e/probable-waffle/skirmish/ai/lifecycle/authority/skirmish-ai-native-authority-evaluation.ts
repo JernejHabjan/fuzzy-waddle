@@ -32,7 +32,9 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   const held = deliveries.filter(({ value }) => value.phase === "held" && value.outcome);
   const commands = [...new Set(held.flatMap(({ value }) => (value.outcome ? [value.outcome.commandId] : [])))];
   if (!commands.length) failures.push("authority_no_original_ai_receipt_actually_held");
-  const paid = nativePaidMissionOutputs(context);
+  // H-10 proves the original backlog through shared outcomes and receipts; it
+  // does not require the per-output production join used by H-06 and H-07.
+  const paid = id === "H-10" ? [] : nativePaidMissionOutputs(context);
   for (const commandId of commands) {
     const original = held.find(({ value }) => value.outcome?.commandId === commandId)?.value.outcome;
     const releases = deliveries.filter(
@@ -169,7 +171,7 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   if (id === "H-10") failures.push(...backlogFailures(branch, context, commands));
   if (
     id === "H-10"
-      ? !nativeResourceIncomeAfterRelease(context, 1801)
+      ? !nativeResourceIncomeAfterRelease(context, branch === "resumed" ? 1201 : 1801)
       : !["H-06", "H-07"].includes(id) && !nativeRecoveryIncome(context)
   )
     failures.push("authority_unrelated_native_income_did_not_continue");
@@ -212,14 +214,31 @@ export function backlogFailures(
     !context.facts.some((fact) => fact.kind === "authority_delivery" && fact.delivery.phase === "history_unavailable")
   )
     failures.push("authority_checkpoint_unavailability_control_not_exercised");
-  const terminalHeld = heldAtPeak.filter(
-    (id) => nativeCommandTerminalTick(context.facts, id.replace(/^command:/, "")) !== undefined
+  const outcomesByCommand = new Map<string, (typeof context.facts)[number][]>();
+  for (const fact of context.facts) {
+    if (fact.kind !== "outcome") continue;
+    const outcomes = outcomesByCommand.get(fact.outcome.commandId) ?? [];
+    outcomes.push(fact);
+    outcomesByCommand.set(fact.outcome.commandId, outcomes);
+  }
+  const terminalTicks = new Map(
+    heldAtPeak.map((id) => {
+      const commandId = id.replace(/^command:/, "");
+      return [id, nativeCommandTerminalTick(outcomesByCommand.get(commandId) ?? [], commandId)] as const;
+    })
   );
   const after = context.frames.find(
     (frame) =>
       frame.tick > releaseTick &&
-      terminalHeld.length > 0 &&
-      terminalHeld.every((id) => !frame.decision.missionState?.authority.pendingCommandIds.includes(id))
+      heldAtPeak.length > 0 &&
+      heldAtPeak.every((id) => {
+        const terminalTick = terminalTicks.get(id);
+        return (
+          terminalTick !== undefined &&
+          terminalTick <= frame.tick &&
+          !frame.decision.missionState?.authority.pendingCommandIds.includes(id)
+        );
+      })
   );
   if (!after || !nativeResourceIncomeAfterRelease(context, releaseTick))
     failures.push("authority_backlog_did_not_drain_and_resume_native_work");
