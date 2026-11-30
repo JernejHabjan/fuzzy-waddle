@@ -62,6 +62,7 @@ import Zombie3 from "../prefabs/characters/mobs/zombies/zombie3/Zombie3";
 import HealingTotem from "../prefabs/buildings/tivara/HealingTotem/HealingTotem";
 import TivaraAlchemist from "../prefabs/characters/tivara/tivara-alchemist/TivaraAlchemist";
 import Hare from "../prefabs/animals/hare/Hare";
+import Shark from "../prefabs/animals/shark/Shark";
 import Deer from "../prefabs/animals/deer/Deer";
 import Boar2 from "../prefabs/animals/boar2/Boar2";
 import Turkey from "../prefabs/animals/turkey/Turkey";
@@ -142,7 +143,8 @@ const animals: ActorMap = {
   [ObjectNames.Boar2]: Boar2,
   [ObjectNames.Deer]: Deer,
   [ObjectNames.Fox]: Fox,
-  [ObjectNames.Hare]: Hare
+  [ObjectNames.Hare]: Hare,
+  [ObjectNames.Shark]: Shark
 };
 
 const crops: ActorMap = {
