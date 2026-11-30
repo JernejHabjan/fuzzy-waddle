@@ -81,14 +81,32 @@ export class MovementSystem {
         if (!cmd.queue) this.movementRequest++;
         this.destinationGeneration++;
         this.runtime.movementOccupancyService?.releaseDestination(actorId);
-        const payerPawnAiController = getActorComponent(this.gameObject, PawnAiController);
+        const blackboard = getActorComponent(this.gameObject, PawnAiController)?.blackboard;
+        const standingAtDispatch = blackboard?.getStandingOrder();
+        const standingRevision = blackboard?.standingOrderRevision;
+        const mayApplyMove = () =>
+          isGameObjectActiveInActiveScene(this.gameObject) &&
+          blackboard?.standingOrderRevision === standingRevision &&
+          blackboard?.getStandingOrder() === standingAtDispatch;
+        const flying = !!getActorComponent(this.gameObject, FlyingComponent);
         // Queued flyers must not replace the active order's reservation before they start moving.
-        const deferredAirFormation =
-          !!cmd.queue && !!payerPawnAiController && !!getActorComponent(this.gameObject, FlyingComponent);
-        const newWorldVec3 = deferredAirFormation
-          ? await Promise.resolve(cmd.tileVec3)
-          : await this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds as ActorId[]);
-        if (payerPawnAiController) {
+        const deferredAirFormation = !!cmd.queue && !!blackboard && flying;
+        const occupancy = this.runtime.movementOccupancyService;
+        const previousAirToken = flying ? occupancy?.getAirDestinationToken(actorId) : undefined;
+        const destination = deferredAirFormation
+          ? cmd.tileVec3
+          : this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds as ActorId[], mayApplyMove);
+        const admittedAirToken = flying ? occupancy?.getAirDestinationToken(actorId) : undefined;
+        const newWorldVec3 = await destination;
+        // A later standing order can apply while this earlier Move is planning its formation slot.
+        if (!mayApplyMove()) {
+          if (admittedAirToken !== undefined && admittedAirToken !== previousAirToken) {
+            occupancy?.releaseAirDestination(actorId, admittedAirToken);
+          }
+          commandBus.reportOutcome(cmd, "cancelled", "cancelled", [actorId]);
+          return;
+        }
+        if (blackboard) {
           const newOrder = new OrderData(OrderType.Move, {
             targetTileLocation: newWorldVec3,
             pendingAirFormationActorIds: deferredAirFormation ? [...cmd.actorIds] : undefined,
@@ -96,13 +114,8 @@ export class MovementSystem {
               ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds }
               : undefined
           });
-          if (cmd.queue) {
-            payerPawnAiController.blackboard.addOrder(newOrder);
-          } else {
-            payerPawnAiController.blackboard.overrideOrderQueueAndActiveOrder(newOrder);
-          }
-
-          this.presentation.playOrderSound(payerPawnAiController.blackboard.peekNextPlayerOrder()!);
+          blackboard.applyPlayerOrder(newOrder, cmd.queue);
+          this.presentation.playOrderSound(blackboard.peekNextPlayerOrder()!);
           commandBus.reportOutcome(cmd, "applied", "applied", [actorId]);
         } else {
           const accepted = await this.moveToLocationByFollowingStaticPath(newWorldVec3);
@@ -538,7 +551,7 @@ export class MovementSystem {
     else this.activeAirReservation.token = token;
   }
 
-  cancelMovement() {
+  cancelMovement(stopAtSimulationPosition = false) {
     if (this.activeAirReservation) {
       const { actorId, token } = this.activeAirReservation;
       this.runtime.movementOccupancyService?.releaseAirDestination(actorId, token);
@@ -546,7 +559,15 @@ export class MovementSystem {
     }
     this.movementRequest++;
     this.pathExecution.cancel();
-    this.tween.cancelMovement();
+    this.tween.cancelMovement(stopAtSimulationPosition);
+  }
+
+  /** Releases a queued Move's reserved destination when a standing order takes over. */
+  cancelMovementForStandingOrder(): void {
+    this.cancelMovement(true);
+    this.destinationGeneration++;
+    const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
+    if (actorId) this.runtime.movementOccupancyService?.releaseDestination(actorId);
   }
 
   /** Whether this actor can occupy the requested location using its native movement terrain. */

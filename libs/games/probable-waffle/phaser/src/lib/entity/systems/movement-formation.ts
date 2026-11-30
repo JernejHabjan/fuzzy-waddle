@@ -21,13 +21,15 @@ export class MovementFormation {
   /**
    * Prevents units from clumping up in the same point.
    * It places units in a classic RTS game formation, arranging them in a grid around the target tile.
+   * Recheck command authority after each awaited lookup before reserving a tile.
    * Todo - this is not the most efficient way to do this:
    * Todo - instead of finding tileVec3 here, we should rework "command.issued.move"
    * Todo - to send the target tileVec3 for each actor
    */
   async getTileVec3ByDynamicFlocking(
     tileVec3: Vector3Simple,
-    selectedActorObjectIds: ActorId[]
+    selectedActorObjectIds: ActorId[],
+    mayReserve: () => boolean = () => true
   ): Promise<Vector3Simple> {
     if (getActorComponent(this.runtime.gameObject, FlyingComponent)) {
       return this.getAirDestination(tileVec3, selectedActorObjectIds);
@@ -110,7 +112,7 @@ export class MovementFormation {
           );
           // EasyStar returns [] at the destination. Keep that legal slot instead of moving an arrived unit aside.
           // Recheck after the asynchronous query: a stale empty path cannot prove arrival or survive disposal.
-          if (!isGameObjectActiveInActiveScene(this.runtime.gameObject)) return tileVec3;
+          if (!mayReserve() || !isGameObjectActiveInActiveScene(this.runtime.gameObject)) return tileVec3;
           const currentTile = path?.length === 0 ? getGameObjectCurrentTile(this.runtime.gameObject) : undefined;
           const arrived = currentTile?.x === destinationTile.x && currentTile?.y === destinationTile.y;
           if (path !== null && (path.length > 0 || arrived)) {

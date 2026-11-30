@@ -97,6 +97,20 @@ describe("native formation selection", () => {
     expect(f.occupancy.reserveDestination).not.toHaveBeenCalled();
   });
 
+  it("drops the formation reservation if a newer standing order takes authority during the lookup", async () => {
+    const f = movementTestFixture();
+    const formation = new MovementFormation(f.runtime);
+    const tile = { x: 0, y: 0, z: 0 };
+    let mayReserve = true;
+    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockImplementation(async () => {
+      mayReserve = false;
+      return [{ x: 0, y: 0 }];
+    });
+
+    expect(await formation.getTileVec3ByDynamicFlocking(tile, ["actor:1", "actor:2"], () => mayReserve)).toBe(tile);
+    expect(f.occupancy.reserveDestination).not.toHaveBeenCalled();
+  });
+
   it("preserves the lexicographic ID slot assignment and no-path fallback", async () => {
     const f = movementTestFixture(),
       formation = new MovementFormation(f.runtime),

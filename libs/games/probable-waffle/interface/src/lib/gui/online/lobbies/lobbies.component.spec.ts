@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { LobbiesComponent } from "./lobbies.component";
 import { Component } from "@angular/core";
 import { roomsServiceStub } from "../../../communicators/rooms/rooms.service.stub";
+import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
@@ -76,6 +77,26 @@ describe("LobbiesComponent", () => {
 
     expect((component as any).getRoomsToJoin).toEqual([fullLobby]);
     expect((component as any).canAddSelfAsPlayer()).toBe(false);
+  });
+
+  it("keeps the room list open when the server does not confirm a player slot", async () => {
+    component["select"]({
+      gameInstanceMetadataData: { gameInstanceId: "game-1", sessionState: GameSessionState.NotStarted },
+      players: [{ controllerData: { playerDefinition: { playerType: ProbableWafflePlayerType.NetworkOpen } } }]
+    } as ProbableWaffleRoom);
+    const join = jest.spyOn(gameInstanceClientServiceStub, "joinGameInstanceAsPlayer")
+      .mockRejectedValueOnce(new Error("The server did not confirm your player slot."));
+    const navigate = jest.spyOn(gameInstanceClientServiceStub, "navigateToLobbyOrDirectlyToGame");
+    const warn = jest.spyOn(TestBed.inject(ToastService), "showWarning").mockImplementation(() => {});
+    try {
+      await component["addSelfAsPlayer"]();
+      expect(warn).toHaveBeenCalledWith("Cannot join as player", "The server did not confirm your player slot.");
+      expect(navigate).not.toHaveBeenCalled();
+    } finally {
+      join.mockRestore();
+      navigate.mockRestore();
+      warn.mockRestore();
+    }
   });
 
   it("keeps in-progress public self-hosted lobbies visible for spectating only", () => {

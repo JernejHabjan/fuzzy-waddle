@@ -7,19 +7,20 @@ import { getSceneService } from "../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../world/services/ActorIndexSystem";
 import { SimulationTickService } from "../world/services/simulation-tick.service";
 import type { Subscription } from "rxjs";
+import type { PatrolOrderState } from "./patrol-order-state";
 import type { GameCommandExecution } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
-type GameObject = Phaser.GameObjects.GameObject;
 
 export class OrderData {
   constructor(
     public orderType: OrderType,
     public data: {
-      targetGameObject?: GameObject;
+      targetGameObject?: Phaser.GameObjects.GameObject;
       targetTileLocation?: Vector3Simple;
       /** Selection for a queued air formation, resolved only when this order becomes active. */
       pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
+      patrol?: PatrolOrderState;
       /** Tile where the current AI pursuit target was first acquired. */
       pursuitTargetOrigin?: Vector3Simple;
       /** Target whose automatic pursuit reached its boundary during this order. */
@@ -38,6 +39,7 @@ export class OrderData {
       data: {
         targetTileLocation: order.data.targetTileLocation,
         pendingAirFormationActorIds: order.data.pendingAirFormationActorIds?.slice(),
+        ...(order.data.patrol ? { patrol: structuredClone(order.data.patrol) } : {}),
         targetGameObjectId: order.data.targetGameObject
           ? getActorComponent(order.data.targetGameObject, IdComponent)?.id
           : order.data.targetGameObjectId,
@@ -53,10 +55,11 @@ export class OrderData {
   static mapFromRecordToOrderDataClass(record: Record<string, any>, scene: Phaser.Scene): OrderData {
     const orderType = record.orderType as OrderType;
     const data: {
-      targetGameObject?: GameObject;
+      targetGameObject?: Phaser.GameObjects.GameObject;
       targetTileLocation?: Vector3Simple;
       pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
+      patrol?: PatrolOrderState;
       pursuitTargetOrigin?: Vector3Simple;
       pursuitReleasedTargetActorId?: string;
       commandContext?: {
@@ -65,6 +68,7 @@ export class OrderData {
         actorIds: readonly ActorId[];
       };
     } = {};
+    if (orderType === OrderType.Patrol && record.data?.patrol) data.patrol = structuredClone(record.data.patrol);
     if (record.data?.targetTileLocation) {
       data.targetTileLocation = record.data.targetTileLocation as Vector3Simple;
     }
@@ -94,7 +98,7 @@ export class OrderData {
 
   private static resolveTargetGameObjectDeterministic(
     scene: Phaser.Scene,
-    data: { targetGameObject?: GameObject; targetTileLocation?: Vector3Simple; targetGameObjectId?: string },
+    data: { targetGameObject?: Phaser.GameObjects.GameObject; targetTileLocation?: Vector3Simple; targetGameObjectId?: string },
     targetGameObjectId: string
   ): void {
     const actorIndex = getSceneService(scene, ActorIndexSystem);
