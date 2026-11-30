@@ -17,6 +17,8 @@ export class OrderData {
     public data: {
       targetGameObject?: Phaser.GameObjects.GameObject;
       targetTileLocation?: Vector3Simple;
+      /** Selection for a queued air formation, resolved only when this order becomes active. */
+      pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
       patrol?: PatrolOrderState;
       /** Tile where the current AI pursuit target was first acquired. */
@@ -36,6 +38,7 @@ export class OrderData {
       orderType: order.orderType,
       data: {
         targetTileLocation: order.data.targetTileLocation,
+        pendingAirFormationActorIds: order.data.pendingAirFormationActorIds?.slice(),
         ...(order.data.patrol ? { patrol: structuredClone(order.data.patrol) } : {}),
         targetGameObjectId: order.data.targetGameObject
           ? getActorComponent(order.data.targetGameObject, IdComponent)?.id
@@ -54,6 +57,7 @@ export class OrderData {
     const data: {
       targetGameObject?: Phaser.GameObjects.GameObject;
       targetTileLocation?: Vector3Simple;
+      pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
       patrol?: PatrolOrderState;
       pursuitTargetOrigin?: Vector3Simple;
@@ -67,6 +71,13 @@ export class OrderData {
     if (orderType === OrderType.Patrol && record.data?.patrol) data.patrol = structuredClone(record.data.patrol);
     if (record.data?.targetTileLocation) {
       data.targetTileLocation = record.data.targetTileLocation as Vector3Simple;
+    }
+
+    if (
+      Array.isArray(record.data?.pendingAirFormationActorIds) &&
+      record.data.pendingAirFormationActorIds.every((id: unknown) => typeof id === "string")
+    ) {
+      data.pendingAirFormationActorIds = [...record.data.pendingAirFormationActorIds];
     }
 
     if (record.data?.targetGameObjectId) {

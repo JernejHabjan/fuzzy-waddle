@@ -15,6 +15,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { AoeZoneManager } from "../entity/systems/aoe-zone-manager";
 import { TechTreeService } from "./tech-tree/tech-tree.service";
 import { CancelableSimDelay } from "../world/services/simulation-time";
+import { MovementOccupancyService } from "../world/services/movement-occupancy.service";
 type GameObject = Phaser.GameObjects.GameObject;
 
 export class LoadGame {
@@ -51,9 +52,12 @@ export class LoadGame {
     const sceneActorCreator = getSceneService(this.scene, SceneActorCreator);
     if (!sceneActorCreator) throw new Error("SceneActorCreator not found");
 
-    this.scene.baseGameData.gameInstance.gameState!.data.actors.forEach((actorDefinition) => {
+    // Actor registration writes back to game state, so preserve the incoming snapshot until claims are restored.
+    const actors = [...this.scene.baseGameData.gameInstance.gameState!.data.actors];
+    actors.forEach((actorDefinition) => {
       sceneActorCreator.createActorFromDefinition(actorDefinition);
     });
+    getSceneService(this.scene, MovementOccupancyService)?.restoreAirDestinations(actors);
     // console.log("Loaded game actors");
   }
 

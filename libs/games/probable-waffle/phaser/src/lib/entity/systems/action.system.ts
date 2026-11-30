@@ -245,9 +245,15 @@ export class ActionSystem {
           ? getGameObjectCurrentTile(targetGameObject)
           : undefined;
       const targetPosition = targetTile ? { ...targetTile, z: 0 } : undefined;
+      const deferredAirFormation =
+        orderType === OrderType.Move &&
+        !targetGameObject &&
+        !!tileVec3 &&
+        !!getActorComponent(this.gameObject, FlyingComponent);
       action = new OrderData(orderType, {
         targetGameObject: released ? undefined : targetGameObject,
         targetTileLocation: released ? anchor : (anchor ?? tileVec3 ?? targetPosition),
+        ...(deferredAirFormation ? { pendingAirFormationActorIds: commandContext?.actorIds ?? [] } : {}),
         pursuitTargetOrigin: released
           ? undefined
           : ((samePursuit ? previous?.pursuitTargetOrigin : undefined) ?? targetPosition),

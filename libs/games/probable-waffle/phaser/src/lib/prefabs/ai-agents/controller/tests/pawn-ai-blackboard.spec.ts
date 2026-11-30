@@ -44,4 +44,15 @@ describe("PawnAiBlackboard", () => {
       pursuitReleasedTargetActorId: "fleeing-worker"
     });
   });
+  it("preserves deferred air formation selection when saving and restoring an order", () => {
+    const order = new OrderData(OrderType.Move, {
+      targetTileLocation: { x: 8, y: 4, z: 0 },
+      pendingAirFormationActorIds: ["a", "b"]
+    });
+    const restored = OrderData.mapFromRecordToOrderDataClass(
+      OrderData.mapFromOrderDataClassToRecord(order),
+      {} as never
+    );
+    expect(restored.data.pendingAirFormationActorIds).toEqual(["a", "b"]);
+  });
 });

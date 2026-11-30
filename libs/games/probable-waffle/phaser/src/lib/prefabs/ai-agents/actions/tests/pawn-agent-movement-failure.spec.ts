@@ -10,10 +10,14 @@ import { SimulationTickService } from "../../../../world/services/simulation-tic
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../../controller/pawn-ai-blackboard";
 import { PawnAgentMovement } from "../pawn-agent-movement";
+import { PawnAgentCombat } from "../pawn-agent-combat";
 import { PawnAgentOrders } from "../../orders/pawn-agent-orders";
+import { FlyingComponent } from "../../../../entity/components/movement/flying-component";
 import { AttackComponent } from "../../../../entity/components/combat/components/attack-component";
 import * as gameObjectHelpers from "../../../../data/game-object-helper";
 import { DistanceHelper } from "../../../../library/distance-helper";
+import type { ActorId } from "@fuzzy-waddle/platform-game-sessions";
+import type { GameCommandSource } from "@fuzzy-waddle/probable-waffle-protocol";
 
 jest.mock("../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../../data/actor-system", () => ({ getActorSystem: jest.fn() }));
@@ -22,7 +26,7 @@ jest.mock("../../../../world/services/scene-component-helpers", () => ({
   getSceneComponent: jest.fn()
 }));
 
-function fixture(orderType = OrderType.Move) {
+function fixture(orderType = OrderType.Move, source: GameCommandSource = "ai", actorIds: readonly ActorId[] = ["pawn"]) {
   const scene = { sys: { isActive: () => true, queueDepthSort: () => undefined } } as unknown as Phaser.Scene;
   const actor = new Phaser.GameObjects.GameObject(scene, "fixture");
   const board = new PawnAiBlackboard();
@@ -30,10 +34,10 @@ function fixture(orderType = OrderType.Move) {
     targetTileLocation: { x: 25, y: 28, z: 0 },
     commandContext: {
       playerNumber: 2,
-      actorIds: ["pawn"],
+      actorIds,
       execution: {
         schemaVersion: 1,
-        source: "ai",
+        source,
         commandId: "command",
         commitmentKey: "move",
         authorityEpoch: 0,
@@ -112,6 +116,93 @@ describe("native Move refusal settles its command", () => {
     expect(f.board.getCurrentOrder()).toBeUndefined();
     expect(f.board.anyOrderInQueue()).toBe(false);
     expect(f.cancelMovement).toHaveBeenCalledTimes(1);
+  });
+
+  it("allocates a queued air slot before checking range and only once", async () => {
+    const f = fixture();
+    f.order.data.pendingAirFormationActorIds = ["pawn", "other"];
+    const allocate = jest.fn(() => ({ x: 26, y: 28, z: 0 }));
+    Object.assign(f.movementSystem, { getAirFormationDestination: allocate });
+    jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(1);
+    await f.move.InRange("move");
+    await f.move.InRange("move");
+    expect(allocate).toHaveBeenCalledTimes(1);
+    expect(allocate).toHaveBeenCalledWith({ x: 25, y: 28, z: 0 }, ["pawn", "other"]);
+    expect(f.order.data.targetTileLocation).toEqual({ x: 26, y: 28, z: 0 });
+    expect(f.order.data.pendingAirFormationActorIds).toBeUndefined();
+  });
+
+  it("requires a flyer to reach its exact slot over non-navigable terrain", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, token) => (token === FlyingComponent ? ({} as never) : lookup?.(actor, token)));
+    f.movementSystem.isLocationNavigable.mockReturnValue(false);
+    jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(1);
+    expect(await f.move.InRange("move")).toBe(State.FAILED);
+  });
+
+  it("turns a friendly group click into an exact air slot when the Move starts", async () => {
+    const f = fixture(OrderType.Move, "human", ["pawn", "other"]);
+    const target = new Phaser.GameObjects.GameObject(f.actor.scene, "friendly");
+    const destination = { x: 8, y: 9, z: 0 };
+    f.order.data.targetGameObject = target;
+    f.order.data.targetGameObjectId = "friendly";
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, token) => (actor === f.actor && token === FlyingComponent ? ({} as never) : undefined));
+    const getAirMoveDestination = jest.fn(() => destination);
+    Object.assign(f.movementSystem, { getAirMoveDestination });
+    f.nativeMove.mockResolvedValue(true);
+
+    expect(await f.move.MoveToTarget("move")).toBe(State.SUCCEEDED);
+    expect(getAirMoveDestination).toHaveBeenCalledWith(target, ["pawn", "other"]);
+    expect(f.order.data.targetGameObject).toBeUndefined();
+    expect(f.order.data.targetGameObjectId).toBeUndefined();
+    expect(f.order.data.targetTileLocation).toEqual(destination);
+    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined);
+    expect(f.canMoveTo).not.toHaveBeenCalled();
+    jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(0);
+    expect(await f.move.InRange("move")).toBe(State.SUCCEEDED);
+  });
+
+  it("repositions an in-range flyer after the behavior tree acquires an enemy without a player command", async () => {
+    const f = fixture(OrderType.Attack);
+    const target = new Phaser.GameObjects.GameObject(f.actor.scene, "enemy");
+    const weapon = { range: 4, minRange: 2, canTargetAir: true };
+    f.board.resetAll();
+    const combat = new PawnAgentCombat(f.actor, f.board, { SelfIsAlive: () => true });
+    jest.spyOn(combat, "getClosestAttackableVisibleEnemy").mockReturnValue(target);
+    jest.spyOn(gameObjectHelpers, "isGameObjectActiveInActiveScene").mockReturnValue(true);
+    jest
+      .spyOn(gameObjectHelpers, "getGameObjectCurrentTile")
+      .mockImplementation((actor) => (actor === target ? { x: 3, y: 0 } : { x: 0, y: 0 }));
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest.mocked(getActorComponent).mockImplementation((actor, token) => {
+      if (actor === f.actor && token === FlyingComponent) return {} as never;
+      if (actor === f.actor && token === AttackComponent)
+        return { getAttack: () => weapon, getAttackRange: () => weapon.range } as never;
+      return lookup?.(actor, token);
+    });
+    const shouldSpreadForAirAttack = jest.fn(() => true);
+    Object.assign(f.movementSystem, { shouldSpreadForAirAttack });
+    f.canMoveTo.mockResolvedValue(true);
+    f.nativeMove.mockResolvedValue(true);
+
+    expect(combat.AssignEnemy("vision")).toBe(State.SUCCEEDED);
+    const order = f.board.peekNextPlayerOrder();
+    expect(order?.data.commandContext).toBeUndefined();
+    f.board.setCurrentOrder(order);
+    expect(f.move.InRange("attack")).toBe(State.FAILED);
+    expect(await f.move.MoveToTarget("attack")).toBe(State.SUCCEEDED);
+    expect(order?.data.targetGameObject).toBe(target);
+    expect(shouldSpreadForAirAttack).toHaveBeenCalledWith(target, undefined);
+    expect(f.nativeMove).toHaveBeenCalledWith(
+      target,
+      expect.objectContaining({ radiusTilesAroundDestination: 4, attack: true }),
+      undefined
+    );
   });
 
   it("considers a blocked location reached from one tile away", async () => {

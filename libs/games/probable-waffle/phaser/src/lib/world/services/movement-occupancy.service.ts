@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import type { ActorId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorId, Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorDefinition } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../data/actor-component";
 import { isGameObjectActiveInActiveScene } from "../../data/game-object-helper";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
@@ -15,6 +16,10 @@ import { getSceneComponent, getSceneService } from "./scene-component-helpers";
 interface Reservation {
   actorId: ActorId;
   keys: string[];
+}
+
+interface AirReservation extends Reservation {
+  token: number;
 }
 
 export interface MovementOccupancyOptions {
@@ -57,6 +62,11 @@ export class MovementOccupancyService {
   private static readonly DISABLED = false;
   private readonly stepReservations = new Map<ActorId, Reservation>();
   private readonly destinationReservations = new Map<ActorId, Reservation>();
+  // Air destinations deliberately do not participate in ground occupancy or
+  // navigation. They only keep flyers on the same logical flight layer from
+  // receiving the same final formation slot.
+  private readonly airDestinationReservations = new Map<ActorId, AirReservation>();
+  private nextAirReservationToken = 1;
 
   constructor(private readonly scene: Phaser.Scene) {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
@@ -106,6 +116,77 @@ export class MovementOccupancyService {
   releaseAll(actorId: ActorId): void {
     this.releaseStep(actorId);
     this.releaseDestination(actorId);
+    this.releaseAirDestination(actorId);
+  }
+
+  /**
+   * Claims a single final tile for a flying actor without consulting terrain,
+   * ground footprints, or ground reservations. Reservations are layer-scoped so
+   * future altitude systems can safely reuse the same horizontal coordinate.
+   */
+  reserveAirDestination(actorId: ActorId, tile: Vector2Simple, heightLayer: number): number | undefined {
+    if (!this.isAirDestinationAvailable(actorId, tile, heightLayer)) return undefined;
+    if (MovementOccupancyService.DISABLED) return 0;
+    const key = this.toKey(tile, heightLayer);
+    const token = this.nextAirReservationToken++;
+    this.airDestinationReservations.set(actorId, { actorId, keys: [key], token });
+    return token;
+  }
+
+  /** Read-only reservation probe for a flyer deciding whether it has room to spread out. */
+  isAirDestinationAvailable(actorId: ActorId, tile: Vector2Simple, heightLayer: number): boolean {
+    if (MovementOccupancyService.DISABLED) return true;
+    const key = this.toKey(tile, heightLayer);
+    for (const reservation of this.airDestinationReservations.values()) {
+      if (reservation.actorId !== actorId && reservation.keys.includes(key)) return false;
+    }
+    return true;
+  }
+
+  /** Identify the reservation owned by a movement so cancellation cannot release its replacement. */
+  getAirDestinationToken(actorId: ActorId): number | undefined {
+    return this.airDestinationReservations.get(actorId)?.token;
+  }
+
+  /** Snapshot the claimed tile; movement tokens are local and must not be persisted. */
+  getAirDestination(actorId: ActorId): Vector3Simple | null {
+    const key = this.airDestinationReservations.get(actorId)?.keys[0];
+    if (!key) return null;
+    const [x, y, z] = key.split(",").map(Number);
+    return { x: x!, y: y!, z: z! };
+  }
+
+  /** Replace air claims as a batch before resumed commands can allocate destinations. */
+  restoreAirDestinations(actors: readonly ActorDefinition[]): void {
+    this.airDestinationReservations.clear();
+    const ordered = [...actors].sort((a, b) => {
+      const left = a.id?.id ?? "";
+      const right = b.id?.id ?? "";
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+    for (const actor of ordered) {
+      const id = actor.id?.id;
+      const tile = actor.airDestination;
+      if (!id || !tile || !Number.isFinite(tile.x) || !Number.isFinite(tile.y) || !Number.isFinite(tile.z)) continue;
+      this.reserveAirDestination(id, tile, tile.z);
+    }
+  }
+
+  /** Discard a slot when another movement sends the actor elsewhere. */
+  releaseAirDestinationUnlessMatching(actorId: ActorId, tile: Vector2Simple, heightLayer: number): void {
+    const reservation = this.airDestinationReservations.get(actorId);
+    if (reservation && !reservation.keys.includes(this.toKey(tile, heightLayer))) {
+      this.airDestinationReservations.delete(actorId);
+    }
+  }
+
+  /**
+   * Releases the current air-formation slot when its order ends or is replaced.
+   * A token prevents a cancelled older tween from clearing its replacement's slot.
+   */
+  releaseAirDestination(actorId: ActorId, token?: number): void {
+    if (token !== undefined && this.airDestinationReservations.get(actorId)?.token !== token) return;
+    this.airDestinationReservations.delete(actorId);
   }
 
   getBlockingActors(
@@ -296,5 +377,6 @@ export class MovementOccupancyService {
   private destroy(): void {
     this.stepReservations.clear();
     this.destinationReservations.clear();
+    this.airDestinationReservations.clear();
   }
 }

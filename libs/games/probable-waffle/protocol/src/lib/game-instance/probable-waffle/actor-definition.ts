@@ -3,6 +3,7 @@ import type {
   HealthComponentData
 } from "../../communicators/probable-waffle/communicator-game-events";
 import type { ObjectNames } from "./object-names";
+import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { SharedQueueSnapshotData } from "./shared-queue-snapshot-data";
 import type {
   ActorTranslateComponentData,
@@ -38,6 +39,8 @@ import type {
  */
 export interface ActorDefinition {
   [key: string]: unknown;
+  /** Reserved air destination in tile coordinates; null means no reservation in this snapshot. */
+  airDestination?: Vector3Simple | null;
   /** Supersedes legacy production/research lists when present, including an explicitly empty queue. */
   sharedQueue?: SharedQueueSnapshotData;
   /**

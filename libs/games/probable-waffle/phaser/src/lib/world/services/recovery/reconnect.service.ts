@@ -31,6 +31,9 @@ import { createMultiplayerClientLogger } from "../multiplayer/multiplayer-client
 import { getNgxSocketIoRawSocket, type NgxSocketIoRawSocket } from "../../../core/ngx-socket-io-access";
 import { SummonExpiryService } from "../../../entity/systems/summon-expiry.service";
 import { AoeZoneManager } from "../../../entity/systems/aoe-zone-manager";
+import { MovementOccupancyService } from "../movement-occupancy.service";
+import { getActorSystem } from "../../../data/actor-system";
+import { MovementSystem } from "../../../entity/systems/movement.system";
 
 /**
  * Handles the reconnect flow for a client that drops and rejoins mid-game.
@@ -300,6 +303,12 @@ export class ReconnectService {
           snapshotActorById,
           response.reason ?? "reconnect"
         );
+      }
+
+      // Apply all claims together so swapped destinations do not conflict with stale local reservations.
+      getSceneService(scene, MovementOccupancyService)?.restoreAirDestinations(snapshot.actors as ActorDefinition[]);
+      for (const actor of actorIndex.getAllIdActors()) {
+        getActorSystem(actor, MovementSystem)?.rebindAirReservationAfterSnapshot();
       }
 
       // Restore per-player state data (resources, housing, summary, selection).
