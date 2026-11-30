@@ -7,7 +7,11 @@ import { type BuilderComponentData, ObjectNames } from "@fuzzy-waddle/probable-w
 import { HealthComponent } from "../combat/components/health-component";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { AudioService } from "../../../world/services/audio.service";
-import { getGameObjectLogicalTransform, onObjectReady } from "../../../data/game-object-helper";
+import {
+  getGameObjectLogicalTransform,
+  isGameObjectActiveInActiveScene,
+  onObjectReady
+} from "../../../data/game-object-helper";
 import { UiFeedbackBuildDeniedSound } from "../../../hud/UiFeedbackSfx";
 import HudMessages, { HudVisualFeedbackMessageType } from "../../../prefabs/gui/labels/HudMessages";
 import { CrossSceneCommunicationService } from "../../../world/services/CrossSceneCommunicationService";
@@ -271,7 +275,15 @@ export class BuilderComponent {
     return !this.assignedConstructionSite;
   }
 
-  async getClosestConstructionSite(rangeInTiles: number): Promise<Phaser.GameObjects.GameObject | null> {
+  /**
+   * Select the nearest reachable site, revalidating it after async pathfinding. Reservations let a
+   * placement batch distribute builders without changing construction membership outside the command bus.
+   */
+  async getClosestConstructionSite(
+    rangeInTiles: number,
+    candidates?: readonly Phaser.GameObjects.GameObject[],
+    reservations: ReadonlyMap<Phaser.GameObjects.GameObject, number> = new Map()
+  ): Promise<Phaser.GameObjects.GameObject | null> {
     if (this.disposed) return null;
     const owner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
     const transform = getGameObjectLogicalTransform(this.gameObject);
@@ -283,14 +295,21 @@ export class BuilderComponent {
     const tileSize = TilemapComponent.tileWidth;
     const worldRange = rangeInTiles * tileSize;
 
-    const canUseSite = (site: Phaser.GameObjects.GameObject) =>
-      site.active !== false && site.scene === this.gameObject.scene &&
-      site !== this.assignedConstructionSite &&
-      getActorComponent(site, ConstructionSiteComponent)?.canAssignBuilder() === true &&
-      getActorComponent(site, OwnerComponent)?.getOwner() === owner;
+    const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
+    const constructionSites = candidates ?? actorIndex?.getOwnedConstructionSites(owner) ?? [];
+    const canUseSite = (site: Phaser.GameObjects.GameObject) => {
+      const construction = getActorComponent(site, ConstructionSiteComponent);
+      return (
+        isGameObjectActiveInActiveScene(site) &&
+        site !== this.assignedConstructionSite &&
+        construction?.canAssignBuilder() === true &&
+        (reservations.get(site) ?? 0) < (construction?.getAvailableBuilderSlots() ?? 0) &&
+        getActorComponent(site, OwnerComponent)?.getOwner() === owner
+      );
+    };
 
     // First filter by geometric distance and ownership
-    const availableConstructionSites = this.gameObject.scene.children.list.filter((go) => {
+    const availableConstructionSites = constructionSites.filter((go) => {
       // Skip the currently assigned construction site (we're looking for the NEXT one)
       if (!canUseSite(go)) return false;
 
@@ -310,7 +329,13 @@ export class BuilderComponent {
     const distances = await DistanceHelper.batchGetDistancesBetweenGameObjects(pairs);
     if (this.disposed || owner !== getActorComponent(this.gameObject, OwnerComponent)?.getOwner()) return null;
 
-    const sitesWithDistance: { site: Phaser.GameObjects.GameObject; distance: number }[] = [];
+    const sitesWithDistance: {
+      site: Phaser.GameObjects.GameObject;
+      distance: number;
+      geometricDistance: number;
+      x: number;
+      y: number;
+    }[] = [];
 
     for (let i = 0; i < availableConstructionSites.length; i++) {
       // Cancellation, completion, capture or a competing builder can invalidate a pending lookup.
@@ -319,8 +344,15 @@ export class BuilderComponent {
       const distance = distances[i];
       // console.log("[Build] getClosestConstructionSite: Site", availableConstructionSites[i], "navDistance=", distance);
       // Only include reachable sites
-      if (typeof distance === "number" && distance <= rangeInTiles) {
-        sitesWithDistance.push({ site, distance });
+      const targetPosition = getGameObjectLogicalTransform(site);
+      if (typeof distance === "number" && distance <= rangeInTiles && targetPosition && canUseSite(site)) {
+        sitesWithDistance.push({
+          site,
+          distance,
+          geometricDistance: DistanceHelper.distance3D(transform, targetPosition),
+          x: Math.floor(targetPosition.x / tileSize),
+          y: Math.floor(targetPosition.y / tileSize)
+        });
       }
     }
 
@@ -328,21 +360,15 @@ export class BuilderComponent {
 
     if (sitesWithDistance.length === 0) return null;
 
-    // Find closest by navigation distance with deterministic tie-break by actor ID.
-    const closest = sitesWithDistance.reduce((prev, curr) => {
-      if (curr.distance < prev.distance) {
-        return curr;
-      }
-      if (curr.distance > prev.distance) {
-        return prev;
-      }
-      const prevId = getActorComponent(prev.site, IdComponent)?.id ?? "";
-      const currId = getActorComponent(curr.site, IdComponent)?.id ?? "";
-      if (!prevId || !currId || prevId === currId) {
-        return prev;
-      }
-      return currId.localeCompare(prevId) < 0 ? curr : prev;
-    });
+    const closest = sitesWithDistance.sort((left, right) =>
+      left.distance - right.distance ||
+      left.geometricDistance - right.geometricDistance ||
+      left.x - right.x ||
+      left.y - right.y ||
+      (getActorComponent(left.site, IdComponent)?.id ?? "").localeCompare(
+        getActorComponent(right.site, IdComponent)?.id ?? ""
+      )
+    )[0]!;
 
     // console.log("[Build] getClosestConstructionSite: Closest site", closest.site, "at distance", closest.distance);
     return closest.site;
