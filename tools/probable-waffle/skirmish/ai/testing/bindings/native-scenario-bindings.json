@@ -1416,7 +1416,7 @@
     },
     "C-03": {
       "evidenceCheckpoints": [1600, 2000, 2400, 3000],
-      "evidenceCheckpointBranches": ["deficit", "fulfilled", "paid_queue"],
+      "evidenceCheckpointBranches": ["deficit", "fulfilled", "paid_queue", "need_removed"],
       "latestTick": 4000,
       "branches": ["deficit", "fulfilled", "paid_queue", "need_removed"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],

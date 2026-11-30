@@ -12,7 +12,8 @@ test("classic proof checkpoints follow the authored window closure and mission r
     const binding = nativeScenarioBindings.cases[id];
     const fixture = nativeScenarioFixture(id);
     assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 2400, 3000]);
-    if (id === "C-03") assert.deepEqual(binding.evidenceCheckpointBranches, ["deficit", "fulfilled", "paid_queue"]);
+    if (id === "C-03")
+      assert.deepEqual(binding.evidenceCheckpointBranches, ["deficit", "fulfilled", "paid_queue", "need_removed"]);
     for (const variant of fixture.recipe.variants) {
       assert.ok(variant.presetWorld.controls.every((control) => control.applicationTick < 1600));
       assert.ok(variant.presetWorld.events.every((event) => event.tick < 1600));

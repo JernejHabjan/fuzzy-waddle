@@ -40,6 +40,17 @@ test("fulfilled army demand retains its complete quiet spending window", () => {
   expect(evaluateNativeClassic("C-03", "fulfilled", excess)).toContain(
     "classic_fulfilled_demand_keeps_buying_extra_copies"
   );
+  const removed = {
+    ...context,
+    frames: [frame(800), frame(1200)],
+    result: {
+      ...context.result,
+      perturbations: [{ id: "loss-original-mission", affectedActorId: "contact-group", tick: 1000 }]
+    }
+  } as unknown as typeof context;
+  expect(evaluateNativeClassic("C-03", "need_removed", removed)).toContain(quietWindow);
+  const removedAndQuiet = { ...removed, frames: [frame(800), frame(1200), frame(1600)] } as unknown as typeof context;
+  expect(evaluateNativeClassic("C-03", "need_removed", removedAndQuiet)).not.toContain(quietWindow);
 });
 
 function evidenceContext(confidence: number[]) {
