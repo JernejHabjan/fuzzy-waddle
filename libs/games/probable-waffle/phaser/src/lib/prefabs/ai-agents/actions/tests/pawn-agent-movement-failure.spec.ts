@@ -10,6 +10,7 @@ import { SimulationTickService } from "../../../../world/services/simulation-tic
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../../controller/pawn-ai-blackboard";
 import { PawnAgentMovement } from "../pawn-agent-movement";
+import { PawnAgentCombat } from "../pawn-agent-combat";
 import { PawnAgentOrders } from "../../orders/pawn-agent-orders";
 import { FlyingComponent } from "../../../../entity/components/movement/flying-component";
 import { AttackComponent } from "../../../../entity/components/combat/components/attack-component";
@@ -166,11 +167,13 @@ describe("native Move refusal settles its command", () => {
     expect(await f.move.InRange("move")).toBe(State.SUCCEEDED);
   });
 
-  it("can reposition a stacked flyer already in range while keeping the enemy as its attack target", async () => {
-    const f = fixture(OrderType.Attack, "human", ["pawn", "other"]);
+  it("repositions an in-range flyer after the behavior tree acquires an enemy without a player command", async () => {
+    const f = fixture(OrderType.Attack);
     const target = new Phaser.GameObjects.GameObject(f.actor.scene, "enemy");
     const weapon = { range: 4, minRange: 2, canTargetAir: true };
-    f.order.data.targetGameObject = target;
+    f.board.resetAll();
+    const combat = new PawnAgentCombat(f.actor, f.board, { SelfIsAlive: () => true });
+    jest.spyOn(combat, "getClosestAttackableVisibleEnemy").mockReturnValue(target);
     jest.spyOn(gameObjectHelpers, "isGameObjectActiveInActiveScene").mockReturnValue(true);
     jest
       .spyOn(gameObjectHelpers, "getGameObjectCurrentTile")
@@ -179,7 +182,7 @@ describe("native Move refusal settles its command", () => {
     jest.mocked(getActorComponent).mockImplementation((actor, token) => {
       if (actor === f.actor && token === FlyingComponent) return {} as never;
       if (actor === f.actor && token === AttackComponent)
-        return { getAttack: () => weapon, getAttacks: () => [weapon], getAttackRange: () => weapon.range } as never;
+        return { getAttack: () => weapon, getAttackRange: () => weapon.range } as never;
       return lookup?.(actor, token);
     });
     const shouldSpreadForAirAttack = jest.fn(() => true);
@@ -187,15 +190,17 @@ describe("native Move refusal settles its command", () => {
     f.canMoveTo.mockResolvedValue(true);
     f.nativeMove.mockResolvedValue(true);
 
+    expect(combat.AssignEnemy("vision")).toBe(State.SUCCEEDED);
+    const order = f.board.peekNextPlayerOrder();
+    expect(order?.data.commandContext).toBeUndefined();
+    f.board.setCurrentOrder(order);
     expect(f.move.InRange("attack")).toBe(State.FAILED);
     expect(await f.move.MoveToTarget("attack")).toBe(State.SUCCEEDED);
-    expect(f.order.data.targetGameObject).toBe(target);
+    expect(order?.data.targetGameObject).toBe(target);
+    expect(shouldSpreadForAirAttack).toHaveBeenCalledWith(target, undefined);
     expect(f.nativeMove).toHaveBeenCalledWith(
       target,
-      expect.objectContaining({
-        radiusTilesAroundDestination: 4,
-        airApproach: expect.objectContaining({ actorIds: ["pawn", "other"], canAttackFrom: expect.any(Function) })
-      }),
+      expect.objectContaining({ radiusTilesAroundDestination: 4, attack: true }),
       undefined
     );
   });

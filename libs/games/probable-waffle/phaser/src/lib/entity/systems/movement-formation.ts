@@ -4,6 +4,7 @@ import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/enti
 import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene } from "../../data/game-object-helper";
 import { getActorComponent } from "../../data/actor-component";
 import { FlyingComponent } from "../components/movement/flying-component";
+import type { AttackRangeCheck } from "../components/combat/attack-range";
 import { RepresentableComponent } from "../components/representable-component";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
@@ -16,14 +17,6 @@ import type { MovementRuntime } from "./movement-runtime";
 // move groups do not flood-fill an entire platform while assigning destinations.
 const FORMATION_MAX_CONNECTED_CELLS = 96;
 const AIR_FORMATION_MAX_RADIUS = 16;
-
-/** Group order and optional weapon constraint for a direct flight to an actor. */
-export interface AirActorApproach {
-  /** Command selection used to order friendly approach slots consistently across clients. */
-  actorIds: readonly ActorId[];
-  /** Physical range of the attacker's compatible weapons at the time of approach. */
-  canAttackFrom?: (tile: Vector2Simple) => boolean;
-}
 
 /** Selects and reserves a connected formation slot using the original actor ordering and native reachability calls. */
 export class MovementFormation {
@@ -151,59 +144,62 @@ export class MovementFormation {
     return this.findAirSlot(candidates, tile.z) ?? tile;
   }
 
-  /** Reserve beside the target. An attack can share a tile when every usable slot is taken. */
-  getAirActorDestination(
-    targetTile: Vector2Simple,
-    approach: AirActorApproach,
-    probeOnly = false
-  ): Vector3Simple | undefined {
-    const { actorIds, canAttackFrom } = approach;
+  /** Reserve a nearby tile around a friendly target's center using the command selection. */
+  getAirMoveDestination(targetTile: Vector2Simple, actorIds: readonly ActorId[]): Vector3Simple | undefined {
+    const distance = (tile: Vector2Simple) => Math.abs(tile.x - targetTile.x) + Math.abs(tile.y - targetTile.y);
+    const candidates = this.getAirCandidates(targetTile)
+      .filter((tile) => !this.sameAirTile(tile, targetTile))
+      .sort((a, b) => distance(a) - distance(b));
+    const ordered = this.orderAirCandidates(candidates, actorIds);
+    return this.findAirSlot(ordered, 0) ?? (ordered[0] && { ...ordered[0], z: 0 });
+  }
+
+  /** Reserve the closest firing position outside the target, sharing an outside tile only if necessary. */
+  getAirAttackDestination(range: AttackRangeCheck): Vector3Simple | undefined {
     const actor = this.runtime.gameObject;
     const currentTile = getGameObjectCurrentTile(actor);
-    // Keep the elevation used to plan weapon range through the approach.
-    const z = canAttackFrom ? (getActorComponent(actor, RepresentableComponent)?.logicalWorldTransform.z ?? 0) : 0;
-    const candidates = this.getAirCandidates(targetTile).filter(
-      (tile) => !this.sameAirTile(tile, targetTile) && (!canAttackFrom || canAttackFrom(tile))
-    );
-    if (canAttackFrom && currentTile) {
-      const distance = (tile: Vector2Simple) => Math.hypot(tile.x - currentTile.x, tile.y - currentTile.y);
-      candidates.sort((a, b) => distance(a) - distance(b));
-    } else {
-      const distance = (tile: Vector2Simple) => Math.abs(tile.x - targetTile.x) + Math.abs(tile.y - targetTile.y);
-      candidates.sort((a, b) => distance(a) - distance(b));
-    }
-    const ordered = canAttackFrom ? candidates : this.orderAirCandidates(candidates, actorIds);
-
-    const slot = this.findAirSlot(ordered, z, probeOnly);
-    if (slot || probeOnly) return slot;
+    const origin = currentTile ?? range.targetTile;
+    const distance = (tile: Vector2Simple) => Math.hypot(tile.x - origin.x, tile.y - origin.y);
+    const candidates = this.getAirAttackCandidates(range).sort((a, b) => distance(a) - distance(b));
+    const z = this.getCurrentFlightLayer();
+    const slot = this.findAirSlot(candidates, z);
+    if (slot) return slot;
     const fallback =
-      canAttackFrom && currentTile && canAttackFrom(currentTile)
+      currentTile && !range.coversTargetTile(currentTile) && range.canAttackFrom(currentTile)
         ? currentTile
-        : (ordered[0] ?? (canAttackFrom?.(targetTile) ? targetTile : undefined));
+        : candidates[0];
     return fallback && { ...fallback, z };
   }
 
-  /** Keep one flyer in a shared firing tile when the rest of its group can spread. */
-  shouldSpreadForAirAttack(targetTile: Vector2Simple, approach: AirActorApproach): boolean {
+  /** Vacate the target footprint, or split up a selected group when a free firing tile exists. */
+  shouldSpreadForAirAttack(range: AttackRangeCheck, actorIds: readonly ActorId[]): boolean {
     const actor = this.runtime.gameObject;
     const current = getGameObjectCurrentTile(actor);
     if (!current) return false;
-    if (!this.sameAirTile(current, targetTile)) {
-      const id = getActorComponent(actor, IdComponent)?.id;
-      const index = getSceneService(actor.scene, ActorIndexSystem);
-      if (!id || !index) return false;
-      const overlaps = approach.actorIds.some((otherId) => {
-        if (otherId >= id) return false;
-        const other = index.getActorById(otherId);
-        if (!other || !isGameObjectActiveInActiveScene(other) || !getActorComponent(other, FlyingComponent)) {
-          return false;
-        }
-        const tile = getGameObjectCurrentTile(other);
-        return !!tile && this.sameAirTile(current, tile);
-      });
-      if (!overlaps) return false;
-    }
-    return !!this.getAirActorDestination(targetTile, approach, true);
+    if (range.coversTargetTile(current)) return this.getAirAttackCandidates(range).length > 0;
+    if (!actorIds.length) return false;
+    const id = getActorComponent(actor, IdComponent)?.id;
+    const index = getSceneService(actor.scene, ActorIndexSystem);
+    if (!id || !index) return false;
+    const overlaps = actorIds.some((otherId) => {
+      if (otherId >= id) return false;
+      const other = index.getActorById(otherId);
+      if (!other || !isGameObjectActiveInActiveScene(other) || !getActorComponent(other, FlyingComponent)) return false;
+      const tile = getGameObjectCurrentTile(other);
+      return !!tile && this.sameAirTile(current, tile);
+    });
+    return overlaps && !!this.findAirSlot(this.getAirAttackCandidates(range), this.getCurrentFlightLayer(), true);
+  }
+
+  private getAirAttackCandidates(range: AttackRangeCheck): Vector2Simple[] {
+    return this.getAirCandidates(range.targetTile).filter(
+      (tile) => !range.coversTargetTile(tile) && range.canAttackFrom(tile)
+    );
+  }
+
+  /** Preserve the altitude used to calculate weapon range on the way to the firing position. */
+  private getCurrentFlightLayer(): number {
+    return getActorComponent(this.runtime.gameObject, RepresentableComponent)?.logicalWorldTransform.z ?? 0;
   }
 
   private getAirCandidates(tile: Vector2Simple): Vector2Simple[] {

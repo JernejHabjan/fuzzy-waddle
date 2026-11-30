@@ -1,4 +1,4 @@
-import { getAttackRangeCheck, isWithinAttackRange } from "../../../entity/components/combat/attack-range";
+import { isWithinAttackRange } from "../../../entity/components/combat/attack-range";
 import { MovementQueryObservation } from "../../../entity/systems/movement-query-observation";
 import Phaser from "phaser";
 import { State } from "mistreevous";
@@ -32,7 +32,6 @@ import { getGameObjectCurrentTile } from "../../../data/game-object-helper";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
-import type { AirActorApproach } from "../../../entity/systems/movement-formation";
 
 const ATTACK_APPROACH_RETRY_TICKS = 20;
 const AI_PURSUIT_RADIUS_TILES = 10;
@@ -66,9 +65,9 @@ export class PawnAgentMovement {
     if (type === "attack" && order && target) {
       const attack = getActorComponent(this.gameObject, AttackComponent)?.getAttack(target) ?? null;
       if (!isWithinAttackRange(this.gameObject, target, attack)) return State.FAILED;
-      const approach = this.getAirAttackApproach(order, target);
-      if (approach && getActorSystem(this.gameObject, MovementSystem)?.shouldSpreadForAirAttack(target, approach)) {
-        return State.FAILED;
+      if (getActorComponent(this.gameObject, FlyingComponent)) {
+        const movement = getActorSystem(this.gameObject, MovementSystem);
+        if (movement?.shouldSpreadForAirAttack(target, this.getAirFormationSelection(order))) return State.FAILED;
       }
       return State.SUCCEEDED;
     }
@@ -279,12 +278,12 @@ export class PawnAgentMovement {
           movementSystem.cancelMovement();
         }
       };
-      const airApproach = type === "attack" ? this.getAirAttackApproach(currentOrder, target) : undefined;
+      const flyingAttack = type === "attack" && !!getActorComponent(this.gameObject, FlyingComponent);
       const success = await movementSystem.moveToActorByAdjustingPathDynamically(
         target,
         {
           radiusTilesAroundDestination: range,
-          ...(airApproach ? { airApproach } : {}),
+          ...(flyingAttack ? { attack: true } : {}),
           // Simulation ticks keep leash behavior stable under fast-forward and render-rate changes.
           ...(clock ? { onUpdate: checkPursuitLeash } : {}),
           onUpdateThrottled: () => {
@@ -311,7 +310,7 @@ export class PawnAgentMovement {
         // the next behavior-tree pass resumes toward the saved anchor.
         return State.SUCCEEDED;
       }
-      if (!success && airApproach && clock && from && to && this.blackboard.getCurrentOrder() === currentOrder) {
+      if (!success && flyingAttack && clock && from && to && this.blackboard.getCurrentOrder() === currentOrder) {
         this.failedAttackApproach = {
           order: currentOrder,
           target,
@@ -337,14 +336,6 @@ export class PawnAgentMovement {
     return context.actorIds.length > 1 && getActorComponent(this.gameObject, FlyingComponent)
       ? context.actorIds
       : undefined;
-  }
-
-  private getAirAttackApproach(order: OrderData, target: Phaser.GameObjects.GameObject): AirActorApproach | undefined {
-    const actorIds = this.getAirFormationSelection(order);
-    if (!actorIds) return undefined;
-    const attacks = getActorComponent(this.gameObject, AttackComponent)?.getAttacks();
-    const canAttackFrom = attacks && getAttackRangeCheck(this.gameObject, target, attacks);
-    return canAttackFrom && { actorIds, canAttackFrom };
   }
 
   async MoveToTargetOrLocation(type: PlayerPawnRangeType): Promise<State> {

@@ -24,14 +24,16 @@ import { MovementRuntime } from "./movement-runtime";
 import { MovementPresentation } from "./movement-presentation";
 import { MovementTween } from "./movement-tween";
 import { MovementPathExecution } from "./movement-path-execution";
-import { MovementFormation, type AirActorApproach } from "./movement-formation";
+import { MovementFormation } from "./movement-formation";
+import { getAttackRangeCheck } from "../components/combat/attack-range";
+import { AttackComponent } from "../components/combat/components/attack-component";
 import type { MovementQueryContext } from "./movement-query-context";
 import { MovementQueryObservation } from "./movement-query-observation";
 import { MovementCompletionObservation } from "./movement-completion-observation";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 
-/** Actor approaches may add a flyer-specific destination constraint to the normal tween options. */
-export type ActorApproachConfig = PathMoveConfig & { airApproach?: AirActorApproach };
+/** Combat approaches use firing positions for flyers and the normal range-based path for ground units. */
+export type ActorApproachConfig = PathMoveConfig & { attack?: true };
 
 /**
  * Actor-system token and public movement facade. Shared MOVE admission stays here; actor-local owners handle
@@ -296,17 +298,17 @@ export class MovementSystem {
     return this.moveToActorByFollowingDeterministicSnapshotPath(gameObject, pathMoveConfig, queryContext);
   }
 
-  /** Checks whether a flyer already in weapon range has a free alternative to its shared tile. */
-  shouldSpreadForAirAttack(target: Phaser.GameObjects.GameObject, approach: AirActorApproach): boolean {
-    const targetTile = getGameObjectCurrentTile(target);
-    return !!targetTile && this.formation.shouldSpreadForAirAttack(targetTile, approach);
+  /** Checks whether an in-range flyer should leave the target footprint or a shared group tile. */
+  shouldSpreadForAirAttack(target: Phaser.GameObjects.GameObject, actorIds: readonly ActorId[] = []): boolean {
+    const range = this.getAirAttackRange(target);
+    return !!range && this.formation.shouldSpreadForAirAttack(range, actorIds);
   }
 
   /** Reserve a nearby tile when a group Move resolves to a friendly actor. */
   getAirMoveDestination(target: Phaser.GameObjects.GameObject, actorIds: readonly ActorId[]): Vector3Simple | undefined {
     if (!isGameObjectActiveInActiveScene(target) || target.scene !== this.gameObject.scene) return undefined;
     const tile = getGameObjectCurrentTile(target);
-    return tile && this.formation.getAirActorDestination(tile, { actorIds });
+    return tile && this.formation.getAirMoveDestination(tile, actorIds);
   }
 
   private async moveToActorByFollowingDeterministicSnapshotPath(
@@ -322,13 +324,14 @@ export class MovementSystem {
       usePathfinding ? "path" : "direct"
     );
     if (!usePathfinding) {
-      const targetTile = getGameObjectCurrentTile(destinationGameObject);
-      const airApproach = pathMoveConfig?.airApproach;
-      const destination = targetTile
-        ? airApproach
-          ? this.formation.getAirActorDestination(targetTile, airApproach)
-          : { ...targetTile, z: 0 }
-        : undefined;
+      let destination: Vector3Simple | undefined;
+      if (pathMoveConfig?.attack) {
+        const range = this.getAirAttackRange(destinationGameObject);
+        destination = range && this.formation.getAirAttackDestination(range);
+      } else {
+        const targetTile = getGameObjectCurrentTile(destinationGameObject);
+        destination = targetTile && { ...targetTile, z: 0 };
+      }
       if (!destination) {
         completion?.returned(false);
         return false;
@@ -439,6 +442,12 @@ export class MovementSystem {
     }
     completion?.returned(success);
     return success;
+  }
+
+  /** Sample the same weapon and footprint rules for arrival checks and actual flight placement. */
+  private getAirAttackRange(target: Phaser.GameObjects.GameObject) {
+    const attacks = getActorComponent(this.gameObject, AttackComponent)?.getAttacks();
+    return attacks && getAttackRangeCheck(this.gameObject, target, attacks);
   }
 
   /** Gives terrain and actor approaches the same reservation ownership across arrival, cancellation and replacement. */

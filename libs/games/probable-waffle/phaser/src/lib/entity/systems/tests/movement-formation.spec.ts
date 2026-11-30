@@ -3,6 +3,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene } from "../../../data/game-object-helper";
 import { MovementFormation } from "../movement-formation";
 import { FlyingComponent } from "../../components/movement/flying-component";
+import type { AttackRangeCheck } from "../../components/combat/attack-range";
 import { getActorComponent } from "../../../data/actor-component";
 import { movementTestFixture } from "../movement-test-fixture";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
@@ -62,7 +63,7 @@ describe("native formation selection", () => {
   it("gives five flyers different nearby tiles and leaves the friendly target's tile clear", () => {
     const { formations, ids } = flyingGroup(5, { x: 1, y: 1 });
     const target = { x: 7, y: 7 };
-    const destinations = formations.map((formation) => formation.getAirActorDestination(target, { actorIds: ids }));
+    const destinations = formations.map((formation) => formation.getAirMoveDestination(target, ids));
 
     expect(new Set(destinations.map((destination) => JSON.stringify(destination))).size).toBe(5);
     expect(destinations).toEqual(
@@ -79,16 +80,18 @@ describe("native formation selection", () => {
     }
   });
 
-  it("assigns different firing tiles and respects each flyer's minimum and maximum range", () => {
-    const { formations, ids } = flyingGroup(5, { x: 1, y: 7 });
-    const target = { x: 7, y: 7 };
+  it("assigns autonomous flyers different firing tiles outside the entire building footprint", () => {
+    const { formations } = flyingGroup(5, { x: 1, y: 7 });
+    const targetTile = { x: 7, y: 7 };
+    const coversTargetTile = (tile: Vector2Simple) =>
+      Math.abs(tile.x - targetTile.x) <= 1 && Math.abs(tile.y - targetTile.y) <= 1;
     const destinations = formations.map((formation, index) => {
       const canAttackFrom = (tile: Vector2Simple) => {
-        const distance = Math.hypot(tile.x - target.x, tile.y - target.y);
-        return index === 0 ? distance === 1 : distance >= 2 && distance <= 3;
+        const distance = Math.hypot(tile.x - targetTile.x, tile.y - targetTile.y);
+        return index === 0 ? distance <= 2 : distance <= 3;
       };
-      const tile = formation.getAirActorDestination(target, { actorIds: ids, canAttackFrom });
-      expect(tile && canAttackFrom(tile)).toBe(true);
+      const tile = formation.getAirAttackDestination({ targetTile, coversTargetTile, canAttackFrom });
+      expect(tile && !coversTargetTile(tile) && canAttackFrom(tile)).toBe(true);
       return tile;
     });
     expect(new Set(destinations.map((destination) => JSON.stringify(destination))).size).toBe(5);
@@ -98,28 +101,51 @@ describe("native formation selection", () => {
     const { formations, ids, occupancy } = flyingGroup(2, { x: 1, y: 1 });
     occupancy.reserveAirDestination("other-flyer", { x: 8, y: 7 }, 0);
 
-    expect(formations[1]!.getAirActorDestination({ x: 7, y: 7 }, { actorIds: ids })).toEqual({ x: 7, y: 6, z: 0 });
+    expect(formations[1]!.getAirMoveDestination({ x: 7, y: 7 }, ids)).toEqual({ x: 7, y: 6, z: 0 });
   });
 
   it("checks for room to spread without reserving and allows an overlap when there is only one firing tile", () => {
     const current = { x: 3, y: 2 };
     const { formations, ids, occupancy } = flyingGroup(2, current);
-    const target = { x: 4, y: 2 };
+    const targetTile = { x: 4, y: 2 };
     const onlyOtherTile = (tile: Vector2Simple) => tile.x === 4 && tile.y === 3;
-    const approach = { actorIds: ids, canAttackFrom: onlyOtherTile };
+    const range = {
+      targetTile,
+      coversTargetTile: (tile) => tile.x === targetTile.x && tile.y === targetTile.y,
+      canAttackFrom: onlyOtherTile
+    } satisfies AttackRangeCheck;
     const alreadyInRange = {
-      ...approach,
+      ...range,
       canAttackFrom: (tile: Vector2Simple) => onlyOtherTile(tile) || (tile.x === current.x && tile.y === current.y)
     };
 
-    expect(formations[0]!.shouldSpreadForAirAttack(target, alreadyInRange)).toBe(false);
-    expect(formations[1]!.shouldSpreadForAirAttack(target, alreadyInRange)).toBe(true);
+    expect(formations[0]!.shouldSpreadForAirAttack(alreadyInRange, ids)).toBe(false);
+    expect(formations[1]!.shouldSpreadForAirAttack(alreadyInRange, ids)).toBe(true);
     expect(occupancy.getAirDestination(ids[1]!)).toBeNull();
-    expect(formations[0]!.getAirActorDestination(target, approach)).toEqual({ x: 4, y: 3, z: 0 });
-    expect(formations[1]!.shouldSpreadForAirAttack(target, alreadyInRange)).toBe(false);
-    expect(formations[1]!.getAirActorDestination(target, approach)).toEqual({ x: 4, y: 3, z: 0 });
+    expect(formations[0]!.getAirAttackDestination(range)).toEqual({ x: 4, y: 3, z: 0 });
+    expect(formations[1]!.shouldSpreadForAirAttack(alreadyInRange, ids)).toBe(false);
+    expect(formations[1]!.getAirAttackDestination(range)).toEqual({ x: 4, y: 3, z: 0 });
     expect(occupancy.getAirDestination(ids[1]!)).toBeNull();
-    expect(formations[1]!.getAirActorDestination(target, { ...approach, canAttackFrom: () => false })).toBeUndefined();
+    expect(formations[1]!.getAirAttackDestination({ ...range, canAttackFrom: () => false })).toBeUndefined();
+  });
+
+  it("moves an autonomous flyer off a building edge even if the only outside firing tile is reserved", () => {
+    const current = { x: 3, y: 2 };
+    const { formations, occupancy } = flyingGroup(1, current);
+    const targetTile = { x: 4, y: 2 };
+    const outside = { x: 2, y: 2 };
+    const coversTargetTile = (tile: Vector2Simple) => tile.y === targetTile.y && tile.x >= 3 && tile.x <= 5;
+    const range = {
+      targetTile,
+      coversTargetTile,
+      canAttackFrom: (tile) => coversTargetTile(tile) || (tile.x === outside.x && tile.y === outside.y)
+    } satisfies AttackRangeCheck;
+    const formation = formations[0]!;
+    occupancy.reserveAirDestination("other", outside, 0);
+
+    expect(formation.shouldSpreadForAirAttack(range, [])).toBe(true);
+    expect(formation.getAirAttackDestination(range)).toEqual({ ...outside, z: 0 });
+    expect(formation.getAirAttackDestination({ ...range, canAttackFrom: coversTargetTile })).toBeUndefined();
   });
 
   it("allocates flying slots without probing ground navigation", async () => {

@@ -19,6 +19,8 @@ import {
 } from "../../../data/game-object-helper";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { FlyingComponent } from "../../components/movement/flying-component";
+import { AttackComponent } from "../../components/combat/components/attack-component";
+import { getTileCoordsUnderObject } from "../../../library/tile-under-object";
 import { HealthComponent } from "../../components/combat/components/health-component";
 import { MovementRuntime } from "../movement-runtime";
 import { MovementTween } from "../movement-tween";
@@ -38,6 +40,10 @@ jest.mock("../../../data/game-object-helper", () => ({
   onObjectReady: jest.fn()
 }));
 jest.mock("../../../prefabs/ai-agents/controller/pawn-ai-controller", () => ({ PawnAiController: class {} }));
+jest.mock("../../../library/tile-under-object", () => ({
+  ...jest.requireActual("../../../library/tile-under-object"),
+  getTileCoordsUnderObject: jest.fn()
+}));
 
 function fixture() {
   const f = movementTestFixture(),
@@ -586,6 +592,32 @@ describe("movement facade boundaries", () => {
     expect(await f.system.canMoveTo(target, 3)).toBe(true);
     expect(path).toHaveLength(1);
     expect(direct).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the same building footprint to reposition and execute autonomous air attacks", async () => {
+    const f = fixture();
+    const target = { scene: f.scene } as Phaser.GameObjects.GameObject;
+    const footprint = [{ x: 3, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }];
+    const weapon = { range: 2, minRange: 0, canTargetAir: true };
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest.mocked(getActorComponent).mockImplementation((actor, component) => {
+      if (actor === f.actor && component === FlyingComponent) return {} as never;
+      if (actor === f.actor && component === AttackComponent) return { getAttacks: () => [weapon] } as never;
+      return lookup?.(actor, component);
+    });
+    Object.assign(f.runtime.tileMapComponent?.tilemap ?? {}, { width: 10, height: 10 });
+    jest.mocked(getTileCoordsUnderObject).mockReturnValue(footprint);
+    const location = { x: 0, y: 4 };
+    jest.mocked(getGameObjectCurrentTile).mockImplementation((actor) => (actor === target ? { x: 4, y: 4 } : location));
+    const direct = jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockResolvedValue();
+
+    expect(await f.system.moveToActorByAdjustingPathDynamically(target, { attack: true })).toBe(true);
+    expect(direct).toHaveBeenCalledWith({ x: 1, y: 4, z: 0 }, { attack: true }, undefined);
+    expect(f.occupancy.reserveAirDestination).toHaveBeenCalledTimes(1);
+
+    location.x = 3;
+    expect(f.system.shouldSpreadForAirAttack(target)).toBe(true);
+    expect(f.occupancy.reserveAirDestination).toHaveBeenCalledTimes(1);
   });
 
   it.each([false, true])("keeps stamped shared MOVE admission and outcome order (queue=%p)", async (queue) => {
