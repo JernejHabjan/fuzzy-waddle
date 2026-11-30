@@ -125,14 +125,22 @@ export class MovementOccupancyService {
    * future altitude systems can safely reuse the same horizontal coordinate.
    */
   reserveAirDestination(actorId: ActorId, tile: Vector2Simple, heightLayer: number): number | undefined {
+    if (!this.isAirDestinationAvailable(actorId, tile, heightLayer)) return undefined;
     if (MovementOccupancyService.DISABLED) return 0;
     const key = this.toKey(tile, heightLayer);
-    for (const reservation of this.airDestinationReservations.values()) {
-      if (reservation.actorId !== actorId && reservation.keys.includes(key)) return undefined;
-    }
     const token = this.nextAirReservationToken++;
     this.airDestinationReservations.set(actorId, { actorId, keys: [key], token });
     return token;
+  }
+
+  /** Read-only reservation probe for a flyer deciding whether it has room to spread out. */
+  isAirDestinationAvailable(actorId: ActorId, tile: Vector2Simple, heightLayer: number): boolean {
+    if (MovementOccupancyService.DISABLED) return true;
+    const key = this.toKey(tile, heightLayer);
+    for (const reservation of this.airDestinationReservations.values()) {
+      if (reservation.actorId !== actorId && reservation.keys.includes(key)) return false;
+    }
+    return true;
   }
 
   /** Identify the reservation owned by a movement so cancellation cannot release its replacement. */

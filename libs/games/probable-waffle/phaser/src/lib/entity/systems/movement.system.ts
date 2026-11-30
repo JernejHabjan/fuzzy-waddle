@@ -24,7 +24,7 @@ import { MovementRuntime } from "./movement-runtime";
 import { MovementPresentation } from "./movement-presentation";
 import { MovementTween } from "./movement-tween";
 import { MovementPathExecution } from "./movement-path-execution";
-import { MovementFormation } from "./movement-formation";
+import { MovementFormation, type AirActorApproach } from "./movement-formation";
 import type { MovementQueryContext } from "./movement-query-context";
 import { MovementQueryObservation } from "./movement-query-observation";
 import { MovementCompletionObservation } from "./movement-completion-observation";
@@ -159,30 +159,7 @@ export class MovementSystem {
       tileVec3
     );
     if (!usePathfinding) {
-      const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
-      if (actorId)
-        this.runtime.movementOccupancyService?.releaseAirDestinationUnlessMatching(actorId, tileVec3, tileVec3.z);
-      const reservationToken = actorId
-        ? this.runtime.movementOccupancyService?.getAirDestinationToken(actorId)
-        : undefined;
-      const reservation = actorId && reservationToken !== undefined ? { actorId, token: reservationToken } : undefined;
-      this.activeAirReservation = reservation;
-      completion?.destination(tileVec3);
-      return this.tween
-        .moveDirectlyToLocationWithoutPathfinding(tileVec3, pathMoveConfig, completion)
-        .then(() => {
-          completion?.returned(true);
-          return true;
-        })
-        .catch(() => {
-          if (reservation && this.activeAirReservation === reservation)
-            this.runtime.movementOccupancyService?.releaseAirDestination(reservation.actorId, reservation.token);
-          completion?.returned(false);
-          return false;
-        })
-        .finally(() => {
-          if (this.activeAirReservation === reservation) this.activeAirReservation = undefined;
-        });
+      return this.moveDirectlyToAirDestination(tileVec3, pathMoveConfig, completion);
     }
 
     if (!this.runtime.navigationService) {
@@ -312,15 +289,30 @@ export class MovementSystem {
   async moveToActorByAdjustingPathDynamically(
     gameObject: Phaser.GameObjects.GameObject,
     pathMoveConfig?: Partial<PathMoveConfig>,
-    queryContext?: MovementQueryContext
+    queryContext?: MovementQueryContext,
+    airApproach?: AirActorApproach
   ): Promise<boolean> {
-    return this.moveToActorByFollowingDeterministicSnapshotPath(gameObject, pathMoveConfig, queryContext);
+    return this.moveToActorByFollowingDeterministicSnapshotPath(gameObject, pathMoveConfig, queryContext, airApproach);
+  }
+
+  /** Checks whether a flyer already in weapon range has a free alternative to its shared tile. */
+  shouldSpreadForAirAttack(target: Phaser.GameObjects.GameObject, approach: AirActorApproach): boolean {
+    const targetTile = getGameObjectCurrentTile(target);
+    return !!targetTile && this.formation.shouldSpreadForAirAttack(targetTile, approach);
+  }
+
+  /** Reserve a nearby tile when a group Move resolves to a friendly actor. */
+  getAirMoveDestination(target: Phaser.GameObjects.GameObject, actorIds: readonly ActorId[]): Vector3Simple | undefined {
+    if (!isGameObjectActiveInActiveScene(target) || target.scene !== this.gameObject.scene) return undefined;
+    const tile = getGameObjectCurrentTile(target);
+    return tile && this.formation.getAirActorDestination(tile, { actorIds });
   }
 
   private async moveToActorByFollowingDeterministicSnapshotPath(
     destinationGameObject: Phaser.GameObjects.GameObject,
     pathMoveConfig?: Partial<PathMoveConfig>,
-    queryContext?: MovementQueryContext
+    queryContext?: MovementQueryContext,
+    airApproach?: AirActorApproach
   ): Promise<boolean> {
     const request = ++this.movementRequest;
     const flyingComponent = getActorComponent(this.gameObject, FlyingComponent);
@@ -330,32 +322,17 @@ export class MovementSystem {
       usePathfinding ? "path" : "direct"
     );
     if (!usePathfinding) {
-      const vec3 = getGameObjectCurrentTile(destinationGameObject);
-      if (!vec3) {
+      const targetTile = getGameObjectCurrentTile(destinationGameObject);
+      const destination = targetTile
+        ? airApproach
+          ? this.formation.getAirActorDestination(targetTile, airApproach)
+          : { ...targetTile, z: 0 }
+        : undefined;
+      if (!destination) {
         completion?.returned(false);
         return false;
       }
-      const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
-      if (actorId) this.runtime.movementOccupancyService?.releaseAirDestinationUnlessMatching(actorId, vec3, 0);
-      completion?.destination(vec3);
-      return this.tween
-        .moveDirectlyToLocationWithoutPathfinding(
-          {
-            x: vec3.x,
-            y: vec3.y,
-            z: 0
-          } satisfies Vector3Simple,
-          pathMoveConfig as PathMoveConfig,
-          completion
-        )
-        .then(() => {
-          completion?.returned(true);
-          return true;
-        })
-        .catch(() => {
-          completion?.returned(false);
-          return false;
-        });
+      return this.moveDirectlyToAirDestination(destination, pathMoveConfig, completion);
     }
 
     // Actor-target movement snapshots a path to the nearest reachable tile by
@@ -461,6 +438,34 @@ export class MovementSystem {
     }
     completion?.returned(success);
     return success;
+  }
+
+  /** Gives terrain and actor approaches the same reservation ownership across arrival, cancellation and replacement. */
+  private async moveDirectlyToAirDestination(
+    tile: Vector3Simple,
+    pathMoveConfig?: PathMoveConfig,
+    completion?: MovementCompletionObservation
+  ): Promise<boolean> {
+    const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
+    const occupancy = this.runtime.movementOccupancyService;
+    if (actorId) occupancy?.releaseAirDestinationUnlessMatching(actorId, tile, tile.z);
+    const token = actorId ? occupancy?.getAirDestinationToken(actorId) : undefined;
+    const reservation = actorId && token !== undefined ? { actorId, token } : undefined;
+    this.activeAirReservation = reservation;
+    completion?.destination(tile);
+    try {
+      await this.tween.moveDirectlyToLocationWithoutPathfinding(tile, pathMoveConfig, completion);
+      completion?.returned(true);
+      return true;
+    } catch {
+      if (reservation && this.activeAirReservation === reservation) {
+        occupancy?.releaseAirDestination(reservation.actorId, reservation.token);
+      }
+      completion?.returned(false);
+      return false;
+    } finally {
+      if (this.activeAirReservation === reservation) this.activeAirReservation = undefined;
+    }
   }
 
   private destroy() {
