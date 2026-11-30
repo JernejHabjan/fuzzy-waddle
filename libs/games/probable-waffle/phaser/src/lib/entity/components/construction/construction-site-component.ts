@@ -302,6 +302,11 @@ export class ConstructionSiteComponent {
     );
   }
 
+  /** Number of remaining simultaneous builder slots, used for command batch reservations. */
+  getAvailableBuilderSlots(): number {
+    return Math.max(0, this.constructionSiteDefinition.maxAssignedBuilders - this.builders.actors.length);
+  }
+
   assignBuilder(gameObject: Phaser.GameObjects.GameObject) {
     if (
       this.cancellationSettled ||

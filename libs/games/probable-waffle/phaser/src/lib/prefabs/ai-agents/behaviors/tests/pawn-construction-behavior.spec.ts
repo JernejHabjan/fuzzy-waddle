@@ -19,7 +19,8 @@ function fixture(finished: boolean, assignable: boolean, alive = true) {
     MoveToTarget: () => State.SUCCEEDED,
     ConstructBuilding: jest.fn(() => State.SUCCEEDED),
     AutoAssignTendOrderIfTendable: jest.fn(() => State.SUCCEEDED),
-    AssignNextBuildOrder: jest.fn(() => State.SUCCEEDED)
+    AssignNextBuildOrder: jest.fn(() => State.SUCCEEDED),
+    RecoverNextBuildOrder: jest.fn(() => State.SUCCEEDED)
   };
   const tree = new BehaviourTree(`root { branch [Build] }\n${PawnConstructionBehaviorMdsl}`, agent);
   return { agent, tree };
@@ -39,17 +40,19 @@ describe("native construction completion ordering", () => {
     expect(agent.AssignNextBuildOrder).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps unavailable unfinished sites failed rather than inventing completion", () => {
+  it("revalidates an unavailable unfinished site rather than inventing completion", () => {
     const { agent, tree } = fixture(false, false);
     tree.step();
-    expect(agent.Stop).toHaveBeenCalledWith("Build - Cannot Assign Builder");
-    expect(agent.AssignNextBuildOrder).not.toHaveBeenCalled();
+    expect(agent.RecoverNextBuildOrder).toHaveBeenCalled();
+    expect(agent.Stop).not.toHaveBeenCalledWith("Build - Cannot Assign Builder");
+    expect(agent.ConstructBuilding).not.toHaveBeenCalled();
   });
 
   it("does not treat a dead completed target as live construction success", () => {
     const { agent, tree } = fixture(true, false, false);
     tree.step();
-    expect(agent.Stop).toHaveBeenCalledWith("Build - Cannot Assign Builder");
+    expect(agent.RecoverNextBuildOrder).toHaveBeenCalled();
+    expect(agent.ConstructBuilding).not.toHaveBeenCalled();
     expect(agent.AutoAssignTendOrderIfTendable).not.toHaveBeenCalled();
   });
 

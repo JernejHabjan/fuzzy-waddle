@@ -197,6 +197,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.construction.AssignNextBuildOrder();
   }
 
+  RecoverNextBuildOrder(): Promise<State> {
+    return this.construction.RecoverNextBuildOrder();
+  }
+
   ConstructBuilding() {
     return this.construction.ConstructBuilding();
   }

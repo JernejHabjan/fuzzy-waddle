@@ -52,8 +52,32 @@ export class PawnAgentConstruction {
       return State.FAILED;
     }
     // console.log("[Build] AssignNextBuildOrder: Found target", target);
+    const currentOrder = this.blackboard.getCurrentOrder();
+    if (currentOrder?.orderType === OrderType.Build && currentOrder.data.targetGameObject === target) {
+      return State.SUCCEEDED;
+    }
     this.blackboard.addOrder(new OrderData(OrderType.Build, { targetGameObject: target }));
 
+    return State.SUCCEEDED;
+  }
+
+  async RecoverNextBuildOrder(): Promise<State> {
+    const revision = this.blackboard.orderRevision;
+    const builderComponent = getActorComponent(this.gameObject, BuilderComponent);
+    if (!builderComponent) return State.FAILED;
+    const target = await builderComponent.getClosestConstructionSite(builderComponent.getConstructionSeekRange());
+    if (
+      this.blackboard.orderRevision !== revision ||
+      !this.gameObject.active ||
+      !this.gameObject.scene?.sys.isActive() ||
+      !this.agent.SelfIsAlive()
+    )
+      return State.FAILED;
+    if (!target?.active) {
+      this.blackboard.resetCurrentOrder();
+      return State.SUCCEEDED;
+    }
+    this.blackboard.overrideOrderQueueAndActiveOrder(new OrderData(OrderType.Build, { targetGameObject: target }));
     return State.SUCCEEDED;
   }
 
