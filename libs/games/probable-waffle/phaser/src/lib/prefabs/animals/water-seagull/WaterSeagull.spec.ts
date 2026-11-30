@@ -1,9 +1,11 @@
 import Phaser from "phaser";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { getActorComponent } from "../../../data/actor-component";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import WaterSeagull from "./WaterSeagull";
 
+jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../core/probable-waffle.scene", () => ({ ProbableWaffleScene: class {} }));
 jest.mock("../../../world/services/ActorIndexSystem", () => ({ ActorIndexSystem: class {} }));
 jest.mock("../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
@@ -34,14 +36,17 @@ describe("WaterSeagull lifecycle", () => {
       destroy: jest.fn(),
       play: jest.fn()
     });
-    const bird = new WaterSeagull(scene as unknown as Phaser.Scene, 100, 100);
+    const bird = WaterSeagull.createReplacement(scene as unknown as Phaser.Scene, 100, 100);
     bird.active = true;
     const poll = () => addEvent.mock.calls[0][0].callback();
     const complete = () => events.get(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + "bird-fly-off")?.();
     return { bird, scene, poll, complete, reaction, timeout, tween, delayedCall, addTween };
   }
 
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(getActorComponent).mockReturnValue({} as never);
+  });
 
   it("idles safely without a game scene or actor index", () => {
     const preview = setup(false);
@@ -54,7 +59,7 @@ describe("WaterSeagull lifecycle", () => {
     game.bird.destroy();
   });
 
-  it("filters actor type, activity and distance before taking off once away from the shark", () => {
+  it("filters activity and distance before taking off once away from an approaching actor", () => {
     const state = setup();
     const shark = Object.assign(
       new Phaser.GameObjects.Sprite(state.scene as unknown as Phaser.Scene, 200, 100, "animals"),
@@ -67,9 +72,10 @@ describe("WaterSeagull lifecycle", () => {
     shark.active = false;
     state.poll();
     shark.active = true;
-    shark.name = ObjectNames.TivaraWorker;
+    jest.mocked(getActorComponent).mockReturnValue(undefined);
     state.poll();
-    shark.name = ObjectNames.Shark;
+    jest.mocked(getActorComponent).mockReturnValue({} as never);
+    shark.name = ObjectNames.TivaraWorker;
     shark.x = 500;
     state.poll();
     expect(state.delayedCall).not.toHaveBeenCalled();
@@ -81,7 +87,8 @@ describe("WaterSeagull lifecycle", () => {
     state.complete();
     state.complete();
     expect(state.addTween).toHaveBeenCalledTimes(1);
-    expect(state.addTween.mock.calls[0][0]).toMatchObject({ x: -380, y: -60 });
+    expect(state.addTween.mock.calls[0][0]).toMatchObject({ x: -380, y: -60, alpha: 0 });
+    expect(state.timeout.remove).toHaveBeenCalledTimes(1);
     state.bird.destroy();
     state.bird.destroy();
     expect(state.timeout.remove).toHaveBeenCalledTimes(1);
@@ -91,7 +98,9 @@ describe("WaterSeagull lifecycle", () => {
 
   it("cleans up idle polling on scene shutdown", () => {
     const state = setup();
-    const shutdown = state.scene.events.once.mock.calls[0];
+    const shutdown = state.scene.events.once.mock.calls.at(-1);
+    expect(shutdown).toBeDefined();
+    if (!shutdown) return;
     shutdown[1].call(shutdown[2]);
     expect(state.reaction.remove).toHaveBeenCalledTimes(1);
     expect(state.scene.events.off).toHaveBeenCalledTimes(1);
