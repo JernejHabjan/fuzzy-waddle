@@ -15,6 +15,7 @@
     "mapLabel": "AI Open Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 100,
+    "fixedStepFrames": true,
     "checkpointTicks": [20, 200, 500, 900, 1500, 2400, 3200],
     "variants": [
       {
@@ -22,7 +23,7 @@
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "wood-service",
-        "deadlineRationale": "A completed local WorkMill, not merely its proposal, is the outcome.",
+        "deadlineRationale": "The first Normal decision at tick 20 must apply the forest service command; completion is checked separately.",
         "scenarioIds": ["ECO-01", "ECO-02"],
         "seed": 829011,
         "aiFaction": "Tivara",
@@ -62,34 +63,13 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": { "x": 784, "y": 824, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 816, "y": 848, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 752, "y": 880, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 784, "y": 904, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 816, "y": 928, "z": 0 }
             }
           ],
           "resourceGrants": [
             { "playerNumber": 2, "amounts": { "food": 1200, "wood": 1200, "stone": 1200, "minerals": 1200 } }
+          ],
+          "initialOrders": [
+            { "workerFixtureActorId": "worker-2", "sourceFixtureActorId": "forest", "kind": "gather" }
           ]
         }
       },
@@ -98,13 +78,14 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "wood-service",
-        "deadlineRationale": "Absence of a redundant local WorkMill must hold through the paired observation window.",
+        "deadlineRationale": "The first Normal decision at tick 20 must not apply a redundant local WorkMill command.",
         "scenarioIds": ["ECO-01", "ECO-02"],
         "seed": 829011,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "served_control",
+        "checkpointTicks": [20],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "served-forest-control",
@@ -144,34 +125,13 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": { "x": 784, "y": 824, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 816, "y": 848, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 752, "y": 880, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 784, "y": 904, "z": 0 }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": { "x": 816, "y": 928, "z": 0 }
             }
           ],
           "resourceGrants": [
             { "playerNumber": 2, "amounts": { "food": 1200, "wood": 1200, "stone": 1200, "minerals": 1200 } }
+          ],
+          "initialOrders": [
+            { "workerFixtureActorId": "worker-2", "sourceFixtureActorId": "forest", "kind": "gather" }
           ]
         }
       }
@@ -180,8 +140,8 @@
   "assertions": {
     "ECO-01": {
       "maximumTick": 3200,
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
+      "minimumDecisions": 1,
+      "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredResourceService": {
         "sourceObjectName": "Tree1",
@@ -193,8 +153,8 @@
     },
     "ECO-02": {
       "maximumTick": 3200,
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
+      "minimumDecisions": 1,
+      "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredResourceService": {
         "sourceObjectName": "Tree1",

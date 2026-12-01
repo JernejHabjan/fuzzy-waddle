@@ -23,6 +23,7 @@ import {
 } from "../production/evidence/skirmish-ai-runtime-production-report";
 import { nativeEvidenceInterventionsPending } from "../evaluation/scenario/skirmish-ai-native-proof-window";
 import { advanceRuntimeFrames } from "./skirmish-ai-runtime-frame-driver";
+import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-service-deadline";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -201,6 +202,18 @@ export async function runVariant(
         process.stdout.write(`[AI_SKIRMISH_CHECKPOINT] tick=${targetTick} phase=checkpoint complete\n`);
       checkForFatalAiError(checkpoint.tick);
       checkpoints.push(checkpoint);
+      if (focusedPage && applicableScenarioIds.some((id) => id === "ECO-01" || id === "ECO-02")) {
+        const failure = serviceDecisionFailure(
+          variant.resourceServiceBranch, checkpoint, variantStart.presetCreatedActorIds["forest"]
+        );
+        if (failure) {
+          throw new Error(
+            `runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:` +
+              `${failure}:source=${variantStart.presetCreatedActorIds["forest"] ?? "unknown"}:` +
+              `last_commands=${JSON.stringify(checkpoint.appliedCommands.slice(-3))}`
+          );
+        }
+      }
       const pendingEventTicks = [
         ...pendingPerturbations.map((event) => event.tick),
         ...(variant.presetWorld?.events ?? []).map((event) => event.tick),
