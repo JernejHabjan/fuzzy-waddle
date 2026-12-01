@@ -3,6 +3,22 @@ import { test } from "node:test";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { tile } from "../../worlds/native-world-geometry.ts";
 
+test("STRAT-10 retains its combined-loss recovery horizon and can stop the intact control on offense", () => {
+  const binding = nativeScenarioBindings.cases["STRAT-10"];
+  const fixture = nativeScenarioFixture("STRAT-10");
+  const branches = fixture.assertions["STRAT-10"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [800, 1200, 1600, 2000, 2400, 3000]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["intact"]);
+  for (const variant of fixture.recipe.variants) {
+    const losses = variant.presetWorld.events.filter((event) => event.id.startsWith("loss-"));
+    if (branches[variant.id] === "intact") assert.equal(losses.length, 0);
+    else {
+      assert.equal(losses.length, 10);
+      assert.ok(losses.every((event) => event.tick === 200));
+    }
+  }
+});
+
 test("STRAT-04 proof checkpoints cover both noise cycles and the commitment window", () => {
   const binding = nativeScenarioBindings.cases["STRAT-04"];
   const fixture = nativeScenarioFixture("STRAT-04");

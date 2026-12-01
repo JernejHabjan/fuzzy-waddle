@@ -739,6 +739,8 @@
       }
     },
     "STRAT-10": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000, 2400, 3000],
+      "evidenceCheckpointBranches": ["intact"],
       "latestTick": 4000,
       "branches": ["combined_loss", "intact"],
       "acceptance": {
