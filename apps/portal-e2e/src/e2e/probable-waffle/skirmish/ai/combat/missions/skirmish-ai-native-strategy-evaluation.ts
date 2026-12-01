@@ -261,6 +261,20 @@ export function evaluateNativeStrategy(
     )
       failures.push("strategy_valuable_position_not_physically_controlled");
     if (
+      branch === "resource" &&
+      !hasNativeSourceDelivery(context.capture?.facts ?? [], {
+        sourceActorId: context.role("own-source"),
+        sourceOwner: null,
+        playerNumber: 2,
+        resourceType: ResourceType.Wood,
+        fromTick: 0,
+        throughTick: context.capture?.frontiers?.closedThroughTick ?? 0,
+        workerActorId: context.role("worker-0"),
+        depositActorId: context.role("own-deposit")
+      })
+    )
+      failures.push("strategy_resource_approach_has_no_native_worker_delivery");
+    if (
       branch === "irrelevant" &&
       context.frames.some((frame) =>
         frame.decision.acceptedIntents.some(

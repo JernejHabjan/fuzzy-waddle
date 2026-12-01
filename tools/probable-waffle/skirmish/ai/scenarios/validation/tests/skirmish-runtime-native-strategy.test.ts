@@ -38,6 +38,24 @@ test("STRAT-10 retains its combined-loss recovery horizon and can stop the intac
   }
 });
 
+test("STRAT-11 resource approach retains the original worker, source and deposit", () => {
+  const fixture = nativeScenarioFixture("STRAT-11");
+  const branches = fixture.assertions["STRAT-11"].requiredNativeScenario.branchByVariant;
+  const resources = fixture.recipe.variants.filter((entry) => branches[entry.id] === "resource");
+  assert.equal(resources.length, 2);
+  for (const variant of resources) {
+    const world = variant.presetWorld;
+    const roles = new Set(world.actors.map((actor) => actor.fixtureActorId));
+    for (const role of ["worker-0", "own-source", "own-deposit"]) assert.ok(roles.has(role));
+    assert.ok(
+      world.initialOrders.some(
+        (order) =>
+          order.workerFixtureActorId === "worker-0" && order.sourceFixtureActorId === "own-source" && order.kind === "gather"
+      )
+    );
+  }
+});
+
 test("STRAT-04 proof checkpoints cover both noise cycles and the commitment window", () => {
   const binding = nativeScenarioBindings.cases["STRAT-04"];
   const fixture = nativeScenarioFixture("STRAT-04");
