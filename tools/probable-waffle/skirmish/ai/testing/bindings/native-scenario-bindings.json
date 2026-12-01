@@ -1768,6 +1768,8 @@
       }
     },
     "H-25": {
+      "evidenceCheckpoints": [3000],
+      "evidenceCheckpointBranches": ["alternative", "changed_force"],
       "latestTick": 4000,
       "branches": ["alternative", "changed_force", "no_alternative"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],

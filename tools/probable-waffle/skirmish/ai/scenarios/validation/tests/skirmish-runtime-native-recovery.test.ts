@@ -4,6 +4,21 @@ import { test } from "node:test";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { validNativeScenarioFixture } from "../skirmish-runtime-native-scenario-fixture.ts";
 
+test("H-25 probes positive recovery only after all repeated pressure commands", () => {
+  const binding = nativeScenarioBindings.cases["H-25"];
+  const fixture = nativeScenarioFixture("H-25");
+  const branches = fixture.assertions["H-25"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [3000]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["alternative", "changed_force"]);
+  for (const variant of fixture.recipe.variants) {
+    const controls = variant.presetWorld.controls.filter((control) => control.producerFixtureActorId.startsWith("pressure-"));
+    assert.equal(controls.length, 48);
+    assert.equal(Math.max(...controls.map((control) => control.applicationTick)), 2400);
+    if (branches[variant.id] === "no_alternative")
+      assert.equal(binding.evidenceCheckpointBranches.includes(branches[variant.id]), false);
+  }
+});
+
 test("recovery proof checkpoints respect early and late obstruction releases", () => {
   for (const id of ["H-01", "H-04"]) {
     const binding = nativeScenarioBindings.cases[id];
