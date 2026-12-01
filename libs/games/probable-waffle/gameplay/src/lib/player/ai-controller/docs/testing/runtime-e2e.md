@@ -65,6 +65,10 @@ branch's temporal and absence obligations. Never replace an oracle with a comman
 For temporary effects, establish the native expiry and a subsequent decision demonstrating released capacity before
 using expiry as an early stop. Keep the full observation window when that release is not proven.
 
+Resource delivery evidence is shared by several scenario families and requires the same identified worker through
+extraction, transfer and credit. Changes to that reader also need coverage of its consumers, including placement,
+expansion, recovery, difficulty and strategy, not just the scenario that prompted the change.
+
 ## Reports and diagnosis
 
 Start with `pnpm ai:skirmish:report -- --report <artifact> --scenario <ID> --failures-only --details`.
