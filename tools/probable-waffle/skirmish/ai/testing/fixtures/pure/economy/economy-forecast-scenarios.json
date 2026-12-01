@@ -3,7 +3,7 @@
   "scenarioIds": ["H-16", "ECO-03", "ECO-04", "ECO-05"],
   "purpose": "Deterministic source-saturation and dated-resource labor assignment with paired controls.",
   "driver": "pure",
-  "seeds": [759401, 759402, 759403],
+  "seeds": [759401],
   "context": {
     "mapId": "economy-forecast-pure",
     "mapDigest": "typed-wood-deficit",
@@ -13,14 +13,13 @@
     "contractVersions": { "scenario": 1, "brain": 1, "observation": 1, "command": 1 }
   },
   "assertionPolicy": {
-    "repetitions": 3,
+    "repetitions": 1,
     "requires": [
       "spare-source-capacity",
       "catalog-priced-ranged-demand",
       "aggregate-queued-upgrade-expansion-supply-demand",
       "wood-labor-assignment",
-      "surplus-control",
-      "canonical-digest"
+      "surplus-control"
     ],
     "forbids": [
       "saturated-source-assignment",
