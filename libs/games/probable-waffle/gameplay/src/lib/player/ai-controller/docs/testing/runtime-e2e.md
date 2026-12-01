@@ -21,6 +21,8 @@ Lowering a ceiling alone is insufficient: preserve controls and make the useful 
 `testing/bindings/native-scenario-bindings.json` owns generated native branch windows. `latestTick` becomes
 `maximumTick`; `checkpointTicks` selects observations. `evidenceCheckpoints` and optional branch selection permit
 early success only when the native evaluator proves every required outcome and scheduled intervention.
+Fixtures containing `generatedScenarioId` resolve through the registered native builder when loaded; expanded
+fixtures must match that builder before the matrix accepts them.
 Other fixtures declare equivalent limits in their recipes. Reaching the ceiling is not automatically success:
 the final evaluator still runs, including comparisons and negative controls.
 
