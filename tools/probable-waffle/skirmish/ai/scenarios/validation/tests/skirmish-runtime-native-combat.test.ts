@@ -201,6 +201,8 @@ test("FIGHT-05 target-loss starts in attack range and removes the contact after 
 test("FIGHT-05 status controls cast researched spells before combat removes the caster", () => {
   const fixture = nativeScenarioFixture("FIGHT-05"),
     binding = fixture.assertions["FIGHT-05"].requiredNativeScenario;
+  assert.deepEqual(nativeScenarioBindings.cases["FIGHT-05"].evidenceCheckpoints, [800, 1200, 1600, 2000]);
+  assert.deepEqual(nativeScenarioBindings.cases["FIGHT-05"].evidenceCheckpointBranches, ["stun", "slow"]);
   for (const variant of fixture.recipe.variants) {
     const branch = binding.branchByVariant[variant.id];
     if (!["stun", "slow"].includes(branch)) continue;

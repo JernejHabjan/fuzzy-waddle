@@ -1037,6 +1037,8 @@
       }
     },
     "FIGHT-05": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000],
+      "evidenceCheckpointBranches": ["stun", "slow"],
       "latestTick": 2400,
       "branches": ["stun", "slow", "target_loss", "wall", "disconnected"],
       "acceptance": {
