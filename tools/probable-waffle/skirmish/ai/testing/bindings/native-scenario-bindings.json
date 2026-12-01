@@ -267,6 +267,8 @@
       }
     },
     "WALL-03": {
+      "evidenceCheckpoints": [2400],
+      "evidenceCheckpointBranches": ["coverage"],
       "latestTick": 3000,
       "branches": ["coverage", "redundant", "stairs_missing"],
       "acceptance": {

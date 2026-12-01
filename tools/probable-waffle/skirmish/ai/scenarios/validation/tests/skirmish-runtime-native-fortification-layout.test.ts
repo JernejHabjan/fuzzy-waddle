@@ -3,6 +3,18 @@ import { test } from "node:test";
 import { tile } from "../../worlds/native-world-geometry.ts";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 
+test("WALL-03 only stops its positive coverage branch after the route-control schedule", () => {
+  const binding = nativeScenarioBindings.cases["WALL-03"];
+  const fixture = nativeScenarioFixture("WALL-03");
+  const branches = fixture.assertions["WALL-03"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [2400]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["coverage"]);
+  for (const variant of fixture.recipe.variants.filter((entry) => branches[entry.id] === "coverage")) {
+    assert.ok(variant.presetWorld.controls.every((control) => control.applicationTick < 2400));
+    assert.ok(variant.presetWorld.events.every((event) => event.tick < 2400));
+  }
+});
+
 test("H-27 keeps bidirectional native route probes and its defended controls", () => {
   const fixture = nativeScenarioFixture("H-27");
   const binding = nativeScenarioBindings.cases["H-27"];
