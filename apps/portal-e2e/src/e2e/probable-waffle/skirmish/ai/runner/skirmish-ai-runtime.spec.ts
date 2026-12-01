@@ -6,8 +6,7 @@ import { evaluateScenario } from "../evaluation/controls/skirmish-ai-runtime-eva
 import { evaluateRuntimeVariant } from "../evaluation/controls/skirmish-ai-runtime-variant-evaluation";
 import { parseRequest } from "./skirmish-ai-runtime-request-parser";
 import { runRegisteredRuntimeVariant } from "../setup/skirmish-ai-runtime-registered-variant";
-import { focusedRuntimeRuns } from "./skirmish-ai-runtime-focused-runs";
-import { last } from "../contracts/skirmish-ai-runtime-value";
+import { abortedFocusedResults, focusedRuntimeRuns } from "./skirmish-ai-runtime-focused-runs";
 import { checkRuntimeProductionReportBridge } from "../production/evidence/skirmish-ai-runtime-production-report";
 import { publishRuntimeResult } from "./skirmish-ai-runtime-result-output";
 import { readRuntimeRequestText } from "@fuzzy-waddle/probable-waffle-skirmish-ai-tools/shared/transport/skirmish-ai-runtime-request-transport";
@@ -29,7 +28,15 @@ if (!runtimeRequestText) {
 } else {
   const request = parseRequest(runtimeRequestText);
   const fixtureGroups = groupScenariosByFixture(request.scenarioIds, request.fixtures);
-  const groupByTitle = new Map<string, { partIndex: number; scenarioIds: string[]; deferred?: boolean }>();
+  const groupByTitle = new Map<
+    string,
+    {
+      partIndex: number;
+      scenarioIds: string[];
+      deferred?: boolean;
+      partial?: { fixture: RuntimeFixture; executed: RuntimeVariantResult[]; errors: string[] };
+    }
+  >();
 
   test.afterEach(({ browserName }, testInfo) => {
     void browserName;
@@ -41,13 +48,16 @@ if (!runtimeRequestText) {
       testInfo.status === "timedOut"
         ? `runtime_test_timeout:${testInfo.timeout}ms`
         : `runtime_test_${testInfo.status}:${(testInfo.error?.message ?? "aborted").slice(0, 200)}`;
-    const abortedResults = entry.scenarioIds.map((scenarioId) => ({
-      scenarioId,
-      passed: false,
-      failures: [reason],
-      variants: [] as RuntimeVariantResult[]
-    }));
-    writeRuntimePart(resultArtifactPath, entry.partIndex, buildPartReport(request, abortedResults, []));
+    const executed = entry.partial?.executed ?? [];
+    const abortedResults = entry.partial
+      ? abortedFocusedResults(entry.partial.fixture, entry.scenarioIds, executed, [reason, ...entry.partial.errors])
+      : entry.scenarioIds.map((scenarioId) => ({
+          scenarioId,
+          passed: false,
+          failures: [reason],
+          variants: [] as RuntimeVariantResult[]
+        }));
+    writeRuntimePart(resultArtifactPath, entry.partIndex, buildPartReport(request, abortedResults, executed));
   });
 
   test.afterAll(() => {
@@ -85,7 +95,12 @@ if (!runtimeRequestText) {
         for (const variant of applicableVariants) {
           for (let repetition = 1; repetition <= (variant.repetitions ?? 1); repetition += 1) {
             const variantTitle = `${title} ${variant.id} repetition ${repetition}`;
-            groupByTitle.set(variantTitle, { partIndex, scenarioIds: group.scenarioIds, deferred: true });
+            groupByTitle.set(variantTitle, {
+              partIndex,
+              scenarioIds: group.scenarioIds,
+              deferred: true,
+              partial: { fixture: group.fixture, executed, errors: fixtureErrors }
+            });
             test(variantTitle, async ({ browser }) => {
               test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumVariantTicks));
               try {
@@ -102,7 +117,11 @@ if (!runtimeRequestText) {
           }
         }
         const evaluationTitle = `${title} complete recipe`;
-        groupByTitle.set(evaluationTitle, { partIndex, scenarioIds: group.scenarioIds });
+        groupByTitle.set(evaluationTitle, {
+          partIndex,
+          scenarioIds: group.scenarioIds,
+          partial: { fixture: group.fixture, executed, errors: fixtureErrors }
+        });
         test(evaluationTitle, () => {
           test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumVariantTicks));
           finishFixture(request, group.fixture, group.scenarioIds, executed, fixtureErrors, partIndex);
@@ -242,8 +261,8 @@ function buildPartReport(
     scenarios: scenarioResults,
     workCounts: {
       scenarios: scenarioResults.length,
-      decisions: executed.reduce((sum, variant) => sum + last(variant.checkpoints).decisionSequence, 0),
-      ticks: executed.reduce((sum, variant) => sum + last(variant.checkpoints).tick, 0)
+      decisions: executed.reduce((sum, variant) => sum + (variant.checkpoints.at(-1)?.decisionSequence ?? 0), 0),
+      ticks: executed.reduce((sum, variant) => sum + (variant.checkpoints.at(-1)?.tick ?? 0), 0)
     }
   };
 }

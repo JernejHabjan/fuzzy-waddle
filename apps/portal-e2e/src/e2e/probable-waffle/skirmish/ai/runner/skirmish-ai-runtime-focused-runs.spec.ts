@@ -1,6 +1,18 @@
 import { expect, test } from "@playwright/test";
 import type { RuntimeFixture } from "../contracts/skirmish-ai-runtime-fixture";
-import { focusedRuntimeRuns } from "./skirmish-ai-runtime-focused-runs";
+import type { RuntimeVariantResult } from "./skirmish-ai-runtime-variant-result";
+import { abortedFocusedResults, focusedRuntimeRuns } from "./skirmish-ai-runtime-focused-runs";
+
+test("an interrupted recipe retains only applicable completed worlds and cannot pass", () => {
+  const fixture = {
+    recipe: { variants: [{ id: "a", scenarioIds: ["A"] }, { id: "both", scenarioIds: ["A", "B"] }] }
+  } as unknown as RuntimeFixture;
+  const results = [{ variantId: "a" }, { variantId: "both" }] as RuntimeVariantResult[];
+  expect(abortedFocusedResults(fixture, ["A", "B"], results, ["timeout", "earlier-failure"])).toEqual([
+    { scenarioId: "A", passed: false, failures: ["timeout", "earlier-failure"], variants: results },
+    { scenarioId: "B", passed: false, failures: ["timeout", "earlier-failure"], variants: [results[1]] }
+  ]);
+});
 
 test("focused single-player worlds retain every selected variant and repetition", () => {
   const variants = [

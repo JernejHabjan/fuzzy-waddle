@@ -40,7 +40,8 @@ recipes run each world as a separate serial test and evaluate the complete recip
 H-10 retains all eight backlog worlds and the configured 128-command capacity.
 Its admission, identity-retention, drain and income controls remain mandatory; shortened workloads still need
 native timing confirmation before their budget can be considered proven.
-An over-budget or incomplete run fails and supplies no complete-recipe certification.
+An over-budget or incomplete run fails and supplies no complete-recipe certification. When timeout cleanup runs,
+the failed artifact retains results from earlier completed worlds for diagnosis.
 
 Run each focused positive/control world once unless repeatability is part of acceptance. Repeatability requires
 identical-start runs and normalized decision/outcome comparisons; extra seeds belong to explicitly requested coverage.
