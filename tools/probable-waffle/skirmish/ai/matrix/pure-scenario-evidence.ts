@@ -56,13 +56,15 @@ export function runPureJestWithScenarioEvidence({
   environment,
   testPathPattern,
   scenarioIds,
-  cases = []
+  cases = [],
+  projects = ["gameplay", "phaser"],
+  testNamePattern
 }) {
   const temporaryDirectory = mkdtempSync(join(tmpdir(), "fuzzy-waddle-ai-pure-"));
   try {
     const commands = [];
     const reports = [];
-    for (const project of ["gameplay", "phaser"]) {
+    for (const project of projects) {
       const resultPath = join(temporaryDirectory, `${project}.json`);
       const configPath = `libs/games/probable-waffle/${project}/jest.config.cts`;
       const invocation = pureJestInvocation([
@@ -71,6 +73,7 @@ export function runPureJestWithScenarioEvidence({
         `--config=${configPath}`,
         "--runInBand",
         `--testPathPatterns=${testPathPattern}`,
+        ...(testNamePattern ? [`--testNamePattern=${testNamePattern}`] : []),
         "--json",
         `--outputFile=${resultPath}`
       ]);

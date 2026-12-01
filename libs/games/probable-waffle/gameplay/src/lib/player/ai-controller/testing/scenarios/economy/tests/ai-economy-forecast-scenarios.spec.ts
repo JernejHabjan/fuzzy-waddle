@@ -23,6 +23,7 @@ describe("typed deterministic economy forecast scenarios", () => {
       saturatedWorker,
       {
         ...createAiTestOwnedActor("idle-worker"),
+        logicalPosition: { status: "known" as const, observedTick: 20, value: { x: 0, y: 1, z: 0 } },
         activeOrder: { status: "known" as const, observedTick: 20, value: null }
       },
       {

@@ -148,13 +148,24 @@ export function invokeHarness(input, context) {
     includesAuthoredResourceService ||
     includesAuthoredPressureStrategy ||
     includesAuthoredVictoryRoute;
-  const testPathPattern = `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
+  const focusedEconomyForecast = input.rows.length > 0 && input.rows.every(
+    (row) => row.authoredFixture === "pure/economy/economy-forecast-scenarios.json"
+  );
+  const testPathPattern = focusedEconomyForecast
+    ? "ai-(economy-forecast-(scenarios|budget)|resource-forecast)\\.spec\\.ts$"
+    : `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
   const { command, evidence, counts } = runPureJestWithScenarioEvidence({
     workspaceRoot,
     environment,
     testPathPattern,
     scenarioIds: input.rows.map((row) => row.id),
-    cases
+    cases,
+    ...(focusedEconomyForecast
+      ? {
+          projects: ["gameplay"],
+          testNamePattern: `(?:^|[^A-Z0-9])(?:${input.rows.map((row) => row.id).join("|")})(?:$|[^A-Z0-9])`
+        }
+      : {})
   });
   const report = {
     schemaVersion: 1,
