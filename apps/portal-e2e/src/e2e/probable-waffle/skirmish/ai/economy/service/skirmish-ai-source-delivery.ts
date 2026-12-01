@@ -33,6 +33,7 @@ export function hasNativeSourceDelivery(
     !entry.value.snapshotRestoreInProgress &&
     entry.value.lifetimeValid &&
     entry.value.sourceInCaptureScene &&
+    !!entry.value.source.actorId &&
     entry.value.source.playerNumber === playerNumber &&
     entry.value.source.active &&
     entry.value.source.alive &&

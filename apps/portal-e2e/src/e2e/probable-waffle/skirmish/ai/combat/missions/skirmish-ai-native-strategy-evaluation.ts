@@ -269,7 +269,6 @@ export function evaluateNativeStrategy(
         resourceType: ResourceType.Wood,
         fromTick: 0,
         throughTick: context.capture?.frontiers?.closedThroughTick ?? 0,
-        workerActorId: context.role("worker-0"),
         depositActorId: context.role("own-deposit")
       })
     )

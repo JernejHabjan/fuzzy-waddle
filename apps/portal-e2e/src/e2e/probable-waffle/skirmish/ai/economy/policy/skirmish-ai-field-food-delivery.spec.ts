@@ -102,6 +102,13 @@ test.describe("new-field delivered-food attribution", () => {
       depositActorId: "granary"
     };
     expect(hasNativeSourceDelivery(stream(), contract)).toBe(true);
+    expect(hasNativeSourceDelivery(stream(), { ...contract, workerActorId: undefined })).toBe(true);
+    const unnamedWorker = stream().map((fact) =>
+      fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service"
+        ? { ...fact, spatial: { ...fact.spatial, source: { ...fact.spatial.source, actorId: null } } }
+        : fact
+    );
+    expect(hasNativeSourceDelivery(unnamedWorker, { ...contract, workerActorId: undefined })).toBe(false);
     for (const changed of [
       { workerActorId: "other-worker" },
       { depositActorId: "other-deposit" },
