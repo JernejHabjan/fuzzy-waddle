@@ -84,6 +84,18 @@ test("H-10 resumed income is measured from its own receipt release", () => {
   expect(evaluateNativeAuthority("H-10", "over_capacity", context)).toContain(
     "authority_unrelated_native_income_did_not_continue"
   );
+  const withIncomeAt = (tick: number) => ({
+    ...context,
+    capture: {
+      facts: facts.map((entry) => ({ ...entry, tick, spatial: { ...entry.spatial, clockTick: tick } }))
+    }
+  }) as unknown as typeof context;
+  expect(evaluateNativeAuthority("H-10", "resumed", withIncomeAt(1201))).toContain(
+    "authority_unrelated_native_income_did_not_continue"
+  );
+  expect(evaluateNativeAuthority("H-10", "resumed", withIncomeAt(1202))).not.toContain(
+    "authority_unrelated_native_income_did_not_continue"
+  );
 
   const commands = Array.from({ length: 128 }, (_, index) => `held-${index}`);
   const outcomeFacts = commands.flatMap((commandId) =>

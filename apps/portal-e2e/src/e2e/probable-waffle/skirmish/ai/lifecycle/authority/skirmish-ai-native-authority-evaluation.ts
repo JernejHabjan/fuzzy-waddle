@@ -389,7 +389,7 @@ export function nativeIntentOperation(intent: AiIntent) {
 }
 
 /** H-10 resumes its unrelated safe economy work; prove real extraction, transfer and credit in any resource lane. */
-function nativeResourceIncomeAfterRelease(context: ReturnType<typeof nativeScenarioContext>, fromTick: number) {
+function nativeResourceIncomeAfterRelease(context: ReturnType<typeof nativeScenarioContext>, releaseTick: number) {
   const facts = context.capture?.facts ?? [];
   const throughTick = context.frames.at(-1)?.tick ?? 0;
   return [ResourceType.Food, ResourceType.Wood, ResourceType.Stone, ResourceType.Minerals].some((resourceType) =>
@@ -397,7 +397,8 @@ function nativeResourceIncomeAfterRelease(context: ReturnType<typeof nativeScena
       sourceOwner: null,
       playerNumber: 2,
       resourceType,
-      fromTick,
+      // Receipt release and resource service can both occur within the same native tick.
+      fromTick: releaseTick + 1,
       throughTick
     })
   );
