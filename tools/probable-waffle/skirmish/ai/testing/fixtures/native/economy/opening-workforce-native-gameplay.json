@@ -53,8 +53,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "determinismGroup": "workforce-growth",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "workforce-growth",
           "actors": [

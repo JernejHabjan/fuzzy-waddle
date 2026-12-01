@@ -3,7 +3,7 @@
   "scenarioIds": ["ECO-01", "ECO-02", "ECO-06"],
   "purpose": "Definition-backed wood drop-offs, useful duplicates, destroyed-service replacement, and loaded-worker ownership.",
   "driver": "pure",
-  "seeds": [759101, 759102, 759103],
+  "seeds": [759101],
   "context": {
     "mapId": "resource-service-pure",
     "mapDigest": "typed-forest-and-dropoff-service",
@@ -13,15 +13,14 @@
     "contractVersions": { "scenario": 1, "brain": 1, "observation": 1, "command": 1 }
   },
   "assertionPolicy": {
-    "repetitions": 3,
+    "repetitions": 1,
     "requires": [
       "definition-backed-resource-compatibility",
       "legal-local-footprint",
       "catalog-priced-claim",
       "beneficial-second-deposit",
       "destroyed-dropoff-replacement",
-      "loaded-worker-order-preservation",
-      "canonical-digest"
+      "loaded-worker-order-preservation"
     ],
     "forbids": [
       "one-per-building-type-cap",

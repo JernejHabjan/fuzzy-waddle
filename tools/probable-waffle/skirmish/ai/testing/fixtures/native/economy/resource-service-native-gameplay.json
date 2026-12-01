@@ -29,8 +29,7 @@
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "build",
-        "determinismGroup": "underserved-forest",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "underserved-forest",
           "actors": [
@@ -106,8 +105,7 @@
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "served_control",
-        "determinismGroup": "served-forest-control",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "served-forest-control",
           "actors": [

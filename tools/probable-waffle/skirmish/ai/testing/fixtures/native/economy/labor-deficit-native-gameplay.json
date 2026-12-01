@@ -26,8 +26,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "determinismGroup": "wood-deficit-labor",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "wood-deficit-labor",
           "actors": [

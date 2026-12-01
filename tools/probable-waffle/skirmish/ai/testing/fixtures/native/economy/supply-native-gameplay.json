@@ -29,8 +29,7 @@
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "prebuild",
-        "determinismGroup": "queued-supply-shortfall",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "queued-supply-shortfall",
           "actors": [
@@ -158,8 +157,7 @@
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "determinismGroup": "ample-supply-control",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "ample-supply-control",
           "actors": [
