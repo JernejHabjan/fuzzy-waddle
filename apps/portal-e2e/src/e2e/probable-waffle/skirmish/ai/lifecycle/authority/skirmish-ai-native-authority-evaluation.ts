@@ -266,6 +266,7 @@ export function backlogFailures(
   if (
     peak &&
     (heldCommandIds.size !== heldAtPeak.length ||
+      new Set(heldAtPeak).size !== heldAtPeak.length ||
       !allHeldBeforeRelease ||
       heldAtPeak.some((id) => !heldCommandIds.has(id)))
   )

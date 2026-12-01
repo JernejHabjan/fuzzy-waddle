@@ -125,6 +125,16 @@ test("H-10 resumed income is measured from its own receipt release", () => {
   expect(backlogFailures("resumed", backlogContext, ["different-command", ...commands.slice(1)])).toContain(
     "authority_peak_pending_identities_do_not_match_held_receipts"
   );
+  const duplicatedPeak = {
+    ...backlogContext,
+    frames: [
+      frame(1000, [...commands.slice(0, 1), ...commands.slice(0, -1)].map((id) => `command:${id}`)),
+      frame(1600, [])
+    ]
+  } as unknown as typeof backlogContext;
+  expect(backlogFailures("resumed", duplicatedPeak, commands)).toContain(
+    "authority_peak_pending_identities_do_not_match_held_receipts"
+  );
   const heldTooLate = {
     ...backlogContext,
     facts: backlogContext.facts.map((fact) =>
