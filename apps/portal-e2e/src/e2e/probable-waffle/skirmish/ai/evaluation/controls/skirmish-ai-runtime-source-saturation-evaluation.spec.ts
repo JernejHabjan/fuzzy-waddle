@@ -88,4 +88,22 @@ test.describe("source-saturation runtime oracle", () => {
       })
     ).toEqual(["source_saturation_spare_not_observed"]);
   });
+
+  test("does not mistake an unrelated map tree for the authored spare", () => {
+    const unrelated = { ...spare, actorId: "unrelated" };
+    expect(
+      evaluateRuntimeSourceSaturation(requirement, {
+        ...variant,
+        checkpoints: [
+          first,
+          {
+            ...first,
+            tick: 200,
+            resourceServiceActors: [full, spare, unrelated],
+            workerOrders: [...first.workerOrders.slice(0, 2), gather("worker-3", "unrelated")]
+          }
+        ]
+      })
+    ).toEqual(["source_saturation_spare_unused"]);
+  });
 });

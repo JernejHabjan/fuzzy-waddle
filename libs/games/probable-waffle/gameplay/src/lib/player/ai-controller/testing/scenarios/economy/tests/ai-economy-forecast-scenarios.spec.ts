@@ -33,8 +33,7 @@ describe("typed deterministic economy forecast scenarios", () => {
       {
         ...source("wood-source-b", ObjectNames.Tree1, ResourceType.Wood, 1),
         logicalPosition: { status: "known" as const, observedTick: 20, value: { x: 3, y: 1, z: 0 } }
-      },
-      source("food-source", ObjectNames.CropsWheat, ResourceType.Food, 6)
+      }
     ];
     const result = proposal(0, 500, [demand], { ...baseline, actors });
     const noSpareCapacity = proposal(0, 500, [demand], {
@@ -63,7 +62,8 @@ describe("typed deterministic economy forecast scenarios", () => {
   it("ECO-04: shifts idle labor to the priced wood shortfall before ranged production stalls", () => {
     const baseline = world(0, 500);
     const actors = baseline.actors.filter(
-      (actor) => !actor.actorId.startsWith("worker-") || ["worker-0", "worker-1"].includes(actor.actorId)
+      (actor) => actor.actorId !== "producer" &&
+        (!actor.actorId.startsWith("worker-") || ["worker-0", "worker-1"].includes(actor.actorId))
     );
     const result = proposal(0, 500, [demand], { ...baseline, actors });
     const sufficient = world(1000, 500);
