@@ -26,6 +26,7 @@ description: Implement, diagnose or validate the Probable Waffle skirmish AI, de
   and stop conditions; warn the user about unrelated work or likely budget overruns and explain the needed refocusing.
   Aim for seconds per world within the existing three-minute test budget. A smaller timeout alone is not a focused test;
   preserve meaningful controls and physical proofs, and do not silently extend limits or repeat unchanged slow runs.
+  An effect-expiry checkpoint needs both native expiry and a later decision demonstrating released capacity.
 
 - Keep an internal acceptance list keyed by scenario ID and invariant. Repair the first causal disagreement: observation -> demand/mission -> intent/claim -> shared application -> outcome -> cleanup.
 - Batch related focused Jest specs and independent TypeScript/build checks. Run only one accelerated Phaser/Playwright match process at a time; keep each selected serial runtime test within the three-minute wall budget; split oversized selections.

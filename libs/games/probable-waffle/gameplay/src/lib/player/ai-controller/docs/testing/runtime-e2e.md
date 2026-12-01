@@ -62,6 +62,8 @@ Paid output, original actors, actual arrivals, physical weapon effects and deliv
 The generic `evidenceStop` contract is restricted to monotonic positive assertions with an explicit stability window.
 Native proof checkpoints instead run the selected native oracle on a sealed history prefix; they must retain every
 branch's temporal and absence obligations. Never replace an oracle with a command count or a reassuring debug label.
+For temporary effects, establish the native expiry and a subsequent decision demonstrating released capacity before
+using expiry as an early stop. Keep the full observation window when that release is not proven.
 
 ## Reports and diagnosis
 
