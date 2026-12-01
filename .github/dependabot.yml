@@ -10,10 +10,19 @@ updates:
     directory: "/"
     schedule:
       interval: monthly
+    # Keep version updates routine; handle breaking upgrades through explicit migrations.
+    allow:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
     groups:
-      npm-dependencies:
+      npm-minor-and-patch:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
