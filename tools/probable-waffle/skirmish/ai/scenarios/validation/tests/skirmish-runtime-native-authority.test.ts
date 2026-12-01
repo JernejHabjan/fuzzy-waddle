@@ -95,6 +95,19 @@ test("H-10 checks complete native proof after receipt release for every capacity
   }
 });
 
+test("H-07 checks destroyed output after receipt release while retaining the living control horizon", () => {
+  const binding = nativeScenarioBindings.cases["H-07"];
+  const fixture = nativeScenarioFixture("H-07");
+  const branches = fixture.assertions["H-07"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [2000]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["destroyed"]);
+  for (const variant of fixture.recipe.variants) {
+    assert.ok(variant.presetWorld.receiptFault.throughTick < 2000);
+    if (branches[variant.id] === "destroyed") assert.equal(variant.presetWorld.receiptFault.destroyOutput, true);
+    else assert.equal(variant.presetWorld.receiptFault.destroyOutput, undefined);
+  }
+});
+
 test("H-14 proof checkpoints follow the complete harmless-scout and supply-noise schedule", () => {
   const fixture = nativeScenarioFixture("H-14");
   const binding = nativeScenarioBindings.cases["H-14"];
