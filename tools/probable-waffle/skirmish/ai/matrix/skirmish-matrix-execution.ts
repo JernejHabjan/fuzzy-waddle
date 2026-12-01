@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { runPureJestWithScenarioEvidence } from "./pure-scenario-evidence.ts";
+import { economyPureSelection } from "./economy-pure-selection.ts";
 import { pnpmInvocation } from "../shared/command-invocation.ts";
 import { readPureFixtureCase } from "../scenarios/validation/pure-fixture-cases.ts";
 import { pureFixtureReference, runtimeFixtureReference } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
@@ -148,24 +149,16 @@ export function invokeHarness(input, context) {
     includesAuthoredResourceService ||
     includesAuthoredPressureStrategy ||
     includesAuthoredVictoryRoute;
-  const focusedEconomyForecast = input.rows.length > 0 && input.rows.every(
-    (row) => row.authoredFixture === "pure/economy/economy-forecast-scenarios.json"
-  );
-  const testPathPattern = focusedEconomyForecast
-    ? "ai-(economy-forecast-(scenarios|budget)|resource-forecast)\\.spec\\.ts$"
-    : `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
+  const focusedEconomy = economyPureSelection(input.rows);
+  const testPathPattern = focusedEconomy?.testPathPattern ??
+    `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
   const { command, evidence, counts } = runPureJestWithScenarioEvidence({
     workspaceRoot,
     environment,
     testPathPattern,
     scenarioIds: input.rows.map((row) => row.id),
     cases,
-    ...(focusedEconomyForecast
-      ? {
-          projects: ["gameplay"],
-          testNamePattern: `(?:^|[^A-Z0-9])(?:${input.rows.map((row) => row.id).join("|")})(?:$|[^A-Z0-9])`
-        }
-      : {})
+    ...(focusedEconomy ? { projects: focusedEconomy.projects, testNamePattern: focusedEconomy.testNamePattern } : {})
   });
   const report = {
     schemaVersion: 1,
