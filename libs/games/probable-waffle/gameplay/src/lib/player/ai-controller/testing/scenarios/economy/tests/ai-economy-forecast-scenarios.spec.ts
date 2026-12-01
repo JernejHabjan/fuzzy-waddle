@@ -69,6 +69,9 @@ describe("typed deterministic economy forecast scenarios", () => {
     const sufficient = world(1000, 500);
     const control = proposal(1000, 500, [demand], { ...sufficient, actors });
 
+    expect(projectAiResourceForecasts(baseline, [demand], catalog).find(
+      (forecast) => forecast.resourceType === ResourceType.Wood
+    )?.amount).toBe(450);
     expect(result.intents).toContainEqual(
       expect.objectContaining({
         kind: "assign_gatherers",
@@ -146,7 +149,9 @@ describe("typed deterministic economy forecast scenarios", () => {
     const baseline = world(0, 1000);
     const allBusy = {
       ...baseline,
-      actors: baseline.actors.map((actor) =>
+      actors: baseline.actors.filter(
+        (actor) => !actor.actorId.startsWith("worker-") || ["worker-0", "worker-1"].includes(actor.actorId)
+      ).map((actor) =>
         actor.actorId === "worker-0"
           ? {
               ...actor,
