@@ -3,6 +3,25 @@ import { test } from "node:test";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { tile } from "../../worlds/native-world-geometry.ts";
 
+test("raid proof checkpoints follow all authored raid and withdrawal commands", () => {
+  for (const [id, checkpoints, branches] of [
+    ["STRAT-02", [2000], ["air_raid", "boat_raid"]],
+    ["STRAT-03", [2000, 2400], undefined],
+    ["RAID-03", [2000, 2400], ["air_raid", "boat_raid", "reinforced"]]
+  ] as const) {
+    const binding = nativeScenarioBindings.cases[id];
+    const fixture = nativeScenarioFixture(id);
+    const branchMap = fixture.assertions[id].requiredNativeScenario.branchByVariant;
+    assert.deepEqual(binding.evidenceCheckpoints, checkpoints);
+    assert.deepEqual(binding.evidenceCheckpointBranches, branches);
+    for (const variant of fixture.recipe.variants) {
+      if (branches && !branches.some((branch) => branch === branchMap[variant.id])) continue;
+      assert.ok(variant.presetWorld.controls.every((control) => control.applicationTick < checkpoints[0]));
+      assert.ok(variant.presetWorld.events.every((event) => event.tick < checkpoints[0]));
+    }
+  }
+});
+
 test("STRAT-10 retains its combined-loss recovery horizon and can stop the intact control on offense", () => {
   const binding = nativeScenarioBindings.cases["STRAT-10"];
   const fixture = nativeScenarioFixture("STRAT-10");

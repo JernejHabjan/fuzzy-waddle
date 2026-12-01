@@ -1065,6 +1065,8 @@
       }
     },
     "STRAT-02": {
+      "evidenceCheckpoints": [2000],
+      "evidenceCheckpointBranches": ["air_raid", "boat_raid"],
       "latestTick": 2400,
       "branches": ["quiet", "air_raid", "boat_raid"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400],
@@ -1104,6 +1106,7 @@
       ]
     },
     "STRAT-03": {
+      "evidenceCheckpoints": [2000, 2400],
       "latestTick": 3000,
       "branches": ["minor", "reinforced", "withdrawn"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
@@ -1313,6 +1316,8 @@
       }
     },
     "RAID-03": {
+      "evidenceCheckpoints": [2000, 2400],
+      "evidenceCheckpointBranches": ["air_raid", "boat_raid", "reinforced"],
       "latestTick": 3000,
       "branches": ["air_raid", "boat_raid", "reinforced", "quiet"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
