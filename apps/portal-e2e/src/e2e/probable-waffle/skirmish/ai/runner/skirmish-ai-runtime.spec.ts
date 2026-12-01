@@ -65,8 +65,19 @@ if (!runtimeRequestText) {
     const { variants: applicableVariants, split } = focusedRuntimeRuns(
       group.fixture, group.scenarioIds, request.diagnosticSelection
     );
+    const selectedVariantHorizons = applicableVariants.map((variant) => {
+      const variantScenarioIds = group.scenarioIds.filter(
+        (scenarioId) => variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId)
+      );
+      const checkpointTicks = variant.checkpointTicks ?? group.fixture.recipe.checkpointTicks;
+      return Math.max(
+        ...variantScenarioIds.map(
+          (scenarioId) => group.fixture.assertions[scenarioId]?.maximumTick ?? checkpointTicks.at(-1) ?? 0
+        )
+      );
+    });
+    const maximumVariantTicks = Math.max(0, ...selectedVariantHorizons);
     if (split) {
-      const maximumTick = Math.max(...group.scenarioIds.map((id) => group.fixture.assertions[id]?.maximumTick ?? 0));
       test.describe.serial(title, () => {
         test.describe.configure({ retries: 0 });
         const executed: RuntimeVariantResult[] = [];
@@ -76,7 +87,7 @@ if (!runtimeRequestText) {
             const variantTitle = `${title} ${variant.id} repetition ${repetition}`;
             groupByTitle.set(variantTitle, { partIndex, scenarioIds: group.scenarioIds, deferred: true });
             test(variantTitle, async ({ browser }) => {
-              test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumTick));
+              test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumVariantTicks));
               try {
                 executed.push({ ...(await runRegisteredRuntimeVariant(browser, group.fixture, variant, request)), repetition });
               } catch (error) {
@@ -93,7 +104,7 @@ if (!runtimeRequestText) {
         const evaluationTitle = `${title} complete recipe`;
         groupByTitle.set(evaluationTitle, { partIndex, scenarioIds: group.scenarioIds });
         test(evaluationTitle, () => {
-          test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumTick));
+          test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumVariantTicks));
           finishFixture(request, group.fixture, group.scenarioIds, executed, fixtureErrors, partIndex);
         });
       });
@@ -106,18 +117,6 @@ if (!runtimeRequestText) {
         (count, variant) => count + (request.diagnosticSelection ? 1 : (variant.repetitions ?? 1)),
         0
       );
-      const selectedVariantHorizons = applicableVariants.map((variant) => {
-        const variantScenarioIds = scenarioIds.filter(
-          (scenarioId) => variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId)
-        );
-        const checkpointTicks = variant.checkpointTicks ?? fixture.recipe.checkpointTicks;
-        return Math.max(
-          ...variantScenarioIds.map(
-            (scenarioId) => fixture.assertions[scenarioId]?.maximumTick ?? checkpointTicks.at(-1) ?? 0
-          )
-        );
-      });
-      const maximumVariantTicks = Math.max(0, ...selectedVariantHorizons);
       test.setTimeout(skirmishRuntimeTestTimeoutMs(variantRuns, maximumVariantTicks));
 
       const executed: RuntimeVariantResult[] = [];
