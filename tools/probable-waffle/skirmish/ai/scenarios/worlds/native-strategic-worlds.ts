@@ -126,6 +126,7 @@ export function nativeStrategicWorld(id, faction, branch): NativeScenarioWorld {
   if (id === "STRAT-09") {
     // The explicit reserve army and comeback target carry this decision; the inherited enemy economy does not.
     removeSharedOpponentEconomy(world);
+    world.actors = world.actors.filter((entry) => entry.fixtureActorId !== "raid-bait");
     // A small viable force faces a larger real enemy; the exposed dependency remains a legal comeback opportunity.
     world.resourceStarts.find((entry) => entry.playerNumber === 2).amounts = {
       food: 100,

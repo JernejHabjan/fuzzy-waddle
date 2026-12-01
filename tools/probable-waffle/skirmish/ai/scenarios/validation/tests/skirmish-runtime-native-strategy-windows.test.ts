@@ -80,7 +80,7 @@ test("STRAT-09 can stop viable comebacks after proof while keeping the eliminati
     const roles = new Set(variant.presetWorld.actors.map((actor) => actor.fixtureActorId));
     assert.ok(roles.has("main-target"));
     if (branch !== "unrecoverable") assert.ok(roles.has("enemy-army-observer"));
-    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]) {
+    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker", "raid-bait"]) {
       assert.ok(!roles.has(role), `${variant.id}: ${role}`);
     }
     assert.ok(variant.presetWorld.initialOrders.every((order) => order.workerFixtureActorId !== "enemy-worker"));
