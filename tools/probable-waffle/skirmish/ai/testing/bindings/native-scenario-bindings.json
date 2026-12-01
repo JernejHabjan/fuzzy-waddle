@@ -999,6 +999,8 @@
       }
     },
     "FIGHT-04": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000],
+      "evidenceCheckpointBranches": ["support_expiry"],
       "latestTick": 2400,
       "branches": ["overkill", "healing", "zone", "support_expiry", "pending_effect"],
       "acceptance": {

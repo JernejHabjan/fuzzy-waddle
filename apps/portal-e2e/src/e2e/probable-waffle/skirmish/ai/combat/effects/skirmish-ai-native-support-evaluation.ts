@@ -41,7 +41,8 @@ export function evaluateNativeSupport(branch: string, context: ReturnType<typeof
           value.afterHealth > value.beforeHealth) ||
         (value.kind === "health_healed" && value.actor.playerNumber === 2 && value.afterHealth > value.beforeHealth)
     );
-    const summonedAndExpired = branch === "support_expiry" && nativeSummonExpired(context.facts, "HealingTotem", 2);
+    const lifetime = branch === "support_expiry" ? nativeSummonLifetime(context.facts, "HealingTotem", 2) : undefined;
+    const summonedAndExpired = lifetime !== undefined;
     const harmfulZoneApplied = branch === "zone" && nativeHarmfulZoneApplied(context);
     if (!applied.length && !summonedAndExpired && !harmfulZoneApplied)
       failures.push("combat_support_has_no_native_applied_effect");
@@ -68,6 +69,58 @@ export function evaluateNativeSupport(branch: string, context: ReturnType<typeof
       )
     )
       failures.push("combat_temporary_support_native_expiry_missing");
+    if (branch === "support_expiry" && lifetime) {
+      const caster = context.roles["support-probe"];
+      const original = context.frames
+        .filter((frame) => frame.tick <= lifetime.registered.tick)
+        .flatMap((frame) => (frame.decision.missionState?.support ?? []).map((plan) => ({ frame, plan })))
+        .find(({ plan }) => {
+          const effectId = plan.effectId;
+          return (
+            !!effectId &&
+            plan.actorIds.includes(caster) &&
+            plan.spellType === "healingTotem" &&
+            context.facts.some(
+              (fact) =>
+                fact.kind === "intent_dispatch" &&
+                fact.event.kind === "requested" &&
+                fact.sequence < lifetime.registered.sequence &&
+                fact.event.correlation.effectId === effectId.replace(/^effect:/, "") &&
+                fact.event.acceptedIntent?.kind === "cast" &&
+                fact.event.acceptedIntent.spellType === "healingTotem" &&
+                fact.event.acceptedIntent.actorIds.includes(caster)
+            ) &&
+            context.facts.some(
+              (fact) =>
+                fact.kind === "outcome" &&
+                fact.outcome.kind === "applied" &&
+                fact.outcome.effectId === effectId.replace(/^effect:/, "") &&
+                fact.outcome.actorIds.includes(caster) &&
+                fact.tick <= lifetime.removed.tick
+            )
+          );
+        });
+      const observedCaster = original?.frame.decision.input?.observation?.actors.find((actor) => actor.actorId === caster);
+      const duration =
+        observedCaster?.combatProfile?.status === "known"
+          ? observedCaster.combatProfile.value.spells.find((spell) => spell.spellType === "healingTotem")
+              ?.summonDurationTicks
+          : undefined;
+      if (!duration || lifetime.removed.tick !== lifetime.registered.tick + duration)
+        failures.push("combat_temporary_support_native_duration_invalid");
+      const originalEffectId = original?.plan.effectId;
+      const released = originalEffectId && context.frames.some((frame) => {
+        const support = frame.decision.missionState?.support;
+        return (
+          frame.tick > lifetime.removed.tick &&
+          support !== undefined &&
+          !support.some((plan) =>
+            plan.effectId === originalEffectId && !["completed", "released"].includes(plan.state ?? "")
+          )
+        );
+      });
+      if (!released) failures.push("combat_temporary_support_release_not_observed");
+    }
   }
   return failures;
 }
@@ -113,16 +166,30 @@ export function nativeSummonExpired(
   objectName: string,
   playerNumber: number
 ): boolean {
-  return facts.some(
-    (registered) =>
-      registered.kind === "actor_registered" &&
-      registered.actor.objectName === objectName &&
-      registered.actor.playerNumber === playerNumber &&
-      facts.some(
-        (removed) =>
-          removed.kind === "actor_unregistered" &&
-          removed.actorId === registered.actor.actorId &&
-          removed.tick > registered.tick
-      )
-  );
+  return nativeSummonLifetime(facts, objectName, playerNumber) !== undefined;
+}
+
+/** Use the first observed removal of the same identified owned summon as the release boundary. */
+function nativeSummonLifetime(
+  facts: ReturnType<typeof nativeScenarioContext>["facts"],
+  objectName: string,
+  playerNumber: number
+): { registered: { tick: number; sequence: number }; removed: { tick: number; sequence: number } } | undefined {
+  const expiries = facts.flatMap((registered) => {
+    if (
+      registered.kind !== "actor_registered" ||
+      registered.actor.objectName !== objectName ||
+      registered.actor.playerNumber !== playerNumber ||
+      !registered.actor.actorId
+    )
+      return [];
+    return facts.flatMap((removed) =>
+      removed.kind === "actor_unregistered" &&
+      removed.actorId === registered.actor.actorId &&
+      removed.tick > registered.tick
+        ? [{ registered, removed }]
+        : []
+    );
+  });
+  return expiries.sort((left, right) => left.removed.tick - right.removed.tick)[0];
 }
