@@ -66,12 +66,29 @@ export function evaluateRuntimeResourceRecovery(
     ({ fact, value }) =>
       fact.tick > loss.tick &&
       value.phase === "resource_credit" &&
+      cargo?.value.cargoId != null &&
+      fact.sequence > cargo.fact.sequence &&
+      value.cargoId === cargo.value.cargoId &&
       value.source.actorId === workerId &&
       value.resourceType === "wood" &&
       value.target?.actorId !== dropOffId &&
       value.amount === contract.sourceStock
   );
   if (!rescued) failures.push("resource_recovery_carried_credit_not_rescued");
+  if (
+    cargo?.value.cargoId != null &&
+    receipts.some(({ fact, value }) =>
+      fact.sequence > cargo.fact.sequence && fact.tick <= loss.tick && value.cargoId === cargo.value.cargoId &&
+      value.source.actorId === workerId
+    )
+  )
+    failures.push("resource_recovery_carried_credit_before_loss");
+  if (
+    rescued?.value.phase === "resource_credit" &&
+    (rescued.value.transferId === null ||
+      receipts.filter(({ value }) => value.transferId === rescued.value.transferId).length !== 1)
+  )
+    failures.push("resource_recovery_carried_credit_duplicate_or_unidentified");
   const extracted = service.some(
     ({ fact, value }) =>
       fact.sequence > (rescued?.fact.sequence ?? Infinity) &&

@@ -180,6 +180,44 @@ test("recovery cannot accept a scheduled loss or bank balance without loaded-car
   ]);
 });
 
+test("recovery binds the rescued pack to one transfer after the drop-off loss", () => {
+  const f = fixture();
+  const facts = f.variant.productionCapture.facts;
+  const addition = facts.find((fact) => fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service" &&
+    fact.spatial.phase === "cargo_changed" && fact.spatial.change.reason === "added" && fact.spatial.after.amount === 3);
+  const credit = facts.find((fact) => fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service" &&
+    fact.spatial.phase === "resource_credit");
+  if (!addition || addition.kind !== "spatial_authority" || addition.spatial.kind !== "resource_service" ||
+    addition.spatial.phase !== "cargo_changed" || !addition.spatial.target ||
+    !credit || credit.kind !== "spatial_authority" || credit.spatial.kind !== "resource_service" ||
+    credit.spatial.phase !== "resource_credit" || !credit.spatial.target) throw new Error("recovery_fixture_missing");
+  const loaded = {
+    ...addition, sequence: 20, tick: 10,
+    spatial: { ...addition.spatial, source: { ...addition.spatial.source, actorId: "w" },
+      target: { ...addition.spatial.target, actorId: "s" } }
+  } satisfies AiRuntimeProductionFact;
+  const delivered = {
+    ...credit, sequence: 40, tick: 20,
+    spatial: { ...credit.spatial, source: { ...credit.spatial.source, actorId: "w" },
+      target: { ...credit.spatial.target, actorId: "surviving-drain" } }
+  } satisfies AiRuntimeProductionFact;
+  const requirement = { latestTick: 30, sourceFixtureActorId: "source", sourceStock: 3,
+    workerFixtureActorId: "worker", fieldFixtureActorId: "field", dropOffFixtureActorId: "drain", lossEventId: "loss" };
+  const variant = { ...f.variant, presetCreatedActorIds: { source: "s", worker: "w", field: "f", drain: "d" },
+    perturbations: [{ id: "loss", tick: 15, dispatchedActors: 1, subjectName: "WorkMill", affectedActorId: "d" }],
+    checkpoints: [] };
+  const evaluate = (entries: AiRuntimeProductionFact[]) => evaluateRuntimeResourceRecovery(requirement, {
+    ...variant, productionCapture: { ...variant.productionCapture, facts: entries }
+  });
+  expect(evaluate([loaded, delivered])).not.toContain("resource_recovery_carried_credit_not_rescued");
+  expect(evaluate([loaded, { ...delivered, spatial: { ...delivered.spatial, cargoId: 99 } }]))
+    .toContain("resource_recovery_carried_credit_not_rescued");
+  expect(evaluate([loaded, delivered, { ...delivered, sequence: 41 }]))
+    .toContain("resource_recovery_carried_credit_duplicate_or_unidentified");
+  expect(evaluate([loaded, { ...delivered, sequence: 30, tick: 14 }, delivered]))
+    .toContain("resource_recovery_carried_credit_before_loss");
+});
+
 test("aggregate budget accepts a contended purchase suppressed before arbitration, while retaining the cash ceiling", () => {
   const f = fixture();
   const baseDemand = {
