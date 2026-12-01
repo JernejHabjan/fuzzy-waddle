@@ -96,7 +96,10 @@ export function evaluateNativeSupport(branch: string, context: ReturnType<typeof
                 fact.outcome.kind === "applied" &&
                 fact.outcome.effectId === effectId.replace(/^effect:/, "") &&
                 fact.outcome.actorIds.includes(caster) &&
-                fact.tick <= lifetime.removed.tick
+                // Instant totem casting registers the actor before reporting application in the same tick.
+                fact.tick === lifetime.registered.tick &&
+                fact.sequence > lifetime.registered.sequence &&
+                fact.sequence < lifetime.removed.sequence
             )
           );
         });

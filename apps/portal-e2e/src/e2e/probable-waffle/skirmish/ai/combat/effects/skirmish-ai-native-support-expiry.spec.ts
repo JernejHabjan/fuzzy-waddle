@@ -107,6 +107,14 @@ it.describe("temporary native support expiry", () => {
         facts: [request, registered, applied, cooldown, { ...removed, tick: 409 }]
       } as never)
     ).toContain("combat_temporary_support_native_duration_invalid");
+    for (const unrelatedApplication of [{ ...applied, tick: 29 }, { ...applied, sequence: 1 }]) {
+      expect(
+        evaluateNativeCombat("FIGHT-04", "support_expiry", {
+          ...context,
+          facts: [request, registered, unrelatedApplication, cooldown, removed]
+        } as never)
+      ).toContain("combat_temporary_support_release_not_observed");
+    }
     expect(evaluateNativeCombat("FIGHT-04", "support_expiry", { ...context, frames: [before] } as never)).toContain(
       "combat_temporary_support_release_not_observed"
     );
