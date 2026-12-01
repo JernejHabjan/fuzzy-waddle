@@ -1,4 +1,4 @@
-import type { Browser } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import type { AiRuntimeProductionSnapshot } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-snapshot";
 import type { RuntimeFixture } from "../contracts/skirmish-ai-runtime-fixture";
 import type { RuntimeVariant } from "./skirmish-ai-runtime-variant";
@@ -32,7 +32,8 @@ export async function runRegisteredRuntimeVariant(
   browser: Browser,
   fixture: RuntimeFixture,
   variant: RuntimeVariant,
-  request: RuntimeRequest
+  request: RuntimeRequest,
+  focusedPage?: Page
 ) {
   for (const id of ["DBG-01", "DBG-03"]) {
     const branch = fixture.assertions[id]?.requiredNativeScenario?.branchByVariant[variant.id];
@@ -179,7 +180,8 @@ export async function runRegisteredRuntimeVariant(
     undefined,
     undefined,
     undefined,
-    nativeEvidence
+    nativeEvidence,
+    focusedPage
   );
   return contract
     ? {

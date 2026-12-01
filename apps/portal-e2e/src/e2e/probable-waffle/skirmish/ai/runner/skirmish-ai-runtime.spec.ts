@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
 import type { RuntimeFixture } from "../contracts/skirmish-ai-runtime-fixture";
 import type { RuntimeVariantResult } from "./skirmish-ai-runtime-variant-result";
 import { evaluateScenario } from "../evaluation/controls/skirmish-ai-runtime-evaluation";
@@ -28,6 +29,32 @@ if (!runtimeRequestText) {
 } else {
   const request = parseRequest(runtimeRequestText);
   const fixtureGroups = groupScenariosByFixture(request.scenarioIds, request.fixtures);
+  const economyIds = new Set(["ECO-01", "ECO-02", "ECO-03", "ECO-04", "ECO-05", "ECO-06", "ECO-07", "ECO-08", "H-16", "H-18"]);
+  const useFocusedHost = request.scenarioIds.every((id) => economyIds.has(id)) && fixtureGroups.every(
+    ({ fixture }) => fixture.recipe.aiPlayerNumber === 2 && !fixture.recipe.requiresMultiplayer &&
+      fixture.recipe.variants.every((variant) => !variant.requiresMultiplayer && !variant.additionalAiPlayers?.length &&
+        !variant.lobbyTeams?.length)
+  );
+  let focusedContext: BrowserContext | undefined;
+  let focusedPage: Page | undefined;
+  const runSelectedVariant = async (browser: Browser, fixture: RuntimeFixture, variant: RuntimeFixture["recipe"]["variants"][number]) => {
+    if (!useFocusedHost) return runRegisteredRuntimeVariant(browser, fixture, variant, request);
+    if (!focusedPage) {
+      const baseURL = test.info().project.use.baseURL;
+      if (typeof baseURL !== "string") throw new Error("runtime_direct_base_url_missing");
+      focusedContext = await browser.newContext({ baseURL });
+      focusedPage = await focusedContext.newPage();
+    }
+    try {
+      return await runRegisteredRuntimeVariant(browser, fixture, variant, request, focusedPage);
+    } catch (error) {
+      // A timed-out scene can still have outstanding async work. Destroy its entire realm before retrying another case.
+      await focusedContext?.close();
+      focusedContext = undefined;
+      focusedPage = undefined;
+      throw error;
+    }
+  };
   const groupByTitle = new Map<
     string,
     {
@@ -60,7 +87,8 @@ if (!runtimeRequestText) {
     writeRuntimePart(resultArtifactPath, entry.partIndex, buildPartReport(request, abortedResults, executed));
   });
 
-  test.afterAll(() => {
+  test.afterAll(async () => {
+    await focusedContext?.close();
     if (!resultArtifactPath) return;
     assembleRuntimeParts(resultArtifactPath, {
       sourceRevision: request.sourceRevision,
@@ -104,7 +132,7 @@ if (!runtimeRequestText) {
             test(variantTitle, async ({ browser }) => {
               test.setTimeout(skirmishRuntimeTestTimeoutMs(1, maximumVariantTicks));
               try {
-                executed.push({ ...(await runRegisteredRuntimeVariant(browser, group.fixture, variant, request)), repetition });
+                executed.push({ ...(await runSelectedVariant(browser, group.fixture, variant)), repetition });
               } catch (error) {
                 fixtureErrors.push(
                   `runtime_variant_failed:${variant.id}:${repetition}:${(error instanceof Error
@@ -144,7 +172,7 @@ if (!runtimeRequestText) {
         for (let repetition = 1; repetition <= (variant.repetitions ?? 1); repetition += 1) {
           if (request.diagnosticSelection && repetition !== request.diagnosticSelection.repetition) continue;
           try {
-            executed.push({ ...(await runRegisteredRuntimeVariant(browser, fixture, variant, request)), repetition });
+            executed.push({ ...(await runSelectedVariant(browser, fixture, variant)), repetition });
           } catch (error) {
             fixtureErrors.push(
               `runtime_variant_failed:${variant.id}:${repetition}:${(error instanceof Error

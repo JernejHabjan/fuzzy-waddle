@@ -39,11 +39,12 @@ export async function runVariant(
   beforeVariant?: (page: Page) => Promise<void>,
   beforeCheckpoint?: (page: Page, checkpointIndex: number, targetTick: number) => Promise<boolean>,
   beforeFinalize?: (page: Page) => Promise<void>,
-  nativeEvidence?: RuntimeNativeEvidenceProbe
+  nativeEvidence?: RuntimeNativeEvidenceProbe,
+  focusedPage?: Page
 ): Promise<RuntimeVariantResult> {
   const profiling = process.env.AI_SKIRMISH_PROFILE === "1";
   const variantStartedAt = performance.now();
-  const context = await browser.newContext();
+  const context = focusedPage?.context() ?? await browser.newContext();
   const checkpointPhases: {
     targetTick: number;
     advanceMs: number;
@@ -62,11 +63,12 @@ export async function runVariant(
   });
   const checkForFatalAiError = (tick: number) => {
     lastProgressTick = tick;
-    if (nativeEvidence && aiErrors.length)
+    if ((nativeEvidence || focusedPage) && aiErrors.length)
       throw new Error("runtime_focused_ai_error:" + variant.id + ":tick=" + tick + ":" + aiErrors[0]);
   };
   const run = async () => {
-    const page = await context.newPage();
+    const page = focusedPage ?? await context.newPage();
+    const sameRealm = !!focusedPage && /\/aota\/game(?:[?#]|$)/.test(page.url());
     const onSetupError = (error: Error) => {
       if (/\bruntime_(?:preset_|construction_not_applied:)/.test(error.message)) failSetup(error);
     };
@@ -85,16 +87,18 @@ export async function runVariant(
       profiling,
       aiErrors,
       debugProbe,
-      false,
+      sameRealm,
       (phase) => {
         currentPhase = phase;
-      }
+      },
+      !!focusedPage
     );
     page.off("pageerror", onSetupError);
     checkForFatalAiError(0);
     const advanceTo = (tick: number, index: number) => {
       currentPhase = `advance_to_tick_${tick}`;
-      return advanceRuntimeToTick(page, fixture, tick, index, nativeEvidence ? checkForFatalAiError : undefined);
+      return advanceRuntimeToTick(page, fixture, tick, index,
+        nativeEvidence || focusedPage ? checkForFatalAiError : undefined);
     };
     const setupMs = Math.round(performance.now() - variantStartedAt);
     const variantStart = projectRuntimeVariantStart(variant, initialBoundary, effectiveSeed, fixture.recipe.mapLabel);
@@ -346,11 +350,12 @@ export async function runVariant(
   };
   let watchdog: ReturnType<typeof setTimeout> | undefined;
   try {
-    if (!nativeEvidence) return await Promise.race([run(), fatalSetup]);
+    if (!nativeEvidence && !focusedPage) return await Promise.race([run(), fatalSetup]);
+    const configuredBudgetMs = nativeEvidence?.wallClockBudgetMs ?? 120_000;
     const wallClockBudgetMs =
       process.env.AI_SKIRMISH_DIAGNOSTIC_SHORT_TIMEOUT === "1"
-        ? Math.min(nativeEvidence.wallClockBudgetMs, 30_000)
-        : nativeEvidence.wallClockBudgetMs;
+        ? Math.min(configuredBudgetMs, 30_000)
+        : configuredBudgetMs;
     const deadline = new Promise<never>((_, reject) => {
       watchdog = setTimeout(() => {
         reject(
@@ -371,7 +376,7 @@ export async function runVariant(
     return await Promise.race([run(), fatalSetup, deadline]);
   } finally {
     clearTimeout(watchdog);
-    await context.close();
+    if (!focusedPage) await context.close();
   }
 }
 

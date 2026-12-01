@@ -10,8 +10,9 @@ import { assertRuntimePresetRoster } from "./skirmish-ai-runtime-preset-roster";
 import { assertRuntimeConstructionSetup } from "../construction/capture/skirmish-ai-runtime-construction-setup";
 import { installNativeRuntimeInputs } from "../contracts/skirmish-ai-native-runtime-inputs";
 import { installRuntimeErrorListeners } from "../runner/skirmish-ai-runtime-error-listeners";
+import { configureFocusedEconomy } from "./skirmish-ai-runtime-economy-launch";
 
-/** Installs bounded browser probes, launches the ordinary lobby, and verifies authored pre-tick state. */
+/** Installs bounded browser probes, starts a local match, and checks its authored pre-tick state. */
 export async function prepareRuntimeVariant(
   page: Page,
   fixture: RuntimeFixture,
@@ -23,7 +24,8 @@ export async function prepareRuntimeVariant(
   aiErrors: string[],
   debugProbe?: (page: Page, checkpointIndex: number) => Promise<void>,
   sameRealm = false,
-  onPhase?: (phase: string) => void
+  onPhase?: (phase: string) => void,
+  directEconomy = false
 ) {
   if (profiling) {
     await page.addInitScript(() => {
@@ -82,7 +84,8 @@ export async function prepareRuntimeVariant(
   const collectPageError = (error: Error) => browserErrors.push(error.message);
   page.on("console", collectConsoleError);
   page.on("pageerror", collectPageError);
-  await configureLobby(page, fixture, variant, sameRealm, onPhase);
+  if (directEconomy) await configureFocusedEconomy(page, fixture, variant, sameRealm, onPhase);
+  else await configureLobby(page, fixture, variant, sameRealm, onPhase);
   onPhase?.("install_runtime_accessor");
   try {
     await installRuntimeAccessor(page, process.env.AI_SKIRMISH_DIAGNOSTIC_SHORT_TIMEOUT === "1" ? 8_000 : 120_000);
