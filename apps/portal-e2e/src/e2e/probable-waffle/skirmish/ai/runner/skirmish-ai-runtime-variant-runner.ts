@@ -24,6 +24,8 @@ import {
 import { nativeEvidenceInterventionsPending } from "../evaluation/scenario/skirmish-ai-native-proof-window";
 import { advanceRuntimeFrames } from "./skirmish-ai-runtime-frame-driver";
 import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-service-deadline";
+import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-runtime-resource-service-evaluation";
+import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -122,6 +124,9 @@ export async function runVariant(
       process.env.AI_SKIRMISH_CAPTURE_MOVEMENT === "1" ||
       variant.captureConstruction === true ||
       applicableScenarioIds.some((id) => ["ECO-05", "ECO-06", "H-16"].includes(id));
+    const serviceRequirement = focusedPage && variant.resourceServiceBranch === "build"
+      ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredResourceService).find(Boolean)
+      : undefined;
     const productionHorizons = applicableScenarioIds.flatMap((id) => {
       const contract =
         fixture.assertions[id]?.requiredProductionContracts?.[variant.id] ??
@@ -233,7 +238,7 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe ||
+        (probe || serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -245,6 +250,7 @@ export async function runVariant(
           index === checkpointTicks.length - 1 ||
           terminal ||
           probe ||
+          serviceRequirement !== undefined ||
           variant.evidenceStop !== undefined ||
           beforeCheckpoint !== undefined ||
           process.env.AI_SKIRMISH_DIAGNOSTIC_CHECKPOINT_TRACE === "1";
@@ -271,6 +277,14 @@ export async function runVariant(
       if (terminal) {
         stopReason = "terminal_result";
         break;
+      }
+      if (serviceRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
+        const candidate = { ...variantStart, checkpoints, productionCapture };
+        if (evaluateRuntimeResourceService(serviceRequirement, candidate).length === 0 &&
+          evaluateServiceDelivery(serviceRequirement, candidate).length === 0) {
+          stopReason = "evidence_satisfied";
+          break;
+        }
       }
       if (probe && nativeEvidence && productionCapture) {
         const presetEvents = await collectRuntimePresetEvents(page, variant);

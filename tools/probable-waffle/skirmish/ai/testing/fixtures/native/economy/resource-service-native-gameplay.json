@@ -30,6 +30,7 @@
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "build",
+        "captureConstruction": true,
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "underserved-forest",
