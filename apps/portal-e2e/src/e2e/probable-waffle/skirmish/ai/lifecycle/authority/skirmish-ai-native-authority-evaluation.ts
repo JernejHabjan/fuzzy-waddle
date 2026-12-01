@@ -84,7 +84,7 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
       continue;
     }
     const raw = outcomesByCommand.get(commandId) ?? [];
-    const terminalTick = nativeCommandTerminalTick(raw, commandId);
+    const terminalTick = nativeCommandTerminalBoundary(raw, commandId)?.tick;
     const delayedHistory = id === "H-05" && branch === "uncertain";
     const reconciled =
       id === "H-10"
@@ -297,10 +297,10 @@ export function backlogFailures(
     outcomes.push(fact);
     outcomesByCommand.set(fact.outcome.commandId, outcomes);
   }
-  const terminalTicks = new Map(
+  const terminalBoundaries = new Map(
     heldAtPeak.map((id) => {
       const commandId = id.replace(/^command:/, "");
-      return [id, nativeCommandTerminalTick(outcomesByCommand.get(commandId) ?? [], commandId)] as const;
+      return [id, nativeCommandTerminalBoundary(outcomesByCommand.get(commandId) ?? [], commandId)] as const;
     })
   );
   const after = context.frames.find(
@@ -308,10 +308,11 @@ export function backlogFailures(
       frame.tick > releaseTick &&
       heldAtPeak.length > 0 &&
       heldAtPeak.every((id) => {
-        const terminalTick = terminalTicks.get(id);
+        const terminal = terminalBoundaries.get(id);
         return (
-          terminalTick !== undefined &&
-          terminalTick <= frame.tick &&
+          terminal !== undefined &&
+          terminal.tick <= frame.tick &&
+          terminal.sequence < frame.sequence &&
           !frame.decision.missionState?.authority.pendingCommandIds.includes(id)
         );
       })
@@ -324,10 +325,10 @@ export function backlogFailures(
 }
 
 /** A command may cover several actors; one actor's terminal callback cannot settle the shared command identity. */
-function nativeCommandTerminalTick(
+function nativeCommandTerminalBoundary(
   facts: ReturnType<typeof nativeScenarioContext>["facts"],
   commandId: string
-): number | undefined {
+): { tick: number; sequence: number } | undefined {
   const dispatched = facts.find(
     (fact) => fact.kind === "outcome" && fact.outcome.commandId === commandId && fact.outcome.kind === "dispatched"
   );
@@ -338,11 +339,13 @@ function nativeCommandTerminalTick(
     if (
       fact.kind !== "outcome" ||
       fact.outcome.commandId !== commandId ||
+      fact.sequence <= dispatched.sequence ||
       !["completed", "rejected", "failed", "cancelled"].includes(fact.outcome.kind)
     )
       continue;
     fact.outcome.actorIds.forEach((actorId) => terminalActors.add(actorId));
-    if ([...expectedActors].every((actorId) => terminalActors.has(actorId))) return fact.tick;
+    if ([...expectedActors].every((actorId) => terminalActors.has(actorId)))
+      return { tick: fact.tick, sequence: fact.sequence };
   }
   return undefined;
 }

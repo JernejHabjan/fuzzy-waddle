@@ -90,6 +90,7 @@ test("H-10 resumed income is measured from its own receipt release", () => {
     ["dispatched", "completed"].map((kind) => ({
       kind: "outcome",
       tick: kind === "dispatched" ? 500 : 1300,
+      sequence: kind === "dispatched" ? 500 : 1300,
       outcome: { commandId, kind, actorIds: ["worker"] }
     }))
   );
@@ -175,6 +176,28 @@ test("H-10 resumed income is measured from its own receipt release", () => {
     )
   };
   expect(backlogFailures("resumed", terminalAfterDrain, commands)).toContain(
+    "authority_backlog_did_not_drain_and_resume_native_work"
+  );
+  const sameTickAfterDecision = {
+    ...backlogContext,
+    facts: backlogContext.facts.map((entry) =>
+      entry.kind === "outcome" && entry.outcome.commandId === commands[0] && entry.outcome.kind === "completed"
+        ? { ...entry, tick: 1600, sequence: 1601 }
+        : entry
+    )
+  };
+  expect(backlogFailures("resumed", sameTickAfterDecision, commands)).toContain(
+    "authority_backlog_did_not_drain_and_resume_native_work"
+  );
+  const terminalBeforeDispatch = {
+    ...backlogContext,
+    facts: backlogContext.facts.map((entry) =>
+      entry.kind === "outcome" && entry.outcome.commandId === commands[0] && entry.outcome.kind === "completed"
+        ? { ...entry, tick: 400, sequence: 400 }
+        : entry
+    )
+  };
+  expect(backlogFailures("resumed", terminalBeforeDispatch, commands)).toContain(
     "authority_backlog_did_not_drain_and_resume_native_work"
   );
 });
