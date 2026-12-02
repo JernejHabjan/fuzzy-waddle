@@ -16,7 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [2, 4, 40, 80, 120],
+    "checkpointTicks": [20, 40, 80, 100, 114, 120, 140, 160, 192, 200, 240, 260, 312],
     "variants": [
       {
         "id": "economy-shared-budget",
@@ -26,7 +26,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Decision by 2, applied by 4; wood carry capacity is 3/trip (4 trips for >=10 wood) over ~10-tile round-trip on ai_focused_economy (26 ticks/trip -> 108 ticks, capped at 120; adjusted from 22-tick single-load estimate).",
+        "deadlineRationale": "Native wood credit was recorded at tick 260; the 312-tick ceiling leaves 20% headroom for the measured multi-trip delivery.",
         "presetWorld": {
           "fixtureId": "economy-shared-budget",
           "requireFactionRoster": true,
@@ -170,15 +170,11 @@
         "scenarioIds": ["ECO-05"],
         "repetitions": 1,
         "setupRationale": "Four workers plus two paid units leave two free slots in the eight-slot core, below the normal opening supply buffer. The paid queue, housing need and competing native obligations share the same 130-wood balance; the field, granary and producer avoid unrelated prerequisite setup.",
-        "timing": {
-          "decisionIntervalTicks": 2,
-          "tileMoveDurationMs": 100,
-          "gatherCooldownMs": 50
-        },
         "deadlines": {
-          "decisionTick": 2,
-          "applicationTick": 4
-        }
+          "decisionTick": 20,
+          "applicationTick": 40
+        },
+        "checkpointTicks": [20, 40, 80, 100, 114, 120, 140, 200, 240, 260, 312]
       },
       {
         "id": "economy-surplus-labor",
@@ -188,7 +184,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Decision by 2, applied by 4; wood carry capacity is 3/trip (4 trips for >=10 wood) over ~10-tile round-trip on ai_focused_economy (26 ticks/trip -> 108 ticks, capped at 120; adjusted from 22-tick single-load estimate).",
+        "deadlineRationale": "At native timing, the surplus-transfer branch is selected by tick 40 and wood credit arrives at tick 200; the 240-tick ceiling leaves 20% headroom.",
         "presetWorld": {
           "fixtureId": "economy-surplus-labor",
           "requireFactionRoster": true,
@@ -341,16 +337,12 @@
         },
         "scenarioIds": ["ECO-05"],
         "repetitions": 1,
-        "setupRationale": "Two workers share one two-slot food source. Five already-paid ranged units create a future housing shortfall while no wood is spendable; the food bank remains ample. The nearby wood source and drop-off permit one safe transfer.",
-        "timing": {
-          "decisionIntervalTicks": 2,
-          "tileMoveDurationMs": 100,
-          "gatherCooldownMs": 50
-        },
+        "setupRationale": "Two workers share one two-slot food source, with one additional worker tending the Field to sustain the food surplus. Five already-paid ranged units create a future housing shortfall while no wood is spendable; the food bank remains ample so one food gatherer can transfer safely to nearby wood.",
         "deadlines": {
-          "decisionTick": 2,
-          "applicationTick": 4
-        }
+          "decisionTick": 20,
+          "applicationTick": 40
+        },
+        "checkpointTicks": [20, 40, 120, 160, 200, 240]
       },
       {
         "id": "economy-poor-delivery",
@@ -360,7 +352,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Decision by 2, applied by 4; wood carry capacity is 3/trip (4 trips for >=10 wood) over ~10-tile round-trip on ai_focused_economy (26 ticks/trip -> 108 ticks, capped at 120; adjusted from 22-tick single-load estimate).",
+        "deadlineRationale": "The native opening selects the free worker for wood by tick 20; the 160-tick wood credit is covered by a 192-tick ceiling.",
         "presetWorld": {
           "fixtureId": "economy-poor-delivery",
           "requireFactionRoster": true,
@@ -436,26 +428,6 @@
               }
             },
             {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 32,
-                "y": 272,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 128,
-                "y": 192,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "congested-source",
               "actorName": "Minerals",
               "owner": null,
@@ -472,6 +444,26 @@
               "position": {
                 "x": 224,
                 "y": 272,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "worker-5",
+              "actorName": "TivaraWorkerMale",
+              "owner": 2,
+              "position": {
+                "x": 32,
+                "y": 272,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "worker-4",
+              "actorName": "TivaraWorkerMale",
+              "owner": 2,
+              "position": {
+                "x": 128,
+                "y": 192,
                 "z": 0
               }
             }
@@ -532,15 +524,11 @@
         "scenarioIds": ["H-16"],
         "repetitions": 1,
         "setupRationale": "Three workers compete for a two-slot mineral source; one free worker can be assigned to nearby wood. One grant precedes real credit. The Field, Granary and producer are present to avoid unrelated opening construction.",
-        "timing": {
-          "decisionIntervalTicks": 2,
-          "tileMoveDurationMs": 100,
-          "gatherCooldownMs": 50
-        },
         "deadlines": {
-          "decisionTick": 2,
-          "applicationTick": 4
-        }
+          "decisionTick": 20,
+          "applicationTick": 20
+        },
+        "checkpointTicks": [20, 40, 80, 100, 120, 160, 192]
       }
     ]
   },
@@ -551,14 +539,14 @@
       "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
         "economy-shared-budget": {
-          "latestTick": 120,
+          "latestTick": 312,
           "branch": "aggregate_budget",
           "resourceType": "wood",
           "minimumDelivered": 10,
           "requireZeroIncomeBeforeReceipt": true
         },
         "economy-surplus-labor": {
-          "latestTick": 120,
+          "latestTick": 240,
           "branch": "surplus_transfer",
           "resourceType": "wood",
           "minimumDelivered": 10,
@@ -572,7 +560,7 @@
       "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
         "economy-poor-delivery": {
-          "latestTick": 120,
+          "latestTick": 192,
           "branch": "poor_delivery",
           "resourceType": "wood",
           "minimumDelivered": 10,

@@ -11,18 +11,32 @@ import {
   resolveAiRuntimeTrainingTimeMs,
   validAiRuntimeTimingOverrides
 } from "../ai-runtime-timing-overrides";
-import { readAiRuntimeSceneConfig } from "../ai-runtime-scene-config";
-
-jest.mock("../ai-runtime-scene-config", () => ({
-  readAiRuntimeSceneConfig: jest.fn()
-}));
+import { AI_RUNTIME_BROWSER_TEST_CONFIG_KEY, AI_RUNTIME_BROWSER_TEST_HOST_KEY } from "../ai-runtime-browser-test-keys";
 
 describe("ai-runtime-timing-overrides", () => {
   const testGame = { id: "test-world" } as unknown as Phaser.Game;
   const ordinaryGame = { id: "ordinary-world" } as unknown as Phaser.Game;
 
-  beforeEach(() => {
-    jest.mocked(readAiRuntimeSceneConfig).mockReset();
+  const hostWindow = window as unknown as Record<string, unknown>;
+
+  afterEach(() => {
+    delete hostWindow[AI_RUNTIME_BROWSER_TEST_HOST_KEY];
+    window.sessionStorage.removeItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY);
+  });
+
+  it("reads session timing for the automated run and ignores invalid session timing", () => {
+    window.sessionStorage.setItem(
+      AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
+      JSON.stringify({ timing: { trainingTimeMs: 700 } })
+    );
+    expect(resolveAiRuntimeTrainingTimeMs(testGame, "TivaraMacemanMale", 5000)).toBe(700);
+    window.sessionStorage.setItem(
+      AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
+      JSON.stringify({ timing: { trainingTimeMs: 0 } })
+    );
+    expect(resolveAiRuntimeTrainingTimeMs(testGame, "TivaraMacemanMale", 5000)).toBe(5000);
+    window.sessionStorage.setItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY, "{not json");
+    expect(resolveAiRuntimeTrainingTimeMs(testGame, "TivaraMacemanMale", 5000)).toBe(5000);
   });
 
   it("validates bounded timing overrides and rejects invalid fields", () => {
@@ -45,26 +59,26 @@ describe("ai-runtime-timing-overrides", () => {
   });
 
   it("applies world-scoped timing overrides while leaving subsequent ordinary worlds on shipped defaults", () => {
-    jest.mocked(readAiRuntimeSceneConfig).mockImplementation((game) =>
-      game === testGame
-        ? ({
-            schemaVersion: 1,
-            enabled: true,
-            seed: 1,
-            startPaused: true,
-            timing: {
-              decisionIntervalTicks: 2,
-              constructionTimeMs: 1000,
-              trainingTimeMs: 1000,
-              productionTimeByActorMs: { TivaraMacemanMale: 1500 },
-              researchTimeMs: 1000,
-              tileMoveDurationMs: 100,
-              gatherCooldownMs: 50,
-              cropGrowthDurationMs: 10000
-            }
-          } as never)
-        : null
-    );
+    hostWindow[AI_RUNTIME_BROWSER_TEST_HOST_KEY] = {
+      interactive: true,
+      game: testGame,
+      config: {
+        schemaVersion: 1,
+        enabled: true,
+        seed: 1,
+        startPaused: true,
+        timing: {
+          decisionIntervalTicks: 2,
+          constructionTimeMs: 1000,
+          trainingTimeMs: 1000,
+          productionTimeByActorMs: { TivaraMacemanMale: 1500 },
+          researchTimeMs: 1000,
+          tileMoveDurationMs: 100,
+          gatherCooldownMs: 50,
+          cropGrowthDurationMs: 10000
+        }
+      }
+    };
 
     const baseProfile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
     expect(applyAiRuntimeProfileTiming(testGame, baseProfile).decisionIntervalTicks).toBe(2);

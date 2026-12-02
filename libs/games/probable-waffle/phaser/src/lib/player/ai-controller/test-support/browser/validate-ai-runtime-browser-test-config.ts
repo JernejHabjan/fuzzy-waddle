@@ -2,7 +2,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiRuntimeBrowserTestConfig } from "./ai-runtime-browser-test-config-contract";
 import { isRecord, hasOnlyKeys } from "../harness/fixtures/ai-runtime-fixture-values";
 import { validAiRuntimePresetWorld } from "../presets/validation/validate-ai-runtime-preset-world";
-import { validAiRuntimeTimingOverrides } from "./ai-runtime-timing-overrides";
+import { validAiRuntimeTimingOverrides } from "./ai-runtime-timing-overrides-contract";
 
 const resourceTypeKeys = Object.values(ResourceType);
 

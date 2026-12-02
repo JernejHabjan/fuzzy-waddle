@@ -15,10 +15,15 @@ export interface AiRuntimeBrowserTestHost {
   readonly game: Phaser.Game;
   readonly initialStateByPlayer: Readonly<Record<number, AiRuntimeBrowserInitialState>>;
   readonly presetApplication?: AiRuntimePresetApplication;
-  readonly captureRuntimeArtifact?: (playerNumber: number, tick: number, provenance: AiRuntimeReproProvenance) =>
-    Promise<AiRuntimeReproArtifact>;
-  readonly armIncidentCaptureProbe?: (sourceRevision: string, dirtySourceDigest: string | null) =>
-    ReturnType<typeof armAiRuntimeIncidentCaptureProbe>;
+  readonly captureRuntimeArtifact?: (
+    playerNumber: number,
+    tick: number,
+    provenance: AiRuntimeReproProvenance
+  ) => Promise<AiRuntimeReproArtifact>;
+  readonly armIncidentCaptureProbe?: (
+    sourceRevision: string,
+    dirtySourceDigest: string | null
+  ) => ReturnType<typeof armAiRuntimeIncidentCaptureProbe>;
   /** Read-only host-local authority capture, available only under the explicit production diagnostic opt-in. */
   readonly productionCapture?: {
     capture(playerNumber: number, latestTick?: number): AiRuntimeProductionSnapshot;

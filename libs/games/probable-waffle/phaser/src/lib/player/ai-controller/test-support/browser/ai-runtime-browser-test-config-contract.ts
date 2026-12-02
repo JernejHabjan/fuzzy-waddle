@@ -1,6 +1,6 @@
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiRuntimePresetWorld } from "../presets/setup/ai-runtime-preset-world";
-import type { AiRuntimeTimingOverrides } from "./ai-runtime-timing-overrides";
+import type { AiRuntimeTimingOverrides } from "./ai-runtime-timing-overrides-contract";
 
 /** Default starting resources for AI runtime scenarios when a scenario does not override startingResources. */
 export const AI_SCENARIO_DEFAULT_STARTING_RESOURCES: Readonly<Record<ResourceType, number>> = {
