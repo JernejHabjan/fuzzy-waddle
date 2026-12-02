@@ -406,9 +406,10 @@ export async function runVariant(
       }
       if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick && checkpoint.tick >= 40) {
         const selected = productionCapture.facts.filter((fact) => fact.kind === "decision_selected");
+        const failures = evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture });
         const expectedSelection = economyContract.branch === "aggregate_budget"
-          ? !evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture })
-              .includes("economy_budget_contention_not_exercised")
+          ? selected.length > 0 && !failures.includes("economy_native_history_missing") &&
+            !failures.includes("economy_budget_contention_not_exercised")
           : selected.some((fact) => fact.kind === "decision_selected" && fact.decision.acceptedIntents.some((intent) =>
               intent.kind === "assign_gatherers" && intent.resourceType === economyContract.resourceType &&
               (economyContract.branch !== "surplus_transfer" || intent.reasonCode.startsWith("economy:surplus_transfer"))
