@@ -296,7 +296,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Require the branch-specific budget or gather decision by tick 40 and its attributed delivery by tick 800. The travel and service allowance is provisional until runtime verification.",
+        "deadlineRationale": "Require the actual wood-transfer decision by tick 40 and a credited delivery from that worker by tick 800. The travel and service allowance and the 16\u00d716 layout remain provisional until runtime verification.",
         "presetWorld": {
           "fixtureId": "economy-surplus-labor",
           "requireFactionRoster": true,
@@ -306,18 +306,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
+                "x": 352,
+                "y": 240,
                 "z": 0
               }
             },
@@ -326,8 +316,8 @@
               "actorName": "Granary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -336,8 +326,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 128,
+                "y": 160,
                 "z": 0
               }
             },
@@ -346,8 +336,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 640,
-                "y": 480,
+                "x": 32,
+                "y": 208,
                 "z": 0
               }
             },
@@ -356,88 +346,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 320,
-                "y": 560,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 368,
-                "y": 560,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 416,
-                "y": 560,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 464,
-                "y": 560,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 320,
-                "y": 624,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 368,
-                "y": 624,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 416,
-                "y": 624,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 464,
-                "y": 624,
+                "x": 64,
+                "y": 224,
                 "z": 0
               }
             },
@@ -446,13 +356,41 @@
               "actorName": "CropsWheat",
               "owner": null,
               "position": {
-                "x": 896,
-                "y": 840,
+                "x": 64,
+                "y": 192,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "alternative-wood",
+              "actorName": "Tree1",
+              "owner": null,
+              "position": {
+                "x": 224,
+                "y": 272,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "wood-deposit",
+              "actorName": "WorkMill",
+              "owner": 2,
+              "position": {
+                "x": 96,
+                "y": 304,
                 "z": 0
               }
             }
           ],
-          "resourceGrants": [],
+          "resourceGrants": [
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 600,
+                "wood": 150
+              }
+            }
+          ],
           "resourceStarts": [
             {
               "playerNumber": 2,
@@ -465,13 +403,6 @@
             }
           ],
           "controls": [],
-          "productionRallies": [
-            {
-              "producerObjectName": "AnkGuard",
-              "owner": 2,
-              "targetFixtureActorId": "housing"
-            }
-          ],
           "existingActorBindings": [
             {
               "fixtureActorId": "main-producer",
@@ -492,13 +423,21 @@
               "sourceFixtureActorId": "food-source-0",
               "kind": "gather"
             }
+          ],
+          "queues": [
+            {
+              "producerFixtureActorId": "producer",
+              "actorName": "TivaraSlingshotFemale",
+              "count": 5
+            }
           ]
         },
         "scenarioIds": [
           "ECO-05"
         ],
         "repetitions": 1,
-        "setupRationale": "Two workers share one two-slot food source; its surplus bank allows one unloaded worker to transfer to wood."
+        "setupRationale": "Two workers share one two-slot food source. Five already-paid ranged units create a future housing shortfall while no wood is spendable; the food bank remains ample. The nearby wood source and drop-off permit one safe transfer.",
+        "mapLabel": "AI Focused Economy (test only)"
       },
       {
         "id": "economy-poor-delivery",

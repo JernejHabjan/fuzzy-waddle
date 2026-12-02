@@ -49,13 +49,18 @@ function fixture() {
       }))
     }
   } satisfies AiRuntimeProductionFact;
+  const applied = f.capture.facts.find((fact) => fact.kind === "outcome" && fact.outcome.kind === "applied");
+  const selectedIntent = selection.decision.acceptedIntents[0];
+  if (!applied || applied.kind !== "outcome" || !selectedIntent) throw new Error("economy_fixture_application_missing");
   const capture = {
     ...f.capture,
     gaps: [],
     droppedFactCount: 0,
     droppedSnapshotCount: 0,
     frontiers: { latestTick: 30, closedThroughTick: 30, requiredTicks: [30], intervals: [], gaps: [] },
-    facts: [read, selection, ...f.capture.facts.filter((fact) => fact.kind === "spatial_authority")]
+    facts: [read, selection, { ...applied, sequence: 3,
+      outcome: { ...applied.outcome, effectId: selectedIntent.effectId } },
+      ...f.capture.facts.filter((fact) => fact.kind === "spatial_authority")]
   };
   const variant = { productionCapture: capture, presetInitialOrderCount: 2, presetResourceGrantCount: 1 };
   return { variant, read };
@@ -146,6 +151,9 @@ test("economy history and required branch controls fail closed", () => {
   expect(evaluateRuntimeEconomy(contract, { ...f.variant, presetInitialOrderCount: 0 })).toContain(
     "economy_surplus_worker_transfer_missing"
   );
+  expect(evaluateRuntimeEconomy(contract, { ...f.variant, productionCapture: { ...f.variant.productionCapture,
+    facts: f.variant.productionCapture.facts.filter((fact) => fact.kind !== "outcome") } }))
+    .toContain("economy_surplus_worker_transfer_missing");
   expect(evaluateRuntimeEconomy({ ...contract, branch: "aggregate_budget" }, f.variant)).toContain(
     "economy_budget_contention_not_exercised"
   );
@@ -158,16 +166,7 @@ test("economy history and required branch controls fail closed", () => {
 });
 
 test("H-16 credits the worker assigned to restore delivery", () => {
-  const { variant: base } = fixture();
-  const applied = resourceServiceFixture().capture.facts.find((fact) =>
-    fact.kind === "outcome" && fact.outcome.kind === "applied"
-  );
-  const selected = base.productionCapture.facts.find((fact) => fact.kind === "decision_selected");
-  if (!applied || applied.kind !== "outcome" || !selected || selected.kind !== "decision_selected" ||
-    !selected.decision.acceptedIntents[0]) throw new Error("applied_command_fixture_missing");
-  const variant = { ...base, productionCapture: { ...base.productionCapture,
-    facts: [...base.productionCapture.facts, { ...applied, sequence: 3,
-      outcome: { ...applied.outcome, effectId: selected.decision.acceptedIntents[0].effectId } }] } };
+  const { variant } = fixture();
   const poorDelivery = { ...contract, branch: "poor_delivery" as const };
   expect(evaluateRuntimeEconomy(poorDelivery, variant)).not.toContain("economy_poor_delivery_job_not_restored");
   const unrelated = {

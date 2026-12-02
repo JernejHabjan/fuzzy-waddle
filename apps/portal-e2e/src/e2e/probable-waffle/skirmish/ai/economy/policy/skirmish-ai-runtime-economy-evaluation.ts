@@ -80,7 +80,7 @@ export function evaluateRuntimeEconomy(
     contention = false,
     transfer = false,
     fundedSelection = false;
-  const transferredWorkerIds = new Set<string>();
+  const transfers: { actorId: string; effectId: string; sequence: number }[] = [];
   for (const fact of facts) {
     if (fact.kind !== "decision_selected") continue;
     const input = fact.decision.input?.observation;
@@ -134,7 +134,7 @@ export function evaluateRuntimeEconomy(
         intent.resourceType === contract.resourceType &&
         intent.reasonCode.startsWith("economy:surplus_transfer")
       )
-        intent.actorIds.forEach((id) => transferredWorkerIds.add(id));
+        intent.actorIds.forEach((actorId) => transfers.push({ actorId, effectId: intent.effectId, sequence: fact.sequence }));
     }
   }
   if (!selections) failures.push("economy_decisions_missing");
@@ -144,7 +144,13 @@ export function evaluateRuntimeEconomy(
     contract.branch === "surplus_transfer" &&
     (!variant.presetInitialOrderCount ||
       !transfer ||
-      !receipts.some((receipt) => receipt.actorId !== null && transferredWorkerIds.has(receipt.actorId)))
+      !transfers.some((assignment) => facts.some((fact) =>
+        fact.kind === "outcome" && fact.outcome.kind === "applied" &&
+        fact.outcome.effectId === assignment.effectId && fact.outcome.actorIds.includes(assignment.actorId) &&
+        fact.sequence > assignment.sequence && receipts.some((receipt) =>
+          receipt.actorId === assignment.actorId && receipt.fact.sequence > fact.sequence
+        )
+      )))
   )
     failures.push("economy_surplus_worker_transfer_missing");
   if (contract.branch === "poor_delivery") {
