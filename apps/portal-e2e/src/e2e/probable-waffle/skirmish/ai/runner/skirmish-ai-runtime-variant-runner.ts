@@ -347,6 +347,9 @@ export async function runVariant(
         }
         // These are fixed absolute boundaries, not renewed by unrelated activity or retries.
         const expired = failures.filter((failure) =>
+          ["resource_recovery_nearly_depleted_source_missing", "resource_recovery_loaded_before_loss_missing",
+            "resource_recovery_carried_credit_before_loss", "resource_recovery_carried_credit_duplicate_or_unidentified",
+            "resource_recovery_rebuild_loop"].includes(failure) ||
           (checkpoint.tick >= 400 && failure === "resource_recovery_carried_credit_not_rescued") ||
           (checkpoint.tick >= 800 && ["resource_recovery_compatible_source_not_resumed",
             "resource_recovery_crop_not_delivered"].includes(failure))

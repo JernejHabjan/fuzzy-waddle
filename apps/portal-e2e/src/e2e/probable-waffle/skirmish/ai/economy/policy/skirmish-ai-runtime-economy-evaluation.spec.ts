@@ -216,6 +216,9 @@ test("recovery binds the rescued pack to one transfer after the drop-off loss", 
     .toContain("resource_recovery_carried_credit_not_rescued");
   expect(evaluate([loaded, delivered, { ...delivered, sequence: 41 }]))
     .toContain("resource_recovery_carried_credit_duplicate_or_unidentified");
+  expect(evaluate([loaded, delivered, { ...delivered, sequence: 41,
+    spatial: { ...delivered.spatial, transferId: 99 } }]))
+    .toContain("resource_recovery_carried_credit_duplicate_or_unidentified");
   expect(evaluate([loaded, { ...delivered, sequence: 30, tick: 14 }, delivered]))
     .toContain("resource_recovery_carried_credit_before_loss");
 });
