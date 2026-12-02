@@ -17,6 +17,7 @@ export function evaluateRuntimeEconomy(
     capture.droppedFactCount ||
     capture.droppedSnapshotCount ||
     capture.startedTick !== 0 ||
+    capture.frontiers?.gaps.some((gap) => gap !== "production_frontier_not_closed") ||
     observedThrough === undefined || observedThrough < 0 ||
     !capture.snapshots.some((snapshot) => snapshot.tick >= observedThrough)
   ) {

@@ -69,7 +69,8 @@ test("a closed evidence prefix can finish before the outer deadline", () => {
   const last = { ...originalLast, tick: 550 };
   const coverage = variant.productionEvidenceV2.coverage;
   if (!coverage) throw new Error("coverage_fixture_missing");
-  const evidence = { ...variant.productionEvidenceV2, coverage: { ...coverage, closedThroughTick: 550 } };
+  const evidence = { ...variant.productionEvidenceV2, gaps: ["production_frontier_not_closed"],
+    coverage: { ...coverage, closedThroughTick: 550, gaps: ["production_frontier_not_closed"] } };
   expect(evaluateRuntimeSupplyRecovery(requirement, {
     ...variant, checkpoints: [first, last], productionEvidenceV2: evidence
   })).toEqual([]);

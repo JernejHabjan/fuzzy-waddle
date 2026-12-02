@@ -40,12 +40,14 @@ export function evaluateRuntimeSupplyRecovery(
   }
   const evidence = variant.productionEvidenceV2;
   const observedThrough = Math.min(variant.checkpoints.at(-1)?.tick ?? requirement.latestTick, requirement.latestTick);
+  const unexpectedGap = (gap: string) =>
+    gap !== "production_frontier_not_closed" || observedThrough >= requirement.latestTick;
   if (
     !evidence?.setup ||
     !evidence.coverage ||
     (evidence.coverage.closedThroughTick ?? -1) < observedThrough ||
-    evidence.coverage.gaps.length ||
-    evidence.gaps.length ||
+    evidence.coverage.gaps.some(unexpectedGap) ||
+    evidence.gaps.some(unexpectedGap) ||
     evidence.failures.length ||
     evidence.lifecycle.gaps.length ||
     evidence.lifecycle.failures.length
