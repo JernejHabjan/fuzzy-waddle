@@ -157,6 +157,35 @@ test("economy history and required branch controls fail closed", () => {
   ).toEqual(["economy_native_history_missing"]);
 });
 
+test("H-16 credits the worker assigned to restore delivery", () => {
+  const { variant: base } = fixture();
+  const applied = resourceServiceFixture().capture.facts.find((fact) =>
+    fact.kind === "outcome" && fact.outcome.kind === "applied"
+  );
+  const selected = base.productionCapture.facts.find((fact) => fact.kind === "decision_selected");
+  if (!applied || applied.kind !== "outcome" || !selected || selected.kind !== "decision_selected" ||
+    !selected.decision.acceptedIntents[0]) throw new Error("applied_command_fixture_missing");
+  const variant = { ...base, productionCapture: { ...base.productionCapture,
+    facts: [...base.productionCapture.facts, { ...applied, sequence: 3,
+      outcome: { ...applied.outcome, effectId: selected.decision.acceptedIntents[0].effectId } }] } };
+  const poorDelivery = { ...contract, branch: "poor_delivery" as const };
+  expect(evaluateRuntimeEconomy(poorDelivery, variant)).not.toContain("economy_poor_delivery_job_not_restored");
+  const unrelated = {
+    ...variant.productionCapture,
+    facts: variant.productionCapture.facts.map((fact): AiRuntimeProductionFact =>
+      fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service" &&
+      fact.spatial.phase === "resource_credit"
+        ? { ...fact, spatial: { ...fact.spatial, source: { ...fact.spatial.source, actorId: "unrelated-worker" } } }
+        : fact
+    )
+  };
+  expect(evaluateRuntimeEconomy(poorDelivery, { ...variant, productionCapture: unrelated }))
+    .toContain("economy_poor_delivery_job_not_restored");
+  expect(evaluateRuntimeEconomy(poorDelivery, { ...variant, productionCapture: { ...variant.productionCapture,
+    facts: variant.productionCapture.facts.filter((fact) => fact.kind !== "outcome") } }))
+    .toContain("economy_poor_delivery_job_not_restored");
+});
+
 test("recovery cannot accept a scheduled loss or bank balance without loaded-cargo native history", () => {
   const f = fixture();
   const requirement = {

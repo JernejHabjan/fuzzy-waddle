@@ -149,14 +149,22 @@ export function evaluateRuntimeEconomy(
     failures.push("economy_surplus_worker_transfer_missing");
   if (contract.branch === "poor_delivery") {
     if (!variant.presetResourceGrantCount) failures.push("economy_grant_control_missing");
-    const assigned = facts.some(
-      (fact) =>
-        fact.kind === "decision_selected" &&
-        fact.decision.acceptedIntents.some(
-          (intent) => intent.kind === "assign_gatherers" && intent.resourceType === contract.resourceType
-        )
+    const assignments = facts.flatMap((fact) =>
+      fact.kind === "decision_selected"
+        ? fact.decision.acceptedIntents.flatMap((intent) =>
+            intent.kind === "assign_gatherers" && intent.resourceType === contract.resourceType
+              ? intent.actorIds.map((actorId) => ({ actorId, effectId: intent.effectId, sequence: fact.sequence }))
+              : []
+          )
+        : []
     );
-    if (!assigned) failures.push("economy_poor_delivery_job_not_restored");
+    if (!assignments.some((assignment) => facts.some((fact) =>
+      fact.kind === "outcome" && fact.outcome.kind === "applied" &&
+      fact.outcome.effectId === assignment.effectId && fact.outcome.actorIds.includes(assignment.actorId) &&
+      fact.sequence > assignment.sequence && receipts.some((receipt) =>
+        receipt.actorId === assignment.actorId && receipt.fact.sequence > fact.sequence
+      )
+    ))) failures.push("economy_poor_delivery_job_not_restored");
   }
   return [...new Set(failures)];
 }
