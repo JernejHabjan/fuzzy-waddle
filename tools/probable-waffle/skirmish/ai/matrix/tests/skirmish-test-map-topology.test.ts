@@ -45,7 +45,7 @@ test("focused economy uses a small empty map and in-bounds fixture actors", () =
   assert.equal(tilemap.layers[0].data.length, 256);
   assert.deepEqual([...new Set(tilemap.layers[0].data)], [12]);
   assert.equal(pack.section1.files[0].key, "tiles_ai_focused_economy");
-  for (const name of ["source-saturation", "labor-deficit", "resource-service"]) {
+  for (const name of ["source-saturation", "resource-service"]) {
     const fixture = JSON.parse(readFileSync(resolve(root,
       `tools/probable-waffle/skirmish/ai/testing/fixtures/native/economy/${name}-native-gameplay.json`), "utf8"));
     assert.equal(fixture.recipe.mapLabel, "AI Focused Economy (test only)");

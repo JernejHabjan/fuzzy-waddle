@@ -58,7 +58,7 @@ export function runPureJestWithScenarioEvidence({
   scenarioIds,
   cases = [],
   projects = ["gameplay", "phaser"],
-  testNamePattern
+  testNamePattern = undefined
 }) {
   const temporaryDirectory = mkdtempSync(join(tmpdir(), "fuzzy-waddle-ai-pure-"));
   try {

@@ -49,9 +49,16 @@ function fixture() {
       }))
     }
   } satisfies AiRuntimeProductionFact;
-  const applied = f.capture.facts.find((fact) => fact.kind === "outcome" && fact.outcome.kind === "applied");
   const selectedIntent = selection.decision.acceptedIntents[0];
-  if (!applied || applied.kind !== "outcome" || !selectedIntent) throw new Error("economy_fixture_application_missing");
+  if (!selectedIntent || selectedIntent.kind !== "assign_gatherers")
+    throw new Error("economy_fixture_application_missing");
+  const applied = f.capture.facts.find(
+    (fact) =>
+      fact.kind === "outcome" &&
+      fact.outcome.kind === "applied" &&
+      selectedIntent.actorIds.every((id) => fact.outcome.actorIds.includes(id))
+  );
+  if (!applied || applied.kind !== "outcome") throw new Error("economy_fixture_application_missing");
   const capture = {
     ...f.capture,
     gaps: [],

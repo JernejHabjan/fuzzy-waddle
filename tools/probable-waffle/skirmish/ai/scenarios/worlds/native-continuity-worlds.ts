@@ -196,9 +196,20 @@ function economySequence(faction, branch) {
       owner: 2,
       position: { x: 1088, y: 768, z: 0 }
     });
-    if (branch === "congested")
-      for (const role of ["ai-worker-3", "ai-worker-4", "ai-worker-5", "ai-worker-6"])
+    if (branch === "congested") {
+      const workerName = faction === "Skaduwee" ? "SkaduweeWorkerMale" : "TivaraWorkerMale";
+      for (const [index, role] of ["ai-worker-3", "ai-worker-4", "ai-worker-5", "ai-worker-6"].entries()) {
+        if (!world.actors.some((actor) => actor.fixtureActorId === role)) {
+          world.actors.push({
+            fixtureActorId: role,
+            actorName: workerName,
+            owner: 2,
+            position: { x: 256 + index * 32, y: 272, z: 0 }
+          });
+        }
         world.initialOrders.push({ workerFixtureActorId: role, sourceFixtureActorId: "spare-tree", kind: "gather" });
+      }
+    }
   }
   return world;
 }

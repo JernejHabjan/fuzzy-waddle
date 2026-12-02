@@ -257,7 +257,13 @@ describe("AI food infrastructure", () => {
     if (!opening) throw new Error("opening_state_missing");
     expect(opening.plan.steps.find((step) => step.stepId === "step:opening:sustainable-food")?.state)
       .not.toBe("completed");
-    const restored = observation(1, 2);
+    const baseRestored = observation(1, 2);
+    const restored = {
+      ...baseRestored,
+      actors: baseRestored.actors.map((actor) =>
+        actor.objectName === ObjectNames.Granary ? { ...actor, objectName: ObjectNames.TivaraGranary } : actor
+      )
+    };
     const resumed = manager.propose({ ...restored, tick: 220 }, { ...initial, opening });
     expect(resumed.statePatch?.opening?.plan.steps.find((step) => step.stepId === "step:opening:sustainable-food")?.state)
       .toBe("completed");
