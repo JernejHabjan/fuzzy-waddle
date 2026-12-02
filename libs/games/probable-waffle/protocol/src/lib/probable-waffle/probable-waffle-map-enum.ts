@@ -15,6 +15,6 @@ export enum ProbableWaffleMapEnum {
   AiMultiplayer = 5,
   /** Test-owned frozen river-crossing terrain for navigation, combat and scouting cases; never offered as an ordinary public choice. */
   AiBridgeCrossing = 6,
-  /** Small private test map for focused gather-order cases. */
-  AiFocusedGather = 7
+  /** Small private map for focused economy cases. */
+  AiFocusedEconomy = 7
 }

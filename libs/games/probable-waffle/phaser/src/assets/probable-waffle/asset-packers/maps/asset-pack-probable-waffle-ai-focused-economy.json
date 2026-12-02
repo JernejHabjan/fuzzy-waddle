@@ -2,10 +2,10 @@
   "section1": {
     "files": [
       {
-        "url": "assets/probable-waffle/tilemaps/ai_focused_gather.json",
-        "path": "assets/probable-waffle/tilemaps/ai_focused_gather.json",
+        "url": "assets/probable-waffle/tilemaps/ai_focused_economy.json",
+        "path": "assets/probable-waffle/tilemaps/ai_focused_economy.json",
         "type": "tilemapTiledJSON",
-        "key": "tiles_ai_focused_gather"
+        "key": "tiles_ai_focused_economy"
       },
       {
         "url": "assets/probable-waffle/tilesets/tiles.png",

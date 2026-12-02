@@ -6,13 +6,13 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiFocusedGather",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Focused Gather (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 100,
     "fixedStepFrames": true,

@@ -31,24 +31,24 @@ test("frozen JSON hashes ignore checkout line endings while rejecting changed co
   assert.throws(() => parseFrozenJson(text.replace("true", "false"), digest, "fixture"), /changed intentionally/);
 });
 
-test("focused gathering uses a small empty map and in-bounds fixture actors", () => {
-  const map = contract.maps.find((candidate) => candidate.id === "ai-focused-gather");
+test("focused economy uses a small empty map and in-bounds fixture actors", () => {
+  const map = contract.maps.find((candidate) => candidate.id === "ai-focused-economy");
   assert.ok(map);
   const scene = frozenJson(map.scene, map.sceneSha256);
   const tilemap = frozenJson(map.tilemap, map.tilemapSha256);
   const pack = frozenJson(`${map.assetPackDirectory}/${map.assetPack}`, map.assetPackSha256);
-  assert.equal(scene.settings.sceneKey, "MapAiFocusedGather");
+  assert.equal(scene.settings.sceneKey, "MapAiFocusedEconomy");
   assert.deepEqual(scene.displayList.map((entry) => entry.label), ["tilemap_level_1", "spawn_1", "spawn_2"]);
   assert.deepEqual(scene.displayList.slice(1).map((entry) => entry["EditorOwner.owner_id"]), ["1", "2"]);
   assert.equal(tilemap.width, 16);
   assert.equal(tilemap.height, 16);
   assert.equal(tilemap.layers[0].data.length, 256);
   assert.deepEqual([...new Set(tilemap.layers[0].data)], [12]);
-  assert.equal(pack.section1.files[0].key, "tiles_ai_focused_gather");
-  for (const name of ["source-saturation", "labor-deficit"]) {
+  assert.equal(pack.section1.files[0].key, "tiles_ai_focused_economy");
+  for (const name of ["source-saturation", "labor-deficit", "resource-service"]) {
     const fixture = JSON.parse(readFileSync(resolve(root,
       `tools/probable-waffle/skirmish/ai/testing/fixtures/native/economy/${name}-native-gameplay.json`), "utf8"));
-    assert.equal(fixture.recipe.mapLabel, "AI Focused Gather (test only)");
+    assert.equal(fixture.recipe.mapLabel, "AI Focused Economy (test only)");
     for (const actor of fixture.recipe.variants[0].presetWorld.actors) {
       const { x, y } = actor.position;
       const tileX = Math.floor(((x - 32) / 32 + y / 16) / 2);
@@ -56,6 +56,15 @@ test("focused gathering uses a small empty map and in-bounds fixture actors", ()
       assert.ok(tileX >= 0 && tileX < 16 && tileY >= 0 && tileY < 16, actor.fixtureActorId);
     }
   }
+  const service = JSON.parse(readFileSync(resolve(root,
+    "tools/probable-waffle/skirmish/ai/testing/fixtures/native/economy/resource-service-native-gameplay.json"), "utf8"));
+  const tile = ({ x, y }) => ({ x: Math.floor(((x - 32) / 32 + y / 16) / 2),
+    y: Math.floor((-(x - 32) / 32 + y / 16) / 2) });
+  const actors = service.recipe.variants[1].presetWorld.actors;
+  const at = (id) => tile(actors.find((actor) => actor.fixtureActorId === id).position);
+  const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  assert.ok(distance(at("forest"), at("remote-mill")) > 10);
+  assert.ok(distance(at("forest"), at("local-mill")) <= 10);
 });
 
 test("continuous victory uses frozen bridge terrain without inherited campaign armies", () => {

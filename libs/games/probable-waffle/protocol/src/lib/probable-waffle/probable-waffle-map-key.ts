@@ -8,5 +8,5 @@ export type ProbableWaffleMapKey =
   | "MapEmberEnclave"
   | "MapAiOpenEconomy"
   | "MapAiMultiplayer"
-  | "MapAiFocusedGather"
+  | "MapAiFocusedEconomy"
   | "MapAiBridgeCrossing";

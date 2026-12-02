@@ -7,7 +7,7 @@ Test-owned open-economy, bridge-crossing and three-spawn multiplayer maps are co
 `MapAiOpenEconomy` has two owned spawns, neutral Tree6 wood/stone/minerals and flat grass tiles; food comes from normal faction construction. Ordinary map browsing and matchmaking exclude test maps; the explicit local runtime-test lobby can select them. Some recipes still use mutable shipped maps. The manifest and
 identify each actual selection; [coverage status](./coverage-status.md) records executed outcomes and their limits. Static contracts alone do not prove physical path, placement or transport outcomes. Natural playtests on the latest shipped maps remain a separate compatibility signal.
 
-`MapAiFocusedGather` is a 16×16 grass map with two spawn markers and no map-authored resources. The ECO-03 and ECO-04 native fixtures add only their own workers and sources. Its topology and asset pack are frozen alongside the other test maps; the independently authored runtime cases still need their own execution evidence.
+`MapAiFocusedEconomy` is a 16×16 grass map with two spawn markers and no map-authored resources. The ECO-01 through ECO-04 native fixtures supply their own actors and sources. Its topology and asset pack are frozen alongside the other test maps; the independently authored runtime cases still need their own execution evidence.
 
 ## Target map set
 

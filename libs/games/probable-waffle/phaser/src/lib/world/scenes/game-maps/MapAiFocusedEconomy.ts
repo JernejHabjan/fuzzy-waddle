@@ -3,16 +3,16 @@ import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorOwner from "../editor-components/EditorOwner";
 
-/** Small empty test map: scenarios supply their own sources, orders and workers. */
-export default class MapAiFocusedGather extends GameProbableWaffleScene {
+/** Small empty economy test map: scenarios supply their own sources, orders and workers. */
+export default class MapAiFocusedEconomy extends GameProbableWaffleScene {
   public declare tilemap: Phaser.Tilemaps.Tilemap;
 
   constructor() {
-    super("MapAiFocusedGather");
+    super("MapAiFocusedEconomy");
   }
 
   editorCreate(): void {
-    const tilemap = this.add.tilemap("tiles_ai_focused_gather");
+    const tilemap = this.add.tilemap("tiles_ai_focused_economy");
     tilemap.addTilesetImage("tiles", "tiles_1");
     tilemap.createLayer("TileMap_level_1", ["tiles"], 0, 0);
     const first = new Spawn(this, 32, 400);

@@ -212,17 +212,17 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
     },
     lighting: { ambientColor: 0xe6edf5 }
   },
-  [ProbableWaffleMapEnum.AiFocusedGather]: {
-    id: ProbableWaffleMapEnum.AiFocusedGather,
+  [ProbableWaffleMapEnum.AiFocusedEconomy]: {
+    id: ProbableWaffleMapEnum.AiFocusedEconomy,
     devOnly: true,
     testOnly: true,
-    name: "AI Focused Gather (test only)",
+    name: "AI Focused Economy (test only)",
     loader: {
-      mapSceneKey: "MapAiFocusedGather",
-      mapLoaderAssetPackPath: "asset-pack-probable-waffle-ai-focused-gather.json"
+      mapSceneKey: "MapAiFocusedEconomy",
+      mapLoaderAssetPackPath: "asset-pack-probable-waffle-ai-focused-economy.json"
     },
     presentation: {
-      description: "Small empty map for focused gather-order scenarios",
+      description: "Small empty map for focused economy scenarios",
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
     },
     mapInfo: {
