@@ -234,6 +234,12 @@ export async function runVariant(
           variantStart.presetInitialQueueItems.map((item) => item.itemId)
         );
         if (failure) throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:${failure}`);
+        const replacement = checkpoint.ownedConstruction.find((actor) => actor.objectName === "Olival" &&
+          actor.actorId !== variantStart.presetCreatedActorIds["original-house"]);
+        if (checkpoint.tick >= 100 && !replacement)
+          throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:replacement_site_missing`);
+        if (checkpoint.tick >= 400 && (!replacement || replacement.progress < 100))
+          throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:replacement_not_complete`);
       }
       if (focusedPage && applicableScenarioIds.includes("ECO-07")) {
         const failure = queuedSupplyDecisionFailure(variant.supplyBranch, checkpoint);
@@ -255,7 +261,7 @@ export async function runVariant(
       const recoveryLossBoundary = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick === 180;
       const recoveryProbe = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick >= 180;
       const supplyRecoveryProbe = focusedPage && applicableScenarioIds.includes("H-18") &&
-        variant.supplyBranch === "prebuild" && checkpoint.tick >= 400;
+        variant.supplyBranch === "prebuild" && checkpoint.tick >= 100;
       const economyContract = focusedPage
         ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredEconomyContracts?.[variant.id]).find(Boolean)
         : undefined;
@@ -371,7 +377,13 @@ export async function runVariant(
         const presetEvents = await collectRuntimePresetEvents(page, variant);
         const report = buildRuntimeProductionReport(productionCapture, initialBoundary.presetApplication ?? undefined);
         const candidate = { ...variantStart, ...report, checkpoints, perturbations: [...perturbations, ...presetEvents] };
-        if (evaluateRuntimeSupplyRecovery(supplyRecoveryRequirement, candidate).length === 0) {
+        const failures = evaluateRuntimeSupplyRecovery(supplyRecoveryRequirement, candidate);
+        const paidIds = new Set(variantStart.presetInitialQueueItems.map((item) => item.itemId));
+        if (productionCapture.facts.some((fact) => fact.kind === "queue_mutation" &&
+          fact.mutation.operation === "cancel_remove" && fact.mutation.phase === "after" &&
+          fact.mutation.item?.itemId && paidIds.has(fact.mutation.item.itemId)))
+          throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:paid_queue_cancelled`);
+        if (failures.length === 0) {
           acceptedPresetEvents = presetEvents;
           stopReason = "evidence_satisfied";
           break;
