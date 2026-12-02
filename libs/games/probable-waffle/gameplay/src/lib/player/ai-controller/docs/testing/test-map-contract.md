@@ -9,6 +9,8 @@ identify each actual selection; [coverage status](./coverage-status.md) records 
 
 `MapAiFocusedEconomy` is a 16×16 grass map with two spawn markers and no map-authored resources. Focused economy fixtures supply their own actors and sources. ECO-04 is a planner case; retained labor integrations cover applied gather orders and physical delivery. The map and authored runtime cases still need their own execution evidence.
 
+ECO-05 and H-16 stage their wood source and drop-off explicitly. The shared-budget case starts with four workers, two paid production items, paid research and a 130-wood balance; the transfer case starts with two food workers and five paid ranged items. H-16 starts with three workers at a two-slot mineral source, one free worker, and a grant before any wood delivery. ECO-06 starts its crop at 80% growth but still requires native tending, harvesting and credit. These layouts and their travel/observation deadlines are authored candidates, not measured bounds. ECO-08 retains both real faction starts on the 50×50 opening map.
+
 ## Target map set
 
 | Test map           | Preserve                                                                                                    | Main uses                                                                                  |
