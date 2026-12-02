@@ -8,24 +8,22 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
     "checkpointTicks": [
       20,
+      40,
       300,
-      600,
-      1000,
-      1600,
-      2200,
-      3000
+      500,
+      600
     ],
     "variants": [
       {
@@ -33,7 +31,7 @@
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "queued-housing",
-        "deadlineRationale": "The first decision must apply the paid housing site before queued production can block.",
+        "deadlineRationale": "First decision and paid command by tick 20, site observed by 40 before the first 100-tick paid unit could finish, and completed housing by tick 500. The house needs 200 uninterrupted work ticks; travel and scheduling allowances are provisional until runtime verification.",
         "scenarioIds": [
           "ECO-07"
         ],
@@ -51,8 +49,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -61,8 +59,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 512,
-                "y": 832,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -71,8 +69,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 544,
-                "y": 856,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -81,8 +79,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 880,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -91,8 +89,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 904,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
@@ -101,8 +99,8 @@
               "actorName": "Granary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -111,8 +109,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             }
@@ -165,8 +163,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -175,8 +173,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 512,
-                "y": 832,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -185,8 +183,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 544,
-                "y": 856,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -195,8 +193,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 880,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -205,8 +203,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 904,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
@@ -215,8 +213,8 @@
               "actorName": "Olival",
               "owner": 2,
               "position": {
-                "x": 320,
-                "y": 832,
+                "x": 160,
+                "y": 304,
                 "z": 0
               }
             },
@@ -225,8 +223,8 @@
               "actorName": "Granary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -235,8 +233,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             }
@@ -267,7 +265,7 @@
   },
   "assertions": {
     "ECO-07": {
-      "maximumTick": 3000,
+      "maximumTick": 600,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
       "requiredAiFactions": [
@@ -275,7 +273,7 @@
       ],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 3,
-        "latestTick": 3000,
+        "latestTick": 600,
         "housingObjectName": "Olival"
       },
       "requireSupplyControl": true

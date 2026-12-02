@@ -244,6 +244,12 @@ export async function runVariant(
       if (focusedPage && applicableScenarioIds.includes("ECO-07")) {
         const failure = queuedSupplyDecisionFailure(variant.supplyBranch, checkpoint);
         if (failure) throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:${failure}`);
+        if (variant.supplyBranch === "prebuild" && checkpoint.tick >= 40) {
+          const house = checkpoint.ownedConstruction.find((actor) => actor.objectName === "Olival");
+          if (!house) throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:housing_site_missing`);
+          if (checkpoint.tick >= 500 && house.progress < 100)
+            throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:housing_not_complete`);
+        }
       }
       if (focusedPage && applicableScenarioIds.includes("ECO-08")) {
         const failure = openingWorkerFailure(variantStart.initialWorkerCount, checkpoint) ?? openingIncomeFailure(checkpoints);

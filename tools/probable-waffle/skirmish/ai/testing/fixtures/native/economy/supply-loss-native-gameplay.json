@@ -8,13 +8,13 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
@@ -52,8 +52,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -62,8 +62,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 656,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -72,8 +72,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 680,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -82,8 +82,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 640,
-                "y": 704,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -92,8 +92,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 672,
-                "y": 728,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
@@ -102,8 +102,8 @@
               "actorName": "Granary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -112,8 +112,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             },
@@ -122,8 +122,8 @@
               "actorName": "Olival",
               "owner": 2,
               "position": {
-                "x": 960,
-                "y": 1120,
+                "x": 160,
+                "y": 304,
                 "z": 0
               }
             }
@@ -194,8 +194,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -204,8 +204,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 656,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -214,8 +214,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 680,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -224,8 +224,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 640,
-                "y": 704,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -234,8 +234,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 672,
-                "y": 728,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
@@ -244,8 +244,8 @@
               "actorName": "Granary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -254,8 +254,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             },
@@ -264,8 +264,8 @@
               "actorName": "Olival",
               "owner": 2,
               "position": {
-                "x": 960,
-                "y": 1120,
+                "x": 160,
+                "y": 304,
                 "z": 0
               }
             }
