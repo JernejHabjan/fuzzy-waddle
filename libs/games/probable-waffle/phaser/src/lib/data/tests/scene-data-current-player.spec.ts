@@ -34,13 +34,12 @@ describe("getCurrentPlayerNumber", () => {
     const send = jest.fn();
     const communicator = { playerChanged: { send } };
     const actor = {
-      getData: () =>
-        ({
-          components: new Map([
-            [IdComponent, { id: "enemy-actor" }],
-            [OwnerComponent, { getOwner: () => 2 }]
-          ])
-        })
+      getData: () => ({
+        components: new Map<unknown, unknown>([
+          [IdComponent, { id: "enemy-actor" }],
+          [OwnerComponent, { getOwner: () => 2 }]
+        ])
+      })
     };
     const scene = Object.create(GameProbableWaffleScene.prototype);
     Object.defineProperties(scene, {
@@ -102,7 +101,7 @@ describe("getCurrentPlayerNumber", () => {
     sendPlayerStateEvent(
       scene,
       "housing.removed",
-      { playerStateData: { housing: { maxHousing: 10 } } },
+      { playerStateData: { housing: { currentHousing: 0, maxHousing: 10 } } },
       2
     );
 
@@ -127,7 +126,9 @@ describe("getCurrentPlayerNumber", () => {
 
     try {
       expect(() =>
-        sendPlayerStateEvent(scene, "housing.removed", { playerStateData: { housing: { maxHousing: 10 } } })
+        sendPlayerStateEvent(scene, "housing.removed", {
+          playerStateData: { housing: { currentHousing: 0, maxHousing: 10 } }
+        })
       ).not.toThrow();
       expect(warning).not.toHaveBeenCalled();
     } finally {

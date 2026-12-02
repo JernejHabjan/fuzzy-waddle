@@ -32,6 +32,7 @@ import { TendableComponent } from "../entity/components/tendable/tendable-compon
 import { ConvertibleComponent } from "../entity/components/convertible-component";
 import { actorPrefabs } from "./actor-prefabs";
 import { QueueComponent } from "../entity/components/queue/queue-component";
+import { MovementOccupancyService } from "../world/services/movement-occupancy.service";
 
 export class ActorManager {
   public static actorMap = actorPrefabs;
@@ -43,8 +44,12 @@ export class ActorManager {
       return undefined;
     }
     // noinspection UnnecessaryLocalVariableJS
+    const actorId = getActorComponent(actor, IdComponent)?.id;
     const actorDefinition: ActorDefinition = {
       name: actorName,
+      airDestination: actorId
+        ? (getSceneService(actor.scene, MovementOccupancyService)?.getAirDestination(actorId) ?? null)
+        : null,
       owner: getActorComponent(actor, OwnerComponent)?.getData(),
       selected: getActorComponent(actor, SelectableComponent)?.getData(),
       id: getActorComponent(actor, IdComponent)?.getData(),

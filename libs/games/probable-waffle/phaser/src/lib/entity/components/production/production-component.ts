@@ -19,7 +19,7 @@ import {
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { HealthComponent } from "../combat/components/health-component";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
-import { onObjectReady } from "../../../data/game-object-helper";
+import { getGameObjectCurrentTile, onObjectReady } from "../../../data/game-object-helper";
 import { Subject, Subscription } from "rxjs";
 import RallyPoint from "../../../prefabs/buildings/misc/RallyPoint";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
@@ -44,6 +44,7 @@ import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { TechTreeService } from "../../../data/tech-tree/tech-tree.service";
 import type { ProductionGameObject as GameObject } from "./production-game-object";
 import { spawnProductionActor } from "./production-spawner";
+import { canProductionBuildingRallyToTile } from "./production-rally-terrain";
 
 export class ProductionComponent {
   private readonly scene: Phaser.Scene;
@@ -126,10 +127,19 @@ export class ProductionComponent {
             commandBus.reportOutcome(command, "rejected", "invalid_target", [actorId]);
             return;
           }
+          const targetTile = getGameObjectCurrentTile(targetActor) ?? command.tileVec3;
+          if (!this.canRallyToTile(targetTile)) {
+            commandBus.reportOutcome(command, "rejected", "invalid_target", [actorId]);
+            return;
+          }
           this.rallyPoint.setActor(
             targetActor as Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform
           );
         } else {
+          if (!this.canRallyToTile(command.tileVec3)) {
+            commandBus.reportOutcome(command, "rejected", "invalid_target", [actorId]);
+            return;
+          }
           this.rallyPoint.setLocation(command.tileVec3, command.worldVec3);
         }
         commandBus.reportOutcome(command, "completed", "applied", [actorId], ["rally-point"]);
@@ -139,6 +149,10 @@ export class ProductionComponent {
       if (command.type === ProbableWaffleGameCommandTypes.Move) {
         // Rally-point assignment is a deterministic MOVE command targeting production buildings.
         // Apply it on every client from the command bus stream, not local UI events.
+        if (!this.canRallyToTile(command.tileVec3)) {
+          commandBus.reportOutcome(command, "rejected", "invalid_target", [actorId]);
+          return;
+        }
         this.rallyPoint.setLocation(command.tileVec3, command.worldVec3);
         commandBus.reportOutcome(command, "completed", "applied", [actorId], ["rally-point"]);
         return;
@@ -164,9 +178,19 @@ export class ProductionComponent {
         this.rallyPoint.reset();
         return;
       }
+      const targetTile = getGameObjectCurrentTile(targetActor) ?? command.tileVec3;
+      if (targetTile && !this.canRallyToTile(targetTile)) {
+        return;
+      }
 
       this.rallyPoint.setActor(targetActor as Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform);
     });
+  }
+
+  private canRallyToTile(tile: { x: number; y: number }): boolean {
+    const navigation = this.navigationService ?? getSceneService(this.gameObject.scene, NavigationService);
+    if (!navigation) return true;
+    return canProductionBuildingRallyToTile(this.productionDefinition, navigation, tile);
   }
 
   private handleOwnerChanged() {
