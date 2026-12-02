@@ -28,6 +28,7 @@ import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-r
 import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
 import { queuedSupplyDecisionFailure, supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
 import { openingIncomeFailure, openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
+import { openingCredits } from "../economy/policy/skirmish-ai-runtime-opening-credits";
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
 import { evaluateRuntimeSupplyPrebuild, evaluateRuntimeSupplyRecovery } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
@@ -130,7 +131,7 @@ export async function runVariant(
       fullProductionProof ||
       process.env.AI_SKIRMISH_CAPTURE_MOVEMENT === "1" ||
       variant.captureConstruction === true ||
-      applicableScenarioIds.some((id) => ["ECO-05", "ECO-06", "H-16"].includes(id));
+      applicableScenarioIds.some((id) => ["ECO-05", "ECO-06", "ECO-08", "H-16"].includes(id));
     const serviceRequirement = focusedPage && variant.resourceServiceBranch === "build"
       ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredResourceService).find(Boolean)
       : undefined;
@@ -145,7 +146,7 @@ export async function runVariant(
     });
     const productionHorizon = productionHorizons.length
       ? Math.max(...productionHorizons)
-      : variant.captureConstruction === true
+      : variant.captureConstruction === true || applicableScenarioIds.includes("ECO-08")
         ? (variant.checkpointTicks ?? fixture.recipe.checkpointTicks).at(-1)
         : undefined;
     let productionCapture = captureProduction
@@ -268,6 +269,7 @@ export async function runVariant(
       const recoveryProbe = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick >= 180;
       const supplyRecoveryProbe = focusedPage && applicableScenarioIds.includes("H-18") &&
         variant.supplyBranch === "prebuild" && checkpoint.tick >= 100;
+      const openingProbe = focusedPage && applicableScenarioIds.includes("ECO-08") && checkpoint.tick >= 400;
       const economyContract = focusedPage
         ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredEconomyContracts?.[variant.id]).find(Boolean)
         : undefined;
@@ -281,7 +283,7 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe || recoveryProbe || supplyRecoveryProbe || economyContract !== undefined || serviceRequirement !== undefined ||
+        (probe || recoveryProbe || supplyRecoveryProbe || openingProbe || economyContract !== undefined || serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -295,6 +297,7 @@ export async function runVariant(
           probe ||
           recoveryProbe ||
           supplyRecoveryProbe ||
+          openingProbe ||
           economyContract !== undefined ||
           serviceRequirement !== undefined ||
           variant.evidenceStop !== undefined ||
@@ -419,9 +422,17 @@ export async function runVariant(
         stopReason = "evidence_satisfied";
         break;
       }
+      const openingEvidence = openingProbe && productionCapture && productionClosedThrough >= checkpoint.tick &&
+        productionCapture.startedTick === 0 && !productionCapture.droppedFactCount && !productionCapture.droppedSnapshotCount &&
+        !productionCapture.frontiers?.gaps.some((gap) => gap !== "production_frontier_not_closed")
+        ? openingCredits(productionCapture) : null;
+      if (openingProbe && checkpoint.tick >= 900 && !openingEvidence?.firstIncome)
+        throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:first_credit_missing`);
+      if (openingProbe && checkpoint.tick >= 3000 && !openingEvidence?.fieldFood)
+        throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:field_food_credit_missing`);
       if (focusedPage && applicableScenarioIds.includes("ECO-08") && checkpoint.decisionSequence >= 1 &&
         checkpoint.workerCount > 0 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
-        checkpoints.some((entry) => entry.deliveredIncome > 0) && hasRenewableFoodIncome(checkpoints) &&
+        openingEvidence?.firstIncome && openingEvidence.fieldFood && hasRenewableFoodIncome(checkpoints) &&
         new Set(checkpoints.map((entry) => entry.openingPlanId)).size === 1) {
         stopReason = "evidence_satisfied";
         break;
