@@ -1,9 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": [
-    "ECO-06"
-  ],
+  "scenarioIds": ["ECO-06"],
   "purpose": "Preserve a naturally harvested partial wood pack across depletion and native drop-off loss, then resume wood work and deliver a growing Field harvest.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -18,21 +16,13 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [
-      20,
-      140,
-      180,
-      400,
-      800
-    ],
+    "checkpointTicks": [2, 16, 36, 60],
     "variants": [
       {
         "id": "depleted-cargo-dropoff-recovery",
         "executionKind": "focused_preset",
         "role": "standalone",
-        "scenarioIds": [
-          "ECO-06"
-        ],
+        "scenarioIds": ["ECO-06"],
         "seed": 759606,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -117,7 +107,7 @@
           "events": [
             {
               "id": "dropoff-loss",
-              "tick": 160,
+              "tick": 16,
               "cargoTrigger": {
                 "workerFixtureActorId": "ai-worker-1",
                 "sourceFixtureActorId": "near-empty-tree",
@@ -155,7 +145,19 @@
             }
           ]
         },
-        "deadlineRationale": "The mill is lost on the tick after the carrier obtains its partial two-unit pack, no later than tick 160. The field begins at 80%: with one tender the remaining 20% takes 60 ticks at 50 ms, excluding tending admission and travel. Cargo credit must appear by tick 400; renewed extraction and crop delivery by tick 800. These travel and scheduling allowances are provisional until separately authorized runtime verification."
+        "deadlineRationale": "Cargo=2 triggers dropoff-loss by tick 16 (fallback); rescued delivery to surviving home dropoff by 36; resumed spare-tree extraction and 80%-seeded tended Field (10000ms / 2x = 20 ticks remaining) harvest/delivery by 60 (adjusted from 42 for ai_focused_economy ~8-tile surviving dropoff and spare-tree round trip).",
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "tileMoveDurationMs": 100,
+          "gatherCooldownMs": 50,
+          "cropGrowthDurationMs": 10000
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "lossBoundaryTick": 16,
+          "rescueTick": 36,
+          "readyTick": 60
+        }
       }
     ]
   },
@@ -163,11 +165,9 @@
     "ECO-06": {
       "minimumDecisions": 10,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredResourceRecovery": {
-        "latestTick": 800,
+        "latestTick": 60,
         "sourceFixtureActorId": "near-empty-tree",
         "sourceStock": 2,
         "workerFixtureActorId": "ai-worker-1",

@@ -12,6 +12,7 @@ import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { getPlayerRelation } from "../../../data/player-relation";
 import { AiObservationVisibilityPolicy } from "./knowledge/ai-observation-visibility-policy";
 import { knownValue, millisecondsToSimulationTicks } from "./ai-observation-values";
+import { resolveAiRuntimeResearchTimeMs } from "../test-support/browser/ai-runtime-timing-overrides";
 
 type GameObject = Phaser.GameObjects.GameObject;
 
@@ -30,11 +31,16 @@ export function projectResearchCandidates(
       if (!research.canStartResearch(researchType).canStart) continue;
       const definition = researchDefinitions[researchType];
       if (!definition || (!definition.upgradesUnit && !definition.unlocksSpell)) continue;
+      const effectiveResearchTimeMs = resolveAiRuntimeResearchTimeMs(
+        actor?.scene?.game,
+        researchType,
+        definition.researchTime
+      );
       candidates.push({
         producerId: observed.actorId,
         researchType,
         cost: { ...definition.cost },
-        durationTicks: millisecondsToSimulationTicks(definition.researchTime),
+        durationTicks: millisecondsToSimulationTicks(effectiveResearchTimeMs),
         refundPermille: Math.max(0, Math.min(1000, Math.round(definition.refundFactor * 1000))),
         benefit: definition.upgradesUnit
           ? {
@@ -53,10 +59,7 @@ export function projectResearchCandidates(
   );
 }
 
-export function projectThreatSummary(
-  actors: readonly AiObservedActor[],
-  tick: number
-): AiObservation["threatSummary"] {
+export function projectThreatSummary(actors: readonly AiObservedActor[], tick: number): AiObservation["threatSummary"] {
   const enemies = actors.filter((actor) => actor.relation === "enemy");
   return {
     observedTick: tick,

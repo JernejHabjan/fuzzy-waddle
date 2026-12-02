@@ -16,7 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 40, 100, 200, 400, 600, 800],
+    "checkpointTicks": [2, 4, 7, 27, 68, 128],
     "variants": [
       {
         "id": "paid-supply-loss",
@@ -24,7 +24,7 @@
         "role": "subject",
         "pairId": "paid-supply-recovery",
         "setupRationale": "Four workers and five paid units exceed the surviving eight-slot core after one house is lost.",
-        "deadlineRationale": "After tick-21 loss, require the funded replacement decision by tick 40, its site by 100 and completed house by 400; all five original outputs must finish by 800. Each unit takes 100 uninterrupted ticks and the house 200; travel, queue admission, egress and observation allowances are provisional until runtime verification.",
+        "deadlineRationale": "Intact 5-item queue observed at 2, house destroyed at 3, recovery decision at 4, paid site by 7, restored housing by 27, 5x20-tick serial jobs + 1 capture = 128.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
@@ -146,13 +146,25 @@
           "events": [
             {
               "id": "supply-loss",
-              "tick": 21,
+              "tick": 3,
               "kind": "destroy_owned_actor",
               "owner": 2,
               "objectName": "Olival",
               "fixtureActorId": "original-house"
             }
           ]
+        },
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "constructionTimeMs": 1000,
+          "trainingTimeMs": 1000,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "postLossTick": 4,
+          "applicationTick": 7,
+          "readyTick": 27
         }
       },
       {
@@ -161,14 +173,14 @@
         "role": "control",
         "pairId": "paid-supply-recovery",
         "setupRationale": "The same four workers and paid queue fit while the original house remains.",
-        "deadlineRationale": "At the first decision, intact capacity must not cause another house; the loss branch owns output completion.",
+        "deadlineRationale": "Intact-house control declines replacement on its first eligible decision at tick 2.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "checkpointTicks": [20],
+        "checkpointTicks": [2],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "paid-supply-recovery",
@@ -282,6 +294,12 @@
             }
           ],
           "events": []
+        },
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2
         }
       }
     ]
@@ -293,14 +311,14 @@
       "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 5,
-        "latestTick": 800,
+        "latestTick": 128,
         "housingObjectName": "Olival"
       },
       "requireSupplyControl": true,
       "requiredSupplyRecovery": {
         "lossEventId": "supply-loss",
         "housingObjectName": "Olival",
-        "latestTick": 800,
+        "latestTick": 128,
         "paidQueueCount": 5
       }
     }

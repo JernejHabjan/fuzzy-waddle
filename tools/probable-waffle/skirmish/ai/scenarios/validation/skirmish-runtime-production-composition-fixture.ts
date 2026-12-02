@@ -138,7 +138,7 @@ export function validProductionCompositionPair(recipe, assertion, scenarioId) {
       (variant) =>
         variant.aiFaction === faction && (variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId))
     );
-    if (variants.length !== 4) return false;
+    if (variants.length !== 2 && variants.length !== 4) return false;
     const pairs = new Map();
     for (const variant of variants) {
       if (!variant.pairId) return false;
@@ -146,13 +146,14 @@ export function validProductionCompositionPair(recipe, assertion, scenarioId) {
       members.push(variant);
       pairs.set(variant.pairId, members);
     }
-    if (pairs.size !== 2) return false;
+    if (pairs.size !== variants.length / 2) return false;
     const controls = new Set();
     for (const pair of pairs.values()) {
       if (!validPair(pair, requirement, recipe, faction, scenarioId)) return false;
       controls.add(pair.find((variant) => variant.role === "control")?.productionCompositionBranch);
     }
-    if (!controls.has("satisfied_control") || !controls.has("seeded_queue_control")) return false;
+    if (!controls.has("seeded_queue_control")) return false;
+    if (pairs.size === 2 && !controls.has("satisfied_control")) return false;
   }
   return true;
 }

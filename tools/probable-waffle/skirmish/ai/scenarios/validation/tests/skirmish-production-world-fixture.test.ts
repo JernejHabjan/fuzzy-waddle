@@ -11,9 +11,9 @@ const fixture = JSON.parse(
   )
 );
 
-test("registers all eight branches for both factions with explicit actor roles and no injected planner state", () => {
+test("registers the focused Tivara branches with explicit actor roles and no injected planner state", () => {
   validateRuntimeRecipeMetadata(fixture.recipe);
-  assert.equal(fixture.recipe.variants.length, 16);
+  assert.equal(fixture.recipe.variants.length, 6);
   for (const id of fixture.scenarioIds)
     assert.equal(validProductionContracts(fixture.recipe, fixture.assertions[id], id), true);
   for (const variant of fixture.recipe.variants) {
@@ -66,13 +66,13 @@ test("contention stages post-research units at nearby permanent housing while ke
     const producer = preset.actors.find((actor) => actor.fixtureActorId === "producer");
     assert.equal(contract.usefulRallyActorRole, target.fixtureActorId);
     assert.equal(target.owner, producer.owner);
-    assert.equal(target.actorName, variant.aiFaction === "Tivara" ? "Olival" : "Emberstone");
+    assert.equal(target.actorName, "Olival");
     const field = preset.actors.find((actor) => actor.actorName === "Field");
     assert.notEqual(field.fixtureActorId, target.fixtureActorId);
     assert.equal(target.position.x, producer.position.x);
     assert.equal(target.position.y - producer.position.y, producer.position.y - field.position.y);
-    assert.equal(preset.events[0].tick, 1500);
-    assert.equal(contract.latestTick, 2000);
+    assert.equal(preset.events[0].tick, 46);
+    assert.equal(contract.latestTick, 93);
     assert.equal(contract.stableForTicks, 20);
   }
 });

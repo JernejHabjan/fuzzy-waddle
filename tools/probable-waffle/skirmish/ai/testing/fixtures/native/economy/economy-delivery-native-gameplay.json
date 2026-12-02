@@ -16,7 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 40, 180, 400, 800],
+    "checkpointTicks": [2, 4, 40, 80, 120],
     "variants": [
       {
         "id": "economy-shared-budget",
@@ -26,7 +26,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Require a funded contention decision by tick 40 and native wood credit by tick 800. The travel and service allowance and the 16\u00d716 layout remain provisional until runtime verification.",
+        "deadlineRationale": "Decision by 2, applied by 4; wood carry capacity is 3/trip (4 trips for >=10 wood) over ~10-tile round-trip on ai_focused_economy (26 ticks/trip -> 108 ticks, capped at 120; adjusted from 22-tick single-load estimate).",
         "presetWorld": {
           "fixtureId": "economy-shared-budget",
           "requireFactionRoster": true,
@@ -169,7 +169,16 @@
         },
         "scenarioIds": ["ECO-05"],
         "repetitions": 1,
-        "setupRationale": "Four workers plus two paid units leave two free slots in the eight-slot core, below the normal opening supply buffer. The paid queue, housing need and competing native obligations share the same 130-wood balance; the field, granary and producer avoid unrelated prerequisite setup."
+        "setupRationale": "Four workers plus two paid units leave two free slots in the eight-slot core, below the normal opening supply buffer. The paid queue, housing need and competing native obligations share the same 130-wood balance; the field, granary and producer avoid unrelated prerequisite setup.",
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "tileMoveDurationMs": 100,
+          "gatherCooldownMs": 50
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4
+        }
       },
       {
         "id": "economy-surplus-labor",
@@ -179,7 +188,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Require the actual wood-transfer decision by tick 40 and a credited delivery from that worker by tick 800. The travel and service allowance and the 16\u00d716 layout remain provisional until runtime verification.",
+        "deadlineRationale": "Decision by 2, applied by 4; wood carry capacity is 3/trip (4 trips for >=10 wood) over ~10-tile round-trip on ai_focused_economy (26 ticks/trip -> 108 ticks, capped at 120; adjusted from 22-tick single-load estimate).",
         "presetWorld": {
           "fixtureId": "economy-surplus-labor",
           "requireFactionRoster": true,
@@ -332,7 +341,16 @@
         },
         "scenarioIds": ["ECO-05"],
         "repetitions": 1,
-        "setupRationale": "Two workers share one two-slot food source. Five already-paid ranged units create a future housing shortfall while no wood is spendable; the food bank remains ample. The nearby wood source and drop-off permit one safe transfer."
+        "setupRationale": "Two workers share one two-slot food source. Five already-paid ranged units create a future housing shortfall while no wood is spendable; the food bank remains ample. The nearby wood source and drop-off permit one safe transfer.",
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "tileMoveDurationMs": 100,
+          "gatherCooldownMs": 50
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4
+        }
       },
       {
         "id": "economy-poor-delivery",
@@ -342,7 +360,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Require an assigned wood worker by tick 40, then a credit from that same worker by tick 800. The travel and service allowance and the 16\u00d716 layout remain provisional until runtime verification.",
+        "deadlineRationale": "Decision by 2, applied by 4; wood carry capacity is 3/trip (4 trips for >=10 wood) over ~10-tile round-trip on ai_focused_economy (26 ticks/trip -> 108 ticks, capped at 120; adjusted from 22-tick single-load estimate).",
         "presetWorld": {
           "fixtureId": "economy-poor-delivery",
           "requireFactionRoster": true,
@@ -513,7 +531,16 @@
         },
         "scenarioIds": ["H-16"],
         "repetitions": 1,
-        "setupRationale": "Three workers compete for a two-slot mineral source; one free worker can be assigned to nearby wood. One grant precedes real credit. The Field, Granary and producer are present to avoid unrelated opening construction."
+        "setupRationale": "Three workers compete for a two-slot mineral source; one free worker can be assigned to nearby wood. One grant precedes real credit. The Field, Granary and producer are present to avoid unrelated opening construction.",
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "tileMoveDurationMs": 100,
+          "gatherCooldownMs": 50
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4
+        }
       }
     ]
   },
@@ -524,14 +551,14 @@
       "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
         "economy-shared-budget": {
-          "latestTick": 800,
+          "latestTick": 120,
           "branch": "aggregate_budget",
           "resourceType": "wood",
           "minimumDelivered": 10,
           "requireZeroIncomeBeforeReceipt": true
         },
         "economy-surplus-labor": {
-          "latestTick": 800,
+          "latestTick": 120,
           "branch": "surplus_transfer",
           "resourceType": "wood",
           "minimumDelivered": 10,
@@ -545,7 +572,7 @@
       "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
         "economy-poor-delivery": {
-          "latestTick": 800,
+          "latestTick": 120,
           "branch": "poor_delivery",
           "resourceType": "wood",
           "minimumDelivered": 10,

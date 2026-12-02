@@ -16,14 +16,14 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 40, 300, 500, 900],
+    "checkpointTicks": [2, 4, 24, 42],
     "variants": [
       {
         "id": "tivara-underserved-forest",
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "wood-service",
-        "deadlineRationale": "First decision and command at tick 20, paid site observed by 40, completed mill by 500, and first delivery by 900. The mill requires 200 ticks of uninterrupted work; the remaining travel and observation allowances are provisional until runtime verification.",
+        "deadlineRationale": "2-tick cadence + 2-tick application + 20-tick mill build (1000ms) + 18-tick gather/deliver cycle (100ms/tile, 50ms gather) = 42 ticks.",
         "scenarioIds": ["ECO-01", "ECO-02"],
         "seed": 829011,
         "aiFaction": "Tivara",
@@ -154,6 +154,17 @@
               "kind": "gather"
             }
           ]
+        },
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "constructionTimeMs": 1000,
+          "tileMoveDurationMs": 100,
+          "gatherCooldownMs": 50
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 24
         }
       },
       {
@@ -161,14 +172,14 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "wood-service",
-        "deadlineRationale": "The first Normal decision at tick 20 must not apply a redundant local WorkMill command.",
+        "deadlineRationale": "Inspect first eligible decision at tick 2 and application boundary at tick 4 for redundant build.",
         "scenarioIds": ["ECO-01", "ECO-02"],
         "seed": 829011,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "served_control",
-        "checkpointTicks": [20],
+        "checkpointTicks": [2, 4],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "served-forest-control",
@@ -302,13 +313,20 @@
               "kind": "gather"
             }
           ]
+        },
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4
         }
       }
     ]
   },
   "assertions": {
     "ECO-01": {
-      "maximumTick": 900,
+      "maximumTick": 42,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
@@ -317,11 +335,11 @@
         "serviceObjectName": "WorkMill",
         "resourceType": "wood",
         "maximumTileDistance": 10,
-        "latestTick": 900
+        "latestTick": 42
       }
     },
     "ECO-02": {
-      "maximumTick": 900,
+      "maximumTick": 42,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
@@ -330,7 +348,7 @@
         "serviceObjectName": "WorkMill",
         "resourceType": "wood",
         "maximumTileDistance": 10,
-        "latestTick": 900
+        "latestTick": 42
       }
     }
   },

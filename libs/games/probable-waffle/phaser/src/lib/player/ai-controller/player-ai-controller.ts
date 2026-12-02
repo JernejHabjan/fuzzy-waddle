@@ -1,4 +1,5 @@
 import { createAiRuntimeBrainHooks } from "./test-support/harness/controls/create-ai-runtime-brain-hooks";
+import { applyAiRuntimeProfileTiming } from "./test-support/browser/ai-runtime-timing-overrides";
 import {
   type AiCommandReconciliationStateData,
   type AIBehaviorTreeStateData,
@@ -478,7 +479,10 @@ export class PlayerAiController {
       throw new Error("ai_player_identity_unavailable");
     if (definition?.factionType !== FactionType.Tivara && definition?.factionType !== FactionType.Skaduwee)
       throw new Error("ai_player_faction_unavailable");
-    return createAiProfileConfig(definition.difficulty ?? ProbableWaffleAiDifficulty.Medium);
+    return applyAiRuntimeProfileTiming(
+      this.scene.game,
+      createAiProfileConfig(definition.difficulty ?? ProbableWaffleAiDifficulty.Medium)
+    );
   }
 
   private getBrainMigrationContext() {
@@ -486,7 +490,12 @@ export class PlayerAiController {
     const definition = this.player.playerController.data.playerDefinition;
     const faction = definition?.factionType;
     if (playerNumber === undefined || faction === undefined) return undefined;
-    const profile = this.profile ?? createAiProfileConfig(definition?.difficulty ?? ProbableWaffleAiDifficulty.Medium);
+    const profile =
+      this.profile ??
+      applyAiRuntimeProfileTiming(
+        this.scene.game,
+        createAiProfileConfig(definition?.difficulty ?? ProbableWaffleAiDifficulty.Medium)
+      );
     const archetype = selectAiOpeningArchetype({
       faction,
       playerNumber,

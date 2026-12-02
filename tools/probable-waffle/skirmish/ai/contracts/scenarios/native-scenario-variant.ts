@@ -20,6 +20,8 @@ export interface NativeScenarioVariant {
   requiresMultiplayer?: boolean;
   additionalAiPlayers?: { playerNumber: number; faction: string; difficulty: string }[];
   lobbyTeams?: { playerNumber: number; team: number }[];
+  timing?: Record<string, unknown>;
+  deadlines?: Record<string, number>;
   presetWorld?: NativeScenarioWorld;
   nextMatchPresetWorld?: NativeScenarioWorld;
 }

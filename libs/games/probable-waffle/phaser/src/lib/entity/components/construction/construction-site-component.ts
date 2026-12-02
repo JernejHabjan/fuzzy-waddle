@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { resolveAiRuntimeConstructionTimeMs } from "../../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 import {
   type ConstructionSiteComponentData,
   ConstructionStateEnum,
@@ -97,7 +98,14 @@ export class ConstructionSiteComponent {
 
   private get productionDefinition(): ProductionCostDefinition | null {
     const definition = getPwActorDefinition(this.gameObject.name, getResearchedLevelForActor(this.gameObject));
-    return definition?.components?.productionCost ?? null;
+    const cost = definition?.components?.productionCost;
+    if (!cost) return null;
+    const effectiveTime = resolveAiRuntimeConstructionTimeMs(
+      this.gameObject.scene?.game,
+      this.gameObject.name,
+      cost.productionTime
+    );
+    return effectiveTime === cost.productionTime ? cost : { ...cost, productionTime: effectiveTime };
   }
 
   update(): void {

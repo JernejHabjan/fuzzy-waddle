@@ -69,6 +69,7 @@ export async function prepareRuntimeVariant(
       startPaused: true,
       seed: effectiveSeed,
       ...(variant.startingResources ? { startingResources: variant.startingResources } : {}),
+      ...(variant.timing ? { timing: variant.timing } : {}),
       ...(variant.presetWorld
         ? { presetWorld: { ...variant.presetWorld, provenance: { sourceRevision, fixtureDigest } } }
         : {}),

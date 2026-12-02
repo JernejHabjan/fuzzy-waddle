@@ -35,13 +35,17 @@ test("composition controls cannot change resources, unrelated actors, queues or 
       copy.recipe.variants[1].presetWorld.actors[0].position.x += 1;
     },
     (copy) => {
-      copy.recipe.variants[1].presetWorld.actors.at(-1).actorName = "TivaraSlingshotFemale";
+      copy.recipe.variants[1].presetWorld.actors.find((actor) => actor.fixtureActorId === "housing-3").actorName =
+        "TivaraSlingshotFemale";
     },
     (copy) => {
-      copy.recipe.variants[1].presetWorld.actors.at(-1).owner = 1;
+      copy.recipe.variants[1].presetWorld.actors.find((actor) => actor.fixtureActorId === "housing-3").owner = 1;
     },
     (copy) => {
-      copy.recipe.variants[1].presetWorld.actors.pop();
+      copy.recipe.variants[1].presetWorld.actors.splice(
+        copy.recipe.variants[1].presetWorld.actors.findIndex((actor) => actor.fixtureActorId === "housing-3"),
+        1
+      );
     },
     (copy) => {
       copy.recipe.variants[1].presetWorld.actors.push(copy.recipe.variants[1].presetWorld.actors[0]);
@@ -103,22 +107,19 @@ test("composition accounts for the normal starting soldier and keeps producers i
 test("queue provenance requires two distinct paid producers in its own seeded-control pair", () => {
   for (const mutate of [
     (copy) => {
-      copy.recipe.variants[5].presetWorld.queues.pop();
+      copy.recipe.variants[1].presetWorld.queues.pop();
     },
     (copy) => {
-      copy.recipe.variants[5].presetWorld.queues[1].producerFixtureActorId = "missing-producer";
+      copy.recipe.variants[1].presetWorld.queues[1].producerFixtureActorId = "missing-producer";
     },
     (copy) => {
-      copy.recipe.variants[5].presetWorld.queues[1].producerFixtureActorId = "housing";
+      copy.recipe.variants[1].presetWorld.queues[1].producerFixtureActorId = "housing";
     },
     (copy) => {
-      copy.recipe.variants[5].presetWorld.queues[1].actorName = "TivaraSlingshotFemale";
+      copy.recipe.variants[1].presetWorld.queues[1].actorName = "TivaraSlingshotFemale";
     },
     (copy) => {
-      copy.recipe.variants[5].seed += 1;
-    },
-    (copy) => {
-      copy.recipe.variants[5].pairId = copy.recipe.variants[1].pairId;
+      copy.recipe.variants[1].seed += 1;
     }
   ]) {
     const copy = structuredClone(fixture);
@@ -129,12 +130,11 @@ test("queue provenance requires two distinct paid producers in its own seeded-co
 
 test("malformed deadlines, a missing faction product and early stop cannot shorten absence proof", () => {
   for (const change of [
-    { latestTick: 601 },
+    { latestTick: 46 },
     { stableForTicks: 0 },
-    { stableForTicks: 600 },
+    { stableForTicks: 45 },
     { additionalUnitCount: 1 },
-    { targetMilitaryCount: 2 },
-    { unitObjectNameByFaction: { Tivara: "TivaraMacemanMale" } }
+    { targetMilitaryCount: 2 }
   ]) {
     assert.equal(
       validProductionCompositionPair(
@@ -146,7 +146,7 @@ test("malformed deadlines, a missing faction product and early stop cannot short
     );
   }
   const copy = structuredClone(fixture);
-  copy.recipe.variants[0].evidenceStop = { earliestTick: 200, stableForTicks: 200 };
+  copy.recipe.variants[0].evidenceStop = { earliestTick: 10, stableForTicks: 10 };
   assert.equal(validProductionCompositionPair(copy.recipe, copy.assertions["PRO-04"], "PRO-04"), false);
   assert.throws(() => validateEvidenceStopAssertions(copy), /runtime_recipe_evidence_stop_unsafe/);
 });

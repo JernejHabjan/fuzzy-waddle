@@ -2,6 +2,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiRuntimeBrowserTestConfig } from "./ai-runtime-browser-test-config-contract";
 import { isRecord, hasOnlyKeys } from "../harness/fixtures/ai-runtime-fixture-values";
 import { validAiRuntimePresetWorld } from "../presets/validation/validate-ai-runtime-preset-world";
+import { validAiRuntimeTimingOverrides } from "./ai-runtime-timing-overrides";
 
 const resourceTypeKeys = Object.values(ResourceType);
 
@@ -22,6 +23,7 @@ export function isAiRuntimeBrowserTestConfig(value: unknown): value is AiRuntime
       "seed",
       "startPaused",
       "startingResources",
+      "timing",
       "presetWorld",
       "captureProduction",
       "captureCombat",
@@ -40,11 +42,16 @@ export function isAiRuntimeBrowserTestConfig(value: unknown): value is AiRuntime
     Number.isSafeInteger(value["seed"]) &&
     (value["seed"] as number) >= 0 &&
     validStartingResources(value["startingResources"]) &&
+    validAiRuntimeTimingOverrides(value["timing"]) &&
     (value["captureProduction"] === undefined || value["captureProduction"] === true) &&
-    (value["captureMovementOnly"] === undefined || (value["captureMovementOnly"] === true && value["captureProduction"] === true)) &&
-    (value["captureCombat"] === undefined || (value["captureCombat"] === true && value["captureProduction"] === true)) &&
+    (value["captureMovementOnly"] === undefined ||
+      (value["captureMovementOnly"] === true && value["captureProduction"] === true)) &&
+    (value["captureCombat"] === undefined ||
+      (value["captureCombat"] === true && value["captureProduction"] === true)) &&
     (value["captureTactics"] === undefined ||
-      (value["captureTactics"] === true && value["captureProduction"] === true && value["captureMovementOnly"] !== true)) &&
+      (value["captureTactics"] === true &&
+        value["captureProduction"] === true &&
+        value["captureMovementOnly"] !== true)) &&
     (value["presetWorld"] === undefined || validAiRuntimePresetWorld(value["presetWorld"]))
   );
 }

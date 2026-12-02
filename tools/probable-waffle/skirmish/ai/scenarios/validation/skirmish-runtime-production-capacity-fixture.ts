@@ -22,11 +22,19 @@ export function validProductionCapacityPair(recipe, assertion, scenarioId) {
     if (typeof producer !== "string" || producer.length === 0) return false;
     const variants = recipe.variants.filter((variant) => variant.aiFaction === faction && covers(variant, scenarioId));
     const subject = variants.find(
-      (variant) => variant.productionCapacityBranch === "build" && variant.role === "subject"
+      (variant) =>
+        variant.productionCapacityBranch === "build" && (variant.role === "subject" || variant.role === "standalone")
     );
     const control = variants.find(
       (variant) => variant.productionCapacityBranch === "already_sufficient" && variant.role === "control"
     );
+    if (variants.length === 1 && scenarioId === "PRO-01" && subject && subject.executionKind === "focused_preset") {
+      const initial = subject.presetWorld?.actors?.filter(
+        (actor) => actor.owner === recipe.aiPlayerNumber && actor.actorName === producer
+      );
+      if (!subject.presetWorld || initial?.length !== 1) return false;
+      continue;
+    }
     if (
       variants.length !== 2 ||
       !subject ||

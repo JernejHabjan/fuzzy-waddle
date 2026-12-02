@@ -1,9 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": [
-    "ECO-03"
-  ],
+  "scenarioIds": ["ECO-03"],
   "purpose": "Observe a full two-worker wood source and verify the AI sends additional labor to another observed source without overassigning the full one.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -18,23 +16,18 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [
-      20,
-      40
-    ],
+    "checkpointTicks": [2, 4],
     "variants": [
       {
         "id": "tivara-full-wood-source",
         "executionKind": "focused_preset",
         "role": "standalone",
-        "scenarioIds": [
-          "ECO-03"
-        ],
+        "scenarioIds": ["ECO-03"],
         "seed": 829013,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "The first decision is at tick 20; the applied gather order must be visible at the next observation at tick 40.",
+        "deadlineRationale": "2-tick cadence with ordinary gather speed preserves both occupants at tick 2 and verifies spare-tree order + second decision by tick 4.",
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "full-wood-source",
@@ -123,24 +116,29 @@
               "kind": "gather"
             }
           ]
+        },
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4
         }
       }
     ]
   },
   "assertions": {
     "ECO-03": {
-      "maximumTick": 40,
+      "maximumTick": 4,
       "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredSaturatedSource": {
         "saturatedFixtureActorId": "full-tree",
         "spareFixtureActorId": "spare-tree",
         "resourceType": "wood",
         "capacity": 2,
-        "latestTick": 40
+        "latestTick": 4
       }
     }
   },

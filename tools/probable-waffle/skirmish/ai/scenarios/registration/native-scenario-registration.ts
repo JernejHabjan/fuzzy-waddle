@@ -59,7 +59,8 @@ export function nativeScenarioFixture(id) {
     .filter((tick) => tick > 0)
     .filter((tick) => tick <= binding.latestTick);
   const branches = {};
-  const variants: NativeScenarioVariant[] = ["Tivara", "Skaduwee"].flatMap((faction) =>
+  const factions = binding.factions ?? ["Tivara", "Skaduwee"];
+  const variants: NativeScenarioVariant[] = factions.flatMap((faction) =>
     nativeScenarioBranches(id, faction).map((branch) => nativeScenarioVariant(id, faction, branch, branches))
   );
   return {
@@ -93,7 +94,7 @@ export function nativeScenarioFixture(id) {
         // Infeasible controls need no arbitrary command. Feasible branches separately require native paid work and delivery.
         minimumAppliedCommands: ["STRAT-09", "H-11"].includes(id) ? 0 : 1,
         ...(id === "STRAT-08" ? { requireAiVictory: true } : {}),
-        requiredAiFactions: ["Tivara", "Skaduwee"],
+        requiredAiFactions: factions,
         requiredNativeScenario: {
           schemaVersion: 1,
           scenarioId: id,
@@ -250,8 +251,21 @@ function nativeScenarioVariant(
     ...(pairedFocus ? { pairId: world.fixtureId } : {}),
     seed: id === "EXP-01" ? 759933 : id === "WALL-02" && faction === "Skaduwee" ? 759941 : 759940,
     deadlineRationale:
-      continuousSetup ??
-      "Original scenario ceiling; native event-boundary capture supplements polling without extending the deadline.",
+      id === "PRO-05"
+        ? "Loss injected at tick 3 after initial observation at tick 2: replacement decision by 5 (+2), paid site & builder by 7 (+4), finished replacement by 27 (+24), counted at 29 (+26); served control observed over the same 29 ticks."
+        : (continuousSetup ??
+          "Original scenario ceiling; native event-boundary capture supplements polling without extending the deadline."),
+    ...(id === "PRO-05"
+      ? {
+          timing: {
+            decisionIntervalTicks: 2,
+            constructionTimeMs: 1000,
+            trainingTimeMs: 1000,
+            tileMoveDurationMs: 100
+          },
+          deadlines: { decisionTick: 2, postLossTick: 5, applicationTick: 7, readyTick: 27 }
+        }
+      : {}),
     aiFaction: faction,
     humanFaction: faction === "Tivara" ? "Skaduwee" : "Tivara",
     difficulty:

@@ -16,14 +16,14 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 40, 300, 500, 600],
+    "checkpointTicks": [2, 4, 24, 26],
     "variants": [
       {
         "id": "tivara-queued-supply-shortfall",
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "queued-housing",
-        "deadlineRationale": "First decision and paid command by tick 20, site observed by 40 before the first 100-tick paid unit could finish, and completed housing by tick 500. The house needs 200 uninterrupted work ticks; travel and scheduling allowances are provisional until runtime verification.",
+        "deadlineRationale": "20-tick house (1000ms) vs 30-tick first unit (1500ms) keeps pre-block window open: decision 2, paid site 4, ready house 24, updated supply 26.",
         "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
@@ -125,21 +125,32 @@
           ],
           "requireFactionRoster": true
         },
-        "setupRationale": "Four workers and five paid units exceed the eight-slot core, requiring housing before the queue becomes blocked."
+        "setupRationale": "Four workers and five paid units exceed the eight-slot core, requiring housing before the queue becomes blocked.",
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "constructionTimeMs": 1000,
+          "trainingTimeMs": 1500,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 24
+        }
       },
       {
         "id": "tivara-ample-supply-control",
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "queued-housing",
-        "deadlineRationale": "The first decision with ample capacity must not apply a redundant house.",
+        "deadlineRationale": "Ample-capacity control declines extra housing on its first eligible decision at tick 2.",
         "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "checkpointTicks": [20],
+        "checkpointTicks": [2],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "ample-supply-control",
@@ -245,19 +256,25 @@
           ],
           "requireFactionRoster": true
         },
-        "setupRationale": "Four workers, five paid units and the five-slot buffer fit in the core plus one house."
+        "setupRationale": "Four workers, five paid units and the five-slot buffer fit in the core plus one house.",
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2
+        }
       }
     ]
   },
   "assertions": {
     "ECO-07": {
-      "maximumTick": 600,
+      "maximumTick": 26,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 3,
-        "latestTick": 600,
+        "latestTick": 26,
         "housingObjectName": "Olival"
       },
       "requireSupplyControl": true

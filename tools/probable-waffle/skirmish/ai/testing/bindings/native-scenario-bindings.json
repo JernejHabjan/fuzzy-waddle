@@ -2,26 +2,29 @@
   "schemaVersion": 1,
   "cases": {
     "PRO-05": {
-      "latestTick": 1200,
+      "factions": ["Tivara"],
+      "latestTick": 29,
       "branches": ["loss", "served"],
-      "checkpointTicks": [20, 39, 40, 60, 200, 400, 600, 800, 1000, 1200],
-      "evidenceCheckpoints": [800, 1000],
+      "checkpointTicks": [2, 3, 5, 7, 27, 29],
+      "evidenceCheckpoints": [7, 27],
       "evidenceCheckpointBranches": ["loss"],
       "combatCaptureBranches": [],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/strategic-scenarios.md",
         "requiredOutcome": "Replace one lost producer that is still needed while leaving the other ready producer intact.",
         "setup": ["Use a matched pair of fulfilled two-producer worlds with real workers and food service"],
-        "actions": ["Lose one bound producer at tick 40 while the initial two-producer demand still applies"],
+        "actions": [
+          "Lose one bound producer at tick 3 after initial observation at tick 2 while the two-producer demand still applies"
+        ],
         "measurements": [
-          "Observe dated capacity demand, exact native construction and payment, ready replacement and the surviving original producer"
+          "Observe dated capacity demand, exact native construction and payment, ready replacement by +24 (tick 27), counted by +26 (tick 29), and the surviving original producer"
         ],
         "required": [
           "One paid replacement after native loss and a bounded stabilization window",
-          "No additional producer in the served control"
+          "No additional producer in the served control over the same 29 ticks"
         ],
         "forbidden": ["Capacity inferred from selecting construction or from repeated aggregate counts"],
-        "branches": ["Both supported factions", "Single native loss or still served"],
+        "branches": ["Tivara focused pair (roster parity in unit suite)", "Single native loss or still served"],
         "checkpointPolicy": "The pure planner test owns the one-to-three demand transition, repeated callbacks, and 100-decision stress window.",
         "executionStatus": "authored_not_executed"
       }
