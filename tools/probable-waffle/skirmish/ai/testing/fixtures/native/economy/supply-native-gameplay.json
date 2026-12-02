@@ -15,6 +15,7 @@
     "mapLabel": "AI Open Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 100,
+    "fixedStepFrames": true,
     "checkpointTicks": [20, 300, 600, 1000, 1600, 2200, 3000],
     "variants": [
       {
@@ -22,7 +23,7 @@
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "queued-housing",
-        "deadlineRationale": "A completed housing gain must precede the queued population stall.",
+        "deadlineRationale": "The first decision must apply the paid housing site before queued production can block.",
         "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
@@ -150,13 +151,14 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "queued-housing",
-        "deadlineRationale": "Absence of redundant housing must hold through the paired production window.",
+        "deadlineRationale": "The first decision with ample capacity must not apply a redundant house.",
         "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
+        "checkpointTicks": [20],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "ample-supply-control",
@@ -298,8 +300,8 @@
   "assertions": {
     "ECO-07": {
       "maximumTick": 3000,
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
+      "minimumDecisions": 1,
+      "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 3,

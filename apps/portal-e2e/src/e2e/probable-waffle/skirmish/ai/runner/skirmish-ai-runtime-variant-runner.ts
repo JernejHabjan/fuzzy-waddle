@@ -26,9 +26,10 @@ import { advanceRuntimeFrames } from "./skirmish-ai-runtime-frame-driver";
 import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-service-deadline";
 import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-runtime-resource-service-evaluation";
 import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
-import { supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
+import { queuedSupplyDecisionFailure, supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
 import { openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
+import { evaluateRuntimeSupplyPrebuild } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -230,6 +231,10 @@ export async function runVariant(
         );
         if (failure) throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:${failure}`);
       }
+      if (focusedPage && applicableScenarioIds.includes("ECO-07")) {
+        const failure = queuedSupplyDecisionFailure(variant.supplyBranch, checkpoint);
+        if (failure) throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:${failure}`);
+      }
       if (focusedPage && applicableScenarioIds.includes("ECO-08")) {
         const failure = openingWorkerFailure(variantStart.initialWorkerCount, checkpoint);
         if (failure) throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:${failure}`);
@@ -317,6 +322,12 @@ export async function runVariant(
           stopReason = "evidence_satisfied";
           break;
         }
+      }
+      const supplyRequirement = fixture.assertions["ECO-07"]?.requiredSupplyPrebuild;
+      if (focusedPage && applicableScenarioIds.includes("ECO-07") && variant.supplyBranch === "prebuild" &&
+        supplyRequirement && evaluateRuntimeSupplyPrebuild(checkpoints, supplyRequirement).length === 0) {
+        stopReason = "evidence_satisfied";
+        break;
       }
       if (focusedPage && applicableScenarioIds.includes("ECO-08") && checkpoint.decisionSequence >= 1 &&
         checkpoint.workerCount > 0 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
