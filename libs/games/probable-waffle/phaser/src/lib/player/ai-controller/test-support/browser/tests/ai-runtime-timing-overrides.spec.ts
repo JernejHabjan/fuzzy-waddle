@@ -25,14 +25,22 @@ describe("ai-runtime-timing-overrides", () => {
   });
 
   it("reads session timing for the automated run and ignores invalid session timing", () => {
+    const config = { schemaVersion: 1, enabled: true, startPaused: true, seed: 1 };
     window.sessionStorage.setItem(
       AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
-      JSON.stringify({ timing: { trainingTimeMs: 700 } })
+      JSON.stringify({ ...config, timing: { trainingTimeMs: 700 } })
     );
     expect(resolveAiRuntimeTrainingTimeMs(testGame, "TivaraMacemanMale", 5000)).toBe(700);
+    for (const invalid of [
+      { timing: { trainingTimeMs: 700 } },
+      { ...config, enabled: false, timing: { trainingTimeMs: 700 } }
+    ]) {
+      window.sessionStorage.setItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY, JSON.stringify(invalid));
+      expect(resolveAiRuntimeTrainingTimeMs(testGame, "TivaraMacemanMale", 5000)).toBe(5000);
+    }
     window.sessionStorage.setItem(
       AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
-      JSON.stringify({ timing: { trainingTimeMs: 0 } })
+      JSON.stringify({ ...config, timing: { trainingTimeMs: 0 } })
     );
     expect(resolveAiRuntimeTrainingTimeMs(testGame, "TivaraMacemanMale", 5000)).toBe(5000);
     window.sessionStorage.setItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY, "{not json");

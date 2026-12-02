@@ -23,7 +23,17 @@ function readSessionTiming(): AiRuntimeTimingOverrides | undefined {
   cachedTiming = undefined;
   if (!raw) return undefined;
   try {
-    const timing: unknown = (JSON.parse(raw) as { timing?: unknown } | null)?.timing;
+    const config = JSON.parse(raw) as Record<string, unknown> | null;
+    if (
+      !config ||
+      config["schemaVersion"] !== 1 ||
+      config["enabled"] !== true ||
+      config["startPaused"] !== true ||
+      !Number.isSafeInteger(config["seed"]) ||
+      (config["seed"] as number) < 0
+    )
+      return undefined;
+    const timing: unknown = config["timing"];
     if (timing !== undefined && validAiRuntimeTimingOverrides(timing)) {
       cachedTiming = timing as AiRuntimeTimingOverrides;
     }
