@@ -71,6 +71,7 @@ const contract = {
 test("economy reader accepts native receipt shapes and rejects promised cash, missing credit and inflated income", () => {
   const f = fixture();
   expect(evaluateRuntimeEconomy(contract, f.variant)).toEqual([]);
+  expect(evaluateRuntimeEconomy({ ...contract, latestTick: 100 }, f.variant)).toEqual([]);
   const capture = f.variant.productionCapture;
   const withoutCredit = {
     ...capture,

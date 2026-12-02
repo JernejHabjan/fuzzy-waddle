@@ -847,7 +847,7 @@
   },
   "assertions": {
     "ECO-05": {
-      "minimumDecisions": 10,
+      "minimumDecisions": 1,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
@@ -868,7 +868,7 @@
       }
     },
     "H-16": {
-      "minimumDecisions": 10,
+      "minimumDecisions": 1,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {

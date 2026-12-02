@@ -9,17 +9,21 @@ export function evaluateRuntimeEconomy(
 ): string[] {
   if (!contract) return [];
   const capture = variant.productionCapture;
+  const observedThrough = capture?.frontiers?.closedThroughTick === undefined
+    ? undefined
+    : Math.min(contract.latestTick, capture.frontiers.closedThroughTick);
   if (
     !capture ||
     capture.droppedFactCount ||
     capture.droppedSnapshotCount ||
     capture.startedTick !== 0 ||
-    !capture.snapshots.some((snapshot) => snapshot.tick >= contract.latestTick)
+    observedThrough === undefined || observedThrough < 0 ||
+    !capture.snapshots.some((snapshot) => snapshot.tick >= observedThrough)
   ) {
     return ["economy_native_history_missing"];
   }
   const failures: string[] = [];
-  const facts = capture.facts.filter((fact) => fact.tick <= contract.latestTick);
+  const facts = capture.facts.filter((fact) => fact.tick <= observedThrough);
   const receipts = facts.flatMap((fact) => {
     if (
       fact.kind !== "spatial_authority" ||

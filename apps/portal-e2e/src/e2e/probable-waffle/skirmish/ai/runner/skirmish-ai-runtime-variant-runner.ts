@@ -31,6 +31,7 @@ import { openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-open
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
 import { evaluateRuntimeSupplyPrebuild } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
+import { evaluateRuntimeEconomy } from "../economy/policy/skirmish-ai-runtime-economy-evaluation";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -137,6 +138,7 @@ export async function runVariant(
       const contract =
         fixture.assertions[id]?.requiredProductionContracts?.[variant.id] ??
         fixture.assertions[id]?.requiredTechnologyContracts?.[variant.id] ??
+        fixture.assertions[id]?.requiredEconomyContracts?.[variant.id] ??
         fixture.assertions[id]?.requiredSupplyRecovery;
       return contract ? [contract.latestTick] : [];
     });
@@ -251,6 +253,9 @@ export async function runVariant(
       const terminal = canStopAfterTerminal(fixture.assertions, applicableScenarioIds, checkpoint, pendingEventTicks);
       const recoveryLossBoundary = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick === 180;
       const recoveryProbe = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick >= 180;
+      const economyContract = focusedPage
+        ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredEconomyContracts?.[variant.id]).find(Boolean)
+        : undefined;
       const probe =
         captureProduction &&
         checkpoint.tick === targetTick &&
@@ -261,7 +266,7 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe || recoveryProbe || serviceRequirement !== undefined ||
+        (probe || recoveryProbe || economyContract !== undefined || serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -274,6 +279,7 @@ export async function runVariant(
           terminal ||
           probe ||
           recoveryProbe ||
+          economyContract !== undefined ||
           serviceRequirement !== undefined ||
           variant.evidenceStop !== undefined ||
           beforeCheckpoint !== undefined ||
@@ -334,6 +340,12 @@ export async function runVariant(
           stopReason = "evidence_satisfied";
           break;
         }
+      }
+      if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick &&
+        checkpoint.decisionSequence >= 1 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
+        evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture }).length === 0) {
+        stopReason = "evidence_satisfied";
+        break;
       }
       const supplyRequirement = fixture.assertions["ECO-07"]?.requiredSupplyPrebuild;
       if (focusedPage && applicableScenarioIds.includes("ECO-07") && variant.supplyBranch === "prebuild" &&
