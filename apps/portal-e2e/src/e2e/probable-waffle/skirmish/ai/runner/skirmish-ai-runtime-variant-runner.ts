@@ -243,6 +243,7 @@ export async function runVariant(
         )
       ];
       const terminal = canStopAfterTerminal(fixture.assertions, applicableScenarioIds, checkpoint, pendingEventTicks);
+      const recoveryLossBoundary = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick === 180;
       const probe =
         captureProduction &&
         checkpoint.tick === targetTick &&
@@ -253,7 +254,7 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe || serviceRequirement !== undefined ||
+        (probe || recoveryLossBoundary || serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -265,6 +266,7 @@ export async function runVariant(
           index === checkpointTicks.length - 1 ||
           terminal ||
           probe ||
+          recoveryLossBoundary ||
           serviceRequirement !== undefined ||
           variant.evidenceStop !== undefined ||
           beforeCheckpoint !== undefined ||
@@ -281,6 +283,21 @@ export async function runVariant(
         }
       }
       await debugProbe?.(page, index, checkpoint);
+      if (recoveryLossBoundary) {
+        const events = await collectRuntimePresetEvents(page, variant);
+        const loss = events.find((event) => event.id === "dropoff-loss");
+        const worker = variantStart.presetCreatedActorIds["ai-worker-1"];
+        const source = variantStart.presetCreatedActorIds["near-empty-tree"];
+        const loaded = productionCapture?.facts.some((fact) =>
+          fact.tick <= (loss?.tick ?? -1) && fact.kind === "spatial_authority" &&
+          fact.spatial.kind === "resource_service" && fact.spatial.phase === "cargo_changed" &&
+          fact.spatial.source.actorId === worker && fact.spatial.target?.actorId === source &&
+          fact.spatial.change.reason === "added" && fact.spatial.after.amount === 2
+        );
+        if (!loss || !worker || !source || !loaded || !productionCapture ||
+          productionCapture.droppedFactCount || productionCapture.droppedSnapshotCount)
+          throw new Error(`runtime_economy_deadline:ECO-06:${variant.id}:tick=${checkpoint.tick}:loaded_cargo_or_loss_missing`);
+      }
       if (profiling) {
         checkpointPhases.push({
           targetTick,
