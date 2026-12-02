@@ -23,6 +23,7 @@
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "paid-supply-recovery",
+        "setupRationale": "Four workers and five paid units exceed the surviving eight-slot core after one house is lost.",
         "deadlineRationale": "The first decision after tick-21 loss must fund replacement and retain the original paid queue; outputs remain required.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
@@ -85,26 +86,6 @@
               }
             },
             {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "granary",
               "actorName": "Granary",
               "owner": 2,
@@ -131,16 +112,6 @@
               "position": {
                 "x": 960,
                 "y": 1120,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "spare-house",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 960,
-                "y": 960,
                 "z": 0
               }
             }
@@ -189,6 +160,7 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "paid-supply-recovery",
+        "setupRationale": "The same four workers and paid queue fit while the original house remains.",
         "deadlineRationale": "At the first decision, intact capacity must not cause another house; the loss branch owns output completion.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
@@ -252,26 +224,6 @@
               }
             },
             {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "granary",
               "actorName": "Granary",
               "owner": 2,
@@ -298,16 +250,6 @@
               "position": {
                 "x": 960,
                 "y": 1120,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "spare-house",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 960,
-                "y": 960,
                 "z": 0
               }
             }
