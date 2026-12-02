@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { Subject } from "rxjs";
-import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ResourceServiceObservation } from "../../../../../../entity/components/resource/resource-service-observation";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../../../../data/actor-component";
 import { HealthComponent } from "../../../../../../entity/components/combat/components/health-component";
@@ -24,7 +25,7 @@ jest.mock("../../../browser/ai-runtime-browser-test-config", () => ({
 }));
 jest.mock("../../../production/capture/install-ai-runtime-production-capture", () => ({ installAiRuntimeProductionCapture: jest.fn() }));
 
-function setup(pinned = true, cancellation = false, finished = false) {
+function setup(pinned = true, cancellation = false, finished = false, cargoTriggered = false) {
   const tick$ = new Subject<void>();
   const onShutdown = new Subject<void>();
   const ticks = { currentTick: 0, tick$ };
@@ -46,6 +47,8 @@ function setup(pinned = true, cancellation = false, finished = false) {
   };
   const original = actor("z-original"),
     replacement = actor("a-replacement");
+  const worker = { scene, active: true } as unknown as Phaser.GameObjects.GameObject;
+  const source = { scene, active: true } as unknown as Phaser.GameObjects.GameObject;
   const all = [original, replacement];
   const owned = all.map((entry) => entry.target);
   jest.mocked(getActorComponent).mockImplementation((target, component) => {
@@ -77,19 +80,38 @@ function setup(pinned = true, cancellation = false, finished = false) {
         kind: cancellation ? "cancel_unfinished_site" : "destroy_owned_actor",
         owner: 2,
         objectName: ObjectNames.AnkGuard,
+        ...(cargoTriggered ? { cargoTrigger: { workerFixtureActorId: "worker", sourceFixtureActorId: "source", amount: 2 } } : {}),
         ...(pinned ? { fixtureActorId: "producer" } : {})
       }
     ]
   };
-  installAiRuntimePresetEvents(scene, preset, new Map([["producer", original.target]]));
+  installAiRuntimePresetEvents(scene, preset, new Map([["producer", original.target], ["worker", worker], ["source", source]]));
   const advance = (tick: number) => {
     ticks.currentTick = tick;
     tick$.next();
   };
-  return { scene, preset, original, replacement, owned, advance, tick$, onShutdown };
+  return { scene, preset, original, replacement, worker, source, owned, advance, tick$, onShutdown };
 }
 
 beforeEach(() => jest.clearAllMocks());
+
+it("applies a cargo-triggered loss on the next tick and fails closed at its deadline", () => {
+  const f = setup(true, false, false, true);
+  f.advance(8);
+  ResourceServiceObservation.publish({
+    kind: "cargo_changed", actor: f.worker, cargoOwner: {},
+    change: { reason: "added", resourceType: ResourceType.Wood, delta: 2, target: f.source },
+    before: { amount: 0, resourceType: null }, after: { amount: 2, resourceType: ResourceType.Wood }
+  });
+  expect(f.original.health.takeDamage).not.toHaveBeenCalled();
+  f.advance(9);
+  expect(f.original.health.takeDamage).toHaveBeenCalledTimes(1);
+  expect(recordAiRuntimePresetEvent).toHaveBeenCalledWith(expect.objectContaining({ tick: 9, affectedActors: 1 }));
+  const missed = setup(true, false, false, true);
+  missed.advance(100);
+  expect(missed.original.health.takeDamage).not.toHaveBeenCalled();
+  expect(recordAiRuntimePresetEvent).toHaveBeenCalledWith(expect.objectContaining({ tick: 100, affectedActors: 0 }));
+});
 
 it("cancels only the pinned unfinished site through native teardown, without manufacturing a combat loss", () => {
   const f = setup(true, true);

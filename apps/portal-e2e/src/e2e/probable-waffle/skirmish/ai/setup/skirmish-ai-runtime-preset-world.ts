@@ -63,6 +63,7 @@ export interface RuntimePresetWorld {
   readonly events?: readonly {
     readonly id: string;
     readonly tick: number;
+    readonly cargoTrigger?: { readonly workerFixtureActorId: string; readonly sourceFixtureActorId: string; readonly amount: number };
     readonly kind: "destroy_owned_actor" | "cancel_unfinished_site" | "damage_owned_actor" | "destroy_ai_site";
     readonly damage?: number;
     readonly owner: number;

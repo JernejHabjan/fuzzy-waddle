@@ -46,7 +46,7 @@ export function assertRuntimePresetEvents(
       : "unbound";
     if (
       !event ||
-      result.tick !== event.tick ||
+      (event.cargoTrigger ? result.tick > event.tick || result.tick < 1 : result.tick !== event.tick) ||
       result.subjectName !== event.objectName ||
       result.affectedActors !== 1 ||
       (event.fixtureActorId !== undefined &&

@@ -11,12 +11,21 @@ export function validAiRuntimePresetEvents(
   const eventIds = new Set<string>();
   const validEvents = events.every((event) => {
     if (!isRecord(event) || !hasOnlyKeys(event,
-      ["id", "tick", "kind", "owner", "objectName", "fixtureActorId", "damage", "membership"]))
+      ["id", "tick", "kind", "owner", "objectName", "fixtureActorId", "damage", "membership", "cargoTrigger"]))
       return false;
     if (typeof event["id"] !== "string" || !/^[a-z0-9][a-z0-9-]{2,63}$/.test(event["id"])) return false;
     if (eventIds.has(event["id"])) return false;
     eventIds.add(event["id"]);
     const target = event["fixtureActorId"];
+    const trigger = event["cargoTrigger"];
+    if (trigger !== undefined && (!isRecord(trigger) ||
+      !hasOnlyKeys(trigger, ["workerFixtureActorId", "sourceFixtureActorId", "amount"]) ||
+      typeof trigger["workerFixtureActorId"] !== "string" ||
+      typeof trigger["sourceFixtureActorId"] !== "string" ||
+      owners.get(trigger["workerFixtureActorId"]) !== event["owner"] ||
+      !owners.has(trigger["sourceFixtureActorId"]) || owners.get(trigger["sourceFixtureActorId"]) !== null ||
+      !Number.isSafeInteger(trigger["amount"]) || (trigger["amount"] as number) < 1 ||
+      event["kind"] !== "destroy_owned_actor" || typeof target !== "string")) return false;
     if (event["membership"] !== undefined && (event["membership"] !== "optional_passenger" ||
       event["kind"] !== "destroy_owned_actor" || event["owner"] !== 2 || target !== undefined)) return false;
     if (event["kind"] === "destroy_ai_site" && target !== undefined) return false;

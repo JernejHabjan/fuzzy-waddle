@@ -168,6 +168,7 @@
             {
               "id": "dropoff-loss",
               "tick": 160,
+              "cargoTrigger": { "workerFixtureActorId": "ai-worker-1", "sourceFixtureActorId": "near-empty-tree", "amount": 2 },
               "kind": "destroy_owned_actor",
               "owner": 2,
               "objectName": "WorkMill",
@@ -194,7 +195,7 @@
             }
           ]
         },
-        "deadlineRationale": "The carrier starts outside building footprints; the nearby mill is lost at tick 160 while its partial two-unit pack must still reach a surviving drain, before resuming work and harvesting the growing Field by tick 1200."
+        "deadlineRationale": "The mill is lost on the tick after the carrier obtains its partial two-unit pack, no later than tick 160."
       }
     ]
   },

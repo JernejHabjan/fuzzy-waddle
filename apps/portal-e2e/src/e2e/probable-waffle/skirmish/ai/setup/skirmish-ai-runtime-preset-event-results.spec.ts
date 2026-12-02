@@ -52,6 +52,18 @@ test("accepts the actual original loss target and preserves unpinned legacy even
   ).not.toThrow();
 });
 
+test("accepts a cargo-triggered loss before its fixed deadline but rejects a late loss", () => {
+  const triggered = { ...variant, presetWorld: { ...variant.presetWorld!, events: [{
+    ...variant.presetWorld!.events![0]!, cargoTrigger: { workerFixtureActorId: "worker", sourceFixtureActorId: "tree", amount: 2 }
+  }] } };
+  expect(() => assertRuntimePresetEvents(triggered, {
+    ...application, eventResults: [{ ...application.eventResults[0]!, tick: 40 }]
+  })).not.toThrow();
+  expect(() => assertRuntimePresetEvents(triggered, {
+    ...application, eventResults: [{ ...application.eventResults[0]!, tick: 101 }]
+  })).toThrow("runtime_preset_event_target_mismatch");
+});
+
 test("rejects missing, duplicate, foreign, late, failed and substituted loss results", () => {
   expect(() => assertRuntimePresetEvents(variant, { ...application, eventResults: [] })).toThrow(
     "runtime_preset_events_incomplete"

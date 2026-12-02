@@ -94,6 +94,12 @@ export interface AiRuntimePresetWorld {
   readonly events?: readonly {
     readonly id: string;
     readonly tick: number;
+    /** When present, tick is the latest tick for a loss armed by this exact cargo mutation. */
+    readonly cargoTrigger?: {
+      readonly workerFixtureActorId: string;
+      readonly sourceFixtureActorId: string;
+      readonly amount: number;
+    };
     /** Cancellation uses native unfinished-site teardown/refund; it is not a relayed multiplayer cancel command. */
     readonly kind: "destroy_owned_actor" | "cancel_unfinished_site" | "damage_owned_actor" | "destroy_ai_site";
     readonly membership?: "optional_passenger";
