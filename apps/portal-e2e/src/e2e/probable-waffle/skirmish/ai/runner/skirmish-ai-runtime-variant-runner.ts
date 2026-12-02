@@ -405,7 +405,8 @@ export async function runVariant(
         break;
       }
       if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick && checkpoint.tick >= 40) {
-        const selected = productionCapture.facts.filter((fact) => fact.kind === "decision_selected");
+        const capture = productionCapture;
+        const selected = capture.facts.filter((fact) => fact.kind === "decision_selected");
         const failures = evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture });
         const expectedSelection = economyContract.branch === "aggregate_budget"
           ? selected.length > 0 && !failures.includes("economy_native_history_missing") &&
@@ -416,6 +417,19 @@ export async function runVariant(
             ));
         if (!expectedSelection)
           throw new Error(`runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_decision_missing`);
+        const applied = selected.some((fact) => fact.kind === "decision_selected" &&
+          fact.decision.acceptedIntents.some((intent) => {
+            const relevant = economyContract.branch === "aggregate_budget"
+              ? intent.claims.some((claim) => claim.kind === "resource" && claim.amount > 0)
+              : intent.kind === "assign_gatherers" && intent.resourceType === economyContract.resourceType &&
+                (economyContract.branch !== "surplus_transfer" || intent.reasonCode.startsWith("economy:surplus_transfer"));
+            return relevant && capture.facts.some((outcome) => outcome.kind === "outcome" &&
+              outcome.outcome.kind === "applied" && outcome.outcome.effectId === intent.effectId &&
+              outcome.sequence > fact.sequence);
+          })
+        );
+        if (!applied)
+          throw new Error(`runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_command_not_applied`);
       }
       const supplyRequirement = fixture.assertions["ECO-07"]?.requiredSupplyPrebuild;
       if (focusedPage && applicableScenarioIds.includes("ECO-07") && variant.supplyBranch === "prebuild" &&
