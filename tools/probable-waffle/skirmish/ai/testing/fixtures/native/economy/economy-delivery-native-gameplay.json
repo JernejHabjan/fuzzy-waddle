@@ -51,16 +51,6 @@
               }
             },
             {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 288,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "granary",
               "actorName": "Granary",
               "owner": 2,
@@ -131,106 +121,6 @@
               }
             },
             {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 32,
-                "y": 240,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 64,
-                "y": 256,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 32,
-                "y": 48,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 64,
-                "y": 64,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 96,
-                "y": 80,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 128,
-                "y": 96,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 64,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 32,
-                "y": 80,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 64,
-                "y": 96,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 96,
-                "y": 112,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "budget-wood",
               "actorName": "Tree1",
               "owner": null,
@@ -264,13 +154,6 @@
             }
           ],
           "controls": [],
-          "productionRallies": [
-            {
-              "producerObjectName": "AnkGuard",
-              "owner": 2,
-              "targetFixtureActorId": "housing"
-            }
-          ],
           "existingActorBindings": [
             {
               "fixtureActorId": "main-producer",
@@ -297,7 +180,7 @@
           "ECO-05"
         ],
         "repetitions": 1,
-        "setupRationale": "Keep the native paid queue and competing budget obligations, with a nearby explicit wood source and drop-off on a 16\u00d716 map. The larger force remains until its contribution to the competing obligations can be established."
+        "setupRationale": "Four workers plus two paid units leave two free slots in the eight-slot core, below the normal opening supply buffer. The paid queue, housing need and competing native obligations share the same 130-wood balance; the field, granary and producer avoid unrelated prerequisite setup."
       },
       {
         "id": "economy-surplus-labor",
