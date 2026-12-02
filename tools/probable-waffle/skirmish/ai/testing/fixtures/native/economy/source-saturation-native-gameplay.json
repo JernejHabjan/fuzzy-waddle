@@ -15,7 +15,8 @@
     "mapLabel": "AI Open Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 100,
-    "checkpointTicks": [20, 80, 160, 300, 600, 1000],
+    "fixedStepFrames": true,
+    "checkpointTicks": [20, 40],
     "variants": [
       {
         "id": "tivara-full-wood-source",
@@ -26,6 +27,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "The first decision is at tick 20; the applied gather order must be visible at the next observation at tick 40.",
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "full-wood-source",
@@ -75,8 +77,8 @@
   },
   "assertions": {
     "ECO-03": {
-      "maximumTick": 1000,
-      "minimumDecisions": 5,
+      "maximumTick": 40,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredSaturatedSource": {
@@ -84,7 +86,7 @@
         "spareFixtureActorId": "spare-tree",
         "resourceType": "wood",
         "capacity": 2,
-        "latestTick": 1000
+        "latestTick": 40
       }
     }
   },

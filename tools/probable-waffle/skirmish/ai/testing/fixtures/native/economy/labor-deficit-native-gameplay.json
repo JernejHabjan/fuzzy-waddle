@@ -15,7 +15,8 @@
     "mapLabel": "AI Open Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 100,
-    "checkpointTicks": [20, 80, 160, 300, 600, 900],
+    "fixedStepFrames": true,
+    "checkpointTicks": [20, 40],
     "variants": [
       {
         "id": "tivara-wood-deficit-labor",
@@ -26,6 +27,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "The first decision is at tick 20; the applied gather order must be visible at the next observation at tick 40.",
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "wood-deficit-labor",
@@ -66,12 +68,12 @@
   },
   "assertions": {
     "ECO-04": {
-      "maximumTick": 900,
-      "minimumDecisions": 5,
+      "maximumTick": 40,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredPresetFixtureId": "wood-deficit-labor",
-      "requiredResourceLabor": { "playerNumber": 2, "resourceType": "wood", "latestTick": 900 }
+      "requiredResourceLabor": { "playerNumber": 2, "resourceType": "wood", "latestTick": 40 }
     }
   },
   "deliberatelyBrokenOracle": "accept a forecast debug line or authored starting order instead of an observed AI-issued wood Gather order"
