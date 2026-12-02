@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["ECO-05", "H-16"],
+  "scenarioIds": [
+    "ECO-05",
+    "H-16"
+  ],
   "purpose": "Exercise aggregate native spending, surplus labor transfer, and grant-biased poor-delivery recovery with actual wood receipts.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -16,7 +19,13 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 180, 400, 800, 1200],
+    "checkpointTicks": [
+      20,
+      40,
+      180,
+      400,
+      800
+    ],
     "variants": [
       {
         "id": "economy-shared-budget",
@@ -26,7 +35,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "1200 complete native ticks cover initial contention, the first real wood receipts, and allocation after congestion without a full-match victory requirement.",
+        "deadlineRationale": "Require the branch-specific budget or gather decision by tick 40 and its attributed delivery by tick 800. The travel and service allowance is provisional until runtime verification.",
         "presetWorld": {
           "fixtureId": "economy-shared-budget",
           "requireFactionRoster": true,
@@ -274,7 +283,9 @@
             }
           ]
         },
-        "scenarioIds": ["ECO-05"],
+        "scenarioIds": [
+          "ECO-05"
+        ],
         "repetitions": 1
       },
       {
@@ -285,7 +296,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "1200 complete native ticks cover initial contention, the first real wood receipts, and allocation after congestion without a full-match victory requirement.",
+        "deadlineRationale": "Require the branch-specific budget or gather decision by tick 40 and its attributed delivery by tick 800. The travel and service allowance is provisional until runtime verification.",
         "presetWorld": {
           "fixtureId": "economy-surplus-labor",
           "requireFactionRoster": true,
@@ -563,7 +574,9 @@
             }
           ]
         },
-        "scenarioIds": ["ECO-05"],
+        "scenarioIds": [
+          "ECO-05"
+        ],
         "repetitions": 1
       },
       {
@@ -574,7 +587,7 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "1200 complete native ticks cover initial contention, the first real wood receipts, and allocation after congestion without a full-match victory requirement.",
+        "deadlineRationale": "Require the branch-specific budget or gather decision by tick 40 and its attributed delivery by tick 800. The travel and service allowance is provisional until runtime verification.",
         "presetWorld": {
           "fixtureId": "economy-poor-delivery",
           "requireFactionRoster": true,
@@ -840,7 +853,9 @@
             }
           ]
         },
-        "scenarioIds": ["H-16"],
+        "scenarioIds": [
+          "H-16"
+        ],
         "repetitions": 1
       }
     ]
@@ -849,17 +864,19 @@
     "ECO-05": {
       "minimumDecisions": 1,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredEconomyContracts": {
         "economy-shared-budget": {
-          "latestTick": 1200,
+          "latestTick": 800,
           "branch": "aggregate_budget",
           "resourceType": "wood",
           "minimumDelivered": 10,
           "requireZeroIncomeBeforeReceipt": true
         },
         "economy-surplus-labor": {
-          "latestTick": 1200,
+          "latestTick": 800,
           "branch": "surplus_transfer",
           "resourceType": "wood",
           "minimumDelivered": 10,
@@ -870,10 +887,12 @@
     "H-16": {
       "minimumDecisions": 1,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredEconomyContracts": {
         "economy-poor-delivery": {
-          "latestTick": 1200,
+          "latestTick": 800,
           "branch": "poor_delivery",
           "resourceType": "wood",
           "minimumDelivered": 10,

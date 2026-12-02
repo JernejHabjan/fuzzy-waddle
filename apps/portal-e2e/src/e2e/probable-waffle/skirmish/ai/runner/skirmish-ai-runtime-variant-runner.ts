@@ -401,6 +401,18 @@ export async function runVariant(
         stopReason = "evidence_satisfied";
         break;
       }
+      if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick && checkpoint.tick >= 40) {
+        const selected = productionCapture.facts.filter((fact) => fact.kind === "decision_selected");
+        const expectedSelection = economyContract.branch === "aggregate_budget"
+          ? !evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture })
+              .includes("economy_budget_contention_not_exercised")
+          : selected.some((fact) => fact.kind === "decision_selected" && fact.decision.acceptedIntents.some((intent) =>
+              intent.kind === "assign_gatherers" && intent.resourceType === economyContract.resourceType &&
+              (economyContract.branch !== "surplus_transfer" || intent.reasonCode.startsWith("economy:surplus_transfer"))
+            ));
+        if (!expectedSelection)
+          throw new Error(`runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_decision_missing`);
+      }
       const supplyRequirement = fixture.assertions["ECO-07"]?.requiredSupplyPrebuild;
       if (focusedPage && applicableScenarioIds.includes("ECO-07") && variant.supplyBranch === "prebuild" &&
         supplyRequirement && evaluateRuntimeSupplyPrebuild(checkpoints, supplyRequirement).length === 0) {
