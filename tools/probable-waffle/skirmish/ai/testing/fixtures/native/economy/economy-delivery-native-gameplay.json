@@ -362,46 +362,6 @@
               }
             },
             {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "army-1",
               "actorName": "TivaraMacemanMale",
               "owner": 2,
@@ -490,26 +450,6 @@
                 "y": 840,
                 "z": 0
               }
-            },
-            {
-              "fixtureActorId": "food-source-1",
-              "actorName": "CropsWheat",
-              "owner": null,
-              "position": {
-                "x": 960,
-                "y": 840,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "food-source-2",
-              "actorName": "CropsWheat",
-              "owner": null,
-              "position": {
-                "x": 1024,
-                "y": 840,
-                "z": 0
-              }
             }
           ],
           "resourceGrants": [],
@@ -551,33 +491,14 @@
               "workerFixtureActorId": "worker-2",
               "sourceFixtureActorId": "food-source-0",
               "kind": "gather"
-            },
-            {
-              "workerFixtureActorId": "worker-3",
-              "sourceFixtureActorId": "food-source-1",
-              "kind": "gather"
-            },
-            {
-              "workerFixtureActorId": "worker-4",
-              "sourceFixtureActorId": "food-source-1",
-              "kind": "gather"
-            },
-            {
-              "workerFixtureActorId": "worker-5",
-              "sourceFixtureActorId": "food-source-2",
-              "kind": "gather"
-            },
-            {
-              "workerFixtureActorId": "worker-6",
-              "sourceFixtureActorId": "food-source-2",
-              "kind": "gather"
             }
           ]
         },
         "scenarioIds": [
           "ECO-05"
         ],
-        "repetitions": 1
+        "repetitions": 1,
+        "setupRationale": "Two workers share one two-slot food source; its surplus bank allows one unloaded worker to transfer to wood."
       },
       {
         "id": "economy-poor-delivery",
@@ -673,31 +594,11 @@
               }
             },
             {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "worker-5",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
                 "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
                 "y": 600,
                 "z": 0
               }
@@ -845,18 +746,14 @@
               "workerFixtureActorId": "worker-3",
               "sourceFixtureActorId": "congested-source",
               "kind": "gather"
-            },
-            {
-              "workerFixtureActorId": "worker-4",
-              "sourceFixtureActorId": "congested-source",
-              "kind": "gather"
             }
           ]
         },
         "scenarioIds": [
           "H-16"
         ],
-        "repetitions": 1
+        "repetitions": 1,
+        "setupRationale": "Three workers compete for the two-slot mineral source and one remains free for the wood job; the grant is distinguished from income."
       }
     ]
   },
