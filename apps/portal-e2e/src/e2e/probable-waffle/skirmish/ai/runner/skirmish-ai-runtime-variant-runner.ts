@@ -335,11 +335,20 @@ export async function runVariant(
       if (recoveryProbe && recoveryRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
         const presetEvents = await collectRuntimePresetEvents(page, variant);
         const candidate = { ...variantStart, checkpoints, productionCapture, perturbations: [...perturbations, ...presetEvents] };
-        if (evaluateRuntimeResourceRecovery(recoveryRequirement, candidate).length === 0) {
+        const failures = evaluateRuntimeResourceRecovery(recoveryRequirement, candidate);
+        if (failures.length === 0) {
           acceptedPresetEvents = presetEvents;
           stopReason = "evidence_satisfied";
           break;
         }
+        // These are fixed absolute boundaries, not renewed by unrelated activity or retries.
+        const expired = failures.filter((failure) =>
+          (checkpoint.tick >= 400 && failure === "resource_recovery_carried_credit_not_rescued") ||
+          (checkpoint.tick >= 800 && ["resource_recovery_compatible_source_not_resumed",
+            "resource_recovery_crop_not_delivered"].includes(failure))
+        );
+        if (expired.length)
+          throw new Error(`runtime_economy_deadline:ECO-06:${variant.id}:tick=${checkpoint.tick}:${expired.join(",")}`);
       }
       if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick &&
         checkpoint.decisionSequence >= 1 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&

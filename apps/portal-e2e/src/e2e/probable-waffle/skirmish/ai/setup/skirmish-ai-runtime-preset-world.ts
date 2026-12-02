@@ -35,6 +35,7 @@ export interface RuntimePresetWorld {
     readonly amounts: Readonly<Record<string, number>>;
   }[];
   readonly sourceStocks?: AiRuntimePresetWorld["sourceStocks"];
+  readonly cropStarts?: AiRuntimePresetWorld["cropStarts"];
   readonly healthStarts?: AiRuntimePresetWorld["healthStarts"];
   readonly constructionOrders?: AiRuntimePresetWorld["constructionOrders"];
   readonly protectedRoutes?: AiRuntimePresetWorld["protectedRoutes"];

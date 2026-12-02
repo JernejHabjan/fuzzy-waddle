@@ -54,6 +54,8 @@ export interface AiRuntimePresetWorld {
   }[];
   /** Nearly depleted physical sources, applied before native work; independent of the player's cash bank. */
   readonly sourceStocks?: readonly { readonly fixtureActorId: string; readonly amount: number }[];
+  /** Saved crop progress, before any ticks; workers must still tend and harvest it normally. */
+  readonly cropStarts?: readonly { readonly fixtureActorId: string; readonly growthPercent: number }[];
   /** Native saved-component initial durability; not a scored attack or evidence of damage inflicted by the AI. */
   readonly healthStarts?: readonly { readonly fixtureActorId: string; readonly healthPermille: number;
     readonly armourPermille: number }[];

@@ -1,28 +1,38 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["ECO-06"],
+  "scenarioIds": [
+    "ECO-06"
+  ],
   "purpose": "Preserve a naturally harvested partial wood pack across depletion and native drop-off loss, then resume wood work and deliver a growing Field harvest.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 140, 180, 400, 800, 1200],
+    "checkpointTicks": [
+      20,
+      140,
+      180,
+      400,
+      800
+    ],
     "variants": [
       {
         "id": "depleted-cargo-dropoff-recovery",
         "executionKind": "focused_preset",
         "role": "standalone",
-        "scenarioIds": ["ECO-06"],
+        "scenarioIds": [
+          "ECO-06"
+        ],
         "seed": 759606,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -36,8 +46,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 704,
-                "y": 784,
+                "x": 160,
+                "y": 240,
                 "z": 0
               }
             },
@@ -46,48 +56,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 672,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 576,
-                "y": 880,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 608,
-                "y": 904,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
+                "x": 96,
+                "y": 208,
                 "z": 0
               }
             },
@@ -96,18 +66,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 960,
-                "y": 1120,
+                "x": 160,
+                "y": 176,
                 "z": 0
               }
             },
@@ -116,8 +76,8 @@
               "actorName": "WorkMill",
               "owner": 2,
               "position": {
-                "x": 1056,
-                "y": 928,
+                "x": 192,
+                "y": 288,
                 "z": 0
               }
             },
@@ -126,8 +86,8 @@
               "actorName": "Tree1",
               "owner": null,
               "position": {
-                "x": 896,
-                "y": 840,
+                "x": 256,
+                "y": 224,
                 "z": 0
               }
             },
@@ -136,18 +96,8 @@
               "actorName": "Tree9",
               "owner": null,
               "position": {
-                "x": 960,
-                "y": 840,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
+                "x": 320,
+                "y": 256,
                 "z": 0
               }
             }
@@ -168,7 +118,11 @@
             {
               "id": "dropoff-loss",
               "tick": 160,
-              "cargoTrigger": { "workerFixtureActorId": "ai-worker-1", "sourceFixtureActorId": "near-empty-tree", "amount": 2 },
+              "cargoTrigger": {
+                "workerFixtureActorId": "ai-worker-1",
+                "sourceFixtureActorId": "near-empty-tree",
+                "amount": 2
+              },
               "kind": "destroy_owned_actor",
               "owner": 2,
               "objectName": "WorkMill",
@@ -193,9 +147,15 @@
               "sourceFixtureActorId": "field",
               "kind": "gather"
             }
+          ],
+          "cropStarts": [
+            {
+              "fixtureActorId": "field",
+              "growthPercent": 80
+            }
           ]
         },
-        "deadlineRationale": "The mill is lost on the tick after the carrier obtains its partial two-unit pack, no later than tick 160."
+        "deadlineRationale": "The mill is lost on the tick after the carrier obtains its partial two-unit pack, no later than tick 160. The field begins at 80%: with one tender the remaining 20% takes 60 ticks at 50 ms, excluding tending admission and travel. Cargo credit must appear by tick 400; renewed extraction and crop delivery by tick 800. These travel and scheduling allowances are provisional until separately authorized runtime verification."
       }
     ]
   },
@@ -203,9 +163,11 @@
     "ECO-06": {
       "minimumDecisions": 10,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredResourceRecovery": {
-        "latestTick": 1200,
+        "latestTick": 800,
         "sourceFixtureActorId": "near-empty-tree",
         "sourceStock": 2,
         "workerFixtureActorId": "ai-worker-1",

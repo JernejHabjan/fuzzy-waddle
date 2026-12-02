@@ -25,6 +25,7 @@ import { OrderData } from "../../../../../ai/OrderData";
 import { OrderType } from "../../../../../ai/order-type";
 import { GathererComponent } from "../../../../../entity/components/resource/gatherer-component";
 import { ResourceSourceComponent } from "../../../../../entity/components/resource/resource-source-component";
+import { TendableComponent } from "../../../../../entity/components/tendable/tendable-component";
 import { PawnAiController } from "../../../../../prefabs/ai-agents/controller/pawn-ai-controller";
 import type GameProbableWaffleScene from "../../../../../world/scenes/GameProbableWaffleScene";
 import type { SceneActorCreator } from "../../../../../world/services/scene-actor-creator";
@@ -117,6 +118,12 @@ export function applyAiRuntimePresetWorld(scene: GameProbableWaffleScene, creato
     scene.events.emit(NavigationService.UpdateNavigationEvent);
   }
   applyAiRuntimeSourceStocks(preset, createdActors);
+  for (const crop of preset.cropStarts ?? []) {
+    const actor = createdActors.get(crop.fixtureActorId);
+    const tendable = actor ? getActorComponent(actor, TendableComponent) : undefined;
+    if (!tendable) throw new Error(`runtime_preset_crop_start_invalid:${crop.fixtureActorId}`);
+    tendable.setData({ growthPercent: crop.growthPercent });
+  }
   const completeSetup = () => {
     assertAiRuntimePresetRoster(scene, preset);
     for (const grant of preset.resourceGrants) {

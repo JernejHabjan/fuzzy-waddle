@@ -31,6 +31,7 @@ export function readAiRuntimePresetRoles(value: unknown) {
       "existingActorBindings",
       "resourceGrants",
       "sourceStocks",
+      "cropStarts",
       "healthStarts",
       "constructionOrders",
       "protectedRoutes",
@@ -75,6 +76,17 @@ export function readAiRuntimePresetRoles(value: unknown) {
   if (!validAiRuntimeExistingBindings(value["existingActorBindings"], fixtureActorIds, actorOwners, authoredNames))
     return null;
   if (!validAiRuntimeSourceStocks(value["sourceStocks"], fixtureActorIds)) return null;
+  if (value["cropStarts"] !== undefined) {
+    if (!Array.isArray(value["cropStarts"]) || value["cropStarts"].length > 32) return null;
+    const crops = new Set<string>();
+    for (const crop of value["cropStarts"]) {
+      if (!isRecord(crop) || !hasOnlyKeys(crop, ["fixtureActorId", "growthPercent"])) return null;
+      const id = crop["fixtureActorId"], growth = crop["growthPercent"];
+      if (typeof id !== "string" || !fixtureActorIds.has(id) || crops.has(id) ||
+          typeof growth !== "number" || !Number.isFinite(growth) || growth < 0 || growth >= 100) return null;
+      crops.add(id);
+    }
+  }
   if (!validAiRuntimeHealthStarts(value["healthStarts"], fixtureActorIds)) return null;
   if (!validAiRuntimeRouteOutages(value["routeOutages"], fixtureActorIds)) return null;
   if (!validAiRuntimeReceiptFault(value["receiptFault"]) || !validAiRuntimeBrainFault(value["brainFault"])) return null;
