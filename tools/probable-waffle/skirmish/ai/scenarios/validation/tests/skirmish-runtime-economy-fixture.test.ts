@@ -53,6 +53,18 @@ test("recovery cannot silently change the physical source, stock, loss or deadli
       f.recipe.variants[0].presetWorld.events[0].tick = 1200;
     },
     (f) => {
+      delete f.recipe.variants[0].presetWorld.events[0].cargoTrigger;
+    },
+    (f) => {
+      f.recipe.variants[0].presetWorld.events[0].cargoTrigger.workerFixtureActorId = "other";
+    },
+    (f) => {
+      f.recipe.variants[0].presetWorld.events[0].cargoTrigger.sourceFixtureActorId = "other";
+    },
+    (f) => {
+      f.recipe.variants[0].presetWorld.events[0].cargoTrigger.amount = 3;
+    },
+    (f) => {
       f.assertions["ECO-06"].requiredResourceRecovery.latestTick = 1400;
     }
   ]) {
