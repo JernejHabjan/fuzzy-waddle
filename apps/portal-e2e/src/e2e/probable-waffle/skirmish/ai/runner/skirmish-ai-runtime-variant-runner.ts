@@ -27,6 +27,8 @@ import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-s
 import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-runtime-resource-service-evaluation";
 import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
 import { supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
+import { openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
+import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -228,6 +230,10 @@ export async function runVariant(
         );
         if (failure) throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:${failure}`);
       }
+      if (focusedPage && applicableScenarioIds.includes("ECO-08")) {
+        const failure = openingWorkerFailure(variantStart.initialWorkerCount, checkpoint);
+        if (failure) throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:${failure}`);
+      }
       const pendingEventTicks = [
         ...pendingPerturbations.map((event) => event.tick),
         ...(variant.presetWorld?.events ?? []).map((event) => event.tick),
@@ -294,6 +300,13 @@ export async function runVariant(
           stopReason = "evidence_satisfied";
           break;
         }
+      }
+      if (focusedPage && applicableScenarioIds.includes("ECO-08") && checkpoint.decisionSequence >= 1 &&
+        checkpoint.workerCount > 0 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
+        checkpoints.some((entry) => entry.deliveredIncome > 0) && hasRenewableFoodIncome(checkpoints) &&
+        new Set(checkpoints.map((entry) => entry.openingPlanId)).size === 1) {
+        stopReason = "evidence_satisfied";
+        break;
       }
       if (probe && nativeEvidence && productionCapture) {
         const presetEvents = await collectRuntimePresetEvents(page, variant);

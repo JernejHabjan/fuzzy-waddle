@@ -221,7 +221,7 @@ describe("decideAiEconomyPolicy", () => {
     expect(canAffordAiEconomyCost(observation, { [ResourceType.Wood]: 31 })).toBe(false);
   });
 
-  it("grows beyond the six-worker recovery floor when dated demand and capacity exist", () => {
+  it("ECO-08: grows beyond the six-worker recovery floor when dated demand and capacity exist", () => {
     const workers = Array.from({ length: 6 }, (_, index) => economyWorker(`worker-${index}`));
     const observation = {
       ...createAiTestObservation(),
