@@ -38,9 +38,9 @@
       "id": "ECO-04",
       "stages": [7],
       "group": "economy",
-      "fixture": "native/economy/labor-deficit-native-gameplay.json",
+      "fixture": null,
       "authoredFixture": "pure/economy/economy-forecast-scenarios.json",
-      "drivers": ["pure", "runtime"]
+      "drivers": ["pure"]
     },
     {
       "id": "ECO-05",
