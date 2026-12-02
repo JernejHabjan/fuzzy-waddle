@@ -24,7 +24,7 @@
       400,
       900,
       1600,
-      3000
+      2000
     ],
     "variants": [
       {
@@ -32,7 +32,7 @@
         "executionKind": "focused_natural",
         "role": "standalone",
         "setupRationale": "The zero-worker opening starts from the ordinary faction world.",
-        "deadlineRationale": "Queue by tick 20; first worker by tick 140 (100 work ticks and one observation interval). Provisional travel and construction allowances: income rate observed by tick 900, Field started by tick 1600, renewable food by tick 3000. Validate these allowances against the actual routes separately.",
+        "deadlineRationale": "Queue by tick 20; first worker by tick 140 (100 work ticks and one observation interval). Measured passing run satisfies income, Field start and renewable food by tick 1600; 2000 provides 25% headroom.",
         "seed": 759081,
         "mapLabel": "AI Open Economy (test only)",
         "aiFaction": "Tivara",
@@ -44,7 +44,7 @@
         "executionKind": "focused_natural",
         "role": "standalone",
         "setupRationale": "The faction opening starts from the ordinary faction world.",
-        "deadlineRationale": "Queue by tick 20; first worker by tick 140 (100 work ticks and one observation interval). Provisional travel and construction allowances: income rate observed by tick 900, Field started by tick 1600, renewable food by tick 3000. Validate these allowances against the actual routes separately.",
+        "deadlineRationale": "Queue by tick 20; first worker by tick 140 (100 work ticks and one observation interval). Measured passing run satisfies income, Field start and renewable food by tick 1600; 2000 provides 25% headroom.",
         "seed": 759082,
         "mapLabel": "AI Open Economy (test only)",
         "aiFaction": "Skaduwee",
