@@ -30,14 +30,24 @@ if (!runtimeRequestText) {
   const request = parseRequest(runtimeRequestText);
   const fixtureGroups = groupScenariosByFixture(request.scenarioIds, request.fixtures);
   const economyIds = new Set(["ECO-01", "ECO-02", "ECO-03", "ECO-05", "ECO-06", "ECO-07", "ECO-08", "H-16", "H-18"]);
-  const useFocusedHost = request.scenarioIds.every((id) => economyIds.has(id)) && fixtureGroups.every(
-    ({ fixture }) => fixture.recipe.aiPlayerNumber === 2 && !fixture.recipe.requiresMultiplayer &&
-      fixture.recipe.variants.every((variant) => !variant.requiresMultiplayer && !variant.additionalAiPlayers?.length &&
-        !variant.lobbyTeams?.length)
-  );
+  const useFocusedHost =
+    request.scenarioIds.every((id) => economyIds.has(id)) &&
+    fixtureGroups.every(
+      ({ fixture }) =>
+        fixture.recipe.aiPlayerNumber === 2 &&
+        !fixture.recipe.requiresMultiplayer &&
+        fixture.recipe.variants.every(
+          (variant) =>
+            !variant.requiresMultiplayer && !variant.additionalAiPlayers?.length && !variant.lobbyTeams?.length
+        )
+    );
   let focusedContext: BrowserContext | undefined;
   let focusedPage: Page | undefined;
-  const runSelectedVariant = async (browser: Browser, fixture: RuntimeFixture, variant: RuntimeFixture["recipe"]["variants"][number]) => {
+  const runSelectedVariant = async (
+    browser: Browser,
+    fixture: RuntimeFixture,
+    variant: RuntimeFixture["recipe"]["variants"][number]
+  ) => {
     if (!useFocusedHost) return runRegisteredRuntimeVariant(browser, fixture, variant, request);
     if (!focusedPage) {
       const baseURL = test.info().project.use.baseURL;
@@ -55,6 +65,11 @@ if (!runtimeRequestText) {
       throw error;
     }
   };
+  test.afterAll(async () => {
+    await focusedContext?.close();
+    focusedContext = undefined;
+    focusedPage = undefined;
+  });
   const groupByTitle = new Map<
     string,
     {
@@ -101,7 +116,9 @@ if (!runtimeRequestText) {
   for (const [partIndex, group] of fixtureGroups.entries()) {
     const title = `executes AI runtime [${group.scenarioIds.join(", ")}]`;
     const { variants: applicableVariants, split } = focusedRuntimeRuns(
-      group.fixture, group.scenarioIds, request.diagnosticSelection
+      group.fixture,
+      group.scenarioIds,
+      request.diagnosticSelection
     );
     const selectedVariantHorizons = applicableVariants.map((variant) => {
       const variantScenarioIds = group.scenarioIds.filter(
@@ -219,9 +236,7 @@ function finishFixture(
           : ["diagnostic_variant_missing_or_ambiguous"]
         : evaluateScenario(scenarioId, fixture, scenarioVariants);
     } catch (error) {
-      failures = [
-        `runtime_oracle_failed:${(error instanceof Error ? error.message : String(error)).slice(0, 1024)}`
-      ];
+      failures = [`runtime_oracle_failed:${(error instanceof Error ? error.message : String(error)).slice(0, 1024)}`];
     }
     failures.push(...bridgeFailures, ...fixtureErrors);
     return { scenarioId, passed: failures.length === 0, failures, variants: scenarioVariants };

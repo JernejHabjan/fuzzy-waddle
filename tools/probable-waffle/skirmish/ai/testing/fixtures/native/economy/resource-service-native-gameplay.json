@@ -1,10 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": [
-    "ECO-01",
-    "ECO-02"
-  ],
+  "scenarioIds": ["ECO-01", "ECO-02"],
   "purpose": "Build a definition-backed local wood drop-off only when a visible forest is underserved; retain a served control.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -19,13 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [
-      20,
-      40,
-      300,
-      500,
-      900
-    ],
+    "checkpointTicks": [20, 40, 300, 500, 900],
     "variants": [
       {
         "id": "tivara-underserved-forest",
@@ -33,10 +24,7 @@
         "role": "subject",
         "pairId": "wood-service",
         "deadlineRationale": "First decision and command at tick 20, paid site observed by 40, completed mill by 500, and first delivery by 900. The mill requires 200 ticks of uninterrupted work; the remaining travel and observation allowances are provisional until runtime verification.",
-        "scenarioIds": [
-          "ECO-01",
-          "ECO-02"
-        ],
+        "scenarioIds": ["ECO-01", "ECO-02"],
         "seed": 829011,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -96,6 +84,46 @@
                 "y": 272,
                 "z": 0
               }
+            },
+            {
+              "fixtureActorId": "granary",
+              "actorName": "TivaraGranary",
+              "owner": 2,
+              "position": {
+                "x": -160,
+                "y": 176,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "field",
+              "actorName": "Field",
+              "owner": 2,
+              "position": {
+                "x": 96,
+                "y": 144,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "producer",
+              "actorName": "AnkGuard",
+              "owner": 2,
+              "position": {
+                "x": -64,
+                "y": 272,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "worker-3",
+              "actorName": "TivaraWorkerMale",
+              "owner": 2,
+              "position": {
+                "x": 96,
+                "y": 176,
+                "z": 0
+              }
             }
           ],
           "resourceGrants": [
@@ -111,8 +139,18 @@
           ],
           "initialOrders": [
             {
+              "workerFixtureActorId": "worker-1",
+              "sourceFixtureActorId": "served-forest",
+              "kind": "gather"
+            },
+            {
               "workerFixtureActorId": "worker-2",
               "sourceFixtureActorId": "forest",
+              "kind": "gather"
+            },
+            {
+              "workerFixtureActorId": "worker-3",
+              "sourceFixtureActorId": "field",
               "kind": "gather"
             }
           ]
@@ -124,18 +162,13 @@
         "role": "control",
         "pairId": "wood-service",
         "deadlineRationale": "The first Normal decision at tick 20 must not apply a redundant local WorkMill command.",
-        "scenarioIds": [
-          "ECO-01",
-          "ECO-02"
-        ],
+        "scenarioIds": ["ECO-01", "ECO-02"],
         "seed": 829011,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "served_control",
-        "checkpointTicks": [
-          20
-        ],
+        "checkpointTicks": [20],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "served-forest-control",
@@ -199,6 +232,46 @@
                 "y": 272,
                 "z": 0
               }
+            },
+            {
+              "fixtureActorId": "granary",
+              "actorName": "TivaraGranary",
+              "owner": 2,
+              "position": {
+                "x": -160,
+                "y": 176,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "field",
+              "actorName": "Field",
+              "owner": 2,
+              "position": {
+                "x": 96,
+                "y": 144,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "producer",
+              "actorName": "AnkGuard",
+              "owner": 2,
+              "position": {
+                "x": -64,
+                "y": 272,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "worker-3",
+              "actorName": "TivaraWorkerMale",
+              "owner": 2,
+              "position": {
+                "x": 96,
+                "y": 176,
+                "z": 0
+              }
             }
           ],
           "resourceGrants": [
@@ -214,8 +287,18 @@
           ],
           "initialOrders": [
             {
+              "workerFixtureActorId": "worker-1",
+              "sourceFixtureActorId": "served-forest",
+              "kind": "gather"
+            },
+            {
               "workerFixtureActorId": "worker-2",
               "sourceFixtureActorId": "forest",
+              "kind": "gather"
+            },
+            {
+              "workerFixtureActorId": "worker-3",
+              "sourceFixtureActorId": "field",
               "kind": "gather"
             }
           ]
@@ -228,9 +311,7 @@
       "maximumTick": 900,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredResourceService": {
         "sourceObjectName": "Tree1",
         "serviceObjectName": "WorkMill",
@@ -243,9 +324,7 @@
       "maximumTick": 900,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredResourceService": {
         "sourceObjectName": "Tree1",
         "serviceObjectName": "WorkMill",

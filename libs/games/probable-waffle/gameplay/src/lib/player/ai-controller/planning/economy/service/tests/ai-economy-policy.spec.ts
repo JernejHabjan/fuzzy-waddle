@@ -221,6 +221,36 @@ describe("decideAiEconomyPolicy", () => {
     expect(canAffordAiEconomyCost(observation, { [ResourceType.Wood]: 31 })).toBe(false);
   });
 
+  it("reserves unpaid NotStarted construction start costs when admitting competing construction", () => {
+    const base = createAiTestObservation();
+    const pendingSite = {
+      ...createAiTestOwnedActor("olival-site"),
+      pendingConstructionResources: { [ResourceType.Wood]: 100 }
+    };
+    const enemySite = {
+      ...createAiTestOwnedActor("enemy-site"),
+      relation: "enemy" as const,
+      visibility: "visible" as const,
+      pendingConstructionResources: { [ResourceType.Wood]: 100 }
+    };
+    const observation = {
+      ...base,
+      actors: [pendingSite, enemySite],
+      resources: [
+        {
+          ...requireAiTestEntry(base.resources, 0),
+          resourceType: ResourceType.Wood,
+          stockpile: 120,
+          reservedUnspent: 0,
+          obligationsDue: 0
+        }
+      ]
+    };
+
+    expect(canAffordAiEconomyCost(observation, { [ResourceType.Wood]: 20 })).toBe(true);
+    expect(canAffordAiEconomyCost(observation, { [ResourceType.Wood]: 60 })).toBe(false);
+  });
+
   it("ECO-08: grows beyond the six-worker recovery floor when dated demand and capacity exist", () => {
     const workers = Array.from({ length: 6 }, (_, index) => economyWorker(`worker-${index}`));
     const observation = {

@@ -155,6 +155,8 @@ export interface AiObservedActor {
   readonly carriedResourceAmount?: number;
   /** Owned construction percentage; absent only for legacy observations. */
   readonly constructionProgress?: AiKnownValue<number>;
+  /** Unpaid immediate start costs owed by an owned NotStarted construction site until a builder starts it. */
+  readonly pendingConstructionResources?: Readonly<Partial<Record<ResourceType, number>>>;
   readonly activeEffectIds: readonly string[];
   /** Optional for compatibility with legacy observations without these queue facts. */
   readonly activeOrder?: AiKnownValue<AiObservedOrder | null>;

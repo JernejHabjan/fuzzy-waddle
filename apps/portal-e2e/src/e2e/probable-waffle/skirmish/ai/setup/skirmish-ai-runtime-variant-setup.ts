@@ -86,35 +86,37 @@ export async function prepareRuntimeVariant(
   const collectPageError = (error: Error) => browserErrors.push(error.message);
   page.on("console", collectConsoleError);
   page.on("pageerror", collectPageError);
-  if (directEconomy) await configureFocusedEconomy(page, fixture, variant, sameRealm, onPhase);
-  else await configureLobby(page, fixture, variant, sameRealm, onPhase);
-  onPhase?.("install_runtime_accessor");
   try {
-    await installRuntimeAccessor(page, process.env.AI_SKIRMISH_DIAGNOSTIC_SHORT_TIMEOUT === "1" ? 8_000 : 120_000);
-  } catch (error) {
-    throw new Error(
-      `${error instanceof Error ? error.message : String(error)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
-    );
-  }
-  onPhase?.("wait_for_runtime_parts");
-  try {
-    await page.waitForFunction(
-      (playerNumber) => !!window.__fuzzyWaddleAiRuntimeParts?.(playerNumber),
-      fixture.recipe.aiPlayerNumber,
-      { timeout: 30_000 }
-    );
-  } catch (error) {
-    const browserState = await page
-      .evaluate(() => ({
-        url: location.href,
-        title: document.title,
-        body: document.body.innerText.slice(0, 1200)
-      }))
-      .catch(() => null);
-    throw new Error(
-      `runtime_accessor_not_ready:${error instanceof Error ? error.message : String(error)}; ` +
-        `browserState=${JSON.stringify(browserState)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
-    );
+    if (directEconomy) await configureFocusedEconomy(page, fixture, variant, sameRealm, onPhase);
+    else await configureLobby(page, fixture, variant, sameRealm, onPhase);
+    onPhase?.("install_runtime_accessor");
+    try {
+      await installRuntimeAccessor(page, process.env.AI_SKIRMISH_DIAGNOSTIC_SHORT_TIMEOUT === "1" ? 8_000 : 120_000);
+    } catch (error) {
+      throw new Error(
+        `${error instanceof Error ? error.message : String(error)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
+      );
+    }
+    onPhase?.("wait_for_runtime_parts");
+    try {
+      await page.waitForFunction(
+        (playerNumber) => !!window.__fuzzyWaddleAiRuntimeParts?.(playerNumber),
+        fixture.recipe.aiPlayerNumber,
+        { timeout: 30_000 }
+      );
+    } catch (error) {
+      const browserState = await page
+        .evaluate(() => ({
+          url: location.href,
+          title: document.title,
+          body: document.body.innerText.slice(0, 1200)
+        }))
+        .catch(() => null);
+      throw new Error(
+        `runtime_accessor_not_ready:${error instanceof Error ? error.message : String(error)}; ` +
+          `browserState=${JSON.stringify(browserState)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
+      );
+    }
   } finally {
     page.off("console", collectConsoleError);
     page.off("pageerror", collectPageError);

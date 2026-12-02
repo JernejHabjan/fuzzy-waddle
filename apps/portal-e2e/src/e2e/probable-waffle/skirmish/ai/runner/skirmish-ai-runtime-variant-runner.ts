@@ -26,11 +26,17 @@ import { advanceRuntimeFrames } from "./skirmish-ai-runtime-frame-driver";
 import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-service-deadline";
 import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-runtime-resource-service-evaluation";
 import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
-import { queuedSupplyDecisionFailure, supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
+import {
+  queuedSupplyDecisionFailure,
+  supplyLossDecisionFailure
+} from "../economy/policy/skirmish-ai-runtime-supply-deadline";
 import { openingIncomeFailure, openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
 import { openingCredits } from "../economy/policy/skirmish-ai-runtime-opening-credits";
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
-import { evaluateRuntimeSupplyPrebuild, evaluateRuntimeSupplyRecovery } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
+import {
+  evaluateRuntimeSupplyPrebuild,
+  evaluateRuntimeSupplyRecovery
+} from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
 import { evaluateRuntimeEconomy } from "../economy/policy/skirmish-ai-runtime-economy-evaluation";
 
@@ -54,7 +60,7 @@ export async function runVariant(
 ): Promise<RuntimeVariantResult> {
   const profiling = process.env.AI_SKIRMISH_PROFILE === "1";
   const variantStartedAt = performance.now();
-  const context = focusedPage?.context() ?? await browser.newContext();
+  const context = focusedPage?.context() ?? (await browser.newContext());
   const checkpointPhases: {
     targetTick: number;
     advanceMs: number;
@@ -76,16 +82,22 @@ export async function runVariant(
     if ((nativeEvidence || focusedPage) && aiErrors.length)
       throw new Error("runtime_focused_ai_error:" + variant.id + ":tick=" + tick + ":" + aiErrors[0]);
   };
+  let detachVariantListeners: (() => void) | undefined;
   const run = async () => {
-    const page = focusedPage ?? await context.newPage();
+    const page = focusedPage ?? (await context.newPage());
     const sameRealm = !!focusedPage && /\/aota\/game(?:[?#]|$)/.test(page.url());
     const onSetupError = (error: Error) => {
       if (/\bruntime_(?:preset_|construction_not_applied:)/.test(error.message)) failSetup(error);
     };
-    page.on("pageerror", onSetupError);
-    page.on("console", (message) => {
+    const onProductionConsole = (message: import("@playwright/test").ConsoleMessage) => {
       if (message.text().startsWith("[AI_SKIRMISH_PRODUCTION_CAPTURE]")) process.stdout.write(`${message.text()}\n`);
-    });
+    };
+    page.on("pageerror", onSetupError);
+    page.on("console", onProductionConsole);
+    detachVariantListeners = () => {
+      page.off("pageerror", onSetupError);
+      page.off("console", onProductionConsole);
+    };
     await beforeVariant?.(page);
     const initialBoundary = await prepareRuntimeVariant(
       page,
@@ -107,8 +119,13 @@ export async function runVariant(
     checkForFatalAiError(0);
     const advanceTo = (tick: number, index: number) => {
       currentPhase = `advance_to_tick_${tick}`;
-      return advanceRuntimeToTick(page, fixture, tick, index,
-        nativeEvidence || focusedPage ? checkForFatalAiError : undefined);
+      return advanceRuntimeToTick(
+        page,
+        fixture,
+        tick,
+        index,
+        nativeEvidence || focusedPage ? checkForFatalAiError : undefined
+      );
     };
     const setupMs = Math.round(performance.now() - variantStartedAt);
     const variantStart = projectRuntimeVariantStart(variant, initialBoundary, effectiveSeed, fixture.recipe.mapLabel);
@@ -124,7 +141,9 @@ export async function runVariant(
         (variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId))
     );
     const fullProductionProof = applicableScenarioIds.some(
-      (id) => ["PRO-03", "PRO-06", "PRO-07", "H-17"].includes(id) || id.startsWith("TECH-") ||
+      (id) =>
+        ["PRO-03", "PRO-06", "PRO-07", "H-17"].includes(id) ||
+        id.startsWith("TECH-") ||
         (id === "H-18" && variant.supplyBranch !== "ample_control")
     );
     const captureProduction =
@@ -132,9 +151,10 @@ export async function runVariant(
       process.env.AI_SKIRMISH_CAPTURE_MOVEMENT === "1" ||
       variant.captureConstruction === true ||
       applicableScenarioIds.some((id) => ["ECO-05", "ECO-06", "ECO-08", "H-16"].includes(id));
-    const serviceRequirement = focusedPage && variant.resourceServiceBranch === "build"
-      ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredResourceService).find(Boolean)
-      : undefined;
+    const serviceRequirement =
+      focusedPage && variant.resourceServiceBranch === "build"
+        ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredResourceService).find(Boolean)
+        : undefined;
     const productionHorizons = applicableScenarioIds.flatMap((id) => {
       const contract =
         fixture.assertions[id]?.requiredProductionContracts?.[variant.id] ??
@@ -219,7 +239,9 @@ export async function runVariant(
       checkpoints.push(checkpoint);
       if (focusedPage && applicableScenarioIds.some((id) => id === "ECO-01" || id === "ECO-02")) {
         const failure = serviceDecisionFailure(
-          variant.resourceServiceBranch, checkpoint, variantStart.presetCreatedActorIds["forest"]
+          variant.resourceServiceBranch,
+          checkpoint,
+          variantStart.presetCreatedActorIds["forest"]
         );
         if (failure) {
           throw new Error(
@@ -231,30 +253,45 @@ export async function runVariant(
       }
       if (focusedPage && applicableScenarioIds.includes("H-18") && variant.supplyBranch === "prebuild") {
         const failure = supplyLossDecisionFailure(
-          checkpoints.find((entry) => entry.tick === 20), checkpoint,
+          checkpoints.find((entry) => entry.tick === 20),
+          checkpoint,
           variantStart.presetInitialQueueItems.map((item) => item.itemId)
         );
         if (failure) throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:${failure}`);
-        const replacement = checkpoint.ownedConstruction.find((actor) => actor.objectName === "Olival" &&
-          actor.actorId !== variantStart.presetCreatedActorIds["original-house"]);
+        const replacement = checkpoint.ownedConstruction.find(
+          (actor) =>
+            actor.objectName === "Olival" && actor.actorId !== variantStart.presetCreatedActorIds["original-house"]
+        );
         if (checkpoint.tick >= 100 && !replacement)
-          throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:replacement_site_missing`);
+          throw new Error(
+            `runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:replacement_site_missing`
+          );
         if (checkpoint.tick >= 400 && (!replacement || replacement.progress < 100))
-          throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:replacement_not_complete`);
+          throw new Error(
+            `runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:replacement_not_complete:progress=${replacement?.progress ?? "none"}`
+          );
       }
       if (focusedPage && applicableScenarioIds.includes("ECO-07")) {
         const failure = queuedSupplyDecisionFailure(variant.supplyBranch, checkpoint);
-        if (failure) throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:${failure}`);
+        if (failure)
+          throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:${failure}`);
         if (variant.supplyBranch === "prebuild" && checkpoint.tick >= 40) {
           const house = checkpoint.ownedConstruction.find((actor) => actor.objectName === "Olival");
-          if (!house) throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:housing_site_missing`);
+          if (!house)
+            throw new Error(
+              `runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:housing_site_missing`
+            );
           if (checkpoint.tick >= 500 && house.progress < 100)
-            throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:housing_not_complete`);
+            throw new Error(
+              `runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:housing_not_complete`
+            );
         }
       }
       if (focusedPage && applicableScenarioIds.includes("ECO-08")) {
-        const failure = openingWorkerFailure(variantStart.initialWorkerCount, checkpoint) ?? openingIncomeFailure(checkpoints);
-        if (failure) throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:${failure}`);
+        const failure =
+          openingWorkerFailure(variantStart.initialWorkerCount, checkpoint) ?? openingIncomeFailure(checkpoints);
+        if (failure)
+          throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:${failure}`);
       }
       const pendingEventTicks = [
         ...pendingPerturbations.map((event) => event.tick),
@@ -267,11 +304,16 @@ export async function runVariant(
       const terminal = canStopAfterTerminal(fixture.assertions, applicableScenarioIds, checkpoint, pendingEventTicks);
       const recoveryLossBoundary = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick === 180;
       const recoveryProbe = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick >= 180;
-      const supplyRecoveryProbe = focusedPage && applicableScenarioIds.includes("H-18") &&
-        variant.supplyBranch === "prebuild" && checkpoint.tick >= 100;
+      const supplyRecoveryProbe =
+        focusedPage &&
+        applicableScenarioIds.includes("H-18") &&
+        variant.supplyBranch === "prebuild" &&
+        checkpoint.tick >= 100;
       const openingProbe = focusedPage && applicableScenarioIds.includes("ECO-08") && checkpoint.tick >= 400;
       const economyContract = focusedPage
-        ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredEconomyContracts?.[variant.id]).find(Boolean)
+        ? applicableScenarioIds
+            .map((id) => fixture.assertions[id]?.requiredEconomyContracts?.[variant.id])
+            .find(Boolean)
         : undefined;
       const probe =
         captureProduction &&
@@ -283,7 +325,12 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe || recoveryProbe || supplyRecoveryProbe || openingProbe || economyContract !== undefined || serviceRequirement !== undefined ||
+        (probe ||
+          recoveryProbe ||
+          supplyRecoveryProbe ||
+          openingProbe ||
+          economyContract !== undefined ||
+          serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -320,15 +367,29 @@ export async function runVariant(
         const loss = events.find((event) => event.id === "dropoff-loss");
         const worker = variantStart.presetCreatedActorIds["ai-worker-1"];
         const source = variantStart.presetCreatedActorIds["near-empty-tree"];
-        const loaded = productionCapture?.facts.some((fact) =>
-          fact.tick <= (loss?.tick ?? -1) && fact.kind === "spatial_authority" &&
-          fact.spatial.kind === "resource_service" && fact.spatial.phase === "cargo_changed" &&
-          fact.spatial.source.actorId === worker && fact.spatial.target?.actorId === source &&
-          fact.spatial.change.reason === "added" && fact.spatial.after.amount === 2
+        const loaded = productionCapture?.facts.some(
+          (fact) =>
+            fact.tick <= (loss?.tick ?? -1) &&
+            fact.kind === "spatial_authority" &&
+            fact.spatial.kind === "resource_service" &&
+            fact.spatial.phase === "cargo_changed" &&
+            fact.spatial.source.actorId === worker &&
+            fact.spatial.target?.actorId === source &&
+            fact.spatial.change.reason === "added" &&
+            fact.spatial.after.amount === 2
         );
-        if (!loss || !worker || !source || !loaded || !productionCapture ||
-          productionCapture.droppedFactCount || productionCapture.droppedSnapshotCount)
-          throw new Error(`runtime_economy_deadline:ECO-06:${variant.id}:tick=${checkpoint.tick}:loaded_cargo_or_loss_missing`);
+        if (
+          !loss ||
+          !worker ||
+          !source ||
+          !loaded ||
+          !productionCapture ||
+          productionCapture.droppedFactCount ||
+          productionCapture.droppedSnapshotCount
+        )
+          throw new Error(
+            `runtime_economy_deadline:ECO-06:${variant.id}:tick=${checkpoint.tick}:loaded_cargo_or_loss_missing`
+          );
       }
       if (profiling) {
         checkpointPhases.push({
@@ -346,14 +407,25 @@ export async function runVariant(
         const candidate = { ...variantStart, checkpoints, productionCapture };
         const serviceFailures = evaluateRuntimeResourceService(serviceRequirement, candidate);
         const deliveryFailures = evaluateServiceDelivery(serviceRequirement, candidate);
-        if (checkpoint.tick >= 40 && !checkpoint.ownedConstruction.some((actor) =>
-          actor.objectName === serviceRequirement.serviceObjectName &&
-          actor.actorId !== variantStart.presetCreatedActorIds["remote-mill"]
-        )) throw new Error(`runtime_economy_deadline:ECO-01,ECO-02:${variant.id}:tick=${checkpoint.tick}:paid_site_not_observed`);
+        if (
+          checkpoint.tick >= 40 &&
+          !checkpoint.ownedConstruction.some(
+            (actor) =>
+              actor.objectName === serviceRequirement.serviceObjectName &&
+              actor.actorId !== variantStart.presetCreatedActorIds["remote-mill"]
+          )
+        )
+          throw new Error(
+            `runtime_economy_deadline:ECO-01,ECO-02:${variant.id}:tick=${checkpoint.tick}:paid_site_not_observed`
+          );
         if (checkpoint.tick >= 500 && serviceFailures.includes("resource_service_local_dropoff_not_ready"))
-          throw new Error(`runtime_economy_deadline:ECO-01,ECO-02:${variant.id}:tick=${checkpoint.tick}:mill_not_ready`);
+          throw new Error(
+            `runtime_economy_deadline:ECO-01,ECO-02:${variant.id}:tick=${checkpoint.tick}:mill_not_ready`
+          );
         if (deliveryFailures.includes("resource_service_original_or_source_missing"))
-          throw new Error(`runtime_economy_deadline:ECO-02:${variant.id}:tick=${checkpoint.tick}:original_or_source_missing`);
+          throw new Error(
+            `runtime_economy_deadline:ECO-02:${variant.id}:tick=${checkpoint.tick}:original_or_source_missing`
+          );
         if (serviceFailures.length === 0 && deliveryFailures.length === 0) {
           stopReason = "evidence_satisfied";
           break;
@@ -362,7 +434,12 @@ export async function runVariant(
       const recoveryRequirement = fixture.assertions["ECO-06"]?.requiredResourceRecovery;
       if (recoveryProbe && recoveryRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
         const presetEvents = await collectRuntimePresetEvents(page, variant);
-        const candidate = { ...variantStart, checkpoints, productionCapture, perturbations: [...perturbations, ...presetEvents] };
+        const candidate = {
+          ...variantStart,
+          checkpoints,
+          productionCapture,
+          perturbations: [...perturbations, ...presetEvents]
+        };
         const failures = evaluateRuntimeResourceRecovery(recoveryRequirement, candidate);
         if (failures.length === 0) {
           acceptedPresetEvents = presetEvents;
@@ -370,27 +447,51 @@ export async function runVariant(
           break;
         }
         // These are fixed absolute boundaries, not renewed by unrelated activity or retries.
-        const expired = failures.filter((failure) =>
-          ["resource_recovery_nearly_depleted_source_missing", "resource_recovery_loaded_before_loss_missing",
-            "resource_recovery_carried_credit_before_loss", "resource_recovery_carried_credit_duplicate_or_unidentified",
-            "resource_recovery_rebuild_loop"].includes(failure) ||
-          (checkpoint.tick >= 400 && failure === "resource_recovery_carried_credit_not_rescued") ||
-          (checkpoint.tick >= 800 && ["resource_recovery_compatible_source_not_resumed",
-            "resource_recovery_crop_not_delivered"].includes(failure))
+        const expired = failures.filter(
+          (failure) =>
+            [
+              "resource_recovery_nearly_depleted_source_missing",
+              "resource_recovery_loaded_before_loss_missing",
+              "resource_recovery_carried_credit_before_loss",
+              "resource_recovery_carried_credit_duplicate_or_unidentified",
+              "resource_recovery_rebuild_loop"
+            ].includes(failure) ||
+            (checkpoint.tick >= 400 && failure === "resource_recovery_carried_credit_not_rescued") ||
+            (checkpoint.tick >= 800 &&
+              ["resource_recovery_compatible_source_not_resumed", "resource_recovery_crop_not_delivered"].includes(
+                failure
+              ))
         );
         if (expired.length)
           throw new Error(`runtime_economy_deadline:ECO-06:${variant.id}:tick=${checkpoint.tick}:${expired.join(",")}`);
       }
       const supplyRecoveryRequirement = fixture.assertions["H-18"]?.requiredSupplyRecovery;
-      if (supplyRecoveryProbe && supplyRecoveryRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
+      if (
+        supplyRecoveryProbe &&
+        supplyRecoveryRequirement &&
+        productionCapture &&
+        productionClosedThrough >= checkpoint.tick
+      ) {
         const presetEvents = await collectRuntimePresetEvents(page, variant);
         const report = buildRuntimeProductionReport(productionCapture, initialBoundary.presetApplication ?? undefined);
-        const candidate = { ...variantStart, ...report, checkpoints, perturbations: [...perturbations, ...presetEvents] };
+        const candidate = {
+          ...variantStart,
+          ...report,
+          checkpoints,
+          perturbations: [...perturbations, ...presetEvents]
+        };
         const failures = evaluateRuntimeSupplyRecovery(supplyRecoveryRequirement, candidate);
         const paidIds = new Set(variantStart.presetInitialQueueItems.map((item) => item.itemId));
-        if (productionCapture.facts.some((fact) => fact.kind === "queue_mutation" &&
-          fact.mutation.operation === "cancel_remove" && fact.mutation.phase === "after" &&
-          fact.mutation.item?.itemId && paidIds.has(fact.mutation.item.itemId)))
+        if (
+          productionCapture.facts.some(
+            (fact) =>
+              fact.kind === "queue_mutation" &&
+              fact.mutation.operation === "cancel_remove" &&
+              fact.mutation.phase === "after" &&
+              fact.mutation.item?.itemId &&
+              paidIds.has(fact.mutation.item.itemId)
+          )
+        )
           throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:paid_queue_cancelled`);
         if (failures.length === 0) {
           acceptedPresetEvents = presetEvents;
@@ -398,9 +499,14 @@ export async function runVariant(
           break;
         }
       }
-      if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick &&
-        checkpoint.decisionSequence >= 1 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
-        evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture }).length === 0) {
+      if (
+        economyContract &&
+        productionCapture &&
+        productionClosedThrough >= checkpoint.tick &&
+        checkpoint.decisionSequence >= 1 &&
+        checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
+        evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture }).length === 0
+      ) {
         stopReason = "evidence_satisfied";
         break;
       }
@@ -408,47 +514,92 @@ export async function runVariant(
         const capture = productionCapture;
         const selected = capture.facts.filter((fact) => fact.kind === "decision_selected");
         const failures = evaluateRuntimeEconomy(economyContract, { ...variantStart, productionCapture });
-        const expectedSelection = economyContract.branch === "aggregate_budget"
-          ? selected.length > 0 && !failures.includes("economy_native_history_missing") &&
-            !failures.includes("economy_budget_contention_not_exercised")
-          : selected.some((fact) => fact.kind === "decision_selected" && fact.decision.acceptedIntents.some((intent) =>
-              intent.kind === "assign_gatherers" && intent.resourceType === economyContract.resourceType &&
-              (economyContract.branch !== "surplus_transfer" || intent.reasonCode.startsWith("economy:surplus_transfer"))
-            ));
+        const expectedSelection =
+          economyContract.branch === "aggregate_budget"
+            ? selected.length > 0 &&
+              !failures.includes("economy_native_history_missing") &&
+              !failures.includes("economy_budget_contention_not_exercised")
+            : selected.some(
+                (fact) =>
+                  fact.kind === "decision_selected" &&
+                  fact.decision.acceptedIntents.some(
+                    (intent) =>
+                      intent.kind === "assign_gatherers" &&
+                      intent.resourceType === economyContract.resourceType &&
+                      (economyContract.branch !== "surplus_transfer" ||
+                        intent.reasonCode.startsWith("economy:surplus_transfer"))
+                  )
+              );
         if (!expectedSelection)
-          throw new Error(`runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_decision_missing`);
-        const applied = selected.some((fact) => fact.kind === "decision_selected" &&
-          fact.decision.acceptedIntents.some((intent) => {
-            const relevant = economyContract.branch === "aggregate_budget"
-              ? intent.claims.some((claim) => claim.kind === "resource" && claim.amount > 0)
-              : intent.kind === "assign_gatherers" && intent.resourceType === economyContract.resourceType &&
-                (economyContract.branch !== "surplus_transfer" || intent.reasonCode.startsWith("economy:surplus_transfer"));
-            return relevant && capture.facts.some((outcome) => outcome.kind === "outcome" &&
-              outcome.outcome.kind === "applied" && outcome.outcome.effectId === intent.effectId &&
-              outcome.sequence > fact.sequence);
-          })
+          throw new Error(
+            `runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_decision_missing`
+          );
+        const applied = selected.some(
+          (fact) =>
+            fact.kind === "decision_selected" &&
+            fact.decision.acceptedIntents.some((intent) => {
+              const relevant =
+                economyContract.branch === "aggregate_budget"
+                  ? intent.claims.some((claim) => claim.kind === "resource" && claim.amount > 0)
+                  : intent.kind === "assign_gatherers" &&
+                    intent.resourceType === economyContract.resourceType &&
+                    (economyContract.branch !== "surplus_transfer" ||
+                      intent.reasonCode.startsWith("economy:surplus_transfer"));
+              return (
+                relevant &&
+                capture.facts.some(
+                  (outcome) =>
+                    outcome.kind === "outcome" &&
+                    outcome.outcome.kind === "applied" &&
+                    outcome.outcome.effectId === intent.effectId &&
+                    outcome.sequence > fact.sequence
+                )
+              );
+            })
         );
         if (!applied)
-          throw new Error(`runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_command_not_applied`);
+          throw new Error(
+            `runtime_economy_deadline:${applicableScenarioIds.join(",")}:${variant.id}:tick=${checkpoint.tick}:required_economy_command_not_applied`
+          );
       }
       const supplyRequirement = fixture.assertions["ECO-07"]?.requiredSupplyPrebuild;
-      if (focusedPage && applicableScenarioIds.includes("ECO-07") && variant.supplyBranch === "prebuild" &&
-        supplyRequirement && evaluateRuntimeSupplyPrebuild(checkpoints, supplyRequirement).length === 0) {
+      if (
+        focusedPage &&
+        applicableScenarioIds.includes("ECO-07") &&
+        variant.supplyBranch === "prebuild" &&
+        supplyRequirement &&
+        evaluateRuntimeSupplyPrebuild(checkpoints, supplyRequirement).length === 0
+      ) {
         stopReason = "evidence_satisfied";
         break;
       }
-      const openingEvidence = openingProbe && productionCapture && productionClosedThrough >= checkpoint.tick &&
-        productionCapture.startedTick === 0 && !productionCapture.droppedFactCount && !productionCapture.droppedSnapshotCount &&
+      const openingEvidence =
+        openingProbe &&
+        productionCapture &&
+        productionClosedThrough >= checkpoint.tick &&
+        productionCapture.startedTick === 0 &&
+        !productionCapture.droppedFactCount &&
+        !productionCapture.droppedSnapshotCount &&
         !productionCapture.frontiers?.gaps.some((gap) => gap !== "production_frontier_not_closed")
-        ? openingCredits(productionCapture) : null;
+          ? openingCredits(productionCapture)
+          : null;
       if (openingProbe && checkpoint.tick >= 900 && !openingEvidence?.firstIncome)
         throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:first_credit_missing`);
-      if (openingProbe && checkpoint.tick >= 3000 && !openingEvidence?.fieldFood)
-        throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:field_food_credit_missing`);
-      if (focusedPage && applicableScenarioIds.includes("ECO-08") && checkpoint.decisionSequence >= 1 &&
-        checkpoint.workerCount > 0 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
-        openingEvidence?.firstIncome && openingEvidence.fieldFood && hasRenewableFoodIncome(checkpoints) &&
-        new Set(checkpoints.map((entry) => entry.openingPlanId)).size === 1) {
+      if (openingProbe && checkpoint.tick >= last(checkpointTicks) && !openingEvidence?.fieldFood)
+        throw new Error(
+          `runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:field_food_credit_missing`
+        );
+      if (
+        focusedPage &&
+        applicableScenarioIds.includes("ECO-08") &&
+        checkpoint.decisionSequence >= 1 &&
+        checkpoint.workerCount > 0 &&
+        checkpoints.some((entry) => entry.appliedCommands.length > 0) &&
+        openingEvidence?.firstIncome &&
+        openingEvidence.fieldFood &&
+        hasRenewableFoodIncome(checkpoints) &&
+        new Set(checkpoints.map((entry) => entry.openingPlanId)).size === 1
+      ) {
         stopReason = "evidence_satisfied";
         break;
       }
@@ -569,6 +720,7 @@ export async function runVariant(
     return await Promise.race([run(), fatalSetup, deadline]);
   } finally {
     clearTimeout(watchdog);
+    detachVariantListeners?.();
     if (!focusedPage) await context.close();
   }
 }

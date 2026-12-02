@@ -1,10 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": [
-    "ECO-05",
-    "H-16"
-  ],
+  "scenarioIds": ["ECO-05", "H-16"],
   "purpose": "Exercise aggregate native spending, surplus labor transfer, and grant-biased poor-delivery recovery with actual wood receipts.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -19,13 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [
-      20,
-      40,
-      180,
-      400,
-      800
-    ],
+    "checkpointTicks": [20, 40, 180, 400, 800],
     "variants": [
       {
         "id": "economy-shared-budget",
@@ -52,7 +43,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -176,9 +167,7 @@
             }
           ]
         },
-        "scenarioIds": [
-          "ECO-05"
-        ],
+        "scenarioIds": ["ECO-05"],
         "repetitions": 1,
         "setupRationale": "Four workers plus two paid units leave two free slots in the eight-slot core, below the normal opening supply buffer. The paid queue, housing need and competing native obligations share the same 130-wood balance; the field, granary and producer avoid unrelated prerequisite setup."
       },
@@ -207,7 +196,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -274,6 +263,16 @@
                 "y": 304,
                 "z": 0
               }
+            },
+            {
+              "fixtureActorId": "farmer",
+              "actorName": "TivaraWorkerMale",
+              "owner": 2,
+              "position": {
+                "x": 128,
+                "y": 192,
+                "z": 0
+              }
             }
           ],
           "resourceGrants": [
@@ -316,6 +315,11 @@
               "workerFixtureActorId": "worker-2",
               "sourceFixtureActorId": "food-source-0",
               "kind": "gather"
+            },
+            {
+              "workerFixtureActorId": "farmer",
+              "sourceFixtureActorId": "field",
+              "kind": "gather"
             }
           ],
           "queues": [
@@ -326,9 +330,7 @@
             }
           ]
         },
-        "scenarioIds": [
-          "ECO-05"
-        ],
+        "scenarioIds": ["ECO-05"],
         "repetitions": 1,
         "setupRationale": "Two workers share one two-slot food source. Five already-paid ranged units create a future housing shortfall while no wood is spendable; the food bank remains ample. The nearby wood source and drop-off permit one safe transfer."
       },
@@ -357,7 +359,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -422,6 +424,16 @@
               "position": {
                 "x": 32,
                 "y": 272,
+                "z": 0
+              }
+            },
+            {
+              "fixtureActorId": "worker-4",
+              "actorName": "TivaraWorkerMale",
+              "owner": 2,
+              "position": {
+                "x": 128,
+                "y": 192,
                 "z": 0
               }
             },
@@ -491,12 +503,15 @@
               "workerFixtureActorId": "worker-3",
               "sourceFixtureActorId": "congested-source",
               "kind": "gather"
+            },
+            {
+              "workerFixtureActorId": "worker-4",
+              "sourceFixtureActorId": "field",
+              "kind": "gather"
             }
           ]
         },
-        "scenarioIds": [
-          "H-16"
-        ],
+        "scenarioIds": ["H-16"],
         "repetitions": 1,
         "setupRationale": "Three workers compete for a two-slot mineral source; one free worker can be assigned to nearby wood. One grant precedes real credit. The Field, Granary and producer are present to avoid unrelated opening construction."
       }
@@ -506,9 +521,7 @@
     "ECO-05": {
       "minimumDecisions": 1,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
         "economy-shared-budget": {
           "latestTick": 800,
@@ -529,9 +542,7 @@
     "H-16": {
       "minimumDecisions": 1,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredEconomyContracts": {
         "economy-poor-delivery": {
           "latestTick": 800,

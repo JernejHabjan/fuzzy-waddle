@@ -15,7 +15,7 @@ export default class MapAiFocusedEconomy extends GameProbableWaffleScene {
     const tilemap = this.add.tilemap("tiles_ai_focused_economy");
     tilemap.addTilesetImage("tiles", "tiles_1");
     tilemap.createLayer("TileMap_level_1", ["tiles"], 0, 0);
-    const first = new Spawn(this, 32, 400);
+    const first = new Spawn(this, 32, 672);
     this.add.existing(first);
     new EditorOwner(first).owner_id = "1";
     const second = new Spawn(this, -192, 256);

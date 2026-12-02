@@ -1,9 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": [
-    "H-18"
-  ],
+  "scenarioIds": ["H-18"],
   "purpose": "Destroy actual paid-queue supply and require one funded housing replacement without cancelling or losing those native outputs; paired intact supply must avoid unnecessary housing.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -18,15 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [
-      20,
-      40,
-      100,
-      200,
-      400,
-      600,
-      800
-    ],
+    "checkpointTicks": [20, 40, 100, 200, 400, 600, 800],
     "variants": [
       {
         "id": "paid-supply-loss",
@@ -35,9 +25,7 @@
         "pairId": "paid-supply-recovery",
         "setupRationale": "Four workers and five paid units exceed the surviving eight-slot core after one house is lost.",
         "deadlineRationale": "After tick-21 loss, require the funded replacement decision by tick 40, its site by 100 and completed house by 400; all five original outputs must finish by 800. Each unit takes 100 uninterrupted ticks and the house 200; travel, queue admission, egress and observation allowances are provisional until runtime verification.",
-        "scenarioIds": [
-          "H-18"
-        ],
+        "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -99,7 +87,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -174,17 +162,13 @@
         "pairId": "paid-supply-recovery",
         "setupRationale": "The same four workers and paid queue fit while the original house remains.",
         "deadlineRationale": "At the first decision, intact capacity must not cause another house; the loss branch owns output completion.",
-        "scenarioIds": [
-          "H-18"
-        ],
+        "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "checkpointTicks": [
-          20
-        ],
+        "checkpointTicks": [20],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "paid-supply-recovery",
@@ -241,7 +225,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -306,9 +290,7 @@
     "H-18": {
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 5,
         "latestTick": 800,

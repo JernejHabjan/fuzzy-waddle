@@ -1,9 +1,7 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": [
-    "ECO-07"
-  ],
+  "scenarioIds": ["ECO-07"],
   "purpose": "Exercise real queued-population housing prebuild and an ample-capacity control in the Phaser skirmish world.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -18,13 +16,7 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [
-      20,
-      40,
-      300,
-      500,
-      600
-    ],
+    "checkpointTicks": [20, 40, 300, 500, 600],
     "variants": [
       {
         "id": "tivara-queued-supply-shortfall",
@@ -32,9 +24,7 @@
         "role": "subject",
         "pairId": "queued-housing",
         "deadlineRationale": "First decision and paid command by tick 20, site observed by 40 before the first 100-tick paid unit could finish, and completed housing by tick 500. The house needs 200 uninterrupted work ticks; travel and scheduling allowances are provisional until runtime verification.",
-        "scenarioIds": [
-          "ECO-07"
-        ],
+        "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -96,7 +86,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -143,17 +133,13 @@
         "role": "control",
         "pairId": "queued-housing",
         "deadlineRationale": "The first decision with ample capacity must not apply a redundant house.",
-        "scenarioIds": [
-          "ECO-07"
-        ],
+        "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "checkpointTicks": [
-          20
-        ],
+        "checkpointTicks": [20],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "ample-supply-control",
@@ -220,7 +206,7 @@
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
                 "x": -32,
@@ -268,9 +254,7 @@
       "maximumTick": 600,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": [
-        "Tivara"
-      ],
+      "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 3,
         "latestTick": 600,

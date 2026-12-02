@@ -4,6 +4,7 @@ import type { AiCapabilityCatalog } from "../../contracts/observation/ai-capabil
 import type { AiIntent } from "../../contracts/commands/ai-intent";
 import type { AiObservation } from "../../contracts/observation/ai-observation";
 import type { AiDemand } from "../../contracts/planning/ai-plan-contracts";
+import { pendingAiConstructionCost } from "../economy/service/ai-economy-policy";
 
 /** Two additional workers above survival can staff food/material resupply before reinforcing takes spending priority. */
 const REINFORCEMENT_SAVING_WORKFORCE = 8;
@@ -76,7 +77,10 @@ export function proposeAiWorkerRecovery(
     Object.entries(resourceCost).some(([type, amount]) => {
       const resource = observation.resources.find((entry) => entry.resourceType === type);
       return (
-        (resource?.stockpile ?? 0) - (resource?.reservedUnspent ?? 0) - (resource?.obligationsDue ?? 0) <
+        (resource?.stockpile ?? 0) -
+          (resource?.reservedUnspent ?? 0) -
+          (resource?.obligationsDue ?? 0) -
+          pendingAiConstructionCost(observation, type as ResourceType) <
         (amount ?? 0) +
           Math.max(
             workers.length > 0 ? (bootstrapReserve?.[type as ResourceType] ?? 0) : 0,

@@ -81,17 +81,37 @@ export function evaluateRuntimeResourceRecovery(
   if (!rescued) failures.push("resource_recovery_carried_credit_not_rescued");
   if (
     cargo?.value.cargoId != null &&
-    receipts.some(({ fact, value }) =>
-      fact.sequence > cargo.fact.sequence && fact.tick <= loss.tick && value.cargoId === cargo.value.cargoId &&
-      value.source.actorId === workerId
+    receipts.some(
+      ({ fact, value }) =>
+        fact.sequence > cargo.fact.sequence &&
+        fact.tick <= loss.tick &&
+        value.cargoId === cargo.value.cargoId &&
+        value.source.actorId === workerId
     )
   )
     failures.push("resource_recovery_carried_credit_before_loss");
+  const nextReloadSequence =
+    rescued &&
+    service.find(
+      ({ fact, value }) =>
+        fact.sequence > rescued.fact.sequence &&
+        value.phase === "cargo_changed" &&
+        value.change.reason === "added" &&
+        value.source.actorId === workerId &&
+        value.cargoId === rescued.value.cargoId &&
+        (value.change.delta ?? 0) > 0
+    )?.fact.sequence;
   if (
     rescued?.value.phase === "resource_credit" &&
     (rescued.value.transferId === null ||
       receipts.filter(({ value }) => value.transferId === rescued.value.transferId).length !== 1 ||
-      receipts.filter(({ value }) => value.cargoId === rescued.value.cargoId).length !== 1)
+      receipts.filter(
+        ({ fact, value }) =>
+          value.source.actorId === workerId &&
+          value.cargoId === rescued.value.cargoId &&
+          fact.sequence > (cargo?.fact.sequence ?? -1) &&
+          fact.sequence < (nextReloadSequence ?? Number.POSITIVE_INFINITY)
+      ).length !== 1)
   )
     failures.push("resource_recovery_carried_credit_duplicate_or_unidentified");
   const extracted = service.some(
@@ -129,9 +149,14 @@ export function evaluateRuntimeResourceRecovery(
     !fieldInitiallyGrowing ||
     !fieldHarvested ||
     !receipts.some(
-      ({ fact, value }) => value.phase === "resource_credit" && value.resourceType === "food" && value.amount > 0 &&
-        fieldHarvested.value.cargoId !== null && value.cargoId === fieldHarvested.value.cargoId &&
-        value.source.actorId === fieldHarvested.value.source.actorId && fact.sequence > fieldHarvested.fact.sequence
+      ({ fact, value }) =>
+        value.phase === "resource_credit" &&
+        value.resourceType === "food" &&
+        value.amount > 0 &&
+        fieldHarvested.value.cargoId !== null &&
+        value.cargoId === fieldHarvested.value.cargoId &&
+        value.source.actorId === fieldHarvested.value.source.actorId &&
+        fact.sequence > fieldHarvested.fact.sequence
     )
   )
     failures.push("resource_recovery_crop_not_delivered");

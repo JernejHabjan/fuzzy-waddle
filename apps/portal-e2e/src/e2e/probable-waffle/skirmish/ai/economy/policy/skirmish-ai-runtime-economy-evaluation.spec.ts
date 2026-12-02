@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
-import {
-  createAiTestObservation
-} from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
-import type {
-  AiRuntimeProductionFact
-} from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
+import { createAiTestObservation } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
+import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 import { resourceServiceFixture } from "../service/skirmish-ai-runtime-resource-service-fixture";
 import { evaluateRuntimeEconomy } from "./skirmish-ai-runtime-economy-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
@@ -65,9 +61,12 @@ function fixture() {
     droppedFactCount: 0,
     droppedSnapshotCount: 0,
     frontiers: { latestTick: 30, closedThroughTick: 30, requiredTicks: [30], intervals: [], gaps: [] },
-    facts: [read, selection, { ...applied, sequence: 3,
-      outcome: { ...applied.outcome, effectId: selectedIntent.effectId } },
-      ...f.capture.facts.filter((fact) => fact.kind === "spatial_authority")]
+    facts: [
+      read,
+      selection,
+      { ...applied, sequence: 3, outcome: { ...applied.outcome, effectId: selectedIntent.effectId } },
+      ...f.capture.facts.filter((fact) => fact.kind === "spatial_authority")
+    ]
   };
   const variant = { productionCapture: capture, presetInitialOrderCount: 2, presetResourceGrantCount: 1 };
   return { variant, read };
@@ -158,9 +157,15 @@ test("economy history and required branch controls fail closed", () => {
   expect(evaluateRuntimeEconomy(contract, { ...f.variant, presetInitialOrderCount: 0 })).toContain(
     "economy_surplus_worker_transfer_missing"
   );
-  expect(evaluateRuntimeEconomy(contract, { ...f.variant, productionCapture: { ...f.variant.productionCapture,
-    facts: f.variant.productionCapture.facts.filter((fact) => fact.kind !== "outcome") } }))
-    .toContain("economy_surplus_worker_transfer_missing");
+  expect(
+    evaluateRuntimeEconomy(contract, {
+      ...f.variant,
+      productionCapture: {
+        ...f.variant.productionCapture,
+        facts: f.variant.productionCapture.facts.filter((fact) => fact.kind !== "outcome")
+      }
+    })
+  ).toContain("economy_surplus_worker_transfer_missing");
   expect(evaluateRuntimeEconomy({ ...contract, branch: "aggregate_budget" }, f.variant)).toContain(
     "economy_budget_contention_not_exercised"
   );
@@ -178,18 +183,27 @@ test("H-16 credits the worker assigned to restore delivery", () => {
   expect(evaluateRuntimeEconomy(poorDelivery, variant)).not.toContain("economy_poor_delivery_job_not_restored");
   const unrelated = {
     ...variant.productionCapture,
-    facts: variant.productionCapture.facts.map((fact): AiRuntimeProductionFact =>
-      fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service" &&
-      fact.spatial.phase === "resource_credit"
-        ? { ...fact, spatial: { ...fact.spatial, source: { ...fact.spatial.source, actorId: "unrelated-worker" } } }
-        : fact
+    facts: variant.productionCapture.facts.map(
+      (fact): AiRuntimeProductionFact =>
+        fact.kind === "spatial_authority" &&
+        fact.spatial.kind === "resource_service" &&
+        fact.spatial.phase === "resource_credit"
+          ? { ...fact, spatial: { ...fact.spatial, source: { ...fact.spatial.source, actorId: "unrelated-worker" } } }
+          : fact
     )
   };
-  expect(evaluateRuntimeEconomy(poorDelivery, { ...variant, productionCapture: unrelated }))
-    .toContain("economy_poor_delivery_job_not_restored");
-  expect(evaluateRuntimeEconomy(poorDelivery, { ...variant, productionCapture: { ...variant.productionCapture,
-    facts: variant.productionCapture.facts.filter((fact) => fact.kind !== "outcome") } }))
-    .toContain("economy_poor_delivery_job_not_restored");
+  expect(evaluateRuntimeEconomy(poorDelivery, { ...variant, productionCapture: unrelated })).toContain(
+    "economy_poor_delivery_job_not_restored"
+  );
+  expect(
+    evaluateRuntimeEconomy(poorDelivery, {
+      ...variant,
+      productionCapture: {
+        ...variant.productionCapture,
+        facts: variant.productionCapture.facts.filter((fact) => fact.kind !== "outcome")
+      }
+    })
+  ).toContain("economy_poor_delivery_job_not_restored");
 });
 
 test("recovery cannot accept a scheduled loss or bank balance without loaded-cargo native history", () => {
@@ -220,42 +234,91 @@ test("recovery cannot accept a scheduled loss or bank balance without loaded-car
 test("recovery binds the rescued pack to one transfer after the drop-off loss", () => {
   const f = fixture();
   const facts = f.variant.productionCapture.facts;
-  const addition = facts.find((fact) => fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service" &&
-    fact.spatial.phase === "cargo_changed" && fact.spatial.change.reason === "added" && fact.spatial.after.amount === 3);
-  const credit = facts.find((fact) => fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service" &&
-    fact.spatial.phase === "resource_credit");
-  if (!addition || addition.kind !== "spatial_authority" || addition.spatial.kind !== "resource_service" ||
-    addition.spatial.phase !== "cargo_changed" || !addition.spatial.target ||
-    !credit || credit.kind !== "spatial_authority" || credit.spatial.kind !== "resource_service" ||
-    credit.spatial.phase !== "resource_credit" || !credit.spatial.target) throw new Error("recovery_fixture_missing");
+  const addition = facts.find(
+    (fact) =>
+      fact.kind === "spatial_authority" &&
+      fact.spatial.kind === "resource_service" &&
+      fact.spatial.phase === "cargo_changed" &&
+      fact.spatial.change.reason === "added" &&
+      fact.spatial.after.amount === 3
+  );
+  const credit = facts.find(
+    (fact) =>
+      fact.kind === "spatial_authority" &&
+      fact.spatial.kind === "resource_service" &&
+      fact.spatial.phase === "resource_credit"
+  );
+  if (
+    !addition ||
+    addition.kind !== "spatial_authority" ||
+    addition.spatial.kind !== "resource_service" ||
+    addition.spatial.phase !== "cargo_changed" ||
+    !addition.spatial.target ||
+    !credit ||
+    credit.kind !== "spatial_authority" ||
+    credit.spatial.kind !== "resource_service" ||
+    credit.spatial.phase !== "resource_credit" ||
+    !credit.spatial.target
+  )
+    throw new Error("recovery_fixture_missing");
   const loaded = {
-    ...addition, sequence: 20, tick: 10,
-    spatial: { ...addition.spatial, source: { ...addition.spatial.source, actorId: "w" },
-      target: { ...addition.spatial.target, actorId: "s" } }
+    ...addition,
+    sequence: 20,
+    tick: 10,
+    spatial: {
+      ...addition.spatial,
+      source: { ...addition.spatial.source, actorId: "w" },
+      target: { ...addition.spatial.target, actorId: "s" }
+    }
   } satisfies AiRuntimeProductionFact;
   const delivered = {
-    ...credit, sequence: 40, tick: 20,
-    spatial: { ...credit.spatial, source: { ...credit.spatial.source, actorId: "w" },
-      target: { ...credit.spatial.target, actorId: "surviving-drain" } }
+    ...credit,
+    sequence: 40,
+    tick: 20,
+    spatial: {
+      ...credit.spatial,
+      source: { ...credit.spatial.source, actorId: "w" },
+      target: { ...credit.spatial.target, actorId: "surviving-drain" }
+    }
   } satisfies AiRuntimeProductionFact;
-  const requirement = { latestTick: 30, sourceFixtureActorId: "source", sourceStock: 3,
-    workerFixtureActorId: "worker", fieldFixtureActorId: "field", dropOffFixtureActorId: "drain", lossEventId: "loss" };
-  const variant = { ...f.variant, presetCreatedActorIds: { source: "s", worker: "w", field: "f", drain: "d" },
+  const requirement = {
+    latestTick: 30,
+    sourceFixtureActorId: "source",
+    sourceStock: 3,
+    workerFixtureActorId: "worker",
+    fieldFixtureActorId: "field",
+    dropOffFixtureActorId: "drain",
+    lossEventId: "loss"
+  };
+  const variant = {
+    ...f.variant,
+    presetCreatedActorIds: { source: "s", worker: "w", field: "f", drain: "d" },
     perturbations: [{ id: "loss", tick: 15, dispatchedActors: 1, subjectName: "WorkMill", affectedActorId: "d" }],
-    checkpoints: [productionCheckpoint(30, "unused")] };
-  const evaluate = (entries: AiRuntimeProductionFact[]) => evaluateRuntimeResourceRecovery(requirement, {
-    ...variant, productionCapture: { ...variant.productionCapture, facts: entries }
-  });
+    checkpoints: [productionCheckpoint(30, "unused")]
+  };
+  const evaluate = (entries: AiRuntimeProductionFact[]) =>
+    evaluateRuntimeResourceRecovery(requirement, {
+      ...variant,
+      productionCapture: { ...variant.productionCapture, facts: entries }
+    });
   expect(evaluate([loaded, delivered])).not.toContain("resource_recovery_carried_credit_not_rescued");
-  expect(evaluate([loaded, { ...delivered, spatial: { ...delivered.spatial, cargoId: 99 } }]))
-    .toContain("resource_recovery_carried_credit_not_rescued");
-  expect(evaluate([loaded, delivered, { ...delivered, sequence: 41 }]))
-    .toContain("resource_recovery_carried_credit_duplicate_or_unidentified");
-  expect(evaluate([loaded, delivered, { ...delivered, sequence: 41,
-    spatial: { ...delivered.spatial, transferId: 99 } }]))
-    .toContain("resource_recovery_carried_credit_duplicate_or_unidentified");
-  expect(evaluate([loaded, { ...delivered, sequence: 30, tick: 14 }, delivered]))
-    .toContain("resource_recovery_carried_credit_before_loss");
+  expect(evaluate([loaded, { ...delivered, spatial: { ...delivered.spatial, cargoId: 99 } }])).toContain(
+    "resource_recovery_carried_credit_not_rescued"
+  );
+  expect(evaluate([loaded, delivered, { ...delivered, sequence: 41 }])).toContain(
+    "resource_recovery_carried_credit_duplicate_or_unidentified"
+  );
+  expect(
+    evaluate([loaded, delivered, { ...delivered, sequence: 41, spatial: { ...delivered.spatial, transferId: 99 } }])
+  ).toContain("resource_recovery_carried_credit_duplicate_or_unidentified");
+  const reloaded = { ...loaded, sequence: 45, tick: 25 };
+  const laterDelivery = { ...delivered, sequence: 46, tick: 28, spatial: { ...delivered.spatial, transferId: 99 } };
+  expect(evaluate([loaded, delivered, reloaded, laterDelivery])).not.toContain(
+    "resource_recovery_carried_credit_duplicate_or_unidentified"
+  );
+  expect(evaluate([loaded, { ...delivered, sequence: 30, tick: 14 }, delivered])).toContain(
+    "resource_recovery_carried_credit_before_loss"
+  );
 });
 
 test("aggregate budget accepts a contended purchase suppressed before arbitration, while retaining the cash ceiling", () => {
