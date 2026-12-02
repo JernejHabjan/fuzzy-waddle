@@ -150,6 +150,27 @@ describe("AiRecoveryManager", () => {
     );
   });
 
+  it("ECO-08 chooses surviving food after depletion without resetting the opening", () => {
+    const world = observation();
+    const source = world.actors.find((entry) => entry.actorId === "source");
+    if (!source || source.resourceState.status !== "known") throw new Error("food_source_missing");
+    const depleted = {
+      ...source,
+      actorId: "depleted-food",
+      resourceState: {
+        ...source.resourceState,
+        value: { ...source.resourceState.value, available: { status: "known" as const, value: 0, observedTick: 100 } }
+      }
+    };
+    const opening = state();
+    const proposal = manager.propose({ ...world, actors: [...world.actors, depleted] }, opening);
+    expect(proposal.intents).toContainEqual(expect.objectContaining({
+      kind: "assign_gatherers", resourceType: ResourceType.Food, sourceActorId: "source"
+    }));
+    expect(proposal.intents).not.toContainEqual(expect.objectContaining({ sourceActorId: "depleted-food" }));
+    expect(proposal.statePatch?.opening).toBeUndefined();
+  });
+
   it("REC-02/H-01 retains causal age and backs off equivalent retries rather than command spam", () => {
     const initial = manager.propose(observation(), state());
     const next = manager.propose(observation([], 110), { ...state(), recovery: initial.statePatch!.recovery! });

@@ -9,7 +9,7 @@ const scenarioTestPaths: Readonly<Record<string, readonly string[]>> = {
   "ECO-07": ["ai-housing-demand"],
   "ECO-08": [
     "ai-opening-bootstrap-scenarios", "ai-macro-construction", "ai-macro-food-capacity", "ai-economy-policy",
-    "ai-worker-recovery"
+    "ai-worker-recovery", "ai-recovery-manager"
   ],
   "H-16": ["ai-economy-forecast-budget", "ai-recovery-manager"],
   "H-18": ["ai-housing-demand", "ai-production-resource-authority", "ai-food-infrastructure"]
