@@ -212,6 +212,26 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
     },
     lighting: { ambientColor: 0xe6edf5 }
   },
+  [ProbableWaffleMapEnum.AiFocusedGather]: {
+    id: ProbableWaffleMapEnum.AiFocusedGather,
+    devOnly: true,
+    testOnly: true,
+    name: "AI Focused Gather (test only)",
+    loader: {
+      mapSceneKey: "MapAiFocusedGather",
+      mapLoaderAssetPackPath: "asset-pack-probable-waffle-ai-focused-gather.json"
+    },
+    presentation: {
+      description: "Small empty map for focused gather-order scenarios",
+      imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
+    },
+    mapInfo: {
+      startPositionsOnTile: [{ x: 12, y: 12, z: 0 }, { x: 4, y: 11, z: 0 }],
+      widthTiles: 16,
+      heightTiles: 16
+    },
+    lighting: { ambientColor: 0xe6edf5 }
+  },
   [ProbableWaffleMapEnum.AiBridgeCrossing]: {
     id: ProbableWaffleMapEnum.AiBridgeCrossing,
     devOnly: true,

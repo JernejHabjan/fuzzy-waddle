@@ -31,6 +31,33 @@ test("frozen JSON hashes ignore checkout line endings while rejecting changed co
   assert.throws(() => parseFrozenJson(text.replace("true", "false"), digest, "fixture"), /changed intentionally/);
 });
 
+test("focused gathering uses a small empty map and in-bounds fixture actors", () => {
+  const map = contract.maps.find((candidate) => candidate.id === "ai-focused-gather");
+  assert.ok(map);
+  const scene = frozenJson(map.scene, map.sceneSha256);
+  const tilemap = frozenJson(map.tilemap, map.tilemapSha256);
+  const pack = frozenJson(`${map.assetPackDirectory}/${map.assetPack}`, map.assetPackSha256);
+  assert.equal(scene.settings.sceneKey, "MapAiFocusedGather");
+  assert.deepEqual(scene.displayList.map((entry) => entry.label), ["tilemap_level_1", "spawn_1", "spawn_2"]);
+  assert.deepEqual(scene.displayList.slice(1).map((entry) => entry["EditorOwner.owner_id"]), ["1", "2"]);
+  assert.equal(tilemap.width, 16);
+  assert.equal(tilemap.height, 16);
+  assert.equal(tilemap.layers[0].data.length, 256);
+  assert.deepEqual([...new Set(tilemap.layers[0].data)], [12]);
+  assert.equal(pack.section1.files[0].key, "tiles_ai_focused_gather");
+  for (const name of ["source-saturation", "labor-deficit"]) {
+    const fixture = JSON.parse(readFileSync(resolve(root,
+      `tools/probable-waffle/skirmish/ai/testing/fixtures/native/economy/${name}-native-gameplay.json`), "utf8"));
+    assert.equal(fixture.recipe.mapLabel, "AI Focused Gather (test only)");
+    for (const actor of fixture.recipe.variants[0].presetWorld.actors) {
+      const { x, y } = actor.position;
+      const tileX = Math.floor(((x - 32) / 32 + y / 16) / 2);
+      const tileY = Math.floor((-(x - 32) / 32 + y / 16) / 2);
+      assert.ok(tileX >= 0 && tileX < 16 && tileY >= 0 && tileY < 16, actor.fixtureActorId);
+    }
+  }
+});
+
 test("continuous victory uses frozen bridge terrain without inherited campaign armies", () => {
   const map = contract.maps.find((candidate) => candidate.id === "ai-bridge-crossing");
   assert.ok(map);

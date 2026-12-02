@@ -6,13 +6,13 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedGather",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Gather (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 100,
     "fixedStepFrames": true,
@@ -36,31 +36,31 @@
               "fixtureActorId": "full-tree",
               "actorName": "Tree1",
               "owner": null,
-              "position": { "x": 896, "y": 840, "z": 0 }
+              "position": { "x": 256, "y": 232, "z": 0 }
             },
             {
               "fixtureActorId": "spare-tree",
               "actorName": "Tree9",
               "owner": null,
-              "position": { "x": 960, "y": 840, "z": 0 }
+              "position": { "x": 320, "y": 232, "z": 0 }
             },
             {
               "fixtureActorId": "worker-1",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 752, "y": 800, "z": 0 }
+              "position": { "x": 112, "y": 192, "z": 0 }
             },
             {
               "fixtureActorId": "worker-2",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 784, "y": 824, "z": 0 }
+              "position": { "x": 144, "y": 216, "z": 0 }
             },
             {
               "fixtureActorId": "worker-3",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 816, "y": 848, "z": 0 }
+              "position": { "x": 176, "y": 240, "z": 0 }
             }
           ],
           "resourceGrants": [{ "playerNumber": 2, "amounts": { "food": 1500, "stone": 1200, "minerals": 1200 } }],

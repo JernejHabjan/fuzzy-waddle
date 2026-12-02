@@ -1,0 +1,82 @@
+{
+  "id": "01bbeb56-8465-5b11-bea3-4254d3328cdf",
+  "sceneType": "SCENE",
+  "settings": {
+    "compilerInsertSpaces": true,
+    "compilerTabSize": 2,
+    "snapEnabled": true,
+    "snapWidth": 32,
+    "exportClass": true,
+    "autoImport": true,
+    "superClassName": "GameProbableWaffleScene",
+    "preloadPackFiles": [],
+    "createMethodName": "editorCreate",
+    "sceneKey": "MapAiFocusedGather",
+    "compilerOutputLanguage": "TYPE_SCRIPT",
+    "borderWidth": 1280,
+    "borderHeight": 720
+  },
+  "displayList": [
+    {
+      "type": "TilemapLayer",
+      "id": "0254146d-e3e2-50df-a0c3-316b7b80eb38",
+      "label": "tilemap_level_1",
+      "tilemapId": "b35abe2f-e568-531f-a314-8b97ada2edd8",
+      "layerName": "TileMap_level_1",
+      "tilesets": [
+        "tiles"
+      ]
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "68db3c90-6291-512e-aa06-7983612b9717",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_1",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "1",
+      "x": 32,
+      "y": 400
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "6c0a7a28-35f7-543c-b24d-50df0e8d564f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_2",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "2",
+      "x": -192,
+      "y": 256
+    }
+  ],
+  "plainObjects": [
+    {
+      "id": "b35abe2f-e568-531f-a314-8b97ada2edd8",
+      "type": "Tilemap",
+      "label": "tilemap",
+      "scope": "PUBLIC",
+      "key": "tiles_ai_focused_gather",
+      "tilesets": [
+        {
+          "name": "tiles",
+          "imageKey": "tiles_1"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "app": "Phaser Editor - Scene Editor",
+    "url": "https://phaser.io/editor",
+    "contentType": "phasereditor2d.core.scene.SceneContentType",
+    "version": 5
+  }
+}
