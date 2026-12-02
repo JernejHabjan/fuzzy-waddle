@@ -10,6 +10,7 @@ import { resourceServiceFixture } from "../service/skirmish-ai-runtime-resource-
 import { evaluateRuntimeEconomy } from "./skirmish-ai-runtime-economy-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
 import type { RuntimeEconomyContract } from "./skirmish-ai-runtime-economy-contract";
+import { productionCheckpoint } from "../../observation/skirmish-ai-runtime-digest-fixtures";
 
 /** Typed synthetic reader controls only; real gameplay acceptance comes from the declared native recipes. */
 function fixture() {
@@ -170,7 +171,7 @@ test("recovery cannot accept a scheduled loss or bank balance without loaded-car
     ...f.variant,
     presetCreatedActorIds: { source: "s", worker: "w", field: "f", drain: "d" },
     perturbations: [{ id: "loss", tick: 15, dispatchedActors: 1, subjectName: "WorkMill", affectedActorId: "d" }],
-    checkpoints: []
+    checkpoints: [productionCheckpoint(30, "unused")]
   };
   expect(evaluateRuntimeResourceRecovery(requirement, variant)).toContain(
     "resource_recovery_loaded_before_loss_missing"
@@ -205,7 +206,7 @@ test("recovery binds the rescued pack to one transfer after the drop-off loss", 
     workerFixtureActorId: "worker", fieldFixtureActorId: "field", dropOffFixtureActorId: "drain", lossEventId: "loss" };
   const variant = { ...f.variant, presetCreatedActorIds: { source: "s", worker: "w", field: "f", drain: "d" },
     perturbations: [{ id: "loss", tick: 15, dispatchedActors: 1, subjectName: "WorkMill", affectedActorId: "d" }],
-    checkpoints: [] };
+    checkpoints: [productionCheckpoint(30, "unused")] };
   const evaluate = (entries: AiRuntimeProductionFact[]) => evaluateRuntimeResourceRecovery(requirement, {
     ...variant, productionCapture: { ...variant.productionCapture, facts: entries }
   });

@@ -30,6 +30,7 @@ import { queuedSupplyDecisionFailure, supplyLossDecisionFailure } from "../econo
 import { openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
 import { evaluateRuntimeSupplyPrebuild } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
+import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -249,6 +250,7 @@ export async function runVariant(
       ];
       const terminal = canStopAfterTerminal(fixture.assertions, applicableScenarioIds, checkpoint, pendingEventTicks);
       const recoveryLossBoundary = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick === 180;
+      const recoveryProbe = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick >= 180;
       const probe =
         captureProduction &&
         checkpoint.tick === targetTick &&
@@ -259,7 +261,7 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe || recoveryLossBoundary || serviceRequirement !== undefined ||
+        (probe || recoveryProbe || serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -271,7 +273,7 @@ export async function runVariant(
           index === checkpointTicks.length - 1 ||
           terminal ||
           probe ||
-          recoveryLossBoundary ||
+          recoveryProbe ||
           serviceRequirement !== undefined ||
           variant.evidenceStop !== undefined ||
           beforeCheckpoint !== undefined ||
@@ -319,6 +321,16 @@ export async function runVariant(
         const candidate = { ...variantStart, checkpoints, productionCapture };
         if (evaluateRuntimeResourceService(serviceRequirement, candidate).length === 0 &&
           evaluateServiceDelivery(serviceRequirement, candidate).length === 0) {
+          stopReason = "evidence_satisfied";
+          break;
+        }
+      }
+      const recoveryRequirement = fixture.assertions["ECO-06"]?.requiredResourceRecovery;
+      if (recoveryProbe && recoveryRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
+        const presetEvents = await collectRuntimePresetEvents(page, variant);
+        const candidate = { ...variantStart, checkpoints, productionCapture, perturbations: [...perturbations, ...presetEvents] };
+        if (evaluateRuntimeResourceRecovery(recoveryRequirement, candidate).length === 0) {
+          acceptedPresetEvents = presetEvents;
           stopReason = "evidence_satisfied";
           break;
         }

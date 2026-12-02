@@ -9,12 +9,15 @@ export function evaluateRuntimeResourceRecovery(
 ): string[] {
   if (!contract) return [];
   const capture = variant.productionCapture;
+  const lastTick = variant.checkpoints.at(-1)?.tick;
+  const observedThrough = lastTick === undefined ? undefined : Math.min(lastTick, contract.latestTick);
   if (
     !capture ||
     capture.droppedFactCount ||
     capture.droppedSnapshotCount ||
     capture.startedTick !== 0 ||
-    !capture.snapshots.some((snapshot) => snapshot.tick >= contract.latestTick)
+    observedThrough === undefined ||
+    !capture.snapshots.some((snapshot) => snapshot.tick >= observedThrough)
   ) {
     return ["resource_recovery_native_history_missing"];
   }
