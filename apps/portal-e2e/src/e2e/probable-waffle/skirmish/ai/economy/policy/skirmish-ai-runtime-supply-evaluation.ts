@@ -39,9 +39,11 @@ export function evaluateRuntimeSupplyRecovery(
     return failures;
   }
   const evidence = variant.productionEvidenceV2;
+  const observedThrough = Math.min(variant.checkpoints.at(-1)?.tick ?? requirement.latestTick, requirement.latestTick);
   if (
     !evidence?.setup ||
-    evidence.coverage?.closedThroughTick !== requirement.latestTick ||
+    !evidence.coverage ||
+    (evidence.coverage.closedThroughTick ?? -1) < observedThrough ||
     evidence.coverage.gaps.length ||
     evidence.gaps.length ||
     evidence.failures.length ||

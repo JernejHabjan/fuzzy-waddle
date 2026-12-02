@@ -29,7 +29,7 @@ import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-
 import { queuedSupplyDecisionFailure, supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
 import { openingIncomeFailure, openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
-import { evaluateRuntimeSupplyPrebuild } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
+import { evaluateRuntimeSupplyPrebuild, evaluateRuntimeSupplyRecovery } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
 import { evaluateRuntimeEconomy } from "../economy/policy/skirmish-ai-runtime-economy-evaluation";
 
@@ -139,6 +139,7 @@ export async function runVariant(
         fixture.assertions[id]?.requiredProductionContracts?.[variant.id] ??
         fixture.assertions[id]?.requiredTechnologyContracts?.[variant.id] ??
         fixture.assertions[id]?.requiredEconomyContracts?.[variant.id] ??
+        fixture.assertions[id]?.requiredResourceRecovery ??
         fixture.assertions[id]?.requiredSupplyRecovery;
       return contract ? [contract.latestTick] : [];
     });
@@ -253,6 +254,8 @@ export async function runVariant(
       const terminal = canStopAfterTerminal(fixture.assertions, applicableScenarioIds, checkpoint, pendingEventTicks);
       const recoveryLossBoundary = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick === 180;
       const recoveryProbe = focusedPage && applicableScenarioIds.includes("ECO-06") && checkpoint.tick >= 180;
+      const supplyRecoveryProbe = focusedPage && applicableScenarioIds.includes("H-18") &&
+        variant.supplyBranch === "prebuild" && checkpoint.tick >= 400;
       const economyContract = focusedPage
         ? applicableScenarioIds.map((id) => fixture.assertions[id]?.requiredEconomyContracts?.[variant.id]).find(Boolean)
         : undefined;
@@ -266,7 +269,7 @@ export async function runVariant(
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe || recoveryProbe || economyContract !== undefined || serviceRequirement !== undefined ||
+        (probe || recoveryProbe || supplyRecoveryProbe || economyContract !== undefined || serviceRequirement !== undefined ||
           (checkpoint.gameResult === "win" &&
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
@@ -279,6 +282,7 @@ export async function runVariant(
           terminal ||
           probe ||
           recoveryProbe ||
+          supplyRecoveryProbe ||
           economyContract !== undefined ||
           serviceRequirement !== undefined ||
           variant.evidenceStop !== undefined ||
@@ -349,6 +353,17 @@ export async function runVariant(
         );
         if (expired.length)
           throw new Error(`runtime_economy_deadline:ECO-06:${variant.id}:tick=${checkpoint.tick}:${expired.join(",")}`);
+      }
+      const supplyRecoveryRequirement = fixture.assertions["H-18"]?.requiredSupplyRecovery;
+      if (supplyRecoveryProbe && supplyRecoveryRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
+        const presetEvents = await collectRuntimePresetEvents(page, variant);
+        const report = buildRuntimeProductionReport(productionCapture, initialBoundary.presetApplication ?? undefined);
+        const candidate = { ...variantStart, ...report, checkpoints, perturbations: [...perturbations, ...presetEvents] };
+        if (evaluateRuntimeSupplyRecovery(supplyRecoveryRequirement, candidate).length === 0) {
+          acceptedPresetEvents = presetEvents;
+          stopReason = "evidence_satisfied";
+          break;
+        }
       }
       if (economyContract && productionCapture && productionClosedThrough >= checkpoint.tick &&
         checkpoint.decisionSequence >= 1 && checkpoints.some((entry) => entry.appliedCommands.length > 0) &&

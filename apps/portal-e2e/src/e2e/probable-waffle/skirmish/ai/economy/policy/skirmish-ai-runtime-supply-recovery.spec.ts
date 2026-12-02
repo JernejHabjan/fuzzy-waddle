@@ -62,6 +62,23 @@ test("supply recovery requires paid matched output and exactly one physical repl
   ]);
 });
 
+test("a closed evidence prefix can finish before the outer deadline", () => {
+  const variant = fixture();
+  const [first, originalLast] = variant.checkpoints;
+  if (!first || !originalLast) throw new Error("checkpoint_fixture_missing");
+  const last = { ...originalLast, tick: 550 };
+  const coverage = variant.productionEvidenceV2.coverage;
+  if (!coverage) throw new Error("coverage_fixture_missing");
+  const evidence = { ...variant.productionEvidenceV2, coverage: { ...coverage, closedThroughTick: 550 } };
+  expect(evaluateRuntimeSupplyRecovery(requirement, {
+    ...variant, checkpoints: [first, last], productionEvidenceV2: evidence
+  })).toEqual([]);
+  expect(evaluateRuntimeSupplyRecovery(requirement, {
+    ...variant, checkpoints: [first, last],
+    productionEvidenceV2: { ...evidence, coverage: { ...evidence.coverage, closedThroughTick: 549 } }
+  })).toEqual(["supply_recovery_history_missing"]);
+});
+
 test("intact supply control only needs its seeded queue and one unperturbed decision", () => {
   const variant = { ...fixture(), supplyBranch: "ample_control" as const, perturbations: [],
     checkpoints: fixture().checkpoints.slice(0, 1), productionEvidenceV2: undefined };
