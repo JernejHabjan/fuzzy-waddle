@@ -1,7 +1,9 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["ECO-03"],
+  "scenarioIds": [
+    "ECO-03"
+  ],
   "purpose": "Observe a full two-worker wood source and verify the AI sends additional labor to another observed source without overassigning the full one.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -14,15 +16,20 @@
   "recipe": {
     "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
-    "simulationTimeScale": 100,
+    "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 40],
+    "checkpointTicks": [
+      20,
+      40
+    ],
     "variants": [
       {
         "id": "tivara-full-wood-source",
         "executionKind": "focused_preset",
         "role": "standalone",
-        "scenarioIds": ["ECO-03"],
+        "scenarioIds": [
+          "ECO-03"
+        ],
         "seed": 829013,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -36,40 +43,85 @@
               "fixtureActorId": "full-tree",
               "actorName": "Tree1",
               "owner": null,
-              "position": { "x": 256, "y": 232, "z": 0 }
+              "position": {
+                "x": 256,
+                "y": 232,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "spare-tree",
               "actorName": "Tree9",
               "owner": null,
-              "position": { "x": 320, "y": 232, "z": 0 }
+              "position": {
+                "x": 320,
+                "y": 232,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-1",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 112, "y": 192, "z": 0 }
+              "position": {
+                "x": 112,
+                "y": 192,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-2",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 144, "y": 216, "z": 0 }
+              "position": {
+                "x": 144,
+                "y": 216,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-3",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 176, "y": 240, "z": 0 }
+              "position": {
+                "x": 176,
+                "y": 240,
+                "z": 0
+              }
             }
           ],
-          "resourceGrants": [{ "playerNumber": 2, "amounts": { "food": 1500, "stone": 1200, "minerals": 1200 } }],
+          "resourceGrants": [
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 1500,
+                "stone": 1200,
+                "minerals": 1200
+              }
+            }
+          ],
           "resourceStarts": [
-            { "playerNumber": 2, "amounts": { "food": 1200, "wood": 0, "stone": 1200, "minerals": 1200 } }
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 1200,
+                "wood": 0,
+                "stone": 1200,
+                "minerals": 1200
+              }
+            }
           ],
           "initialOrders": [
-            { "workerFixtureActorId": "worker-1", "sourceFixtureActorId": "full-tree", "kind": "gather" },
-            { "workerFixtureActorId": "worker-2", "sourceFixtureActorId": "full-tree", "kind": "gather" }
+            {
+              "workerFixtureActorId": "worker-1",
+              "sourceFixtureActorId": "full-tree",
+              "kind": "gather"
+            },
+            {
+              "workerFixtureActorId": "worker-2",
+              "sourceFixtureActorId": "full-tree",
+              "kind": "gather"
+            }
           ]
         }
       }
@@ -80,7 +132,9 @@
       "maximumTick": 40,
       "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredSaturatedSource": {
         "saturatedFixtureActorId": "full-tree",
         "spareFixtureActorId": "spare-tree",

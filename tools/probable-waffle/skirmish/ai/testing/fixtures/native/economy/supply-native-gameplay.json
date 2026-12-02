@@ -1,7 +1,9 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["ECO-07"],
+  "scenarioIds": [
+    "ECO-07"
+  ],
   "purpose": "Exercise real queued-population housing prebuild and an ample-capacity control in the Phaser skirmish world.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -14,9 +16,17 @@
   "recipe": {
     "mapLabel": "AI Open Economy (test only)",
     "aiPlayerNumber": 2,
-    "simulationTimeScale": 100,
+    "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 300, 600, 1000, 1600, 2200, 3000],
+    "checkpointTicks": [
+      20,
+      300,
+      600,
+      1000,
+      1600,
+      2200,
+      3000
+    ],
     "variants": [
       {
         "id": "tivara-queued-supply-shortfall",
@@ -24,7 +34,9 @@
         "role": "subject",
         "pairId": "queued-housing",
         "deadlineRationale": "The first decision must apply the paid housing site before queued production can block.",
-        "scenarioIds": ["ECO-07"],
+        "scenarioIds": [
+          "ECO-07"
+        ],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -152,13 +164,17 @@
         "role": "control",
         "pairId": "queued-housing",
         "deadlineRationale": "The first decision with ample capacity must not apply a redundant house.",
-        "scenarioIds": ["ECO-07"],
+        "scenarioIds": [
+          "ECO-07"
+        ],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "checkpointTicks": [20],
+        "checkpointTicks": [
+          20
+        ],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "ample-supply-control",
@@ -302,7 +318,9 @@
       "maximumTick": 3000,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 3,
         "latestTick": 3000,

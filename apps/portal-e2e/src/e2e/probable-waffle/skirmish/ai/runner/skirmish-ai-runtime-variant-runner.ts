@@ -329,8 +329,17 @@ export async function runVariant(
       }
       if (serviceRequirement && productionCapture && productionClosedThrough >= checkpoint.tick) {
         const candidate = { ...variantStart, checkpoints, productionCapture };
-        if (evaluateRuntimeResourceService(serviceRequirement, candidate).length === 0 &&
-          evaluateServiceDelivery(serviceRequirement, candidate).length === 0) {
+        const serviceFailures = evaluateRuntimeResourceService(serviceRequirement, candidate);
+        const deliveryFailures = evaluateServiceDelivery(serviceRequirement, candidate);
+        if (checkpoint.tick >= 40 && !checkpoint.ownedConstruction.some((actor) =>
+          actor.objectName === serviceRequirement.serviceObjectName &&
+          actor.actorId !== variantStart.presetCreatedActorIds["remote-mill"]
+        )) throw new Error(`runtime_economy_deadline:ECO-01,ECO-02:${variant.id}:tick=${checkpoint.tick}:paid_site_not_observed`);
+        if (checkpoint.tick >= 500 && serviceFailures.includes("resource_service_local_dropoff_not_ready"))
+          throw new Error(`runtime_economy_deadline:ECO-01,ECO-02:${variant.id}:tick=${checkpoint.tick}:mill_not_ready`);
+        if (deliveryFailures.includes("resource_service_original_or_source_missing"))
+          throw new Error(`runtime_economy_deadline:ECO-02:${variant.id}:tick=${checkpoint.tick}:original_or_source_missing`);
+        if (serviceFailures.length === 0 && deliveryFailures.length === 0) {
           stopReason = "evidence_satisfied";
           break;
         }

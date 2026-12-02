@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["ECO-01", "ECO-02"],
+  "scenarioIds": [
+    "ECO-01",
+    "ECO-02"
+  ],
   "purpose": "Build a definition-backed local wood drop-off only when a visible forest is underserved; retain a served control.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -14,17 +17,26 @@
   "recipe": {
     "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
-    "simulationTimeScale": 100,
+    "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 200, 500, 900, 1500, 2400, 3200],
+    "checkpointTicks": [
+      20,
+      40,
+      300,
+      500,
+      900
+    ],
     "variants": [
       {
         "id": "tivara-underserved-forest",
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "wood-service",
-        "deadlineRationale": "The first Normal decision at tick 20 must apply the forest service command; completion is checked separately.",
-        "scenarioIds": ["ECO-01", "ECO-02"],
+        "deadlineRationale": "First decision and command at tick 20, paid site observed by 40, completed mill by 500, and first delivery by 900. The mill requires 200 ticks of uninterrupted work; the remaining travel and observation allowances are provisional until runtime verification.",
+        "scenarioIds": [
+          "ECO-01",
+          "ECO-02"
+        ],
         "seed": 829011,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
@@ -39,38 +51,70 @@
               "fixtureActorId": "forest",
               "actorName": "Tree1",
               "owner": null,
-              "position": { "x": 320, "y": 256, "z": 0 }
+              "position": {
+                "x": 320,
+                "y": 256,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "served-forest",
               "actorName": "Tree9",
               "owner": null,
-              "position": { "x": 32, "y": 112, "z": 0 }
+              "position": {
+                "x": 32,
+                "y": 112,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "remote-mill",
               "actorName": "WorkMill",
               "owner": 2,
-              "position": { "x": -64, "y": 160, "z": 0 }
+              "position": {
+                "x": -64,
+                "y": 160,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-1",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 96, "y": 272, "z": 0 }
+              "position": {
+                "x": 96,
+                "y": 272,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-2",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 224, "y": 272, "z": 0 }
+              "position": {
+                "x": 224,
+                "y": 272,
+                "z": 0
+              }
             }
           ],
           "resourceGrants": [
-            { "playerNumber": 2, "amounts": { "food": 1200, "wood": 1200, "stone": 1200, "minerals": 1200 } }
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 1200,
+                "wood": 1200,
+                "stone": 1200,
+                "minerals": 1200
+              }
+            }
           ],
           "initialOrders": [
-            { "workerFixtureActorId": "worker-2", "sourceFixtureActorId": "forest", "kind": "gather" }
+            {
+              "workerFixtureActorId": "worker-2",
+              "sourceFixtureActorId": "forest",
+              "kind": "gather"
+            }
           ]
         }
       },
@@ -80,13 +124,18 @@
         "role": "control",
         "pairId": "wood-service",
         "deadlineRationale": "The first Normal decision at tick 20 must not apply a redundant local WorkMill command.",
-        "scenarioIds": ["ECO-01", "ECO-02"],
+        "scenarioIds": [
+          "ECO-01",
+          "ECO-02"
+        ],
         "seed": 829011,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "resourceServiceBranch": "served_control",
-        "checkpointTicks": [20],
+        "checkpointTicks": [
+          20
+        ],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "served-forest-control",
@@ -95,44 +144,80 @@
               "fixtureActorId": "forest",
               "actorName": "Tree1",
               "owner": null,
-              "position": { "x": 320, "y": 256, "z": 0 }
+              "position": {
+                "x": 320,
+                "y": 256,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "served-forest",
               "actorName": "Tree9",
               "owner": null,
-              "position": { "x": 32, "y": 112, "z": 0 }
+              "position": {
+                "x": 32,
+                "y": 112,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "remote-mill",
               "actorName": "WorkMill",
               "owner": 2,
-              "position": { "x": -64, "y": 160, "z": 0 }
+              "position": {
+                "x": -64,
+                "y": 160,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "local-mill",
               "actorName": "WorkMill",
               "owner": 2,
-              "position": { "x": 192, "y": 288, "z": 0 }
+              "position": {
+                "x": 192,
+                "y": 288,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-1",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 96, "y": 272, "z": 0 }
+              "position": {
+                "x": 96,
+                "y": 272,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-2",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 224, "y": 272, "z": 0 }
+              "position": {
+                "x": 224,
+                "y": 272,
+                "z": 0
+              }
             }
           ],
           "resourceGrants": [
-            { "playerNumber": 2, "amounts": { "food": 1200, "wood": 1200, "stone": 1200, "minerals": 1200 } }
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 1200,
+                "wood": 1200,
+                "stone": 1200,
+                "minerals": 1200
+              }
+            }
           ],
           "initialOrders": [
-            { "workerFixtureActorId": "worker-2", "sourceFixtureActorId": "forest", "kind": "gather" }
+            {
+              "workerFixtureActorId": "worker-2",
+              "sourceFixtureActorId": "forest",
+              "kind": "gather"
+            }
           ]
         }
       }
@@ -140,29 +225,33 @@
   },
   "assertions": {
     "ECO-01": {
-      "maximumTick": 3200,
+      "maximumTick": 900,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredResourceService": {
         "sourceObjectName": "Tree1",
         "serviceObjectName": "WorkMill",
         "resourceType": "wood",
         "maximumTileDistance": 10,
-        "latestTick": 3200
+        "latestTick": 900
       }
     },
     "ECO-02": {
-      "maximumTick": 3200,
+      "maximumTick": 900,
       "minimumDecisions": 1,
       "minimumAppliedCommands": 0,
-      "requiredAiFactions": ["Tivara"],
+      "requiredAiFactions": [
+        "Tivara"
+      ],
       "requiredResourceService": {
         "sourceObjectName": "Tree1",
         "serviceObjectName": "WorkMill",
         "resourceType": "wood",
         "maximumTileDistance": 10,
-        "latestTick": 3200
+        "latestTick": 900
       }
     }
   },
