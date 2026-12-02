@@ -15,3 +15,17 @@ export function openingWorkerFailure(
   if (checkpoint.tick === 140 && checkpoint.workerCount < 1) return "first_worker_not_observed";
   return null;
 }
+
+/** Provisional route/construction allowances; failure is attached to the first missing milestone. */
+export function openingIncomeFailure(
+  checkpoints: readonly Pick<RuntimeCheckpoint, "tick" | "deliveredIncome" | "ownedConstruction">[]
+): string | null {
+  const current = checkpoints.at(-1);
+  if (!current) return null;
+  if (current.tick >= 900 && !checkpoints.some((checkpoint) => checkpoint.deliveredIncome > 0))
+    return "first_delivered_income_not_observed";
+  if (current.tick >= 1600 && !checkpoints.some((checkpoint) =>
+    checkpoint.ownedConstruction.some((actor) => actor.objectName === "Field")
+  )) return "renewable_field_not_started";
+  return null;
+}

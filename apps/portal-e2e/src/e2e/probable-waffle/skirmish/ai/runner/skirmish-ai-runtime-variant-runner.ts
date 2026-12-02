@@ -27,7 +27,7 @@ import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-s
 import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-runtime-resource-service-evaluation";
 import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
 import { queuedSupplyDecisionFailure, supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
-import { openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
+import { openingIncomeFailure, openingWorkerFailure } from "../economy/policy/skirmish-ai-runtime-opening-deadline";
 import { hasRenewableFoodIncome } from "../economy/policy/skirmish-ai-runtime-worker-growth-evaluation";
 import { evaluateRuntimeSupplyPrebuild } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
@@ -239,7 +239,7 @@ export async function runVariant(
         if (failure) throw new Error(`runtime_economy_deadline:ECO-07:${variant.id}:tick=${checkpoint.tick}:${failure}`);
       }
       if (focusedPage && applicableScenarioIds.includes("ECO-08")) {
-        const failure = openingWorkerFailure(variantStart.initialWorkerCount, checkpoint);
+        const failure = openingWorkerFailure(variantStart.initialWorkerCount, checkpoint) ?? openingIncomeFailure(checkpoints);
         if (failure) throw new Error(`runtime_economy_deadline:ECO-08:${variant.id}:tick=${checkpoint.tick}:${failure}`);
       }
       const pendingEventTicks = [

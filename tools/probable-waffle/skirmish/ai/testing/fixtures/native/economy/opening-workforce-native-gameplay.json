@@ -1,7 +1,9 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["ECO-08"],
+  "scenarioIds": [
+    "ECO-08"
+  ],
   "purpose": "Run the distinct real faction starts from zero workers through delivered income and renewable food.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
@@ -16,14 +18,21 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 140, 400, 900, 1600, 3000],
+    "checkpointTicks": [
+      20,
+      140,
+      400,
+      900,
+      1600,
+      3000
+    ],
     "variants": [
       {
         "id": "tivara-no-worker-opening",
         "executionKind": "focused_natural",
         "role": "standalone",
         "setupRationale": "The zero-worker opening starts from the ordinary faction world.",
-        "deadlineRationale": "Worker creation and first delivered income can require the full opening window.",
+        "deadlineRationale": "Queue by tick 20; first worker by tick 140 (100 work ticks and one observation interval). Provisional travel and construction allowances: income rate observed by tick 900, Field started by tick 1600, renewable food by tick 3000. Validate these allowances against the actual routes separately.",
         "seed": 759081,
         "mapLabel": "AI Open Economy (test only)",
         "aiFaction": "Tivara",
@@ -35,7 +44,7 @@
         "executionKind": "focused_natural",
         "role": "standalone",
         "setupRationale": "The faction opening starts from the ordinary faction world.",
-        "deadlineRationale": "Worker creation and first delivered income can require the full opening window.",
+        "deadlineRationale": "Queue by tick 20; first worker by tick 140 (100 work ticks and one observation interval). Provisional travel and construction allowances: income rate observed by tick 900, Field started by tick 1600, renewable food by tick 3000. Validate these allowances against the actual routes separately.",
         "seed": 759082,
         "mapLabel": "AI Open Economy (test only)",
         "aiFaction": "Skaduwee",
@@ -51,7 +60,10 @@
       "requireNoInitialWorker": true,
       "requireDeliveredIncome": true,
       "requireRenewableFoodIncome": true,
-      "requiredAiFactions": ["Tivara", "Skaduwee"]
+      "requiredAiFactions": [
+        "Tivara",
+        "Skaduwee"
+      ]
     }
   },
   "deliberatelyBrokenOracle": "accept a worker proposal without an applied queue command, an observed worker, or renewable delivered food"
