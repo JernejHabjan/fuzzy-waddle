@@ -57,7 +57,7 @@ export async function prepareRuntimeVariant(
     variant.captureConstruction === true ||
     scenarioIds.some(
       (id) =>
-        ["PRO-03", "PRO-06", "PRO-07", "H-17", "ECO-05", "ECO-06", "H-16"].includes(id) ||
+        ["PRO-03", "PRO-06", "PRO-07", "H-17", "ECO-05", "ECO-06", "ECO-08", "H-16"].includes(id) ||
         (id === "H-18" && variant.supplyBranch !== "ample_control") ||
         id.startsWith("TECH-")
     );
