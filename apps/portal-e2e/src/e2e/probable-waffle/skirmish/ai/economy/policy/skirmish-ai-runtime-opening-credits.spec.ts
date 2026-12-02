@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { resourceServiceFixture } from "../service/skirmish-ai-runtime-resource-service-fixture";
 import { openingCredits } from "./skirmish-ai-runtime-opening-credits";
 
@@ -17,7 +17,7 @@ test("opening food credit must follow a harvest of the same field cargo", () => 
   const amount = credit.spatial.amount;
   const before = credit.spatial.before;
   const fieldHarvest = { ...harvest, sequence: 10, spatial: { ...harvest.spatial,
-    target: { ...harvest.spatial.target, canonicalObjectName: "Field" }, cargoId: 7,
+    target: { ...harvest.spatial.target, canonicalObjectName: ObjectNames.Field }, cargoId: 7,
     change: { ...harvest.spatial.change, resourceType: ResourceType.Food } } };
   const foodCredit = { ...credit, sequence: 11, spatial: { ...credit.spatial, cargoId: 7,
     source: fieldHarvest.spatial.source, resourceType: ResourceType.Food,
