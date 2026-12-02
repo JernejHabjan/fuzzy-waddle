@@ -30,6 +30,14 @@ export function evaluateRuntimeSupplyRecovery(
     !requirement.lossEventId
   )
     return ["supply_recovery_contract_invalid"];
+  if (variant.supplyBranch === "ample_control") {
+    const seeded = variant.presetInitialQueueItems;
+    const failures: string[] = [];
+    if (variant.perturbations.length) failures.push("supply_recovery_control_perturbed");
+    if (seeded.length !== requirement.paidQueueCount || new Set(seeded.map((item) => item.itemId)).size !== seeded.length)
+      failures.push("supply_recovery_paid_setup_missing");
+    return failures;
+  }
   const evidence = variant.productionEvidenceV2;
   if (
     !evidence?.setup ||
@@ -114,10 +122,6 @@ export function evaluateRuntimeSupplyRecovery(
     ).size !== seeded.length
   )
     failures.push("supply_recovery_output_identity_reused");
-  if (variant.supplyBranch === "ample_control") {
-    if (variant.perturbations.length) failures.push("supply_recovery_control_perturbed");
-    return failures;
-  }
   const loss = variant.perturbations.find((event) => event.id === requirement.lossEventId);
   if (!loss?.affectedActorId || loss.dispatchedActors !== 1 || loss.subjectName !== requirement.housingObjectName)
     return [...failures, "supply_recovery_loss_missing"];

@@ -62,6 +62,16 @@ test("supply recovery requires paid matched output and exactly one physical repl
   ]);
 });
 
+test("intact supply control only needs its seeded queue and one unperturbed decision", () => {
+  const variant = { ...fixture(), supplyBranch: "ample_control" as const, perturbations: [],
+    checkpoints: fixture().checkpoints.slice(0, 1), productionEvidenceV2: undefined };
+  expect(evaluateRuntimeSupplyRecovery(requirement, variant)).toEqual([]);
+  expect(evaluateRuntimeSupplyRecovery(requirement, { ...variant, presetInitialQueueItems: [] }))
+    .toContain("supply_recovery_paid_setup_missing");
+  expect(evaluateRuntimeSupplyRecovery(requirement, { ...variant, perturbations: fixture().perturbations }))
+    .toContain("supply_recovery_control_perturbed");
+});
+
 test("supply recovery fails missing history, missing payment, wrong producer and duplicate completion", () => {
   const variant = fixture();
   expect(evaluateRuntimeSupplyRecovery(requirement, { ...variant, productionEvidenceV2: undefined })).toEqual([

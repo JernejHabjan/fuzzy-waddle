@@ -26,6 +26,7 @@ import { advanceRuntimeFrames } from "./skirmish-ai-runtime-frame-driver";
 import { serviceDecisionFailure } from "../economy/service/skirmish-ai-runtime-service-deadline";
 import { evaluateRuntimeResourceService } from "../economy/service/skirmish-ai-runtime-resource-service-evaluation";
 import { evaluateServiceDelivery } from "../economy/service/skirmish-ai-runtime-service-delivery";
+import { supplyLossDecisionFailure } from "../economy/policy/skirmish-ai-runtime-supply-deadline";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -117,7 +118,8 @@ export async function runVariant(
         (variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId))
     );
     const fullProductionProof = applicableScenarioIds.some(
-      (id) => ["PRO-03", "PRO-06", "PRO-07", "H-17", "H-18"].includes(id) || id.startsWith("TECH-")
+      (id) => ["PRO-03", "PRO-06", "PRO-07", "H-17"].includes(id) || id.startsWith("TECH-") ||
+        (id === "H-18" && variant.supplyBranch !== "ample_control")
     );
     const captureProduction =
       fullProductionProof ||
@@ -218,6 +220,13 @@ export async function runVariant(
               `last_commands=${JSON.stringify(checkpoint.appliedCommands.slice(-3))}`
           );
         }
+      }
+      if (focusedPage && applicableScenarioIds.includes("H-18") && variant.supplyBranch === "prebuild") {
+        const failure = supplyLossDecisionFailure(
+          checkpoints.find((entry) => entry.tick === 20), checkpoint,
+          variantStart.presetInitialQueueItems.map((item) => item.itemId)
+        );
+        if (failure) throw new Error(`runtime_economy_deadline:H-18:${variant.id}:tick=${checkpoint.tick}:${failure}`);
       }
       const pendingEventTicks = [
         ...pendingPerturbations.map((event) => event.tick),

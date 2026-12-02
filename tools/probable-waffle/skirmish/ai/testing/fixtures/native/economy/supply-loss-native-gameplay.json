@@ -16,14 +16,14 @@
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 180, 220, 400, 800, 1000, 1200],
+    "checkpointTicks": [20, 40, 100, 200, 400, 800, 1200],
     "variants": [
       {
         "id": "paid-supply-loss",
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "paid-supply-recovery",
-        "deadlineRationale": "A lost house must be replaced while all five already-paid military queue items retain useful completion by tick 1200.",
+        "deadlineRationale": "The first decision after tick-21 loss must fund replacement and retain the original paid queue; outputs remain required.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
@@ -175,7 +175,7 @@
           "events": [
             {
               "id": "supply-loss",
-              "tick": 200,
+              "tick": 21,
               "kind": "destroy_owned_actor",
               "owner": 2,
               "objectName": "Olival",
@@ -189,13 +189,14 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "paid-supply-recovery",
-        "deadlineRationale": "A lost house must be replaced while all five already-paid military queue items retain useful completion by tick 1200.",
+        "deadlineRationale": "At the first decision, intact capacity must not cause another house; the loss branch owns output completion.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
+        "checkpointTicks": [20],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "paid-supply-recovery",
@@ -345,8 +346,8 @@
   },
   "assertions": {
     "H-18": {
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
+      "minimumDecisions": 1,
+      "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 5,
