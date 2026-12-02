@@ -97,26 +97,6 @@
               }
             },
             {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "granary",
               "actorName": "Granary",
               "owner": 2,
@@ -156,7 +136,8 @@
             }
           ],
           "requireFactionRoster": true
-        }
+        },
+        "setupRationale": "Four workers and five paid units exceed the eight-slot core, requiring housing before the queue becomes blocked."
       },
       {
         "id": "tivara-ample-supply-control",
@@ -240,36 +221,6 @@
               }
             },
             {
-              "fixtureActorId": "ai-house-2",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 352,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
               "fixtureActorId": "granary",
               "actorName": "Granary",
               "owner": 2,
@@ -309,7 +260,8 @@
             }
           ],
           "requireFactionRoster": true
-        }
+        },
+        "setupRationale": "Four workers, five paid units and the five-slot buffer fit in the core plus one house."
       }
     ]
   },
