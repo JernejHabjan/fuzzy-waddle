@@ -80,6 +80,8 @@ export interface AiRuntimePresetWorld {
   }[];
   /** Explicit pre-existing faction research for scenarios that measure a resulting native ability, not research economy. */
   readonly completedResearch?: readonly { readonly playerNumber: number; readonly researchType: ResearchType }[];
+  /** Explicit campaign-allowance actor exclusions applied before tick zero (e.g. unavailable counter tests). */
+  readonly disallowedActors?: readonly { readonly playerNumber: number; readonly actorName: ObjectNames }[];
   readonly initialOrders?: readonly {
     readonly workerFixtureActorId: string;
     readonly sourceFixtureActorId: string;

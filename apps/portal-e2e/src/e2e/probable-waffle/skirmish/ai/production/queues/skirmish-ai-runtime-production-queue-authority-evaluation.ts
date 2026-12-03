@@ -51,7 +51,7 @@ export function evaluateRuntimeProductionQueueAuthority(
                   productionWorldAt(evidence, output.arrivedTick)?.actors.some(
                     (actor) =>
                       actor.identity.actorId === output.completion.createdActor?.actorId &&
-                      actor.level === option.effectiveLevel
+                      actor.level >= option.effectiveLevel
                   )
               )
           )

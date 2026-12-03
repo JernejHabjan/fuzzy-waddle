@@ -125,10 +125,10 @@ test("PRO-03 and PRO-06 require independently matched causal pairs per faction",
   }
 });
 
-test("PRO-07 requires both shared-lane and pending-refund worlds for each faction", () => {
-  const { assertion, variants } = pairData("PRO-07", ["shared_contention", "cancel_pending_refund"]);
+test("PRO-07 requires the shared-contention branch for each faction", () => {
+  const { assertion, variants } = pairData("PRO-07", ["shared_contention"]);
   expect(evaluateRuntimeProductionPairs("PRO-07", assertion, variants)).toEqual([]);
-  expect(evaluateRuntimeProductionPairs("PRO-07", assertion, variants.slice(0, 1))).toContain(
+  expect(evaluateRuntimeProductionPairs("PRO-07", assertion, [])).toContain(
     "Tivara:production_required_branches_missing"
   );
 });

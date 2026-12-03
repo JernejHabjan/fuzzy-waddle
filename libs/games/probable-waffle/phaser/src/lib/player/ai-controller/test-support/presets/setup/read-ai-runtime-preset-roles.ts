@@ -39,6 +39,7 @@ export function readAiRuntimePresetRoles(value: unknown) {
       "queues",
       "researchQueues",
       "completedResearch",
+      "disallowedActors",
       "initialOrders",
       "controls",
       "productionRallies",

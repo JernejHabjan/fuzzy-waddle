@@ -1835,8 +1835,8 @@
     "H-06": {
       "factions": ["Tivara"],
       "combatCaptureBranches": [],
-      "latestTick": 26,
-      "checkpointTicks": [2, 4, 8, 10, 24, 26],
+      "latestTick": 30,
+      "checkpointTicks": [2, 4, 8, 10, 24, 26, 28, 30],
       "branches": ["late", "rejected"],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/adversarial-scenarios.md",

@@ -27,7 +27,7 @@
           "approvedProofTick": 93,
           "captureTickAllowance": 0,
           "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "researchTimeMs", "tileMoveDurationMs"],
-          "requiredActorRoles": ["producer", "housing", "army-1", "army-2", "army-3", "army-4"],
+          "requiredActorRoles": ["producer", "housing", "granary", "army-1", "army-2", "army-3", "army-4"],
           "milestones": { "decision": 2, "admissions": 6, "usefulOutput": 73, "stableThrough": 93 }
         }
       }
@@ -137,11 +137,11 @@
           "aiFaction": "Tivara",
           "humanFaction": "Skaduwee",
           "expectedRepetitions": 1,
-          "approvedProofTick": 25,
+          "approvedProofTick": 60,
           "captureTickAllowance": 0,
           "requiredTimingOverrides": ["decisionIntervalTicks", "tileMoveDurationMs"],
           "requiredActorRoles": ["producer", "housing", "army-0", "army-1", "attacker"],
-          "milestones": { "decision": 2, "apply": 4, "impact": 21, "observed": 25 }
+          "milestones": { "decision": 2, "apply": 4, "impact": 21, "observed": 60 }
         }
       }
     },
@@ -154,20 +154,20 @@
           "aiFaction": "Tivara",
           "humanFaction": "Skaduwee",
           "expectedRepetitions": 1,
-          "approvedProofTick": 26,
+          "approvedProofTick": 30,
           "captureTickAllowance": 0,
           "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
-          "milestones": { "decision": 2, "admit": 4, "withholdThrough": 8, "lateObserve": 10, "complete": 24, "reconcile": 26 }
+          "milestones": { "decision": 2, "admit": 4, "withholdThrough": 26, "complete": 24, "lateObserve": 28, "reconcile": 30 }
         },
         "h-06-tivara-rejected": {
           "status": "runnable",
           "aiFaction": "Tivara",
           "humanFaction": "Skaduwee",
           "expectedRepetitions": 1,
-          "approvedProofTick": 10,
+          "approvedProofTick": 30,
           "captureTickAllowance": 0,
           "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
-          "milestones": { "decision": 2, "reject": 4, "observed": 10 }
+          "milestones": { "decision": 2, "reject": 4, "observed": 30 }
         }
       }
     },

@@ -255,8 +255,8 @@ function nativeScenarioVariant(
         ? "Loss injected at tick 3 after initial observation at tick 2: replacement decision by 5 (+2), paid site & builder by 7 (+4), finished replacement by 27 (+24), counted at 29 (+26); served control observed over the same 29 ticks."
         : id === "H-06"
           ? branch === "rejected"
-            ? "Contended physical slot rejects by 4, observed through 10."
-            : "Select by 2, admit/charge by 4, withhold receipt through 8, reconcile and deliver late original by 10, finish 1s job by 24, reconcile by 26."
+            ? "Contended physical slot rejects by 4, observed through 30."
+            : "Select by 2, admit/charge by 4, finish 1s job by 24, reconcile while holding the receipt through 26, release and observe through 30."
           : id === "H-07"
             ? "Paid item by 4, 1s training completes by 24, bind spawn by 25, destroy exact output (destroyed branch) before receipt release at 26, reconcile/observe by 28."
             : (continuousSetup ??
@@ -278,12 +278,16 @@ function nativeScenarioVariant(
               trainingTimeMs: 1000,
               tileMoveDurationMs: 100
             },
-            deadlines: { decisionTick: 2, applicationTick: 4, readyTick: id === "H-06" && branch === "rejected" ? 10 : 24 },
+            deadlines: {
+              decisionTick: 2,
+              applicationTick: 4,
+              readyTick: id === "H-06" && branch === "rejected" ? 10 : 24
+            },
             checkpointTicks:
               id === "H-06"
                 ? branch === "rejected"
-                  ? [2, 4, 8, 10]
-                  : [2, 4, 8, 10, 24, 26]
+                  ? [2, 4, 8, 10, 24, 26, 28, 30]
+                  : [2, 4, 8, 10, 24, 26, 28, 30]
                 : [2, 4, 24, 25, 28]
           }
         : {}),

@@ -289,4 +289,33 @@ describe("runtime research seed validation", () => {
       ] }
     })).toBe(false);
   });
+
+  it("accepts unique disallowed actors for an authored owner", () => {
+    const restricted = {
+      ...config,
+      presetWorld: {
+        ...config.presetWorld,
+        actors: [producer],
+        disallowedActors: [{ playerNumber: 2, actorName: "TivaraSlingshotFemale" }]
+      }
+    };
+    expect(isAiRuntimeBrowserTestConfig(restricted)).toBe(true);
+    for (const entry of [
+      { playerNumber: 1, actorName: "TivaraSlingshotFemale" },
+      { playerNumber: 2, actorName: "InventedUnit" },
+      { playerNumber: 2, actorName: "TivaraSlingshotFemale", extra: true }
+    ]) {
+      expect(isAiRuntimeBrowserTestConfig({
+        ...restricted,
+        presetWorld: { ...restricted.presetWorld, disallowedActors: [entry] }
+      })).toBe(false);
+    }
+    expect(isAiRuntimeBrowserTestConfig({
+      ...restricted,
+      presetWorld: {
+        ...restricted.presetWorld,
+        disallowedActors: [...restricted.presetWorld.disallowedActors, ...restricted.presetWorld.disallowedActors]
+      }
+    })).toBe(false);
+  });
 });

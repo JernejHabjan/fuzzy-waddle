@@ -1,3 +1,4 @@
+import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { applyAiRuntimeRecoveryStart } from "../../harness/controls/apply-ai-runtime-recovery-start";
 import { bindAiRuntimeExistingActors } from "./bind-ai-runtime-existing-actors";
 import { applyAiRuntimeConstructionOrders } from "../../construction/apply-ai-runtime-construction-orders";
@@ -125,6 +126,12 @@ export function applyAiRuntimePresetWorld(scene: GameProbableWaffleScene, creato
     tendable.setData({ growthPercent: crop.growthPercent });
   }
   const completeSetup = () => {
+    if (preset.disallowedActors?.length) {
+      const allowances = getSceneService(scene, CampaignContentAllowanceService);
+      if (!allowances) throw new Error("runtime_preset_allowance_service_missing");
+      for (const entry of preset.disallowedActors)
+        allowances.setOverride(entry.playerNumber, "actor", entry.actorName, false);
+    }
     assertAiRuntimePresetRoster(scene, preset);
     for (const grant of preset.resourceGrants) {
       emitResource(scene, "resource.added", grant.amounts as Partial<PlayerStateResources>, grant.playerNumber);

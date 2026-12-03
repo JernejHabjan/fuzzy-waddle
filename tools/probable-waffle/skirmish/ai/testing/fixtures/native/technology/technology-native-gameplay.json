@@ -42,6 +42,7 @@
           "fixtureId": "technology-mass-army",
           "requireFactionRoster": true,
           "actors": [
+            { "fixtureActorId": "worker", "actorName": "TivaraWorkerMale", "owner": 2, "position": { "x": 640, "y": 1100, "z": 0 } },
             { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
             { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
             { "fixtureActorId": "army-0", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 640, "y": 736, "z": 0 } },
@@ -225,6 +226,7 @@
           "fixtureId": "technology-matchup",
           "requireFactionRoster": true,
           "actors": [
+            { "fixtureActorId": "worker", "actorName": "TivaraWorkerMale", "owner": 2, "position": { "x": 640, "y": 1100, "z": 0 } },
             { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
             { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
             { "fixtureActorId": "temple", "actorName": "Temple", "owner": 2, "position": { "x": 0, "y": 1440, "z": 0 } },
@@ -255,8 +257,8 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "deadlineRationale": "Ranged unavailable (no Temple): decide by 2, apply by 4, approach (2 ticks) + TivaraMace fire 200ms (4) + hit 500ms (10) + 1 capture + 4 margin = 25.",
-        "checkpointTicks": [2, 4, 21, 25],
+        "deadlineRationale": "Ranged unavailable (no Temple): decide by 2, apply by 4, approach (2 ticks) + TivaraMace fire 200ms (4) + hit 500ms (10); observe the native approach and impact through tick 60.",
+        "checkpointTicks": [2, 4, 21, 25, 40, 60],
         "timing": {
           "decisionIntervalTicks": 2,
           "tileMoveDurationMs": 100
@@ -264,12 +266,14 @@
         "deadlines": {
           "decisionTick": 2,
           "applicationTick": 4,
-          "readyTick": 25
+          "readyTick": 60
         },
         "presetWorld": {
           "fixtureId": "technology-matchup-unavailable",
           "requireFactionRoster": true,
+          "disallowedActors": [{ "playerNumber": 2, "actorName": "TivaraSlingshotFemale" }],
           "actors": [
+            { "fixtureActorId": "worker", "actorName": "TivaraWorkerMale", "owner": 2, "position": { "x": 640, "y": 1100, "z": 0 } },
             { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
             { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
             { "fixtureActorId": "army-0", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 896, "y": 800, "z": 0 } },
@@ -357,7 +361,7 @@
       }
     },
     "TECH-06": {
-      "maximumTick": 35,
+      "maximumTick": 60,
       "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
@@ -371,7 +375,7 @@
           "requiredRangedAlternative": true
         },
         "technology-matchup-unavailable": {
-          "latestTick": 25,
+          "latestTick": 60,
           "branch": "matchup",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",

@@ -41,20 +41,21 @@ export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
       id: "original-ai-receipt",
       playerNumber: 2,
       fromTick: 1,
-      throughTick:
-        focusedH06
-          ? 8
-          : id === "H-06"
-            ? 1800
-            : id === "H-07"
-              ? 26
-              : id === "H-10"
-                ? branch === "resumed"
-                  ? 1200
-                  : 1800
-                : branch === "late"
-                  ? 1000
-                  : 800,
+      throughTick: focusedH06
+        ? branch === "late"
+          ? 26
+          : 8
+        : id === "H-06"
+          ? 1800
+          : id === "H-07"
+            ? 26
+            : id === "H-10"
+              ? branch === "resumed"
+                ? 1200
+                : 1800
+              : branch === "late"
+                ? 1000
+                : 800,
       maximumCommands: id === "H-10" ? (branch === "below_capacity" ? 127 : 128) : 1,
       commandKind: id === "H-10" ? "any" : "production",
       ...(["H-10", "H-15"].includes(id) ? { holdHistory: true } : {}),

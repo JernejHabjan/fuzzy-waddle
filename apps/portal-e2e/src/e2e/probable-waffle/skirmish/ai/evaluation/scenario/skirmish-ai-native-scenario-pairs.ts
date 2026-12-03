@@ -43,7 +43,7 @@ export function evaluateNativeScenarioPairs(
     results.length !== fixture.recipe.variants.length
   )
     failures.push("native_full_case_variant_set_incomplete");
-  for (const faction of ["Tivara", "Skaduwee"]) {
+  for (const faction of definition.factions ?? ["Tivara", "Skaduwee"]) {
     const worlds = results.filter((result) => result.aiFaction === faction);
     const required = branchesFor(faction);
     if (

@@ -63,7 +63,11 @@ test("PRO-07 retires the cancel-pending-refund browser world and keeps one minim
       preset.actors.some((actor) => actor.actorName === "Granary"),
       false
     );
-    assert.equal(preset.actors.length, 6);
+    assert.equal(
+      preset.actors.some((actor) => actor.actorName === "TivaraGranary"),
+      true
+    );
+    assert.equal(preset.actors.length, 16);
     assert.equal(target.position.x, producer.position.x);
     assert.equal(preset.events[0].tick, 46);
     assert.equal(contract.latestTick, 93);

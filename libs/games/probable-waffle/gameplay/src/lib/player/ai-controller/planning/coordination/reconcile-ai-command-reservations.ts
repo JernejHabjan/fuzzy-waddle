@@ -19,7 +19,7 @@ export function reconcileAiCommandReservations(
       (matches.length === 1 ? matches[0] : undefined);
     const subject = effect?.subjectKey;
     if (!effect || !subject) return current;
-    const claimStem = subject.slice("effect:".length).replace(":effect:", ":claim:");
+    const claimStem = subject.slice("effect:".length).replace(/(^|:)effect:/, "$1claim:");
     return current.flatMap((reservation) => {
       if (
         reservation.ownerPlanId !== effect.ownerPlanId ||

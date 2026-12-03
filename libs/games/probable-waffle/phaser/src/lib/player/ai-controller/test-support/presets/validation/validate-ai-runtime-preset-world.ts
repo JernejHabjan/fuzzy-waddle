@@ -54,6 +54,20 @@ export function validAiRuntimePresetWorld(value: unknown): boolean {
     researched.add(identity);
     return true;
   });
+  const disallowedActors = value["disallowedActors"] ?? [];
+  if (!Array.isArray(disallowedActors) || disallowedActors.length > 32) return false;
+  const disallowed = new Set<string>();
+  const validDisallowedActors = disallowedActors.every((entry) => {
+    if (!isRecord(entry) || !hasOnlyKeys(entry, ["playerNumber", "actorName"])) return false;
+    const playerNumber = entry["playerNumber"];
+    const name = entry["actorName"];
+    if (!Number.isSafeInteger(playerNumber) || !owners.has(playerNumber as number) ||
+        typeof name !== "string" || !actorNames.has(name)) return false;
+    const identity = `${playerNumber}:${name}`;
+    if (disallowed.has(identity)) return false;
+    disallowed.add(identity);
+    return true;
+  });
   const researchQueues = value["researchQueues"] ?? [];
   if (!Array.isArray(researchQueues) || researchQueues.length > 16) return false;
   const validResearchQueues = researchQueues.every((queue) => {
@@ -109,8 +123,9 @@ export function validAiRuntimePresetWorld(value: unknown): boolean {
     queues.length +
     researchQueues.length +
     completedResearch.length +
+    disallowedActors.length +
     initialOrders.length +
     (Array.isArray(value["constructionOrders"]) ? value["constructionOrders"].length : 0) +
     events.length;
-  return validQueues && validCompletedResearch && validResearchQueues && validOrders && workCount > 0;
+  return validQueues && validCompletedResearch && validDisallowedActors && validResearchQueues && validOrders && workCount > 0;
 }
