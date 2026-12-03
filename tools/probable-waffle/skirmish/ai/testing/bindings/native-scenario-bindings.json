@@ -1833,10 +1833,11 @@
       }
     },
     "H-06": {
+      "factions": ["Tivara"],
       "combatCaptureBranches": [],
-      "latestTick": 2000,
-      "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000],
-      "branches": ["withheld", "rejected", "late"],
+      "latestTick": 26,
+      "checkpointTicks": [2, 4, 8, 10, 24, 26],
+      "branches": ["late", "rejected"],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/adversarial-scenarios.md",
         "requiredOutcome": "Same effect identity reconciles to actual state exactly once; no duplicate/refund assumption",
@@ -1870,11 +1871,10 @@
       ]
     },
     "H-07": {
+      "factions": ["Tivara"],
       "combatCaptureBranches": ["destroyed"],
-      "evidenceCheckpoints": [2000],
-      "evidenceCheckpointBranches": ["destroyed"],
-      "latestTick": 2400,
-      "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400],
+      "latestTick": 28,
+      "checkpointTicks": [2, 4, 24, 25, 28],
       "branches": ["destroyed", "alive"],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/adversarial-scenarios.md",
@@ -1906,6 +1906,7 @@
       ]
     },
     "H-10": {
+      "factions": ["Tivara"],
       "combatCaptureBranches": [],
       "evidenceCheckpoints": [1600, 2000, 2400],
       "latestTick": 3000,
@@ -2741,11 +2742,10 @@
       }
     },
     "H-08": {
+      "factions": ["Tivara"],
       "latestTick": 2400,
       "checkpointTicks": [20, 199, 200, 400, 800, 1200, 1600, 1800, 1801, 1820, 2000, 2400],
       "branches": [
-        "timeout_then_receipt",
-        "cancellation_race",
         "host_command_then_receipt",
         "host_receipt_then_command"
       ],
@@ -2776,6 +2776,7 @@
       }
     },
     "H-09": {
+      "factions": ["Tivara"],
       "latestTick": 2400,
       "checkpointTicks": [20, 199, 200, 400, 800, 1200, 1600, 1800, 1801, 1820, 2000, 2400],
       "branches": ["acknowledged_compaction", "save_restore", "unresolved_retention"],

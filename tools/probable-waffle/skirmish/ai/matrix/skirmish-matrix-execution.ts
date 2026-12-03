@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { runPureJestWithScenarioEvidence } from "./pure-scenario-evidence.ts";
 import { economyPureSelection } from "./economy-pure-selection.ts";
 import { productionPureSelection } from "./production-pure-selection.ts";
+import { technologyPureSelection } from "./technology-pure-selection.ts";
+import { authorityPureSelection } from "./authority-pure-selection.ts";
 import { pnpmInvocation } from "../shared/command-invocation.ts";
 import { readPureFixtureCase } from "../scenarios/validation/pure-fixture-cases.ts";
 import { pureFixtureReference, runtimeFixtureReference } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
@@ -16,6 +18,7 @@ import {
   planRuntimeExecutionShards,
   spawnStreamingRuntime
 } from "./skirmish-runtime-shards.ts";
+import { loadReviewedRuntimeBudgets, validateRuntimePreLaunchGuard } from "./skirmish-runtime-prelaunch-guard.ts";
 
 export async function invokeSelectedHarness(input, context) {
   const { manifest, fixtureDirectory } = context;
@@ -150,7 +153,11 @@ export function invokeHarness(input, context) {
     includesAuthoredResourceService ||
     includesAuthoredPressureStrategy ||
     includesAuthoredVictoryRoute;
-  const focusedSelection = economyPureSelection(input.rows) ?? productionPureSelection(input.rows);
+  const focusedSelection =
+    economyPureSelection(input.rows) ??
+    productionPureSelection(input.rows) ??
+    technologyPureSelection(input.rows) ??
+    authorityPureSelection(input.rows);
   const testPathPattern =
     focusedSelection?.testPathPattern ??
     `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
@@ -163,7 +170,9 @@ export function invokeHarness(input, context) {
     ...(focusedSelection
       ? {
           projects: [...focusedSelection.projects],
-          ...(focusedSelection.testNamePattern ? { testNamePattern: focusedSelection.testNamePattern } : {})
+          ...("testNamePattern" in focusedSelection && focusedSelection.testNamePattern
+            ? { testNamePattern: focusedSelection.testNamePattern }
+            : {})
         }
       : {})
   });
@@ -240,13 +249,19 @@ async function invokeSingleRuntimeShard(input, context, runId) {
   const { manifest, workspaceRoot, fixtureDirectory } = context;
   const startedAt = performance.now();
   const fixtures = [
-    ...new Map<string, { reference: string; digest: string }>(
+    ...new Map<string, ReturnType<typeof readNativeScenarioFixture>>(
       input.rows.map((row) => {
         const reference = runtimeFixtureReference(row);
         return [reference, readNativeScenarioFixture(fixtureDirectory, reference)];
       })
     ).values()
   ];
+  validateRuntimePreLaunchGuard({
+    rows: input.rows,
+    fixtures,
+    reviewedBudgets: loadReviewedRuntimeBudgets(fixtureDirectory),
+    diagnosticSelection: input.diagnosticSelection ?? null
+  });
   const workingTreeSource = readWorkingTreeSource();
   const workingTreeDigest = workingTreeSource.length > 0 ? digestString(workingTreeSource) : null;
   const fixtureDigest = digestString(JSON.stringify(fixtures));

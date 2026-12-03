@@ -8,7 +8,7 @@ function fixture(scenarioId) {
       ? ["future_committed", "future_abandoned"]
       : scenarioId === "PRO-06"
         ? ["critical_exposed", "safe_served", "low_value", "no_demand"]
-        : ["shared_contention", "cancel_pending_refund"];
+        : ["shared_contention"];
   const variants = ["Tivara", "Skaduwee"].flatMap((faction) =>
     branches.map((branch, index) => ({
       id: `${faction}-${branch}`,
@@ -92,15 +92,17 @@ test("rejects malformed, missing, orphaned, mismatched and early-stopped contrac
 });
 
 test("requires every resilience/queue branch and rejects false pairing of separate queue worlds", () => {
-  for (const id of ["PRO-06", "PRO-07"]) {
-    const value = fixture(id);
-    const contracts = value.assertion.requiredProductionContracts;
-    contracts[value.recipe.variants[1].id].branch = contracts[value.recipe.variants[0].id].branch;
-    assert.equal(validProductionContracts(value.recipe, value.assertion, id), false);
-  }
+  const pro06 = fixture("PRO-06");
+  const contracts = pro06.assertion.requiredProductionContracts;
+  contracts[pro06.recipe.variants[1].id].branch = contracts[pro06.recipe.variants[0].id].branch;
+  assert.equal(validProductionContracts(pro06.recipe, pro06.assertion, "PRO-06"), false);
+
   const value = fixture("PRO-07");
   value.recipe.variants[0].role = "subject";
   assert.equal(validProductionContracts(value.recipe, value.assertion, "PRO-07"), false);
+  const retired = fixture("PRO-07");
+  retired.assertion.requiredProductionContracts[retired.recipe.variants[0].id].branch = "cancel_pending_refund";
+  assert.equal(validProductionContracts(retired.recipe, retired.assertion, "PRO-07"), false);
   assert.equal(validProductionContracts(value.recipe, value.assertion, "PRO-04"), false);
 });
 

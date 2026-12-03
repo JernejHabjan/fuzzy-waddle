@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "enforcedScenarioIds": [
+    "PRO-07",
+    "TECH-01",
+    "TECH-02",
+    "TECH-03",
+    "TECH-04",
+    "TECH-05",
+    "TECH-06",
+    "H-06",
+    "H-07",
+    "H-08",
+    "H-09",
+    "H-10"
+  ],
+  "scenarios": {
+    "PRO-07": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 1,
+      "variants": {
+        "tivara-shared-contention": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 93,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "researchTimeMs", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "army-1", "army-2", "army-3", "army-4"],
+          "milestones": { "decision": 2, "admissions": 6, "usefulOutput": 73, "stableThrough": 93 }
+        }
+      }
+    },
+    "TECH-01": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 1,
+      "variants": {
+        "technology-mass-army": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 25,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "researchTimeMs"],
+          "requiredActorRoles": ["producer", "housing", "army-0", "army-1", "army-2", "army-3"],
+          "milestones": { "decision": 2, "enqueue": 4, "complete": 24, "observed": 25 }
+        }
+      }
+    },
+    "TECH-02": {
+      "drivers": ["pure"],
+      "expectedBrowserWorlds": 0,
+      "variants": {}
+    },
+    "TECH-03": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 2,
+      "sharedWith": ["TECH-04"],
+      "variants": {
+        "technology-air-clue": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 25,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "temple", "air-clue"],
+          "milestones": { "decision": 2, "pay": 4, "complete": 24, "captured": 25 }
+        },
+        "technology-air-four": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 91,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "temple", "flyer-0", "flyer-1", "flyer-2", "flyer-3"],
+          "milestones": { "decision": 2, "job1": 25, "job2": 47, "job3": 69, "job4": 91 }
+        }
+      }
+    },
+    "TECH-04": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 2,
+      "sharedWith": ["TECH-03"],
+      "variants": {
+        "technology-air-one": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 25,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "temple", "flyer-0"],
+          "milestones": { "decision": 2, "pay": 4, "complete": 24, "captured": 25 }
+        },
+        "technology-air-four": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 91,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "temple", "flyer-0", "flyer-1", "flyer-2", "flyer-3"],
+          "milestones": { "decision": 2, "job1": 25, "job2": 47, "job3": 69, "job4": 91 }
+        }
+      }
+    },
+    "TECH-05": {
+      "drivers": ["pure"],
+      "expectedBrowserWorlds": 0,
+      "variants": {}
+    },
+    "TECH-06": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 2,
+      "variants": {
+        "technology-matchup": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 35,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "temple", "army-0", "army-1", "attacker"],
+          "milestones": { "decision": 2, "apply": 4, "impact": 30, "observed": 35 }
+        },
+        "technology-matchup-unavailable": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 25,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "tileMoveDurationMs"],
+          "requiredActorRoles": ["producer", "housing", "army-0", "army-1", "attacker"],
+          "milestones": { "decision": 2, "apply": 4, "impact": 21, "observed": 25 }
+        }
+      }
+    },
+    "H-06": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 2,
+      "variants": {
+        "h-06-tivara-late": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 26,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "milestones": { "decision": 2, "admit": 4, "withholdThrough": 8, "lateObserve": 10, "complete": 24, "reconcile": 26 }
+        },
+        "h-06-tivara-rejected": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 10,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "milestones": { "decision": 2, "reject": 4, "observed": 10 }
+        }
+      }
+    },
+    "H-07": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 2,
+      "variants": {
+        "h-07-tivara-destroyed": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 28,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "milestones": { "decision": 2, "admit": 4, "complete": 24, "spawnAndRemove": 25, "reconcile": 28 }
+        },
+        "h-07-tivara-alive": {
+          "status": "runnable",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": 28,
+          "captureTickAllowance": 0,
+          "requiredTimingOverrides": ["decisionIntervalTicks", "trainingTimeMs", "tileMoveDurationMs"],
+          "milestones": { "decision": 2, "admit": 4, "complete": 24, "spawn": 25, "reconcile": 28 }
+        }
+      }
+    },
+    "H-08": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 2,
+      "variants": {
+        "h-08-tivara-host-command-then-receipt": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "two_client_host_promotion_handshake_timeout_and_permitted_tick_advance"
+        },
+        "h-08-tivara-host-receipt-then-command": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "two_client_host_promotion_handshake_timeout_and_permitted_tick_advance"
+        }
+      }
+    },
+    "H-09": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 3,
+      "variants": {
+        "h-09-tivara-acknowledged-compaction": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "33_relayed_64_cmd_batches_tick_advance_and_peer_checkpoint_tick"
+        },
+        "h-09-tivara-save-restore": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "sp_2049_cmd_compaction_save_tick_and_resume_bound"
+        },
+        "h-09-tivara-unresolved-retention": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "sp_2049_cmd_compaction_save_tick_and_resume_bound"
+        }
+      }
+    },
+    "H-10": {
+      "drivers": ["pure", "runtime"],
+      "expectedBrowserWorlds": 4,
+      "variants": {
+        "h-10-tivara-below-capacity": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "measured_128_pending_admission_and_drain_throughput_per_decision_step"
+        },
+        "h-10-tivara-at-capacity": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "measured_128_pending_admission_and_drain_throughput_per_decision_step"
+        },
+        "h-10-tivara-over-capacity": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "measured_128_pending_admission_and_drain_throughput_per_decision_step"
+        },
+        "h-10-tivara-resumed": {
+          "status": "deferred_unresolved_bound",
+          "aiFaction": "Tivara",
+          "humanFaction": "Skaduwee",
+          "expectedRepetitions": 1,
+          "approvedProofTick": null,
+          "captureTickAllowance": 0,
+          "unresolvedDependency": "measured_128_pending_admission_and_drain_throughput_per_decision_step"
+        }
+      }
+    }
+  }
+}

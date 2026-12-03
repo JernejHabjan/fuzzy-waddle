@@ -144,8 +144,8 @@ function runSelectedScenarios(options) {
     return row;
   });
   const allHavePure = rows.every((row) => pureFixtureReference(row, fixtureDirectory) !== null);
-  const allHaveRuntime = rows.every((row) => runtimeFixtureReference(row) !== null);
-  const defaultMode = allHaveRuntime && allHavePure ? "both" : allHaveRuntime ? "runtime" : "pure";
+  const anyHasRuntime = rows.some((row) => row.drivers.includes("runtime") && runtimeFixtureReference(row) !== null);
+  const defaultMode = anyHasRuntime && allHavePure ? "both" : anyHasRuntime ? "runtime" : "pure";
   const mode = requireEnum(options.mode ?? defaultMode, ["pure", "runtime", "both"], "mode");
   const diagnosticSelection =
     options.variant === undefined && options.repetition === undefined
@@ -157,16 +157,20 @@ function runSelectedScenarios(options) {
         ? null
         : requireInteger(manifest.defaultSeeds[0], "seed", 0, Number.MAX_SAFE_INTEGER)
       : requireInteger(options.seed, "seed", 0, Number.MAX_SAFE_INTEGER);
-  const missingPure = rows.filter((row) => pureFixtureReference(row, fixtureDirectory) === null);
+  const missingDriver = rows.find((row) => mode !== "both" && !row.drivers.includes(mode));
+  if (missingDriver) throw new Error(`scenario_driver_missing:${missingDriver.id}:${mode}`);
+  const missingPure = rows.filter(
+    (row) => (mode === "pure" || row.drivers.includes("pure")) && pureFixtureReference(row, fixtureDirectory) === null
+  );
   if ((mode === "pure" || mode === "both") && missingPure.length > 0) {
     throw new Error(`scenario_pure_fixture_deferred:${missingPure.map((row) => row.id).join(",")}`);
   }
-  const missingRuntime = rows.filter((row) => runtimeFixtureReference(row) === null);
+  const missingRuntime = rows.filter(
+    (row) => (mode === "runtime" || row.drivers.includes("runtime")) && runtimeFixtureReference(row) === null
+  );
   if ((mode === "runtime" || mode === "both") && missingRuntime.length > 0) {
     throw new Error(`scenario_runtime_fixture_deferred:${missingRuntime.map((row) => row.id).join(",")}`);
   }
-  const missingDriver = rows.find((row) => mode !== "both" && !row.drivers.includes(mode));
-  if (missingDriver) throw new Error(`scenario_driver_missing:${missingDriver.id}:${mode}`);
   return invokeSelectedHarness(
     { suite: scenarioIds.length === 1 ? "single" : "selection", seed, mode, rows, options, diagnosticSelection },
     matrixContext

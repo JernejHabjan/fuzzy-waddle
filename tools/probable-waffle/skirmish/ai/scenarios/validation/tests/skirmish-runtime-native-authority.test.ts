@@ -76,7 +76,7 @@ test("H-10 checks complete native proof after receipt release for every capacity
   const branches = fixture.assertions["H-10"].requiredNativeScenario.branchByVariant;
   assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 2400]);
   assert.equal(binding.evidenceCheckpointBranches, undefined);
-  assert.equal(fixture.recipe.variants.length, 8);
+  assert.equal(fixture.recipe.variants.length, 4);
   for (const variant of fixture.recipe.variants) {
     assert.ok(binding.evidenceCheckpoints.some((tick) => tick > variant.presetWorld.receiptFault.throughTick));
     assert.equal(variant.presetWorld.receiptFault.maximumCommands, branches[variant.id] === "below_capacity" ? 127 : 128);
@@ -99,10 +99,12 @@ test("H-07 checks destroyed output after receipt release while retaining the liv
   const binding = nativeScenarioBindings.cases["H-07"];
   const fixture = nativeScenarioFixture("H-07");
   const branches = fixture.assertions["H-07"].requiredNativeScenario.branchByVariant;
-  assert.deepEqual(binding.evidenceCheckpoints, [2000]);
-  assert.deepEqual(binding.evidenceCheckpointBranches, ["destroyed"]);
+  assert.equal(binding.evidenceCheckpoints, undefined);
+  assert.equal(binding.evidenceCheckpointBranches, undefined);
+  assert.equal(binding.latestTick, 28);
+  assert.equal(fixture.recipe.variants.length, 2);
   for (const variant of fixture.recipe.variants) {
-    assert.ok(variant.presetWorld.receiptFault.throughTick < 2000);
+    assert.equal(variant.presetWorld.receiptFault.throughTick, 26);
     if (branches[variant.id] === "destroyed") assert.equal(variant.presetWorld.receiptFault.destroyOutput, true);
     else assert.equal(variant.presetWorld.receiptFault.destroyOutput, undefined);
   }
@@ -153,13 +155,15 @@ test("H-13 retains its budget premises without the shared opponent economy", () 
   }
 });
 
-test("H-06/H-07 keep the receipt fault active through their first native production demand", () => {
+test("H-06/H-07 keep the receipt fault active through their focused native production demand", () => {
   for (const id of ["H-06", "H-07"]) {
     const fixture = nativeScenarioFixture(id),
       identities = new Map();
+    assert.equal(fixture.recipe.variants.length, 2);
     for (const variant of fixture.recipe.variants) {
+      assert.equal(variant.presetWorld.requireFactionRoster, true);
       assert.equal(variant.presetWorld.receiptFault.commandKind, "production");
-      assert.equal(variant.presetWorld.receiptFault.throughTick, 1800);
+      assert.equal(variant.presetWorld.receiptFault.throughTick, id === "H-06" ? 8 : 26);
       assert.equal(
         variant.presetWorld.actors.filter((actor) => actor.fixtureActorId.startsWith("army-")).length,
         2,

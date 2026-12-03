@@ -29,9 +29,26 @@ if (!runtimeRequestText) {
 } else {
   const request = parseRequest(runtimeRequestText);
   const fixtureGroups = groupScenariosByFixture(request.scenarioIds, request.fixtures);
-  const economyIds = new Set(["ECO-01", "ECO-02", "ECO-03", "ECO-05", "ECO-06", "ECO-07", "ECO-08", "H-16", "H-18"]);
+  const focusedHostIds = new Set([
+    "ECO-01",
+    "ECO-02",
+    "ECO-03",
+    "ECO-05",
+    "ECO-06",
+    "ECO-07",
+    "ECO-08",
+    "H-16",
+    "H-18",
+    "PRO-07",
+    "TECH-01",
+    "TECH-03",
+    "TECH-04",
+    "TECH-06",
+    "H-06",
+    "H-07"
+  ]);
   const useFocusedHost =
-    request.scenarioIds.every((id) => economyIds.has(id)) &&
+    request.scenarioIds.every((id) => focusedHostIds.has(id)) &&
     fixtureGroups.every(
       ({ fixture }) =>
         fixture.recipe.aiPlayerNumber === 2 &&

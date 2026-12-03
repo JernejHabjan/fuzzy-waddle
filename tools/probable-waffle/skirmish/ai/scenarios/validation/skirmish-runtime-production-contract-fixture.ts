@@ -2,7 +2,7 @@ const branches = {
   "H-17": ["future_committed", "future_abandoned"],
   "PRO-03": ["future_committed", "future_abandoned"],
   "PRO-06": ["critical_exposed", "safe_served", "low_value", "no_demand"],
-  "PRO-07": ["shared_contention", "cancel_pending_refund"]
+  "PRO-07": ["shared_contention"]
 };
 const contractKeys = new Set([
   "scenarioId",

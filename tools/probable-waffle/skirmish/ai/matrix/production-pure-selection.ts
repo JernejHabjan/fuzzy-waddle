@@ -6,11 +6,11 @@ const scenarioTestPaths: Readonly<Record<string, readonly string[]>> = {
   "PRO-04": ["ai-production-scenarios"],
   "PRO-05": ["ai-production-scenarios-capacity"],
   "PRO-06": ["ai-production-scenarios-policy"],
-  "PRO-07": ["ai-production-resource-authority"],
+  "PRO-07": ["ai-production-resource-authority", "shared-queue-resource"],
   "H-17": ["ai-production-scenarios-capacity", "production-spatial-spawn", "mutate-shared-queue-item"]
 };
 
-const phaserBoundIds = new Set(["H-17"]);
+const phaserBoundIds = new Set(["PRO-07", "H-17"]);
 
 /** Return null for mixed or unknown selections so their existing suite routing stays intact. */
 export function productionPureSelection(rows: readonly { id: string; group: string }[]) {

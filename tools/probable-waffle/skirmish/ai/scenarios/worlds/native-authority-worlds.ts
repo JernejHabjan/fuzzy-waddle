@@ -27,22 +27,34 @@ export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
     // These authority scenarios need the explicit target and own economy, not an opponent economy.
     removeSharedOpponentEconomy(world);
   }
+  const focusedH06 = id === "H-06" && branch !== "applied";
+  if (focusedH06 || id === "H-07") {
+    world.requireFactionRoster = true;
+    world.actors = world.actors.map((entry) =>
+      entry.actorName === "Granary"
+        ? { ...entry, actorName: faction === "Tivara" ? "TivaraGranary" : "SkaduweeGranary" }
+        : entry
+    );
+  }
   if (["H-06", "H-07", "H-10", "H-15"].includes(id)) {
     world.receiptFault = {
       id: "original-ai-receipt",
       playerNumber: 2,
       fromTick: 1,
-      // H-06/H-07 production demand is first observed around tick 1200; keep
-      // the consumer fault active through reconciliation and output loss.
-      throughTick: ["H-06", "H-07"].includes(id)
-        ? 1800
-        : id === "H-10"
-          ? branch === "resumed"
-            ? 1200
-            : 1800
-          : branch === "late"
-            ? 1000
-            : 800,
+      throughTick:
+        focusedH06
+          ? 8
+          : id === "H-06"
+            ? 1800
+            : id === "H-07"
+              ? 26
+              : id === "H-10"
+                ? branch === "resumed"
+                  ? 1200
+                  : 1800
+                : branch === "late"
+                  ? 1000
+                  : 800,
       maximumCommands: id === "H-10" ? (branch === "below_capacity" ? 127 : 128) : 1,
       commandKind: id === "H-10" ? "any" : "production",
       ...(["H-10", "H-15"].includes(id) ? { holdHistory: true } : {}),

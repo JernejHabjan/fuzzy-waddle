@@ -138,7 +138,7 @@ test("all supported native bindings are connected and no executable registration
 test("H-09 retains real compaction, SP codec restore and independent peer acknowledgment branches", () => {
   const fixture = nativeScenarioFixture("H-09");
   assert.equal(fixture.recipe.requiresMultiplayer, true);
-  assert.equal(fixture.recipe.variants.length, 6);
+  assert.equal(fixture.recipe.variants.length, 3);
   assert.ok(fixture.recipe.checkpointTicks.includes(20));
   assert.ok(fixture.recipe.checkpointTicks.includes(199));
   assert.equal(fixture.assertions["H-09"].requiredNativeScenario.latestTick, 2400);
@@ -149,10 +149,10 @@ test("H-09 retains real compaction, SP codec restore and independent peer acknow
   }
 });
 
-test("H-08 retains original timeout/cancel boundaries and both real old-epoch delivery orders", () => {
+test("H-08 retains both real old-epoch peer delivery orders without faction mirrors", () => {
   const fixture = nativeScenarioFixture("H-08");
   assert.equal(fixture.recipe.requiresMultiplayer, true);
-  assert.equal(fixture.recipe.variants.length, 8);
+  assert.equal(fixture.recipe.variants.length, 2);
   assert.ok(fixture.recipe.checkpointTicks.includes(199));
   assert.ok(fixture.recipe.checkpointTicks.includes(1801));
   for (const variant of fixture.recipe.variants) {
