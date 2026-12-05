@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick } from "@angular/core/testing";
+import { TestBed } from "@angular/core/testing";
 import { ToastService } from "./toast.service";
 import { skip } from "rxjs/operators";
 
@@ -10,6 +10,10 @@ describe("ToastService", () => {
       providers: [ToastService]
     });
     service = TestBed.inject(ToastService);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it("should be created", () => {
@@ -60,28 +64,19 @@ describe("ToastService", () => {
     });
   });
 
-  it("should automatically remove toast after delay", fakeAsync(() => {
-    let emitCount = 0;
-    service.getToasts().subscribe((toasts) => {
-      emitCount++;
+  it("should automatically remove toast after delay", () => {
+    jest.useFakeTimers();
+    const counts: number[] = [];
+    const subscription = service.getToasts().subscribe((toasts) => counts.push(toasts.length));
 
-      // First emission: empty array
-      if (emitCount === 1) {
-        expect(toasts.length).toBe(0);
-        service.show("Test Header", "Test Body", "info", 1000);
-      }
-      // Second emission: toast added
-      else if (emitCount === 2) {
-        expect(toasts.length).toBe(1);
-      }
-    });
+    service.show("Test Header", "Test Body", "info", 1000);
+    jest.advanceTimersByTime(999);
+    expect(counts).toEqual([0, 1]);
 
-    // Advance time to trigger the auto-removal
-    tick(1001);
-
-    // Should now have 0 toasts
-    expect(service["toasts"].length).toBe(0);
-  }));
+    jest.advanceTimersByTime(1);
+    expect(counts).toEqual([0, 1, 0]);
+    subscription.unsubscribe();
+  });
 
   it("should create a success toast", (done) => {
     service
@@ -135,15 +130,16 @@ describe("ToastService", () => {
     service.showInfo("Info", "Info message");
   });
 
-  it("should preserve toast when delay is 0", fakeAsync(() => {
+  it("should preserve toast when delay is 0", () => {
+    jest.useFakeTimers();
     service.show("Test Header", "Test Body", "info", 0);
 
     // Advance time
-    tick(10000);
+    jest.advanceTimersByTime(10000);
 
     // Toast should still be there
     expect(service["toasts"].length).toBe(1);
-  }));
+  });
 
   it("should handle multiple toasts", (done) => {
     service
