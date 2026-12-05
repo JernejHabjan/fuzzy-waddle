@@ -7,7 +7,7 @@
   "tags": ["scope:probable-waffle", "type:app"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
+      "executor": "@angular/build:application",
       "dependsOn": ["assets-check"],
       "outputs": ["{workspaceRoot}/dist/apps/probable-waffle-desktop"],
       "defaultConfiguration": "production",
@@ -18,7 +18,7 @@
         },
         "index": "apps/probable-waffle-desktop/src/index.html",
         "browser": "apps/probable-waffle-desktop/src/main.ts",
-        "polyfills": ["libs/platform/game-host/src/lib/angular/polyfills.ts", "@angular/localize/init"],
+        "polyfills": ["@angular/localize/init"],
         "tsConfig": "apps/probable-waffle-desktop/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
@@ -104,7 +104,7 @@
       }
     },
     "serve": {
-      "executor": "@angular-devkit/build-angular:dev-server",
+      "executor": "@angular/build:dev-server",
       "dependsOn": ["assets-check"],
       "defaultConfiguration": "development",
       "continuous": true,
@@ -136,7 +136,7 @@
       }
     },
     "extract-i18n": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular/build:extract-i18n",
       "options": {
         "buildTarget": "probable-waffle-desktop:build"
       }
