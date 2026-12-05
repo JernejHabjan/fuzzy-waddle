@@ -95,5 +95,7 @@
 
 <!-- Keep chat off the landing page's first-paint path. -->
 @defer (when serverHealthService.serverAvailable && authService.isAuthenticated && !isBanned) {
-  <fuzzy-waddle-chat-float />
+  @if (serverHealthService.serverAvailable && authService.isAuthenticated && !isBanned) {
+    <fuzzy-waddle-chat-float />
+  }
 }

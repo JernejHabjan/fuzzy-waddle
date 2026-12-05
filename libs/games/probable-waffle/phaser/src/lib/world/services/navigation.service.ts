@@ -316,8 +316,16 @@ export class NavigationService {
   ): Promise<Vector2Simple[] | null> {
     const currentTile = getCenterTileCoordUnderObject(this.tilemap, gameObject);
     if (!currentTile) return Promise.resolve([]);
-    const terrainType = this.getUnitTerrainType(gameObject);
-    return this.findPathForTerrain(currentTile, toTile, terrainType);
+    return this.findPathForActorBetweenTiles(gameObject, currentTile, toTile);
+  }
+
+  /** Use the same terrain grid for an actor’s fixed route as for its live movement. */
+  findPathForActorBetweenTiles(
+    actor: Phaser.GameObjects.GameObject,
+    from: Vector2Simple,
+    to: Vector2Simple
+  ): Promise<Vector2Simple[] | null> {
+    return this.findPathForTerrain(from, to, this.getUnitTerrainType(actor));
   }
 
   async findPathBetweenGameObjects(

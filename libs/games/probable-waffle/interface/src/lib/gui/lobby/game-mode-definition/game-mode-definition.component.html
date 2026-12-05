@@ -7,7 +7,7 @@
         <input
           (ngModelChange)="
             onValueChange('tieConditions.maximumTimeLimitInMinutes', {
-              tieConditions: { maximumTimeLimitInMinutes: gameMode.tieConditions.maximumTimeLimitInMinutes }
+              tieConditions: { maximumTimeLimitInMinutes: $event }
             })
           "
           [placeholder]="!gameMode.tieConditions.maximumTimeLimitInMinutes ? 'No time limit' : ''"
@@ -24,7 +24,7 @@
       <div class="option-item">
         <label class="form-label" for="unitCap">Unit cap</label>
         <input
-          (ngModelChange)="onValueChange('mapTuning.unitCap', { mapTuning: { unitCap: gameMode.mapTuning.unitCap } })"
+          (ngModelChange)="onValueChange('mapTuning.unitCap', { mapTuning: { unitCap: $event } })"
           [placeholder]="!gameMode.mapTuning.unitCap ? 'No unit cap' : ''"
           [(ngModel)]="gameMode.mapTuning.unitCap"
           class="form-control"
@@ -58,7 +58,7 @@
         <input
           (ngModelChange)="
             onValueChange('difficultyModifiers.aiAdvantageResources', {
-              difficultyModifiers: { aiAdvantageResources: gameMode.difficultyModifiers.aiAdvantageResources }
+              difficultyModifiers: { aiAdvantageResources: $event }
             })
           "
           [(ngModel)]="gameMode.difficultyModifiers.aiAdvantageResources"
@@ -76,7 +76,7 @@
         <input
           (ngModelChange)="
             onValueChange('difficultyModifiers.reducedIncome', {
-              difficultyModifiers: { reducedIncome: gameMode.difficultyModifiers.reducedIncome }
+              difficultyModifiers: { reducedIncome: $event }
             })
           "
           [(ngModel)]="gameMode.difficultyModifiers.reducedIncome"

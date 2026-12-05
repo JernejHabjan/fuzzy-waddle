@@ -144,6 +144,9 @@ describe("ProbableWaffleGameComponent", () => {
       ProbableWaffleGameInstanceVisibility.Private,
       ProbableWaffleGameInstanceType.Skirmish
     );
+    await gameInstanceClientServiceStub.addSelfAsPlayer();
+    const savedPlayer = gameInstanceClientServiceStub.gameInstance!.players[0];
+    savedPlayer.playerState.data.resources = { food: 777, wood: 666, stone: 555, minerals: 444 };
     const metadata = gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data;
     metadata.startOptions.loadFromSave = true;
     metadata.rndSeed = 12345;
@@ -160,6 +163,7 @@ describe("ProbableWaffleGameComponent", () => {
       .componentInstance as GameContainerTestingComponent;
     expect(metadata.rndSeed).toBe(12345);
     expect(metadata.gameInstanceId).toBe("actual-saved-session");
+    expect(savedPlayer.getResources()).toEqual({ food: 777, wood: 666, stone: 555, minerals: 444 });
     expect(container.gameConfig()?.seed).toEqual(["12345"]);
     const game = {} as Phaser.Game;
     container.gameConfig()?.callbacks?.postBoot?.(game);
@@ -192,5 +196,48 @@ describe("ProbableWaffleGameComponent", () => {
     expect(gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data.gameInstanceId).toBe(originalId);
     fixture.destroy();
     expect(observed.__fuzzyWaddleAiMultiplayerBrowserTest).toBeUndefined();
+  });
+
+  it("resets AI scenario player resources to 200 by default and applies per-scenario startingResources overrides", async () => {
+    fixture.destroy();
+    await gameInstanceClientServiceStub.createGameInstance(
+      "scenario-resources-default",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.InstantGame
+    );
+    await gameInstanceClientServiceStub.addSelfAsPlayer();
+    const defaultInstance = gameInstanceClientServiceStub.gameInstance!;
+    expect(defaultInstance.players[0].getResources()).toEqual({ food: 500, wood: 500, stone: 500, minerals: 500 });
+
+    activeAiScenarios.set(defaultInstance, {
+      title: "ECO-01 · default",
+      config: { schemaVersion: 1, enabled: true, startPaused: true, seed: 759940 }
+    });
+    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
+    fixture.detectChanges();
+    expect(defaultInstance.players[0].getResources()).toEqual({ food: 200, wood: 200, stone: 200, minerals: 200 });
+    fixture.destroy();
+
+    await gameInstanceClientServiceStub.createGameInstance(
+      "scenario-resources-custom",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.InstantGame
+    );
+    await gameInstanceClientServiceStub.addSelfAsPlayer();
+    const customInstance = gameInstanceClientServiceStub.gameInstance!;
+    activeAiScenarios.set(customInstance, {
+      title: "ECO-02 · custom",
+      config: {
+        schemaVersion: 1,
+        enabled: true,
+        startPaused: true,
+        seed: 759941,
+        startingResources: { food: 350, wood: 100 }
+      }
+    });
+    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
+    fixture.detectChanges();
+    expect(customInstance.players[0].getResources()).toEqual({ food: 350, wood: 100, stone: 200, minerals: 200 });
+    fixture.destroy();
   });
 });

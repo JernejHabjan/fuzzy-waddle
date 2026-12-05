@@ -19,6 +19,8 @@ import {
 } from "../../../data/game-object-helper";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { FlyingComponent } from "../../components/movement/flying-component";
+import { AttackComponent } from "../../components/combat/components/attack-component";
+import { getTileCoordsUnderObject } from "../../../library/tile-under-object";
 import { HealthComponent } from "../../components/combat/components/health-component";
 import { MovementRuntime } from "../movement-runtime";
 import { MovementTween } from "../movement-tween";
@@ -38,6 +40,10 @@ jest.mock("../../../data/game-object-helper", () => ({
   onObjectReady: jest.fn()
 }));
 jest.mock("../../../prefabs/ai-agents/controller/pawn-ai-controller", () => ({ PawnAiController: class {} }));
+jest.mock("../../../library/tile-under-object", () => ({
+  ...jest.requireActual("../../../library/tile-under-object"),
+  getTileCoordsUnderObject: jest.fn()
+}));
 
 function fixture() {
   const f = movementTestFixture(),
@@ -588,6 +594,32 @@ describe("movement facade boundaries", () => {
     expect(direct).toHaveBeenCalledTimes(1);
   });
 
+  it("uses the same building footprint to reposition and execute autonomous air attacks", async () => {
+    const f = fixture();
+    const target = { scene: f.scene } as Phaser.GameObjects.GameObject;
+    const footprint = [{ x: 3, y: 4 }, { x: 4, y: 4 }, { x: 5, y: 4 }];
+    const weapon = { range: 2, minRange: 0, canTargetAir: true };
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest.mocked(getActorComponent).mockImplementation((actor, component) => {
+      if (actor === f.actor && component === FlyingComponent) return {} as never;
+      if (actor === f.actor && component === AttackComponent) return { getAttacks: () => [weapon] } as never;
+      return lookup?.(actor, component);
+    });
+    Object.assign(f.runtime.tileMapComponent?.tilemap ?? {}, { width: 10, height: 10 });
+    jest.mocked(getTileCoordsUnderObject).mockReturnValue(footprint);
+    const location = { x: 0, y: 4 };
+    jest.mocked(getGameObjectCurrentTile).mockImplementation((actor) => (actor === target ? { x: 4, y: 4 } : location));
+    const direct = jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockResolvedValue();
+
+    expect(await f.system.moveToActorByAdjustingPathDynamically(target, { attack: true })).toBe(true);
+    expect(direct).toHaveBeenCalledWith({ x: 1, y: 4, z: 0 }, { attack: true }, undefined);
+    expect(f.occupancy.reserveAirDestination).toHaveBeenCalledTimes(1);
+
+    location.x = 3;
+    expect(f.system.shouldSpreadForAirAttack(target)).toBe(true);
+    expect(f.occupancy.reserveAirDestination).toHaveBeenCalledTimes(1);
+  });
+
   it.each([false, true])("keeps stamped shared MOVE admission and outcome order (queue=%p)", async (queue) => {
     const f = fixture(),
       board = new PawnAiBlackboard(),
@@ -638,6 +670,247 @@ describe("movement facade boundaries", () => {
     });
     expect(order).toEqual(["formation", "applied"]);
     expect(f.commandBus.reportOutcome).toHaveBeenCalledWith(command, "applied", "applied", ["actor:1"]);
+    expect(f.occupancy.releaseDestination).toHaveBeenCalledWith("actor:1");
+  });
+
+  it.each([false, true])("defers flight reservations until a pawn Move starts (queue=%p)", async (queue) => {
+    const f = fixture();
+    const board = new PawnAiBlackboard();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === PawnAiController
+          ? ({ blackboard: board } as never)
+          : component === FlyingComponent
+            ? ({} as never)
+            : lookup?.(actor, component)
+      );
+    const formation = jest.spyOn(MovementFormation.prototype, "getTileVec3ByDynamicFlocking");
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1", "actor:2"],
+      queue,
+      tileVec3: { x: 8, y: 9, z: 0 },
+      worldVec3: { x: 80, y: 90, z: 0 }
+    } satisfies MoveCommand;
+    await f.deliver(command);
+    expect(formation).not.toHaveBeenCalled();
+    expect(board.peekNextPlayerOrder()?.data).toMatchObject({
+      targetTileLocation: command.tileVec3,
+      pendingAirFormationActorIds: command.actorIds
+    });
+    expect(f.occupancy.reserveAirDestination).not.toHaveBeenCalled();
+  });
+
+  it("admits a same-tick queued flight after its preceding immediate move", async () => {
+    const f = fixture();
+    const board = new PawnAiBlackboard();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === PawnAiController
+          ? ({ blackboard: board } as never)
+          : component === FlyingComponent
+            ? ({} as never)
+            : lookup?.(actor, component)
+      );
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1"],
+      queue: false,
+      tileVec3: { x: 3, y: 3, z: 0 },
+      worldVec3: { x: 30, y: 30, z: 0 }
+    } satisfies MoveCommand;
+    const admitted: OrderData[] = [];
+    jest.spyOn(board, "overrideOrderQueueAndActiveOrder").mockImplementation((order) => {
+      admitted.push(order);
+    });
+    jest.spyOn(board, "addOrder").mockImplementation((order) => {
+      admitted.push(order);
+    });
+    const immediate = f.deliver(command);
+    expect(admitted[0]?.data.targetTileLocation).toEqual(command.tileVec3);
+    const queued = f.deliver({ ...command, queue: true, tileVec3: { x: 8, y: 9, z: 0 } });
+    await Promise.all([immediate, queued]);
+    expect(admitted.map((order) => order.data.targetTileLocation)).toEqual([
+      { x: 3, y: 3, z: 0 },
+      { x: 8, y: 9, z: 0 }
+    ]);
+  });
+
+  it("releases only the active flight reservation when movement is cancelled", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    let finish: (() => void) | undefined;
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 7);
+    finish?.();
+    await movement;
+  });
+
+  it("retains the reservation after an uninterrupted flight has arrived", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockResolvedValue();
+    await f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).not.toHaveBeenCalled();
+  });
+
+  it("cancels an active flight using the token restored by snapshot correction", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    let finish: (() => void) | undefined;
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.occupancy.getAirDestinationToken.mockReturnValue(8);
+    f.occupancy.getAirDestination.mockReturnValue({ x: 4, y: 5, z: 0 });
+    f.system.rebindAirReservationAfterSnapshot();
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 8);
+    finish?.();
+    await movement;
+  });
+
+  it("does not let an obsolete local flight take ownership of a different restored destination", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    let finish: (() => void) | undefined;
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const cancel = jest.spyOn(MovementTween.prototype, "cancelMovement");
+    const movement = f.system.moveToLocationByFollowingStaticPath({ x: 4, y: 5, z: 0 });
+    f.occupancy.getAirDestinationToken.mockReturnValue(8);
+    f.occupancy.getAirDestination.mockReturnValue({ x: 7, y: 5, z: 0 });
+
+    f.system.rebindAirReservationAfterSnapshot();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(f.occupancy.releaseAirDestination).not.toHaveBeenCalled();
+    finish?.();
+    await movement;
+  });
+
+  it("keeps a replacement flight with the same slot after an older flight settles", async () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === FlyingComponent ? ({} as never) : lookup?.(actor, component)
+      );
+    f.occupancy.getAirDestinationToken.mockReturnValue(7);
+    const finish: Array<() => void> = [];
+    jest.spyOn(MovementTween.prototype, "moveDirectlyToLocationWithoutPathfinding").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish.push(resolve);
+        })
+    );
+    const tile = { x: 4, y: 5, z: 0 };
+    const first = f.system.moveToLocationByFollowingStaticPath(tile);
+    const second = f.system.moveToLocationByFollowingStaticPath(tile);
+    finish[0]?.();
+    await first;
+    f.system.cancelMovement();
+    expect(f.occupancy.releaseAirDestination).toHaveBeenCalledWith("actor:1", 7);
+    finish[1]?.();
+    await second;
+  });
+
+  it("does not admit an older Move after Hold replaced it and was then stopped", async () => {
+    const f = fixture();
+    const board = new PawnAiBlackboard();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, component) =>
+        component === PawnAiController ? ({ blackboard: board } as never) : lookup?.(actor, component)
+      );
+    let finishFormation: (() => void) | undefined;
+    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockImplementationOnce(
+      (_actor, destination) =>
+        new Promise((resolve) => {
+          finishFormation = () => resolve([{ x: 0, y: 0 }, destination]);
+        })
+    );
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1", "actor:2"],
+      queue: false,
+      tileVec3: { x: 1, y: 0, z: 0 },
+      worldVec3: { x: 1, y: 0, z: 0 }
+    } satisfies MoveCommand;
+
+    const pendingMove = f.deliver(command);
+    const hold = new OrderData(OrderType.HoldPosition);
+    board.applyPlayerOrder(hold, false);
+    board.setCurrentOrder(hold);
+    board.resetCurrentOrder();
+    board.popCurrentOrderFromQueue();
+    if (!finishFormation) throw new Error("formation_path_not_pending");
+    finishFormation();
+    await pendingMove;
+
+    expect(f.occupancy.reserveDestination).not.toHaveBeenCalled();
+    expect(board.peekNextPlayerOrder()).toBeUndefined();
+    expect(f.commandBus.reportOutcome).toHaveBeenCalledWith(command, "cancelled", "cancelled", ["actor:1"]);
+  });
+
+  it("releases the previous Move reservation when a standing order interrupts movement", () => {
+    const f = fixture();
+    const stop = jest.spyOn(f.system, "cancelMovement");
+
+    f.system.cancelMovementForStandingOrder();
+
+    expect(stop).toHaveBeenCalledTimes(1);
     expect(f.occupancy.releaseDestination).toHaveBeenCalledWith("actor:1");
   });
 
