@@ -19,6 +19,7 @@ export class AudioService {
   private volumeSettings!: VolumeSettings;
   private currentTrackIndex = 0;
   private volumeChangedSubscription?: Subscription;
+  private destroyed = false;
 
   constructor(private readonly scene: Phaser.Scene) {
     onSceneInitialized(this.scene, this.init, this);
@@ -62,6 +63,7 @@ export class AudioService {
   }
 
   private playMusicByShuffledPlaylist() {
+    if (this.destroyed) return;
     if (this.currentTrackIndex >= this.ostQueue.length) {
       this.shuffleOstQueue(); // Reshuffle once all tracks are played
     }
@@ -74,6 +76,7 @@ export class AudioService {
       { loop: false, volume: this.musicVolumeNormalized },
       {
         onComplete: () => {
+          if (this.destroyed) return;
           this.playMusicByShuffledPlaylist();
         },
         waitIfLockedOrGameLostFocus: true
@@ -164,7 +167,9 @@ export class AudioService {
       }
     } else {
       if (additionalConfig?.waitIfLockedOrGameLostFocus !== false) {
-        sound.once(Phaser.Sound.Events.UNLOCKED, () => play());
+        sound.once(Phaser.Sound.Events.UNLOCKED, () => {
+          if (!this.destroyed) play();
+        });
       }
     }
     return null;
@@ -299,6 +304,17 @@ export class AudioService {
   }
 
   private destroy() {
+    this.destroyed = true;
     this.volumeChangedSubscription?.unsubscribe();
+    this.volumeChangedSubscription = undefined;
+    const soundManager = this.scene.sound;
+    if (!soundManager) return;
+    // The sound manager is game-wide and outlives the scene, so stop the soundtrack explicitly.
+    for (const key of this.ost) {
+      soundManager.getAll(key).forEach((sound) => {
+        sound.stop();
+        sound.destroy();
+      });
+    }
   }
 }
