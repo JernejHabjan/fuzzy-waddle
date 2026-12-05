@@ -26,6 +26,8 @@ export interface GameInstanceClientServiceInterface {
    * shape.
    */
   gameInstance?: ProbableWaffleGameInstance;
+  /** Notifies lobby views after a communicator updates the current instance in place. */
+  readonly lobbyStateChanges: Observable<void>;
   /**
    * game instance to game component communicator value carried by {@link GameInstanceClientServiceInterface}.
    * Its declared type is the compatibility boundary for producers, validators, and consumers; do not replace it

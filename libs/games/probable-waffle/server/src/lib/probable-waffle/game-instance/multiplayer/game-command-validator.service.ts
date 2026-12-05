@@ -322,7 +322,16 @@ export class GameCommandValidatorService {
         unknownActorIds.push(actorId);
         continue;
       }
-      if (actor.owner?.ownerId !== commandPlayerNumber) {
+      const hostUserId =
+        (gameInstance.gameInstanceMetadata?.data as { currentHostUserId?: string | null } | undefined)
+          ?.currentHostUserId ?? gameInstance.gameInstanceMetadata?.data?.createdBy;
+      // Neutral wildlife has no player owner. Only the host may relay its movement.
+      const hostNeutralSharkMove =
+        hostUserId === user.id &&
+        type === ProbableWaffleGameCommandTypes.Move &&
+        actor.name === ObjectNames.Shark &&
+        actor.owner?.ownerId == null;
+      if (actor.owner?.ownerId !== commandPlayerNumber && !hostNeutralSharkMove) {
         this.logger.warn(
           `[GameCommand] Ownership violation for actor ${actorId} by player ${commandPlayerNumber} in ${gameInstanceId}`
         );
@@ -370,6 +379,13 @@ export class GameCommandValidatorService {
         if (orderType !== undefined && knownOrderType === undefined) {
           this.logger.warn(`[GameCommand] Unknown orderType ${orderType} in ${gameInstanceId}`);
           return `unknown orderType "${orderType}"`;
+        }
+        if (knownOrderType === OrderType.Patrol || knownOrderType === OrderType.HoldPosition) {
+          const requiresTile = knownOrderType === OrderType.Patrol;
+          const tile = payload.tileVec3 as PartialVector3 | undefined;
+          if (payload.queue || payload.targetObjectIds !== undefined || (requiresTile ? tile?.z !== 0 : !!tile)) {
+            return `invalid target or queue for ${knownOrderType}`;
+          }
         }
         if (payload.targetObjectIds !== undefined) {
           const targetIds = this.readActorIds(payload.targetObjectIds);

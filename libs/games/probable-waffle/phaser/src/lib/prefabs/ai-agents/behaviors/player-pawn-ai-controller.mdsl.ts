@@ -50,6 +50,14 @@ root {
 
 root [ExecuteCurrentOrder] {
     selector {
+        sequence {
+            condition [PlayerOrderIs, "holdPosition"]
+            action [HoldPosition]
+        }
+        sequence {
+            condition [PlayerOrderIs, "patrol"]
+            action [Patrol]
+        }
         branch [Attack]
         branch [Move]
         branch [Stop]
