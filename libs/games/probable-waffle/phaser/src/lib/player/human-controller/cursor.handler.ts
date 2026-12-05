@@ -25,6 +25,8 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { NavigationService } from "../../world/services/navigation.service";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import { ActorTranslateComponent } from "../../entity/components/movement/actor-translate-component";
+import { ProductionComponent } from "../../entity/components/production/production-component";
+import { canProductionBuildingRallyToTile } from "../../entity/components/production/production-rally-terrain";
 
 export enum CursorType {
   Add = "add",
@@ -427,18 +429,25 @@ export class CursorHandler {
     const navigationService = getSceneService(this.mainScene, NavigationService);
     if (!navigationService) return CursorType.TargetMoveA;
 
-    const selectedMovableActors = getSelectedActors(this.mainScene).filter(
-      (actor) => !!getActorComponent(actor, ActorTranslateComponent)
-    );
-    if (selectedMovableActors.length === 0) return CursorType.TargetMoveA;
+    const selectedActors = getSelectedActors(this.mainScene);
+    const selectedMovableActors = selectedActors.filter((actor) => !!getActorComponent(actor, ActorTranslateComponent));
+    const selectedProductionActors = selectedActors.filter((actor) => !!getActorComponent(actor, ProductionComponent));
+    if (selectedMovableActors.length === 0 && selectedProductionActors.length === 0) return CursorType.TargetMoveA;
 
     try {
       const worldPos = this.mainScene.cameras.main.getWorldPoint(pointer.x, pointer.y);
       const tileXY = IsoHelper.isometricWorldToTileXY(this.mainScene, worldPos.x, worldPos.y, false);
-      const allSelectedActorsBlocked = selectedMovableActors.every(
-        (actor) => !canActorTraverseTile(actor, navigationService, tileXY)
-      );
-      if (allSelectedActorsBlocked) return CursorType.Impossible;
+      const allSelectedActorsBlocked =
+        selectedMovableActors.length > 0 &&
+        selectedMovableActors.every((actor) => !canActorTraverseTile(actor, navigationService, tileXY));
+      const allSelectedProducersBlocked =
+        selectedMovableActors.length === 0 &&
+        selectedProductionActors.length > 0 &&
+        selectedProductionActors.every((actor) => {
+          const production = getActorComponent(actor, ProductionComponent);
+          return !!production && !canProductionBuildingRallyToTile(production.productionDefinition, navigationService, tileXY);
+        });
+      if (allSelectedActorsBlocked || allSelectedProducersBlocked) return CursorType.Impossible;
     } catch {
       // If tile resolution fails, fall back to default move cursor
     }
