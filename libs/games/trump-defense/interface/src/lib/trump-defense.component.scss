@@ -335,9 +335,103 @@ kbd {
   border: 0;
 }
 
+/* In active stage phases, tuck the title bar into a subtle floating pill so the 3D map keeps full height. */
+.td-game.td-in-stage {
+  position: relative;
+  padding: 0.25rem;
+  gap: 0;
+}
+.td-game.td-in-stage .td-header {
+  position: absolute;
+  z-index: 5;
+  top: 0.55rem;
+  left: 0.55rem;
+  min-height: auto;
+  padding: 0.15rem 0.4rem 0.15rem 0.25rem;
+  border-radius: 0.3rem;
+  background: #071a33a6;
+  backdrop-filter: blur(0.25rem);
+  opacity: 0.52;
+  transition: opacity 150ms ease;
+}
+.td-game.td-in-stage .td-header:hover,
+.td-game.td-in-stage .td-header:focus-within {
+  opacity: 1;
+}
+.td-game.td-in-stage .td-header h1 {
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+}
+.td-game.td-in-stage .td-hud {
+  left: 11.5rem;
+  max-width: calc(100% - 14.5rem);
+}
+
+/* Highlights the currently selected build site or tower above the action bar. */
+.td-selection-status {
+  position: absolute;
+  z-index: 2;
+  bottom: 2.9rem;
+  left: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #ffe57f;
+  border-left: 3px solid var(--td-red);
+  border-radius: 0.25rem;
+  color: #ffe57f;
+  background: #071a33f0;
+  box-shadow: 0 0.15rem 0.5rem #0008;
+  font-size: 0.78rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.td-controls button.td-action-ready {
+  border-color: #ffe57f;
+  box-shadow:
+    0 0 0 1px #ffe57f88,
+    0 0.2rem 0.6rem #0009;
+}
+
+/* Full-screen prompt advising mobile portrait players to rotate to landscape. */
+.td-rotate-prompt {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #071a33e8;
+  backdrop-filter: blur(0.35rem);
+}
+.td-rotate-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+}
+.td-rotate-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+  color: #ffe57f;
+}
+
 @media (max-width: 600px) {
   .td-game {
     padding: 0.25rem;
+  }
+  .td-game.td-in-stage {
+    padding: 0;
+  }
+  .td-game.td-in-stage .td-header {
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.1rem;
+    border-left: 0;
+  }
+  .td-game.td-in-stage .td-header h1 {
+    display: none;
+  }
+  .td-game.td-in-stage .td-hud {
+    left: 4.9rem;
+    max-width: calc(100% - 7.8rem);
   }
   .td-stage {
     flex: 1;
@@ -355,6 +449,11 @@ kbd {
     top: 0.3rem;
     right: 0.3rem;
   }
+  .td-selection-status {
+    bottom: 5.1rem;
+    left: 0.3rem;
+    font-size: 0.72rem;
+  }
   .td-controls {
     right: 0.3rem;
     bottom: 0.3rem;
@@ -368,5 +467,32 @@ kbd {
     min-width: 0;
     padding: 0.35rem 0.2rem;
     font-size: 0.7rem;
+  }
+  .td-controls kbd {
+    display: none;
+  }
+}
+
+/* Keep the title bar tucked and controls compact on short mobile landscape viewports. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .td-game.td-in-stage {
+    padding: 0;
+  }
+  .td-game.td-in-stage .td-header {
+    top: 0.35rem;
+    left: 0.35rem;
+    padding: 0.1rem;
+    border-left: 0;
+  }
+  .td-game.td-in-stage .td-header h1 {
+    display: none;
+  }
+  .td-game.td-in-stage .td-hud {
+    left: 4.9rem;
+    top: 0.35rem;
+    max-width: calc(100% - 7.8rem);
+  }
+  .td-controls kbd {
+    display: none;
   }
 }

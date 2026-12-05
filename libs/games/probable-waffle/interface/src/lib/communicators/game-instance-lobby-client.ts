@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { filter, firstValueFrom, Observable } from "rxjs";
+import { filter, firstValueFrom, Observable, of, timeout } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import {
   createPlayerLobbyDefinition,
@@ -158,28 +158,51 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     await this.startListeningToGameInstanceEvents();
   }
 
-  /**
-   * owner only
-   */
+  /** Wait for server-assigned membership before the caller opens the lobby and enables player controls. */
   async joinGameInstanceAsPlayer(gameInstanceId: GameInstanceId): Promise<void> {
     if (this.currentGameInstanceId) throw new Error("Game instance already exists");
-    if (!this.authService.isAuthenticated || !this.serverHealthService.serverAvailable)
+    const userId = this.authService.userId;
+    if (!userId || !this.authService.isAuthenticated || !this.serverHealthService.serverAvailable) {
       throw new Error("Not authenticated or server not available");
+    }
 
     const gameInstanceData = await this.getGameInstanceData(gameInstanceId);
-    if (!gameInstanceData)
-      throw new Error("Game instance not found in joinGameInstanceAsPlayer in GameInstanceClientService");
-    this.gameInstance = new ProbableWaffleGameInstance(gameInstanceData);
+    if (!gameInstanceData) throw new Error("Game instance not found");
+    if (this.currentGameInstanceId) throw new Error("Game instance already exists");
+
+    const instance = new ProbableWaffleGameInstance(gameInstanceData);
+    this.gameInstance = instance;
     this.syncCurrentPlayerNumberFromGameInstance();
-    await this.startListeningToGameInstanceEvents();
+    try {
+      await this.startListeningToGameInstanceEvents();
+      if (this.gameInstance !== instance) throw new Error("The local match was replaced.");
+      if (this.currentPlayerNumber !== undefined) return;
 
-    const userId = this.authService.userId;
+      const playerName = await this.getCurrentPlayerName();
+      if (this.gameInstance !== instance) throw new Error("The local match was replaced.");
+      // The server may apply the join before this socket receives room broadcasts.
+      const confirmed = firstValueFrom(
+        this.lobbyStateChanges.pipe(
+          filter(() => this.gameInstance === instance && this.currentPlayerNumber !== undefined),
+          timeout({ first: 2000, with: () => of(undefined) }),
+          map(() => this.gameInstance === instance && this.currentPlayerNumber !== undefined)
+        )
+      );
+      await this.playerChanged("joinedFromNetwork", { playerControllerData: { userId }, playerName });
+      if (await confirmed) return;
 
-    await this.playerChanged("joinedFromNetwork", {
-      playerControllerData: { userId },
-      playerName: await this.getCurrentPlayerName()
-    });
-    console.log("joined game instance as player");
+      const refreshed = await this.getGameInstanceData(gameInstanceId);
+      if (this.gameInstance !== instance) throw new Error("The local match was replaced.");
+      if (this.currentPlayerNumber !== undefined) return;
+      const joined = refreshed && new ProbableWaffleGameInstance(refreshed);
+      if (!joined?.isPlayer(userId)) throw new Error("The server did not confirm your player slot.");
+
+      this.gameInstance = joined;
+      this.syncCurrentPlayerNumberFromGameInstance();
+    } catch (error) {
+      if (this.gameInstance === instance) await this.cleanupLocalGameState();
+      throw error;
+    }
   }
 
   async addSelfAsPlayer(overrides: Partial<PositionPlayerDefinition> = {}): Promise<PositionPlayerDefinition> {

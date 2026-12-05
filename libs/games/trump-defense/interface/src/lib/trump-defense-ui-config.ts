@@ -19,5 +19,6 @@ export const emptyHud: TrumpDefenseHud = {
   wallCost: 0,
   canPlaceSniper: false,
   canPlaceCannon: false,
-  canUpgrade: false
+  canUpgrade: false,
+  selectionLabel: null
 };

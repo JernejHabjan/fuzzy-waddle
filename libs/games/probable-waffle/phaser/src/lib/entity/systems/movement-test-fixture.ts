@@ -60,6 +60,11 @@ export function movementTestFixture() {
     | "drawDebugPath"
   >;
   const occupancy = {
+    reserveAirDestination: jest.fn().mockReturnValue(1),
+    getAirDestinationToken: jest.fn(),
+    getAirDestination: jest.fn(),
+    releaseAirDestination: jest.fn(),
+    releaseAirDestinationUnlessMatching: jest.fn(),
     releaseStep: jest.fn(),
     releaseDestination: jest.fn(),
     releaseAll: jest.fn(),
@@ -71,6 +76,11 @@ export function movementTestFixture() {
     reserveDestination: jest.fn<boolean, Parameters<MovementOccupancyService["reserveDestination"]>>(() => true)
   } satisfies Pick<
     MovementOccupancyService,
+    | "reserveAirDestination"
+    | "getAirDestinationToken"
+    | "getAirDestination"
+    | "releaseAirDestination"
+    | "releaseAirDestinationUnlessMatching"
     | "releaseStep"
     | "releaseDestination"
     | "releaseAll"
