@@ -1,0 +1,287 @@
+import {
+  afterNextRender,
+  ChangeDetectorRef,
+  DestroyRef,
+  Injector,
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  input,
+  output,
+  untracked,
+  viewChild,
+  ChangeDetectionStrategy
+} from "@angular/core";
+import { ChatReportReason } from "@fuzzy-waddle/platform-database-schema";
+import type { ChatMessage } from "../../chat";
+import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
+import { Observable, Subscription, Subject } from "rxjs";
+import { debounceTime } from "rxjs/operators";
+
+import { FormsModule } from "@angular/forms";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
+import { ChatService } from "../data-access/chat.service";
+import { FaIconComponent } from "@fortawesome/angular-fontawesome";
+import { faEllipsis } from "@fortawesome/free-solid-svg-icons";
+import { getRoleIcon, getRoleLabel } from "@fuzzy-waddle/platform-identity/client/utils/app-role-presentation";
+import { Router } from "@angular/router";
+
+const DEFAULT_PAGE_SIZE = 10;
+const SCROLL_THRESHOLD = 50;
+
+@Component({
+  selector: "fuzzy-waddle-chat",
+  templateUrl: "./chat.component.html",
+  styleUrls: ["./chat.component.scss"],
+  imports: [FormsModule, FaIconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: AngularHost.contentFlexFullHeight
+})
+export class ChatComponent implements OnInit, OnDestroy {
+  readonly chatBody = viewChild<ElementRef<HTMLDivElement>>("chatBody");
+
+  readonly messageListener = input.required<Observable<ChatMessage> | undefined>();
+  readonly gameInstanceId = input<string | null | undefined>(undefined);
+  readonly newMessage = output<ChatMessage>();
+
+  protected message = "";
+  protected readonly messages: ChatMessage[] = [];
+  protected isLoading = false;
+  protected hasMoreMessages = true;
+  protected reportingMessageId: number | null = null;
+  protected reportReason: ChatReportReason = ChatReportReason.Abuse;
+  protected reportDetails = "";
+  protected reportStatusMessage = "";
+  protected reportErrorMessage = "";
+  protected openMessageMenuId: number | null = null;
+  protected readonly faEllipsis = faEllipsis;
+  protected readonly getRoleIcon = getRoleIcon;
+  protected readonly getRoleLabel = getRoleLabel;
+  private readonly locallyReportedMessageIds = new Set<number>();
+  protected readonly reportReasons = Object.values(ChatReportReason);
+  protected readonly reportReasonLabels: Record<ChatReportReason, string> = {
+    [ChatReportReason.Spam]: "Spam",
+    [ChatReportReason.Abuse]: "Abuse",
+    [ChatReportReason.Harassment]: "Harassment",
+    [ChatReportReason.HateSpeech]: "Hate speech",
+    [ChatReportReason.Cheating]: "Cheating",
+    [ChatReportReason.PersonalInformation]: "Personal information",
+    [ChatReportReason.Other]: "Other"
+  };
+  private scrollSubscription?: Subscription;
+  private offset = 0;
+  private reportStatusTimeoutId?: ReturnType<typeof setTimeout>;
+
+  private scrollSubject = new Subject<void>();
+
+  protected readonly avatarProviderService = inject(AvatarProviderService);
+  protected readonly authService = inject(AuthService);
+  private readonly chatService = inject(ChatService);
+  private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // The stream can arrive after the component is created, and socket callbacks run outside Angular.
+    effect((onCleanup) => {
+      const subscription = this.messageListener()?.subscribe((msg) =>
+        untracked(() => {
+          const body = this.chatBody()?.nativeElement;
+          if (body && body.scrollHeight - body.scrollTop - body.clientHeight <= 1) {
+            this.scrollAfterRender((element) => element.scrollHeight);
+          }
+          this.messages.push(msg);
+          this.clearReportStatusMessage();
+          this.cdr.markForCheck();
+        })
+      );
+      onCleanup(() => subscription?.unsubscribe());
+    });
+  }
+
+  ngOnInit(): void {
+    this.scrollSubscription = this.scrollSubject.pipe(debounceTime(200)).subscribe(() => {
+      if ((this.chatBody()?.nativeElement.scrollTop ?? Infinity) <= SCROLL_THRESHOLD) {
+        void this.loadPreviousMessages(false);
+      }
+    });
+    void this.loadPreviousMessages(true);
+  }
+
+  /** Capture the viewport before prepending history and restore it after Angular renders the rows. */
+  private async loadPreviousMessages(initial: boolean): Promise<void> {
+    if (this.isLoading || !this.hasMoreMessages) return;
+
+    this.isLoading = true;
+    this.cdr.markForCheck();
+    try {
+      const response = await this.chatService.getMessages(
+        DEFAULT_PAGE_SIZE,
+        this.offset,
+        this.gameInstanceId() ?? undefined
+      );
+      if (this.destroyRef.destroyed) return;
+      if (response.messages.length > 0) {
+        const body = this.chatBody()?.nativeElement;
+        const previousHeight = body?.scrollHeight ?? 0;
+        const previousTop = body?.scrollTop ?? 0;
+        this.scrollAfterRender((element) =>
+          initial ? element.scrollHeight : previousTop + element.scrollHeight - previousHeight
+        );
+        for (const message of response.messages) {
+          if (message.id && message.reportedByCurrentUser) {
+            this.locallyReportedMessageIds.add(message.id);
+          }
+        }
+        // Prepend older messages to the beginning
+        this.messages.unshift(...response.messages);
+        this.offset += response.messages.length;
+      }
+      this.hasMoreMessages = response.hasMore;
+    } catch (error) {
+      console.error("Failed to load previous messages:", error);
+    } finally {
+      this.isLoading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected onScroll(): void {
+    this.scrollSubject.next();
+  }
+
+  private scrollAfterRender(position: (element: HTMLDivElement) => number): void {
+    afterNextRender(
+      {
+        mixedReadWrite: () => {
+          const element = this.chatBody()?.nativeElement;
+          if (element) element.scrollTop = position(element);
+        }
+      },
+      { injector: this.injector }
+    );
+  }
+
+  protected sendMessage() {
+    if (!this.message) {
+      return;
+    }
+    this.newMessage?.emit(this.createMessage(this.message));
+    this.message = "";
+  }
+
+  protected openReportForm(message: ChatMessage): void {
+    if (!message.id || !this.canReportMessage(message)) {
+      return;
+    }
+
+    this.reportingMessageId = message.id;
+    this.openMessageMenuId = null;
+    this.reportReason = ChatReportReason.Abuse;
+    this.reportDetails = "";
+    this.reportStatusMessage = "";
+    this.reportErrorMessage = "";
+  }
+
+  protected cancelReport(): void {
+    this.reportingMessageId = null;
+    this.reportDetails = "";
+    this.reportErrorMessage = "";
+  }
+
+  protected async submitReport(message: ChatMessage): Promise<void> {
+    if (!message.id) {
+      return;
+    }
+
+    this.reportStatusMessage = "";
+    this.reportErrorMessage = "";
+
+    try {
+      await this.chatService.reportMessage(message.id, {
+        reason: this.reportReason,
+        details: this.reportDetails.trim() || undefined
+      });
+      if (this.destroyRef.destroyed) return;
+      this.locallyReportedMessageIds.add(message.id);
+      message.reportedByCurrentUser = true;
+      message.currentUserReportStatus = null;
+      this.reportStatusMessage = "Report submitted.";
+      this.queueClearReportStatusMessage();
+      this.reportingMessageId = null;
+      this.reportDetails = "";
+    } catch (error) {
+      console.error("Failed to report chat message:", error);
+      this.reportErrorMessage = "Could not submit report.";
+    } finally {
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected toggleMessageMenu(message: ChatMessage): void {
+    if (!message.id) {
+      return;
+    }
+
+    this.openMessageMenuId = this.openMessageMenuId === message.id ? null : message.id;
+  }
+
+  protected canReportMessage(message: ChatMessage): boolean {
+    return (
+      !!message.id &&
+      message.userId !== this.authService.userId &&
+      !message.reportedByCurrentUser &&
+      !this.locallyReportedMessageIds.has(message.id)
+    );
+  }
+
+  protected async openProfile(message: ChatMessage): Promise<void> {
+    if (!message.userId) {
+      return;
+    }
+
+    await this.router.navigate(
+      message.userId === this.authService.userId ? ["/profile"] : ["/profile", message.userId]
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.scrollSubscription?.unsubscribe();
+    this.scrollSubject.complete();
+    this.clearReportStatusTimer();
+  }
+
+  createMessage(message: string): ChatMessage {
+    return {
+      text: message,
+      userId: this.authService.userId as string,
+      fullName: this.authService.fullName as string,
+      createdAt: new Date()
+    };
+  }
+
+  private queueClearReportStatusMessage(): void {
+    this.clearReportStatusTimer();
+    this.reportStatusTimeoutId = setTimeout(() => {
+      this.reportStatusMessage = "";
+      this.cdr.markForCheck();
+    }, 3000);
+  }
+
+  private clearReportStatusMessage(): void {
+    this.clearReportStatusTimer();
+    this.reportStatusMessage = "";
+  }
+
+  private clearReportStatusTimer(): void {
+    if (this.reportStatusTimeoutId) {
+      clearTimeout(this.reportStatusTimeoutId);
+      this.reportStatusTimeoutId = undefined;
+    }
+  }
+}

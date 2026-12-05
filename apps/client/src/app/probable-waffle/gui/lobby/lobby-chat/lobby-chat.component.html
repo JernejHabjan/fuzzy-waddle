@@ -1,6 +1,0 @@
-@if (
-  gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data?.type &&
-  gameInstanceClientService.gameInstance!.gameInstanceMetadata!.data!.type !== ProbableWaffleGameInstanceType.Skirmish
-) {
-  <fuzzy-waddle-chat [messageListener]="listenToMessages" (newMessage)="sendMessage($event)" />
-}

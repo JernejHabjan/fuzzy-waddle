@@ -1,0 +1,17 @@
+@if (isSelfHosted) {
+  @if (isHost) {
+    <button (click)="handleStartGame()" class="btn btn-success btn-lg start-game" type="button">Start Game</button>
+  } @else {
+    <button (click)="toggleReady()" class="btn btn-primary btn-lg start-game" type="button">
+      @if (isCurrentPlayerReady) {
+        <fa-icon [icon]="faCheck" class="me-2 text-success" />
+        Ready
+      } @else {
+        <fa-icon [icon]="faCircle" class="me-2 text-warning" />
+        Mark as Ready
+      }
+    </button>
+  }
+} @else {
+  <button (click)="handleStartGame()" class="btn btn-success btn-lg start-game" type="button">Start Game</button>
+}

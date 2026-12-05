@@ -1,0 +1,27 @@
+{
+  "name": "probable-waffle-gameplay",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/games/probable-waffle/gameplay/src",
+  "projectType": "library",
+  "tags": ["scope:probable-waffle", "type:gameplay"],
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/games/probable-waffle/gameplay/jest.config.cts"
+      }
+    },
+    "skirmish-matrix": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts",
+        "cwd": "{workspaceRoot}",
+        "forwardAllArgs": true
+      }
+    }
+  }
+}
