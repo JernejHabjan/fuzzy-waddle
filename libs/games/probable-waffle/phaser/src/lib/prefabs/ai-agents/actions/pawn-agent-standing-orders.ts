@@ -10,6 +10,7 @@ import { getGameObjectCurrentTile } from "../../../data/game-object-helper";
 import { isWithinAttackRange } from "../../../entity/components/combat/attack-range";
 import { AttackComponent } from "../../../entity/components/combat/components/attack-component";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
+import { FlyingComponent } from "../../../entity/components/movement/flying-component";
 import { MovementQueryObservation } from "../../../entity/systems/movement-query-observation";
 import { MovementSystem } from "../../../entity/systems/movement.system";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
@@ -127,9 +128,12 @@ export class PawnAgentStandingOrders {
   ): void {
     state.engagementOrigin ??= { ...from, z: 0 };
     state.engagementTargetId = getActorComponent(target, IdComponent)?.id;
-    const inRange = this.inRange(target);
-    if (this.move && (!this.move.chasing || inRange)) this.cancelMove(movement);
-    if (inRange) {
+    const flying = !!getActorComponent(this.actor, FlyingComponent);
+    // Let flyers reach their reserved slot even if an earlier point on the route is already in range.
+    if (flying && this.move?.chasing) return;
+    const inPosition = this.inRange(target) && (!flying || !movement.shouldSpreadForAirAttack(target));
+    if (this.move && (!this.move.chasing || inPosition)) this.cancelMove(movement);
+    if (inPosition) {
       this.combat.attackTarget(target);
     } else if (!this.move) {
       const range = getActorComponent(this.actor, AttackComponent)?.getAttackRange(target);
@@ -138,7 +142,11 @@ export class PawnAgentStandingOrders {
         order,
         true,
         from,
-        movement.moveToActorByAdjustingPathDynamically(target, { radiusTilesAroundDestination: range }, context)
+        movement.moveToActorByAdjustingPathDynamically(
+          target,
+          { radiusTilesAroundDestination: range, ...(flying ? { attack: true } : {}) },
+          context
+        )
       );
     }
   }
