@@ -189,6 +189,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
   override create() {
     this.editorCreate();
+    if (this.probableWaffleScene?.isSpectator) this.resources_container.setVisible(false);
 
     this.resources_container.setScenarioPresentationPolicy(
       this.probableWaffleScene?.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
@@ -219,6 +220,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
   initializeWithParentScene(probableWaffleScene: ProbableWaffleScene) {
     this.probableWaffleScene = probableWaffleScene;
+    this.resources_container?.setVisible(!probableWaffleScene.isSpectator);
     this.subscribeToSaveGameEvent();
     this.subscribeToSceneShutdown();
 
