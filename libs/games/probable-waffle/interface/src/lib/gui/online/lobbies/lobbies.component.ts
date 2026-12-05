@@ -1,4 +1,4 @@
-import { Component, inject, type OnDestroy, type OnInit, output } from "@angular/core";
+import { Component, inject, type OnDestroy, type OnInit, output, ChangeDetectionStrategy } from "@angular/core";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import {
   ProbableWaffleGameInstanceType,
@@ -21,6 +21,7 @@ import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/
   selector: "probable-waffle-lobbies",
   templateUrl: "./lobbies.component.html",
   styleUrls: ["./lobbies.component.scss"],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [FaIconComponent, MapFilterComponent]
 })
 export class LobbiesComponent implements OnInit, OnDestroy {
@@ -72,9 +73,14 @@ export class LobbiesComponent implements OnInit, OnDestroy {
       return;
     }
     if (!this.selectedRoom?.gameInstanceMetadataData?.gameInstanceId) return;
-    await this.gameInstanceClientService.joinGameInstanceAsPlayer(
-      this.selectedRoom.gameInstanceMetadataData.gameInstanceId
-    );
+    try {
+      await this.gameInstanceClientService.joinGameInstanceAsPlayer(
+        this.selectedRoom.gameInstanceMetadataData.gameInstanceId
+      );
+    } catch (error) {
+      this.toastService.showWarning("Cannot join as player", error instanceof Error ? error.message : "Join failed.");
+      return;
+    }
     await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
   }
 
