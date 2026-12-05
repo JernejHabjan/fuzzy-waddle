@@ -14,6 +14,7 @@ import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-con
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import { BuildingCursor } from "./building-cursor";
 import { ProductionComponent } from "../../entity/components/production/production-component";
+import { SpellComponent } from "../../entity/components/combat/components/spell-component";
 import { canProductionBuildingRallyToTile } from "../../entity/components/production/production-rally-terrain";
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
 import { AttackComponent } from "../../entity/components/combat/components/attack-component";
@@ -34,6 +35,7 @@ type GameObject = Phaser.GameObjects.GameObject;
 
 export class PlayerActionsHandler {
   public static BUILDING_MODE_SHORTCUT_PRESSED = "hotkey-build-list-selection";
+  public static SPELL_SHORTCUT_PRESSED = "hotkey-spell-selection";
   private handlingActions?: {
     orderType: OrderType;
   };
@@ -140,6 +142,19 @@ export class PlayerActionsHandler {
             e.preventDefault();
             return;
           }
+        }
+        const spellActor = getPrimarySelectedActor(this.scene).primaryActor;
+        const spellComponent = spellActor ? getActorComponent(spellActor, SpellComponent) : undefined;
+        const playerNumber = getCurrentPlayerNumber(this.scene);
+        if (
+          spellActor &&
+          playerNumber !== undefined &&
+          getActorComponent(spellActor, OwnerComponent)?.getOwner() === playerNumber &&
+          spellComponent?.availableSpells[listIndex] !== undefined
+        ) {
+          this.scene.events.emit(PlayerActionsHandler.SPELL_SHORTCUT_PRESSED, spellActor, listIndex);
+          e.preventDefault();
+          return;
         }
       }
       // fall through if not handled

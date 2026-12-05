@@ -203,6 +203,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       this.onBuildModeKeyDown,
       this
     );
+    this.mainSceneWithActors.events.on(PlayerActionsHandler.SPELL_SHORTCUT_PRESSED, this.onSpellShortcut, this);
     /* END-USER-CTR-CODE */
   }
 
@@ -231,6 +232,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private resourceChangedSubscription?: Subscription;
   private actorUnlockSubscription?: Subscription;
   private researchEventSubscriptions: Subscription[] = [];
+  private readonly spellShortcuts = new Map<number, { actor: Phaser.GameObjects.GameObject; action: ActorAction }>();
   private spellCooldownSubscriptions: Subscription[] = [];
   private spellUpdateTimer?: Phaser.Time.TimerEvent;
   /** Documents the container movement subscription member and its declared contract at this boundary. */
@@ -309,6 +311,14 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     const action = this.actor_actions[hotkeyIndex];
     if (action && action.visible) {
       action.triggerAction();
+    }
+  }
+
+  // Selection can change before the HUD refreshes; never invoke a shortcut from the previous actor.
+  private onSpellShortcut(actor: Phaser.GameObjects.GameObject, index: number) {
+    const shortcut = this.spellShortcuts.get(index);
+    if (!this.buildingMode && shortcut?.actor === actor && shortcut.action.visible) {
+      shortcut.action.triggerAction();
     }
   }
 
@@ -602,6 +612,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   /** Documents the show actor actions member and its declared contract at this boundary. */
   private showActorActions(actor: Phaser.GameObjects.GameObject, allActors: Phaser.GameObjects.GameObject[]) {
     this.hideAllIcons();
+    this.spellShortcuts.clear();
     let index = 0;
 
     const canShowIcons = this.canShowIcons(actor);
@@ -750,10 +761,6 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     return index;
   }
 
-  /**
-   * Rebuilds the relevant actor-action controls from the selected actor's current capabilities and requirements.
-   * It disposes obsolete controls, preserves existing command authorities, and keeps UI availability aligned with the shared production/research state.
-   */
   private showSpellIcons(
     actor: Phaser.GameObjects.GameObject,
     allActors: Phaser.GameObjects.GameObject[],
@@ -770,11 +777,6 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
       const isResearched = spellComponent.isSpellResearched(spellType);
 
-      // Hide spells that require research but haven't been researched yet
-      if (!isResearched && spellData.requiresResearch) {
-        return;
-      }
-
       const action = this.actor_actions[index];
       if (!action) {
         console.error("Action button not found at index", index);
@@ -785,8 +787,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       const cooldownRemaining = spellComponent.getCooldownRemaining(spellType);
       const autocastEnabled = spellComponent.isAutocastEnabled(spellType);
 
-      // Use validation state similar to production
       const { disabled, unmetRequirements } = this.getSpellValidationState(spellType, spellComponent);
+      const availability = !isResearched ? "locked" : disabled ? "cooldown" : "ready";
 
       action.setup({
         icon: {
@@ -796,17 +798,19 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         },
         visible: true,
         disabled,
+        availability,
         cooldownProgress: cooldownProgress < 100 ? cooldownProgress : undefined,
         cooldownRemaining: cooldownRemaining > 0 ? cooldownRemaining : undefined,
         autocastEnabled: isResearched && autocastEnabled,
         action: () => {
-          if (disabled) return;
+          if (!spellComponent.isSpellResearched(spellType) || !spellComponent.canCastSpell(spellType)) return;
           // Activate spell cursor for ground-target spells
           if (spellCursor) {
             spellCursor.startCastingSpell.emit(spellType);
           }
         },
         onRightClick: () => {
+          if (!spellComponent.isSpellResearched(spellType)) return;
           // Toggle autocast on right-click
           spellComponent.toggleAutocast(spellType);
           // Update autocast indicator immediately
@@ -824,6 +828,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         // Use hotkey from position (Q, W, E, R, T, Y, U, I, O)
         shortcut: this.HOTKEYS[localIndex]
       } satisfies ActorActionSetup);
+      this.spellShortcuts.set(localIndex, { actor, action });
       index++;
     });
 
@@ -1588,6 +1593,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.stopSpellCooldownTimer();
     this.categoryNavigationStack = [];
     this.tabHandlerSubscription?.unsubscribe();
+    this.spellShortcuts.clear();
+    this.mainSceneWithActors.events.off(PlayerActionsHandler.SPELL_SHORTCUT_PRESSED, this.onSpellShortcut, this);
     this.mainSceneWithActors.events.off(
       PlayerActionsHandler.BUILDING_MODE_SHORTCUT_PRESSED,
       this.onBuildModeKeyDown,
