@@ -1,0 +1,10 @@
+@if (
+  gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data?.type &&
+  gameInstanceClientService.gameInstance!.gameInstanceMetadata!.data!.type !== ProbableWaffleGameInstanceType.Skirmish
+) {
+  <fuzzy-waddle-chat
+    [messageListener]="listenToMessages"
+    [gameInstanceId]="gameInstanceClientService.currentGameInstanceId"
+    (newMessage)="sendMessage($event)"
+  />
+}
