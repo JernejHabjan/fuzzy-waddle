@@ -10,11 +10,16 @@ import { getActorComponent } from "../../../data/actor-component";
 import { DistanceHelper } from "../../../library/distance-helper";
 import { AttackComponent } from "../../../entity/components/combat/components/attack-component";
 import { getActorSystem } from "../../../data/actor-system";
-import { getRandomTileInNavigableRadius, MovementSystem } from "../../../entity/systems/movement.system";
+import {
+  getRandomTileInNavigableRadius,
+  MovementSystem,
+  type ActorApproachConfig
+} from "../../../entity/systems/movement.system";
 import { OrderType } from "../../../ai/order-type";
+import { FlyingComponent } from "../../../entity/components/movement/flying-component";
 import { PawnAiBlackboard, RELEASED_PURSUIT_TARGET_MEMORY_KEY } from "../controller/pawn-ai-blackboard";
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
-import type { Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorId, Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { ResourceDrainComponent } from "../../../entity/components/resource/resource-drain-component";
 import { BuilderComponent } from "../../../entity/components/construction/builder-component";
@@ -54,10 +59,17 @@ export class PawnAgentMovement {
 
   /** Attack range and weapon admission share one behavior update; physical checks must not yield. */
   InRange(type: PlayerPawnRangeType): State | Promise<State> {
-    const target = this.blackboard.getCurrentOrder()?.data.targetGameObject;
-    if (type === "attack" && target) {
+    if (type === "move") this.resolvePendingAirFormation();
+    const order = this.blackboard.getCurrentOrder();
+    const target = order?.data.targetGameObject;
+    if (type === "attack" && order && target) {
       const attack = getActorComponent(this.gameObject, AttackComponent)?.getAttack(target) ?? null;
-      return isWithinAttackRange(this.gameObject, target, attack) ? State.SUCCEEDED : State.FAILED;
+      if (!isWithinAttackRange(this.gameObject, target, attack)) return State.FAILED;
+      if (getActorComponent(this.gameObject, FlyingComponent)) {
+        const movement = getActorSystem(this.gameObject, MovementSystem);
+        if (movement?.shouldSpreadForAirAttack(target, this.getAirFormationSelection(order))) return State.FAILED;
+      }
+      return State.SUCCEEDED;
     }
     return this.probeInteractionRange(type);
   }
@@ -151,6 +163,7 @@ export class PawnAgentMovement {
           throw new Error("Invalid range type");
       }
     } else if (targetLocation) {
+      if (getActorComponent(this.gameObject, FlyingComponent)) return 0;
       const movementSystem = getActorSystem(this.gameObject, MovementSystem);
       return movementSystem?.isLocationNavigable(targetLocation) === false ? 1 : 0;
     }
@@ -184,6 +197,20 @@ export class PawnAgentMovement {
       return State.FAILED;
     }
     try {
+      const selection = type === "move" ? this.getAirFormationSelection(currentOrder) : undefined;
+      if (selection) {
+        if (target === this.gameObject) return this.agent.Stop("Move - Reached Target");
+        const destination = movementSystem.getAirMoveDestination(target, selection);
+        if (!destination) {
+          this.stopFailedMove(currentOrder);
+          return State.FAILED;
+        }
+        // Snapshot the approach when the order starts so the normal Move arrival check uses the assigned tile.
+        currentOrder.data.targetTileLocation = destination;
+        currentOrder.data.targetGameObject = undefined;
+        currentOrder.data.targetGameObjectId = undefined;
+        return await this.moveToLocationForOrder(currentOrder);
+      }
       const clock = type === "attack" ? getSceneService(this.gameObject.scene, SimulationTickService) : undefined;
       const from = clock && this.gameObject.scene && getGameObjectCurrentTile(this.gameObject);
       const to = clock && target.active && target.scene === this.gameObject.scene && getGameObjectCurrentTile(target);
@@ -239,8 +266,7 @@ export class PawnAgentMovement {
           nextPursuitCheckTick = clock.currentTick + 5;
         }
         if (
-          (DistanceHelper.getTileDistanceBetweenGameObjectAndTile(target, pursuitOrigin) ?? 0) >
-          AI_PURSUIT_RADIUS_TILES
+          (DistanceHelper.getTileDistanceBetweenGameObjectAndTile(target, pursuitOrigin) ?? 0) > AI_PURSUIT_RADIUS_TILES
         ) {
           const targetId = getActorComponent(target, IdComponent)?.id ?? currentOrder.data.targetGameObjectId;
           if (targetId) this.blackboard.remember(RELEASED_PURSUIT_TARGET_MEMORY_KEY, targetId);
@@ -252,10 +278,12 @@ export class PawnAgentMovement {
           movementSystem.cancelMovement();
         }
       };
+      const flyingAttack = type === "attack" && !!getActorComponent(this.gameObject, FlyingComponent);
       const success = await movementSystem.moveToActorByAdjustingPathDynamically(
         target,
         {
           radiusTilesAroundDestination: range,
+          ...(flyingAttack ? { attack: true } : {}),
           // Simulation ticks keep leash behavior stable under fast-forward and render-rate changes.
           ...(clock ? { onUpdate: checkPursuitLeash } : {}),
           onUpdateThrottled: () => {
@@ -267,7 +295,7 @@ export class PawnAgentMovement {
               this.agent.Stop("MoveToTarget");
             }
           }
-        } satisfies Partial<PathMoveConfig>,
+        } satisfies ActorApproachConfig,
         MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "actor_movement")
       );
       // console.log("[Build] MoveToTarget: Movement result=", success ? "SUCCESS" : "FAILED");
@@ -282,6 +310,16 @@ export class PawnAgentMovement {
         // the next behavior-tree pass resumes toward the saved anchor.
         return State.SUCCEEDED;
       }
+      if (!success && flyingAttack && clock && from && to && this.blackboard.getCurrentOrder() === currentOrder) {
+        this.failedAttackApproach = {
+          order: currentOrder,
+          target,
+          from,
+          to,
+          retryTick: clock.currentTick + ATTACK_APPROACH_RETRY_TICKS
+        };
+        return State.SUCCEEDED;
+      }
       if (!success) this.stopFailedMove(currentOrder);
       return success ? State.SUCCEEDED : State.FAILED;
     } catch (e) {
@@ -289,6 +327,15 @@ export class PawnAgentMovement {
       this.stopFailedMove(currentOrder);
       return State.FAILED;
     }
+  }
+
+  /** Player group orders carry their original selection through queues, saves and replay. */
+  private getAirFormationSelection(order: OrderData): readonly ActorId[] | undefined {
+    const context = order.data.commandContext;
+    if (!context || (context.execution.source !== "human" && context.execution.source !== "replay")) return undefined;
+    return context.actorIds.length > 1 && getActorComponent(this.gameObject, FlyingComponent)
+      ? context.actorIds
+      : undefined;
   }
 
   async MoveToTargetOrLocation(type: PlayerPawnRangeType): Promise<State> {
@@ -305,8 +352,21 @@ export class PawnAgentMovement {
     }
   }
 
+  /** Resolve before range checks, so an actor already at the anchor still reaches its assigned slot. */
+  private resolvePendingAirFormation(): void {
+    const order = this.blackboard.getCurrentOrder();
+    const ids = order?.data.pendingAirFormationActorIds;
+    const tile = order?.data.targetTileLocation;
+    if (!order || !ids || !tile) return;
+    const movement = getActorSystem(this.gameObject, MovementSystem);
+    if (!movement) return;
+    order.data.targetTileLocation = movement.getAirFormationDestination(tile, ids);
+    delete order.data.pendingAirFormationActorIds;
+  }
+
   /** The attack-move callback mutates this invocation's order and cancels its native movement. */
   MoveToLocation(): Promise<State> {
+    this.resolvePendingAirFormation();
     const currentOrder = this.blackboard.getCurrentOrder();
     if (!currentOrder) return Promise.resolve(State.FAILED);
     return this.runMovementForOrder(currentOrder, () => this.moveToLocationForOrder(currentOrder));

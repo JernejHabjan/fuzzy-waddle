@@ -5,6 +5,7 @@ import {
   onObjectReady
 } from "../../data/game-object-helper";
 import { Subscription } from "rxjs";
+import { getActorSystem } from "../../data/actor-system";
 import { getActorComponent } from "../../data/actor-component";
 import { HealthComponent } from "../components/combat/components/health-component";
 import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-controller";
@@ -35,6 +36,8 @@ import type { GameCommandExecution, GameCommandOutcomeReason } from "@fuzzy-wadd
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { getPlayerRelation } from "../../data/player-relation";
 import { VisionComponent } from "../components/vision-component";
+import { MovementSystem } from "./movement.system";
+import { canUseStandingOrder, getPatrolStartTile } from "./standing-order-target";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 
 export class ActionSystem {
@@ -102,6 +105,14 @@ export class ActionSystem {
   }
 
   private getActorActionValidationError(cmd: ActorActionCommand): GameCommandOutcomeReason | null {
+    if (cmd.orderType === OrderType.Patrol || cmd.orderType === OrderType.HoldPosition) {
+      if (!canUseStandingOrder(this.gameObject)) return "unsupported_action";
+      if (cmd.queue || cmd.targetObjectIds !== undefined) return "invalid_target";
+      const valid = cmd.orderType === OrderType.Patrol
+        ? !!getPatrolStartTile(this.gameObject, cmd.tileVec3)
+        : cmd.tileVec3 === undefined;
+      return valid ? null : "invalid_target";
+    }
     const targetId = cmd.targetObjectIds?.[0];
     const target = targetId
       ? this.gameObject.scene.children.list.find(
@@ -205,7 +216,15 @@ export class ActionSystem {
 
     let action: OrderData | null = null;
 
-    if (orderType) {
+    if (orderType === OrderType.Patrol || orderType === OrderType.HoldPosition) {
+      const start = orderType === OrderType.Patrol ? getPatrolStartTile(this.gameObject, tileVec3) : undefined;
+      action = new OrderData(orderType, {
+        commandContext,
+        patrol: start && tileVec3 ? { start, destination: { ...tileVec3 }, returning: false } : undefined
+      });
+      if (orderType === OrderType.Patrol && !action.data.patrol) return false;
+      getActorSystem(this.gameObject, MovementSystem)?.cancelMovementForStandingOrder();
+    } else if (orderType) {
       const boundAiPursuit =
         orderType === OrderType.Attack && !!targetGameObject && commandContext?.execution.source === "ai";
       const blackboard = payerPawnAiController.blackboard;
@@ -226,9 +245,15 @@ export class ActionSystem {
           ? getGameObjectCurrentTile(targetGameObject)
           : undefined;
       const targetPosition = targetTile ? { ...targetTile, z: 0 } : undefined;
+      const deferredAirFormation =
+        orderType === OrderType.Move &&
+        !targetGameObject &&
+        !!tileVec3 &&
+        !!getActorComponent(this.gameObject, FlyingComponent);
       action = new OrderData(orderType, {
         targetGameObject: released ? undefined : targetGameObject,
         targetTileLocation: released ? anchor : (anchor ?? tileVec3 ?? targetPosition),
+        ...(deferredAirFormation ? { pendingAirFormationActorIds: commandContext?.actorIds ?? [] } : {}),
         pursuitTargetOrigin: released
           ? undefined
           : ((samePursuit ? previous?.pursuitTargetOrigin : undefined) ?? targetPosition),
@@ -251,11 +276,7 @@ export class ActionSystem {
       console.log("ActionSystem: action", action);
     }
 
-    if (queue) {
-      payerPawnAiController.blackboard.addOrder(action);
-    } else {
-      payerPawnAiController.blackboard.overrideOrderQueueAndActiveOrder(action);
-    }
+    payerPawnAiController.blackboard.applyPlayerOrder(action, queue);
     this.playOrderSound(action);
     return true;
   }

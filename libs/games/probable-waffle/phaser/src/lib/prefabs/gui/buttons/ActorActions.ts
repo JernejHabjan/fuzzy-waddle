@@ -28,7 +28,6 @@ import { AudioSprites } from "../../../sfx/audio-sprites";
 import { UiFeedbackSfx } from "../../../hud/UiFeedbackSfx";
 import { CrossSceneCommunicationService } from "../../../world/services/CrossSceneCommunicationService";
 import { OwnerComponent } from "../../../entity/components/owner-component";
-import { PawnAiController } from "../../ai-agents/controller/pawn-ai-controller";
 import { PlayerActionsHandler } from "../../../player/human-controller/player-actions-handler";
 import { OrderType } from "../../../ai/order-type";
 import { HealingComponent } from "../../../entity/components/combat/components/healing-component";
@@ -62,6 +61,9 @@ import { isWaterUnit } from "../../../data/game-object-helper";
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
+import { canUseStandingOrder } from "../../../entity/systems/standing-order-target";
+import { standingOrderAction } from "./standing-order-action";
+import { PatrolRouteOverlay } from "../world/patrol-route-overlay";
 /* END-USER-IMPORTS */
 
 /**
@@ -190,6 +192,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     /* START-USER-CTR-CODE */
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.hudScene = scene as HudProbableWaffle;
+    this.patrolRoute = new PatrolRouteOverlay(this.mainSceneWithActors);
     this.audioService = getSceneService(this.mainSceneWithActors, AudioService)!;
     this.playerActionsHandler = getSceneService(this.mainSceneWithActors, PlayerActionsHandler)!;
     this.subscribeToPlayerSelection();
@@ -215,6 +218,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private readonly hudScene: HudProbableWaffle;
   private readonly audioService: AudioService;
   private readonly playerActionsHandler: PlayerActionsHandler;
+  private readonly patrolRoute: PatrolRouteOverlay;
   /** Documents the building mode member and its declared contract at this boundary. */
   private buildingMode: boolean = false;
   /** Documents the category navigation stack member and its declared contract at this boundary. */
@@ -333,6 +337,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   }
 
   private hideAllActions() {
+    this.patrolRoute.track(undefined);
     this.actor_actions.forEach((action) => {
       action.setup({ visible: false });
     });
@@ -480,7 +485,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         iconFrame: "action_icons/heal.png",
         iconOrigin: { x: 0.5, y: 0.5 }
       },
-      shortcut: "h"
+      shortcut: "j"
     }) satisfies ActorActionSetup;
 
   private readonly gatherAction = (actors: Phaser.GameObjects.GameObject[]) =>
@@ -512,13 +517,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         origin: { x: 0.5, y: 0.5 }
       },
       visible: true,
-      action: () => {
-        actors.forEach((actor) => {
-          const pawnAiController = getActorComponent(actor, PawnAiController);
-          if (!pawnAiController) return;
-          pawnAiController?.blackboard.resetCurrentOrder();
-        });
-      },
+      action: () => this.playerActionsHandler.issueImmediateOrder(OrderType.Stop, actors),
       tooltipInfo: {
         title: "Stop",
         description: "Stop current action",
@@ -616,7 +615,12 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.spellShortcuts.clear();
     let index = 0;
 
-    if (!this.canShowIcons(actor)) return;
+    const canShowIcons = this.canShowIcons(actor);
+    const controllable = canShowIcons &&
+      !this.mainSceneWithActors.isSpectator &&
+      !this.mainSceneWithActors.baseGameData.gameInstance.gameInstanceMetadata.isReplay();
+    this.patrolRoute.track(controllable ? actor : undefined);
+    if (!canShowIcons) return;
 
     // Add this block for ConstructionSiteComponent unfinished state
     const constructionSiteComponent = getActorComponent(actor, ConstructionSiteComponent);
@@ -658,7 +662,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       // Reset category navigation when not in building mode
       this.categoryNavigationStack = [];
       index = this.showAttackIcons(actor, allActors, index);
-      index = this.showMoveIcons(actor, allActors, index);
+      index = this.showMoveIcons(actor, allActors, index, controllable);
       index = this.showRallyPointIcon(actor, allActors, index);
       index = this.showHealIcons(actor, allActors, index);
       index = this.showSpellIcons(actor, allActors, index);
@@ -701,18 +705,21 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private showMoveIcons(
     actor: Phaser.GameObjects.GameObject,
     allActors: Phaser.GameObjects.GameObject[],
-    index: number
+    index: number,
+    controllable: boolean
   ): number {
-    const actorTranslateComponent = getActorComponent(actor, ActorTranslateComponent);
-    if (actorTranslateComponent) {
-      const action = this.actor_actions[index];
-      if (!action) {
-        console.error("Action button not found at index", index);
-        return index;
-      }
-      action.setup(this.moveAction(allActors));
-      index++;
-      action.setup(this.stopAction(allActors));
+    if (!getActorComponent(actor, ActorTranslateComponent)) return index;
+    const setup: ActorActionSetup[] = [this.moveAction(allActors), this.stopAction(allActors)];
+    if (controllable && canUseStandingOrder(actor)) {
+      setup.push(
+        standingOrderAction(OrderType.Patrol, this.playerActionsHandler, allActors),
+        standingOrderAction(OrderType.HoldPosition, this.playerActionsHandler, allActors)
+      );
+    }
+    for (const config of setup) {
+      // The final slot is reserved for Delete.
+      if (index >= this.actor_actions.length - 1) break;
+      this.actor_actions[index]?.setup(config);
       index++;
     }
     return index;
@@ -1571,6 +1578,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   }
 
   override destroy(fromScene?: boolean) {
+    this.patrolRoute.destroy();
     super.destroy(fromScene);
     this.selectionChangedSubscription?.unsubscribe();
     this.actorKillSubscription?.unsubscribe();

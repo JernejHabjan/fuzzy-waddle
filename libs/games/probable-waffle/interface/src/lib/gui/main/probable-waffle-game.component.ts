@@ -25,7 +25,8 @@ import { activeAiScenarios } from "../ai-scenarios/active-ai-scenario";
 import {
   clearAiRuntimeBrowserTestHost,
   publishAiRuntimeBrowserTestHost,
-  readAiRuntimeBrowserTestConfig
+  readAiRuntimeBrowserTestConfig,
+  resolveAiScenarioStartingResources
 } from "./ai-runtime-browser-test-host";
 import {
   clearMultiplayerBrowserTestHost,
@@ -86,6 +87,10 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
     const runtimeTestConfig = environment.production ? null : scenario?.config ?? readAiRuntimeBrowserTestConfig();
     if (runtimeTestConfig && !gameInstance.gameInstanceMetadata.data.startOptions.loadFromSave) {
       gameInstance.gameInstanceMetadata.data.rndSeed = runtimeTestConfig.seed;
+      const scenarioStartingResources = resolveAiScenarioStartingResources(runtimeTestConfig);
+      for (const player of gameInstance.players) {
+        player.playerState.data.resources = { ...scenarioStartingResources };
+      }
       // Actor identity includes the session ID, so continuous seeded worlds need the same stable test salt as presets.
       if (!scenario) {
         gameInstance.gameInstanceMetadata.data.gameInstanceId =

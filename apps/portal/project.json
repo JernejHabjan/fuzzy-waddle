@@ -8,6 +8,15 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
+      "inputs": [
+        "portalProduction",
+        "^portalProduction",
+        "buildPackageManager",
+        {
+          "json": "{workspaceRoot}/package.json",
+          "fields": ["version", "browserslist", "type", "imports", "sideEffects"]
+        }
+      ],
       "dependsOn": ["assets-check", "trump-defense-lines"],
       "outputs": ["{workspaceRoot}/dist/apps/portal"],
       "defaultConfiguration": "production",
@@ -18,7 +27,7 @@
         },
         "index": "apps/portal/src/index.html",
         "browser": "apps/portal/src/main.ts",
-        "polyfills": ["libs/platform/game-host/src/lib/angular/polyfills.ts", "@angular/localize/init"],
+        "polyfills": ["@angular/localize/init"],
         "tsConfig": "apps/portal/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
