@@ -4,17 +4,18 @@ import { OrderType } from "../../ai/order-type";
 import { CursorHandler, CursorType } from "./cursor.handler";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { canActorTraverseTile } from "../../data/game-object-helper";
+import { canActorTraverseTile, getGameObjectCurrentTile } from "../../data/game-object-helper";
 import { getCurrentPlayerNumber, listenToSelectionEvents } from "../../data/scene-data";
 import { SingleSelectionHandler } from "./single-selection.handler";
 import { MinimapSignalController } from "./minimap-signal-controller";
 import { BehaviorSubject, Subscription } from "rxjs";
 import { getPrimarySelectedActor } from "../../data/selection-helpers";
 import { getActorComponent } from "../../data/actor-component";
-import { PawnAiController } from "../../prefabs/ai-agents/pawn-ai-controller";
+import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-controller";
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import { BuildingCursor } from "./building-cursor";
 import { ProductionComponent } from "../../entity/components/production/production-component";
+import { canProductionBuildingRallyToTile } from "../../entity/components/production/production-rally-terrain";
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
 import { AttackComponent } from "../../entity/components/combat/components/attack-component";
 import { ActorTranslateComponent } from "../../entity/components/movement/actor-translate-component";
@@ -26,7 +27,9 @@ import { OwnerComponent } from "../../entity/components/owner-component";
 import { findProductionBuildingWithLeastRemainingTime } from "../../entity/components/production/production-helpers";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
+import { canUseStandingOrder, getPatrolStartTile } from "../../entity/systems/standing-order-target";
 import { NavigationService } from "../../world/services/navigation.service";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
 type GameObject = Phaser.GameObjects.GameObject;
 
@@ -133,7 +136,7 @@ export class PlayerActionsHandler {
           // Find the production building with the least total remaining production time
           const targetComponent = findProductionBuildingWithLeastRemainingTime(this.currentSelectedActors);
           const playerNumber = getCurrentPlayerNumber(this.scene);
-          if (targetComponent && playerNumber) {
+          if (targetComponent && playerNumber !== undefined) {
             dispatchProductionCommand(this.scene, this.currentSelectedActors, playerNumber, product);
             e.preventDefault();
             return;
@@ -159,6 +162,7 @@ export class PlayerActionsHandler {
           const hasProduction = !!(primary && getActorComponent(primary, ProductionComponent));
           if (hasProduction) {
             // Start a two-step Move command; ProductionComponent listens for move to set rally point
+            // The completed gesture dispatches SET_RALLY_POINT so unit movement cannot consume it.
             this.startOrderCommand(OrderType.Move, this.currentSelectedActors);
           }
         }
@@ -169,22 +173,19 @@ export class PlayerActionsHandler {
         e.preventDefault();
         break;
       case "KeyH":
+        this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
+        e.preventDefault();
+        break;
+      case "KeyP":
+        this.startOrderCommand(OrderType.Patrol, this.currentSelectedActors);
+        e.preventDefault();
+        break;
+      case "KeyJ":
         if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Heal, this.currentSelectedActors);
         e.preventDefault();
         break;
       case "KeyS":
-        // Stop current orders immediately
-        if (this.currentSelectedActors.length) {
-          const stopPlayerNumber = getCurrentPlayerNumber(this.scene);
-          const stopActorIds = this.currentSelectedActors
-            .map((a) => getActorComponent(a, IdComponent)?.id)
-            .filter((id): id is string => !!id);
-          if (stopPlayerNumber && stopActorIds.length) {
-            const commandBus = getSceneService(this.scene, CommandBusService);
-            commandBus?.dispatch({ type: "STOP", playerNumber: stopPlayerNumber, actorIds: stopActorIds });
-          }
-        }
-        this.stopOrderCommand();
+        this.issueImmediateOrder(OrderType.Stop, this.currentSelectedActors);
         e.preventDefault();
         break;
       case "KeyB":
@@ -272,7 +273,9 @@ export class PlayerActionsHandler {
 
     const objectId = interactiveObjectIds.length > 0 ? interactiveObjectIds[0] : undefined;
 
-    this.initiateCommand(clickedTileXY, clickedWorldVec2, objectId);
+    if (this.handlingActions.orderType !== OrderType.Patrol || pointer.leftButtonReleased()) {
+      this.initiateCommand(clickedTileXY, clickedWorldVec2, objectId);
+    }
 
     // reset handling actions after all macro events are handled (all other pointer up events)
     setTimeout(() => {
@@ -296,6 +299,8 @@ export class PlayerActionsHandler {
   private selectionSupportsOrder(orderType: OrderType, actors: GameObject[]): boolean {
     return actors.some((actor) => {
       switch (orderType) {
+        case OrderType.Patrol:
+          return canUseStandingOrder(actor);
         case OrderType.Attack:
           return !!getActorComponent(actor, AttackComponent);
         case OrderType.Move:
@@ -346,6 +351,7 @@ export class PlayerActionsHandler {
         cursorType = CursorType.ChopGreen;
         break;
       case OrderType.Move:
+      case OrderType.Patrol:
         cursorType = CursorType.TargetMoveA;
         break;
       case OrderType.ReturnResources:
@@ -368,6 +374,31 @@ export class PlayerActionsHandler {
         break;
     }
     cursorHandler.setCursor(cursorType);
+  }
+
+  /** Instant commands share the same lockstep entry point for keyboard and HUD input. */
+  issueImmediateOrder(orderType: OrderType.HoldPosition | OrderType.Stop, actors: GameObject[]): void {
+    if (this.scene.isSpectator || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
+    const playerNumber = getCurrentPlayerNumber(this.scene);
+    if (playerNumber === undefined) return;
+    const eligible = orderType === OrderType.HoldPosition ? actors.filter(canUseStandingOrder) : actors;
+    const actorIds = this.getOwnedActorIds(eligible, playerNumber);
+    const commandBus = getSceneService(this.scene, CommandBusService);
+    if (actorIds.length && commandBus) {
+      if (orderType === OrderType.Stop) {
+        commandBus.dispatch({ type: "STOP", playerNumber, actorIds });
+      } else {
+        commandBus.dispatch({ type: "ACTOR_ACTION", orderType, playerNumber, actorIds, queue: false });
+      }
+    }
+    this.stopOrderCommand();
+  }
+
+  private getOwnedActorIds(actors: GameObject[], playerNumber: number): string[] {
+    return actors
+      .filter((actor) => getActorComponent(actor, OwnerComponent)?.getOwner() === playerNumber)
+      .map((actor) => getActorComponent(actor, IdComponent)?.id)
+      .filter((id): id is string => !!id);
   }
 
   private initiateCommand(
@@ -394,7 +425,25 @@ export class PlayerActionsHandler {
       : undefined;
 
     const playerNumber = getCurrentPlayerNumber(this.scene);
-    if (!playerNumber) return;
+    if (playerNumber === undefined) return;
+
+    if (orderType === OrderType.Patrol) {
+      const eligible = this.currentSelectedActors.filter(
+        (actor) => canUseStandingOrder(actor) && !!getPatrolStartTile(actor, tileVec3)
+      );
+      const actorIds = this.getOwnedActorIds(eligible, playerNumber);
+      if (actorIds.length) {
+        getSceneService(this.scene, CommandBusService)?.dispatch({
+          type: "ACTOR_ACTION",
+          playerNumber,
+          actorIds,
+          orderType,
+          tileVec3,
+          queue: false
+        });
+      }
+      return;
+    }
 
     // Capture shift state at dispatch time so all clients apply the same queue/override decision
     const queue = this.shiftKey?.isDown ?? false;
@@ -412,7 +461,41 @@ export class PlayerActionsHandler {
       this.primarySelectedActor &&
       getActorComponent(this.primarySelectedActor, ProductionComponent);
     if (hasProductionRallyPointOrder && !!tileVec3 && !!worldVec3) {
-      commandBus.dispatch({ type: "MOVE", playerNumber, actorIds, tileVec3, worldVec3, queue });
+      const navigationService = getSceneService(this.scene, NavigationService);
+      const targetActor = targetGameObjectId
+        ? getSceneService(this.scene, ActorIndexSystem)?.getActorById(targetGameObjectId)
+        : undefined;
+      const rallyTargetTile = (targetActor ? getGameObjectCurrentTile(targetActor) : undefined) ?? tileVec3;
+      const producerActors = this.currentSelectedActors.filter((actor) => getActorComponent(actor, ProductionComponent));
+      const compatibleProducers = navigationService
+        ? producerActors.filter((actor) => {
+            const production = getActorComponent(actor, ProductionComponent);
+            return (
+              !production ||
+              canProductionBuildingRallyToTile(production.productionDefinition, navigationService, rallyTargetTile)
+            );
+          })
+        : producerActors;
+      if (compatibleProducers.length === 0) {
+        const cursorHandler = getSceneComponent(this.hudScene, CursorHandler);
+        if (cursorHandler) {
+          cursorHandler.setCursor(CursorType.Impossible);
+          setTimeout(() => cursorHandler.setCursor(CursorType.Default), 400);
+        }
+        return;
+      }
+      const producerActorIds = compatibleProducers
+        .map((actor) => getActorComponent(actor, IdComponent)?.id)
+        .filter((id): id is string => !!id);
+      if (producerActorIds.length === 0) return;
+      commandBus.dispatch({
+        type: "SET_RALLY_POINT",
+        playerNumber,
+        actorIds: producerActorIds,
+        tileVec3,
+        worldVec3,
+        targetObjectId: targetGameObjectId
+      });
     } else {
       // Validate terrain compatibility before issuing Move commands
       if (orderType === OrderType.Move && tileVec3 && !targetGameObjectId) {
