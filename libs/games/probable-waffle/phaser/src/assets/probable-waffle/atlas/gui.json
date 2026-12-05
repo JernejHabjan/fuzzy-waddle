@@ -1,0 +1,1196 @@
+{
+	"textures": [
+		{
+			"image": "gui.png",
+			"format": "RGBA8888",
+			"size": {
+				"w": 64,
+				"h": 769
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "decals/inaccessible-marker.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 19,
+						"w": 52,
+						"h": 27
+					},
+					"frame": {
+						"x": 1,
+						"y": 1,
+						"w": 52,
+						"h": 27
+					}
+				},
+				{
+					"filename": "cryos_mini_gui/borders/border_dark_outer.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 8,
+						"h": 8
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 8,
+						"h": 8
+					},
+					"frame": {
+						"x": 55,
+						"y": 1,
+						"w": 8,
+						"h": 8
+					}
+				},
+				{
+					"filename": "cryos_mini_gui/surfaces/surface_dark.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 8,
+						"h": 8
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 8,
+						"h": 8
+					},
+					"frame": {
+						"x": 55,
+						"y": 11,
+						"w": 8,
+						"h": 8
+					}
+				},
+				{
+					"filename": "actor_info_icons/element.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 1,
+						"w": 32,
+						"h": 31
+					},
+					"frame": {
+						"x": 1,
+						"y": 30,
+						"w": 32,
+						"h": 31
+					}
+				},
+				{
+					"filename": "achievements/resourceful.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 2,
+						"y": 1,
+						"w": 27,
+						"h": 30
+					},
+					"frame": {
+						"x": 35,
+						"y": 30,
+						"w": 27,
+						"h": 30
+					}
+				},
+				{
+					"filename": "action_icons/hammer.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 3,
+						"w": 27,
+						"h": 25
+					},
+					"frame": {
+						"x": 35,
+						"y": 62,
+						"w": 27,
+						"h": 25
+					}
+				},
+				{
+					"filename": "action_icons/category_defensive_buildings.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 3,
+						"w": 32,
+						"h": 29
+					},
+					"frame": {
+						"x": 1,
+						"y": 63,
+						"w": 32,
+						"h": 29
+					}
+				},
+				{
+					"filename": "action_icons/arrow.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 4,
+						"w": 27,
+						"h": 24
+					},
+					"frame": {
+						"x": 35,
+						"y": 89,
+						"w": 27,
+						"h": 24
+					}
+				},
+				{
+					"filename": "resource_icons/food.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 3,
+						"w": 32,
+						"h": 28
+					},
+					"frame": {
+						"x": 1,
+						"y": 94,
+						"w": 32,
+						"h": 28
+					}
+				},
+				{
+					"filename": "action_icons/hold-position.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 1,
+						"w": 26,
+						"h": 31
+					},
+					"frame": {
+						"x": 35,
+						"y": 115,
+						"w": 26,
+						"h": 31
+					}
+				},
+				{
+					"filename": "resource_icons/stone.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 3,
+						"w": 32,
+						"h": 27
+					},
+					"frame": {
+						"x": 1,
+						"y": 124,
+						"w": 32,
+						"h": 27
+					}
+				},
+				{
+					"filename": "achievements/annihilator.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 1,
+						"w": 26,
+						"h": 30
+					},
+					"frame": {
+						"x": 35,
+						"y": 148,
+						"w": 26,
+						"h": 30
+					}
+				},
+				{
+					"filename": "action_icons/category_resource_gathering.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 6,
+						"w": 32,
+						"h": 26
+					},
+					"frame": {
+						"x": 1,
+						"y": 153,
+						"w": 32,
+						"h": 26
+					}
+				},
+				{
+					"filename": "achievements/first_steps.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 1,
+						"w": 26,
+						"h": 30
+					},
+					"frame": {
+						"x": 35,
+						"y": 180,
+						"w": 26,
+						"h": 30
+					}
+				},
+				{
+					"filename": "action_icons/patrol.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 31,
+						"h": 31
+					},
+					"frame": {
+						"x": 1,
+						"y": 181,
+						"w": 31,
+						"h": 31
+					}
+				},
+				{
+					"filename": "action_icons/heal.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 4,
+						"w": 29,
+						"h": 26
+					},
+					"frame": {
+						"x": 34,
+						"y": 212,
+						"w": 29,
+						"h": 26
+					}
+				},
+				{
+					"filename": "actor_info_icons/bow.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 1,
+						"w": 31,
+						"h": 31
+					},
+					"frame": {
+						"x": 1,
+						"y": 214,
+						"w": 31,
+						"h": 31
+					}
+				},
+				{
+					"filename": "achievements/master_tactician.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 1,
+						"w": 26,
+						"h": 30
+					},
+					"frame": {
+						"x": 34,
+						"y": 240,
+						"w": 26,
+						"h": 30
+					}
+				},
+				{
+					"filename": "achievements/economic_powerhouse.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 30
+					},
+					"frame": {
+						"x": 1,
+						"y": 247,
+						"w": 30,
+						"h": 30
+					}
+				},
+				{
+					"filename": "achievements/master_economist.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 30
+					},
+					"frame": {
+						"x": 33,
+						"y": 272,
+						"w": 30,
+						"h": 30
+					}
+				},
+				{
+					"filename": "achievements/the_architect.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 30
+					},
+					"frame": {
+						"x": 1,
+						"y": 279,
+						"w": 30,
+						"h": 30
+					}
+				},
+				{
+					"filename": "actor_info_icons/sword.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 30
+					},
+					"frame": {
+						"x": 33,
+						"y": 304,
+						"w": 30,
+						"h": 30
+					}
+				},
+				{
+					"filename": "resource_icons/minerals.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 30
+					},
+					"frame": {
+						"x": 1,
+						"y": 311,
+						"w": 30,
+						"h": 30
+					}
+				},
+				{
+					"filename": "achievements/unit_collector.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 29
+					},
+					"frame": {
+						"x": 33,
+						"y": 336,
+						"w": 30,
+						"h": 29
+					}
+				},
+				{
+					"filename": "actor_info_icons/cargo.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 29
+					},
+					"frame": {
+						"x": 1,
+						"y": 343,
+						"w": 30,
+						"h": 29
+					}
+				},
+				{
+					"filename": "actor_info_icons/high-ground.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 1,
+						"w": 30,
+						"h": 29
+					},
+					"frame": {
+						"x": 33,
+						"y": 367,
+						"w": 30,
+						"h": 29
+					}
+				},
+				{
+					"filename": "achievements/comeback_king.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 2,
+						"w": 30,
+						"h": 28
+					},
+					"frame": {
+						"x": 1,
+						"y": 374,
+						"w": 30,
+						"h": 28
+					}
+				},
+				{
+					"filename": "actor_info_icons/heart.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 2,
+						"w": 30,
+						"h": 28
+					},
+					"frame": {
+						"x": 33,
+						"y": 398,
+						"w": 30,
+						"h": 28
+					}
+				},
+				{
+					"filename": "actor_info_icons/speed_attack.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 2,
+						"w": 30,
+						"h": 28
+					},
+					"frame": {
+						"x": 1,
+						"y": 404,
+						"w": 30,
+						"h": 28
+					}
+				},
+				{
+					"filename": "achievements/hundred_wins.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 2,
+						"w": 30,
+						"h": 27
+					},
+					"frame": {
+						"x": 33,
+						"y": 428,
+						"w": 30,
+						"h": 27
+					}
+				},
+				{
+					"filename": "actor_info_icons/growth.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 2,
+						"w": 30,
+						"h": 27
+					},
+					"frame": {
+						"x": 1,
+						"y": 434,
+						"w": 30,
+						"h": 27
+					}
+				},
+				{
+					"filename": "achievements/campaigner.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 30,
+						"h": 26
+					},
+					"frame": {
+						"x": 33,
+						"y": 457,
+						"w": 30,
+						"h": 26
+					}
+				},
+				{
+					"filename": "achievements/death_from_above.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 2,
+						"w": 30,
+						"h": 26
+					},
+					"frame": {
+						"x": 1,
+						"y": 463,
+						"w": 30,
+						"h": 26
+					}
+				},
+				{
+					"filename": "achievements/first_victory.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 30,
+						"h": 26
+					},
+					"frame": {
+						"x": 33,
+						"y": 485,
+						"w": 30,
+						"h": 26
+					}
+				},
+				{
+					"filename": "actor_info_icons/boot.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 3,
+						"w": 30,
+						"h": 26
+					},
+					"frame": {
+						"x": 1,
+						"y": 491,
+						"w": 30,
+						"h": 26
+					}
+				},
+				{
+					"filename": "actor_info_icons/gatherers.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 30,
+						"h": 26
+					},
+					"frame": {
+						"x": 33,
+						"y": 513,
+						"w": 30,
+						"h": 26
+					}
+				},
+				{
+					"filename": "achievements/scouts_honor.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 30,
+						"h": 25
+					},
+					"frame": {
+						"x": 1,
+						"y": 519,
+						"w": 30,
+						"h": 25
+					}
+				},
+				{
+					"filename": "achievements/turtle_power.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 30,
+						"h": 25
+					},
+					"frame": {
+						"x": 33,
+						"y": 541,
+						"w": 30,
+						"h": 25
+					}
+				},
+				{
+					"filename": "actor_info_icons/resources.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 30,
+						"h": 25
+					},
+					"frame": {
+						"x": 1,
+						"y": 546,
+						"w": 30,
+						"h": 25
+					}
+				},
+				{
+					"filename": "achievements/no_fly_zone.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 5,
+						"w": 30,
+						"h": 22
+					},
+					"frame": {
+						"x": 33,
+						"y": 568,
+						"w": 30,
+						"h": 22
+					}
+				},
+				{
+					"filename": "resource_icons/wood.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 6,
+						"w": 30,
+						"h": 20
+					},
+					"frame": {
+						"x": 1,
+						"y": 573,
+						"w": 30,
+						"h": 20
+					}
+				},
+				{
+					"filename": "actor_info_icons/shield.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 1,
+						"w": 26,
+						"h": 29
+					},
+					"frame": {
+						"x": 33,
+						"y": 592,
+						"w": 26,
+						"h": 29
+					}
+				},
+				{
+					"filename": "action_icons/hand.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 1,
+						"w": 24,
+						"h": 31
+					},
+					"frame": {
+						"x": 1,
+						"y": 595,
+						"w": 24,
+						"h": 31
+					}
+				},
+				{
+					"filename": "cryos_mini_gui/surfaces/surface_parchment.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 24,
+						"h": 24
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 24,
+						"h": 24
+					},
+					"frame": {
+						"x": 27,
+						"y": 623,
+						"w": 24,
+						"h": 24
+					}
+				},
+				{
+					"filename": "achievements/swift_victory.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 1,
+						"w": 23,
+						"h": 30
+					},
+					"frame": {
+						"x": 1,
+						"y": 628,
+						"w": 23,
+						"h": 30
+					}
+				},
+				{
+					"filename": "action_icons/gather.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 6,
+						"w": 23,
+						"h": 24
+					},
+					"frame": {
+						"x": 26,
+						"y": 649,
+						"w": 23,
+						"h": 24
+					}
+				},
+				{
+					"filename": "cryos_mini_gui/borders/border_wood.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 12,
+						"h": 12
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 12,
+						"h": 12
+					},
+					"frame": {
+						"x": 51,
+						"y": 649,
+						"w": 12,
+						"h": 12
+					}
+				},
+				{
+					"filename": "achievements/click_happy.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 1,
+						"w": 21,
+						"h": 30
+					},
+					"frame": {
+						"x": 1,
+						"y": 660,
+						"w": 21,
+						"h": 30
+					}
+				},
+				{
+					"filename": "achievements/war_hero.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 1,
+						"w": 21,
+						"h": 30
+					},
+					"frame": {
+						"x": 24,
+						"y": 675,
+						"w": 21,
+						"h": 30
+					}
+				},
+				{
+					"filename": "action_icons/back.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 3,
+						"w": 21,
+						"h": 25
+					},
+					"frame": {
+						"x": 1,
+						"y": 692,
+						"w": 21,
+						"h": 25
+					}
+				},
+				{
+					"filename": "cryos_mini_gui/buttons/button_small.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 16,
+						"h": 16
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 16,
+						"h": 16
+					},
+					"frame": {
+						"x": 47,
+						"y": 675,
+						"w": 16,
+						"h": 16
+					}
+				},
+				{
+					"filename": "cryos_mini_gui/buttons/button_small_pressed.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 16,
+						"h": 16
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 1,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 47,
+						"y": 693,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "achievements/unstoppable_force.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 2,
+						"w": 20,
+						"h": 29
+					},
+					"frame": {
+						"x": 24,
+						"y": 707,
+						"w": 20,
+						"h": 29
+					}
+				},
+				{
+					"filename": "action_icons/rally.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 10,
+						"y": 4,
+						"w": 17,
+						"h": 28
+					},
+					"frame": {
+						"x": 46,
+						"y": 710,
+						"w": 17,
+						"h": 28
+					}
+				},
+				{
+					"filename": "decals/move-marker.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 30,
+						"y": 6,
+						"w": 20,
+						"h": 27
+					},
+					"frame": {
+						"x": 1,
+						"y": 719,
+						"w": 20,
+						"h": 27
+					}
+				},
+				{
+					"filename": "actor_info_icons/training_time.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 1,
+						"w": 19,
+						"h": 30
+					},
+					"frame": {
+						"x": 23,
+						"y": 738,
+						"w": 19,
+						"h": 30
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "https://www.codeandweb.com/texturepacker",
+		"version": "3.0",
+		"smartupdate": "$TexturePacker:SmartUpdate:07f06dad8f5048dfda001a46e06469c3:184995278ce981327bc6e2c813d18ae5:788b34ed4e778d63c84b2c3df4d44949$"
+	}
+}
