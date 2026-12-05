@@ -132,10 +132,12 @@ export class AudioActorComponent {
       case OrderType.Gather:
         return this.getGatherSoundType();
       case OrderType.Move:
+      case OrderType.Patrol:
         return SoundType.Move;
       case OrderType.ReturnResources:
         return SoundType.Move;
       case OrderType.Stop:
+      case OrderType.HoldPosition:
         return SoundType.Stop;
       case OrderType.Repair:
         return SoundType.Repair;
