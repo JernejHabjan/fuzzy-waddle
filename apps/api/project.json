@@ -5,6 +5,13 @@
   "projectType": "application",
   "tags": ["scope:api", "type:app"],
   "targets": {
+    "build": {
+      "configurations": {
+        "swc": {
+          "env": { "NODE_ENV": "development" }
+        }
+      }
+    },
     "serve": {
       "executor": "@nx/js:node",
       "defaultConfiguration": "development",

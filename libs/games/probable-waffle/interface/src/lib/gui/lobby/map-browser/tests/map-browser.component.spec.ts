@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MapBrowserComponent } from "../map-browser.component";
 import { CommonModule } from "@angular/common";
-import { Component, input, model, output } from "@angular/core";
+import { Component, input, model } from "@angular/core";
 import { SceneCommunicatorClientService } from "../../../../communicators/scene-communicator-client.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/auth.service.stub";
@@ -20,7 +20,6 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 export class MapBrowserTestingComponent {
   searchQuery = input<string>("");
   selectedMapId = model<ProbableWaffleMapEnum | null>(null);
-  readonly selectedMapIdChange = output<ProbableWaffleMapEnum>();
 }
 
 describe("MapBrowserComponent", () => {
