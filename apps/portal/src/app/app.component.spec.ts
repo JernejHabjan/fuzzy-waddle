@@ -1,4 +1,5 @@
-import { TestBed, waitForAsync } from "@angular/core/testing";
+import { provideZonelessChangeDetection } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { AppComponent } from "./app.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
@@ -9,10 +10,11 @@ import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/com
 import { provideRouter } from "@angular/router";
 
 describe("AppComponent", () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [AppComponent, SwRefreshTestingComponent],
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter([]),
         {
           provide: ServerHealthService,
@@ -33,11 +35,13 @@ describe("AppComponent", () => {
         }
       })
       .compileComponents();
-  }));
+  });
 
-  it("should create the app", () => {
+  it("renders the portal shell with zoneless change detection", async () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
+    await fixture.whenStable();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector("main router-outlet")).not.toBeNull();
   });
 });

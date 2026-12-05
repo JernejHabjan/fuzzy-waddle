@@ -26,6 +26,8 @@ export interface GameInstanceClientServiceInterface {
    * shape.
    */
   gameInstance?: ProbableWaffleGameInstance;
+  /** Notifies lobby views after a communicator updates the current instance in place. */
+  readonly lobbyStateChanges: Observable<void>;
   /**
    * game instance to game component communicator value carried by {@link GameInstanceClientServiceInterface}.
    * Its declared type is the compatibility boundary for producers, validators, and consumers; do not replace it
@@ -41,8 +43,9 @@ export interface GameInstanceClientServiceInterface {
   createGameInstance(
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
-    type: ProbableWaffleGameInstanceType
-  ): Promise<void>;
+    type: ProbableWaffleGameInstanceType,
+    options?: { localOnly: true }
+  ): Promise<ProbableWaffleGameInstance>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across
@@ -60,7 +63,7 @@ export interface GameInstanceClientServiceInterface {
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across
    * implementations.
    */
-  startGame(): Promise<void>;
+  startGame(signal?: AbortSignal): Promise<void>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across
@@ -100,14 +103,14 @@ export interface GameInstanceClientServiceInterface {
    */
   gameModeChanged(
     property: ProbableWaffleDataChangeEventProperty<ProbableWaffleGameModeData>,
-    gameModeData: ProbableWaffleGameModeData
+    gameModeData: Partial<ProbableWaffleGameModeData>
   ): Promise<void>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across
    * implementations.
    */
-  playerSlotOpened(playerDefinition: PositionPlayerDefinition): Promise<void>;
+  playerSlotOpened(playerDefinition?: PositionPlayerDefinition): Promise<void>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across
@@ -119,7 +122,7 @@ export interface GameInstanceClientServiceInterface {
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across
    * implementations.
    */
-  addSelfAsSpectator(): Promise<void>;
+  addSelfAsSpectator(signal?: AbortSignal): Promise<void>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across

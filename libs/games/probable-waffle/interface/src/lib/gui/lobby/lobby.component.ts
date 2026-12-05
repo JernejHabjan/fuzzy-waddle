@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, inject, type OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { MapDefinitionComponent } from "./map-definition/map-definition.component";
 import { PlayerDefinitionComponent } from "./player-definition/player-definition.component";
 import { SpectatorsGridComponent } from "./spectators-grid/spectators-grid.component";
@@ -17,6 +18,7 @@ import { GameInstanceClientService } from "../../communicators/game-instance-cli
   templateUrl: "./lobby.component.html",
   styleUrls: ["./lobby.component.scss"],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MapDefinitionComponent,
     PlayerDefinitionComponent,
@@ -36,6 +38,13 @@ export class LobbyComponent implements OnInit {
   private router = inject(Router);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  constructor() {
+    // The lobby's forms read nested fields that the communicator mutates in place.
+    this.gameInstanceClientService.lobbyStateChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.cdr.markForCheck();
+    });
+  }
 
   ngOnInit() {
     // Check if there's already a map selected in the game instance
