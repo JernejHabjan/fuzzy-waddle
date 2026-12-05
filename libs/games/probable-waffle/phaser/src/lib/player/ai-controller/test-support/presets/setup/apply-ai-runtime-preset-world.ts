@@ -1,3 +1,4 @@
+import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { applyAiRuntimeRecoveryStart } from "../../harness/controls/apply-ai-runtime-recovery-start";
 import { bindAiRuntimeExistingActors } from "./bind-ai-runtime-existing-actors";
 import { applyAiRuntimeConstructionOrders } from "../../construction/apply-ai-runtime-construction-orders";
@@ -24,7 +25,9 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { OrderData } from "../../../../../ai/OrderData";
 import { OrderType } from "../../../../../ai/order-type";
 import { GathererComponent } from "../../../../../entity/components/resource/gatherer-component";
+import { ConstructionSiteComponent } from "../../../../../entity/components/construction/construction-site-component";
 import { ResourceSourceComponent } from "../../../../../entity/components/resource/resource-source-component";
+import { TendableComponent } from "../../../../../entity/components/tendable/tendable-component";
 import { PawnAiController } from "../../../../../prefabs/ai-agents/controller/pawn-ai-controller";
 import type GameProbableWaffleScene from "../../../../../world/scenes/GameProbableWaffleScene";
 import type { SceneActorCreator } from "../../../../../world/services/scene-actor-creator";
@@ -117,7 +120,19 @@ export function applyAiRuntimePresetWorld(scene: GameProbableWaffleScene, creato
     scene.events.emit(NavigationService.UpdateNavigationEvent);
   }
   applyAiRuntimeSourceStocks(preset, createdActors);
+  for (const crop of preset.cropStarts ?? []) {
+    const actor = createdActors.get(crop.fixtureActorId);
+    const tendable = actor ? getActorComponent(actor, TendableComponent) : undefined;
+    if (!tendable) throw new Error(`runtime_preset_crop_start_invalid:${crop.fixtureActorId}`);
+    tendable.setData({ growthPercent: crop.growthPercent });
+  }
   const completeSetup = () => {
+    if (preset.disallowedActors?.length) {
+      const allowances = getSceneService(scene, CampaignContentAllowanceService);
+      if (!allowances) throw new Error("runtime_preset_allowance_service_missing");
+      for (const entry of preset.disallowedActors)
+        allowances.setOverride(entry.playerNumber, "actor", entry.actorName, false);
+    }
     assertAiRuntimePresetRoster(scene, preset);
     for (const grant of preset.resourceGrants) {
       emitResource(scene, "resource.added", grant.amounts as Partial<PlayerStateResources>, grant.playerNumber);
@@ -147,12 +162,31 @@ export function applyAiRuntimePresetWorld(scene: GameProbableWaffleScene, creato
       createdActors,
       createdActorIds
     );
+    let stagedCost: Readonly<Partial<Record<ResourceType, number>>> | undefined;
+    if (preset.stagedPaidNeighbor) {
+      const staged = preset.stagedPaidNeighbor;
+      const site = createdActors.get(staged.fixtureActorId);
+      const construction = site && getActorComponent(site, ConstructionSiteComponent);
+      const definition = site && getPwActorDefinition(site.name, null)?.components?.productionCost?.resources;
+      const pending = construction?.pendingStartResources;
+      const starts = preset.resourceStarts?.filter((entry) => entry.playerNumber === 2) ?? [];
+      if (!site || !construction || !definition || !pending || starts.length !== 1 ||
+        !Object.values(ResourceType).every((type) => Number.isSafeInteger(starts[0]?.amounts[type]) &&
+          Number.isSafeInteger(definition[type] ?? 0) && (definition[type] ?? 0) >= 0 &&
+          (pending[type] ?? 0) === (definition[type] ?? 0)) ||
+        !Object.values(ResourceType).some((type) => (pending[type] ?? 0) > 0))
+        throw new Error("runtime_paid_neighbor_unpaid_setup_missing");
+      stagedCost = pending;
+    }
     for (const start of preset.resourceStarts ?? []) {
       const player = getPlayer(scene, start.playerNumber);
       if (!player) throw new Error("runtime_preset_resource_start_player_missing");
       for (const resourceType of Object.values(ResourceType)) {
-        const target = start.amounts[resourceType];
-        if (target === undefined) continue;
+        const desired = start.amounts[resourceType];
+        if (desired === undefined) continue;
+        // The extra pre-tick funding pays the actual unfinished neighbor; its native charge leaves exactly desired.
+        const target = desired + (start.playerNumber === 2 ? (stagedCost?.[resourceType] ?? 0) : 0);
+        if (!Number.isSafeInteger(target)) throw new Error("runtime_paid_neighbor_budget_invalid");
         const current = player.getResources()[resourceType] ?? 0;
         if (target > current)
           emitResource(scene, "resource.added", { [resourceType]: target - current }, start.playerNumber);

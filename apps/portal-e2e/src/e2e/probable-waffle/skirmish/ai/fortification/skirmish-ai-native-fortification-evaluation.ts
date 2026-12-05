@@ -217,6 +217,24 @@ export function evaluateNativeFortification(
     )
       failures.push("fortification_native_shore_egress_missing");
   }
+  if (["H-27", "H-28"].includes(id)) {
+    const firstCompletion = nodes[0]?.completionTick;
+    if (firstCompletion !== undefined && capture) {
+      for (const role of ["worker-transit", "army-transit"]) {
+        const traversedAfterConstruction = preset.controls?.some((control) => {
+          if (
+            control.producerFixtureActorId !== role ||
+            control.action.kind !== "move" ||
+            control.applicationTick <= firstCompletion
+          )
+            return false;
+          const arrivalTick = runtimeControlTransitArrivalTick(capture, control.id, capture.frontiers?.closedThroughTick ?? 0);
+          return arrivalTick !== undefined && arrivalTick > firstCompletion;
+        });
+        if (!traversedAfterConstruction) failures.push(`fortification_correction_has_no_post_prefix_transit:${role}`);
+      }
+    }
+  }
   if (id === "H-27") {
     const intrusion = context.facts.find(
       (fact) =>

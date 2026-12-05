@@ -59,6 +59,9 @@ export function validResourceRecoveryContract(recipe, assertion) {
           (event) =>
             event.id === contract.lossEventId &&
             event.fixtureActorId === contract.dropOffFixtureActorId &&
+            event.cargoTrigger?.workerFixtureActorId === contract.workerFixtureActorId &&
+            event.cargoTrigger?.sourceFixtureActorId === contract.sourceFixtureActorId &&
+            event.cargoTrigger?.amount === contract.sourceStock &&
             event.tick > 0 &&
             event.tick < contract.latestTick
         ) &&

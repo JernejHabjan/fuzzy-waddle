@@ -1,5 +1,6 @@
 import { evaluateNativeBundles } from "../../evaluation/scenario/skirmish-ai-native-bundle-evaluation";
 import { expect, test } from "@playwright/test";
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiRuntimeProductionSnapshot } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-snapshot";
 import { runtimeClosedHistoryFailures } from "../../capture/skirmish-ai-runtime-closed-history";
 import { runtimeControlTransitFailures } from "../../navigation/skirmish-ai-runtime-control-transit";
@@ -13,8 +14,66 @@ import {
 import type { AiIntent } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/contracts/commands/ai-intent";
 import { evaluateNativeResourcePriority } from "../../economy/capture/policy/skirmish-ai-native-resource-priority-evaluation";
 import { evaluateNativeFault, nativeFaultReceiptReconciled } from "../../recovery/skirmish-ai-native-fault-evaluation";
-import { evaluateNativeScarceRecovery } from "../../recovery/skirmish-ai-native-scarce-recovery-evaluation";
+import {
+  evaluateNativeScarceRecovery,
+  isScarceRecoveryGranary,
+  originalBootstrapOutputMatches,
+  scarceRecoveryWorkerProof
+} from "../../recovery/skirmish-ai-native-scarce-recovery-evaluation";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
+import { nativeOriginalOptionalAttackApplied } from "../../recovery/skirmish-ai-native-optional-release";
+import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
+
+test("H-05 requires an applied original-member attack before target loss", () => {
+  const execution = {
+    source: "ai", commandId: "attack-1", commitmentKey: "commit-1", authorityEpoch: 1,
+    sequence: 4, intentId: "intent-1", effectId: "effect-1"
+  };
+  const delivered = {
+    kind: "command_delivered", tick: 100, sequence: 1, playerNumber: 2,
+    command: { type: "ACTOR_ACTION", tick: 100, playerNumber: 2, orderType: "Attack",
+      targetObjectIds: ["target"], actorIds: ["fighter"], execution }
+  };
+  const applied = {
+    kind: "outcome", tick: 101, sequence: 2, playerNumber: 2,
+    outcome: { kind: "applied", reason: "applied", tick: 101, playerNumber: 2,
+      actorIds: ["fighter"], ...execution }
+  };
+  const read = (facts: unknown[]) =>
+    nativeOriginalOptionalAttackApplied(facts as AiRuntimeProductionFact[], "target", ["fighter"], 400);
+  expect(read([delivered, applied])).toBe(true);
+  expect(read([delivered])).toBe(false);
+  expect(read([delivered, { ...applied, outcome: { ...applied.outcome, commandId: "other" } }])).toBe(false);
+  expect(read([delivered, { ...applied, outcome: { ...applied.outcome, actorIds: ["other"] } }])).toBe(false);
+  expect(read([{ ...delivered, command: { ...delivered.command, targetObjectIds: ["other"] } }, applied])).toBe(false);
+  expect(read([delivered, { ...applied, tick: 400, outcome: { ...applied.outcome, tick: 400 } }])).toBe(false);
+});
+
+test("H-11 recognizes faction granaries at the canonical construction boundary", () => {
+  expect(isScarceRecoveryGranary(ObjectNames.TivaraGranary)).toBe(true);
+  expect(isScarceRecoveryGranary(ObjectNames.SkaduweeGranary)).toBe(true);
+  expect(isScarceRecoveryGranary(ObjectNames.Granary)).toBe(false);
+});
+
+test("H-11 requires a distinct worker charged after the field delivery", () => {
+  const bootstrap = { fact: { sequence: 4 }, charge: { sequence: 3 }, item: { itemId: "initial" }, actor: { actorId: "worker-1" } };
+  const replacement = { fact: { sequence: 13 }, charge: { sequence: 12 }, item: { itemId: "later" }, actor: { actorId: "worker-2" } };
+  expect(scarceRecoveryWorkerProof("bootstrap", [bootstrap], 5, 10)).toEqual({ bootstrap: true, replacement: false });
+  expect(scarceRecoveryWorkerProof("bootstrap", [bootstrap, replacement], 5, 10)).toEqual({ bootstrap: true, replacement: true });
+  expect(scarceRecoveryWorkerProof("bootstrap", [bootstrap, { ...replacement, actor: bootstrap.actor }], 5, 10).replacement).toBe(false);
+  expect(scarceRecoveryWorkerProof("bootstrap", [bootstrap, { ...replacement, item: bootstrap.item }], 5, 10).replacement).toBe(false);
+  expect(scarceRecoveryWorkerProof("bootstrap", [bootstrap, replacement], 5, 12).replacement).toBe(false);
+  expect(scarceRecoveryWorkerProof("bootstrap", [replacement], 5, 10)).toEqual({ bootstrap: false, replacement: false });
+  expect(scarceRecoveryWorkerProof("bootstrap", [bootstrap, replacement], 5, 10, "missing"))
+    .toEqual({ bootstrap: false, replacement: false });
+});
+
+test("H-11 binds the paid bootstrap output to the original home and first selected effect", () => {
+  expect(originalBootstrapOutputMatches("home", "effect:worker", "home", "worker")).toBe(true);
+  expect(originalBootstrapOutputMatches("other", "effect:worker", "home", "worker")).toBe(false);
+  expect(originalBootstrapOutputMatches("home", "effect:other", "home", "worker")).toBe(false);
+  expect(originalBootstrapOutputMatches("home", null, "home", "worker")).toBe(false);
+});
 
 test("transport annotations and empty decision history cannot certify native authority or resource progress", () => {
   const context = {
@@ -40,6 +99,7 @@ test("transport annotations and empty decision history cannot certify native aut
     "priorities_native_lethal_attack_and_effective_survival_missing"
   );
   expect(evaluateNativeBundles("scarce", context)).toContain("bundles_real_competing_wood_stone_projects_missing");
+  expect(evaluateNativeBundles("permuted", context)).toContain("bundles_original_paid_neighbor_was_not_preserved");
   expect(evaluateNativeScarceRecovery("infeasible", context)).toContain("scarce_native_definition_setup_missing");
   expect(evaluateNativeFault("debug", context)).toContain("fault_real_boundary_injection_missing");
 });
@@ -246,6 +306,7 @@ test("one actor terminal does not settle a multi-actor authority command", () =>
     tick: 20,
     playerNumber: 2,
     commandId,
+    effectId: "effect:multi-actor-command",
     authorityEpoch: 0,
     sequence: 17,
     actorIds
@@ -293,6 +354,20 @@ test("one actor terminal does not settle a multi-actor authority command", () =>
 
   expect(evaluateNativeAuthority("H-10", "over_capacity", context)).not.toContain(
     "authority_late_original_receipt_resurrected_settled_work"
+  );
+  expect(evaluateNativeAuthority("H-10", "over_capacity", context)).not.toContain(
+    "authority_original_receipt_identity_not_retained_through_release"
+  );
+  const missingEffect = {
+    ...context,
+    facts: context.facts.map((fact) =>
+      fact.kind === "authority_delivery" && fact.delivery.outcome
+        ? { ...fact, delivery: { ...fact.delivery, outcome: { ...fact.delivery.outcome, effectId: undefined } } }
+        : fact
+    )
+  };
+  expect(evaluateNativeAuthority("H-10", "over_capacity", missingEffect)).toContain(
+    "authority_original_receipt_identity_not_retained_through_release"
   );
 });
 

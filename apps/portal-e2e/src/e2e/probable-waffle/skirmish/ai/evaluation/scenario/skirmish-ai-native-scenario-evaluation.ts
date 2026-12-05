@@ -20,6 +20,9 @@ import { evaluateNativeOptionalRelease } from "../../recovery/skirmish-ai-native
 import { evaluateNativeDebugParity } from "../../debug/skirmish-ai-native-debug-parity-evaluation";
 import { evaluateNativeIslandEstablishment } from "../../combat/access/skirmish-ai-native-island-establishment";
 import { nativeScenarioBinding } from "./skirmish-ai-native-binding";
+import {
+  reviewedRecoveryReservationBranches, reviewedRecoveryReservationProofTick
+} from "../../setup/skirmish-ai-reviewed-recovery-reservation-worlds";
 import { nativeEvidenceWindow } from "./skirmish-ai-native-proof-window";
 import type { RuntimeAssertion } from "../controls/skirmish-ai-runtime-assertion";
 import type { RuntimeFixture } from "../../contracts/skirmish-ai-runtime-fixture";
@@ -46,6 +49,7 @@ import { evaluateExpansionWorld } from "../../expansion/skirmish-ai-expansion-wo
 import { evaluateNativeDomain } from "../../combat/access/skirmish-ai-native-domain-evaluation";
 import { evaluateNativeClassic } from "./skirmish-ai-native-classic-evaluation";
 import { evaluateNativeRecovery } from "../../recovery/skirmish-ai-native-recovery-evaluation";
+import { evaluateH01PersistentObstruction } from "../../recovery/skirmish-ai-h01-persistent-obstruction";
 import { evaluateNativeAuthority } from "../../lifecycle/authority/skirmish-ai-native-authority-evaluation";
 import { evaluateNativeResourcePriority } from "../../economy/capture/policy/skirmish-ai-native-resource-priority-evaluation";
 import {
@@ -196,6 +200,17 @@ export function evaluateNativeScenarioVariant(
     return failures;
   }
   const extraPlayers = variant?.additionalAiPlayers ?? [];
+  const reviewedBranches = reviewedRecoveryReservationBranches(id);
+  const reviewedFocused = reviewedBranches !== undefined;
+  const focusedCaptures = reviewedFocused
+    ? (fixture?.recipe.variants ?? []).filter((entry) => !entry.scenarioIds || entry.scenarioIds.includes(id))
+        .map((entry) => entry.deadlines?.captureTick)
+    : [];
+  const focusedCaptureValid = focusedCaptures.length > 0 &&
+    focusedCaptures.every((tick) => Number.isSafeInteger(tick) && tick! > 1);
+  const requiredLatestTick = reviewedFocused && focusedCaptureValid
+    ? Math.max(...(focusedCaptures as number[]))
+    : definition.latestTick;
   const captureCombat =
     !("combatCaptureBranches" in definition) ||
     definition.combatCaptureBranches.some((candidate) => candidate === branch);
@@ -203,10 +218,11 @@ export function evaluateNativeScenarioVariant(
     !contract ||
     contract.schemaVersion !== 1 ||
     contract.scenarioId !== id ||
-    contract.latestTick !== definition.latestTick ||
+    (reviewedFocused && !focusedCaptureValid) ||
+    contract.latestTick !== requiredLatestTick ||
     contract.humanPlayerNumber !== 1 ||
     !branch ||
-    !definition.branches.includes(branch) ||
+    !(reviewedBranches ?? definition.branches).includes(branch) ||
     !variant?.presetWorld ||
     variant.captureConstruction !== true ||
     variant.captureCombat !== (captureCombat ? true : undefined) ||
@@ -225,13 +241,15 @@ export function evaluateNativeScenarioVariant(
     win && sealed !== undefined && sealed >= win.tick && sealed <= contract.latestTick ? sealed : undefined;
   if (id === "STRAT-08" && terminalPrefix === undefined)
     return ["native_finish_has_no_sealed_authoritative_win_prefix"];
-  const evidenceWindow = nativeEvidenceWindow(id, result, fixture, variant, contract.latestTick);
+  const variantLatestTick = reviewedFocused ? reviewedRecoveryReservationProofTick(variant) : contract.latestTick;
+  if (variantLatestTick === undefined) return ["native_scenario_variant_binding_missing_or_drifted"];
+  const evidenceWindow = reviewedFocused ? undefined : nativeEvidenceWindow(id, result, fixture, variant, variantLatestTick);
   if (result.stopReason === "native_evidence_satisfied" && !evidenceWindow)
     return ["native_scenario_evidence_window_invalid"];
   const context = nativeScenarioContext(
     result,
-    evidenceWindow?.[0] ?? terminalPrefix ?? contract.latestTick,
-    evidenceWindow?.[1] ?? (terminalPrefix !== undefined ? contract.latestTick : undefined),
+    evidenceWindow?.[0] ?? terminalPrefix ?? variantLatestTick,
+    evidenceWindow?.[1] ?? (terminalPrefix !== undefined ? variantLatestTick : undefined),
     // These worlds assert exact native transactions/outcomes; routine actor/source changes invalidate broad coverage.
     { requireResourceCoverage: nativeScenarioRequiresResourceCoverage(id) }
   );
@@ -239,7 +257,8 @@ export function evaluateNativeScenarioVariant(
   if (id.startsWith("SCOUT-") || id === "H-22") return evaluateNativeScouting(id, branch, context);
   const failures = nativeScoutingFairness(context);
   if (id === "PRO-05") failures.push(...evaluateNativeProducerReplacement(branch, context));
-  else if (id === "H-05") failures.push(...evaluateNativeOptionalRelease(branch, context));
+  else if (id === "H-01") failures.push(...evaluateH01PersistentObstruction(context, variant.deadlines));
+  else if (id === "H-05") failures.push(...evaluateNativeOptionalRelease(branch, context, variant.deadlines));
   else if (id === "H-08") failures.push(...evaluateNativeLateAuthority(branch, context));
   else if (id === "H-09") failures.push(...evaluateNativeRetention(branch, context));
   else if (id === "H-23") failures.push(...evaluateNativeIslandEstablishment(branch, context));
@@ -261,12 +280,12 @@ export function evaluateNativeScenarioVariant(
       )
     );
   else if (id === "DBG-06") failures.push(...evaluateNativeDebugParity(context));
-  else if (id === "H-11") failures.push(...evaluateNativeScarceRecovery(branch, context));
-  else if (id === "H-12") failures.push(...evaluateNativeBundles(branch, context));
+  else if (id === "H-11") failures.push(...evaluateNativeScarceRecovery(branch, context, variant.deadlines));
+  else if (id === "H-12") failures.push(...evaluateNativeBundles(branch, context, variant.deadlines));
   else if (id === "H-30") failures.push(...evaluateNativeFault(branch, context));
   else if (["H-06", "H-07", "H-10"].includes(id)) failures.push(...evaluateNativeAuthority(id, branch, context));
   else if (["H-13", "H-14", "H-15"].includes(id)) failures.push(...evaluateNativeResourcePriority(id, branch, context));
-  else if (["H-01", "H-02", "H-03", "H-04", "H-19", "H-24", "H-25", "H-26"].includes(id))
+  else if (["H-02", "H-03", "H-04", "H-19", "H-24", "H-25", "H-26"].includes(id))
     failures.push(...evaluateNativeRecovery(id, branch, context));
   else if (["STRAT-02", "STRAT-03", "RAID-03"].includes(id))
     failures.push(...evaluateNativeRaidStrategy(id, branch, context));

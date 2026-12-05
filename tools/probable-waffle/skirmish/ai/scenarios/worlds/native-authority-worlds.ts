@@ -3,16 +3,18 @@ import { readFileSync } from "node:fs";
 import { nativeScenarioWorld, tile, melee, producer } from "./native-scenario-worlds.ts";
 import { control } from "./native-domain-worlds.ts";
 import { actor, defaultContactRoles } from "./native-world-geometry.ts";
+import { removeSharedOpponentEconomy } from "./native-scenario-roster-focus.ts";
 
 /** Actual scarce/stress budgets, native duties and consumer-only receipt faults; no brain/claim/payment state injection. */
 export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
   const world = nativeScenarioWorld(id, faction, branch),
     enemy = faction === "Tivara" ? "Skaduwee" : "Tivara";
   world.actors = world.actors.filter((a) => !defaultContactRoles.includes(a.fixtureActorId));
-  if (["H-06", "H-07"].includes(id)) {
+  if (["H-06", "H-07", "H-10"].includes(id)) {
     // These cases need a real paid unit whose receipt can be withheld. The shared
     // eight-unit opening already satisfies the Skaduwee force target, so it only
     // researches and never reaches the authored production-receipt boundary.
+    // H-10 also needs real new commands to fill its backlog; start with that same production deficit.
     world.actors = world.actors.filter(
       (actor) => !actor.fixtureActorId.startsWith("army-") || ["army-0", "army-1"].includes(actor.fixtureActorId)
     );
@@ -21,22 +23,39 @@ export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
   world.initialOrders.push({ workerFixtureActorId: "worker-1", sourceFixtureActorId: "own-source", kind: "gather" });
   for (let i = 0; i < 4; i++)
     world.actors.push(actor(`authority-house-${i}`, faction === "Tivara" ? "Olival" : "Emberstone", 2, 43, 28 + i * 4));
+  if (["H-10", "H-13"].includes(id)) {
+    // These authority scenarios need the explicit target and own economy, not an opponent economy.
+    removeSharedOpponentEconomy(world);
+  }
+  const focusedH06 = id === "H-06" && branch !== "applied";
+  if (focusedH06 || id === "H-07") {
+    world.requireFactionRoster = true;
+    world.actors = world.actors.map((entry) =>
+      entry.actorName === "Granary"
+        ? { ...entry, actorName: faction === "Tivara" ? "TivaraGranary" : "SkaduweeGranary" }
+        : entry
+    );
+  }
   if (["H-06", "H-07", "H-10", "H-15"].includes(id)) {
     world.receiptFault = {
       id: "original-ai-receipt",
       playerNumber: 2,
       fromTick: 1,
-      // H-06/H-07 production demand is first observed around tick 1200; keep
-      // the consumer fault active through reconciliation and output loss.
-      throughTick: ["H-06", "H-07"].includes(id)
-        ? 1800
-        : id === "H-10"
-          ? branch === "resumed"
-            ? 1200
-            : 1800
-          : branch === "late"
-            ? 1000
-            : 800,
+      throughTick: focusedH06
+        ? branch === "late"
+          ? 26
+          : 8
+        : id === "H-06"
+          ? 1800
+          : id === "H-07"
+            ? 26
+            : id === "H-10"
+              ? branch === "resumed"
+                ? 1200
+                : 1800
+              : branch === "late"
+                ? 1000
+                : 800,
       maximumCommands: id === "H-10" ? (branch === "below_capacity" ? 127 : 128) : 1,
       commandKind: id === "H-10" ? "any" : "production",
       ...(["H-10", "H-15"].includes(id) ? { holdHistory: true } : {}),
@@ -44,8 +63,8 @@ export function nativeAuthorityWorld(id, faction, branch): NativeScenarioWorld {
       ...(id === "H-07" && branch === "destroyed" ? { destroyOutput: true } : {})
     };
   }
-  // TODO: focus backlog admission/drain setup so the full H-10 recipe fits the three-minute test ceiling.
-  // Keep the real 128-record capacity and controls; exceeding the budget must fail, not certify partial evidence.
+  // Keep the real 128-record capacity and controls. Each world has its own test budget;
+  // native timing still needs to establish whether this focused setup fits it.
   if (id === "H-10") {
     world.resourceStarts.find((start) => start.playerNumber === 2).amounts = {
       food: 50000,

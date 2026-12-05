@@ -124,6 +124,12 @@ function windowFailures(branch: string, context: ReturnType<typeof nativeScenari
 function armyDemandFailures(branch: string, context: ReturnType<typeof nativeScenarioContext>) {
   const failures: string[] = [],
     name = context.result.aiFaction === "Tivara" ? ObjectNames.TivaraMacemanMale : ObjectNames.SkaduweeWarriorMale;
+  const removedMission =
+    branch === "need_removed"
+      ? context.result.perturbations.find(
+          (event) => event.id === "loss-original-mission" && event.affectedActorId === context.role("contact-group")
+        )
+      : undefined;
   const outputs = nativePaidMissionOutputs(context).filter((output) => output.actor.canonicalObjectName === name);
   if (
     ["deficit", "paid_queue"].includes(branch) &&
@@ -139,6 +145,7 @@ function armyDemandFailures(branch: string, context: ReturnType<typeof nativeSce
     (frame) =>
       frame.tick >= 800 &&
       frame.tick <= 3600 &&
+      (branch !== "need_removed" || (removedMission !== undefined && frame.tick > removedMission.tick)) &&
       frame.decision.economyProduction.demands.some((demand) => demand.preferredObjectNames.includes(name)) &&
       frame.decision.economyProduction.demands
         .filter((demand) => demand.preferredObjectNames.includes(name))
@@ -166,9 +173,7 @@ function armyDemandFailures(branch: string, context: ReturnType<typeof nativeSce
   }
   if (
     branch === "need_removed" &&
-    !context.result.perturbations.some(
-      (event) => event.id === "loss-original-mission" && event.affectedActorId === context.role("contact-group")
-    )
+    !removedMission
   )
     failures.push("classic_demand_removal_not_natively_applied");
   if (

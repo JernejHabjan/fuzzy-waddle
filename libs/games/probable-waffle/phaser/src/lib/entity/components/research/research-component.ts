@@ -23,6 +23,7 @@ import {
   type UnifiedQueueItem
 } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/queue/queue-item";
 import Phaser from "phaser";
+import { resolveAiRuntimeResearchTimeMs } from "../../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { upgradeActorToLevel } from "../../../data/actor-level-utils";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
@@ -182,12 +183,17 @@ export class ResearchComponent {
       if (!sharedQueue?.findQueueForNewItem()) return false;
       const generation = sharedQueue.workGeneration;
 
+      const effectiveResearchTime = resolveAiRuntimeResearchTimeMs(
+        this.gameObject.scene?.game,
+        type,
+        researchData.researchTime
+      );
       const unifiedItem: UnifiedQueueItem = {
         type: QueueItemType.Research,
         researchData: type,
         researchCost: { resources: structuredClone(researchData.cost), refundFactor: researchData.refundFactor },
-        totalTime: researchData.researchTime,
-        remainingTime: researchData.researchTime,
+        totalTime: effectiveResearchTime,
+        remainingTime: effectiveResearchTime,
         commandContext
       };
 

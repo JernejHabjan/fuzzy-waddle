@@ -1,5 +1,6 @@
 import { emitQueueItemResource, recordQueueItemPaymentDenied } from "../../../data/emit-queue-item-resource";
 import Phaser from "phaser";
+import { resolveAiRuntimeTrainingTimeMs } from "../../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { OwnerComponent } from "../owner-component";
 import { getActorComponent } from "../../../data/actor-component";
@@ -246,11 +247,21 @@ export class ProductionComponent {
         return productionState;
       }
 
+      const effectiveProductionTime = resolveAiRuntimeTrainingTimeMs(
+        this.gameObject.scene?.game,
+        queueItem.actorName,
+        queueItem.costData.productionTime
+      );
+      const effectiveQueueItem: ProductionQueueItem =
+        effectiveProductionTime === queueItem.costData.productionTime
+          ? queueItem
+          : { ...queueItem, costData: { ...queueItem.costData, productionTime: effectiveProductionTime } };
+
       const unifiedItem: UnifiedQueueItem = {
         type: QueueItemType.Production,
-        productionData: queueItem,
-        totalTime: queueItem.costData.productionTime,
-        remainingTime: queueItem.costData.productionTime,
+        productionData: effectiveQueueItem,
+        totalTime: effectiveProductionTime,
+        remainingTime: effectiveProductionTime,
         commandContext
       };
 

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "evidenceKind": "runtime",
-  "scenarioIds": ["TECH-01", "TECH-02", "TECH-03", "TECH-04", "TECH-05", "TECH-06"],
-  "purpose": "Normal visible capabilities, beneficiary-scaled research, emergency spending and executable counter response.",
+  "scenarioIds": ["TECH-01", "TECH-03", "TECH-04", "TECH-06"],
+  "purpose": "Focused native technology proof for research completion, counter delivery, and armoured matchup damage; TECH-02 and TECH-05 run as map-free stateful component integrations.",
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
@@ -14,853 +14,53 @@
   "recipe": {
     "mapLabel": "AI Open Economy (test only)",
     "aiPlayerNumber": 2,
-    "simulationTimeScale": 100,
-    "checkpointTicks": [20, 200, 400, 700, 1000],
+    "simulationTimeScale": 1,
+    "fixedStepFrames": true,
+    "checkpointTicks": [2, 4, 21, 24, 25, 30, 35, 47, 69, 91],
     "variants": [
-      {
-        "id": "technology-small-army",
-        "executionKind": "focused_preset",
-        "role": "standalone",
-        "scenarioIds": ["TECH-01"],
-        "seed": 759900,
-        "aiFaction": "Tivara",
-        "humanFaction": "Skaduwee",
-        "difficulty": "Normal",
-        "presetWorld": {
-          "fixtureId": "technology-small-army",
-          "requireFactionRoster": true,
-          "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            }
-          ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
-          "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
-          ],
-          "controls": [],
-          "productionRallies": [],
-          "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
-          ],
-          "researchQueues": [],
-          "events": [],
-          "queues": []
-        }
-      },
       {
         "id": "technology-mass-army",
         "executionKind": "focused_preset",
         "role": "standalone",
         "scenarioIds": ["TECH-01"],
-        "seed": 759901,
+        "seed": 759922,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "Select by 2, pay and enqueue by 4, finish 1s (20-tick) research by 24, observe completion by 25.",
+        "checkpointTicks": [2, 4, 24, 25],
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "researchTimeMs": 1000
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 24
+        },
         "presetWorld": {
           "fixtureId": "technology-mass-army",
           "requireFactionRoster": true,
           "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            }
+            { "fixtureActorId": "worker", "actorName": "TivaraWorkerMale", "owner": 2, "position": { "x": 640, "y": 1100, "z": 0 } },
+            { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
+            { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
+            { "fixtureActorId": "army-0", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 640, "y": 736, "z": 0 } },
+            { "fixtureActorId": "army-1", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 704, "y": 736, "z": 0 } },
+            { "fixtureActorId": "army-2", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 768, "y": 736, "z": 0 } },
+            { "fixtureActorId": "army-3", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 832, "y": 736, "z": 0 } }
           ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
+          "resourceGrants": [],
           "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
+            { "playerNumber": 2, "amounts": { "food": 4000, "wood": 4000, "stone": 4000, "minerals": 4000 } }
           ],
           "controls": [],
           "productionRallies": [],
           "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+            { "fixtureActorId": "main-producer", "actorName": "Sandhold", "owner": 2 }
           ],
-          "researchQueues": [],
-          "events": [],
-          "queues": []
-        }
-      },
-      {
-        "id": "technology-emergency",
-        "executionKind": "focused_preset",
-        "role": "standalone",
-        "scenarioIds": ["TECH-02"],
-        "seed": 759902,
-        "aiFaction": "Tivara",
-        "humanFaction": "Skaduwee",
-        "difficulty": "Normal",
-        "presetWorld": {
-          "fixtureId": "technology-emergency",
-          "requireFactionRoster": true,
-          "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "attacker",
-              "actorName": "SkaduweeWarriorMale",
-              "owner": 1,
-              "position": {
-                "x": 960,
-                "y": 848,
-                "z": 0
-              }
-            }
-          ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
-          "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
-          ],
-          "controls": [],
-          "productionRallies": [],
-          "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+          "completedResearch": [
+            { "playerNumber": 2, "researchType": "tivaraSlingshotUpgradeLevel2" }
           ],
           "researchQueues": [],
           "events": [],
@@ -872,295 +72,39 @@
         "executionKind": "focused_preset",
         "role": "standalone",
         "scenarioIds": ["TECH-03"],
-        "seed": 759903,
+        "seed": 759924,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "Air-producer clue selects 1 counter by 2, pays by 4, trains 1s (20 ticks) by 24, captures by 25.",
+        "checkpointTicks": [2, 4, 24, 25],
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "trainingTimeMs": 1000,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 24
+        },
         "presetWorld": {
           "fixtureId": "technology-air-clue",
           "requireFactionRoster": true,
           "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "air-clue",
-              "actorName": "Owlery",
-              "owner": 1,
-              "position": {
-                "x": 1056,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "temple",
-              "actorName": "Temple",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1440,
-                "z": 0
-              }
-            }
+            { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
+            { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
+            { "fixtureActorId": "temple", "actorName": "Temple", "owner": 2, "position": { "x": 0, "y": 1440, "z": 0 } },
+            { "fixtureActorId": "air-clue", "actorName": "Owlery", "owner": 1, "position": { "x": 1056, "y": 800, "z": 0 } }
           ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
+          "resourceGrants": [],
           "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
+            { "playerNumber": 2, "amounts": { "food": 4000, "wood": 4000, "stone": 4000, "minerals": 4000 } }
           ],
           "controls": [],
           "productionRallies": [],
           "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+            { "fixtureActorId": "main-producer", "actorName": "Sandhold", "owner": 2 }
           ],
           "researchQueues": [],
           "events": [],
@@ -1172,295 +116,39 @@
         "executionKind": "focused_preset",
         "role": "standalone",
         "scenarioIds": ["TECH-04"],
-        "seed": 759904,
+        "seed": 759925,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "Single flyer control selects 1 counter by 2, pays by 4, trains 1s (20 ticks) by 24, captures by 25.",
+        "checkpointTicks": [2, 4, 24, 25],
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "trainingTimeMs": 1000,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 24
+        },
         "presetWorld": {
           "fixtureId": "technology-air-one",
           "requireFactionRoster": true,
           "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-0",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1000,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "temple",
-              "actorName": "Temple",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1440,
-                "z": 0
-              }
-            }
+            { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
+            { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
+            { "fixtureActorId": "temple", "actorName": "Temple", "owner": 2, "position": { "x": 0, "y": 1440, "z": 0 } },
+            { "fixtureActorId": "flyer-0", "actorName": "SkaduweeOwl", "owner": 1, "position": { "x": 1000, "y": 736, "z": 0 } }
           ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
+          "resourceGrants": [],
           "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
+            { "playerNumber": 2, "amounts": { "food": 4000, "wood": 4000, "stone": 4000, "minerals": 4000 } }
           ],
           "controls": [],
           "productionRallies": [],
           "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+            { "fixtureActorId": "main-producer", "actorName": "Sandhold", "owner": 2 }
           ],
           "researchQueues": [],
           "events": [],
@@ -1472,691 +160,45 @@
         "executionKind": "focused_preset",
         "role": "standalone",
         "scenarioIds": ["TECH-03", "TECH-04"],
-        "seed": 759905,
+        "seed": 759925,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "Shared 4-flyer counterforce delivery: 2 select + 4 x (2 admit + 20 train) + 1 capture = 91; per-job deadlines 25, 47, 69, 91.",
+        "checkpointTicks": [2, 4, 25, 47, 69, 91],
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "trainingTimeMs": 1000,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 91
+        },
         "presetWorld": {
           "fixtureId": "technology-air-four",
           "requireFactionRoster": true,
           "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-0",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1000,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-1",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1064,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-2",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1000,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-3",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1064,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "temple",
-              "actorName": "Temple",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1440,
-                "z": 0
-              }
-            }
+            { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
+            { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
+            { "fixtureActorId": "temple", "actorName": "Temple", "owner": 2, "position": { "x": 0, "y": 1440, "z": 0 } },
+            { "fixtureActorId": "flyer-0", "actorName": "SkaduweeOwl", "owner": 1, "position": { "x": 1000, "y": 736, "z": 0 } },
+            { "fixtureActorId": "flyer-1", "actorName": "SkaduweeOwl", "owner": 1, "position": { "x": 1064, "y": 736, "z": 0 } },
+            { "fixtureActorId": "flyer-2", "actorName": "SkaduweeOwl", "owner": 1, "position": { "x": 1000, "y": 800, "z": 0 } },
+            { "fixtureActorId": "flyer-3", "actorName": "SkaduweeOwl", "owner": 1, "position": { "x": 1064, "y": 800, "z": 0 } }
           ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
+          "resourceGrants": [],
           "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
+            { "playerNumber": 2, "amounts": { "food": 4000, "wood": 4000, "stone": 4000, "minerals": 4000 } }
           ],
           "controls": [],
           "productionRallies": [],
           "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+            { "fixtureActorId": "main-producer", "actorName": "Sandhold", "owner": 2 }
           ],
           "researchQueues": [],
           "events": [],
-          "queues": []
-        }
-      },
-      {
-        "id": "technology-air-withdrawn",
-        "executionKind": "focused_preset",
-        "role": "standalone",
-        "scenarioIds": ["TECH-05"],
-        "seed": 759906,
-        "aiFaction": "Tivara",
-        "humanFaction": "Skaduwee",
-        "difficulty": "Normal",
-        "presetWorld": {
-          "fixtureId": "technology-air-withdrawn",
-          "requireFactionRoster": true,
-          "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-0",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1000,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-1",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1064,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-2",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1000,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "flyer-3",
-              "actorName": "SkaduweeOwl",
-              "owner": 1,
-              "position": {
-                "x": 1064,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "temple",
-              "actorName": "Temple",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1440,
-                "z": 0
-              }
-            }
-          ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
-          "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
-          ],
-          "controls": [],
-          "productionRallies": [],
-          "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
-          ],
-          "researchQueues": [],
-          "events": [
-            {
-              "id": "flyer-loss-0",
-              "tick": 500,
-              "kind": "destroy_owned_actor",
-              "owner": 1,
-              "objectName": "SkaduweeOwl",
-              "fixtureActorId": "flyer-0"
-            },
-            {
-              "id": "flyer-loss-1",
-              "tick": 500,
-              "kind": "destroy_owned_actor",
-              "owner": 1,
-              "objectName": "SkaduweeOwl",
-              "fixtureActorId": "flyer-1"
-            },
-            {
-              "id": "flyer-loss-2",
-              "tick": 500,
-              "kind": "destroy_owned_actor",
-              "owner": 1,
-              "objectName": "SkaduweeOwl",
-              "fixtureActorId": "flyer-2"
-            },
-            {
-              "id": "flyer-loss-3",
-              "tick": 500,
-              "kind": "destroy_owned_actor",
-              "owner": 1,
-              "objectName": "SkaduweeOwl",
-              "fixtureActorId": "flyer-3"
-            }
-          ],
           "queues": []
         }
       },
@@ -2165,295 +207,41 @@
         "executionKind": "focused_preset",
         "role": "standalone",
         "scenarioIds": ["TECH-06"],
-        "seed": 759907,
+        "seed": 759927,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "Ranged available: decide by 2, apply by 4, TivaraSlingshot fire delay 1000ms (20 ticks) + 160px/700px/s flight (5 ticks) + 1 capture + 5 margin = 35.",
+        "checkpointTicks": [2, 4, 30, 35],
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 35
+        },
         "presetWorld": {
           "fixtureId": "technology-matchup",
           "requireFactionRoster": true,
           "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraSlingshotFemale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "attacker",
-              "actorName": "FrostForge",
-              "owner": 1,
-              "position": {
-                "x": 960,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "temple",
-              "actorName": "Temple",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1440,
-                "z": 0
-              }
-            }
+            { "fixtureActorId": "worker", "actorName": "TivaraWorkerMale", "owner": 2, "position": { "x": 640, "y": 1100, "z": 0 } },
+            { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
+            { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
+            { "fixtureActorId": "temple", "actorName": "Temple", "owner": 2, "position": { "x": 0, "y": 1440, "z": 0 } },
+            { "fixtureActorId": "army-0", "actorName": "TivaraSlingshotFemale", "owner": 2, "position": { "x": 800, "y": 800, "z": 0 } },
+            { "fixtureActorId": "army-1", "actorName": "TivaraSlingshotFemale", "owner": 2, "position": { "x": 800, "y": 864, "z": 0 } },
+            { "fixtureActorId": "attacker", "actorName": "FrostForge", "owner": 1, "position": { "x": 960, "y": 848, "z": 0 } }
           ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
+          "resourceGrants": [],
           "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
+            { "playerNumber": 2, "amounts": { "food": 4000, "wood": 4000, "stone": 4000, "minerals": 4000 } }
           ],
           "controls": [],
           "productionRallies": [],
           "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+            { "fixtureActorId": "main-producer", "actorName": "Sandhold", "owner": 2 }
           ],
           "researchQueues": [],
           "events": [],
@@ -2469,281 +257,37 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
+        "deadlineRationale": "Ranged unavailable (no Temple): decide by 2, apply by 4, approach (2 ticks) + TivaraMace fire 200ms (4) + hit 500ms (10); observe the native approach and impact through tick 60.",
+        "checkpointTicks": [2, 4, 21, 25, 40, 60],
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 60
+        },
         "presetWorld": {
           "fixtureId": "technology-matchup-unavailable",
           "requireFactionRoster": true,
+          "disallowedActors": [{ "playerNumber": 2, "actorName": "TivaraSlingshotFemale" }],
           "actors": [
-            {
-              "fixtureActorId": "producer",
-              "actorName": "AnkGuard",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 848,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "field",
-              "actorName": "Field",
-              "owner": 2,
-              "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "wood-deposit",
-              "actorName": "WorkMill",
-              "owner": 2,
-              "position": {
-                "x": 480,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-1",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-2",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 480,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 680,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 720,
-                "y": 600,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing-extra",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 1000,
-                "y": 1056,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-0",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-1",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-2",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-3",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 736,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-4",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-5",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-6",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-7",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 832,
-                "y": 800,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-8",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-9",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "army-10",
-              "actorName": "TivaraMacemanMale",
-              "owner": 2,
-              "position": {
-                "x": 768,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "attacker",
-              "actorName": "FrostForge",
-              "owner": 1,
-              "position": {
-                "x": 960,
-                "y": 848,
-                "z": 0
-              }
-            }
+            { "fixtureActorId": "worker", "actorName": "TivaraWorkerMale", "owner": 2, "position": { "x": 640, "y": 1100, "z": 0 } },
+            { "fixtureActorId": "producer", "actorName": "AnkGuard", "owner": 2, "position": { "x": 800, "y": 848, "z": 0 } },
+            { "fixtureActorId": "housing", "actorName": "Olival", "owner": 2, "position": { "x": 800, "y": 1056, "z": 0 } },
+            { "fixtureActorId": "army-0", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 896, "y": 800, "z": 0 } },
+            { "fixtureActorId": "army-1", "actorName": "TivaraMacemanMale", "owner": 2, "position": { "x": 896, "y": 864, "z": 0 } },
+            { "fixtureActorId": "attacker", "actorName": "FrostForge", "owner": 1, "position": { "x": 960, "y": 848, "z": 0 } }
           ],
-          "resourceGrants": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 1000,
-                "wood": 1000,
-                "stone": 1000,
-                "minerals": 1000
-              }
-            }
-          ],
+          "resourceGrants": [],
           "resourceStarts": [
-            {
-              "playerNumber": 2,
-              "amounts": {
-                "food": 4000,
-                "wood": 4000,
-                "stone": 4000,
-                "minerals": 4000
-              }
-            }
+            { "playerNumber": 2, "amounts": { "food": 4000, "wood": 4000, "stone": 4000, "minerals": 4000 } }
           ],
           "controls": [],
           "productionRallies": [],
           "existingActorBindings": [
-            {
-              "fixtureActorId": "main-producer",
-              "actorName": "Sandhold",
-              "owner": 2
-            }
+            { "fixtureActorId": "main-producer", "actorName": "Sandhold", "owner": 2 }
           ],
           "researchQueues": [],
           "events": [],
@@ -2754,20 +298,13 @@
   },
   "assertions": {
     "TECH-01": {
-      "maximumTick": 1000,
-      "minimumDecisions": 10,
+      "maximumTick": 25,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredTechnologyContracts": {
-        "technology-small-army": {
-          "latestTick": 1000,
-          "branch": "small_army",
-          "productObjectName": "TivaraMacemanMale",
-          "researchType": "tivaraMacemanUpgradeLevel2",
-          "minimumBeneficiaries": 4
-        },
         "technology-mass-army": {
-          "latestTick": 1000,
+          "latestTick": 25,
           "branch": "mass_army",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2775,29 +312,14 @@
         }
       }
     },
-    "TECH-02": {
-      "maximumTick": 1000,
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
-      "requiredAiFactions": ["Tivara"],
-      "requiredTechnologyContracts": {
-        "technology-emergency": {
-          "latestTick": 1000,
-          "branch": "emergency",
-          "productObjectName": "TivaraMacemanMale",
-          "researchType": "tivaraMacemanUpgradeLevel2",
-          "minimumBeneficiaries": 4
-        }
-      }
-    },
     "TECH-03": {
-      "maximumTick": 1000,
-      "minimumDecisions": 10,
+      "maximumTick": 91,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredTechnologyContracts": {
         "technology-air-clue": {
-          "latestTick": 1000,
+          "latestTick": 25,
           "branch": "air_clue",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2805,7 +327,7 @@
           "counterCount": 1
         },
         "technology-air-four": {
-          "latestTick": 1000,
+          "latestTick": 91,
           "branch": "air_mass",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2815,13 +337,13 @@
       }
     },
     "TECH-04": {
-      "maximumTick": 1000,
-      "minimumDecisions": 10,
+      "maximumTick": 91,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredTechnologyContracts": {
         "technology-air-one": {
-          "latestTick": 1000,
+          "latestTick": 25,
           "branch": "air_mass",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2829,7 +351,7 @@
           "counterCount": 1
         },
         "technology-air-four": {
-          "latestTick": 1000,
+          "latestTick": 91,
           "branch": "air_mass",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2838,31 +360,14 @@
         }
       }
     },
-    "TECH-05": {
-      "maximumTick": 1000,
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
-      "requiredAiFactions": ["Tivara"],
-      "requiredTechnologyContracts": {
-        "technology-air-withdrawn": {
-          "latestTick": 1000,
-          "branch": "stale_counter",
-          "productObjectName": "TivaraMacemanMale",
-          "researchType": "tivaraMacemanUpgradeLevel2",
-          "minimumBeneficiaries": 4,
-          "counterCount": 4,
-          "withdrawnTick": 500
-        }
-      }
-    },
     "TECH-06": {
-      "maximumTick": 1000,
-      "minimumDecisions": 10,
+      "maximumTick": 60,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredTechnologyContracts": {
         "technology-matchup": {
-          "latestTick": 1000,
+          "latestTick": 35,
           "branch": "matchup",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2870,7 +375,7 @@
           "requiredRangedAlternative": true
         },
         "technology-matchup-unavailable": {
-          "latestTick": 1000,
+          "latestTick": 60,
           "branch": "matchup",
           "productObjectName": "TivaraMacemanMale",
           "researchType": "tivaraMacemanUpgradeLevel2",
@@ -2879,5 +384,6 @@
         }
       }
     }
-  }
+  },
+  "deliberatelyBrokenOracle": "accept_research_or_counter_intent_without_native_completion_or_damage"
 }

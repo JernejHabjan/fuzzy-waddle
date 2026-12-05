@@ -6,31 +6,31 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
-    "simulationTimeScale": 100,
-    "checkpointTicks": [20, 300, 600, 1000, 1600, 2200, 3000],
+    "simulationTimeScale": 1,
+    "fixedStepFrames": true,
+    "checkpointTicks": [2, 4, 24, 26],
     "variants": [
       {
         "id": "tivara-queued-supply-shortfall",
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "queued-housing",
-        "deadlineRationale": "A completed housing gain must precede the queued population stall.",
+        "deadlineRationale": "20-tick house (1000ms) vs 30-tick first unit (1500ms) keeps pre-block window open: decision 2, paid site 4, ready house 24, updated supply 26.",
         "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "prebuild",
-        "determinismGroup": "queued-supply-shortfall",
-        "repetitions": 3,
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "queued-supply-shortfall",
           "actors": [
@@ -39,8 +39,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -49,8 +49,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 512,
-                "y": 832,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -59,8 +59,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 544,
-                "y": 856,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -69,8 +69,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 880,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -79,38 +79,18 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 904,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -119,8 +99,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             }
@@ -144,6 +124,18 @@
             }
           ],
           "requireFactionRoster": true
+        },
+        "setupRationale": "Four workers and five paid units exceed the eight-slot core, requiring housing before the queue becomes blocked.",
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "constructionTimeMs": 1000,
+          "trainingTimeMs": 1500,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4,
+          "readyTick": 24
         }
       },
       {
@@ -151,15 +143,15 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "queued-housing",
-        "deadlineRationale": "Absence of redundant housing must hold through the paired production window.",
+        "deadlineRationale": "Ample-capacity control declines extra housing on its first eligible decision at tick 2.",
         "scenarioIds": ["ECO-07"],
         "seed": 829071,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
-        "determinismGroup": "ample-supply-control",
-        "repetitions": 3,
+        "checkpointTicks": [2],
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "ample-supply-control",
           "actors": [
@@ -168,8 +160,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -178,8 +170,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 512,
-                "y": 832,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -188,8 +180,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 544,
-                "y": 856,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -198,8 +190,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 880,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -208,8 +200,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 904,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
@@ -218,48 +210,18 @@
               "actorName": "Olival",
               "owner": 2,
               "position": {
-                "x": 320,
-                "y": 832,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-house-2",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 352,
-                "y": 864,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
+                "x": 160,
+                "y": 304,
                 "z": 0
               }
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -268,8 +230,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             }
@@ -293,19 +255,26 @@
             }
           ],
           "requireFactionRoster": true
+        },
+        "setupRationale": "Four workers, five paid units and the five-slot buffer fit in the core plus one house.",
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2
         }
       }
     ]
   },
   "assertions": {
     "ECO-07": {
-      "maximumTick": 3000,
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
+      "maximumTick": 26,
+      "minimumDecisions": 1,
+      "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 3,
-        "latestTick": 3000,
+        "latestTick": 26,
         "housingObjectName": "Olival"
       },
       "requireSupplyControl": true

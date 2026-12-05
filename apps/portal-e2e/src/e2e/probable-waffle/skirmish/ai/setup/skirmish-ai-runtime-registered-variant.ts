@@ -1,4 +1,4 @@
-import type { Browser } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import type { AiRuntimeProductionSnapshot } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-snapshot";
 import type { RuntimeFixture } from "../contracts/skirmish-ai-runtime-fixture";
 import type { RuntimeVariant } from "./skirmish-ai-runtime-variant";
@@ -26,13 +26,17 @@ import { runNativeReproVariant } from "../reproduction/incident/skirmish-ai-nati
 import { nativeEvidenceCheckpoints } from "../evaluation/scenario/skirmish-ai-native-proof-window";
 import { evaluateRuntimeVariant } from "../evaluation/controls/skirmish-ai-runtime-variant-evaluation";
 import type { RuntimeNativeEvidenceProbe } from "../runner/skirmish-ai-runtime-native-evidence-probe";
+import {
+  reviewedRecoveryReservationBranches, reviewedRecoveryReservationProofTick
+} from "./skirmish-ai-reviewed-recovery-reservation-worlds";
 
 /** The existing runner owns the match. Bound cases additionally arm/read the same observer for the real human opponent. */
 export async function runRegisteredRuntimeVariant(
   browser: Browser,
   fixture: RuntimeFixture,
   variant: RuntimeVariant,
-  request: RuntimeRequest
+  request: RuntimeRequest,
+  focusedPage?: Page
 ) {
   for (const id of ["DBG-01", "DBG-03"]) {
     const branch = fixture.assertions[id]?.requiredNativeScenario?.branchByVariant[variant.id];
@@ -78,7 +82,8 @@ export async function runRegisteredRuntimeVariant(
   const parityBranch = fixture.assertions["DBG-06"]?.requiredNativeScenario?.branchByVariant[variant.id];
   const id = fixture.scenarioIds.length === 1 ? fixture.scenarioIds[0] : undefined;
   const assertion = id && request.scenarioIds.includes(id) ? fixture.assertions[id] : undefined;
-  const checkpoints = id && assertion ? nativeEvidenceCheckpoints(id, fixture, variant) : undefined;
+  const reviewedFocused = id !== undefined && !!reviewedRecoveryReservationBranches(id);
+  const checkpoints = id && assertion && !reviewedFocused ? nativeEvidenceCheckpoints(id, fixture, variant) : undefined;
   const nativeEvidence: RuntimeNativeEvidenceProbe | undefined =
     id && assertion && contract && checkpoints !== undefined
       ? {
@@ -122,7 +127,10 @@ export async function runRegisteredRuntimeVariant(
           if (index === -1) {
             if (debugBranch) await armNativeDebugComparison(page);
             if (parityBranch) await armNativeDebugParity(page, request.sourceRevision, request.dirtySourceDigest);
-            await captureRuntimeHumanAuthority(page, contract.humanPlayerNumber, contract.latestTick);
+            const proofTick = reviewedFocused ? reviewedRecoveryReservationProofTick(variant) : contract.latestTick;
+            if (proofTick === undefined || !Number.isSafeInteger(proofTick) || proofTick <= 0)
+              throw new Error(`runtime_variant_capture_deadline_missing:${variant.id}`);
+            await captureRuntimeHumanAuthority(page, contract.humanPlayerNumber, proofTick);
             for (const player of variant.additionalAiPlayers ?? [])
               await captureRuntimeProductionAuthority(page, player.playerNumber, contract.latestTick, true);
           }
@@ -179,7 +187,8 @@ export async function runRegisteredRuntimeVariant(
     undefined,
     undefined,
     undefined,
-    nativeEvidence
+    nativeEvidence,
+    focusedPage
   );
   return contract
     ? {

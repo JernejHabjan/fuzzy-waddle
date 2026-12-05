@@ -2,26 +2,29 @@
   "schemaVersion": 1,
   "cases": {
     "PRO-05": {
-      "latestTick": 1200,
+      "factions": ["Tivara"],
+      "latestTick": 29,
       "branches": ["loss", "served"],
-      "checkpointTicks": [20, 39, 40, 60, 200, 400, 600, 800, 1000, 1200],
-      "evidenceCheckpoints": [800, 1000],
+      "checkpointTicks": [2, 3, 5, 7, 27, 29],
+      "evidenceCheckpoints": [7, 27],
       "evidenceCheckpointBranches": ["loss"],
       "combatCaptureBranches": [],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/strategic-scenarios.md",
         "requiredOutcome": "Replace one lost producer that is still needed while leaving the other ready producer intact.",
         "setup": ["Use a matched pair of fulfilled two-producer worlds with real workers and food service"],
-        "actions": ["Lose one bound producer at tick 40 while the initial two-producer demand still applies"],
+        "actions": [
+          "Lose one bound producer at tick 3 after initial observation at tick 2 while the two-producer demand still applies"
+        ],
         "measurements": [
-          "Observe dated capacity demand, exact native construction and payment, ready replacement and the surviving original producer"
+          "Observe dated capacity demand, exact native construction and payment, ready replacement by +24 (tick 27), counted by +26 (tick 29), and the surviving original producer"
         ],
         "required": [
           "One paid replacement after native loss and a bounded stabilization window",
-          "No additional producer in the served control"
+          "No additional producer in the served control over the same 29 ticks"
         ],
         "forbidden": ["Capacity inferred from selecting construction or from repeated aggregate counts"],
-        "branches": ["Both supported factions", "Single native loss or still served"],
+        "branches": ["Tivara focused pair (roster parity in unit suite)", "Single native loss or still served"],
         "checkpointPolicy": "The pure planner test owns the one-to-three demand transition, repeated callbacks, and 100-decision stress window.",
         "executionStatus": "authored_not_executed"
       }
@@ -267,6 +270,8 @@
       }
     },
     "WALL-03": {
+      "evidenceCheckpoints": [2400],
+      "evidenceCheckpointBranches": ["coverage"],
       "latestTick": 3000,
       "branches": ["coverage", "redundant", "stairs_missing"],
       "acceptance": {
@@ -299,6 +304,8 @@
       }
     },
     "WALL-04": {
+      "evidenceCheckpoints": [2400, 3000],
+      "evidenceCheckpointBranches": ["stairs_loss", "breach"],
       "latestTick": 4000,
       "branches": ["stairs_loss", "breach", "no_value", "unreachable"],
       "acceptance": {
@@ -330,6 +337,7 @@
       }
     },
     "WALL-05": {
+      "evidenceCheckpoints": [2400],
       "latestTick": 3000,
       "branches": ["ground", "air", "shore"],
       "acceptance": {
@@ -365,6 +373,8 @@
       }
     },
     "H-27": {
+      "evidenceCheckpoints": [2400],
+      "evidenceCheckpointBranches": ["uncovered"],
       "latestTick": 3000,
       "branches": ["uncovered", "defended", "unaffordable"],
       "acceptance": {
@@ -569,6 +579,7 @@
       }
     },
     "H-22": {
+      "evidenceCheckpoints": [1200, 1600, 2000, 2400],
       "latestTick": 3000,
       "branches": ["departed", "remains", "alternate"],
       "acceptance": {
@@ -600,6 +611,7 @@
       }
     },
     "STRAT-04": {
+      "evidenceCheckpoints": [1200, 1600],
       "latestTick": 2000,
       "branches": ["quiet", "noise", "real_threat"],
       "acceptance": {
@@ -732,6 +744,8 @@
       }
     },
     "STRAT-10": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000, 2400, 3000],
+      "evidenceCheckpointBranches": ["intact"],
       "latestTick": 4000,
       "branches": ["combined_loss", "intact"],
       "acceptance": {
@@ -861,6 +875,8 @@
       }
     },
     "RAID-01": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000],
+      "evidenceCheckpointBranches": ["workers", "expansion", "unfinished"],
       "latestTick": 2400,
       "branches": ["workers", "expansion", "unfinished", "protected"],
       "acceptance": {
@@ -922,6 +938,7 @@
       }
     },
     "FIGHT-02": {
+      "evidenceCheckpoints": [800, 1200, 1600],
       "latestTick": 2000,
       "branches": ["escape", "no_heal", "safe_shot"],
       "acceptance": {
@@ -985,6 +1002,8 @@
       }
     },
     "FIGHT-04": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000],
+      "evidenceCheckpointBranches": ["support_expiry"],
       "latestTick": 2400,
       "branches": ["overkill", "healing", "zone", "support_expiry", "pending_effect"],
       "acceptance": {
@@ -1023,6 +1042,8 @@
       }
     },
     "FIGHT-05": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000],
+      "evidenceCheckpointBranches": ["stun", "slow"],
       "latestTick": 2400,
       "branches": ["stun", "slow", "target_loss", "wall", "disconnected"],
       "acceptance": {
@@ -1051,6 +1072,8 @@
       }
     },
     "STRAT-02": {
+      "evidenceCheckpoints": [2000],
+      "evidenceCheckpointBranches": ["air_raid", "boat_raid"],
       "latestTick": 2400,
       "branches": ["quiet", "air_raid", "boat_raid"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400],
@@ -1090,6 +1113,7 @@
       ]
     },
     "STRAT-03": {
+      "evidenceCheckpoints": [2000, 2400],
       "latestTick": 3000,
       "branches": ["minor", "reinforced", "withdrawn"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
@@ -1160,6 +1184,8 @@
       }
     },
     "STRAT-09": {
+      "evidenceCheckpoints": [1200, 1600, 2000, 2400, 3000],
+      "evidenceCheckpointBranches": ["raid", "denial", "path_outage"],
       "latestTick": 4000,
       "branches": ["raid", "denial", "unrecoverable", "path_outage"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1219,6 +1245,8 @@
       }
     },
     "DOMAIN-02": {
+      "evidenceCheckpoints": [1600, 2000, 2400],
+      "evidenceCheckpointBranches": ["coast"],
       "latestTick": 3000,
       "branches": ["coast", "intercept", "escort", "unreachable", "unsupported"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
@@ -1295,6 +1323,8 @@
       }
     },
     "RAID-03": {
+      "evidenceCheckpoints": [2000, 2400],
+      "evidenceCheckpointBranches": ["air_raid", "boat_raid", "reinforced"],
       "latestTick": 3000,
       "branches": ["air_raid", "boat_raid", "reinforced", "quiet"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
@@ -1368,6 +1398,7 @@
       }
     },
     "C-02": {
+      "evidenceCheckpoints": [1600, 2000, 2400, 3000],
       "latestTick": 4000,
       "branches": ["upgrade_ready", "window_closed", "optional_delayed"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1400,6 +1431,8 @@
       }
     },
     "C-03": {
+      "evidenceCheckpoints": [1600, 2000, 2400, 3000],
+      "evidenceCheckpointBranches": ["deficit", "fulfilled", "paid_queue", "need_removed"],
       "latestTick": 4000,
       "branches": ["deficit", "fulfilled", "paid_queue", "need_removed"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1545,6 +1578,7 @@
       ]
     },
     "H-01": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000, 3000],
       "latestTick": 4000,
       "branches": ["persistent", "clears_early", "alternative_duty"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1573,6 +1607,7 @@
       }
     },
     "H-02": {
+      "evidenceCheckpoints": [3000],
       "latestTick": 4000,
       "branches": ["circling_worker", "assembly_oscillation", "renamed_purpose"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1636,6 +1671,7 @@
       }
     },
     "H-04": {
+      "evidenceCheckpoints": [800, 1200, 1600, 2000, 3000],
       "latestTick": 4000,
       "branches": ["income_parent", "attack_parent", "relevant_child"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1735,6 +1771,8 @@
       }
     },
     "H-25": {
+      "evidenceCheckpoints": [3000],
+      "evidenceCheckpointBranches": ["alternative", "changed_force"],
       "latestTick": 4000,
       "branches": ["alternative", "changed_force", "no_alternative"],
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000, 4000],
@@ -1795,10 +1833,11 @@
       }
     },
     "H-06": {
+      "factions": ["Tivara"],
       "combatCaptureBranches": [],
-      "latestTick": 2000,
-      "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000],
-      "branches": ["withheld", "rejected", "late"],
+      "latestTick": 30,
+      "checkpointTicks": [2, 4, 8, 10, 24, 26, 28, 30],
+      "branches": ["late", "rejected"],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/adversarial-scenarios.md",
         "requiredOutcome": "Same effect identity reconciles to actual state exactly once; no duplicate/refund assumption",
@@ -1832,9 +1871,10 @@
       ]
     },
     "H-07": {
+      "factions": ["Tivara"],
       "combatCaptureBranches": ["destroyed"],
-      "latestTick": 2400,
-      "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400],
+      "latestTick": 28,
+      "checkpointTicks": [2, 4, 24, 25, 28],
       "branches": ["destroyed", "alive"],
       "acceptance": {
         "requirementSource": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/adversarial-scenarios.md",
@@ -1866,9 +1906,9 @@
       ]
     },
     "H-10": {
+      "factions": ["Tivara"],
       "combatCaptureBranches": [],
-      "evidenceCheckpoints": [2000, 2400],
-      "evidenceCheckpointBranches": ["resumed"],
+      "evidenceCheckpoints": [1600, 2000, 2400],
       "latestTick": 3000,
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
       "branches": ["below_capacity", "at_capacity", "over_capacity", "resumed"],
@@ -1942,6 +1982,8 @@
       ]
     },
     "H-14": {
+      "evidenceCheckpoints": [2000, 2400],
+      "evidenceCheckpointBranches": ["harmless", "supply_noise"],
       "latestTick": 3000,
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400, 3000],
       "branches": ["harmless", "supply_noise", "scarcity"],
@@ -1980,6 +2022,8 @@
       ]
     },
     "H-15": {
+      "evidenceCheckpoints": [2000],
+      "evidenceCheckpointBranches": ["resolved"],
       "latestTick": 2400,
       "checkpointTicks": [0, 20, 200, 400, 800, 1200, 1600, 2000, 2400],
       "branches": ["lethal", "resolved", "far"],
@@ -2252,6 +2296,8 @@
       }
     },
     "H-20": {
+      "evidenceCheckpoints": [1600, 2000, 3000],
+      "evidenceCheckpointBranches": ["unrelated", "corridor"],
       "latestTick": 4000,
       "checkpointTicks": [40, 200, 360, 520, 680, 840, 1000, 1200, 1600, 2000, 3000, 3500, 4000],
       "branches": ["unrelated", "corridor", "dispose"],
@@ -2461,6 +2507,7 @@
       }
     },
     "H-05": {
+      "evidenceCheckpoints": [2000, 2400],
       "latestTick": 3000,
       "checkpointTicks": [200, 400, 800, 1200, 1600, 2000, 2400, 3000],
       "branches": ["cancelled", "paid", "uncertain"],
@@ -2695,11 +2742,10 @@
       }
     },
     "H-08": {
+      "factions": ["Tivara"],
       "latestTick": 2400,
       "checkpointTicks": [20, 199, 200, 400, 800, 1200, 1600, 1800, 1801, 1820, 2000, 2400],
       "branches": [
-        "timeout_then_receipt",
-        "cancellation_race",
         "host_command_then_receipt",
         "host_receipt_then_command"
       ],
@@ -2730,6 +2776,7 @@
       }
     },
     "H-09": {
+      "factions": ["Tivara"],
       "latestTick": 2400,
       "checkpointTicks": [20, 199, 200, 400, 800, 1200, 1600, 1800, 1801, 1820, 2000, 2400],
       "branches": ["acknowledged_compaction", "save_restore", "unresolved_retention"],

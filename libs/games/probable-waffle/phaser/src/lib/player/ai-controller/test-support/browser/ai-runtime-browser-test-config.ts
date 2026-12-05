@@ -7,8 +7,9 @@ import { isAiRuntimeBrowserTestConfig } from "./validate-ai-runtime-browser-test
 import { armAiRuntimeIncidentCaptureProbe } from "../reproduction/ai-runtime-incident-capture-probe";
 import { captureAiRuntimeArtifact } from "../harness/capture/capture-ai-runtime-artifact";
 
-export const AI_RUNTIME_BROWSER_TEST_CONFIG_KEY = "fuzzy-waddle:ai-runtime-browser-test";
-export const AI_RUNTIME_BROWSER_TEST_HOST_KEY = "__fuzzyWaddleAiRuntimeBrowserTest";
+import { AI_RUNTIME_BROWSER_TEST_CONFIG_KEY, AI_RUNTIME_BROWSER_TEST_HOST_KEY } from "./ai-runtime-browser-test-keys";
+
+export { AI_RUNTIME_BROWSER_TEST_CONFIG_KEY, AI_RUNTIME_BROWSER_TEST_HOST_KEY };
 
 export type { AiRuntimeBrowserInitialState } from "./ai-runtime-browser-initial-state";
 export {
@@ -40,14 +41,19 @@ export function readAiRuntimeBrowserTestConfig(
   }
 }
 
-export function publishAiRuntimeBrowserTestHost(game: Phaser.Game, config: AiRuntimeBrowserTestConfig, interactive = false): void {
+export function publishAiRuntimeBrowserTestHost(
+  game: Phaser.Game,
+  config: AiRuntimeBrowserTestConfig,
+  interactive = false
+): void {
   window[AI_RUNTIME_BROWSER_TEST_HOST_KEY] = {
     schemaVersion: 1,
     config,
     ...(interactive ? { interactive: true } : {}),
     game,
     initialStateByPlayer: {},
-    captureRuntimeArtifact: (playerNumber, tick, provenance) => captureAiRuntimeArtifact(game, playerNumber, tick, provenance),
+    captureRuntimeArtifact: (playerNumber, tick, provenance) =>
+      captureAiRuntimeArtifact(game, playerNumber, tick, provenance),
     armIncidentCaptureProbe: (sourceRevision, dirtySourceDigest) => {
       const scene = game.scene.getScenes(true).find((entry) => entry.scene.key.startsWith("Map"));
       if (!scene) throw new Error("native_incident_scene_missing");

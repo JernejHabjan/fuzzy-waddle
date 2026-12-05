@@ -1,6 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { canonicalNativePairValue } from "./skirmish-ai-native-scenario-pairs";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
+import { nativeH12OrderMatches, nativeH12PairFailures } from "./skirmish-ai-native-h12-pair";
+
+test("H-12 cannot certify a missing paired world", () => {
+  expect(nativeH12PairFailures(undefined, undefined, 20)).toEqual(["bundles_paired_world_missing"]);
+});
+
+test("H-12 pair requires the actual two intents in an exact opposite-order permutation", () => {
+  const order = { playerNumber: 2 as const, tick: 20, managerId: "arbitration", order: "reverse" as const,
+    before: ["field", "other", "producer"], after: ["producer", "other", "field"] };
+  expect(nativeH12OrderMatches(order, "reverse", "field", "producer")).toBe(true);
+  expect(nativeH12OrderMatches(order, "forward", "field", "producer")).toBe(false);
+  expect(nativeH12OrderMatches({ ...order, after: order.before }, "reverse", "field", "producer")).toBe(false);
+  expect(nativeH12OrderMatches({ ...order, before: ["field", "field"], after: ["field", "field"] },
+    "reverse", "field", "producer")).toBe(false);
+  expect(nativeH12OrderMatches(order, "reverse", "field", "missing")).toBe(false);
+});
 
 test("native hidden-pair canonicalization ignores fixture names embedded in queued IDs", () => {
   const make = (actorId: string, branch: string) => {

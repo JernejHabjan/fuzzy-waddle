@@ -7,6 +7,20 @@ import { readNativeScenarioFixture } from "../../registration/read-native-scenar
 import { validNativeScenarioFixture } from "../skirmish-runtime-native-scenario-fixture.ts";
 import { producer, tile } from "../../worlds/native-scenario-worlds.ts";
 
+test("classic proof checkpoints follow the authored window closure and mission removal", () => {
+  for (const id of ["C-02", "C-03"]) {
+    const binding = nativeScenarioBindings.cases[id];
+    const fixture = nativeScenarioFixture(id);
+    assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 2400, 3000]);
+    if (id === "C-03")
+      assert.deepEqual(binding.evidenceCheckpointBranches, ["deficit", "fulfilled", "paid_queue", "need_removed"]);
+    for (const variant of fixture.recipe.variants) {
+      assert.ok(variant.presetWorld.controls.every((control) => control.applicationTick < 1600));
+      assert.ok(variant.presetWorld.events.every((event) => event.tick < 1600));
+    }
+  }
+});
+
 test("all native bindings retain their full branches and original acceptance obligations", () => {
   const ids = Object.keys(nativeScenarioBindings.cases);
   assert.equal(ids.length, 85);
@@ -49,6 +63,21 @@ test("C-01 funds all four pre-tick infantry queue commands before the post-queue
     );
     assert.ok(variant.presetWorld.controls.every((control) => control.requestTick <= 200), variant.id);
   }
+});
+
+test("DOMAIN-02 checks the coastal paid-ship outcome without shortening its other controls", () => {
+  const binding = nativeScenarioBindings.cases["DOMAIN-02"];
+  const fixture = nativeScenarioFixture("DOMAIN-02");
+  const branches = fixture.assertions["DOMAIN-02"].requiredNativeScenario.branchByVariant;
+  assert.deepEqual(binding.evidenceCheckpoints, [1600, 2000, 2400]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["coast"]);
+  const coast = fixture.recipe.variants.filter((variant) => branches[variant.id] === "coast");
+  assert.equal(coast.length, 1);
+  assert.equal(coast[0].aiFaction, "Tivara");
+  assert.equal(coast[0].additionalAiPlayers, undefined);
+  assert.ok(coast[0].presetWorld.actors.some((actor) => actor.fixtureActorId === "contact-group"));
+  assert.ok(fixture.recipe.variants.some((variant) => branches[variant.id] === "unsupported"));
+  assert.ok(fixture.recipe.variants.some((variant) => branches[variant.id] === "unreachable"));
 });
 
 test("C-04 keeps only the real scouting decision roster and bounds its repeated-observation window", () => {

@@ -30,6 +30,16 @@
       "assetPackDirectory": "libs/games/probable-waffle/phaser/src/assets/probable-waffle/asset-packers/maps",
       "assetPack": "asset-pack-probable-waffle-ai-bridge-crossing.json",
       "assetPackSha256": "8f9999c91c6de294005dc1be1322e3c3b14bfcb496c7ab9c959ffd915e64c7b0"
+    },
+    {
+      "id": "ai-focused-economy",
+      "scene": "libs/games/probable-waffle/phaser/src/lib/world/scenes/game-maps/MapAiFocusedEconomy.scene",
+      "sceneSha256": "9182e99b86691371ee9de17da3d6f2e0406d9ee4f3c81950ebf51fbeb36ed0c2",
+      "tilemap": "libs/games/probable-waffle/phaser/src/assets/probable-waffle/tilemaps/ai_focused_economy.json",
+      "tilemapSha256": "d40c0c4ffedb6a5953c90db9aa846b80fec405418821a7d45ace065f0255148c",
+      "assetPackDirectory": "libs/games/probable-waffle/phaser/src/assets/probable-waffle/asset-packers/maps",
+      "assetPack": "asset-pack-probable-waffle-ai-focused-economy.json",
+      "assetPackSha256": "0f5b877e0554f274042626d0a69d5ed26021675a0cc172e5e3ca04f7ba877f2d"
     }
   ]
 }

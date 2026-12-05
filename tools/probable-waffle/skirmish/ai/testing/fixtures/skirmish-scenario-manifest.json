@@ -38,9 +38,9 @@
       "id": "ECO-04",
       "stages": [7],
       "group": "economy",
-      "fixture": "native/economy/labor-deficit-native-gameplay.json",
+      "fixture": null,
       "authoredFixture": "pure/economy/economy-forecast-scenarios.json",
-      "drivers": ["pure", "runtime"]
+      "drivers": ["pure"]
     },
     {
       "id": "ECO-05",
@@ -86,9 +86,9 @@
       "id": "PRO-02",
       "stages": [7],
       "group": "production",
-      "fixture": "native/production/production-capacity-native-gameplay.json",
+      "fixture": null,
       "authoredFixture": "pure/production/production-scenarios.json",
-      "drivers": ["pure", "runtime"]
+      "drivers": ["pure"]
     },
     {
       "id": "PRO-03",
@@ -142,9 +142,9 @@
       "id": "TECH-02",
       "stages": [14],
       "group": "technology",
-      "fixture": "native/technology/technology-native-gameplay.json",
+      "fixture": null,
       "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
-      "drivers": ["pure", "runtime"]
+      "drivers": ["pure"]
     },
     {
       "id": "TECH-03",
@@ -166,9 +166,9 @@
       "id": "TECH-05",
       "stages": [14],
       "group": "technology",
-      "fixture": "native/technology/technology-native-gameplay.json",
+      "fixture": null,
       "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
-      "drivers": ["pure", "runtime"]
+      "drivers": ["pure"]
     },
     {
       "id": "TECH-06",

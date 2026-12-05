@@ -98,16 +98,12 @@ test("STRAT-13 stages a compact force at two focused, reachable fronts", () => {
   }
 });
 
-test("STRAT-09 target-specific variants separate an equivalent competing drop-off", () => {
+test("STRAT-09 target-specific variants stage the real comeback target", () => {
   const fixture = nativeScenarioFixture("STRAT-09");
   for (const id of ["strat-09-skaduwee-raid", "strat-09-tivara-path-outage"]) {
     const variant = fixture.recipe.variants.find((candidate) => candidate.id === id);
     assert.ok(variant);
-    assert.deepEqual(variant.presetWorld.actors.find((actor) => actor.fixtureActorId === "enemy-deposit")?.position, {
-      x: -640,
-      y: 576,
-      z: 0
-    });
+    assert.equal(variant.presetWorld.actors.some((actor) => actor.fixtureActorId === "enemy-deposit"), false);
     assert.deepEqual(
       variant.presetWorld.actors.find((actor) => actor.fixtureActorId === "main-target")?.position,
       id === "strat-09-skaduwee-raid" ? { x: 32, y: 848, z: 0 } : { x: -96, y: 880, z: 0 }
@@ -119,11 +115,6 @@ test("STRAT-09 target-specific variants separate an equivalent competing drop-of
       );
     }
   }
-  const unmodifiedControl = fixture.recipe.variants.find((candidate) => candidate.id === "strat-09-skaduwee-denial");
-  assert.deepEqual(
-    unmodifiedControl?.presetWorld.actors.find((actor) => actor.fixtureActorId === "enemy-deposit")?.position,
-    { x: -320, y: 736, z: 0 }
-  );
   const denial = fixture.recipe.variants.find((candidate) => candidate.id === "strat-09-tivara-denial");
   assert.deepEqual(denial?.presetWorld.actors.find((actor) => actor.fixtureActorId === "main-target")?.position, {
     x: -256,

@@ -35,8 +35,10 @@ export interface RuntimePresetWorld {
     readonly amounts: Readonly<Record<string, number>>;
   }[];
   readonly sourceStocks?: AiRuntimePresetWorld["sourceStocks"];
+  readonly cropStarts?: AiRuntimePresetWorld["cropStarts"];
   readonly healthStarts?: AiRuntimePresetWorld["healthStarts"];
   readonly constructionOrders?: AiRuntimePresetWorld["constructionOrders"];
+  readonly stagedPaidNeighbor?: AiRuntimePresetWorld["stagedPaidNeighbor"];
   readonly protectedRoutes?: AiRuntimePresetWorld["protectedRoutes"];
   /** Exact pre-tick balances applied through resource events after grants and queue charges. */
   readonly resourceStarts?: readonly {
@@ -63,6 +65,9 @@ export interface RuntimePresetWorld {
   readonly events?: readonly {
     readonly id: string;
     readonly tick: number;
+    readonly cargoTrigger?: { readonly workerFixtureActorId: string; readonly sourceFixtureActorId: string; readonly amount: number };
+    readonly attackTrigger?: { readonly attackerFixtureActorId: string };
+    readonly recoveryTrigger?: { readonly actorFixtureActorId: string; readonly targetFixtureActorId: string };
     readonly kind: "destroy_owned_actor" | "cancel_unfinished_site" | "damage_owned_actor" | "destroy_ai_site";
     readonly damage?: number;
     readonly owner: number;

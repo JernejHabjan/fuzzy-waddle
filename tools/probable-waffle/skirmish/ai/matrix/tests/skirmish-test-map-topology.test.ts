@@ -31,6 +31,74 @@ test("frozen JSON hashes ignore checkout line endings while rejecting changed co
   assert.throws(() => parseFrozenJson(text.replace("true", "false"), digest, "fixture"), /changed intentionally/);
 });
 
+test("focused economy uses a small empty map and in-bounds fixture actors", () => {
+  const map = contract.maps.find((candidate) => candidate.id === "ai-focused-economy");
+  assert.ok(map);
+  const scene = frozenJson(map.scene, map.sceneSha256);
+  const tilemap = frozenJson(map.tilemap, map.tilemapSha256);
+  const pack = frozenJson(`${map.assetPackDirectory}/${map.assetPack}`, map.assetPackSha256);
+  assert.equal(scene.settings.sceneKey, "MapAiFocusedEconomy");
+  assert.deepEqual(
+    scene.displayList.map((entry) => entry.label),
+    ["tilemap_level_1", "spawn_1", "spawn_2"]
+  );
+  assert.deepEqual(
+    scene.displayList.slice(1).map((entry) => entry["EditorOwner.owner_id"]),
+    ["1", "2"]
+  );
+  assert.equal(tilemap.width, 24);
+  assert.equal(tilemap.height, 24);
+  assert.equal(tilemap.layers[0].data.length, 576);
+  assert.deepEqual([...new Set(tilemap.layers[0].data)], [12]);
+  assert.equal(pack.section1.files[0].key, "tiles_ai_focused_economy");
+  const tile = ({ x, y }) => ({
+    x: Math.floor(((x - 32) / 32 + y / 16) / 2),
+    y: Math.floor((-(x - 32) / 32 + y / 16) / 2)
+  });
+  const spawn1 = tile(scene.displayList.find((entry) => entry.label === "spawn_1"));
+  const spawn2 = tile(scene.displayList.find((entry) => entry.label === "spawn_2"));
+  assert.ok(Math.hypot(spawn1.x - spawn2.x, spawn1.y - spawn2.y) > 15);
+  for (const name of [
+    "source-saturation",
+    "resource-service",
+    "economy-delivery",
+    "resource-recovery",
+    "supply",
+    "supply-loss"
+  ]) {
+    const fixture = JSON.parse(
+      readFileSync(
+        resolve(root, `tools/probable-waffle/skirmish/ai/testing/fixtures/native/economy/${name}-native-gameplay.json`),
+        "utf8"
+      )
+    );
+    assert.equal(fixture.recipe.mapLabel, "AI Focused Economy (test only)");
+    for (const variant of fixture.recipe.variants) {
+      for (const actor of variant.presetWorld.actors) {
+        const { x: tileX, y: tileY } = tile(actor.position);
+        assert.ok(
+          tileX >= 0 && tileX < 24 && tileY >= 0 && tileY < 24,
+          `${name}:${variant.id}:${actor.fixtureActorId}`
+        );
+      }
+    }
+  }
+  const service = JSON.parse(
+    readFileSync(
+      resolve(
+        root,
+        "tools/probable-waffle/skirmish/ai/testing/fixtures/native/economy/resource-service-native-gameplay.json"
+      ),
+      "utf8"
+    )
+  );
+  const actors = service.recipe.variants[1].presetWorld.actors;
+  const at = (id) => tile(actors.find((actor) => actor.fixtureActorId === id).position);
+  const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+  assert.ok(distance(at("forest"), at("remote-mill")) > 10);
+  assert.ok(distance(at("forest"), at("local-mill")) <= 10);
+});
+
 test("continuous victory uses frozen bridge terrain without inherited campaign armies", () => {
   const map = contract.maps.find((candidate) => candidate.id === "ai-bridge-crossing");
   assert.ok(map);

@@ -82,8 +82,9 @@ export function nativePaidMissionOutputs(context: ReturnType<typeof nativeScenar
           entry.completion.phase === "after" &&
           entry.completion.item?.itemId === item.itemId
       ).length === 1;
-    return charges.length === 1 && spawn && unique
-      ? [{ fact, actor, item, objectName: actor.canonicalObjectName }]
+    const charge = charges[0];
+    return charges.length === 1 && charge && spawn && unique
+      ? [{ fact, actor, item, charge, objectName: actor.canonicalObjectName }]
       : [];
   });
 }

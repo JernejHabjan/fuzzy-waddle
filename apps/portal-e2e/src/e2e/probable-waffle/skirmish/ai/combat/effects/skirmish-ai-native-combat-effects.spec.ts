@@ -3,11 +3,10 @@ import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-s
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 import type { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
-import { nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits, nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
-  nativeSummonExpired,
   nativeTargetLossTick
 } from "./skirmish-ai-native-combat-evaluation";
 
@@ -216,64 +215,6 @@ it.describe("FIGHT-05 target-loss timing", () =>
     ).toBeUndefined();
   })
 );
-
-it.describe("temporary native support expiry", () => {
-  it("requires the same owned summon to register and later unregister", () => {
-    const registered = {
-      kind: "actor_registered",
-      tick: 10,
-      actor: { actorId: "totem-a", objectName: "HealingTotem", playerNumber: 2 }
-    };
-    const removed = { kind: "actor_unregistered", tick: 410, actorId: "totem-a" };
-    expect(nativeSummonExpired([registered, removed] as never, "HealingTotem", 2)).toBe(true);
-    expect(nativeSummonExpired([registered, { ...removed, actorId: "totem-b" }] as never, "HealingTotem", 2)).toBe(
-      false
-    );
-    expect(nativeSummonExpired([registered, { ...removed, tick: 10 }] as never, "HealingTotem", 2)).toBe(false);
-  });
-
-  it("accepts a real totem summon and expiry as the expiry branch effect", () => {
-    const registered = {
-      sequence: 1,
-      tick: 10,
-      playerNumber: 2,
-      kind: "actor_registered",
-      actor: { actorId: "totem-a", objectName: "HealingTotem", playerNumber: 2 }
-    };
-    const cooldown = {
-      sequence: 2,
-      tick: 10,
-      playerNumber: 2,
-      kind: "native_combat",
-      operation: {
-        kind: "spell_cooldown_started",
-        actor: { actorId: "caster", playerNumber: 2 },
-        clockTick: 10,
-        sceneActive: true,
-        snapshotRestoreInProgress: false,
-        gaps: [],
-        spellType: "healingTotem"
-      }
-    };
-    const removed = {
-      sequence: 3,
-      tick: 410,
-      playerNumber: 2,
-      kind: "actor_unregistered",
-      actorId: "totem-a",
-      objectName: "HealingTotem",
-      actor: { actorId: "totem-a", objectName: "HealingTotem", playerNumber: 2 }
-    };
-    const context = { facts: [registered, cooldown, removed], frames: [], roles: { "support-probe": "caster" } };
-    expect(evaluateNativeCombat("FIGHT-04", "support_expiry", context as never)).toEqual([]);
-    expect(
-      evaluateNativeCombat("FIGHT-04", "support_expiry", {
-        ...context,
-        facts: [registered, cooldown]
-      } as never)
-    ).toContain("combat_support_has_no_native_applied_effect");
-  });
-});
 
 it.describe("harmful persistent native zones", () => {
   const contextFor = (includeZone = true, includeDamage = true) => {
@@ -741,6 +682,18 @@ it.describe("native weapon hits against building footprints", () => {
     const context = contextFor(facts, "FrostForge", 1);
 
     expect(nativeWeaponHits(context, "target")).toHaveLength(1);
+  });
+
+  it("requires an actual positive health or armour decrement for focused recovery impacts", () => {
+    const facts = hitFacts("FrostForge", 2);
+    const withApplied = (amount: number | null) => contextFor(facts.map((fact) =>
+      fact.kind === "native_damage" && "damage" in fact
+        ? { ...fact, damage: { ...fact.damage, appliedAmount: amount } } : fact
+    ), "FrostForge", 1);
+    expect(nativeWeaponHits(withApplied(0), "target")).toHaveLength(1);
+    expect(nativeAppliedWeaponHits(withApplied(null), "target")).toHaveLength(0);
+    expect(nativeAppliedWeaponHits(withApplied(0), "target")).toHaveLength(0);
+    expect(nativeAppliedWeaponHits(withApplied(2), "target")).toHaveLength(1);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {

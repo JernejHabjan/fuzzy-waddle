@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -8,6 +8,15 @@ import { readNativeScenarioFixture } from "../read-native-scenario-fixture.ts";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../native-scenario-registration.ts";
 
 const fixtures = fileURLToPath(new URL("../../../testing/fixtures/", import.meta.url));
+
+test("refocused native worlds resolve through their current registered builders", () => {
+  const manifest = JSON.parse(readFileSync(join(fixtures, "skirmish-scenario-manifest.json"), "utf8"));
+  for (const id of ["H-01", "H-02", "H-04", "H-05", "H-10", "H-13", "H-27", "H-28", "FIGHT-02", "STRAT-09"]) {
+    const row = manifest.rows.find((entry: { id: string; fixture?: string }) => entry.id === id);
+    assert.ok(row?.fixture, id);
+    assert.deepEqual(readNativeScenarioFixture(fixtures, row.fixture), nativeScenarioFixture(id), id);
+  }
+});
 
 test("generated recipes retain their scenario identity and return independent worlds", () => {
   for (const [id, reference] of [

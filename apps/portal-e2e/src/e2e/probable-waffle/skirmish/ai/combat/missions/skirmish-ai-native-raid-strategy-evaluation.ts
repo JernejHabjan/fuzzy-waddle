@@ -117,6 +117,8 @@ export function evaluateNativeRaidStrategy(
     failures.push("raid_hidden_start_physical_contact_or_native_home_damage_missing");
   if (branch === "boat_raid") failures.push(...nativeLandingFailures(context, "raid"));
   const responseTick = serious ? 800 : (contact?.tick ?? 400);
+  if ((context.capture?.frontiers?.closedThroughTick ?? -1) < responseTick + 800)
+    failures.push("raid_response_observation_window_incomplete");
   const responseSquads = context.frames
     .filter((frame) => frame.tick >= responseTick && frame.tick <= responseTick + 800)
     .flatMap(

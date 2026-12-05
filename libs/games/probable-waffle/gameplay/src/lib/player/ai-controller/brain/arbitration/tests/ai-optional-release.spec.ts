@@ -5,6 +5,7 @@ import { createAiProfileConfig } from "../../../profiles/ai-profile-defaults";
 import { createAiTestObservation } from "../../../testing/fixtures/coordination/ai-test-fixtures";
 import { aiDeadline } from "../../../contracts/ai-core-types";
 import type { AiBrainState } from "../../../contracts/state/ai-state-contracts";
+import type { AiCommandOutcome } from "../../../contracts/commands/ai-command-contracts";
 import { AiRecoveryManager } from "../../../planning/recovery/ai-recovery-manager";
 
 /** Persisted otherwise unreachable intermediate states complement native atomic selection/dispatch, by approved H-05 scope. */
@@ -27,7 +28,8 @@ it("H-05 releases the complete terminal optional forecast/lease bundle while pre
     { kind: "provisional", expiresAt: aiDeadline(1000) }
   ];
   const reservations: AiBrainState["reservations"] = kinds.map((state, index) => ({
-    claimId: `claim:optional:${index}` as AiBrainState["reservations"][number]["claimId"],
+    claimId: (index === 2 ? "claim:held:effect" : `claim:optional:${index}`) as AiBrainState["reservations"][number]["claimId"],
+    ...(index === 2 ? { subjectKey: "effect:effect:held" } : {}),
     ownerPlanId: index === 5 ? ("plan:foreign" as typeof plan) : plan,
     state,
     prerequisites: [],
@@ -66,6 +68,40 @@ it("H-05 releases the complete terminal optional forecast/lease bundle while pre
   ).toEqual(reservations.slice(0, 2).map((claim) => claim.claimId));
   expect(result.nextState.reservations.map((claim) => claim.claimId)).toEqual(
     reservations.slice(2).map((claim) => claim.claimId)
+  );
+  const receipt = (
+    commandId: AiCommandOutcome["identity"]["commandId"],
+    effectId: AiCommandOutcome["identity"]["effectId"],
+    tick: number
+  ): AiCommandOutcome => ({
+    kind: "completed",
+    tick,
+    identity: {
+      matchId: "match",
+      authorityEpoch: 0,
+      playerNumber: 1,
+      sequence: effectId === "effect:held" ? 2 : 1,
+      commandId,
+      effectId,
+      intentId: `intent:${effectId}`
+    },
+    resultingActorIds: []
+  });
+  const brain = new PureAiBrain(profile, []);
+  const unrelated = brain.step(
+    { ...observation, tick: 101 },
+    result.nextState,
+    [receipt("command:other", "effect:other", 101)]
+  );
+  expect(unrelated.nextState.reservations).toContainEqual(reservations[2]);
+  const reconciled = brain.step(
+    { ...observation, tick: 102 },
+    unrelated.nextState,
+    [receipt("command:held", "effect:held", 102)]
+  );
+  expect(reconciled.nextState.reservations.some((claim) => claim.claimId === reservations[2]?.claimId)).toBe(false);
+  expect(reconciled.nextState.reservations.map((claim) => claim.claimId)).toEqual(
+    reservations.slice(3).map((claim) => claim.claimId)
   );
   expect(JSON.stringify(previous)).toBe(original);
   // A stale saved list deliberately names every claim; current owner and paid/uncertain authority still win.

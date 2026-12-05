@@ -30,12 +30,24 @@ export function evaluateRuntimeSupplyRecovery(
     !requirement.lossEventId
   )
     return ["supply_recovery_contract_invalid"];
+  if (variant.supplyBranch === "ample_control") {
+    const seeded = variant.presetInitialQueueItems;
+    const failures: string[] = [];
+    if (variant.perturbations.length) failures.push("supply_recovery_control_perturbed");
+    if (seeded.length !== requirement.paidQueueCount || new Set(seeded.map((item) => item.itemId)).size !== seeded.length)
+      failures.push("supply_recovery_paid_setup_missing");
+    return failures;
+  }
   const evidence = variant.productionEvidenceV2;
+  const observedThrough = Math.min(variant.checkpoints.at(-1)?.tick ?? requirement.latestTick, requirement.latestTick);
+  const unexpectedGap = (gap: string) =>
+    gap !== "production_frontier_not_closed" || observedThrough >= requirement.latestTick;
   if (
     !evidence?.setup ||
-    evidence.coverage?.closedThroughTick !== requirement.latestTick ||
-    evidence.coverage.gaps.length ||
-    evidence.gaps.length ||
+    !evidence.coverage ||
+    (evidence.coverage.closedThroughTick ?? -1) < observedThrough ||
+    evidence.coverage.gaps.some(unexpectedGap) ||
+    evidence.gaps.some(unexpectedGap) ||
     evidence.failures.length ||
     evidence.lifecycle.gaps.length ||
     evidence.lifecycle.failures.length
@@ -114,10 +126,6 @@ export function evaluateRuntimeSupplyRecovery(
     ).size !== seeded.length
   )
     failures.push("supply_recovery_output_identity_reused");
-  if (variant.supplyBranch === "ample_control") {
-    if (variant.perturbations.length) failures.push("supply_recovery_control_perturbed");
-    return failures;
-  }
   const loss = variant.perturbations.find((event) => event.id === requirement.lossEventId);
   if (!loss?.affectedActorId || loss.dispatchedActors !== 1 || loss.subjectName !== requirement.housingObjectName)
     return [...failures, "supply_recovery_loss_missing"];

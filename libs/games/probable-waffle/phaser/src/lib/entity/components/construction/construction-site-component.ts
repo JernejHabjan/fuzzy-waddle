@@ -1,5 +1,10 @@
 import Phaser from "phaser";
-import { type ConstructionSiteComponentData, ConstructionStateEnum } from "@fuzzy-waddle/probable-waffle-protocol";
+import { resolveAiRuntimeConstructionTimeMs } from "../../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
+import {
+  type ConstructionSiteComponentData,
+  ConstructionStateEnum,
+  type ResourceType
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { HealthComponent } from "../combat/components/health-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
@@ -18,6 +23,7 @@ import type { ConstructionSiteDefinition } from
 // prettier-ignore
 import type { ProductionCostDefinition } from
   "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/production-cost-definition";
+import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { ConstructionWorkerMembership } from "./construction-worker-membership";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { ProbableWaffleSceneEventName } from "../../../world/services/recovery/probable-waffle-scene-events";
@@ -92,7 +98,14 @@ export class ConstructionSiteComponent {
 
   private get productionDefinition(): ProductionCostDefinition | null {
     const definition = getPwActorDefinition(this.gameObject.name, getResearchedLevelForActor(this.gameObject));
-    return definition?.components?.productionCost ?? null;
+    const cost = definition?.components?.productionCost;
+    if (!cost) return null;
+    const effectiveTime = resolveAiRuntimeConstructionTimeMs(
+      this.gameObject.scene?.game,
+      this.gameObject.name,
+      cost.productionTime
+    );
+    return effectiveTime === cost.productionTime ? cost : { ...cost, productionTime: effectiveTime };
   }
 
   update(): void {
@@ -284,6 +297,21 @@ export class ConstructionSiteComponent {
 
   get isFinished() {
     return this.state === ConstructionStateEnum.Finished;
+  }
+
+  /** Unpaid immediate start costs still owed when the first builder arrives on a NotStarted site. */
+  get pendingStartResources(): Readonly<Partial<Record<ResourceType, number>>> {
+    if (
+      this.state !== ConstructionStateEnum.NotStarted ||
+      this.cancellationSettled ||
+      this.cancellationInProgress ||
+      this.teardownComplete
+    ) {
+      return {};
+    }
+    const cost = this.productionDefinition;
+    if (!cost || cost.costType !== PaymentType.PayImmediately) return {};
+    return cost.resources;
   }
 
   /** Automatic sites such as Fields must not be destroyed when no builder can be assigned. */

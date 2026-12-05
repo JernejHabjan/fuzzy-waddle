@@ -1,4 +1,5 @@
 import type { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { AiRuntimeTimingOverrides } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 import type { RuntimePresetWorld } from "./skirmish-ai-runtime-preset-world";
 import type { RuntimePerturbation } from "../contracts/skirmish-ai-runtime-perturbation";
 
@@ -9,6 +10,29 @@ export interface RuntimeVariant {
   readonly pairId?: string;
   readonly setupRationale?: string;
   readonly deadlineRationale?: string;
+  readonly deadlines?: {
+    readonly decisionTick?: number;
+    readonly stagedPaidNeighborTick?: number;
+    readonly applicationTick?: number;
+    readonly readyTick?: number;
+    readonly lossBoundaryTick?: number;
+    readonly postLossTick?: number;
+    readonly rescueTick?: number;
+    readonly queueTick?: number;
+    readonly spawnTick?: number;
+    readonly firstIncomeTick?: number;
+    readonly fieldStartTick?: number;
+    readonly granaryPaidTick?: number;
+    readonly fieldPaidTick?: number;
+    readonly fieldReadyTick?: number;
+    readonly fieldFoodTick?: number;
+    readonly replacementWorkerTick?: number;
+    readonly winnerApplicationTick?: number;
+    readonly winnerPaidTick?: number;
+    readonly loserApplicationTick?: number;
+    readonly loserPaidTick?: number;
+    readonly captureTick?: number;
+  };
   readonly evidenceStop?: { readonly earliestTick: number; readonly stableForTicks: number };
   readonly scenarioIds?: readonly string[];
   readonly requiresMultiplayer?: boolean;
@@ -26,6 +50,8 @@ export interface RuntimeVariant {
   /** Initial supported team relations; not an in-match diplomacy command. */
   readonly lobbyTeams?: readonly { readonly playerNumber: number; readonly team: number }[];
   readonly startingResources?: Readonly<Partial<Record<ResourceType, number>>>;
+  /** World-scoped fixture timing overrides applied symmetrically to planner and engine. */
+  readonly timing?: AiRuntimeTimingOverrides;
   readonly presetWorld?: RuntimePresetWorld;
   /** H-32's real multiplayer first match has no preset; this setup belongs exclusively to its ordinary next match. */
   readonly nextMatchPresetWorld?: RuntimePresetWorld;

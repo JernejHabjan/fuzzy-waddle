@@ -104,6 +104,7 @@ function raidContext(targetHealthAfter: number, attackDistance = 2, targetId = "
   return {
     facts,
     frames,
+    capture: { frontiers: { closedThroughTick: 1600 } },
     roles,
     role: (name: string) => roles[name],
     arrived: () => []
@@ -114,6 +115,20 @@ test("STRAT-02 accepts a physically proven main-objective kill before the later 
   expect(evaluateNativeRaidStrategy("STRAT-02", "quiet", raidContext(0, 9))).toEqual([]);
   expect(evaluateNativeRaidStrategy("STRAT-02", "quiet", raidContext(1, 9))).toContain(
     "raid_minor_threat_recalled_main_force_or_stopped_native_offense"
+  );
+});
+
+test("STRAT-02 cannot score a response before its complete observation window", () => {
+  const complete = raidContext(0, 9);
+  const incomplete = {
+    ...complete,
+    capture: { ...complete.capture, frontiers: { ...complete.capture?.frontiers, closedThroughTick: 1599 } }
+  } as unknown as typeof complete;
+  expect(evaluateNativeRaidStrategy("STRAT-02", "quiet", complete)).not.toContain(
+    "raid_response_observation_window_incomplete"
+  );
+  expect(evaluateNativeRaidStrategy("STRAT-02", "quiet", incomplete)).toContain(
+    "raid_response_observation_window_incomplete"
   );
 });
 

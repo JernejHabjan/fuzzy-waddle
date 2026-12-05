@@ -41,10 +41,7 @@ export function evaluateRuntimeSourceSaturation(
       checkpoint.workerOrders.some(
         (order) =>
           order.orderType === "Gather" &&
-          order.targetActorId !== saturated.actorId &&
-          sourceSnapshots.some(
-            (source) => source.actorId === order.targetActorId && source.resourceType === requirement.resourceType
-          )
+          order.targetActorId === spare.actorId
       )
     )
   )

@@ -212,6 +212,26 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
     },
     lighting: { ambientColor: 0xe6edf5 }
   },
+  [ProbableWaffleMapEnum.AiFocusedEconomy]: {
+    id: ProbableWaffleMapEnum.AiFocusedEconomy,
+    devOnly: true,
+    testOnly: true,
+    name: "AI Focused Economy (test only)",
+    loader: {
+      mapSceneKey: "MapAiFocusedEconomy",
+      mapLoaderAssetPackPath: "asset-pack-probable-waffle-ai-focused-economy.json"
+    },
+    presentation: {
+      description: "Small empty map for focused economy scenarios",
+      imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
+    },
+    mapInfo: {
+      startPositionsOnTile: [{ x: 21, y: 21, z: 0 }, { x: 4, y: 11, z: 0 }],
+      widthTiles: 24,
+      heightTiles: 24
+    },
+    lighting: { ambientColor: 0xe6edf5 }
+  },
   [ProbableWaffleMapEnum.AiBridgeCrossing]: {
     id: ProbableWaffleMapEnum.AiBridgeCrossing,
     devOnly: true,

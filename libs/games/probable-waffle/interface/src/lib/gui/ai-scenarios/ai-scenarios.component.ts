@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, NgZone, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
@@ -7,6 +7,7 @@ import type { AiScenarioCatalog, AiScenarioEntry } from "./ai-scenario-catalog";
 import type { AiScenarioRecipe, AiScenarioVariant } from "./ai-scenario-recipe";
 import { launchAiScenario, scenarioMapLabel, scenarioPlaybackBlocker } from "./launch-ai-scenario";
 import { isAiScenarioCatalog, isAiScenarioRecipe } from "./validate-ai-scenario-data";
+import { installAiRuntimeDirectLaunch } from "./ai-runtime-direct-launch";
 
 const assets = "dev/ai-scenarios";
 
@@ -59,7 +60,11 @@ export class AiScenariosComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.lifetime.abort());
+    const removeDirectLauncher = installAiRuntimeDirectLaunch(this.client, inject(NgZone));
+    inject(DestroyRef).onDestroy(() => {
+      this.lifetime.abort();
+      removeDirectLauncher();
+    });
     void this.loadCatalog();
   }
 

@@ -6,17 +6,17 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 140, 180, 400, 800, 1200],
+    "checkpointTicks": [20, 69, 80, 120, 160, 176, 200, 540, 770, 801, 924],
     "variants": [
       {
         "id": "depleted-cargo-dropoff-recovery",
@@ -36,8 +36,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 704,
-                "y": 784,
+                "x": 160,
+                "y": 240,
                 "z": 0
               }
             },
@@ -46,48 +46,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 672,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-3",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 576,
-                "y": 880,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-4",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 608,
-                "y": 904,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
+                "x": 96,
+                "y": 208,
                 "z": 0
               }
             },
@@ -96,18 +56,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "housing",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 960,
-                "y": 1120,
+                "x": 160,
+                "y": 176,
                 "z": 0
               }
             },
@@ -116,8 +66,8 @@
               "actorName": "WorkMill",
               "owner": 2,
               "position": {
-                "x": 1056,
-                "y": 928,
+                "x": 192,
+                "y": 288,
                 "z": 0
               }
             },
@@ -126,8 +76,8 @@
               "actorName": "Tree1",
               "owner": null,
               "position": {
-                "x": 896,
-                "y": 840,
+                "x": 256,
+                "y": 224,
                 "z": 0
               }
             },
@@ -136,18 +86,8 @@
               "actorName": "Tree9",
               "owner": null,
               "position": {
-                "x": 960,
-                "y": 840,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "granary",
-              "actorName": "Granary",
-              "owner": 2,
-              "position": {
-                "x": 0,
-                "y": 1200,
+                "x": 320,
+                "y": 256,
                 "z": 0
               }
             }
@@ -168,6 +108,11 @@
             {
               "id": "dropoff-loss",
               "tick": 160,
+              "cargoTrigger": {
+                "workerFixtureActorId": "ai-worker-1",
+                "sourceFixtureActorId": "near-empty-tree",
+                "amount": 2
+              },
               "kind": "destroy_owned_actor",
               "owner": 2,
               "objectName": "WorkMill",
@@ -192,9 +137,21 @@
               "sourceFixtureActorId": "field",
               "kind": "gather"
             }
+          ],
+          "cropStarts": [
+            {
+              "fixtureActorId": "field",
+              "growthPercent": 80
+            }
           ]
         },
-        "deadlineRationale": "The carrier starts outside building footprints; the nearby mill is lost at tick 160 while its partial two-unit pack must still reach a surviving drain, before resuming work and harvesting the growing Field by tick 1200."
+        "deadlineRationale": "The cargo-triggered loss was recorded at tick 69; tick 160 is the event fallback. The same 2-unit pack was credited at tick 176 and renewed extraction appeared by tick 770; the 924-tick ceiling leaves 20% headroom over the measured recovery.",
+        "deadlines": {
+          "decisionTick": 20,
+          "lossBoundaryTick": 160,
+          "rescueTick": 200,
+          "readyTick": 924
+        }
       }
     ]
   },
@@ -204,7 +161,7 @@
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredResourceRecovery": {
-        "latestTick": 1200,
+        "latestTick": 924,
         "sourceFixtureActorId": "near-empty-tree",
         "sourceStock": 2,
         "workerFixtureActorId": "ai-worker-1",

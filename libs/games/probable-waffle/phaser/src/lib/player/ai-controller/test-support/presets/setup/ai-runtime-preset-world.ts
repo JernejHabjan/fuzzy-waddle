@@ -54,11 +54,15 @@ export interface AiRuntimePresetWorld {
   }[];
   /** Nearly depleted physical sources, applied before native work; independent of the player's cash bank. */
   readonly sourceStocks?: readonly { readonly fixtureActorId: string; readonly amount: number }[];
+  /** Saved crop progress, before any ticks; workers must still tend and harvest it normally. */
+  readonly cropStarts?: readonly { readonly fixtureActorId: string; readonly growthPercent: number }[];
   /** Native saved-component initial durability; not a scored attack or evidence of damage inflicted by the AI. */
   readonly healthStarts?: readonly { readonly fixtureActorId: string; readonly healthPermille: number;
     readonly armourPermille: number }[];
   /** Normal pre-tick shared build commands; roles bind actual unfinished sites for later loss/recovery controls. */
   readonly constructionOrders?: readonly AiRuntimeConstructionOrder[];
+  /** Stage a real pre-existing construction charge before the first AI decision; no payment is synthesized. */
+  readonly stagedPaidNeighbor?: { readonly fixtureActorId: string; readonly deadlineTick: number };
   /** Test-owned static clearance probes, captured at setup and every native placement; never planner input. */
   readonly protectedRoutes?: readonly AiRuntimeProtectedRoute[];
   /** Exact pre-tick balances, applied after grants/queue charges and before any AI observation. */
@@ -78,6 +82,8 @@ export interface AiRuntimePresetWorld {
   }[];
   /** Explicit pre-existing faction research for scenarios that measure a resulting native ability, not research economy. */
   readonly completedResearch?: readonly { readonly playerNumber: number; readonly researchType: ResearchType }[];
+  /** Explicit campaign-allowance actor exclusions applied before tick zero (e.g. unavailable counter tests). */
+  readonly disallowedActors?: readonly { readonly playerNumber: number; readonly actorName: ObjectNames }[];
   readonly initialOrders?: readonly {
     readonly workerFixtureActorId: string;
     readonly sourceFixtureActorId: string;
@@ -94,6 +100,16 @@ export interface AiRuntimePresetWorld {
   readonly events?: readonly {
     readonly id: string;
     readonly tick: number;
+    /** When present, tick is the latest tick for a loss armed by this exact cargo mutation. */
+    readonly cargoTrigger?: {
+      readonly workerFixtureActorId: string;
+      readonly sourceFixtureActorId: string;
+      readonly amount: number;
+    };
+    /** Arm only after this actor's AI attack on the pinned target is authoritatively applied. */
+    readonly attackTrigger?: { readonly attackerFixtureActorId: string };
+    /** Arm only after the fighter's original episode is committed terminal at its frozen deadline. */
+    readonly recoveryTrigger?: { readonly actorFixtureActorId: string; readonly targetFixtureActorId: string };
     /** Cancellation uses native unfinished-site teardown/refund; it is not a relayed multiplayer cancel command. */
     readonly kind: "destroy_owned_actor" | "cancel_unfinished_site" | "damage_owned_actor" | "destroy_ai_site";
     readonly membership?: "optional_passenger";

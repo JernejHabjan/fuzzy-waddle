@@ -21,6 +21,8 @@ Lowering a ceiling alone is insufficient: preserve controls and make the useful 
 `testing/bindings/native-scenario-bindings.json` owns generated native branch windows. `latestTick` becomes
 `maximumTick`; `checkpointTicks` selects observations. `evidenceCheckpoints` and optional branch selection permit
 early success only when the native evaluator proves every required outcome and scheduled intervention.
+Fixtures containing `generatedScenarioId` resolve through the registered native builder when loaded; expanded
+fixtures must match that builder before the matrix accepts them.
 Other fixtures declare equivalent limits in their recipes. Reaching the ceiling is not automatically success:
 the final evaluator still runs, including comparisons and negative controls.
 
@@ -30,12 +32,16 @@ headroom, rounded to a checkpoint. Preserve legal setup, completion time and sch
 need a meaningful observation window; absence at an early checkpoint does not prove sustained restraint.
 Wall time depends on setup, simulation and capture cost and cannot be inferred from ticks alone.
 
-The enclosing Playwright runtime test has a hard three-minute budget, shared by every selected serial world.
+Each Playwright runtime test has a hard three-minute budget, shared by the worlds it executes.
 Native evidence worlds additionally have a 120-second watchdog. The outer matrix invocation retains its separate
 30-minute process safeguard; that does not grant an individual test 30 minutes. Oversized selections must be split
-and oversized recipes must be refocused rather than increasing the test timeout. H-10's real 128-command backlog
-workload still needs refocusing to fit this budget; retain its admission, identity-retention, drain and income controls.
-An over-budget or incomplete run fails and supplies no complete-recipe certification.
+and oversized recipes must be refocused rather than increasing the test timeout. Multi-world focused single-player
+recipes run each world as a separate serial test and evaluate the complete recipe after all worlds finish.
+H-10 retains all eight backlog worlds and the configured 128-command capacity.
+Its admission, identity-retention, drain and income controls remain mandatory; shortened workloads still need
+native timing confirmation before their budget can be considered proven.
+An over-budget or incomplete run fails and supplies no complete-recipe certification. When timeout cleanup runs,
+the failed artifact retains results from earlier completed worlds for diagnosis.
 
 Run each focused positive/control world once unless repeatability is part of acceptance. Repeatability requires
 identical-start runs and normalized decision/outcome comparisons; extra seeds belong to explicitly requested coverage.
@@ -56,6 +62,12 @@ Paid output, original actors, actual arrivals, physical weapon effects and deliv
 The generic `evidenceStop` contract is restricted to monotonic positive assertions with an explicit stability window.
 Native proof checkpoints instead run the selected native oracle on a sealed history prefix; they must retain every
 branch's temporal and absence obligations. Never replace an oracle with a command count or a reassuring debug label.
+For temporary effects, establish the native expiry and a subsequent decision demonstrating released capacity before
+using expiry as an early stop. Keep the full observation window when that release is not proven.
+
+Resource delivery evidence is shared by several scenario families and requires the same identified worker through
+extraction, transfer and credit. Changes to that reader also need coverage of its consumers, including placement,
+expansion, recovery, difficulty and strategy, not just the scenario that prompted the change.
 
 ## Reports and diagnosis
 

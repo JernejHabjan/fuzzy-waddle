@@ -9,17 +9,22 @@ export function evaluateRuntimeEconomy(
 ): string[] {
   if (!contract) return [];
   const capture = variant.productionCapture;
+  const observedThrough = capture?.frontiers?.closedThroughTick === undefined
+    ? undefined
+    : Math.min(contract.latestTick, capture.frontiers.closedThroughTick);
   if (
     !capture ||
     capture.droppedFactCount ||
     capture.droppedSnapshotCount ||
     capture.startedTick !== 0 ||
-    !capture.snapshots.some((snapshot) => snapshot.tick >= contract.latestTick)
+    capture.frontiers?.gaps.some((gap) => gap !== "production_frontier_not_closed") ||
+    observedThrough === undefined || observedThrough < 0 ||
+    !capture.snapshots.some((snapshot) => snapshot.tick >= observedThrough)
   ) {
     return ["economy_native_history_missing"];
   }
   const failures: string[] = [];
-  const facts = capture.facts.filter((fact) => fact.tick <= contract.latestTick);
+  const facts = capture.facts.filter((fact) => fact.tick <= observedThrough);
   const receipts = facts.flatMap((fact) => {
     if (
       fact.kind !== "spatial_authority" ||
@@ -75,7 +80,7 @@ export function evaluateRuntimeEconomy(
     contention = false,
     transfer = false,
     fundedSelection = false;
-  const transferredWorkerIds = new Set<string>();
+  const transfers: { actorId: string; effectId: string; sequence: number }[] = [];
   for (const fact of facts) {
     if (fact.kind !== "decision_selected") continue;
     const input = fact.decision.input?.observation;
@@ -129,7 +134,7 @@ export function evaluateRuntimeEconomy(
         intent.resourceType === contract.resourceType &&
         intent.reasonCode.startsWith("economy:surplus_transfer")
       )
-        intent.actorIds.forEach((id) => transferredWorkerIds.add(id));
+        intent.actorIds.forEach((actorId) => transfers.push({ actorId, effectId: intent.effectId, sequence: fact.sequence }));
     }
   }
   if (!selections) failures.push("economy_decisions_missing");
@@ -139,19 +144,33 @@ export function evaluateRuntimeEconomy(
     contract.branch === "surplus_transfer" &&
     (!variant.presetInitialOrderCount ||
       !transfer ||
-      !receipts.some((receipt) => receipt.actorId !== null && transferredWorkerIds.has(receipt.actorId)))
+      !transfers.some((assignment) => facts.some((fact) =>
+        fact.kind === "outcome" && fact.outcome.kind === "applied" &&
+        fact.outcome.effectId === assignment.effectId && fact.outcome.actorIds.includes(assignment.actorId) &&
+        fact.sequence > assignment.sequence && receipts.some((receipt) =>
+          receipt.actorId === assignment.actorId && receipt.fact.sequence > fact.sequence
+        )
+      )))
   )
     failures.push("economy_surplus_worker_transfer_missing");
   if (contract.branch === "poor_delivery") {
     if (!variant.presetResourceGrantCount) failures.push("economy_grant_control_missing");
-    const assigned = facts.some(
-      (fact) =>
-        fact.kind === "decision_selected" &&
-        fact.decision.acceptedIntents.some(
-          (intent) => intent.kind === "assign_gatherers" && intent.resourceType === contract.resourceType
-        )
+    const assignments = facts.flatMap((fact) =>
+      fact.kind === "decision_selected"
+        ? fact.decision.acceptedIntents.flatMap((intent) =>
+            intent.kind === "assign_gatherers" && intent.resourceType === contract.resourceType
+              ? intent.actorIds.map((actorId) => ({ actorId, effectId: intent.effectId, sequence: fact.sequence }))
+              : []
+          )
+        : []
     );
-    if (!assigned) failures.push("economy_poor_delivery_job_not_restored");
+    if (!assignments.some((assignment) => facts.some((fact) =>
+      fact.kind === "outcome" && fact.outcome.kind === "applied" &&
+      fact.outcome.effectId === assignment.effectId && fact.outcome.actorIds.includes(assignment.actorId) &&
+      fact.sequence > assignment.sequence && receipts.some((receipt) =>
+        receipt.actorId === assignment.actorId && receipt.fact.sequence > fact.sequence
+      )
+    ))) failures.push("economy_poor_delivery_job_not_restored");
   }
   return [...new Set(failures)];
 }

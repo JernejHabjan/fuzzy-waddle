@@ -94,6 +94,19 @@ function context(facts: AiRuntimeProductionFact[], frames: unknown[] = [], pertu
   } as unknown as ReturnType<typeof nativeScenarioContext>;
 }
 
+test("STRAT-10 intact control requires a native weapon effect", () => {
+  expect(evaluateNativeStrategy("STRAT-10", "intact", context([]))).toContain(
+    "strategy_intact_control_has_no_native_offense"
+  );
+  expect(evaluateNativeStrategy("STRAT-10", "intact", context(attackFacts(1, 400, "contact-group")))).toEqual([]);
+});
+
+test("STRAT-11 resource approach cannot claim value without native delivery", () => {
+  expect(evaluateNativeStrategy("STRAT-11", "resource", context([]))).toContain(
+    "strategy_resource_approach_has_no_native_worker_delivery"
+  );
+});
+
 test("STRAT-04 counts progress on the committed objective and permits effect-backed deadline extension", () => {
   const mission = (dueTick: number, lastUsefulEffectTick: number | null) => ({
     squadId: "squad:attack:primary",

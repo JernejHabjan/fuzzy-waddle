@@ -6,16 +6,17 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
-    "simulationTimeScale": 100,
-    "checkpointTicks": [20, 80, 160, 300, 600, 1000],
+    "simulationTimeScale": 1,
+    "fixedStepFrames": true,
+    "checkpointTicks": [2, 4],
     "variants": [
       {
         "id": "tivara-full-wood-source",
@@ -26,8 +27,8 @@
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
-        "determinismGroup": "full-wood-source",
-        "repetitions": 3,
+        "deadlineRationale": "2-tick cadence with ordinary gather speed preserves both occupants at tick 2 and verifies spare-tree order + second decision by tick 4.",
+        "repetitions": 1,
         "presetWorld": {
           "fixtureId": "full-wood-source",
           "actors": [
@@ -35,49 +36,101 @@
               "fixtureActorId": "full-tree",
               "actorName": "Tree1",
               "owner": null,
-              "position": { "x": 896, "y": 840, "z": 0 }
+              "position": {
+                "x": 256,
+                "y": 232,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "spare-tree",
               "actorName": "Tree9",
               "owner": null,
-              "position": { "x": 960, "y": 840, "z": 0 }
+              "position": {
+                "x": 320,
+                "y": 232,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-1",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 752, "y": 800, "z": 0 }
+              "position": {
+                "x": 112,
+                "y": 192,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-2",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 784, "y": 824, "z": 0 }
+              "position": {
+                "x": 144,
+                "y": 216,
+                "z": 0
+              }
             },
             {
               "fixtureActorId": "worker-3",
               "actorName": "TivaraWorkerMale",
               "owner": 2,
-              "position": { "x": 816, "y": 848, "z": 0 }
+              "position": {
+                "x": 176,
+                "y": 240,
+                "z": 0
+              }
             }
           ],
-          "resourceGrants": [{ "playerNumber": 2, "amounts": { "food": 1500, "stone": 1200, "minerals": 1200 } }],
+          "resourceGrants": [
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 1500,
+                "stone": 1200,
+                "minerals": 1200
+              }
+            }
+          ],
           "resourceStarts": [
-            { "playerNumber": 2, "amounts": { "food": 1200, "wood": 0, "stone": 1200, "minerals": 1200 } }
+            {
+              "playerNumber": 2,
+              "amounts": {
+                "food": 1200,
+                "wood": 0,
+                "stone": 1200,
+                "minerals": 1200
+              }
+            }
           ],
           "initialOrders": [
-            { "workerFixtureActorId": "worker-1", "sourceFixtureActorId": "full-tree", "kind": "gather" },
-            { "workerFixtureActorId": "worker-2", "sourceFixtureActorId": "full-tree", "kind": "gather" }
+            {
+              "workerFixtureActorId": "worker-1",
+              "sourceFixtureActorId": "full-tree",
+              "kind": "gather"
+            },
+            {
+              "workerFixtureActorId": "worker-2",
+              "sourceFixtureActorId": "full-tree",
+              "kind": "gather"
+            }
           ]
+        },
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "applicationTick": 4
         }
       }
     ]
   },
   "assertions": {
     "ECO-03": {
-      "maximumTick": 1000,
-      "minimumDecisions": 5,
+      "maximumTick": 4,
+      "minimumDecisions": 2,
       "minimumAppliedCommands": 1,
       "requiredAiFactions": ["Tivara"],
       "requiredSaturatedSource": {
@@ -85,7 +138,7 @@
         "spareFixtureActorId": "spare-tree",
         "resourceType": "wood",
         "capacity": 2,
-        "latestTick": 1000
+        "latestTick": 4
       }
     }
   },

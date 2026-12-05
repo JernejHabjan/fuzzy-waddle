@@ -15,8 +15,13 @@ import type { AiScenarioRecipe } from "../ai-scenario-recipe";
 import { AiScenariosComponent } from "../ai-scenarios.component";
 import { launchAiScenario } from "../launch-ai-scenario";
 import type { GameInstanceClientServiceInterface } from "../../../communicators/game-instance-client.service.interface";
+import { AI_RUNTIME_BROWSER_TEST_CONFIG_KEY } from "../../main/ai-runtime-browser-test-host";
 
 describe("AiScenariosComponent", () => {
+  afterEach(() => {
+    window.sessionStorage.removeItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY);
+    delete window.__fuzzyWaddleStartFocusedMatch;
+  });
   const assetRoot = "dev/ai-scenarios";
   const catalog = {
     sourceRevision: "a".repeat(40),
@@ -63,6 +68,37 @@ describe("AiScenariosComponent", () => {
       variants: [variant, { ...variant, id: "peer-only", requiresMultiplayer: true }]
     }
   } satisfies AiScenarioRecipe;
+
+  it("installs a scoped direct launcher only for an armed runtime session and removes it on destruction", async () => {
+    const match = new ProbableWaffleGameInstance();
+    const client = {
+      gameInstance: match,
+      createGameInstance: jest.fn().mockResolvedValue(match),
+      addSelfAsPlayer: jest.fn().mockResolvedValue({ player: { playerNumber: 1 } }),
+      addAiPlayer: jest.fn().mockResolvedValue({ player: { playerNumber: 2 } }),
+      gameModeChanged: jest.fn().mockResolvedValue(undefined),
+      startGame: jest.fn().mockResolvedValue(undefined)
+    };
+    window.sessionStorage.setItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
+      JSON.stringify({ schemaVersion: 1, enabled: true, startPaused: true, seed: 42 }));
+    TestBed.configureTestingModule({
+      imports: [AiScenariosComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+        { provide: GameInstanceClientService, useValue: client }]
+    });
+    const fixture = TestBed.createComponent(AiScenariosComponent);
+    TestBed.inject(HttpTestingController).expectOne(`${assetRoot}/catalog.json`).flush(catalog);
+    const launch = window.__fuzzyWaddleStartFocusedMatch;
+    if (!launch) throw new Error("runtime_direct_launcher_missing");
+    await launch({ mapLabel: recipe.recipe.mapLabel, aiFaction: "Tivara", humanFaction: "Skaduwee", difficulty: "Normal" });
+    expect(client.createGameInstance).toHaveBeenCalledWith(expect.any(String), expect.anything(), expect.anything(),
+      { localOnly: true });
+    expect(client.addSelfAsPlayer).toHaveBeenCalledWith({ factionType: FactionType.Skaduwee });
+    expect(client.gameModeChanged).toHaveBeenCalledWith("map", { map: ProbableWaffleMapEnum.AiOpenEconomy });
+    expect(client.startGame).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+    expect(window.__fuzzyWaddleStartFocusedMatch).toBeUndefined();
+  });
 
   it("filters the grouped catalog and starts the selected local variant", async () => {
     const match = new ProbableWaffleGameInstance();

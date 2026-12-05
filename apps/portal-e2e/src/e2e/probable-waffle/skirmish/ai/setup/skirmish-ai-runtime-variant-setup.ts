@@ -10,8 +10,9 @@ import { assertRuntimePresetRoster } from "./skirmish-ai-runtime-preset-roster";
 import { assertRuntimeConstructionSetup } from "../construction/capture/skirmish-ai-runtime-construction-setup";
 import { installNativeRuntimeInputs } from "../contracts/skirmish-ai-native-runtime-inputs";
 import { installRuntimeErrorListeners } from "../runner/skirmish-ai-runtime-error-listeners";
+import { configureFocusedEconomy } from "./skirmish-ai-runtime-economy-launch";
 
-/** Installs bounded browser probes, launches the ordinary lobby, and verifies authored pre-tick state. */
+/** Installs bounded browser probes, starts a local match, and checks its authored pre-tick state. */
 export async function prepareRuntimeVariant(
   page: Page,
   fixture: RuntimeFixture,
@@ -23,7 +24,8 @@ export async function prepareRuntimeVariant(
   aiErrors: string[],
   debugProbe?: (page: Page, checkpointIndex: number) => Promise<void>,
   sameRealm = false,
-  onPhase?: (phase: string) => void
+  onPhase?: (phase: string) => void,
+  directEconomy = false
 ) {
   if (profiling) {
     await page.addInitScript(() => {
@@ -52,10 +54,12 @@ export async function prepareRuntimeVariant(
     scenarioIds.some((id) => fixture.assertions[id]?.requiredNativeScenario !== undefined);
   const captureProduction =
     movementOnly ||
+    scenarioIds.includes("H-05") || scenarioIds.includes("H-01") ||
     variant.captureConstruction === true ||
     scenarioIds.some(
       (id) =>
-        ["PRO-03", "PRO-06", "PRO-07", "H-17", "H-18", "ECO-05", "ECO-06", "H-16"].includes(id) ||
+        ["PRO-03", "PRO-06", "PRO-07", "H-17", "ECO-05", "ECO-06", "ECO-08", "H-16"].includes(id) ||
+        (id === "H-18" && variant.supplyBranch !== "ample_control") ||
         id.startsWith("TECH-")
     );
   await installNativeRuntimeInputs(
@@ -66,6 +70,7 @@ export async function prepareRuntimeVariant(
       startPaused: true,
       seed: effectiveSeed,
       ...(variant.startingResources ? { startingResources: variant.startingResources } : {}),
+      ...(variant.timing ? { timing: variant.timing } : {}),
       ...(variant.presetWorld
         ? { presetWorld: { ...variant.presetWorld, provenance: { sourceRevision, fixtureDigest } } }
         : {}),
@@ -83,34 +88,37 @@ export async function prepareRuntimeVariant(
   const collectPageError = (error: Error) => browserErrors.push(error.message);
   page.on("console", collectConsoleError);
   page.on("pageerror", collectPageError);
-  await configureLobby(page, fixture, variant, sameRealm, onPhase);
-  onPhase?.("install_runtime_accessor");
   try {
-    await installRuntimeAccessor(page, process.env.AI_SKIRMISH_DIAGNOSTIC_SHORT_TIMEOUT === "1" ? 8_000 : 120_000);
-  } catch (error) {
-    throw new Error(
-      `${error instanceof Error ? error.message : String(error)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
-    );
-  }
-  onPhase?.("wait_for_runtime_parts");
-  try {
-    await page.waitForFunction(
-      (playerNumber) => !!window.__fuzzyWaddleAiRuntimeParts?.(playerNumber),
-      fixture.recipe.aiPlayerNumber,
-      { timeout: 30_000 }
-    );
-  } catch (error) {
-    const browserState = await page
-      .evaluate(() => ({
-        url: location.href,
-        title: document.title,
-        body: document.body.innerText.slice(0, 1200)
-      }))
-      .catch(() => null);
-    throw new Error(
-      `runtime_accessor_not_ready:${error instanceof Error ? error.message : String(error)}; ` +
-        `browserState=${JSON.stringify(browserState)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
-    );
+    if (directEconomy) await configureFocusedEconomy(page, fixture, variant, sameRealm, onPhase);
+    else await configureLobby(page, fixture, variant, sameRealm, onPhase);
+    onPhase?.("install_runtime_accessor");
+    try {
+      await installRuntimeAccessor(page, process.env.AI_SKIRMISH_DIAGNOSTIC_SHORT_TIMEOUT === "1" ? 8_000 : 120_000);
+    } catch (error) {
+      throw new Error(
+        `${error instanceof Error ? error.message : String(error)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
+      );
+    }
+    onPhase?.("wait_for_runtime_parts");
+    try {
+      await page.waitForFunction(
+        (playerNumber) => !!window.__fuzzyWaddleAiRuntimeParts?.(playerNumber),
+        fixture.recipe.aiPlayerNumber,
+        { timeout: 30_000 }
+      );
+    } catch (error) {
+      const browserState = await page
+        .evaluate(() => ({
+          url: location.href,
+          title: document.title,
+          body: document.body.innerText.slice(0, 1200)
+        }))
+        .catch(() => null);
+      throw new Error(
+        `runtime_accessor_not_ready:${error instanceof Error ? error.message : String(error)}; ` +
+          `browserState=${JSON.stringify(browserState)}; browserErrors=${JSON.stringify(browserErrors.slice(-20))}`
+      );
+    }
   } finally {
     page.off("console", collectConsoleError);
     page.off("pageerror", collectPageError);

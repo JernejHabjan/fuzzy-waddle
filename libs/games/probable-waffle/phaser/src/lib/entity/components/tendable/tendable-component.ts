@@ -9,6 +9,7 @@ import { getSceneService } from "../../../world/services/scene-component-helpers
 import type { TendableComponentData } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
+import { resolveAiRuntimeCropGrowthDurationMs } from "../../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 type GameObject = Phaser.GameObjects.GameObject;
 
 /**
@@ -72,7 +73,11 @@ export class TendableComponent {
     if (!this.definition.autoStart && this.tenders.size === 0) return;
 
     const boostMultiplier = this.tenders.size > 0 ? this.definition.tenderBoostMultiplier : 1;
-    const growthPerMs = 100 / this.definition.growthDurationMs;
+    const growthDurationMs = resolveAiRuntimeCropGrowthDurationMs(
+      this.gameObject.scene?.game,
+      this.definition.growthDurationMs
+    );
+    const growthPerMs = 100 / growthDurationMs;
     const deltaScaled = SimulationTickService.TICK_INTERVAL_MS;
     this.growthPercent = Math.min(100, this.growthPercent + growthPerMs * deltaScaled * boostMultiplier);
 

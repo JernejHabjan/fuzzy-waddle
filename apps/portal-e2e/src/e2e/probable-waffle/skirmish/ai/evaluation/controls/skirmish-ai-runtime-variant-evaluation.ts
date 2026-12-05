@@ -11,6 +11,7 @@ import {
   evaluateRuntimeSupplyRecovery
 } from "../../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceService } from "../../economy/service/skirmish-ai-runtime-resource-service-evaluation";
+import { evaluateServiceDelivery } from "../../economy/service/skirmish-ai-runtime-service-delivery";
 import { evaluateRuntimeSourceSaturation } from "./skirmish-ai-runtime-source-saturation-evaluation";
 import { evaluateRuntimeResourceLabor } from "../../economy/capture/labor/skirmish-ai-runtime-resource-labor-evaluation";
 import {
@@ -211,6 +212,9 @@ export function evaluateRuntimeVariant(
   if (assertion.requiredResourceService) {
     failures.push(
       ...evaluateRuntimeResourceService(assertion.requiredResourceService, variant).map(
+        (failure) => `${variant.variantId}:${failure}`
+      ),
+      ...evaluateServiceDelivery(assertion.requiredResourceService, variant).map(
         (failure) => `${variant.variantId}:${failure}`
       )
     );

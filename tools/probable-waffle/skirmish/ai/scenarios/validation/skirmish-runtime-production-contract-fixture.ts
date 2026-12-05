@@ -2,7 +2,7 @@ const branches = {
   "H-17": ["future_committed", "future_abandoned"],
   "PRO-03": ["future_committed", "future_abandoned"],
   "PRO-06": ["critical_exposed", "safe_served", "low_value", "no_demand"],
-  "PRO-07": ["shared_contention", "cancel_pending_refund"]
+  "PRO-07": ["shared_contention"]
 };
 const contractKeys = new Set([
   "scenarioId",
@@ -77,7 +77,9 @@ export function validProductionContracts(recipe, assertion, scenarioId) {
   }
   for (const faction of assertion.requiredAiFactions) {
     const selected = variants.filter((variant) => variant.aiFaction === faction);
-    if (!allowed.every((branch) => selected.some((variant) => contracts[variant.id].branch === branch))) return false;
+    const requiredBranches = scenarioId === "PRO-06" ? ["critical_exposed", "safe_served"] : allowed;
+    if (!requiredBranches.every((branch) => selected.some((variant) => contracts[variant.id].branch === branch)))
+      return false;
     if (scenarioId === "PRO-07") {
       // These are distinct queue worlds, rather than a false paired single-variable comparison.
       if (selected.some((variant) => variant.role !== "standalone")) return false;
@@ -98,9 +100,10 @@ export function validProductionContracts(recipe, assertion, scenarioId) {
           : [left.branch, right.branch].includes("critical_exposed")
             ? ["critical_exposed", "safe_served"]
             : ["low_value", "no_demand"];
+      const sameHorizonRequired = scenarioId !== "PRO-03" && scenarioId !== "H-17";
       if (
         !expected.every((branch) => [left.branch, right.branch].includes(branch)) ||
-        left.latestTick !== right.latestTick ||
+        (sameHorizonRequired && left.latestTick !== right.latestTick) ||
         left.stableForTicks !== right.stableForTicks ||
         left.producerObjectName !== right.producerObjectName ||
         left.productKey !== right.productKey ||

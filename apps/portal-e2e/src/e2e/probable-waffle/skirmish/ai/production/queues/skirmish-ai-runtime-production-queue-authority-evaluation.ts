@@ -37,6 +37,7 @@ export function evaluateRuntimeProductionQueueAuthority(
           boundary.catalog.some(
             (option) =>
               option.kind === "production" &&
+              option.effectiveLevel !== null &&
               Object.values(researchDefinitions).some(
                 (research) =>
                   research.type === completion.productKey &&
@@ -51,7 +52,7 @@ export function evaluateRuntimeProductionQueueAuthority(
                   productionWorldAt(evidence, output.arrivedTick)?.actors.some(
                     (actor) =>
                       actor.identity.actorId === output.completion.createdActor?.actorId &&
-                      actor.level === option.effectiveLevel
+                      option.effectiveLevel !== null && actor.level >= option.effectiveLevel
                   )
               )
           )

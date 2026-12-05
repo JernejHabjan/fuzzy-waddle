@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { runPureJestWithScenarioEvidence } from "./pure-scenario-evidence.ts";
+import { economyPureSelection } from "./economy-pure-selection.ts";
+import { productionPureSelection } from "./production-pure-selection.ts";
+import { technologyPureSelection } from "./technology-pure-selection.ts";
+import { authorityPureSelection } from "./authority-pure-selection.ts";
+import { recoveryReservationsPureSelection } from "./recovery-reservations-pure-selection.ts";
 import { pnpmInvocation } from "../shared/command-invocation.ts";
 import { readPureFixtureCase } from "../scenarios/validation/pure-fixture-cases.ts";
 import { pureFixtureReference, runtimeFixtureReference } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
@@ -14,6 +19,7 @@ import {
   planRuntimeExecutionShards,
   spawnStreamingRuntime
 } from "./skirmish-runtime-shards.ts";
+import { loadReviewedRuntimeBudgets, validateRuntimePreLaunchGuard } from "./skirmish-runtime-prelaunch-guard.ts";
 
 export async function invokeSelectedHarness(input, context) {
   const { manifest, fixtureDirectory } = context;
@@ -25,6 +31,16 @@ export async function invokeSelectedHarness(input, context) {
   const runtimeRows = requestedRuntime
     ? input.rows.filter((row) => row.drivers.includes("runtime") && runtimeFixtureReference(row))
     : [];
+  // Validate the entire selection before any shard can start a browser host.
+  if (runtimeRows.length) {
+    const fixtures = runtimeRows.map((row) => readNativeScenarioFixture(fixtureDirectory, runtimeFixtureReference(row)));
+    validateRuntimePreLaunchGuard({
+      rows: runtimeRows,
+      fixtures,
+      reviewedBudgets: loadReviewedRuntimeBudgets(fixtureDirectory),
+      diagnosticSelection: input.diagnosticSelection ?? null
+    });
+  }
   const pure = pureRows.length > 0 ? invokeHarness({ ...input, rows: pureRows, mode: "pure" }, context) : null;
   const runtime =
     runtimeRows.length > 0
@@ -148,13 +164,30 @@ export function invokeHarness(input, context) {
     includesAuthoredResourceService ||
     includesAuthoredPressureStrategy ||
     includesAuthoredVictoryRoute;
-  const testPathPattern = `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
+  const focusedSelection =
+    recoveryReservationsPureSelection(input.rows, cases) ??
+    economyPureSelection(input.rows) ??
+    productionPureSelection(input.rows) ??
+    technologyPureSelection(input.rows) ??
+    authorityPureSelection(input.rows);
+  const testPathPattern =
+    focusedSelection?.testPathPattern ??
+    `(${[...baseTestNames, ...(includeAuthored ? authoredTestNames : [])].join("|")})\\.spec\\.ts$`;
   const { command, evidence, counts } = runPureJestWithScenarioEvidence({
     workspaceRoot,
     environment,
     testPathPattern,
     scenarioIds: input.rows.map((row) => row.id),
-    cases
+    cases,
+    ...(focusedSelection
+      ? {
+          projects: [...focusedSelection.projects],
+          ...("fileSelections" in focusedSelection ? { fileSelections: focusedSelection.fileSelections } : {}),
+          ...("testNamePattern" in focusedSelection && focusedSelection.testNamePattern
+            ? { testNamePattern: focusedSelection.testNamePattern }
+            : {})
+        }
+      : {})
   });
   const report = {
     schemaVersion: 1,
@@ -229,13 +262,19 @@ async function invokeSingleRuntimeShard(input, context, runId) {
   const { manifest, workspaceRoot, fixtureDirectory } = context;
   const startedAt = performance.now();
   const fixtures = [
-    ...new Map<string, { reference: string; digest: string }>(
+    ...new Map<string, ReturnType<typeof readNativeScenarioFixture>>(
       input.rows.map((row) => {
         const reference = runtimeFixtureReference(row);
         return [reference, readNativeScenarioFixture(fixtureDirectory, reference)];
       })
     ).values()
   ];
+  validateRuntimePreLaunchGuard({
+    rows: input.rows,
+    fixtures,
+    reviewedBudgets: loadReviewedRuntimeBudgets(fixtureDirectory),
+    diagnosticSelection: input.diagnosticSelection ?? null
+  });
   const workingTreeSource = readWorkingTreeSource();
   const workingTreeDigest = workingTreeSource.length > 0 ? digestString(workingTreeSource) : null;
   const fixtureDigest = digestString(JSON.stringify(fixtures));

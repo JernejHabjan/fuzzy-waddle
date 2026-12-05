@@ -32,7 +32,37 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   const held = deliveries.filter(({ value }) => value.phase === "held" && value.outcome);
   const commands = [...new Set(held.flatMap(({ value }) => (value.outcome ? [value.outcome.commandId] : [])))];
   if (!commands.length) failures.push("authority_no_original_ai_receipt_actually_held");
-  const paid = nativePaidMissionOutputs(context);
+  if (
+    id === "H-10" &&
+    !hasPaidHeldQueueCommand(
+      context.facts,
+      held.flatMap(({ value }) => (value.outcome?.effectId ? [value.outcome.effectId] : []))
+    )
+  )
+    failures.push("authority_backlog_has_no_normally_paid_held_command");
+  // H-10 proves the original backlog through shared outcomes and receipts; it
+  // does not require the per-output production join used by H-06 and H-07.
+  const paid = id === "H-10" ? [] : nativePaidMissionOutputs(context);
+  const outcomesByCommand = new Map<string, (typeof context.facts)[number][]>();
+  const chargeCountsByEffect = new Map<string, number>();
+  for (const fact of context.facts) {
+    if (fact.kind === "outcome") {
+      const outcomes = outcomesByCommand.get(fact.outcome.commandId) ?? [];
+      outcomes.push(fact);
+      outcomesByCommand.set(fact.outcome.commandId, outcomes);
+    }
+    if (
+      fact.kind === "queue_resource" &&
+      fact.resource.originatingCommandContext?.execution.effectId &&
+      fact.resource.ownerNumber === 2 &&
+      fact.resource.operation === "immediate_charge" &&
+      fact.resource.emission.phase === "finished" &&
+      fact.resource.emission.status === "returned"
+    ) {
+      const effectId = fact.resource.originatingCommandContext.execution.effectId;
+      if (effectId) chargeCountsByEffect.set(effectId, (chargeCountsByEffect.get(effectId) ?? 0) + 1);
+    }
+  }
   for (const commandId of commands) {
     const original = held.find(({ value }) => value.outcome?.commandId === commandId)?.value.outcome;
     const releases = deliveries.filter(
@@ -41,6 +71,7 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
     const released = releases[0];
     if (
       !original ||
+      !original.effectId ||
       !released ||
       releases.some(
         ({ value }) =>
@@ -52,31 +83,26 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
       failures.push("authority_original_receipt_identity_not_retained_through_release");
       continue;
     }
-    const raw = context.facts.filter((fact) => fact.kind === "outcome" && fact.outcome.commandId === commandId);
-    const terminalTick = nativeCommandTerminalTick(raw, commandId);
+    const raw = outcomesByCommand.get(commandId) ?? [];
+    const terminalTick = nativeCommandTerminalBoundary(raw, commandId)?.tick;
     const delayedHistory = id === "H-05" && branch === "uncertain";
-    const reconciled = context.frames.find(
-      (frame) =>
-        (delayedHistory
-          ? frame.tick >= released.fact.tick && frame.tick <= released.fact.tick + 40
-          : frame.tick < released.fact.tick) &&
-        !frame.decision.missionState?.authority.pendingCommandIds.includes(`command:${commandId}`) &&
-        frame.decision.missionState?.pendingOutcomes.some(
-          (outcome) =>
-            outcome.identity.commandId === `command:${commandId}` &&
-            ["completed", "rejected", "failed", "cancelled"].includes(outcome.kind)
-        )
-    );
-    const charges = context.facts.filter(
-      (fact) =>
-        fact.kind === "queue_resource" &&
-        fact.resource.originatingCommandContext?.execution.effectId === original.effectId &&
-        fact.resource.ownerNumber === 2 &&
-        fact.resource.operation === "immediate_charge" &&
-        fact.resource.emission.phase === "finished" &&
-        fact.resource.emission.status === "returned"
-    );
-    if (charges.length > 1) failures.push("authority_original_effect_charged_more_than_once");
+    const reconciled =
+      id === "H-10"
+        ? undefined
+        : context.frames.find(
+            (frame) =>
+              (delayedHistory
+                ? frame.tick >= released.fact.tick && frame.tick <= released.fact.tick + 40
+                : frame.tick < released.fact.tick) &&
+              !frame.decision.missionState?.authority.pendingCommandIds.includes(`command:${commandId}`) &&
+              frame.decision.missionState?.pendingOutcomes.some(
+                (outcome) =>
+                  outcome.identity.commandId === `command:${commandId}` &&
+                  ["completed", "rejected", "failed", "cancelled"].includes(outcome.kind)
+              )
+          );
+    const chargeCount = original.effectId ? (chargeCountsByEffect.get(original.effectId) ?? 0) : 0;
+    if (chargeCount > 1) failures.push("authority_original_effect_charged_more_than_once");
     const requested = context.facts.find(
       (fact) =>
         fact.kind === "intent_dispatch" &&
@@ -108,13 +134,13 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
     if (
       id !== "H-10" &&
       !(id === "H-06" && branch === "rejected") &&
-      (charges.length !== 1 || paid.filter((entry) => entry.item.commandId === commandId).length !== 1)
+      (chargeCount !== 1 || paid.filter((entry) => entry.item.commandId === commandId).length !== 1)
     )
       failures.push("authority_original_paid_output_not_created_exactly_once");
     if (
       id === "H-06" &&
       branch === "rejected" &&
-      (charges.length ||
+      (chargeCount ||
         !raw.some((fact) => fact.kind === "outcome" && ["failed", "rejected"].includes(fact.outcome.kind)) ||
         !deliveries.some(({ value }) => value.phase === "queue_contended"))
     )
@@ -169,11 +195,45 @@ export function evaluateNativeAuthority(id: string, branch: string, context: Ret
   if (id === "H-10") failures.push(...backlogFailures(branch, context, commands));
   if (
     id === "H-10"
-      ? !nativeResourceIncomeAfterRelease(context, 1801)
+      ? !nativeResourceIncomeAfterRelease(context, branch === "resumed" ? 1201 : 1801)
       : !["H-06", "H-07"].includes(id) && !nativeRecoveryIncome(context)
   )
     failures.push("authority_unrelated_native_income_did_not_continue");
   return [...new Set(failures)];
+}
+
+/** A held effect must include a real, nonzero, correctly charged native queue purchase. */
+export function hasPaidHeldQueueCommand(
+  facts: ReturnType<typeof nativeScenarioContext>["facts"],
+  heldEffectIds: readonly string[]
+): boolean {
+  return facts.some((fact) => {
+    if (fact.kind !== "queue_resource") return false;
+    const value = fact.resource;
+    const execution = value.originatingCommandContext?.execution;
+    const price = value.storedPrice;
+    return (
+      execution?.source === "ai" &&
+      !!execution.effectId &&
+      heldEffectIds.includes(execution.effectId) &&
+      value.ownerNumber === 2 &&
+      value.operation === "immediate_charge" &&
+      value.payment === "immediate" &&
+      value.emission.phase === "finished" &&
+      value.emission.status === "returned" &&
+      value.emission.callbackCount === 1 &&
+      value.emission.balanceMatches &&
+      !value.emission.nestedEmission &&
+      !value.emission.snapshotRestoreInProgress &&
+      !value.gaps.length &&
+      !!price &&
+      !!value.emission.requested &&
+      Object.values(price).some((amount) => amount > 0) &&
+      Object.values(ResourceType).every(
+        (resource) => (price[resource] ?? 0) === (value.emission.requested?.[resource] ?? 0)
+      )
+    );
+  });
 }
 
 /** The actual configured threshold governs admission; unresolved identities survive until real receipts resume. */
@@ -193,6 +253,24 @@ export function backlogFailures(
   if (commands.length !== target || !peak) failures.push("authority_native_capacity_boundary_not_actually_reached");
   const during = context.frames.filter((frame) => frame.tick >= (peak?.tick ?? Infinity) && frame.tick < releaseTick);
   const heldAtPeak = peak?.decision.missionState?.authority.pendingCommandIds ?? [];
+  const heldCommandIds = new Set(commands.map((id) => `command:${id}`));
+  const firstHeldSequence = new Map<string, number>();
+  for (const fact of context.facts) {
+    if (fact.kind !== "authority_delivery" || fact.delivery.phase !== "held" || !fact.delivery.outcome) continue;
+    const id = `command:${fact.delivery.outcome.commandId}`;
+    firstHeldSequence.set(id, Math.min(firstHeldSequence.get(id) ?? Infinity, fact.sequence));
+  }
+  const allHeldBeforeRelease = during.some((frame) =>
+    heldAtPeak.every((id) => (firstHeldSequence.get(id) ?? Infinity) < frame.sequence)
+  );
+  if (
+    peak &&
+    (heldCommandIds.size !== heldAtPeak.length ||
+      new Set(heldAtPeak).size !== heldAtPeak.length ||
+      !allHeldBeforeRelease ||
+      heldAtPeak.some((id) => !heldCommandIds.has(id)))
+  )
+    failures.push("authority_peak_pending_identities_do_not_match_held_receipts");
   if (
     during.some((frame) =>
       heldAtPeak.some((id) => !frame.decision.missionState?.authority.pendingCommandIds.includes(id))
@@ -212,14 +290,32 @@ export function backlogFailures(
     !context.facts.some((fact) => fact.kind === "authority_delivery" && fact.delivery.phase === "history_unavailable")
   )
     failures.push("authority_checkpoint_unavailability_control_not_exercised");
-  const terminalHeld = heldAtPeak.filter(
-    (id) => nativeCommandTerminalTick(context.facts, id.replace(/^command:/, "")) !== undefined
+  const outcomesByCommand = new Map<string, (typeof context.facts)[number][]>();
+  for (const fact of context.facts) {
+    if (fact.kind !== "outcome") continue;
+    const outcomes = outcomesByCommand.get(fact.outcome.commandId) ?? [];
+    outcomes.push(fact);
+    outcomesByCommand.set(fact.outcome.commandId, outcomes);
+  }
+  const terminalBoundaries = new Map(
+    heldAtPeak.map((id) => {
+      const commandId = id.replace(/^command:/, "");
+      return [id, nativeCommandTerminalBoundary(outcomesByCommand.get(commandId) ?? [], commandId)] as const;
+    })
   );
   const after = context.frames.find(
     (frame) =>
       frame.tick > releaseTick &&
-      terminalHeld.length > 0 &&
-      terminalHeld.every((id) => !frame.decision.missionState?.authority.pendingCommandIds.includes(id))
+      heldAtPeak.length > 0 &&
+      heldAtPeak.every((id) => {
+        const terminal = terminalBoundaries.get(id);
+        return (
+          terminal !== undefined &&
+          terminal.tick <= frame.tick &&
+          terminal.sequence < frame.sequence &&
+          !frame.decision.missionState?.authority.pendingCommandIds.includes(id)
+        );
+      })
   );
   if (!after || !nativeResourceIncomeAfterRelease(context, releaseTick))
     failures.push("authority_backlog_did_not_drain_and_resume_native_work");
@@ -229,10 +325,10 @@ export function backlogFailures(
 }
 
 /** A command may cover several actors; one actor's terminal callback cannot settle the shared command identity. */
-function nativeCommandTerminalTick(
+function nativeCommandTerminalBoundary(
   facts: ReturnType<typeof nativeScenarioContext>["facts"],
   commandId: string
-): number | undefined {
+): { tick: number; sequence: number } | undefined {
   const dispatched = facts.find(
     (fact) => fact.kind === "outcome" && fact.outcome.commandId === commandId && fact.outcome.kind === "dispatched"
   );
@@ -243,11 +339,13 @@ function nativeCommandTerminalTick(
     if (
       fact.kind !== "outcome" ||
       fact.outcome.commandId !== commandId ||
+      fact.sequence <= dispatched.sequence ||
       !["completed", "rejected", "failed", "cancelled"].includes(fact.outcome.kind)
     )
       continue;
     fact.outcome.actorIds.forEach((actorId) => terminalActors.add(actorId));
-    if ([...expectedActors].every((actorId) => terminalActors.has(actorId))) return fact.tick;
+    if ([...expectedActors].every((actorId) => terminalActors.has(actorId)))
+      return { tick: fact.tick, sequence: fact.sequence };
   }
   return undefined;
 }
@@ -291,7 +389,7 @@ export function nativeIntentOperation(intent: AiIntent) {
 }
 
 /** H-10 resumes its unrelated safe economy work; prove real extraction, transfer and credit in any resource lane. */
-function nativeResourceIncomeAfterRelease(context: ReturnType<typeof nativeScenarioContext>, fromTick: number) {
+function nativeResourceIncomeAfterRelease(context: ReturnType<typeof nativeScenarioContext>, releaseTick: number) {
   const facts = context.capture?.facts ?? [];
   const throughTick = context.frames.at(-1)?.tick ?? 0;
   return [ResourceType.Food, ResourceType.Wood, ResourceType.Stone, ResourceType.Minerals].some((resourceType) =>
@@ -299,7 +397,8 @@ function nativeResourceIncomeAfterRelease(context: ReturnType<typeof nativeScena
       sourceOwner: null,
       playerNumber: 2,
       resourceType,
-      fromTick,
+      // Receipt release and resource service can both occur within the same native tick.
+      fromTick: releaseTick + 1,
       throughTick
     })
   );

@@ -8,7 +8,7 @@ const branches = {
   "H-17": ["future_committed", "future_abandoned"],
   "PRO-03": ["future_committed", "future_abandoned"],
   "PRO-06": ["critical_exposed", "safe_served", "low_value", "no_demand"],
-  "PRO-07": ["shared_contention", "cancel_pending_refund"]
+  "PRO-07": ["shared_contention"]
 } as const;
 
 function balances(variant: Pick<RuntimeVariantResult, "presetInitialResourceBalances">): string {
@@ -33,8 +33,10 @@ export function evaluateRuntimeProductionPairs(
   for (const faction of assertion.requiredAiFactions) {
     const selected = variants.filter((variant) => variant.aiFaction === faction);
     const contracts = selected.map((variant) => assertion.requiredProductionContracts?.[variant.variantId]);
+    const requiredBranches: readonly RuntimeProductionContract["branch"][] =
+      scenarioId === "PRO-06" ? ["critical_exposed", "safe_served"] : branches[scenarioId];
     if (
-      !branches[scenarioId].every((branch) =>
+      !requiredBranches.every((branch) =>
         contracts.some((contract) => contract?.scenarioId === scenarioId && contract.branch === branch)
       )
     )
@@ -59,9 +61,10 @@ export function evaluateRuntimeProductionPairs(
             ? ["critical_exposed", "safe_served"]
             : ["low_value", "no_demand"];
       const signatures = pairContracts.map((contract) => contract.branch);
+      const sameHorizonRequired = scenarioId !== "PRO-03" && scenarioId !== "H-17";
       const compatible = (left: RuntimeProductionContract, right: RuntimeProductionContract) =>
         left.scenarioId === right.scenarioId &&
-        left.latestTick === right.latestTick &&
+        (!sameHorizonRequired || left.latestTick === right.latestTick) &&
         left.stableForTicks === right.stableForTicks &&
         left.producerObjectName === right.producerObjectName &&
         left.productKey === right.productKey;

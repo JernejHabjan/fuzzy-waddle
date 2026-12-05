@@ -118,6 +118,14 @@ export function nativeWeaponHits(
   });
 }
 
+/** Require a direct native health or armour decrement, not merely a positive requested damage value. */
+export function nativeAppliedWeaponHits(
+  context: ReturnType<typeof nativeScenarioContext>, targetId?: string, fromTick = 0
+): Extract<AiRuntimeProductionFact, { kind: "native_damage" }>[] {
+  return nativeWeaponHits(context, targetId, fromTick).filter(({ damage }) =>
+    typeof damage.appliedAmount === "number" && Number.isFinite(damage.appliedAmount) && damage.appliedAmount > 0);
+}
+
 /** Legal, living original actor at the closed horizon; disappearance is never preservation. */
 export function nativeRetainedActor(context: ReturnType<typeof nativeScenarioContext>, actorId?: string) {
   return (

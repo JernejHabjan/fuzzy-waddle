@@ -4,6 +4,37 @@ import { nativeScenarioBindings, nativeScenarioFixture } from "../../registratio
 import { tile } from "../../worlds/native-world-geometry.ts";
 import { validNativeScenarioFixture } from "../skirmish-runtime-native-scenario-fixture.ts";
 
+test("FIGHT-04 reserves early checkpoints for the native support-expiry branch", () => {
+  const binding = nativeScenarioBindings.cases["FIGHT-04"];
+  const fixture = nativeScenarioFixture("FIGHT-04");
+  const branches = fixture.assertions["FIGHT-04"].requiredNativeScenario.branchByVariant;
+  const expiry = fixture.recipe.variants.filter((variant) => branches[variant.id] === "support_expiry");
+  assert.deepEqual(binding.evidenceCheckpoints, [800, 1200, 1600, 2000]);
+  assert.deepEqual(binding.evidenceCheckpointBranches, ["support_expiry"]);
+  assert.equal(expiry.length, 1);
+  assert.equal(expiry[0].aiFaction, "Skaduwee");
+  assert.ok(expiry[0].presetWorld.controls.every((control) => control.applicationTick < 800));
+  assert.ok(expiry[0].presetWorld.events.every((event) => event.tick < 800));
+});
+
+test("FIGHT-02 proof checkpoints follow the real attack on the damaged ranged actor", () => {
+  const fixture = nativeScenarioFixture("FIGHT-02");
+  const binding = nativeScenarioBindings.cases["FIGHT-02"];
+  assert.deepEqual(binding.evidenceCheckpoints, [800, 1200, 1600]);
+  for (const variant of fixture.recipe.variants) {
+    const world = variant.presetWorld;
+    assert.ok(world.healthStarts?.some((entry) => entry.fixtureActorId === "ranged-probe" && entry.healthPermille === 400));
+    assert.ok(world.controls.some((control) => control.producerFixtureActorId === "contact-group" && control.applicationTick === 200));
+    assert.ok(world.controls.every((control) => control.applicationTick < binding.evidenceCheckpoints[0]));
+    const roles = new Set(world.actors.map((actor) => actor.fixtureActorId));
+    assert.ok(roles.has("ranged-probe") && roles.has("contact-group"));
+    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker"]) {
+      assert.ok(!roles.has(role), `${variant.id}: ${role}`);
+    }
+    assert.ok(world.initialOrders.every((order) => order.workerFixtureActorId !== "enemy-worker"));
+  }
+});
+
 test("FIGHT-01 starts its favorable contact close to the authored army", () => {
   const fixture = nativeScenarioFixture("FIGHT-01");
   for (const variant of fixture.recipe.variants) {
@@ -183,6 +214,8 @@ test("FIGHT-05 target-loss starts in attack range and removes the contact after 
 test("FIGHT-05 status controls cast researched spells before combat removes the caster", () => {
   const fixture = nativeScenarioFixture("FIGHT-05"),
     binding = fixture.assertions["FIGHT-05"].requiredNativeScenario;
+  assert.deepEqual(nativeScenarioBindings.cases["FIGHT-05"].evidenceCheckpoints, [800, 1200, 1600, 2000]);
+  assert.deepEqual(nativeScenarioBindings.cases["FIGHT-05"].evidenceCheckpointBranches, ["stun", "slow"]);
   for (const variant of fixture.recipe.variants) {
     const branch = binding.branchByVariant[variant.id];
     if (!["stun", "slow"].includes(branch)) continue;

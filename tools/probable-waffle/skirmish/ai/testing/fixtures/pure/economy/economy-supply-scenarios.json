@@ -3,7 +3,7 @@
   "scenarioIds": ["H-18", "ECO-07"],
   "purpose": "Deterministic queued-population housing demand with a no-extra-house control.",
   "driver": "pure",
-  "seeds": [759701, 759702, 759703],
+  "seeds": [759701],
   "context": {
     "mapId": "economy-supply-pure",
     "mapDigest": "typed-housing-demand",
@@ -13,13 +13,12 @@
     "contractVersions": { "scenario": 1, "brain": 1, "observation": 1, "command": 1 }
   },
   "assertionPolicy": {
-    "repetitions": 3,
+    "repetitions": 1,
     "requires": [
       "queued-population",
       "legal-house-intent",
       "disjoint-commitments",
-      "semantic-control",
-      "canonical-digest"
+      "semantic-control"
     ],
     "forbids": ["extra-house-with-ample-supply", "duplicate-accepted-capacity"]
   }

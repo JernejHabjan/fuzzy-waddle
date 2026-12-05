@@ -1,6 +1,8 @@
 import { requireAiTestEntry } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
 import { expect, test } from "@playwright/test";
 import { evaluateRuntimeResourceService } from "./skirmish-ai-runtime-resource-service-evaluation";
+import { evaluateServiceDelivery } from "./skirmish-ai-runtime-service-delivery";
+import { resourceServiceFixture } from "./skirmish-ai-runtime-resource-service-fixture";
 
 const requirement = {
   sourceObjectName: "Tree1",
@@ -95,5 +97,33 @@ test.describe("resource-service runtime oracle", () => {
         ]
       })
     ).toEqual(["resource_service_unneeded_duplicate"]);
+  });
+
+  test("requires a surviving original mill and native delivery from the forest to the new mill", () => {
+    const f = resourceServiceFixture();
+    const facts = f.capture.facts.map((fact) => {
+      if (fact.kind !== "spatial_authority" || fact.spatial.kind !== "resource_service" || !fact.spatial.target)
+        return fact;
+      const sourceEvent = fact.spatial.phase === "cargo_changed" && fact.spatial.change.reason === "added";
+      return { ...fact, spatial: { ...fact.spatial,
+        source: { ...fact.spatial.source, playerNumber: 1 },
+        target: { ...fact.spatial.target, actorId: sourceEvent ? "forest" : "new", playerNumber: sourceEvent ? null : 1 }
+      } };
+    });
+    const variant = {
+      resourceServiceBranch: "build" as const,
+      presetCreatedActorIds: { forest: "forest", "remote-mill": "old" },
+      productionCapture: { ...f.capture, facts },
+      checkpoints: [first, { tick: 20, resourceServiceActors: [source, remote, local] }]
+    };
+    expect(evaluateServiceDelivery(requirement, variant)).toEqual([]);
+    expect(evaluateServiceDelivery(requirement, { ...variant, productionCapture: undefined }))
+      .toContain("resource_service_delivery_history_missing");
+    expect(evaluateServiceDelivery(requirement, {
+      ...variant, checkpoints: [first, { tick: 20, resourceServiceActors: [source, local] }]
+    })).toContain("resource_service_original_or_source_missing");
+    expect(evaluateServiceDelivery(requirement, {
+      ...variant, presetCreatedActorIds: { ...variant.presetCreatedActorIds, forest: "other" }
+    })).toContain("resource_service_delivery_to_new_mill_missing");
   });
 });

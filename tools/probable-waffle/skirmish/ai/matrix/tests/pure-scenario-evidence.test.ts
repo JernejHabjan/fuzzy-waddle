@@ -2,6 +2,49 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { pureJestInvocation, summarizePureScenarioEvidence } from "../pure-scenario-evidence.ts";
 import { readPureFixtureCase } from "../../scenarios/validation/pure-fixture-cases.ts";
+import { economyPureSelection } from "../economy-pure-selection.ts";
+import { productionPureSelection } from "../production-pure-selection.ts";
+
+test("economy selection restricts projects, files and scenario names while preserving mixed routing", () => {
+  const selection = economyPureSelection([{ id: "ECO-03", group: "economy" }]);
+  assert.ok(selection);
+  assert.deepEqual(selection.projects, ["gameplay"]);
+  const paths = new RegExp(selection.testPathPattern);
+  const names = new RegExp(selection.testNamePattern);
+  assert.equal(paths.test("ai-economy-forecast-scenarios.spec.ts"), true);
+  assert.equal(paths.test("ai-resource-service-manager.spec.ts"), false);
+  assert.equal(names.test("economy ECO-03: spare source"), true);
+  assert.equal(names.test("economy ECO-030: different case"), false);
+  assert.equal(
+    economyPureSelection([
+      { id: "ECO-03", group: "economy" },
+      { id: "PRO-01", group: "production" }
+    ]),
+    null
+  );
+  assert.ok(economyPureSelection([{ id: "H-18", group: "recovery" }]));
+});
+
+test("production selection routes each ID independently and binds Phaser component specs for H-17", () => {
+  const pro02 = productionPureSelection([{ id: "PRO-02", group: "production" }]);
+  assert.ok(pro02);
+  assert.deepEqual(pro02.projects, ["gameplay"]);
+  assert.equal(new RegExp(pro02.testPathPattern).test("ai-production-scenarios-capacity.spec.ts"), true);
+  assert.equal(new RegExp(pro02.testNamePattern!).test("PRO-02 counts an unfinished producer"), true);
+  const h17 = productionPureSelection([{ id: "H-17", group: "production" }]);
+  assert.ok(h17);
+  assert.deepEqual(h17.projects, ["gameplay", "phaser"]);
+  assert.equal(new RegExp(h17.testPathPattern).test("production-spatial-spawn.spec.ts"), true);
+  assert.equal(new RegExp(h17.testPathPattern).test("mutate-shared-queue-item.spec.ts"), true);
+  assert.equal(new RegExp(h17.testPathPattern).test("ai-production-scenarios-capacity.spec.ts"), true);
+  assert.equal(
+    productionPureSelection([
+      { id: "PRO-01", group: "production" },
+      { id: "ECO-01", group: "economy" }
+    ]),
+    null
+  );
+});
 
 test("requires a passing executed assertion naming every requested pure scenario", () => {
   const report = {

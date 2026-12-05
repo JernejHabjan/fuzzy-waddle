@@ -23,15 +23,13 @@ export function configureNativeConstructionControls(context: NativeWorldSetupCon
         ? []
         : earlyTransitProbe
           ? [1]
-          : wall02OpeningTransit
-            ? branch === "army"
-              ? [wall02TransitTick]
-              : branch === "concurrent"
+          : ["H-27", "H-28"].includes(id)
+            ? [200, 1000, 1800, 2200]
+            : wall02OpeningTransit
+              ? ["army", "concurrent", "worker"].includes(branch)
                 ? [wall02TransitTick]
-                : branch === "worker"
-                  ? [wall02TransitTick]
-                  : []
-            : [200, 600, 1000, 1400, 1800, 2200];
+                : []
+              : [200, 600, 1000, 1400, 1800, 2200];
     for (const [index, tick] of transitTicks.entries()) {
       if (earlyTransitProbe) {
         // These short, on-route probes must finish before the AI's next order refresh.

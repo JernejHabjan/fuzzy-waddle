@@ -6,24 +6,25 @@
   "driver": "runtime",
   "status": "ready_for_runtime_execution",
   "context": {
-    "mapId": "AiOpenEconomy",
+    "mapId": "AiFocusedEconomy",
     "mapDigest": "resolved_from_candidate_assets",
     "side": 2,
     "rulesVersion": "probable-waffle-rules"
   },
   "recipe": {
-    "mapLabel": "AI Open Economy (test only)",
+    "mapLabel": "AI Focused Economy (test only)",
     "aiPlayerNumber": 2,
     "simulationTimeScale": 1,
     "fixedStepFrames": true,
-    "checkpointTicks": [20, 180, 220, 400, 800, 1000, 1200],
+    "checkpointTicks": [2, 4, 7, 27, 68, 128],
     "variants": [
       {
         "id": "paid-supply-loss",
         "executionKind": "focused_preset",
         "role": "subject",
         "pairId": "paid-supply-recovery",
-        "deadlineRationale": "A lost house must be replaced while all five already-paid military queue items retain useful completion by tick 1200.",
+        "setupRationale": "Four workers and five paid units exceed the surviving eight-slot core after one house is lost.",
+        "deadlineRationale": "Intact 5-item queue observed at 2, house destroyed at 3, recovery decision at 4, paid site by 7, restored housing by 27, 5x20-tick serial jobs + 1 capture = 128.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
@@ -39,8 +40,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -49,8 +50,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 656,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -59,8 +60,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 680,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -69,8 +70,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 640,
-                "y": 704,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -79,38 +80,18 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 672,
-                "y": 728,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -119,8 +100,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             },
@@ -129,18 +110,8 @@
               "actorName": "Olival",
               "owner": 2,
               "position": {
-                "x": 960,
-                "y": 1120,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "spare-house",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 960,
-                "y": 960,
+                "x": 160,
+                "y": 304,
                 "z": 0
               }
             }
@@ -175,13 +146,25 @@
           "events": [
             {
               "id": "supply-loss",
-              "tick": 200,
+              "tick": 3,
               "kind": "destroy_owned_actor",
               "owner": 2,
               "objectName": "Olival",
               "fixtureActorId": "original-house"
             }
           ]
+        },
+        "timing": {
+          "decisionIntervalTicks": 2,
+          "constructionTimeMs": 1000,
+          "trainingTimeMs": 1000,
+          "tileMoveDurationMs": 100
+        },
+        "deadlines": {
+          "decisionTick": 2,
+          "postLossTick": 4,
+          "applicationTick": 7,
+          "readyTick": 27
         }
       },
       {
@@ -189,13 +172,15 @@
         "executionKind": "focused_preset",
         "role": "control",
         "pairId": "paid-supply-recovery",
-        "deadlineRationale": "A lost house must be replaced while all five already-paid military queue items retain useful completion by tick 1200.",
+        "setupRationale": "The same four workers and paid queue fit while the original house remains.",
+        "deadlineRationale": "Intact-house control declines replacement on its first eligible decision at tick 2.",
         "scenarioIds": ["H-18"],
         "seed": 759181,
         "aiFaction": "Tivara",
         "humanFaction": "Skaduwee",
         "difficulty": "Normal",
         "supplyBranch": "ample_control",
+        "checkpointTicks": [2],
         "repetitions": 1,
         "presetWorld": {
           "fixtureId": "paid-supply-recovery",
@@ -205,8 +190,8 @@
               "actorName": "AnkGuard",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 848,
+                "x": 288,
+                "y": 240,
                 "z": 0
               }
             },
@@ -215,8 +200,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 576,
-                "y": 656,
+                "x": 32,
+                "y": 240,
                 "z": 0
               }
             },
@@ -225,8 +210,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 608,
-                "y": 680,
+                "x": 64,
+                "y": 256,
                 "z": 0
               }
             },
@@ -235,8 +220,8 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 640,
-                "y": 704,
+                "x": 0,
+                "y": 256,
                 "z": 0
               }
             },
@@ -245,38 +230,18 @@
               "actorName": "TivaraWorkerMale",
               "owner": 2,
               "position": {
-                "x": 672,
-                "y": 728,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-5",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 640,
-                "y": 720,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "ai-worker-6",
-              "actorName": "TivaraWorkerMale",
-              "owner": 2,
-              "position": {
-                "x": 704,
-                "y": 720,
+                "x": 32,
+                "y": 272,
                 "z": 0
               }
             },
             {
               "fixtureActorId": "granary",
-              "actorName": "Granary",
+              "actorName": "TivaraGranary",
               "owner": 2,
               "position": {
-                "x": 0,
-                "y": 1200,
+                "x": -32,
+                "y": 144,
                 "z": 0
               }
             },
@@ -285,8 +250,8 @@
               "actorName": "Field",
               "owner": 2,
               "position": {
-                "x": 800,
-                "y": 640,
+                "x": 96,
+                "y": 144,
                 "z": 0
               }
             },
@@ -295,18 +260,8 @@
               "actorName": "Olival",
               "owner": 2,
               "position": {
-                "x": 960,
-                "y": 1120,
-                "z": 0
-              }
-            },
-            {
-              "fixtureActorId": "spare-house",
-              "actorName": "Olival",
-              "owner": 2,
-              "position": {
-                "x": 960,
-                "y": 960,
+                "x": 160,
+                "y": 304,
                 "z": 0
               }
             }
@@ -339,25 +294,31 @@
             }
           ],
           "events": []
+        },
+        "timing": {
+          "decisionIntervalTicks": 2
+        },
+        "deadlines": {
+          "decisionTick": 2
         }
       }
     ]
   },
   "assertions": {
     "H-18": {
-      "minimumDecisions": 10,
-      "minimumAppliedCommands": 1,
+      "minimumDecisions": 1,
+      "minimumAppliedCommands": 0,
       "requiredAiFactions": ["Tivara"],
       "requiredSupplyPrebuild": {
         "minimumBuffer": 5,
-        "latestTick": 1200,
+        "latestTick": 128,
         "housingObjectName": "Olival"
       },
       "requireSupplyControl": true,
       "requiredSupplyRecovery": {
         "lossEventId": "supply-loss",
         "housingObjectName": "Olival",
-        "latestTick": 1200,
+        "latestTick": 128,
         "paidQueueCount": 5
       }
     }

@@ -1,6 +1,7 @@
 import type { NativeScenarioWorld } from "../../contracts/scenarios/native-scenario-world.ts";
 import { nativeScenarioWorld, tile, melee, producer } from "./native-scenario-worlds.ts";
 import { addNativeBoatRaid, control } from "./native-domain-worlds.ts";
+import { removeSharedOpponentEconomy } from "./native-scenario-roster-focus.ts";
 
 /** Native offense/home-threat and finishing/comeback branches; every post-start change uses a real owner. */
 export function nativeStrategicWorld(id, faction, branch): NativeScenarioWorld {
@@ -51,13 +52,6 @@ export function nativeStrategicWorld(id, faction, branch): NativeScenarioWorld {
     const mainTarget = world.actors.find((candidate) => candidate.fixtureActorId === "main-target");
     mainTarget.actorName = "FrostForge";
     mainTarget.position = tile(25, 29);
-  }
-  if (
-    id === "STRAT-09" &&
-    ((faction === "Skaduwee" && branch === "raid") || (faction === "Tivara" && branch === "path_outage"))
-  ) {
-    const competingDeposit = world.actors.find((candidate) => candidate.fixtureActorId === "enemy-deposit");
-    if (competingDeposit) competingDeposit.position = tile(7, 28);
   }
   world.actors.find((a) => a.fixtureActorId === "enemy-source").position = tile(16, 34);
   world.actors.find((a) => a.fixtureActorId === "enemy-worker").position = tile(17, 32);
@@ -130,6 +124,9 @@ export function nativeStrategicWorld(id, faction, branch): NativeScenarioWorld {
     }
   }
   if (id === "STRAT-09") {
+    // The explicit reserve army and comeback target carry this decision; the inherited enemy economy does not.
+    removeSharedOpponentEconomy(world);
+    world.actors = world.actors.filter((entry) => entry.fixtureActorId !== "raid-bait");
     // A small viable force faces a larger real enemy; the exposed dependency remains a legal comeback opportunity.
     world.resourceStarts.find((entry) => entry.playerNumber === 2).amounts = {
       food: 100,
