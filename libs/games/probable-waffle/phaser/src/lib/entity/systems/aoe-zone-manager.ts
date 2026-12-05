@@ -14,6 +14,7 @@ import { AudioService } from "../../world/services/audio.service";
 import { RepresentableComponent } from "../components/representable-component";
 import { getSimulationNow } from "../../world/services/simulation-time";
 import { SimulationTickService } from "../../world/services/simulation-tick.service";
+import { isSpellSoundAvailable } from "./spell-sound-availability";
 import { getPlayerRelation } from "../../data/player-relation";
 
 interface ZoneVisual {
@@ -170,16 +171,11 @@ export class AoeZoneManager {
 
   private createZoneVisual(zone: AoeZoneData): void {
     const graphics = this.scene.add.graphics();
+    graphics.setPosition(zone.worldPosition.x, zone.worldPosition.y);
     const radiusInPixels = this.getRadiusInPixels(zone.radius);
 
     // Draw zone ellipse (for isometric perspective)
-    this.drawZoneCircle(
-      graphics,
-      zone.worldPosition.x,
-      zone.worldPosition.y,
-      radiusInPixels,
-      zone.tintColor ?? 0xffffff
-    );
+    this.drawZoneCircle(graphics, 0, 0, radiusInPixels, zone.tintColor ?? 0xffffff);
 
     // Create animated sprite effect if visualEffect is defined
     let animSprite: Phaser.GameObjects.Sprite | undefined;
@@ -190,9 +186,16 @@ export class AoeZoneManager {
     // Play looping sound if defined (using spatial audio based on zone position)
     let loopingSound: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null =
       null;
-    if (zone.sounds?.loop && this.audioService) {
+    if (this.audioService && isSpellSoundAvailable(this.scene, zone.sounds?.loop)) {
       // Use the graphics object as the spatial position source
-      loopingSound = this.audioService.playSpatialAudio(graphics, zone.sounds.loop, { loop: true, volume: 50 });
+      loopingSound = this.audioService.playSpatialAudioSprite(
+        graphics,
+        zone.sounds.loop.key,
+        zone.sounds.loop.spriteName,
+        { loop: true, volume: 50 }
+      );
+      // Phaser applies the sprite marker's loop flag after the sound configuration.
+      loopingSound?.setLoop(true);
     }
 
     // Create pulse animation
@@ -282,25 +285,13 @@ export class AoeZoneManager {
 
     // Create pulse effect by briefly increasing radius
     const pulseRadius = radiusInPixels * 1.1;
-    this.drawZoneCircle(
-      visual.graphics,
-      zone.worldPosition.x,
-      zone.worldPosition.y,
-      pulseRadius,
-      zone.tintColor ?? 0xffffff
-    );
+    this.drawZoneCircle(visual.graphics, 0, 0, pulseRadius, zone.tintColor ?? 0xffffff);
 
     // Return to normal after short delay
     // Intentional wall-clock timer: pulse redraw is visual-only feedback.
     this.scene.time.delayedCall(100, () => {
       if (visual.graphics.active) {
-        this.drawZoneCircle(
-          visual.graphics,
-          zone.worldPosition.x,
-          zone.worldPosition.y,
-          radiusInPixels,
-          zone.tintColor ?? 0xffffff
-        );
+        this.drawZoneCircle(visual.graphics, 0, 0, radiusInPixels, zone.tintColor ?? 0xffffff);
       }
     });
   }

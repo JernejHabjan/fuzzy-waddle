@@ -22,10 +22,11 @@ import { AnimationActorComponent } from "../components/animation/animation-actor
 import {
   getGameObjectBounds,
   getGameObjectLogicalTransform,
+  getGameObjectVisibility,
   isWaterUnit,
   onObjectReady
 } from "../../data/game-object-helper";
-import { getSceneService } from "../../world/services/scene-component-helpers";
+import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { AudioService } from "../../world/services/audio.service";
 import { AoeZoneManager } from "./aoe-zone-manager";
 import { NavigationService } from "../../world/services/navigation.service";
@@ -36,6 +37,9 @@ import { DepthHelper } from "../../world/services/depth.helper";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import Phaser from "phaser";
 import { PhaserProjectileFactory } from "../../combat/phaser-projectile-factory";
+import { EffectsAnims } from "../../animations/effects";
+import { FogOfWarComponent } from "../../world/tilemap/fog-of-war.component";
+import { isSpellSoundAvailable } from "./spell-sound-availability";
 import type { Subscription } from "rxjs";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
@@ -160,8 +164,16 @@ export class SpellCastingSystem {
     }
 
     // Play cast sound
-    if (this.audioService && spellData.sounds?.cast) {
-      // TODO #647: Play cast sound
+    if (
+      this.audioService &&
+      isSpellSoundAvailable(this.gameObject.scene, spellData.sounds?.cast) &&
+      getGameObjectVisibility(this.gameObject)?.visible
+    ) {
+      this.audioService.playSpatialAudioSprite(
+        this.gameObject,
+        spellData.sounds.cast.key,
+        spellData.sounds.cast.spriteName
+      );
     }
 
     const effectId = command?.execution?.effectId ?? command?.execution?.commandId ?? `spell:${spellType}`;
@@ -191,6 +203,7 @@ export class SpellCastingSystem {
     } else {
       // Instant cast - apply effects immediately
       if (!this.applySpellEffects(spellData, targetTileXYZ, command)) return false;
+      if (worldXY) this.playImpactFeedback(spellData, targetTileXYZ, worldXY);
     }
 
     // Start cooldown
@@ -352,18 +365,34 @@ export class SpellCastingSystem {
     targetObjectId?: string
   ): boolean {
     if (!Number.isFinite(targetWorldPosition.x) || !Number.isFinite(targetWorldPosition.y)) return false;
-    // Play impact animation
-    if (spellData.projectile?.impactAnimation) {
-      // TODO #648: Create impact animation at target position
-    }
-
-    // Play impact sound
-    if (this.audioService && spellData.sounds?.impact) {
-      // TODO #649: Play impact sound
-    }
 
     // Apply spell effects
-    return this.applySpellEffects(spellData, targetTilePosition, undefined, targetObjectId);
+    const applied = this.applySpellEffects(spellData, targetTilePosition, undefined, targetObjectId);
+    if (applied) this.playImpactFeedback(spellData, targetTilePosition, targetWorldPosition);
+    return applied;
+  }
+
+  /** Feedback is local and must never affect the simulated impact. */
+  private playImpactFeedback(spellData: SpellData, tile: Vector2Simple, world: Vector2Simple): void {
+    const animation = spellData.projectile?.impactAnimation ?? spellData.impactAnimation;
+    const sound = spellData.sounds?.impact;
+    if (!animation?.anims.length && !sound) return;
+    const fog = getSceneComponent(this.gameObject.scene, FogOfWarComponent);
+    if (fog && fog.getTileVisibility(tile.x, tile.y) !== "visible") return;
+
+    if (animation?.anims.length) {
+      const key = animation.anims[Math.floor(Math.random() * animation.anims.length)];
+      if (key && this.gameObject.scene.anims.exists(key)) {
+        const sprite = EffectsAnims.createAndPlayEffectAnimation(this.gameObject.scene, key, world.x, world.y);
+        sprite.setDepth(world.y + 1);
+        if (animation.tint !== undefined) sprite.setTint(animation.tint);
+      }
+    }
+    if (this.audioService && isSpellSoundAvailable(this.gameObject.scene, sound)) {
+      const source = this.gameObject.scene.add.zone(world.x, world.y, 1, 1);
+      this.audioService.playSpatialAudioSprite(source, sound.key, sound.spriteName);
+      source.destroy();
+    }
   }
 
   private applySpellEffects(
@@ -621,6 +650,7 @@ export class SpellCastingSystem {
       affectsEnemies: spellData.targetEnemies,
       visualEffect: spellData.persistentZone.visualEffect,
       tintColor: spellData.tintColor,
+      sounds: spellData.sounds,
       sourcePlayerId: this.ownerComponent?.getOwner() ?? -1
     });
     return true;

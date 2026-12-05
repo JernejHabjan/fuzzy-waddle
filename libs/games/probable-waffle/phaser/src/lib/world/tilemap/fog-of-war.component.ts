@@ -572,6 +572,7 @@ export class FogOfWarComponent {
   }
 
   public getTileVisibility(x: number, y: number): "visible" | "explored" | "unexplored" {
+    if (this.fowMode === FogOfWarMode.ALL_VISIBLE) return "visible";
     const tileKey = this.getTileKey(x, y);
 
     if (this.visibleTiles.has(tileKey)) {

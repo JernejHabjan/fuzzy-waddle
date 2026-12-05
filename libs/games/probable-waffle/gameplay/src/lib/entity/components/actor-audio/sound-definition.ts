@@ -1,4 +1,1 @@
-export type SoundDefinition = {
-  readonly key: string;
-  readonly spriteName: string;
-};
+export type { SoundDefinition } from "@fuzzy-waddle/probable-waffle-protocol";
