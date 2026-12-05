@@ -12,6 +12,7 @@ export interface RuntimeVariant {
   readonly deadlineRationale?: string;
   readonly deadlines?: {
     readonly decisionTick?: number;
+    readonly stagedPaidNeighborTick?: number;
     readonly applicationTick?: number;
     readonly readyTick?: number;
     readonly lossBoundaryTick?: number;
@@ -21,6 +22,16 @@ export interface RuntimeVariant {
     readonly spawnTick?: number;
     readonly firstIncomeTick?: number;
     readonly fieldStartTick?: number;
+    readonly granaryPaidTick?: number;
+    readonly fieldPaidTick?: number;
+    readonly fieldReadyTick?: number;
+    readonly fieldFoodTick?: number;
+    readonly replacementWorkerTick?: number;
+    readonly winnerApplicationTick?: number;
+    readonly winnerPaidTick?: number;
+    readonly loserApplicationTick?: number;
+    readonly loserPaidTick?: number;
+    readonly captureTick?: number;
   };
   readonly evidenceStop?: { readonly earliestTick: number; readonly stableForTicks: number };
   readonly scenarioIds?: readonly string[];

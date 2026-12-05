@@ -19,12 +19,16 @@ export function reconcileAiCommandReservations(
       (matches.length === 1 ? matches[0] : undefined);
     const subject = effect?.subjectKey;
     if (!effect || !subject) return current;
+    // A previous attempt at the same effect cannot acknowledge the currently held command.
+    if (effect.state.kind === "dispatched" && effect.state.commandId !== outcome.identity.commandId) return current;
     const claimStem = subject.slice("effect:".length).replace(/(^|:)effect:/, "$1claim:");
     return current.flatMap((reservation) => {
       if (
         reservation.ownerPlanId !== effect.ownerPlanId ||
         (reservation.claimId !== claimStem && !reservation.claimId.startsWith(`${claimStem}:`))
       )
+        return [reservation];
+      if (reservation.state.kind === "dispatched" && reservation.state.commandId !== outcome.identity.commandId)
         return [reservation];
       if (["completed", "rejected", "cancelled", "failed"].includes(outcome.kind)) return [];
       if (reservation.state.kind === "applied_spending" || reservation.state.kind === "refundable_work")

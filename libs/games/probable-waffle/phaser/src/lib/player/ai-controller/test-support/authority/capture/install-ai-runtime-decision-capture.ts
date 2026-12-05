@@ -1,4 +1,5 @@
 import { AI_RUNTIME_PROPOSAL_ORDER_EVENT, type AiRuntimeProposalOrder } from "../controls/ai-runtime-proposal-order";
+import { AI_RUNTIME_ARBITRATION_INPUT_EVENT, type AiRuntimeArbitrationInput } from "../controls/ai-runtime-arbitration-input";
 import { AI_RUNTIME_RECOVERY_SETUP_EVENT, type AiRuntimeRecoverySetup } from "../../harness/controls/ai-runtime-recovery-setup";
 import { AI_RUNTIME_BRAIN_FAULT_EVENT, type AiRuntimeBrainFaultEvent } from "../../harness/controls/create-ai-runtime-brain-hooks";
 import type { ProbableWaffleScene } from "../../../../../core/probable-waffle.scene";
@@ -32,6 +33,9 @@ export function installAiRuntimeDecisionCapture(
   const proposalOrder = (value: AiRuntimeProposalOrder) => {
     if (active) append({ ...boundary(value.playerNumber), kind: "proposal_order", order: value });
   };
+  const arbitrationInput = (value: AiRuntimeArbitrationInput) => {
+    if (active) append({ ...boundary(value.playerNumber), kind: "arbitration_input", arbitration: value });
+  };
   const decision = (value: AiDecisionDispatchEvent) => {
     if (!active) return;
     const unspentClaimsBeforeSelection = claims.snapshot(value.identity.playerNumber);
@@ -53,6 +57,7 @@ export function installAiRuntimeDecisionCapture(
   scene.events.on(AI_RUNTIME_BRAIN_FAULT_EVENT, brainFault);
   scene.events.on(AI_RUNTIME_RECOVERY_SETUP_EVENT, recoverySetup);
   scene.events.on(AI_RUNTIME_PROPOSAL_ORDER_EVENT, proposalOrder);
+  scene.events.on(AI_RUNTIME_ARBITRATION_INPUT_EVENT, arbitrationInput);
   return () => {
     active = false;
     scene.events.off(AI_RUNTIME_PRESET_CONTROL_EVENT, control);
@@ -61,5 +66,6 @@ export function installAiRuntimeDecisionCapture(
     scene.events.off(AI_RUNTIME_BRAIN_FAULT_EVENT, brainFault);
     scene.events.off(AI_RUNTIME_RECOVERY_SETUP_EVENT, recoverySetup);
     scene.events.off(AI_RUNTIME_PROPOSAL_ORDER_EVENT, proposalOrder);
+    scene.events.off(AI_RUNTIME_ARBITRATION_INPUT_EVENT, arbitrationInput);
   };
 }

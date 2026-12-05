@@ -8,6 +8,7 @@ import type { AiObservation } from "../../contracts/observation/ai-observation";
 import type { AiProfileConfig } from "../../contracts/ai-profile-config";
 import type { AiManagerProposal } from "./ai-manager-proposal";
 import { reconcileAiCommandReservations } from "./reconcile-ai-command-reservations";
+import { AI_RECOVERY_NO_PROGRESS_TICKS, validAiProgressEvidence } from "../recovery/ai-progress-evidence";
 
 /** The shared, deterministic coordination reducer result. It owns only durable planning state. */
 export interface AiDecisionPlanningResult {
@@ -114,7 +115,10 @@ export function planAiDecisions(
     };
   });
   const reservations = reconcileAiDecisionReservations(previous, outcomes, observation.tick);
-  const overdue = previous.progress.filter((progress) => progress.milestoneDeadline.dueTick <= observation.tick);
+  const overdue = previous.progress.filter((progress) => {
+    const lastUsefulTick = validAiProgressEvidence(progress, observation.tick)?.tick ?? 0;
+    return observation.tick >= Math.max(progress.milestoneDeadline.dueTick, lastUsefulTick + AI_RECOVERY_NO_PROGRESS_TICKS);
+  });
   const blockers = [...previous.blockers];
   for (const progress of overdue) {
     if (blockers.some((blocker) => blocker.planId === progress.planId && blocker.status !== "failed_optional"))

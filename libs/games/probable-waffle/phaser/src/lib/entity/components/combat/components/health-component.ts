@@ -159,17 +159,16 @@ export class HealthComponent {
       simulationTick
     };
 
-    if (this.healthComponentData.armour > 0) {
-      this.setArmorValue(Math.max(this.healthComponentData.armour - damage, 0));
-    } else {
-      this.setHealthValue(Math.max(this.healthComponentData.health - damage, 0));
-    }
+    const appliedDamage = this.healthComponentData.armour > 0
+      ? this.setArmorValue(Math.max(this.healthComponentData.armour - damage, 0))
+      : this.setHealthValue(Math.max(this.healthComponentData.health - damage, 0));
 
     this.gameObject.scene.events.emit(
       ProbableWaffleSceneEventName.ScoreDamage,
       this.gameObject,
       damage,
-      damageInitiator
+      damageInitiator,
+      appliedDamage
     );
 
     this.presentation.showOnDamage();
@@ -322,14 +321,16 @@ export class HealthComponent {
 
   private setHealthValue(value: number, triggerReactions: boolean = true) {
     const previousValue = this.healthComponentData.health;
-    if (previousValue === value) return;
+    if (previousValue === value) return 0;
 
     // Close all installed resource history before native callbacks can reenter changed readiness.
     fenceSceneResourceHistory(this.gameObject.scene, "resource_actor_health_change");
+    // Sample immediately before the assignment: the fence may synchronously re-enter health mutations.
+    const appliedDamage = Math.max(0, this.healthComponentData.health - value);
     this.healthComponentData.health = value;
     this.healthChanged.emit(value);
 
-    if (!triggerReactions) return;
+    if (!triggerReactions) return appliedDamage;
 
     if (value < previousValue) {
       this.reactToDamage();
@@ -340,19 +341,22 @@ export class HealthComponent {
     if (value <= 0 && !this.suppressReactions) {
       this.killActor();
     }
+    return appliedDamage;
   }
 
   private setArmorValue(value: number, triggerReactions: boolean = true) {
     const previousValue = this.healthComponentData.armour;
-    if (previousValue === value) return;
+    if (previousValue === value) return 0;
 
     fenceSceneResourceHistory(this.gameObject.scene, "resource_actor_health_change");
+    const appliedDamage = Math.max(0, this.healthComponentData.armour - value);
     this.healthComponentData.armour = value;
     this.armorChanged.emit(value);
 
-    if (!triggerReactions || this.suppressReactions) return;
+    if (!triggerReactions || this.suppressReactions) return appliedDamage;
     if (this.audioActorComponent) this.audioActorComponent.playCustomSound(SoundType.Damage);
 
     if (HealthComponent.DEBUG) console.log(`Armor changed from ${previousValue} to ${value}`);
+    return appliedDamage;
   }
 }

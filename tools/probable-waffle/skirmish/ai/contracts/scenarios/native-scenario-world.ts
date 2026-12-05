@@ -36,6 +36,8 @@ export interface NativeScenarioWorld {
     fixtureActorId?: string;
     damage?: number;
     membership?: string;
+    attackTrigger?: { attackerFixtureActorId: string };
+    recoveryTrigger?: { actorFixtureActorId: string; targetFixtureActorId: string };
   }[];
   initialOrders: { workerFixtureActorId: string; sourceFixtureActorId: string; kind: string }[];
   protectedRoutes?: {
@@ -68,6 +70,7 @@ export interface NativeScenarioWorld {
     mode?: string;
   }[];
   proposalOrder?: string;
+  stagedPaidNeighbor?: { fixtureActorId: string; deadlineTick: number };
   recoveryStart?: string;
   brainFault?: { kind: string; playerNumber: number; fromTick: number; throughTick: number };
   receiptFault?: {

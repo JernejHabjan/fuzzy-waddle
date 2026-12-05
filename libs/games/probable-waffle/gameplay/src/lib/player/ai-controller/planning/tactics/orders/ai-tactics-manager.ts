@@ -4,6 +4,7 @@ import type { AiCapabilityCatalog } from "../../../contracts/observation/ai-capa
 import type { AiIntent } from "../../../contracts/commands/ai-intent";
 import type { AiObservation } from "../../../contracts/observation/ai-observation";
 import type { AiProfileConfig } from "../../../contracts/ai-profile-config";
+import type { AiPlanId } from "../../../contracts/ai-core-types";
 import type { AiManagerProposal, AiProposalManager } from "../../coordination/ai-manager-proposal";
 import { distance, knownPosition, movementDomains } from "../combat/ai-tactics-geometry";
 import { isEconomicActor } from "../combat/ai-tactics-combat";
@@ -159,7 +160,14 @@ export class AiTacticsManager implements AiProposalManager {
         `support:${boundedSupport.length}`,
         `orders:${boundedIntents.length}`
       ],
-      statePatch: { squadUpdates: committedUpdates, support: boundedSupport }
+      statePatch: {
+        squadUpdates: committedUpdates,
+        support: boundedSupport,
+        // The shared projection releases only reversible claims; dispatched and paid work stay owned.
+        releasedOptionalPlanIds: committedUpdates
+          .filter((squad) => squad.state === "completed" && squad.lifecycle?.terminalReason === "raid_target_lost_or_destroyed")
+          .map((squad): AiPlanId => `plan:${squad.squadId}`)
+      }
     };
   }
 }

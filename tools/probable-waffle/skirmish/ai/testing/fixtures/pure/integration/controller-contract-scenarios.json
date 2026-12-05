@@ -363,11 +363,39 @@
       "coverage": "owner_contract",
       "setup": "Equivalent repeated recovery request and no-effect mission deadline",
       "expected": "Retain causal backoff and terminate a no-effect mission after bounded recovery",
-      "remaining": ["Cross-domain useful-duty restoration after cumulative timeout"],
+      "remaining": ["Production route-progress projection for early clearance and cross-domain useful-duty restoration after cumulative timeout"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/controls/tests/install-ai-runtime-preset-events.spec.ts",
+          "title": "H-01 opens only after the same fighter's original recovery episode reaches its deadline"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/controls/tests/install-ai-runtime-preset-events.spec.ts",
+          "title": "H-01 leaves the door closed when no original escalation is observed by the trigger deadline"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/validation/tests/validate-ai-runtime-preset-events.spec.ts",
+          "title": "H-01 recovery-triggered removal requires distinct owned fighter, pinned door and opposing objective"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-01 keeps the original episode healthy at its due tick after timely route progress"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-recovery-manager.spec.ts",
           "title": "REC-02/H-01 retains causal age and backs off equivalent retries rather than command spam"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-recovery-manager.spec.ts",
+          "title": "H-01 escalates at the original deadline even when a retry becomes eligible on that tick"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-recovery-manager.spec.ts",
+          "title": "H-01 retains a fighter obstruction episode through retries and checks missing target and other duty"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-recovery-manager.spec.ts",
+          "title": "does not declare total economy failure when another resource has delivered income"
         },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-liveness.spec.ts",
@@ -380,8 +408,36 @@
       "coverage": "owner_contract",
       "setup": "Same overdue purpose with renewed decision/retry identity",
       "expected": "Keep original causal age and phase deadline",
-      "remaining": ["Circling actor and renamed parent-plan equivalence across all owners"],
+      "remaining": ["Production service-milestone projection, validated approach and renamed parent-plan equivalence across all owners"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-02 does not accept a zero or invalid route advance as useful progress"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-02 does not turn repeated committed decisions into unobserved progress"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-02 keeps a circling worker's service episode old until a matching delivery"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-liveness.spec.ts",
+          "title": "H-02 assembly phase oscillation does not refresh the original squad objective"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-02 preserves a stable blocker through a real plan rename and recognizes matching progress"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-02 migrates a saved plan-keyed recovery episode without duplicating or resetting it"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-02 does not collapse simultaneously ambiguous blocker owners into one episode"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
           "title": "H-02 keeps causal age when decision identities and retry ticks change"
@@ -391,10 +447,26 @@
     {
       "scenarioId": "H-03",
       "coverage": "owner_contract",
-      "setup": "Long journey before its authored milestone",
-      "expected": "Preserve healthy work beyond the generic short watchdog period",
-      "remaining": ["Long crop/training/native route variants with actual milestone delivery"],
+      "setup": "Original paid training, growing Field, and healthy or stalled journeys at ages 199, 200 and 201",
+      "expected": "Preserve each healthy job through its own milestone and recover the matched stalled journey",
+      "remaining": ["The paid worker is created and indexed by the native creator with a reduced non-rendering component definition; full prefab initialization and physical behavior of that complete output remain deferred"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/production/tests/h03-paid-production-continuation.spec.ts",
+          "title": "H-03 creates one registered worker from the original paid queue item"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/queue/tests/queue-continuation.spec.ts",
+          "title": "H-03 retains one original paid queue item across the watchdog boundary until its completion callback"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/systems/tests/movement-tween.spec.ts",
+          "title": "H-03 preserves a long native movement step and recovers the matched stalled step"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-food-throughput.spec.ts",
+          "title": "H-03 retains a growing original Field across the watchdog boundary and credits its harvest"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
           "title": "H-03 retains long healthy work until its declared milestone instead of a generic 200-tick timeout"
@@ -406,8 +478,68 @@
       "coverage": "owner_contract",
       "setup": "Stalled parent and recently progressing unrelated child",
       "expected": "Only the parent enters overdue-progress recovery",
-      "remaining": ["Native parent/child recovery outcome after escalation"],
+      "remaining": ["A live planner must create the original parent/child obligation; native impact versus completed attack receipt and parent/child closure after escalation remain unproved"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-04 binds the original child only to its accepted and dispatched gather command"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/tests/player-ai-controller.spec.ts",
+          "title": "H-04 installs the accepted child command binding immediately after native dispatch"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/tests/player-ai-controller.spec.ts",
+          "title": "H-04 preserves an unconsumed receipt that arrives at the same tick during dispatch"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/tests/player-ai-controller.spec.ts",
+          "title": "H-04 publishes closed native child receipts to the actual brain and commits them after dispatch"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-food-throughput.spec.ts",
+          "title": "H-04 projects native credit only for valid child lineage: original"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-food-throughput.spec.ts",
+          "title": "H-04 projects native credit only for valid child lineage: other command"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-food-throughput.spec.ts",
+          "title": "H-04 projects native credit only for valid child lineage: restore while gathering"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-food-throughput.spec.ts",
+          "title": "H-04 projects native credit only for valid child lineage: food for wood parent"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-food-throughput.spec.ts",
+          "title": "H-04 projects native credit only for valid child lineage: other worker"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/decision/tests/ai-runtime-decision-input.spec.ts",
+          "title": "H-04 captures the attributed child effects consumed by the parent projection"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-04 projects only the bound child receipt before the parent's original due evaluation"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-04 sends only the bound fighter impact through the brain before parent recovery"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-liveness.spec.ts",
+          "title": "H-04 credits only a matching squad effect to the attack parent at its original deadline"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-04 requires the bound actor, resource, source, target and receipt on the same child effect"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
+          "title": "H-04 rejects an unrelated evidence kind at the parent's own due evaluation"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
           "title": "H-04 does not let a child's unrelated progress refresh a stalled parent"
@@ -420,9 +552,37 @@
       "setup": "Terminal optional recovery and healthy resource ownership",
       "expected": "Record only terminal optional claim release and preserve healthy gather/return work",
       "remaining": [
-        "Native authored controls remain unrun; saved-only intermediate claims use approved pure recovery partition."
+        "Original paid outputs exactly once and original-squad damage to an alternative require physical evidence; contact loss is not proof of native destruction."
       ],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/outcomes/tests/ai-command-reconciliation.spec.ts",
+          "title": "retains applied history while waiting for a delayed terminal outcome"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/outcomes/tests/ai-command-reconciliation.spec.ts",
+          "title": "waits for every addressed actor before advancing the terminal watermark"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/controls/tests/install-ai-runtime-preset-events.spec.ts",
+          "title": "H-05 arms a pinned loss only after its original attack is applied"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/controls/tests/install-ai-runtime-preset-events.spec.ts",
+          "title": "H-05 leaves the target intact when the applied attack never arrives before the trigger deadline"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/validation/tests/validate-ai-runtime-preset-events.spec.ts",
+          "title": "H-05 accepts only a pinned opposing target and owned original attacker for loss staging"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
+          "title": "H-05 releases a lost raid's reversible bundle while retaining paid and uncertain claims"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/state/tests/project-ai-manager-state.spec.ts",
+          "title": "H-05 does not release a newer raid's claims from a stale tactical loss"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-recovery-manager.spec.ts",
           "title": "REC-04 records rejected placement cooldowns and releases only terminal optional recovery claims"
@@ -515,8 +675,36 @@
       "coverage": "owner_contract",
       "setup": "Lost housing prerequisite and renewable food capacity demand",
       "expected": "Choose a legal recovery core and staff real renewable food capacity",
-      "remaining": ["Complete cheapest feasible food/worker/core/field prerequisite chain under scarcity"],
+      "remaining": ["Connect the independently priced native chain to first-eligible decision and application evidence, and distinguish true infeasibility from unknown access and technical failure"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/economy/food/tests/ai-renewable-food-reserve.spec.ts",
+          "title": "H-11 chooses the first eligible Granary and then the first eligible Field"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/economy/food/tests/ai-renewable-food-reserve.spec.ts",
+          "title": "H-11 protects the full food-chain vector when worker and prerequisite prices use different resources"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/apply-ai-runtime-recovery-start.spec.ts",
+          "title": "H-11 independently prices the legal Tivara prerequisite vector for one_worker"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/apply-ai-runtime-recovery-start.spec.ts",
+          "title": "H-11 independently prices the legal Tivara prerequisite vector for bootstrap"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/apply-ai-runtime-recovery-start.spec.ts",
+          "title": "H-11 independently prices the legal Tivara prerequisite vector for infeasible"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/apply-ai-runtime-recovery-start.spec.ts",
+          "title": "authors only a pre-tick definition-derived infeasible budget"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/apply-ai-runtime-recovery-start.spec.ts",
+          "title": "refuses unexhausted native sources or extra workers instead of labelling a zero bank infeasible"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/housing/tests/ai-housing-demand.spec.ts",
           "title": "rebuilds a legal housing core when the preferred house loses its prerequisite"
@@ -537,12 +725,68 @@
       ],
       "tests": [
         {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/presets/setup/tests/read-ai-runtime-paid-neighbor.spec.ts",
+          "title": "H-12 accepts only an owned, bounded native paid-neighbor staging order"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/ai-runtime-paid-neighbor-gate.spec.ts",
+          "title": "H-12 delays AI until the original neighbor's exact native charge leaves the contested bank"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/ai-runtime-paid-neighbor-gate.spec.ts",
+          "title": "H-12 refuses an incorrect neighbor charge or an expired staging deadline"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/create-ai-runtime-brain-hooks.spec.ts",
+          "title": "H-12 captures real arbitration inputs through the later single-proposal decision and fences overflow"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/harness/controls/tests/create-ai-runtime-brain-hooks.spec.ts",
+          "title": "reverses combined real proposals across managers and records one bounded identity sample"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "H-12 ranks combined manager proposals independently of enumeration and rejects invented permutations"
+        },
+        {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",
           "title": "H-12 releases the deterministic reversible side of a wait cycle while preserving paid work"
         },
         {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/arbitration/tests/ai-construction-bundle.spec.ts",
+          "title": "H-12 admits complete construction bundles independent of proposal order and without partial holds"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "H-12 admits both independent complete bundles when the combined price fits"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "admits only the affordable combination of separately affordable resource claims"
+        },
+        {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",
           "title": "releases the original lowest-priority bundle independently of plan name, edge and claim enumeration"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",
+          "title": "does not mistake converging acyclic dependency paths for a cycle"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",
+          "title": "retains legacy unranked claims and refuses unknown edges as cycle proof"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",
+          "title": "protects a bundle with dispatched work"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",
+          "title": "protects a bundle with applied_spending work"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",
+          "title": "protects a bundle with refundable_work work"
         },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/coordination/tests/ai-decision-cycle.spec.ts",

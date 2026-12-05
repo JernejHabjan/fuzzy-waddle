@@ -1,19 +1,39 @@
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
+import type { RuntimeVariant } from "../../setup/skirmish-ai-runtime-variant";
 import { nativeCompletedPlacements } from "../../construction/evaluation/skirmish-ai-native-construction-evidence";
-import { hasNativeSourceDelivery } from "../../economy/service/skirmish-ai-source-delivery";
+import { hasNativeSourceDelivery, nativeSourceDeliveryCredit } from "../../economy/service/skirmish-ai-source-delivery";
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
+import { h12FirstEligibleFailures } from "./skirmish-ai-h12-first-eligible";
+import { h12ConstructionDeadlineFailures } from "./skirmish-ai-h12-construction-deadlines";
+
+export function validH12ActionDeadlines(deadlines?: RuntimeVariant["deadlines"]): boolean {
+  const { stagedPaidNeighborTick, decisionTick, firstIncomeTick, applicationTick, readyTick, fieldFoodTick, captureTick,
+    winnerApplicationTick, winnerPaidTick, loserApplicationTick, loserPaidTick } = deadlines ?? {};
+  const all = [stagedPaidNeighborTick, decisionTick, firstIncomeTick, applicationTick, readyTick, fieldFoodTick, captureTick,
+    winnerApplicationTick, winnerPaidTick, loserApplicationTick, loserPaidTick];
+  return all.every((tick) => Number.isSafeInteger(tick) && tick! > 0) &&
+    stagedPaidNeighborTick! < decisionTick! && decisionTick! <= firstIncomeTick! && firstIncomeTick! <= applicationTick! && applicationTick! <= readyTick! &&
+    readyTick! <= fieldFoodTick! && fieldFoodTick! < captureTick! && decisionTick! <= winnerApplicationTick! &&
+    winnerApplicationTick! <= winnerPaidTick! && winnerPaidTick! <= readyTick! &&
+    applicationTick! <= loserApplicationTick! && loserApplicationTick! <= loserPaidTick! && loserPaidTick! <= readyTick!;
+}
 
 /** User-approved H-12: native atomic prevention, with synthetic recovery policy covered separately by pure tests. */
-export function evaluateNativeBundles(branch: string, context: ReturnType<typeof nativeScenarioContext>): string[] {
+export function evaluateNativeBundles(branch: string, context: ReturnType<typeof nativeScenarioContext>,
+  deadlines?: RuntimeVariant["deadlines"]): string[] {
   const failures: string[] = [],
     resources = Object.values(ResourceType);
+  const { decisionTick, firstIncomeTick, applicationTick, readyTick, fieldFoodTick } = deadlines ?? {};
+  if (!validH12ActionDeadlines(deadlines))
+    failures.push("bundles_reviewed_action_deadlines_missing");
   const sameVector = (
     left: Readonly<Partial<Record<ResourceType, number>>> | null | undefined,
     right: Readonly<Partial<Record<ResourceType, number>>> | null | undefined
   ) => !!left && !!right && resources.every((type) => (left[type] ?? 0) === (right[type] ?? 0));
   let contention = false;
   const contenders = new Set<ObjectNames>();
+  let firstConflict: { tick: number; sequence: number; winner: ObjectNames; loser: ObjectNames } | undefined;
   for (const frame of context.frames) {
     const input = frame.decision.input,
       cash = input?.resources,
@@ -34,6 +54,9 @@ export function evaluateNativeBundles(branch: string, context: ReturnType<typeof
     for (const left of projects)
       for (const right of projects) {
         if (left.intentId >= right.intentId || left.objectName === right.objectName) continue;
+        const names = [left.objectName, right.objectName];
+        if (!names.includes(ObjectNames.Field) ||
+            !names.some((name) => name === ObjectNames.AnkGuard || name === ObjectNames.InfantryInn)) continue;
         const a = cost(left),
           b = cost(right);
         if (
@@ -48,6 +71,16 @@ export function evaluateNativeBundles(branch: string, context: ReturnType<typeof
           contention = true;
           contenders.add(left.objectName);
           contenders.add(right.objectName);
+          if (branch !== "acyclic") {
+            const admitted = [left, right].filter((intent) =>
+              frame.decision.acceptedIntents.some((accepted) => accepted.intentId === intent.intentId)
+            );
+            if (admitted.length !== 1) failures.push("bundles_contested_pair_did_not_admit_exactly_one");
+            else firstConflict = {
+              tick: frame.tick, sequence: frame.sequence, winner: admitted[0]!.objectName,
+              loser: admitted[0]!.intentId === left.intentId ? right.objectName : left.objectName
+            };
+          }
         }
       }
     for (const intent of frame.decision.acceptedIntents) {
@@ -80,6 +113,21 @@ export function evaluateNativeBundles(branch: string, context: ReturnType<typeof
       failures.push("bundles_native_partial_hold_cycle_was_created");
   }
   if (!contention) failures.push("bundles_real_competing_wood_stone_projects_missing");
+  if (firstConflict && firstConflict.tick > (decisionTick ?? -1)) failures.push("bundles_contention_deadline_exceeded");
+  if (branch !== "acyclic" && firstConflict) {
+    const conflict = firstConflict;
+    const later = context.frames.find((frame) => frame.sequence > conflict.sequence &&
+      frame.decision.acceptedIntents.some((intent) => intent.kind === "construct" && intent.objectName === conflict.loser));
+    const source = context.roles["wood-source"] ?? context.roles["own-source"];
+    const worker = context.roles["wood-worker"];
+    const credit = source && later && nativeSourceDeliveryCredit(context.capture?.facts ?? [], {
+      sourceActorId: source, sourceOwner: null, playerNumber: 2, resourceType: ResourceType.Wood,
+      fromTick: conflict.tick, throughTick: Math.min(later.tick, firstIncomeTick ?? -1), ...(worker ? { workerActorId: worker } : {})
+    });
+    if (!later || !credit || credit.sequence <= conflict.sequence || credit.sequence >= later.sequence)
+      failures.push("bundles_losing_project_not_unlocked_by_original_wood_delivery");
+    if (later && later.tick > (applicationTick ?? -1)) failures.push("bundles_second_admission_deadline_exceeded");
+  }
   const orders = context.facts.filter(
     (fact): fact is Extract<AiRuntimeProductionFact, { kind: "proposal_order" }> =>
       fact.kind === "proposal_order" && fact.playerNumber === 2
@@ -100,6 +148,8 @@ export function evaluateNativeBundles(branch: string, context: ReturnType<typeof
   )
     failures.push("bundles_actual_proposer_enumeration_control_missing");
   const placements = nativeCompletedPlacements(context);
+  if (placements.some((entry) => contenders.has(entry.value.site.canonicalObjectName) &&
+    entry.completionTick > (readyTick ?? -1))) failures.push("bundles_project_completion_deadline_exceeded");
   if (
     contenders.size < 2 ||
     [...contenders].some((name) => !placements.some((entry) => entry.value.site.canonicalObjectName === name))
@@ -124,7 +174,7 @@ export function evaluateNativeBundles(branch: string, context: ReturnType<typeof
       playerNumber: 2,
       resourceType: ResourceType.Food,
       fromTick: field.completionTick,
-      throughTick: 3000
+      throughTick: fieldFoodTick ?? -1
     })
   )
     failures.push("bundles_completed_food_prerequisite_never_delivered_income");
@@ -132,7 +182,9 @@ export function evaluateNativeBundles(branch: string, context: ReturnType<typeof
     original = foreign[0]?.resources;
   if (foreign.length < 2 || !original || foreign.some((snapshot) => !sameVector(original, snapshot.resources)))
     failures.push("bundles_foreign_resource_bank_changed_or_was_not_observed");
-  if (branch === "paid_neighbor") {
+  if (branch !== "acyclic") {
+    failures.push(...h12FirstEligibleFailures(context));
+    failures.push(...h12ConstructionDeadlineFailures(context, deadlines, deadlines?.captureTick ?? -1));
     const paid = context.result.productionPreset?.constructionApplications?.find(
       (entry) => entry.fixtureActorId === "paid-neighbor-site"
     );

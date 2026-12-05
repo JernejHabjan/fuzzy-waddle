@@ -50,10 +50,10 @@ function setup(captureCombat: boolean) {
 
 it("retains detached native damage clocks and exact victim/attacker ownership, then removes its listener", () => {
   const f = setup(true);
-  f.scene.events.emit(ProbableWaffleSceneEventName.ScoreDamage, f.target, 20, f.attacker);
+  f.scene.events.emit(ProbableWaffleSceneEventName.ScoreDamage, f.target, 20, f.attacker, 7);
   f.health.healthComponentData.health = 1;
   expect(f.facts).toMatchObject([{ kind: "native_damage", playerNumber: 2, tick: 20, damage: {
-    amount: 20, healthAfter: 80, damageTick: 20, target: { actorId: "home", playerNumber: 2 },
+    amount: 20, appliedAmount: 7, healthAfter: 80, damageTick: 20, target: { actorId: "home", playerNumber: 2 },
     initiator: { actorId: "raider", playerNumber: 1 }, initiatorInCaptureScene: true
   } }]);
   f.capture.dispose();

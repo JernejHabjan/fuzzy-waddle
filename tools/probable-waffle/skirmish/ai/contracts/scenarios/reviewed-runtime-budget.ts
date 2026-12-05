@@ -16,6 +16,10 @@ export interface ReviewedVariantBudget {
 export interface ReviewedScenarioBudget {
   readonly drivers: readonly ("pure" | "runtime")[];
   readonly expectedBrowserWorlds: number;
+  /** Why a zero-world scenario cannot yet expose its physical proof. */
+  readonly deferredReason?: string;
+  /** Sourced timing facts are not an approved proof or capture tick. */
+  readonly timingEvidence?: readonly string[];
   readonly sharedWith?: readonly string[];
   readonly variants: Readonly<Record<string, ReviewedVariantBudget>>;
 }

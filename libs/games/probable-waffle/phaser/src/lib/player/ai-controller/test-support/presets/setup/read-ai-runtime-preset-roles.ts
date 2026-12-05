@@ -25,6 +25,7 @@ export function readAiRuntimePresetRoles(value: unknown) {
       "receiptFault",
       "brainFault",
       "proposalOrder",
+      "stagedPaidNeighbor",
       "recoveryStart",
       "provenance",
       "actors",
@@ -100,5 +101,15 @@ export function readAiRuntimePresetRoles(value: unknown) {
   if (Array.isArray(outages) && Array.isArray(events) && outages.some((outage) => isRecord(outage) &&
       events.some((event) => isRecord(event) && event["id"] === outage["id"]))) return null;
   if (!validAiRuntimeConstructionOrders(value["constructionOrders"], fixtureActorIds, actorOwners, authoredNames)) return null;
+  if (value["stagedPaidNeighbor"] !== undefined) {
+    const staged = value["stagedPaidNeighbor"], orders = value["constructionOrders"];
+    if (value["recoveryStart"] !== undefined || !isRecord(staged) || !hasOnlyKeys(staged, ["fixtureActorId", "deadlineTick"]) ||
+      typeof staged["fixtureActorId"] !== "string" || !Number.isSafeInteger(staged["deadlineTick"]) ||
+      (staged["deadlineTick"] as number) < 1 || !Array.isArray(orders) ||
+      !orders.some((order) => isRecord(order) && order["fixtureActorId"] === staged["fixtureActorId"] &&
+        Array.isArray(order["builderFixtureActorIds"]) && order["builderFixtureActorIds"].length > 0 &&
+        order["builderFixtureActorIds"].every((id: unknown) => typeof id === "string" && actorOwners.get(id) === 2)) ||
+      (value["proposalOrder"] !== "forward" && value["proposalOrder"] !== "reverse")) return null;
+  }
   return { fixtureActorIds, actorOwners, authoredNames };
 }

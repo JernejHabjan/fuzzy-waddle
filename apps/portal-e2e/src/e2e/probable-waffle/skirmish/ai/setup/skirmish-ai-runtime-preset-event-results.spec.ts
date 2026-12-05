@@ -64,6 +64,30 @@ test("accepts a cargo-triggered loss before its fixed deadline but rejects a lat
   })).toThrow("runtime_preset_event_target_mismatch");
 });
 
+test("accepts an attack-triggered loss only within its pinned deadline", () => {
+  const triggered = { ...variant, presetWorld: { ...variant.presetWorld!, events: [{
+    ...variant.presetWorld!.events![0]!, attackTrigger: { attackerFixtureActorId: "fighter" }
+  }] } };
+  expect(() => assertRuntimePresetEvents(triggered, {
+    ...application, eventResults: [{ ...application.eventResults[0]!, tick: 40 }]
+  })).not.toThrow();
+  expect(() => assertRuntimePresetEvents(triggered, {
+    ...application, eventResults: [{ ...application.eventResults[0]!, tick: 101 }]
+  })).toThrow("runtime_preset_event_target_mismatch");
+});
+
+test("accepts a recovery-triggered door only within its pinned deadline", () => {
+  const triggered = { ...variant, presetWorld: { ...variant.presetWorld!, events: [{
+    ...variant.presetWorld!.events![0]!, recoveryTrigger: { actorFixtureActorId: "fighter", targetFixtureActorId: "target" }
+  }] } };
+  expect(() => assertRuntimePresetEvents(triggered, {
+    ...application, eventResults: [{ ...application.eventResults[0]!, tick: 40 }]
+  })).not.toThrow();
+  expect(() => assertRuntimePresetEvents(triggered, {
+    ...application, eventResults: [{ ...application.eventResults[0]!, tick: 101 }]
+  })).toThrow("runtime_preset_event_target_mismatch");
+});
+
 test("rejects missing, duplicate, foreign, late, failed and substituted loss results", () => {
   expect(() => assertRuntimePresetEvents(variant, { ...application, eventResults: [] })).toThrow(
     "runtime_preset_events_incomplete"

@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import { Subscription } from "rxjs";
-import { DamageType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { DamageType, OrderType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../../../data/actor-component";
 import { HealthComponent } from "../../../../../entity/components/combat/components/health-component";
@@ -10,6 +10,8 @@ import type GameProbableWaffleScene from "../../../../../world/scenes/GameProbab
 import { ActorIndexSystem } from "../../../../../world/services/ActorIndexSystem";
 import { SimulationTickService } from "../../../../../world/services/simulation-tick.service";
 import { getSceneService } from "../../../../../world/services/scene-component-helpers";
+import { CommandBusService } from "../../../../../world/services/multiplayer/command-bus.service";
+import { AI_INTENT_COMMAND_DISPATCH_EVENT, type AiIntentCommandDispatchEvent } from "../../../commands/ai-intent-command-dispatch-event";
 import type { AiRuntimePresetWorld } from "../setup/ai-runtime-preset-world";
 import { recordAiRuntimePresetEvent } from "../../browser/ai-runtime-browser-test-config";
 import type { AiRuntimeDecisionRepro } from "../../reproduction/ai-runtime-decision-repro";
@@ -37,6 +39,97 @@ export function installAiRuntimePresetEvents(
     throw new Error("runtime_preset_cargo_trigger_actor_missing");
   const cleanup = new Subscription();
   const armedAt = new Map<string, number>();
+  if (pendingEvents.some((event) => event.recoveryTrigger)) {
+    if (pendingEvents.some((event) => event.recoveryTrigger &&
+      (!createdActors.has(event.recoveryTrigger.actorFixtureActorId) ||
+        !createdActors.has(event.recoveryTrigger.targetFixtureActorId) || !event.fixtureActorId ||
+        !createdActors.has(event.fixtureActorId)))) throw new Error("runtime_preset_recovery_trigger_actor_missing");
+    const episodes = new Map<string, { key: string; planId: string; enteredTick: number; dueTick: number }>();
+    const observe = (capture: AiRuntimeDecisionRepro) => {
+      if (capture.payload.observation.playerNumber !== 2 || !capture.payload.expectedResult) return;
+      const { observation, priorState, expectedResult } = capture.payload;
+      if (observation.tick !== tickService.currentTick) return;
+      for (const scheduled of pendingEvents) {
+        const trigger = scheduled.recoveryTrigger;
+        if (!trigger || armedAt.has(scheduled.id) || observation.tick >= scheduled.tick) continue;
+        const actor = createdActors.get(trigger.actorFixtureActorId);
+        const target = createdActors.get(trigger.targetFixtureActorId);
+        const actorId = actor && getActorComponent(actor, IdComponent)?.id;
+        const targetId = target && getActorComponent(target, IdComponent)?.id;
+        if (!actorId || !targetId) continue;
+        let pinned = episodes.get(scheduled.id);
+        if (!pinned) {
+          const squad = [...priorState.squads, ...expectedResult.nextState.squads].find((entry) =>
+            entry.actorIds.includes(actorId) && (entry.tactics?.targetActorId === targetId || entry.objectiveId === targetId));
+          if (!squad) continue;
+          const planId = `plan:${squad.squadId}`;
+          const candidates = [...priorState.recovery.records, ...expectedResult.nextState.recovery.records]
+            .filter((record) => record.planId === planId && ["squad", "blocker"].includes(record.domain) &&
+              record.state !== "abandoned");
+          const identities = new Map(candidates.map((record) => [record.recoveryKey, record]));
+          if (identities.size !== 1) continue;
+          const original = candidates[0];
+          if (!original) continue;
+          pinned = { key: original.recoveryKey, planId, enteredTick: original.enteredTick,
+            dueTick: original.phaseDeadline.dueTick };
+          episodes.set(scheduled.id, pinned);
+        }
+        const terminal = priorState.recovery.records.find((record) =>
+          record.recoveryKey === pinned!.key && record.planId === pinned!.planId &&
+          record.enteredTick === pinned!.enteredTick && record.phaseDeadline.dueTick === pinned!.dueTick &&
+          record.state === "abandoned" && record.attempt >= 2);
+        if (terminal && observation.tick >= pinned.dueTick) armedAt.set(scheduled.id, observation.tick);
+      }
+    };
+    scene.events.on("ai-runtime-decision-repro", observe);
+    cleanup.add(() => { scene.events.off("ai-runtime-decision-repro", observe); episodes.clear(); });
+  }
+  if (pendingEvents.some((event) => event.attackTrigger)) {
+    if (pendingEvents.some((event) => event.attackTrigger &&
+      (!createdActors.has(event.attackTrigger.attackerFixtureActorId) || !event.fixtureActorId ||
+        !createdActors.has(event.fixtureActorId)))) throw new Error("runtime_preset_attack_trigger_actor_missing");
+    const bus = getSceneService(scene, CommandBusService);
+    if (!bus) throw new Error("runtime_preset_attack_trigger_bus_missing");
+    const pending = new Map<string, { eventId: string; actorId: string; intentId: string; effectId: string; commitmentKey: string;
+      dispatched?: { commandId: string; authorityEpoch: number; sequence: number } }>();
+    const requested = (event: AiIntentCommandDispatchEvent) => {
+      if (event.kind !== "requested" || event.playerNumber !== 2 || event.command.type !== "ACTOR_ACTION" ||
+          event.command.orderType !== OrderType.Attack) return;
+      for (const scheduled of pendingEvents) {
+        if (!scheduled.attackTrigger || !scheduled.fixtureActorId || armedAt.has(scheduled.id) ||
+            tickService.currentTick >= scheduled.tick) continue;
+        const attacker = createdActors.get(scheduled.attackTrigger.attackerFixtureActorId);
+        const target = createdActors.get(scheduled.fixtureActorId);
+        const actorId = attacker && getActorComponent(attacker, IdComponent)?.id;
+        const targetId = target && getActorComponent(target, IdComponent)?.id;
+        if (!actorId || !targetId || !event.command.actorIds.includes(actorId) ||
+            event.command.targetObjectIds?.length !== 1 || event.command.targetObjectIds[0] !== targetId) continue;
+        if (pending.size >= 32 && !pending.has(event.correlation.commitmentKey))
+          throw new Error("runtime_preset_attack_trigger_overflow");
+        pending.set(event.correlation.commitmentKey, { eventId: scheduled.id, actorId, ...event.correlation });
+      }
+    };
+    scene.events.on(AI_INTENT_COMMAND_DISPATCH_EVENT, requested);
+    cleanup.add(() => { scene.events.off(AI_INTENT_COMMAND_DISPATCH_EVENT, requested); pending.clear(); });
+    cleanup.add(bus.commandOutcome$.subscribe((outcome) => {
+      const request = pending.get(outcome.commitmentKey);
+      const scheduled = request && pendingEvents.find((event) => event.id === request.eventId);
+      if (!request || !scheduled || outcome.playerNumber !== 2 || outcome.intentId !== request.intentId ||
+          outcome.effectId !== request.effectId || !outcome.actorIds.includes(request.actorId) ||
+          tickService.currentTick >= scheduled.tick) return;
+      if (outcome.kind === "dispatched" && outcome.reason === "accepted_for_dispatch") {
+        // A second candidate dispatch makes this request ambiguous; do not bind either receipt.
+        if (request.dispatched) { pending.delete(outcome.commitmentKey); return; }
+        request.dispatched = { commandId: outcome.commandId, authorityEpoch: outcome.authorityEpoch, sequence: outcome.sequence };
+        return;
+      }
+      if (outcome.kind !== "applied" || outcome.reason !== "applied" || !request.dispatched ||
+          outcome.commandId !== request.dispatched.commandId || outcome.authorityEpoch !== request.dispatched.authorityEpoch ||
+          outcome.sequence !== request.dispatched.sequence) return;
+      armedAt.set(scheduled.id, tickService.currentTick);
+      pending.delete(outcome.commitmentKey);
+    }));
+  }
   for (const event of pendingEvents) {
     if (!event.cargoTrigger) continue;
     const worker = createdActors.get(event.cargoTrigger.workerFixtureActorId);
@@ -75,7 +168,7 @@ export function installAiRuntimePresetEvents(
   cleanup.add(
     tickService.tick$.subscribe(() => {
       while (true) {
-        const index = pendingEvents.findIndex((event) => event.cargoTrigger
+        const index = pendingEvents.findIndex((event) => event.cargoTrigger || event.attackTrigger || event.recoveryTrigger
           ? (armedAt.has(event.id) && tickService.currentTick > (armedAt.get(event.id) ?? Infinity)) ||
             tickService.currentTick >= event.tick
           : event.tick <= tickService.currentTick);
@@ -107,7 +200,7 @@ export function installAiRuntimePresetEvents(
               ? health.healthComponentData.armour : health.healthComponentData.health))) {
           throw new Error(`runtime_preset_damage_must_be_nonlethal:${event.id}`);
         }
-        const applied = (!event.cargoTrigger || armedAt.has(event.id)) &&
+        const applied = (!(event.cargoTrigger || event.attackTrigger || event.recoveryTrigger) || armedAt.has(event.id)) &&
           !!health && !!actorId && health.healthComponentData.health > 0 &&
           (event.kind !== "cancel_unfinished_site" || !!construction && !construction.isFinished);
         if (applied && event.kind === "cancel_unfinished_site") target?.destroy();

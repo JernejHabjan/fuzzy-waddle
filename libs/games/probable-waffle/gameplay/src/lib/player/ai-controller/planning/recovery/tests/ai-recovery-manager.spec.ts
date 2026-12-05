@@ -180,6 +180,30 @@ describe("AiRecoveryManager", () => {
     );
   });
 
+  it("H-01 escalates at the original deadline even when a retry becomes eligible on that tick", () => {
+    let current = state();
+    const first = manager.propose(observation([], 100), current);
+    if (!first.statePatch?.recovery) throw new Error("missing_recovery");
+    current = { ...current, recovery: first.statePatch.recovery };
+    const initial = current.recovery.records.find((entry) => entry.recoveryKey === "economy:source:source");
+    expect(initial).toMatchObject({ enteredTick: 100, phaseDeadline: aiDeadline(1300), nextRetryTick: 300 });
+    for (const tick of [300, 500, 700, 900, 1100]) {
+      const step = manager.propose(observation([], tick), current);
+      if (!step.statePatch?.recovery) throw new Error("missing_recovery");
+      current = { ...current, recovery: step.statePatch.recovery };
+      expect(current.recovery.records.find((entry) => entry.recoveryKey === initial?.recoveryKey)).toMatchObject({
+        enteredTick: 100,
+        phaseDeadline: aiDeadline(1300),
+        nextRetryTick: tick + AI_RECOVERY_NO_PROGRESS_TICKS
+      });
+    }
+    const due = manager.propose(observation([], 1300), current);
+    expect(due.intents.some((intent) => intent.kind === "assign_gatherers")).toBe(false);
+    expect(due.statePatch?.recovery?.records).toContainEqual(
+      expect.objectContaining({ recoveryKey: initial?.recoveryKey, enteredTick: 100, state: "abandoned" })
+    );
+  });
+
   it("does not declare total economy failure when another resource has delivered income", () => {
     const current = observation();
     const proposal = manager.propose(
@@ -316,6 +340,45 @@ describe("AiRecoveryManager", () => {
     expect(unseen.intents.some((intent) => intent.kind === "attack" && intent.targetActorId === "hidden-proxy")).toBe(
       false
     );
+  });
+
+  it("H-01 retains a fighter obstruction episode through retries and checks missing target and other duty", () => {
+    const blocker = { ...actor("proxy", ObjectNames.Olival, 7, 5, "enemy"), capabilities: [] };
+    const fighter = actor("fighter", ObjectNames.TivaraMacemanMale, 6, 5);
+    const initial: AiBrainState = {
+      ...state(),
+      squads: [{
+        squadId: "squad:defend", role: "defense", domain: "ground", actorIds: ["fighter"],
+        objectiveId: null, state: "ready"
+      }]
+    };
+    let current = initial;
+    const key = "blocker:base:main:main:proxy";
+    for (const tick of [100, 300, 500, 700, 900, 1100]) {
+      const step = manager.propose(observation([blocker, fighter], tick), current);
+      expect(step.intents).toContainEqual(expect.objectContaining({
+        kind: "attack", actorIds: ["fighter"], targetActorId: "proxy"
+      }));
+      if (!step.statePatch?.recovery) throw new Error("missing_recovery");
+      current = { ...current, recovery: step.statePatch.recovery };
+      expect(current.recovery.records.find((entry) => entry.recoveryKey === key)).toMatchObject({
+        enteredTick: 100, phaseDeadline: aiDeadline(1300), nextRetryTick: tick + 200
+      });
+    }
+    const missing = manager.propose(observation([fighter], 1299), current);
+    expect(missing.intents.some((intent) => intent.kind === "attack")).toBe(false);
+    expect(missing.statePatch?.recovery?.records.find((entry) => entry.recoveryKey === key)?.state).not.toBe("abandoned");
+    const otherDuty = manager.propose(observation([blocker, fighter], 1299), {
+      ...current,
+      squads: current.squads.map((squad) => ({ ...squad, objectiveId: "alternative", state: "engage" as const }))
+    });
+    expect(otherDuty.intents.some((intent) => intent.kind === "attack" && intent.targetActorId === "proxy")).toBe(false);
+    expect(otherDuty.statePatch?.recovery?.records.find((entry) => entry.recoveryKey === key)?.state).not.toBe("abandoned");
+    const due = manager.propose(observation([blocker, fighter], 1300), current);
+    expect(due.intents.some((intent) => intent.kind === "attack" && intent.targetActorId === "proxy")).toBe(false);
+    expect(due.statePatch?.recovery?.records).toContainEqual(expect.objectContaining({
+      recoveryKey: key, enteredTick: 100, phaseDeadline: aiDeadline(1300), state: "abandoned"
+    }));
   });
 
   it("does not spend a critically wounded ranged defender on a visible blocker", () => {

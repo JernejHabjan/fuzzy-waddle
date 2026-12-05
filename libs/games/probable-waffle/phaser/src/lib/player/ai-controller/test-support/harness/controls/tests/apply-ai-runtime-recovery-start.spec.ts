@@ -11,6 +11,7 @@ import { GathererComponent } from "../../../../../../entity/components/resource/
 import { ResourceSourceComponent } from "../../../../../../entity/components/resource/resource-source-component";
 import { applyAiRuntimeRecoveryStart } from "../apply-ai-runtime-recovery-start";
 import { AI_RUNTIME_RECOVERY_SETUP_EVENT, type AiRuntimeRecoverySetup } from "../ai-runtime-recovery-setup";
+import { getPwActorDefinition } from "../../../../../../prefabs/definitions/actor-definitions";
 
 jest.mock("../../../../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
 jest.mock("../../../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
@@ -58,3 +59,30 @@ it("refuses unexhausted native sources or extra workers instead of labelling a z
   expect(() => applyAiRuntimeRecoveryStart(extra.scene, "one_worker")).toThrow("worker_count_mismatch");
   expect(extra.captured).toEqual([]);
 });
+
+it.each(["one_worker", "bootstrap", "infeasible"] as const)(
+  "H-11 independently prices the legal Tivara prerequisite vector for %s",
+  (branch) => {
+    const f = fixture(branch === "bootstrap" ? 0 : 1);
+    applyAiRuntimeRecoveryStart(f.scene, branch);
+    const setup = requireAiTestEntry(f.captured, 0);
+    const chain = [ObjectNames.TivaraGranary, ObjectNames.Field];
+    if (branch === "bootstrap") chain.unshift(setup.workerObjectName);
+    const independent = { food: 0, wood: 0, stone: 0, minerals: 0 } satisfies Record<ResourceType, number>;
+    for (const name of chain) {
+      const costs = getPwActorDefinition(name, null)?.components?.productionCost?.resources;
+      if (!costs) throw new Error(`missing_independent_recovery_price:${name}`);
+      const step = setup.steps.find((entry) => entry.objectName === name);
+      if (!step) throw new Error(`missing_recovery_step:${name}`);
+      for (const resource of Object.values(ResourceType)) {
+        independent[resource] += costs[resource] ?? 0;
+        expect(step.cost[resource] ?? 0).toBe(costs[resource] ?? 0);
+      }
+    }
+    expect(setup.steps.map((step) => step.objectName)).toEqual(chain);
+    expect(independent.wood).toBeGreaterThan(0);
+    const expectedBank = branch === "infeasible" ? { food: 0, wood: 0, stone: 0, minerals: 0 } : independent;
+    expect(setup.bank).toEqual(expectedBank);
+    expect(f.bank).toEqual(expectedBank);
+  }
+);

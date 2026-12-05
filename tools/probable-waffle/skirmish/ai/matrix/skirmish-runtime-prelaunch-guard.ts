@@ -8,6 +8,7 @@ import type {
 import type { NativeScenarioVariant } from "../contracts/scenarios/native-scenario-variant.ts";
 import { readJson } from "./skirmish-matrix-io.ts";
 import { validatePresetFactionLegality } from "./skirmish-runtime-faction-roster.ts";
+import { readNativeScenarioFixture } from "../scenarios/registration/read-native-scenario-fixture.ts";
 
 export interface PreLaunchDiagnosticSelection {
   readonly scenarioId: string;
@@ -55,6 +56,30 @@ export function loadReviewedRuntimeBudgets(fixtureDirectory: string): ReviewedRu
   return parsed;
 }
 
+/** Recheck direct Playwright requests against the checked-in manifest and expanded fixture. */
+export function validateRuntimeRequestPreLaunch(
+  fixtureDirectory: string,
+  scenarioIds: readonly string[],
+  fixtures: readonly PreLaunchFixture[],
+  diagnosticSelection?: PreLaunchDiagnosticSelection | null
+): void {
+  const manifest = readJson(join(fixtureDirectory, "skirmish-scenario-manifest.json"), 1024 * 1024);
+  const budgets = loadReviewedRuntimeBudgets(fixtureDirectory);
+  const rows = scenarioIds.map((id) => {
+    const row = manifest.rows.find((candidate: PreLaunchManifestRow) => candidate.id === id);
+    if (!row) throw new Error(`prelaunch_unknown_scenario:${id}`);
+    if (budgets.enforcedScenarioIds.includes(id) && row.fixture) {
+      const expected = readNativeScenarioFixture(fixtureDirectory, row.fixture);
+      const supplied = fixtures.find((fixture) => fixture.scenarioIds.includes(id));
+      if (JSON.stringify(expected) !== JSON.stringify(supplied)) {
+        throw new Error(`prelaunch_fixture_mismatch:${id}`);
+      }
+    }
+    return row;
+  });
+  validateRuntimePreLaunchGuard({ rows, fixtures, reviewedBudgets: budgets, diagnosticSelection });
+}
+
 /**
  * Compare the fully expanded runtime request against independently reviewed manifest-backed limits
  * before Playwright is launched. Fails closed on missing bounds, unreviewed variants, oversized
@@ -63,6 +88,10 @@ export function loadReviewedRuntimeBudgets(fixtureDirectory: string): ReviewedRu
 export function validateRuntimePreLaunchGuard(input: PreLaunchGuardInput): void {
   const { rows, fixtures, reviewedBudgets, diagnosticSelection = null, requireAllReviewed = false } = input;
   const enforced = new Set(reviewedBudgets.enforcedScenarioIds);
+  if (new Set(rows.map((row) => row.id)).size !== rows.length) throw new Error("prelaunch_duplicate_scenario");
+  if (diagnosticSelection && (rows.length !== 1 || rows[0]?.id !== diagnosticSelection.scenarioId)) {
+    throw new Error("prelaunch_diagnostic_selection_mismatch");
+  }
 
   for (const row of rows) {
     const isEnforced = requireAllReviewed || enforced.has(row.id);
@@ -129,6 +158,9 @@ function validateReviewedScenario(
   if (actualDrivers !== expectedDrivers) {
     throw new Error(`prelaunch_driver_mismatch:${row.id}:${actualDrivers}!=${expectedDrivers}`);
   }
+  if (new Set(expandedVariants.map((variant) => variant.id)).size !== expandedVariants.length) {
+    throw new Error(`prelaunch_duplicate_variant:${row.id}`);
+  }
   if (!diagnosticSelection && expandedVariants.length !== reviewed.expectedBrowserWorlds) {
     throw new Error(
       `prelaunch_world_count_mismatch:${row.id}:${expandedVariants.length}!=${reviewed.expectedBrowserWorlds}`
@@ -172,9 +204,18 @@ function validateReviewedVariant(
   if (budget.captureTickAllowance !== 0 && budget.captureTickAllowance !== 1) {
     throw new Error(`prelaunch_invalid_capture_allowance:${scenarioId}:${variant.id}:${String(budget.captureTickAllowance)}`);
   }
+  const milestones = Object.entries(budget.milestones ?? {});
+  if (!milestones.length) throw new Error(`prelaunch_missing_milestones:${scenarioId}:${variant.id}`);
+  for (const [name, tick] of milestones) {
+    if (!name || !Number.isSafeInteger(tick) || tick <= 0 || tick > budget.approvedProofTick) {
+      throw new Error(`prelaunch_invalid_milestone:${scenarioId}:${variant.id}:${name}:${tick}`);
+    }
+  }
   const requestedRepetitions = diagnosticSelection ? diagnosticSelection.repetition : (variant.repetitions ?? 1);
   if (
-    (!diagnosticSelection && requestedRepetitions !== budget.expectedRepetitions) ||
+    !Number.isSafeInteger(budget.expectedRepetitions) || budget.expectedRepetitions < 1 ||
+    !Number.isSafeInteger(requestedRepetitions) ||
+    (variant.repetitions ?? 1) !== budget.expectedRepetitions ||
     (diagnosticSelection && (requestedRepetitions < 1 || requestedRepetitions > budget.expectedRepetitions))
   ) {
     throw new Error(
@@ -188,8 +229,49 @@ function validateReviewedVariant(
   }
 
   const checkpoints = variant.checkpointTicks ?? fixture.recipe.checkpointTicks;
+  if (checkpoints.some((tick) => !Number.isSafeInteger(tick) || tick < 0)) {
+    throw new Error(`prelaunch_invalid_checkpoint:${scenarioId}:${variant.id}`);
+  }
   const maxCheckpointTick = checkpoints.length ? Math.max(...checkpoints) : 0;
   const approvedFinalTick = budget.approvedProofTick + budget.captureTickAllowance;
+  if (scenarioId === "H-12") {
+    const staged = variant.deadlines?.stagedPaidNeighborTick;
+    const decision = variant.deadlines?.decisionTick;
+    const gate = variant.presetWorld?.stagedPaidNeighbor;
+    if (!Number.isSafeInteger(staged) || (staged ?? 0) <= 0 || !Number.isSafeInteger(decision) ||
+      decision! <= staged! || budget.milestones?.stagedPaidNeighbor !== staged || budget.milestones?.decision !== decision ||
+      gate?.fixtureActorId !== "paid-neighbor-site" || gate.deadlineTick !== staged || !checkpoints.includes(staged!))
+      throw new Error(`prelaunch_h12_paid_neighbor_deadline_mismatch:${variant.id}`);
+  }
+  // Checkpoint probes are authored, but do not yet establish every setup, eligibility and paid-neighbor invariant.
+  // Merely adding budget numbers must never enable an incomplete causal proof.
+  if (scenarioId === "H-01" || scenarioId === "H-11" || scenarioId === "H-12")
+    throw new Error(`prelaunch_action_enforcement_incomplete:${scenarioId}:${variant.id}`);
+  if (scenarioId === "H-05") {
+    const required = budget.milestones ?? {};
+    const deadlines = variant.deadlines;
+    const { loss, decision, application, impact } = required;
+    if (typeof loss !== "number" || typeof decision !== "number" || typeof application !== "number" ||
+        typeof impact !== "number" || [loss, decision, application, impact, approvedFinalTick]
+          .some((tick) => !Number.isSafeInteger(tick) || tick <= 0) ||
+        !(loss <= decision && decision <= application && application <= impact && impact < approvedFinalTick) ||
+        deadlines?.lossBoundaryTick !== loss || deadlines?.postLossTick !== decision ||
+        deadlines?.applicationTick !== application || deadlines?.readyTick !== impact ||
+        deadlines?.captureTick !== approvedFinalTick) {
+      throw new Error(`prelaunch_h05_action_deadline_mismatch:${variant.id}`);
+    }
+    const ticks = [loss, decision, application, impact, approvedFinalTick];
+    if (ticks.some((tick) => !checkpoints.includes(tick)))
+      throw new Error(`prelaunch_h05_action_checkpoint_missing:${variant.id}`);
+    if (variant.captureConstruction !== true) throw new Error(`prelaunch_h05_production_capture_missing:${variant.id}`);
+    if (variant.captureCombat !== true) throw new Error(`prelaunch_h05_combat_capture_missing:${variant.id}`);
+    if (!variant.presetWorld?.events.some((event) => event.id === "loss-optional-purpose" &&
+        event.tick === loss && !!event.attackTrigger && !!event.fixtureActorId))
+      throw new Error(`prelaunch_h05_applied_attack_trigger_missing:${variant.id}`);
+    // The original squad's effect deadline may precede the fixed impact checkpoint.
+    // A numeric budget alone cannot guarantee a probe at that independent deadline.
+    throw new Error(`prelaunch_action_enforcement_incomplete:${scenarioId}:${variant.id}`);
+  }
   if (maxCheckpointTick <= 0) {
     throw new Error(`prelaunch_missing_final_tick:${scenarioId}:${variant.id}`);
   }
@@ -199,6 +281,9 @@ function validateReviewedVariant(
     );
   }
   const assertionMaxTick = fixture.assertions[scenarioId]?.maximumTick;
+  if (assertionMaxTick !== undefined && (!Number.isSafeInteger(assertionMaxTick) || assertionMaxTick <= 0)) {
+    throw new Error(`prelaunch_invalid_final_tick:${scenarioId}:${variant.id}`);
+  }
   const scenarioApprovedMax = Math.max(
     approvedFinalTick,
     ...Object.values(reviewed.variants)

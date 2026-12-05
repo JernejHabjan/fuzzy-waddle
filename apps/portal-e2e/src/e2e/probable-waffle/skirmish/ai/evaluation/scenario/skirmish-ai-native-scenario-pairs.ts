@@ -10,6 +10,9 @@ import {
   nativeInitialFieldSites
 } from "../../construction/evaluation/skirmish-ai-native-construction-evidence";
 import { visibleGroundThreatCovers } from "../../construction/evaluation/skirmish-ai-native-placement-evaluation";
+import { nativeH12PairFailures } from "./skirmish-ai-native-h12-pair";
+import { reviewedRecoveryReservationBranches, reviewedRecoveryReservationProofTick } from
+  "../../setup/skirmish-ai-reviewed-recovery-reservation-worlds";
 
 /** Full-case coverage and counterfactual comparisons; a successful individual diagnostic world remains partial. */
 export function evaluateNativeScenarioPairs(
@@ -20,14 +23,21 @@ export function evaluateNativeScenarioPairs(
   const definition = nativeScenarioBinding(id);
   if (!definition) return [];
   const contract = fixture.assertions[id]?.requiredNativeScenario;
-  if (!contract || contract.scenarioId !== id || contract.latestTick !== definition.latestTick)
+  const reviewedBranches = reviewedRecoveryReservationBranches(id);
+  const captures = reviewedBranches
+    ? fixture.recipe.variants.map((variant) => variant.deadlines?.captureTick)
+    : [];
+  const reviewedLatest = captures.length && captures.every((tick) => Number.isSafeInteger(tick) && tick! > 1)
+    ? Math.max(...captures as number[]) : undefined;
+  if (!contract || contract.scenarioId !== id ||
+      contract.latestTick !== (reviewedBranches ? reviewedLatest : definition.latestTick))
     return ["native_case_binding_missing"];
   const failures: string[] = [];
   const branchesFor = (faction: string) =>
     ("branchesByFaction" in definition
       ? Object.entries(definition.branchesByFaction).find(([name]) => name === faction)?.[1]
       : undefined) ??
-    definition.branches.filter(
+    (reviewedBranches ?? definition.branches).filter(
       (branch) =>
         !(
           id === "FIGHT-04" &&
@@ -43,7 +53,8 @@ export function evaluateNativeScenarioPairs(
     results.length !== fixture.recipe.variants.length
   )
     failures.push("native_full_case_variant_set_incomplete");
-  for (const faction of definition.factions ?? ["Tivara", "Skaduwee"]) {
+  for (const faction of reviewedBranches ? ["Tivara"] :
+    ("factions" in definition ? definition.factions : ["Tivara", "Skaduwee"])) {
     const worlds = results.filter((result) => result.aiFaction === faction);
     const required = branchesFor(faction);
     if (
@@ -73,6 +84,16 @@ export function evaluateNativeScenarioPairs(
     )
       failures.push(`native_paired_source_seed_or_map_drift:${faction}`);
     const find = (branch: string) => worlds.find((world) => contract.branchByVariant[world.variantId] === branch);
+    if (id === "H-12") {
+      const forward = find("paid_neighbor"), reverse = find("permuted");
+      const proof = (variantId: string | undefined) => {
+        const variant = fixture.recipe.variants.find((entry) => entry.id === variantId);
+        return variant && reviewedRecoveryReservationProofTick(variant);
+      };
+      const forwardTick = proof(forward?.variantId), reverseTick = proof(reverse?.variantId);
+      if (forwardTick === undefined || reverseTick === undefined) failures.push("bundles_pair_deadline_missing");
+      else failures.push(...nativeH12PairFailures(forward, reverse, forwardTick, reverseTick));
+    }
     if (id === "DBG-06") {
       const digests = worlds.map((world) => world.nativeDebugParity?.beforeDigest);
       const decisions = worlds.map((world) =>

@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "H-01",
+    "H-02",
+    "H-03",
+    "H-04",
+    "H-05",
+    "H-11",
+    "H-12",
     "PRO-07",
     "TECH-01",
     "TECH-02",
@@ -15,6 +22,59 @@
     "H-10"
   ],
   "scenarios": {
+    "H-01": {
+      "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {},
+      "deferredReason": "persistent world requires applied attack, escalation, door application, path, weapon and capture bounds",
+      "timingEvidence": [
+        "H-01 impact reader requires a positive direct health or armour decrement; a requested damage value or legacy capture without that decrement is insufficient",
+        "SimulationTickService.TICK_INTERVAL_MS=50; weapon-definitions.ts TivaraMace hit delay 500ms gives 10 ticks after attack starts",
+        "TivaraMace cooldown is 1000ms (20 ticks); initial remaining cooldown and action scheduling remain to be fixed",
+        "Unregistered h-01-tivara-obstruction-candidate binds the inherited fighter and gates the pinned door on its frozen recovery episode; actual fighter position, preserved terrain enclosure, objective acquisition and route remain unproved",
+        "CommandBusService.dispatchInput emits single-player commands at the current tick; native action application and in-flight AI step completion still need bounds",
+        "tivara-maceman-male.definition.ts tileMoveDuration=500ms; movement-tween.ts scales actual distance and status, so this alone is not a route bound"
+      ]
+    },
+    "H-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "worker circling and live observation of stable blocker identity remain to be established; controlled rename, progress and squad phase controls are authored" },
+    "H-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {} },
+    "H-04": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "native income receipt projection is bound to an explicitly declared child; live creation of that obligation and command-linked actual damage remain to be established" },
+    "H-05": {
+      "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {},
+      "deferredReason": "target-loss world requires applied original order, decision, dispatch, wind-up and capture bounds",
+      "timingEvidence": [
+        "H-05 impact reader requires a positive direct health or armour decrement; a requested damage value or legacy capture without that decrement is insufficient",
+        "SimulationTickService.TICK_INTERVAL_MS=50; weapon-definitions.ts TivaraMace hit delay 500ms gives 10 ticks after attack starts",
+        "TivaraMace cooldown is 1000ms (20 ticks); initial remaining cooldown and target-loss-to-attack dispatch are not yet bounded",
+        "CommandBusService.dispatchInput emits single-player commands at the current tick; action application and asynchronous AI step completion still need bounds",
+        "Unregistered h-05-tivara-target-loss-candidate binds the inherited fighter and homes, adds two pinned enemy targets and requires the original applied attack before its one loss event; target footprints, visibility and native selection remain unproved",
+        "On the 24x24 map the second spawn is (-192,256); initial spawn code uses the Sandhold's 288px and maceman's 32px representable widths, giving an estimated fighter logical x=-12 before movement, while both WorkMill bounds are 128px wide; exact native footprints and alternative route still require proof",
+        "A bounded pinned-loss trigger waits for the original actor's AI attack and matching applied outcome; the reader and guard require explicit loss, decision, application, impact and capture bounds and checkpoints",
+        "The loss checkpoint now rejects a staged original mission whose effect deadline precedes the independently budgeted impact checkpoint; a legal focused world and derived tick caps remain unproved"
+      ]
+    },
+    "H-11": {
+      "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {},
+      "deferredReason": "bootstrap world requires legal chain, staffing, work cycles, carry, routing and deposit bounds; the authored checkpoint reader still needs full setup and first-eligible reconciliation",
+      "timingEvidence": [
+        "The existing focused-economy tilemap is 24x24, not the proposed 12x12; its empty map scene still creates ordinary player spawns which must be audited",
+        "Unregistered h-11-tivara-bootstrap-candidate binds the inherited Sandhold, Tivara fighter, FrostForge and Skaduwee fighter; Sandhold has worker production, 8 housing and food drop-off",
+        "TivaraGranary definition uses 12000ms and one builder at rate 1; a proposed 100ms override is two 50ms work ticks after work starts",
+        "Field definition has productionTime=0 and startImmediately=true; resolveAiRuntimeConstructionTimeMs leaves zero unchanged, so the proposed 100ms build assumption does not apply",
+        "Field crop growth is 30000ms with a 2x tender; nominal growth is 300 ticks, with floating-point completion and delivery still requiring an independent bound"
+      ]
+    },
+    "H-12": {
+      "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {},
+      "deferredReason": "paired proposer-order worlds require shared paid neighbor, construction, wood income and food delivery bounds; the authored checkpoint reader still needs first-eligible and paid-neighbor reconciliation",
+      "timingEvidence": [
+        "The existing focused-economy tilemap is 24x24, not the proposed 12x12; inherited player spawns and both construction footprints remain to be audited",
+        "Unregistered h-12-tivara-bundles forward/reverse candidates share one real Olival construction order, workers, tree and a post-site 257-wood/50-stone contested bank; create-default-gather-data.ts caps one wood cargo at 3",
+        "Preset setup applies the neighbor order, temporarily funds the exact pending cost, and gates AI decisions on the native charge leaving the contested bank; payment timing, site/route legality and actual contention remain unproved",
+        "A test-only permutation now reverses the combined actual arbitration input across managers and captures the first Field-plus-construction batch; real contention and the paired winner remain to be established",
+        "The native reader requires Field/producer contention, a paid neighbor in each scarce branch, original-source wood credit before later admission, exact opposite captured permutations, matching paired setups and winners, and replay of each captured pre-arbitration input; candidate omission fails closed and real first eligibility remains unproved",
+        "Field definition has productionTime=0 and startImmediately=true; resolveAiRuntimeConstructionTimeMs leaves zero unchanged",
+        "Field costs 60 wood; AnkGuard costs 200 wood and 50 stone in their definitions; staffing, wood delivery, application and Field food credit remain unbounded"
+      ]
+    },
     "PRO-07": {
       "drivers": ["pure", "runtime"],
       "expectedBrowserWorlds": 1,

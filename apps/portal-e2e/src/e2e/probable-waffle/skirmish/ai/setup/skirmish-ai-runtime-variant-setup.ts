@@ -54,6 +54,7 @@ export async function prepareRuntimeVariant(
     scenarioIds.some((id) => fixture.assertions[id]?.requiredNativeScenario !== undefined);
   const captureProduction =
     movementOnly ||
+    scenarioIds.includes("H-05") || scenarioIds.includes("H-01") ||
     variant.captureConstruction === true ||
     scenarioIds.some(
       (id) =>

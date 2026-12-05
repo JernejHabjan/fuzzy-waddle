@@ -3,7 +3,11 @@ import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protoco
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 import { hasNativeFieldFoodDelivery } from "./skirmish-ai-field-food-delivery";
 import { nativeAuthoredWorkerRecoveryIncome } from "../../recovery/skirmish-ai-native-recovery-evidence";
-import { hasNativeSourceDelivery, hasNativeSourceDeliveryToAnyDropOff } from "../service/skirmish-ai-source-delivery";
+import {
+  hasNativeSourceDelivery,
+  hasNativeSourceDeliveryToAnyDropOff,
+  nativeSourceDeliveryCredit
+} from "../service/skirmish-ai-source-delivery";
 
 /** Synthetic causality controls, never native recipe evidence. */
 function stream(): AiRuntimeProductionFact[] {
@@ -102,6 +106,8 @@ test.describe("new-field delivered-food attribution", () => {
       depositActorId: "granary"
     };
     expect(hasNativeSourceDelivery(stream(), contract)).toBe(true);
+    expect(nativeSourceDeliveryCredit(stream(), contract)?.sequence).toBe(3);
+    expect(nativeSourceDeliveryCredit(stream(), { ...contract, depositActorId: "other-deposit" })).toBeUndefined();
     expect(hasNativeSourceDelivery(stream(), { ...contract, workerActorId: undefined })).toBe(true);
     const unnamedWorker = stream().map((fact) =>
       fact.kind === "spatial_authority" && fact.spatial.kind === "resource_service"
@@ -289,6 +295,34 @@ test.describe("new-field delivered-food attribution", () => {
       const mixed = [first, between, ...facts.slice(1).map((fact) => ({ ...fact, sequence: fact.sequence + 1 }))];
       expect(hasNativeFieldFoodDelivery(mixed, "field", 10, 2)).toBe(false);
     }
+  });
+
+  test("rejects earlier mixed cargo and a credit that differs from the offered pile", () => {
+    const facts = stream();
+    const first = facts[0];
+    if (
+      first?.kind !== "spatial_authority" || first.spatial.kind !== "resource_service" ||
+      first.spatial.phase !== "cargo_changed" || !first.spatial.target
+    ) throw new Error("authored harvest missing");
+    const earlier = {
+      ...first, sequence: 1,
+      spatial: { ...first.spatial, target: { ...first.spatial.target, actorId: "other-field" } }
+    };
+    const later = {
+      ...first, sequence: 2,
+      spatial: { ...first.spatial, before: { amount: 5, resourceType: ResourceType.Food },
+        after: { amount: 10, resourceType: ResourceType.Food } }
+    };
+    const mixed = [earlier, later, ...facts.slice(1).map((fact) => ({ ...fact, sequence: fact.sequence + 1 }))];
+    expect(hasNativeFieldFoodDelivery(mixed, "field", 10, 2)).toBe(false);
+    expect(hasNativeFieldFoodDelivery(mixed, "other-field", 10, 2)).toBe(false);
+    const shortCredit = facts.map((fact) =>
+      fact.kind !== "spatial_authority" || fact.spatial.kind !== "resource_service" || fact.spatial.phase !== "resource_credit"
+        ? fact
+        : { ...fact, spatial: { ...fact.spatial, amount: 3, callbackAmounts: { food: 3 },
+            after: { food: 3, wood: 10, stone: 10, minerals: 10 } } }
+    );
+    expect(hasNativeFieldFoodDelivery(shortCredit, "field", 10, 2)).toBe(false);
   });
 
   test("refuses delivery credited to a destroyed or unindexed deposit", () => {

@@ -3,7 +3,7 @@ import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-s
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 import type { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
-import { nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits, nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
@@ -682,6 +682,18 @@ it.describe("native weapon hits against building footprints", () => {
     const context = contextFor(facts, "FrostForge", 1);
 
     expect(nativeWeaponHits(context, "target")).toHaveLength(1);
+  });
+
+  it("requires an actual positive health or armour decrement for focused recovery impacts", () => {
+    const facts = hitFacts("FrostForge", 2);
+    const withApplied = (amount: number | null) => contextFor(facts.map((fact) =>
+      fact.kind === "native_damage" && "damage" in fact
+        ? { ...fact, damage: { ...fact.damage, appliedAmount: amount } } : fact
+    ), "FrostForge", 1);
+    expect(nativeWeaponHits(withApplied(0), "target")).toHaveLength(1);
+    expect(nativeAppliedWeaponHits(withApplied(null), "target")).toHaveLength(0);
+    expect(nativeAppliedWeaponHits(withApplied(0), "target")).toHaveLength(0);
+    expect(nativeAppliedWeaponHits(withApplied(2), "target")).toHaveLength(1);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {

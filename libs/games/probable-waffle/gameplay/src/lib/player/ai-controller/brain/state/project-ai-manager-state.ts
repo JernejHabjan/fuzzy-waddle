@@ -27,6 +27,9 @@ export function projectAiManagerState(
     const currentSquadIds = new Set(state.squads.map((squad) => squad.squadId));
     const applicableSquadUpdates = squadUpdates?.filter((update) => {
       const currentSquad = state.squads.find((squad) => squad.squadId === update.squadId);
+      if (update.lifecycle?.terminalReason === "raid_target_lost_or_destroyed" &&
+        (!currentSquad || currentSquad.objectiveId !== update.objectiveId ||
+          currentSquad.lifecycle?.createdTick !== update.lifecycle.createdTick)) return false;
       // A narrow tactical snapshot was computed from the pre-projection state;
       // it must not revive a mission the strategic owner just cancelled/completed.
       if (currentSquad && ["completed", "cancelled"].includes(currentSquad.state)) return false;
@@ -46,13 +49,27 @@ export function projectAiManagerState(
         (parentSquadId !== null && currentSquadIds.has(parentSquadId))
       );
     });
+    const projectedSquadUpdates = applicableSquadUpdates?.map((update) =>
+      preservePrimaryMembership && ["defense", "attack", "reserve", "scout"].includes(update.role)
+        ? projectAiSquadMembership(state.squads, update, initialState.squads, applicableSquadUpdates)
+        : update
+    );
+    const lossPlans = new Set((squadUpdates ?? [])
+      .filter((update) => update.lifecycle?.terminalReason === "raid_target_lost_or_destroyed")
+      .map((update) => `plan:${update.squadId}`));
+    const acceptedLossPlans = new Set((projectedSquadUpdates ?? [])
+      .filter((update) => update.state === "completed" && update.lifecycle?.terminalReason === "raid_target_lost_or_destroyed")
+      .map((update) => `plan:${update.squadId}`));
+    const safeReleasedOptionalPlanIds = releasedOptionalPlanIds?.filter(
+      (planId) => !lossPlans.has(planId) || acceptedLossPlans.has(planId)
+    );
     return {
       ...state,
       ...replacePatch,
       reservations: [
         ...state.reservations.filter(
           (reservation) =>
-            !releasedOptionalPlanIds?.includes(reservation.ownerPlanId) ||
+            !safeReleasedOptionalPlanIds?.includes(reservation.ownerPlanId) ||
             !["forecast", "provisional"].includes(reservation.state.kind)
         ),
         ...(forecastReservations ?? []).filter(
@@ -94,11 +111,7 @@ export function projectAiManagerState(
               ...state.squads.filter(
                 (squad) => !applicableSquadUpdates.some((update) => update.squadId === squad.squadId)
               ),
-              ...applicableSquadUpdates.map((update) =>
-                preservePrimaryMembership && ["defense", "attack", "reserve", "scout"].includes(update.role)
-                  ? projectAiSquadMembership(state.squads, update, initialState.squads, applicableSquadUpdates)
-                  : update
-              )
+              ...(projectedSquadUpdates ?? [])
             ].sort((left, right) => left.squadId.localeCompare(right.squadId))
           }
         : {})

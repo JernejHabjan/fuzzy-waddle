@@ -5,6 +5,7 @@ import type { RuntimeVariantResult } from "./skirmish-ai-runtime-variant-result"
 import type { RuntimeNativeEvidenceProbe } from "./skirmish-ai-runtime-native-evidence-probe";
 import type { RuntimeCheckpoint } from "../capture/skirmish-ai-runtime-checkpoint";
 import { captureCheckpoint } from "../capture/skirmish-ai-runtime-checkpoint-capture";
+import { captureRuntimeHumanAuthority } from "../capture/skirmish-ai-runtime-human-capture";
 import { last } from "../contracts/skirmish-ai-runtime-value";
 import { applyRuntimePerturbation } from "./skirmish-ai-runtime-perturbation-runner";
 import { digestRuntimeValue, projectRuntimeOutcomeDigestInput } from "../observation/skirmish-ai-runtime-digest";
@@ -39,6 +40,13 @@ import {
 } from "../economy/policy/skirmish-ai-runtime-supply-evaluation";
 import { evaluateRuntimeResourceRecovery } from "../economy/capture/recovery/skirmish-ai-runtime-resource-recovery-evaluation";
 import { evaluateRuntimeEconomy } from "../economy/policy/skirmish-ai-runtime-economy-evaluation";
+import { h05CheckpointDeadlineFailure } from "../recovery/skirmish-ai-h05-checkpoint-deadline";
+import { h01CheckpointDeadlineFailure } from "../recovery/skirmish-ai-h01-checkpoint-deadline";
+import { h11CheckpointDeadlineFailure } from "../recovery/skirmish-ai-h11-checkpoint-deadline";
+import { h12CheckpointDeadlineFailure } from "../evaluation/scenario/skirmish-ai-h12-checkpoint-deadline";
+import {
+  reviewedRecoveryReservationBranches, reviewedRecoveryReservationProofTick, validH12PaidNeighborDeadline
+} from "../setup/skirmish-ai-reviewed-recovery-reservation-worlds";
 
 const runtimeProgressStartedAt = performance.now();
 
@@ -58,6 +66,8 @@ export async function runVariant(
   nativeEvidence?: RuntimeNativeEvidenceProbe,
   focusedPage?: Page
 ): Promise<RuntimeVariantResult> {
+  if (requestedScenarioIds.includes("H-12") && !validH12PaidNeighborDeadline(variant))
+    throw new Error(`runtime_h12_paid_neighbor_deadline_mismatch:${variant.id}`);
   const profiling = process.env.AI_SKIRMISH_PROFILE === "1";
   const variantStartedAt = performance.now();
   const context = focusedPage?.context() ?? (await browser.newContext());
@@ -140,6 +150,8 @@ export async function runVariant(
         fixture.scenarioIds.includes(scenarioId) &&
         (variant.scenarioIds === undefined || variant.scenarioIds.includes(scenarioId))
     );
+    // Install the foreign-bank baseline at the paused, post-preset boundary before any H-12 decision.
+    if (applicableScenarioIds.includes("H-12")) await captureRuntimeHumanAuthority(page, 1);
     const fullProductionProof = applicableScenarioIds.some(
       (id) =>
         ["PRO-03", "PRO-06", "PRO-07", "H-17"].includes(id) ||
@@ -148,6 +160,7 @@ export async function runVariant(
     );
     const captureProduction =
       fullProductionProof ||
+      applicableScenarioIds.includes("H-05") || applicableScenarioIds.includes("H-01") ||
       process.env.AI_SKIRMISH_CAPTURE_MOVEMENT === "1" ||
       variant.captureConstruction === true ||
       applicableScenarioIds.some((id) => ["ECO-05", "ECO-06", "ECO-08", "H-16"].includes(id));
@@ -164,11 +177,15 @@ export async function runVariant(
         fixture.assertions[id]?.requiredSupplyRecovery;
       return contract ? [contract.latestTick] : [];
     });
-    const productionHorizon = productionHorizons.length
+    const usesReviewedRecoveryReservation = applicableScenarioIds.some((id) => reviewedRecoveryReservationBranches(id));
+    const reviewedProofTick = usesReviewedRecoveryReservation ? reviewedRecoveryReservationProofTick(variant) : undefined;
+    if (usesReviewedRecoveryReservation && reviewedProofTick === undefined)
+      throw new Error(`runtime_variant_capture_deadline_missing:${variant.id}`);
+    const productionHorizon = reviewedProofTick ?? (productionHorizons.length
       ? Math.max(...productionHorizons)
       : variant.captureConstruction === true || applicableScenarioIds.includes("ECO-08")
         ? (variant.checkpointTicks ?? fixture.recipe.checkpointTicks).at(-1)
-        : undefined;
+        : undefined);
     let productionCapture = captureProduction
       ? await captureRuntimeProductionAuthority(page, fixture.recipe.aiPlayerNumber, productionHorizon)
       : undefined;
@@ -198,6 +215,7 @@ export async function runVariant(
       }
       const advanceStartedAt = performance.now();
       const diagnosticStopAtCaptureHorizon =
+        !usesReviewedRecoveryReservation &&
         process.env.AI_SKIRMISH_DIAGNOSTIC_STOP_AT_CAPTURE_HORIZON === "1" &&
         closedProductionHorizon !== undefined &&
         targetTick >= closedProductionHorizon;
@@ -342,12 +360,32 @@ export async function runVariant(
         checkpoint.tick === targetTick &&
         nativeEvidence?.checkpoints.includes(targetTick) === true &&
         !nativeEvidenceInterventionsPending(variant, checkpoint.tick);
+      const h05Probe = applicableScenarioIds.includes("H-05") && [
+        variant.deadlines?.lossBoundaryTick, variant.deadlines?.postLossTick,
+        variant.deadlines?.applicationTick, variant.deadlines?.readyTick
+      ].includes(targetTick);
+      const h01Probe = applicableScenarioIds.includes("H-01") && [
+        variant.deadlines?.decisionTick, variant.deadlines?.lossBoundaryTick,
+        variant.deadlines?.applicationTick, variant.deadlines?.readyTick
+      ].includes(targetTick);
+      const h11Probe = applicableScenarioIds.includes("H-11") && [
+        variant.deadlines?.decisionTick, variant.deadlines?.spawnTick, variant.deadlines?.applicationTick,
+        variant.deadlines?.granaryPaidTick, variant.deadlines?.readyTick, variant.deadlines?.fieldStartTick,
+        variant.deadlines?.fieldPaidTick, variant.deadlines?.fieldReadyTick, variant.deadlines?.firstIncomeTick,
+        variant.deadlines?.replacementWorkerTick
+      ].includes(targetTick);
+      const h12Probe = applicableScenarioIds.includes("H-12") && [
+        variant.deadlines?.stagedPaidNeighborTick, variant.deadlines?.decisionTick, variant.deadlines?.firstIncomeTick, variant.deadlines?.applicationTick,
+        variant.deadlines?.winnerApplicationTick, variant.deadlines?.winnerPaidTick,
+        variant.deadlines?.loserApplicationTick, variant.deadlines?.loserPaidTick,
+        variant.deadlines?.readyTick, variant.deadlines?.fieldFoodTick
+      ].includes(targetTick);
       // A terminal score does not seal its own native tick. Close that tick before reading early-terminal proof.
       // An ordinary evidence checkpoint also needs the next native frame to seal its prefix.
       if (
         captureProduction &&
         productionClosedThrough < checkpoint.tick &&
-        (probe ||
+        (probe || h01Probe || h05Probe || h11Probe || h12Probe ||
           recoveryProbe ||
           supplyRecoveryProbe ||
           openingProbe ||
@@ -357,13 +395,13 @@ export async function runVariant(
             applicableScenarioIds.some((id) => fixture.assertions[id]?.requireAiVictory)))
       ) {
         await advanceTo(checkpoint.tick + 1, index);
-        if (probe) await waitForSettledDecision(page, fixture.recipe.aiPlayerNumber);
+        if (probe || h01Probe || h05Probe || h11Probe || h12Probe) await waitForSettledDecision(page, fixture.recipe.aiPlayerNumber);
       }
       if (captureProduction) {
         const needsReport =
           index === checkpointTicks.length - 1 ||
           terminal ||
-          probe ||
+          probe || h01Probe || h05Probe || h11Probe || h12Probe ||
           recoveryProbe ||
           supplyRecoveryProbe ||
           openingProbe ||
@@ -382,6 +420,31 @@ export async function runVariant(
         } else {
           productionClosedThrough = await recordRuntimeProductionBoundary(page, fixture.recipe.aiPlayerNumber);
         }
+      }
+      if (h01Probe || h05Probe) {
+        const events = await page.evaluate(() => {
+          const host = (window as unknown as { __fuzzyWaddleAiRuntimeBrowserTest?: {
+            presetApplication?: { eventResults: { id: string; tick: number; affectedActors: number;
+              subjectName: string; affectedActorId?: string | null }[] }
+          } }).__fuzzyWaddleAiRuntimeBrowserTest;
+          return host?.presetApplication?.eventResults ?? [];
+        });
+        const failure = h01Probe
+          ? h01CheckpointDeadlineFailure(targetTick, variant.deadlines, productionCapture, variantStart.presetCreatedActorIds, events)
+          : h05CheckpointDeadlineFailure(targetTick, variant.deadlines, productionCapture, variantStart.presetCreatedActorIds, events);
+        if (failure) throw new Error(`runtime_${h01Probe ? "h01" : "h05"}_action_deadline:${variant.id}:tick=${targetTick}:${failure}`);
+      }
+      if (h11Probe) {
+        const failure = h11CheckpointDeadlineFailure(targetTick, variant.deadlines, productionCapture,
+          variantStart.presetCreatedActorIds);
+        if (failure) throw new Error(`runtime_h11_action_deadline:${variant.id}:tick=${targetTick}:${failure}`);
+      }
+      if (h12Probe) {
+        const branch = fixture.assertions["H-12"]?.requiredNativeScenario?.branchByVariant[variant.id];
+        const opponent = await captureRuntimeHumanAuthority(page, 1);
+        const failure = h12CheckpointDeadlineFailure(targetTick, branch, variant.deadlines, productionCapture,
+          variantStart.presetCreatedActorIds, variantStart.productionPreset, opponent);
+        if (failure) throw new Error(`runtime_h12_action_deadline:${variant.id}:tick=${targetTick}:${failure}`);
       }
       await debugProbe?.(page, index, checkpoint);
       if (recoveryLossBoundary) {

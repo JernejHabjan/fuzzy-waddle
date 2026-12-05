@@ -226,9 +226,9 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
     },
     mapInfo: {
-      startPositionsOnTile: [{ x: 12, y: 12, z: 0 }, { x: 4, y: 11, z: 0 }],
-      widthTiles: 16,
-      heightTiles: 16
+      startPositionsOnTile: [{ x: 21, y: 21, z: 0 }, { x: 4, y: 11, z: 0 }],
+      widthTiles: 24,
+      heightTiles: 24
     },
     lighting: { ambientColor: 0xe6edf5 }
   },

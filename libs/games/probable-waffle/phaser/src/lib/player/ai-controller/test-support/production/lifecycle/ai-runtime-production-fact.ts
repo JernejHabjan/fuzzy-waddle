@@ -1,4 +1,5 @@
 import type { AiRuntimeProposalOrder } from "../../authority/controls/ai-runtime-proposal-order";
+import type { AiRuntimeArbitrationInput } from "../../authority/controls/ai-runtime-arbitration-input";
 import type { AiRuntimeRecoverySetup } from "../../harness/controls/ai-runtime-recovery-setup";
 import type { AiRuntimeBrainFaultEvent } from "../../harness/controls/create-ai-runtime-brain-hooks";
 import type { AiRuntimePresetControlEvent } from "../../presets/controls/ai-runtime-preset-control-event";
@@ -53,6 +54,7 @@ export type AiRuntimeProductionFact = {
     }
   | { readonly kind: "preset_control"; readonly control: AiRuntimePresetControlEvent }
   | { readonly kind: "proposal_order"; readonly order: AiRuntimeProposalOrder }
+  | { readonly kind: "arbitration_input"; readonly arbitration: AiRuntimeArbitrationInput }
   | { readonly kind: "recovery_setup"; readonly recovery: AiRuntimeRecoverySetup }
   | { readonly kind: "brain_fault"; readonly fault: AiRuntimeBrainFaultEvent }
   | { readonly kind: "authority_delivery"; readonly delivery: AiRuntimeAuthorityDelivery }

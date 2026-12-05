@@ -1,16 +1,73 @@
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { nativeScenarioContext } from "../contracts/skirmish-ai-native-scenario-context";
+import type { RuntimeVariant } from "../setup/skirmish-ai-runtime-variant";
 import { nativeCompletedPlacements } from "../construction/evaluation/skirmish-ai-native-construction-evidence";
-import { hasNativeSourceDelivery } from "../economy/service/skirmish-ai-source-delivery";
+import { nativeSourceDeliveryCredit } from "../economy/service/skirmish-ai-source-delivery";
 import { nativePaidMissionOutputs } from "../combat/missions/skirmish-ai-native-mission-evidence";
 import type {
   AiRuntimeProductionFact
 } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 
+/** Canonical names retain faction-specific granaries; the neutral prefab is not the constructed prerequisite. */
+export function isScarceRecoveryGranary(name: ObjectNames): boolean {
+  return name === ObjectNames.TivaraGranary || name === ObjectNames.SkaduweeGranary;
+}
+
+/** Bootstrap must begin at the first recorded AI decision from the bound original home. */
+export function originalBootstrapDecision(
+  frames: ReturnType<typeof nativeScenarioContext>["frames"],
+  home: string | undefined,
+  worker: ObjectNames,
+  deadline: number
+): boolean {
+  const first = frames[0];
+  return !!home && !!first && first.tick <= deadline && first.decision.acceptedIntents.some((intent) =>
+    intent.kind === "produce" && intent.objectName === worker && intent.producerId === home);
+}
+
+export function originalBootstrapOutputMatches(
+  producerId: string | null, outputEffect: string | null, home: string | undefined, selectedEffect: string | undefined
+): boolean {
+  return !!home && producerId === home && !!outputEffect && !!selectedEffect &&
+    outputEffect.replace(/^effect:/, "") === selectedEffect.replace(/^effect:/, "");
+}
+
+type PaidWorker = {
+  fact: { sequence: number };
+  charge: { sequence: number };
+  item: { itemId: string };
+  actor: { actorId: string | null };
+};
+
+/** A bootstrap and a later replacement are separate paid outputs in causal order. */
+export function scarceRecoveryWorkerProof(
+  branch: string,
+  workers: readonly PaidWorker[],
+  granaryPlacementSequence: number | undefined,
+  deliverySequence: number | undefined,
+  bootstrapItemId?: string
+): { bootstrap: boolean; replacement: boolean } {
+  const bootstrap = branch === "bootstrap" && granaryPlacementSequence !== undefined
+    ? workers.find((output) => output.fact.sequence < granaryPlacementSequence &&
+      (bootstrapItemId === undefined || output.item.itemId === bootstrapItemId))
+    : undefined;
+  return {
+    bootstrap: branch !== "bootstrap" || !!bootstrap,
+    replacement: deliverySequence !== undefined && workers.some(
+      (output) =>
+        output.charge.sequence > deliverySequence &&
+        output.fact.sequence > output.charge.sequence &&
+        (branch !== "bootstrap" ||
+          (!!bootstrap && output.item.itemId !== bootstrap.item.itemId && output.actor.actorId !== bootstrap.actor.actorId))
+    )
+  };
+}
+
 /** Independently price the complete native closure; zero cash alone never establishes impossibility. */
 export function evaluateNativeScarceRecovery(
   branch: string,
-  context: ReturnType<typeof nativeScenarioContext>
+  context: ReturnType<typeof nativeScenarioContext>,
+  deadlines?: RuntimeVariant["deadlines"]
 ): string[] {
   const records = context.facts.filter(
     (fact): fact is Extract<AiRuntimeProductionFact, { kind: "recovery_setup" }> =>
@@ -94,23 +151,55 @@ export function evaluateNativeScarceRecovery(
       failures.push("scarce_infeasible_world_obtained_unfunded_work");
     return failures;
   }
+  const { decisionTick, spawnTick, applicationTick, granaryPaidTick, readyTick, fieldStartTick, fieldPaidTick, fieldReadyTick,
+    firstIncomeTick, replacementWorkerTick, captureTick } = deadlines ?? {};
+  const ordered = [decisionTick, ...(branch === "bootstrap" ? [spawnTick] : []), applicationTick, granaryPaidTick, readyTick,
+    fieldStartTick, fieldPaidTick, fieldReadyTick, firstIncomeTick, replacementWorkerTick, captureTick];
+  if (ordered.some((tick) => !Number.isSafeInteger(tick) || tick! <= 0) ||
+    ordered.some((tick, index) => index > 0 && tick! < ordered[index - 1]!) ||
+    captureTick! <= replacementWorkerTick!) return [...failures, "scarce_reviewed_action_deadlines_missing"];
+  const firstDecision = branch === "bootstrap"
+    ? originalBootstrapDecision(context.frames, context.roles["original-home"], setup.workerObjectName, decisionTick!)
+    : context.frames.some((frame) => frame.tick <= decisionTick! && frame.decision.acceptedIntents.some((intent) =>
+      intent.kind === "construct" && isScarceRecoveryGranary(intent.objectName)));
+  if (!firstDecision)
+    failures.push("scarce_initial_decision_deadline_missing");
   const placements = nativeCompletedPlacements(context);
   const field = placements.find((entry) => entry.value.site.canonicalObjectName === ObjectNames.Field);
-  const granary = placements.find((entry) => entry.value.site.canonicalObjectName === ObjectNames.Granary);
+  const granary = placements.find((entry) => isScarceRecoveryGranary(entry.value.site.canonicalObjectName));
   if (!field || !granary || granary.completionTick > field.fact.tick)
     failures.push("scarce_paid_complete_food_chain_missing");
+  if (granary && (granary.fact.tick > applicationTick! || granary.completionTick > readyTick!))
+    failures.push("scarce_granary_action_deadline_exceeded");
+  if (granary?.charge && granary.charge.tick > granaryPaidTick!) failures.push("scarce_granary_payment_deadline_exceeded");
+  if (field && (field.fact.tick > fieldStartTick! || field.completionTick > fieldReadyTick!))
+    failures.push("scarce_field_action_deadline_exceeded");
+  if (field?.charge && field.charge.tick > fieldPaidTick!) failures.push("scarce_field_payment_deadline_exceeded");
   const delivered =
     field &&
-    hasNativeSourceDelivery(context.capture?.facts ?? [], {
+    nativeSourceDeliveryCredit(context.capture?.facts ?? [], {
       sourceActorId: field.siteId,
       sourceOwner: 2,
       playerNumber: 2,
       resourceType: ResourceType.Food,
       fromTick: field.completionTick,
-      throughTick: 4000
+      throughTick: firstIncomeTick!
     });
   if (!delivered) failures.push("scarce_native_harvest_delivery_missing");
-  if (!nativePaidMissionOutputs(context).some((output) => output.objectName === setup.workerObjectName))
-    failures.push("scarce_worker_replacement_did_not_resume");
+  const workers = nativePaidMissionOutputs(context).filter((output) => output.objectName === setup.workerObjectName &&
+    output.fact.tick <= replacementWorkerTick!);
+  const firstIntent = context.frames[0]?.decision.acceptedIntents.find((intent) =>
+    intent.kind === "produce" && intent.objectName === setup.workerObjectName &&
+    intent.producerId === context.roles["original-home"]);
+  const originalWorker = workers.find((worker) => worker.fact.tick <= spawnTick! &&
+    originalBootstrapOutputMatches(worker.fact.completion.actorId, worker.item.effectId,
+      context.roles["original-home"], firstIntent?.effectId));
+  if (branch === "bootstrap" && !originalWorker) failures.push("scarce_original_bootstrap_identity_missing");
+  const workerProof = scarceRecoveryWorkerProof(branch, workers, granary?.fact.sequence, delivered?.sequence,
+    branch === "bootstrap" ? (originalWorker?.item.itemId ?? "") : undefined);
+  if (branch === "bootstrap" && !workers.some((worker) => worker.fact.tick <= spawnTick! &&
+      granary && worker.fact.sequence < granary.fact.sequence)) failures.push("scarce_bootstrap_deadline_exceeded");
+  if (!workerProof.bootstrap) failures.push("scarce_original_bootstrap_worker_missing");
+  if (!workerProof.replacement) failures.push("scarce_worker_replacement_did_not_resume");
   return [...new Set(failures)];
 }

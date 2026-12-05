@@ -61,6 +61,8 @@ export interface AiRuntimePresetWorld {
     readonly armourPermille: number }[];
   /** Normal pre-tick shared build commands; roles bind actual unfinished sites for later loss/recovery controls. */
   readonly constructionOrders?: readonly AiRuntimeConstructionOrder[];
+  /** Stage a real pre-existing construction charge before the first AI decision; no payment is synthesized. */
+  readonly stagedPaidNeighbor?: { readonly fixtureActorId: string; readonly deadlineTick: number };
   /** Test-owned static clearance probes, captured at setup and every native placement; never planner input. */
   readonly protectedRoutes?: readonly AiRuntimeProtectedRoute[];
   /** Exact pre-tick balances, applied after grants/queue charges and before any AI observation. */
@@ -104,6 +106,10 @@ export interface AiRuntimePresetWorld {
       readonly sourceFixtureActorId: string;
       readonly amount: number;
     };
+    /** Arm only after this actor's AI attack on the pinned target is authoritatively applied. */
+    readonly attackTrigger?: { readonly attackerFixtureActorId: string };
+    /** Arm only after the fighter's original episode is committed terminal at its frozen deadline. */
+    readonly recoveryTrigger?: { readonly actorFixtureActorId: string; readonly targetFixtureActorId: string };
     /** Cancellation uses native unfinished-site teardown/refund; it is not a relayed multiplayer cancel command. */
     readonly kind: "destroy_owned_actor" | "cancel_unfinished_site" | "damage_owned_actor" | "destroy_ai_site";
     readonly membership?: "optional_passenger";

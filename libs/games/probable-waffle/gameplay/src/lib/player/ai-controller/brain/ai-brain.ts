@@ -15,6 +15,7 @@ import { aiDeadline } from "../contracts/ai-core-types";
 import type { AiBrain } from "./ai-brain-contract";
 import type { AiBrainStepResult } from "./ai-brain-step-result";
 import { projectAiManagerState } from "./state/project-ai-manager-state";
+import { projectAiChildProgress } from "./state/project-ai-child-progress";
 import { aiClaimKey, arbitrateAiIntents } from "./arbitration/ai-intent-arbiter";
 
 export type { AiBrain } from "./ai-brain-contract";
@@ -98,7 +99,7 @@ export class PureAiBrain implements AiBrain {
     }
 
     const proposalState: AiBrainState = {
-      ...previousState,
+      ...projectAiChildProgress(observation, previousState),
       reservations: reconcileAiDecisionReservations(previousState, orderedOutcomes, observation.tick)
     };
     const collected = collectAiProposals(
@@ -129,8 +130,20 @@ export class PureAiBrain implements AiBrain {
     );
     // Once authoritative mode rules have resolved the player, keep projecting the
     // final debug/state snapshot but never enqueue post-game economy or combat work.
-    const intents = modeIsTerminal ? [] : planning.proposals;
+    const proposals = modeIsTerminal ? [] : planning.proposals;
     const spendingBudget = proposalBatches.find((batch) => batch.spendingBudget)?.spendingBudget;
+    const intents = this.boundaryHooks?.orderProposals?.(proposals, observation.tick, {
+      observation, state: projectedState, preDecisions: planning.preDecisions, profile: this.profile, spendingBudget
+    }) ?? proposals;
+    if (this.boundaryHooks?.orderProposals) {
+      const remaining = [...proposals];
+      for (const intent of intents) {
+        const index = remaining.indexOf(intent);
+        if (index < 0) throw new Error("invalid_ai_proposal_permutation");
+        remaining.splice(index, 1);
+      }
+      if (remaining.length) throw new Error("invalid_ai_proposal_permutation");
+    }
     const { accepted, decisions } = arbitrateAiIntents(
       observation,
       projectedState,

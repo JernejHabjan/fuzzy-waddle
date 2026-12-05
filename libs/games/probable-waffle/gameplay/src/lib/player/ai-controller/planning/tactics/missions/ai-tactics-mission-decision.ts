@@ -137,8 +137,22 @@ export function decideAiTacticalSquad(input: NonNullable<ReturnType<typeof prepa
     awaitingLaunch && (squad.lifecycle?.assemblyDeadline.dueTick ?? observation.tick) <= observation.tick;
   const usefulEffectTick = state.pendingOutcomes
     .filter((outcome) => outcome.identity.effectId.startsWith(`effect:stage13:${squad.squadId}:`))
+    .filter((outcome) =>
+      outcome.identity.playerNumber === observation.playerNumber &&
+      outcome.tick <= observation.tick &&
+      outcome.tick >= (squad.lifecycle?.createdTick ?? 0)
+    )
     .filter((outcome) => {
       const effectId = outcome.identity.effectId;
+      if (squad.role === "attack" && squad.objectiveId && !squad.objectiveId.startsWith("hypothesis:")) {
+        // The damage reservation's effect identity carries the actual assigned fighter and target.
+        // A completed side fight, a fighter outside this squad, or a gathering receipt cannot refresh
+        // this objective's independent deadline. A forecast or applied order is not completion.
+        return outcome.kind === "completed" && squad.actorIds.some((actorId) => {
+          const prefix = `effect:stage13:${squad.squadId}:damage:${actorId}:${squad.objectiveId}:`;
+          return effectId.startsWith(prefix) && /^\d+$/.test(effectId.slice(prefix.length));
+        });
+      }
       if (effectId.includes(":spell:")) return outcome.kind === "applied" || outcome.kind === "completed";
       return (effectId.includes(":damage:") || effectId.includes(":heal:")) && outcome.kind === "completed";
     })

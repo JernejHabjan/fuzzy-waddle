@@ -73,18 +73,23 @@ export function proposeAiWorkerRecovery(
   const resourceCost =
     catalog.entries.find((entry) => entry.sourceObjectName === workerObjectName)?.constructionProfile?.resourceCost ??
     {};
+  const resourcesToCheck = new Set<ResourceType>([
+    ...(Object.keys(resourceCost) as ResourceType[]),
+    ...(workers.length > 0 ? (Object.keys(bootstrapReserve ?? {}) as ResourceType[]) : []),
+    ...(workers.length >= REINFORCEMENT_SAVING_WORKFORCE ? (Object.keys(resourceReserve) as ResourceType[]) : [])
+  ]);
   if (
-    Object.entries(resourceCost).some(([type, amount]) => {
+    [...resourcesToCheck].some((type) => {
       const resource = observation.resources.find((entry) => entry.resourceType === type);
       return (
         (resource?.stockpile ?? 0) -
           (resource?.reservedUnspent ?? 0) -
           (resource?.obligationsDue ?? 0) -
-          pendingAiConstructionCost(observation, type as ResourceType) <
-        (amount ?? 0) +
+          pendingAiConstructionCost(observation, type) <
+        (resourceCost[type] ?? 0) +
           Math.max(
-            workers.length > 0 ? (bootstrapReserve?.[type as ResourceType] ?? 0) : 0,
-            workers.length >= REINFORCEMENT_SAVING_WORKFORCE ? (resourceReserve[type as ResourceType] ?? 0) : 0
+            workers.length > 0 ? (bootstrapReserve?.[type] ?? 0) : 0,
+            workers.length >= REINFORCEMENT_SAVING_WORKFORCE ? (resourceReserve[type] ?? 0) : 0
           )
       );
     })

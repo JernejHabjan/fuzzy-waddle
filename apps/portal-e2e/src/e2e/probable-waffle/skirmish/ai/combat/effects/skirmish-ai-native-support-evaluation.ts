@@ -77,7 +77,7 @@ export function evaluateNativeSupport(branch: string, context: ReturnType<typeof
         .find(({ plan }) => {
           const effectId = plan.effectId;
           return (
-            !!effectId &&
+            !!effectId && !!caster &&
             plan.actorIds.includes(caster) &&
             plan.spellType === "healingTotem" &&
             context.facts.some(
@@ -88,7 +88,7 @@ export function evaluateNativeSupport(branch: string, context: ReturnType<typeof
                 fact.event.correlation.effectId === effectId.replace(/^effect:/, "") &&
                 fact.event.acceptedIntent?.kind === "cast" &&
                 fact.event.acceptedIntent.spellType === "healingTotem" &&
-                fact.event.acceptedIntent.actorIds.includes(caster)
+                fact.event.acceptedIntent.actorId === caster
             ) &&
             context.facts.some(
               (fact) =>

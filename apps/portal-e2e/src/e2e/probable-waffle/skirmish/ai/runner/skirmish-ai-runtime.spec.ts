@@ -1,4 +1,6 @@
 import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import type { RuntimeFixture } from "../contracts/skirmish-ai-runtime-fixture";
@@ -28,6 +30,7 @@ if (!runtimeRequestText) {
   });
 } else {
   const request = parseRequest(runtimeRequestText);
+  validateDirectRuntimeRequest(runtimeRequestText);
   const fixtureGroups = groupScenariosByFixture(request.scenarioIds, request.fixtures);
   const focusedHostIds = new Set([
     "ECO-01",
@@ -220,6 +223,27 @@ if (!runtimeRequestText) {
 
       finishFixture(request, fixture, scenarioIds, executed, fixtureErrors, partIndex);
     });
+  }
+}
+
+/** Fail before creating a game host, including when Playwright is invoked without the matrix CLI. */
+function validateDirectRuntimeRequest(requestText: string): void {
+  let directory = process.cwd();
+  const validator = "tools/probable-waffle/skirmish/ai/cli/validate-skirmish-runtime-request.ts";
+  while (!existsSync(join(directory, validator))) {
+    const parent = dirname(directory);
+    if (parent === directory) throw new Error("prelaunch_workspace_not_found");
+    directory = parent;
+  }
+  const result = spawnSync(process.execPath, [join(directory, validator)], {
+    cwd: directory,
+    input: requestText,
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+    timeout: 10000
+  });
+  if (result.error || result.status !== 0) {
+    throw new Error(`prelaunch_direct_request_rejected:${result.error?.message ?? result.stderr.trim()}`);
   }
 }
 
