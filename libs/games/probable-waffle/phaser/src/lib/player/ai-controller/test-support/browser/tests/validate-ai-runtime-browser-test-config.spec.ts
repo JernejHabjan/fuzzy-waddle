@@ -21,6 +21,13 @@ const config = {
 };
 
 describe("runtime preset neutral source validation", () => {
+  it("validates optional per-scenario startingResources bounds and keys", () => {
+    expect(isAiRuntimeBrowserTestConfig({ ...config, startingResources: { food: 350, wood: 0 } })).toBe(true);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, startingResources: { food: -1 } })).toBe(false);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, startingResources: { food: 1.5 } })).toBe(false);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, startingResources: { gold: 100 } })).toBe(false);
+  });
+
   it("requires a separate strict combat marker inside the explicit authority capture", () => {
     expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureCombat: true })).toBe(true);
     expect(isAiRuntimeBrowserTestConfig({ ...config, captureCombat: true })).toBe(false);

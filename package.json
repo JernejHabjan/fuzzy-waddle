@@ -25,7 +25,6 @@
     "lint": "nx run-many --all --target=lint",
     "lint-fix": "nx run-many --all --target=lint --fix",
     "lint-staged": "nx run-many --all --target=lint --with-deps",
-    "lint:source-structure:baseline": "node tools/source-quality/generate-source-structure-baseline.mjs",
     "format": "nx format:write",
     "format:write": "nx format:write",
     "format:check": "nx format:check",
@@ -112,7 +111,7 @@
     "@supabase/supabase-js": "^2.117.2",
     "@tauri-apps/api": "2.11.0",
     "@tauri-apps/plugin-deep-link": "2.4.9",
-    "@tauri-apps/plugin-notification": "2.3.3",
+    "@tauri-apps/plugin-notification": "2.4.0",
     "@tauri-apps/plugin-opener": "2.5.4",
     "@tauri-apps/plugin-window-state": "2.4.1",
     "@types/howler": "^2.2.13",
@@ -139,8 +138,7 @@
     "rxjs": "^7.8.2",
     "socket.io": "^4.8.1",
     "three": "^0.186.1",
-    "tslib": "^2.8.1",
-    "zone.js": "0.16.3"
+    "tslib": "^2.8.1"
   },
   "devDependencies": {
     "@angular-eslint/eslint-plugin": "22.5.0",

@@ -27,6 +27,8 @@ export interface IPlayerPawnControllerAgent {
   /* InRange is not condition but promisey action until this is addressed - https://github.com/nikkorn/mistreevous/issues/95 */
   InRange(type: PlayerPawnRangeType): State | Promise<State>;
   Attack(): State;
+  HoldPosition(): State;
+  Patrol(): State;
   NoEnemiesVisible(): boolean;
   AnyEnemyVisible(): boolean;
   AnyAttackableEnemyVisible(): boolean;
@@ -75,6 +77,7 @@ export interface IPlayerPawnControllerAgent {
   HasBuilderComponent(): boolean;
   LeaveConstructionSiteOrCurrentContainer(): State;
   AssignNextBuildOrder(): Promise<State>;
+  RecoverNextBuildOrder(): Promise<State>;
 
   // Repair
   ConstructionSiteFinished(): boolean;
