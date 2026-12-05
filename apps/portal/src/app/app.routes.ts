@@ -15,10 +15,16 @@ const littleMuncherRoutes = [
     children: [
       {
         path: "",
-        loadComponent: () =>
-          import("@fuzzy-waddle/little-muncher-interface/little-muncher.component").then(
-            (m) => m.LittleMuncherComponent
-          )
+        loadComponent: async () => {
+          // Phaser 4's ESM entry does not expose the global Rex Swipe requires.
+          const phaserModule = await import("phaser");
+          Reflect.set(globalThis, "Phaser", phaserModule.default);
+
+          const { LittleMuncherComponent } = await import(
+            "@fuzzy-waddle/little-muncher-interface/little-muncher.component"
+          );
+          return LittleMuncherComponent;
+        }
       },
       {
         path: "high-score",
@@ -87,6 +93,14 @@ const dungeonCrawlerRoutes = [
   }
 ] satisfies Routes;
 
+const trumpDefenseRoutes = [
+  {
+    path: "trump-defense",
+    loadComponent: () =>
+      import("@fuzzy-waddle/trump-defense-interface/trump-defense.component").then((m) => m.TrumpDefenseComponent)
+  }
+] satisfies Routes;
+
 // useHash: true // not needed
 // when deployed, set a rewrite rule for SPA application:
 // source: "/*"
@@ -129,6 +143,7 @@ export const portalRoutes = [
   ...probableWaffleRoutes,
   ...flySquasherRoutes,
   ...dungeonCrawlerRoutes,
+  ...trumpDefenseRoutes,
   {
     path: "**",
     redirectTo: ""

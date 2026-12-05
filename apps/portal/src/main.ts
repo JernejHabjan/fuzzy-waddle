@@ -1,6 +1,6 @@
 /// <reference types="@angular/localize" />
 
-import { enableProdMode, importProvidersFrom, isDevMode, provideZoneChangeDetection } from "@angular/core";
+import { enableProdMode, importProvidersFrom, isDevMode } from "@angular/core";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 
 import { environment } from "@fuzzy-waddle/environments/environment";
@@ -10,7 +10,7 @@ import { ServiceWorkerModule } from "@angular/service-worker";
 import { bootstrapApplication, BrowserModule } from "@angular/platform-browser";
 import { provideRouter, withComponentInputBinding } from "@angular/router";
 import { accessTokenInterceptor } from "@fuzzy-waddle/platform-identity/client/auth/access-token.interceptor";
-import { provideHttpClient, withInterceptors } from "@angular/common/http";
+import { provideHttpClient, withInterceptors, withXhr } from "@angular/common/http";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { authReadyInterceptor } from "@fuzzy-waddle/platform-identity/client/auth/auth-ready.interceptor";
 import { portalRoutes } from "./app/app.routes";
@@ -21,7 +21,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZoneChangeDetection(),
     provideRouter(portalRoutes, withComponentInputBinding()),
     importProvidersFrom(
       BrowserModule,
@@ -36,6 +35,6 @@ bootstrapApplication(AppComponent, {
       SocketIoModule.forRoot(environment.socketIoConfig)
     ),
     AuthGuard,
-    provideHttpClient(withInterceptors([authReadyInterceptor, accessTokenInterceptor]))
+    provideHttpClient(withXhr(), withInterceptors([authReadyInterceptor, accessTokenInterceptor]))
   ]
 }).catch((err) => console.error(err));
