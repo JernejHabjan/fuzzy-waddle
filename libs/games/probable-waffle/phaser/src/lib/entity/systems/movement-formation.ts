@@ -4,11 +4,19 @@ import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/enti
 import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene } from "../../data/game-object-helper";
 import { getActorComponent } from "../../data/actor-component";
 import { FlyingComponent } from "../components/movement/flying-component";
+import type { AttackRangeCheck } from "../components/combat/attack-range";
+import { RepresentableComponent } from "../components/representable-component";
+import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
+import { TilemapComponent } from "../../world/tilemap/tilemap.component";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { getAirFormationCandidateForActor, getAirFormationCandidates } from "../../world/services/air-formation";
+import { getTileCoordsUnderObject } from "../../library/tile-under-object";
 import type { MovementRuntime } from "./movement-runtime";
 
 // Formation expansion stops after a bounded connected-component search so large
 // move groups do not flood-fill an entire platform while assigning destinations.
 const FORMATION_MAX_CONNECTED_CELLS = 96;
+const AIR_FORMATION_MAX_RADIUS = 16;
 
 /** Selects and reserves a connected formation slot using the original actor ordering and native reachability calls. */
 export class MovementFormation {
@@ -24,14 +32,14 @@ export class MovementFormation {
    */
   async getTileVec3ByDynamicFlocking(
     tileVec3: Vector3Simple,
-    selectedActorObjectIds: ActorId[],
+    selectedActorObjectIds: readonly ActorId[],
     mayReserve: () => boolean = () => true
   ): Promise<Vector3Simple> {
+    if (getActorComponent(this.runtime.gameObject, FlyingComponent)) {
+      return this.getAirDestination(tileVec3, selectedActorObjectIds);
+    }
     const unitCount = selectedActorObjectIds.length;
     if (unitCount < 2) {
-      return tileVec3;
-    }
-    if (getActorComponent(this.runtime.gameObject, FlyingComponent)) {
       return tileVec3;
     }
 
@@ -128,6 +136,139 @@ export class MovementFormation {
 
     // Fallback to original target if no suitable position is found
     return tileVec3;
+  }
+
+  /** Reserve a flight-layer slot until another destination replaces it or the actor is destroyed. */
+  getAirDestination(tile: Vector3Simple, selectedIds: readonly ActorId[]): Vector3Simple {
+    const candidates = this.orderAirCandidates(this.getAirCandidates(tile), selectedIds);
+    return this.findAirSlot(candidates, tile.z) ?? tile;
+  }
+
+  /** Reserve a nearby tile around a friendly target's center using the command selection. */
+  getAirMoveDestination(targetTile: Vector2Simple, actorIds: readonly ActorId[]): Vector3Simple | undefined {
+    const distance = (tile: Vector2Simple) => Math.abs(tile.x - targetTile.x) + Math.abs(tile.y - targetTile.y);
+    const candidates = this.getAirCandidates(targetTile)
+      .filter((tile) => !this.sameAirTile(tile, targetTile))
+      .sort((a, b) => distance(a) - distance(b));
+    const ordered = this.orderAirCandidates(candidates, actorIds);
+    return this.findAirSlot(ordered, 0) ?? (ordered[0] && { ...ordered[0], z: 0 });
+  }
+
+  /** Reserve the closest firing position outside the target, sharing an outside tile only if necessary. */
+  getAirAttackDestination(range: AttackRangeCheck): Vector3Simple | undefined {
+    const actor = this.runtime.gameObject;
+    const currentTile = getGameObjectCurrentTile(actor);
+    const origin = currentTile ?? range.targetTile;
+    const distance = (tile: Vector2Simple) => Math.hypot(tile.x - origin.x, tile.y - origin.y);
+    const candidates = this.getAirAttackCandidates(range).sort((a, b) => distance(a) - distance(b));
+    const z = this.getCurrentFlightLayer();
+    const slot = this.findAirSlot(candidates, z);
+    if (slot) return slot;
+    const fallback =
+      currentTile && !range.coversTargetTile(currentTile) && range.canAttackFrom(currentTile)
+        ? currentTile
+        : candidates[0];
+    return fallback && { ...fallback, z };
+  }
+
+  /** Vacate the target footprint, or split up a selected group when a free firing tile exists. */
+  shouldSpreadForAirAttack(range: AttackRangeCheck, actorIds: readonly ActorId[]): boolean {
+    const actor = this.runtime.gameObject;
+    const current = getGameObjectCurrentTile(actor);
+    if (!current) return false;
+    if (range.coversTargetTile(current)) return this.getAirAttackCandidates(range).length > 0;
+    if (!actorIds.length) return false;
+    const id = getActorComponent(actor, IdComponent)?.id;
+    const index = getSceneService(actor.scene, ActorIndexSystem);
+    if (!id || !index) return false;
+    const overlaps = actorIds.some((otherId) => {
+      if (otherId >= id) return false;
+      const other = index.getActorById(otherId);
+      if (!other || !isGameObjectActiveInActiveScene(other) || !getActorComponent(other, FlyingComponent)) return false;
+      const tile = getGameObjectCurrentTile(other);
+      return !!tile && this.sameAirTile(current, tile);
+    });
+    return overlaps && !!this.findAirSlot(this.getAirAttackCandidates(range), this.getCurrentFlightLayer(), true);
+  }
+
+  private getAirAttackCandidates(range: AttackRangeCheck): Vector2Simple[] {
+    return this.getAirCandidates(range.targetTile).filter(
+      (tile) => !range.coversTargetTile(tile) && range.canAttackFrom(tile)
+    );
+  }
+
+  /** Preserve the altitude used to calculate weapon range on the way to the firing position. */
+  private getCurrentFlightLayer(): number {
+    return getActorComponent(this.runtime.gameObject, RepresentableComponent)?.logicalWorldTransform.z ?? 0;
+  }
+
+  private getAirCandidates(tile: Vector2Simple): Vector2Simple[] {
+    const actor = this.runtime.gameObject;
+    const tilemap = this.runtime.tileMapComponent?.tilemap ?? getSceneComponent(actor.scene, TilemapComponent)?.tilemap;
+    if (!tilemap || !(tilemap.width > 0) || !(tilemap.height > 0)) return [];
+    return getAirFormationCandidates(
+      tile,
+      {
+        minX: 0,
+        maxX: tilemap.width - 1,
+        minY: 0,
+        maxY: tilemap.height - 1
+      },
+      AIR_FORMATION_MAX_RADIUS
+    );
+  }
+
+  private orderAirCandidates(candidates: Vector2Simple[], selectedIds: readonly ActorId[]): Vector2Simple[] {
+    if (!candidates.length || selectedIds.length < 2) return candidates;
+    const actor = this.runtime.gameObject;
+    const id = getActorComponent(actor, IdComponent)?.id;
+    if (!id) return candidates;
+    const index = getSceneService(actor.scene, ActorIndexSystem);
+    const flyers = selectedIds.filter((selectedId) => {
+      const selected = index?.getActorById(selectedId);
+      return selected && getActorComponent(selected, FlyingComponent);
+    });
+    const preferred = getAirFormationCandidateForActor(id, flyers.length ? flyers : [id], candidates);
+    if (!preferred) return candidates;
+    return preferred === candidates[0] ? candidates : [preferred, ...candidates.filter((tile) => tile !== preferred)];
+  }
+
+  private findAirSlot(candidates: Vector2Simple[], z: number, probeOnly = false): Vector3Simple | undefined {
+    const actor = this.runtime.gameObject;
+    const id = getActorComponent(actor, IdComponent)?.id;
+    const occupancy = this.runtime.movementOccupancyService;
+    if (!id || !occupancy || !candidates.length) return undefined;
+    const occupied = this.getOccupiedAirTiles();
+    for (const candidate of candidates) {
+      if (occupied.has(`${candidate.x},${candidate.y}`)) continue;
+      const available = probeOnly
+        ? occupancy.isAirDestinationAvailable(id, candidate, z)
+        : occupancy.reserveAirDestination(id, candidate, z) !== undefined;
+      if (available) return { ...candidate, z };
+    }
+    return undefined;
+  }
+
+  /** Sample live flyer footprints once per search, independent of ground occupants and reservations. */
+  private getOccupiedAirTiles(): Set<string> {
+    const actor = this.runtime.gameObject;
+    const index = getSceneService(actor.scene, ActorIndexSystem);
+    const tilemap = this.runtime.tileMapComponent?.tilemap ?? getSceneComponent(actor.scene, TilemapComponent)?.tilemap;
+    const occupied = new Set<string>();
+    if (!index || !tilemap) return occupied;
+    for (const other of index.getAllIdActors()) {
+      if (other === actor || !isGameObjectActiveInActiveScene(other) || !getActorComponent(other, FlyingComponent)) {
+        continue;
+      }
+      for (const tile of getTileCoordsUnderObject(tilemap, other)) {
+        occupied.add(`${tile.x},${tile.y}`);
+      }
+    }
+    return occupied;
+  }
+
+  private sameAirTile(a: Vector2Simple, b: Vector2Simple): boolean {
+    return a.x === b.x && a.y === b.y;
   }
 
   private getConnectedFormationPoints(tileVec3: Vector3Simple, unitCount: number): Vector2Simple[] {

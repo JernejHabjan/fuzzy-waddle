@@ -8,6 +8,7 @@ import { getActorSystem } from "../../../../data/actor-system";
 import { getGameObjectCurrentTile } from "../../../../data/game-object-helper";
 import { isWithinAttackRange } from "../../../../entity/components/combat/attack-range";
 import { AttackComponent } from "../../../../entity/components/combat/components/attack-component";
+import { FlyingComponent } from "../../../../entity/components/movement/flying-component";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { PawnAiBlackboard } from "../../controller/pawn-ai-blackboard";
@@ -140,6 +141,29 @@ describe("standing pawn orders", () => {
       undefined
     );
     expect(f.blackboard.getCurrentOrder()).toBe(f.order);
+  });
+
+  it("lets a patrolling flyer complete its attack approach after it enters weapon range", () => {
+    const f = fixture();
+    const lookup = jest.mocked(getActorComponent).getMockImplementation();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((actor, token) =>
+        actor === f.actor && token === FlyingComponent ? ({} as never) : lookup?.(actor, token)
+      );
+    f.position.enemyVisible = true;
+    jest.mocked(isWithinAttackRange).mockReturnValue(false);
+    f.standing.patrol();
+    expect(f.movement.moveToActorByAdjustingPathDynamically).toHaveBeenCalledWith(
+      f.enemy,
+      { radiusTilesAroundDestination: 2, attack: true },
+      undefined
+    );
+
+    jest.mocked(isWithinAttackRange).mockReturnValue(true);
+    f.standing.patrol();
+    expect(f.movement.cancelMovement).not.toHaveBeenCalled();
+    expect(f.combat.attackTarget).not.toHaveBeenCalled();
   });
 
   it("lets a Shift-queued player Move replace an indefinitely active patrol", () => {

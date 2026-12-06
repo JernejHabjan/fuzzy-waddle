@@ -152,7 +152,7 @@ export class ThreeScene {
   /** Replaces the map with a centered, rotating model until the briefing is dismissed. */
   setShowcase(visual: TutorialShowcaseSelection): void {
     this.mapRoot.visible = visual === null;
-    this.showcase.set(this.level, visual);
+    this.showcase.set(this.level, visual, this.host.clientWidth, this.host.clientHeight);
     if (!visual) {
       this.updateCameraPosition();
       this.render();
@@ -240,6 +240,16 @@ export class ThreeScene {
     this.updateCameraPosition();
   }
 
+  /** Converts a screen-space pointer drag into proportional ground-plane camera panning. */
+  panByScreenDelta(deltaX: number, deltaY: number): void {
+    const viewportHeight = Math.max(1, this.host.clientHeight);
+    const worldHeight = 2 * this.cameraDistance * Math.tan((this.camera.fov * Math.PI) / 360);
+    const worldPerPixel = worldHeight / viewportHeight;
+    const worldPerPixelZ = worldPerPixel / Math.max(0.45, Math.sin(this.cameraAngle));
+    this.pan(-deltaX * worldPerPixel, -deltaY * worldPerPixelZ);
+    this.render();
+  }
+
   zoom(direction: number): void {
     const mapScale = Math.max(this.mapWidth / 128, this.mapDepth / 96);
     const steps = Math.max(-3, Math.min(3, direction / 120));
@@ -274,6 +284,8 @@ export class ThreeScene {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (this.showcase.active) this.showcase.updateCamera(width, height);
+    this.render();
   }
 
   dispose(): void {
