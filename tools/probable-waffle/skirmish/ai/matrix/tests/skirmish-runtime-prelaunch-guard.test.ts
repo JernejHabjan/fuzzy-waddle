@@ -208,6 +208,19 @@ test("Scouting legacy worlds cannot launch alone or with a reviewed selection", 
   }
 });
 
+test("Placement and expansion legacy worlds fail closed in a mixed selection", () => {
+  const allowed = loadScenario("PRO-07");
+  for (const id of ["PLACE-01", "PLACE-02", "PLACE-03", "EXP-01", "EXP-02"]) {
+    const { row, fixture } = loadScenario(id);
+    assert.ok(fixture);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [allowed.row, row], fixtures: [allowed.fixture, fixture], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));
