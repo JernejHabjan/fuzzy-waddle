@@ -21,6 +21,13 @@ function createScene(): Phaser.Scene {
   } as unknown as Phaser.Scene;
 }
 
+function createActorData(representable: RepresentableComponent, translate: ActorTranslateComponent): ActorData {
+  const components: ConstructorParameters<typeof ActorData>[0] = new Map();
+  components.set(RepresentableComponent, representable);
+  components.set(ActorTranslateComponent, translate);
+  return new ActorData(components, new Map());
+}
+
 describe("ActorTranslateComponent", () => {
   afterEach(() => jest.restoreAllMocks());
 
@@ -34,8 +41,9 @@ describe("ActorTranslateComponent", () => {
       z: 0
     });
     const representable = new RepresentableComponent(actor, {
-      origin: { x: 0.5, y: 0.5 },
-      bounds: { width: 32, height: 32 }
+      width: 32,
+      height: 32,
+      origin: { x: 0.5, y: 0.5 }
     });
     representable.logicalWorldTransform = { x: 10, y: 20, z: 0 };
 
@@ -43,16 +51,7 @@ describe("ActorTranslateComponent", () => {
       tileMoveDuration: 500,
       movementTerrainType: MovementTerrainType.Ground
     });
-    actor.setData(
-      ActorDataKey,
-      new ActorData(
-        new Map<unknown, unknown>([
-          [RepresentableComponent, representable],
-          [ActorTranslateComponent, translate]
-        ]),
-        new Map()
-      )
-    );
+    actor.setData(ActorDataKey, createActorData(representable, translate));
     translate.init();
 
     const observed: {
@@ -93,23 +92,15 @@ describe("ActorTranslateComponent", () => {
       z: 0
     });
     const representable = new RepresentableComponent(actor, {
-      origin: { x: 0.5, y: 0.5 },
-      bounds: { width: 32, height: 32 }
+      width: 32,
+      height: 32,
+      origin: { x: 0.5, y: 0.5 }
     });
     const translate = new ActorTranslateComponent(actor, {
       tileMoveDuration: 500,
       movementTerrainType: MovementTerrainType.Ground
     });
-    actor.setData(
-      ActorDataKey,
-      new ActorData(
-        new Map<unknown, unknown>([
-          [RepresentableComponent, representable],
-          [ActorTranslateComponent, translate]
-        ]),
-        new Map()
-      )
-    );
+    actor.setData(ActorDataKey, createActorData(representable, translate));
 
     let renderedDuringEmit: { x: number; y: number } | undefined;
     translate.actorMovedLogicalPosition.subscribe(() => {
