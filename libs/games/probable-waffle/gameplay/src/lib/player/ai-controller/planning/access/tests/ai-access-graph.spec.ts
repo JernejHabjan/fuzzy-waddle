@@ -276,6 +276,31 @@ describe("AI access graph", () => {
     });
   });
 
+  it("DOMAIN-02 traverses a bidirectional water link in either direction", () => {
+    const water = build([
+      { x: 0, y: 0, ground: false, water: true, elevation: 0, groundNeighborKeys: [],
+        knowledge: "known_static", clearance: 1 },
+      { x: 1, y: 0, ground: false, water: true, elevation: 0, groundNeighborKeys: [],
+        knowledge: "known_static", clearance: 2 }
+    ]);
+    const a = water.waterNodeByTileKey.get("0,0");
+    const b = water.waterNodeByTileKey.get("1,0");
+    if (!a || !b || a === b) throw new Error("water_link_fixture_missing");
+    const request = {
+      queryId: "query:bidirectional-water", kind: "movement" as const,
+      capabilities: {
+        moverDomains: ["water" as const], targetDomains: [], waterTransportSeats: 0, airTransportSeats: 0,
+        requiredPassengerSeats: 0, requiredClearance: 1
+      },
+      firingNodeIds: []
+    };
+    for (const [fromNodeId, toNodeId] of [[a, b], [b, a]] as const) {
+      expect(queryAiAccessRoute(water.graph, { ...request, fromNodeId, toNodeId })).toMatchObject({
+        kind: "direct", domain: "water", routeNodeIds: [fromNodeId, toNodeId]
+      });
+    }
+  });
+
   it("returns a transport route when legal carrier production can satisfy missing capacity", () => {
     const built = build(cells);
     const fromNodeId = built.groundNodeByTileKey.get("0,0")!;

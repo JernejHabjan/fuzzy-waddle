@@ -48,6 +48,10 @@
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/data/tech-tree/tests/tech-tree-or-prerequisites.spec.ts",
           "title": "DOMAIN-02 reads ship production from each faction dock rather than its main building"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/access/tests/ai-access-graph.spec.ts",
+          "title": "DOMAIN-02 traverses a bidirectional water link in either direction"
         }
       ]
     }
