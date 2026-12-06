@@ -60,12 +60,12 @@ describe("economic placement scenario contracts", () => {
     const home = {
       ...createAiTestOwnedActor("home"),
       objectName: ObjectNames.Sandhold,
-      logicalPosition: { status: "known" as const, value: { x: -8, y: 0, z: 0 }, observedTick: 100 },
+      logicalPosition: { status: "known" as const, value: { x: 4, y: 5, z: 0 }, observedTick: 100 },
       mainBuilding: { status: "known" as const, value: true, observedTick: 100 }
     };
     const fieldBuilder = {
       ...builder,
-      logicalPosition: { status: "known" as const, value: { x: -1, y: 0, z: 0 }, observedTick: 100 }
+      logicalPosition: { status: "known" as const, value: { x: 11, y: 5, z: 0 }, observedTick: 100 }
     };
     const safe = {
       ...f.observation,
@@ -74,19 +74,23 @@ describe("economic placement scenario contracts", () => {
       map: {
         ...f.observation.map,
         constructionCells: Array.from({ length: 16 }, (_, x) =>
-          Array.from({ length: 7 }, (_, y) => cell(x - 10, y - 3))
+          Array.from({ length: 7 }, (_, y) => cell(x + 2, y + 2))
         ).flat()
       }
     };
     const choose = (world: AiObservation) =>
       selectConstructionPosition(world, fieldBuilder, 1, 0, new Set(), 1, (candidate) =>
-        Math.abs(candidate.position.y) <= 1 &&
-        (Math.abs(candidate.position.x - 2) <= 1 || Math.abs(candidate.position.x + 5) <= 1) &&
+        Math.abs(candidate.position.y - 5) <= 1 &&
+        (Math.abs(candidate.position.x - 14) <= 1 || Math.abs(candidate.position.x - 7) <= 1) &&
         aiEconomySiteSafety(world).positionSafe(candidate.position)
       );
-    expect(Math.abs(2 - home.logicalPosition.value.x)).toBeGreaterThan(Math.abs(-5 - home.logicalPosition.value.x));
-    expect(choose(safe)).toEqual({ x: 2, y: 0, z: 0 });
-    const hostile = { ...combatActor("visible-raider", "enemy", 7), observedTick: 100 };
+    expect(Math.abs(14 - home.logicalPosition.value.x)).toBeGreaterThan(Math.abs(7 - home.logicalPosition.value.x));
+    expect(choose(safe)).toEqual({ x: 14, y: 5, z: 0 });
+    const hostile = {
+      ...combatActor("visible-raider", "enemy", 19),
+      observedTick: 100,
+      logicalPosition: { status: "known" as const, value: { x: 19, y: 5, z: 0 }, observedTick: 100 }
+    };
     const exposed = {
       ...safe,
       actors: [fieldBuilder, home, hostile],
@@ -97,8 +101,12 @@ describe("economic placement scenario contracts", () => {
         observedCapabilityFamilies: ["attack"]
       }
     };
-    expect(choose(exposed)).toEqual({ x: -5, y: 0, z: 0 });
-    const secondHostile = { ...combatActor("second-raider", "enemy", -10), observedTick: 100 };
+    expect(choose(exposed)).toEqual({ x: 7, y: 5, z: 0 });
+    const secondHostile = {
+      ...combatActor("second-raider", "enemy", 2),
+      observedTick: 100,
+      logicalPosition: { status: "known" as const, value: { x: 2, y: 5, z: 0 }, observedTick: 100 }
+    };
     const bothExposed = {
       ...exposed,
       actors: [fieldBuilder, home, hostile, secondHostile],
@@ -109,6 +117,6 @@ describe("economic placement scenario contracts", () => {
       ...exposed,
       actors: [fieldBuilder, home, { ...hostile, visibility: "last_seen" as const }]
     };
-    expect(choose(remembered)).toEqual({ x: 2, y: 0, z: 0 });
+    expect(choose(remembered)).toEqual({ x: 14, y: 5, z: 0 });
   });
 });
