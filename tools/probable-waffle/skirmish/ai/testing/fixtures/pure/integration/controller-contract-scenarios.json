@@ -70,6 +70,10 @@
       "remaining": ["Native discovery, expansion and resource/access-route variants"],
       "tests": [
         {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/knowledge/tests/ai-observation-visibility-policy.spec.ts",
+          "title": "SCOUT-01/SCOUT-05 admit the original contact only after it crosses owned vision range"
+        },
+        {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/scouting/tests/ai-scout-search-questions.spec.ts",
           "title": "SCOUT-01/SCOUT-02 progresses through unseen points in one region and remembers answers after leaving"
         },

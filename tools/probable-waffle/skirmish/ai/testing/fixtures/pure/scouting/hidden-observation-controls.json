@@ -22,6 +22,10 @@
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pending-order.spec.ts",
           "title": "projects exact visible enemies from each owned actor's vision source"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/knowledge/tests/ai-observation-visibility-policy.spec.ts",
+          "title": "SCOUT-01/SCOUT-05 admit the original contact only after it crosses owned vision range"
         }
       ]
     }
