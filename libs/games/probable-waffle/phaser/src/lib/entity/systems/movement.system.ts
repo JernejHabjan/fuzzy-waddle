@@ -579,7 +579,7 @@ export class MovementSystem {
     this.cancelMovement();
   }
 
-  cancelMovement(stopAtSimulationPosition = false) {
+  cancelMovement() {
     if (this.activeAirReservation) {
       const { actorId, token } = this.activeAirReservation;
       this.runtime.movementOccupancyService?.releaseAirDestination(actorId, token);
@@ -587,12 +587,12 @@ export class MovementSystem {
     }
     this.movementRequest++;
     this.pathExecution.cancel();
-    this.tween.cancelMovement(stopAtSimulationPosition);
+    this.tween.cancelMovement();
   }
 
   /** Releases a queued Move's reserved destination when a standing order takes over. */
   cancelMovementForStandingOrder(): void {
-    this.cancelMovement(true);
+    this.cancelMovement();
     this.destinationGeneration++;
     const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
     if (actorId) this.runtime.movementOccupancyService?.releaseDestination(actorId);

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { Subject } from "rxjs";
+import { ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../../data/actor-component";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
@@ -12,7 +13,9 @@ import { SharkBehavior } from "./shark-behavior";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../core/probable-waffle.scene", () => ({ ProbableWaffleScene: class {} }));
-jest.mock("../../../entity/components/movement/actor-translate-component", () => ({ ActorTranslateComponent: class {} }));
+jest.mock("../../../entity/components/movement/actor-translate-component", () => ({
+  ActorTranslateComponent: class {}
+}));
 jest.mock("../../../world/services/scene-component-helpers", () => ({
   getSceneComponent: jest.fn(),
   getSceneService: jest.fn()
@@ -25,11 +28,15 @@ jest.mock("../../../world/tilemap/tilemap.component", () => ({ TilemapComponent:
 jest.mock("../behavior/ambient-targets", () => ({ getAmbientTargets: jest.fn() }));
 
 describe("SharkBehavior", () => {
-  function setup(dispatchStatus: "dispatched" | "rejected" = "dispatched") {
+  function setup(dispatchStatus: "dispatched" | "rejected" = "dispatched", spectator = false) {
     const ticks = new Subject<number>();
-    const dispatch = jest.fn().mockReturnValue(
-      dispatchStatus === "dispatched" ? { status: "dispatched", command: {} } : { status: "rejected", reason: "invalid_owner" }
-    );
+    const dispatch = jest
+      .fn()
+      .mockReturnValue(
+        dispatchStatus === "dispatched"
+          ? { status: "dispatched", command: {} }
+          : { status: "rejected", reason: "invalid_owner" }
+      );
     const tilemap = {
       worldToTileXY: jest.fn((x: number, y: number, snapToFloor?: boolean) =>
         snapToFloor ? { x: Math.floor(x / 64), y: Math.floor(y / 32) } : { x: x / 64, y: y / 32 }
@@ -41,7 +48,14 @@ describe("SharkBehavior", () => {
     };
     const scene = Object.assign(new ProbableWaffleScene(), {
       isHost: true,
-      player: { playerNumber: 1 },
+      isSpectator: spectator,
+      playerOrNull: spectator ? null : { playerNumber: 1 },
+      players: [
+        {
+          playerNumber: 2,
+          playerController: { data: { playerDefinition: { playerType: ProbableWafflePlayerType.AI } } }
+        }
+      ],
       events: { once: jest.fn(), off: jest.fn() }
     });
     const handlers = new Map<string, () => void>();
@@ -61,7 +75,7 @@ describe("SharkBehavior", () => {
     jest.mocked(getSceneService).mockImplementation((_scene, token) => {
       if (token === SimulationTickService) return { tick$: ticks } as never;
       if (token === NavigationService) return navigation as never;
-      if (token === CommandBusService) return { dispatch } as never;
+      if (token === CommandBusService) return { dispatch, dispatchAi: dispatch } as never;
       if (token === ActorIndexSystem) return { getAllIdActors: () => [] } as never;
       return undefined;
     });
@@ -97,6 +111,16 @@ describe("SharkBehavior", () => {
     state.ticks.next(20);
 
     expect(state.dispatch).toHaveBeenCalledTimes(2);
+    state.handlers.get(Phaser.GameObjects.Events.DESTROY)?.();
+  });
+
+  it("moves neutral sharks when the local host is an observer without a player", () => {
+    const state = setup("dispatched", true);
+    state.ticks.next(10);
+    expect(state.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ playerNumber: 2, actorIds: ["shark-1"] }),
+      expect.objectContaining({ intentId: "ambient-shark:shark-1:10" })
+    );
     state.handlers.get(Phaser.GameObjects.Events.DESTROY)?.();
   });
 });

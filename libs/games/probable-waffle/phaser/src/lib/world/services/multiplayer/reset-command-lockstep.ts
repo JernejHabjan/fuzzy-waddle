@@ -1,23 +1,33 @@
-import type { GameCommandAuthorityState, ProbableWaffleReplayCommandBatch } from "@fuzzy-waddle/probable-waffle-protocol";
+import type {
+  GameCommandAuthorityState,
+  ProbableWaffleReplayCommandBatch
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { CommandLockstep } from "./command-lockstep";
 import { sendCommandBatch } from "./send-command-batch";
 
 /** Restore the authoritative tail and retain unsent local input without claiming application before the server echo. */
 export function resetCommandLockstep(
-  transport: CommandLockstep, snapshotTick: number,
-  commandTail: readonly ProbableWaffleReplayCommandBatch[], authorityState?: GameCommandAuthorityState
+  transport: CommandLockstep,
+  snapshotTick: number,
+  commandTail: readonly ProbableWaffleReplayCommandBatch[],
+  authorityState?: GameCommandAuthorityState
 ): void {
   // Preserve only locally unsent input. Server-accepted input belongs to the authoritative response tail.
   const unsent = [...transport.pendingOutbound.values()].flat().filter((command) => {
     const execution = command.execution;
     if (!execution) return false;
     if (authorityState && execution.authorityEpoch !== authorityState.authorityEpoch) return false;
-    return !authorityState?.processedCommandIds.includes(execution.commandId) &&
+    return (
+      !authorityState?.processedCommandIds.includes(execution.commandId) &&
       execution.sequence > (authorityState?.processedSequenceWatermarkByPlayer?.[command.playerNumber] ?? -1) &&
-      !commandTail.some((batch) => batch.commands.some((entry) => entry.execution?.commandId === execution.commandId));
+      !commandTail.some((batch) => batch.commands.some((entry) => entry.execution?.commandId === execution.commandId))
+    );
   });
   const preResetLastSentExecutionTick = transport.lastSentExecutionTick;
   const commandTailLookup = new Set(commandTail.map((batch) => `${batch.tick}:${batch.playerNumber}`));
+  const liveBatches = transport.buffer
+    .snapshotAfter(snapshotTick)
+    .filter((batch) => !commandTailLookup.has(`${batch.tick}:${batch.playerNumber}`));
   transport.buffer.clear();
   transport.pendingOutbound.clear();
   transport.sentTransportSequenceByTick.clear();
@@ -63,7 +73,10 @@ export function resetCommandLockstep(
   // Re-time delivery, never restamp identity or charge/effect. Seed heartbeats precede this fresh unsent slot.
   if (unsent.length) {
     const tick = resetBaselineTick + CommandLockstep.INPUT_DELAY_TICKS + 1;
-    transport.pendingOutbound.set(tick, unsent.map((command) => ({ ...command, tick })));
+    transport.pendingOutbound.set(
+      tick,
+      unsent.map((command) => ({ ...command, tick }))
+    );
   }
 
   const restoredAcceptedSlots: string[] = [];
@@ -108,6 +121,7 @@ export function resetCommandLockstep(
   for (const batch of [...commandTail].sort((a, b) => a.tick - b.tick || a.playerNumber - b.playerNumber)) {
     transport.buffer.commit(batch.tick, batch.playerNumber, batch.commands);
   }
+  for (const batch of liveBatches) transport.buffer.commit(batch.tick, batch.playerNumber, batch.commands);
 
   transport.tryUnblockTick();
 }

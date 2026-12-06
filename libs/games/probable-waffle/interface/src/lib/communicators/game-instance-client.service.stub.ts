@@ -65,6 +65,9 @@ export const gameInstanceClientServiceStub = {
   async startGame(): Promise<void> {
     return Promise.resolve();
   },
+  async setSkirmishObserver(_watch: boolean): Promise<void> {
+    return Promise.resolve();
+  },
   async joinGameInstanceAsSpectator(): Promise<void> {
     return Promise.resolve();
   },

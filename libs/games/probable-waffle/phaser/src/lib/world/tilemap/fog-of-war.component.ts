@@ -339,7 +339,7 @@ export class FogOfWarComponent {
     // Smart actor scanning - only rescans when needed (new/removed/moved actors)
     this.updatePlayerActorsIfNeeded();
 
-    // A spectator observes the combined explored and currently visible areas of every faction.
+    // Preserve the combined faction vision sets even when an observer's presentation reveals the map.
     const playerOwnedObjects: GameObject[] = [];
     const visionPlayerNumbers = this.getVisionPlayerNumbers();
 
@@ -485,7 +485,7 @@ export class FogOfWarComponent {
         return;
       }
 
-      if (this.fowMode === FogOfWarMode.ALL_VISIBLE) {
+      if (this.isSpectator || this.fowMode === FogOfWarMode.ALL_VISIBLE) {
         this.setActorVisibleByFow(actor, true);
         return;
       }
@@ -539,10 +539,6 @@ export class FogOfWarComponent {
   private setActorVisibleByFow(actor: GameObject, visible: boolean): void {
     const visionComponent = getActorComponent(actor, VisionComponent);
     if (!visionComponent && !this.isSpectator && this.fowMode !== FogOfWarMode.ALL_VISIBLE) return;
-    if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
-    const visibilityComponent = getGameObjectVisibility(actor);
-    if (!visibilityComponent) return;
-
     const healthComponent = getActorComponent(actor, HealthComponent);
     if (healthComponent && healthComponent.hidden) {
       visible = false;
@@ -552,7 +548,8 @@ export class FogOfWarComponent {
     if (containableComponent && containableComponent.isContained()) {
       visible = false;
     }
-    visibilityComponent.setVisible(visible);
+    if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
+    getGameObjectVisibility(actor)?.setVisible(visible);
   }
 
   /** Identifies observer clients without asking the player-only scene getter for a missing player. */
@@ -596,6 +593,12 @@ export class FogOfWarComponent {
   }
 
   private redrawFogOfWar(force = false, camera = this.scene.cameras.main): void {
+    // Observer visibility is a local presentation policy, not an AI vision source.
+    if (this.isSpectator) {
+      this.renderViewport.capture(camera);
+      this.fowLayer.clear();
+      return;
+    }
     if (!force && this.dirtyTiles.size === 0) {
       return;
     }
@@ -651,6 +654,7 @@ export class FogOfWarComponent {
   }
 
   public getTileVisibility(x: number, y: number): "visible" | "explored" | "unexplored" {
+    if (this.isSpectator) return "visible";
     const tileKey = this.getTileKey(x, y);
 
     if (this.visibleTiles.has(tileKey)) {
