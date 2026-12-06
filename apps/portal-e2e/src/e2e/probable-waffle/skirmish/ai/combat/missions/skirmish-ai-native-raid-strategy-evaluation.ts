@@ -128,6 +128,7 @@ export function evaluateNativeRaidStrategy(
       )
   );
   const initial = context.frames.find((frame) => frame.tick < 400)?.tacticalBoundary;
+  const landing = branch === "boat_raid" ? nativeLandingEvidence(context, "raid") : undefined;
   if (Object.keys(context.roles).filter((role) => role.startsWith("army-")).length !== 30)
     failures.push("raid_original_thirty_unit_force_missing");
   if (
@@ -135,10 +136,9 @@ export function evaluateNativeRaidStrategy(
     (!initial ||
       ids.some((id) => initial.actors.find((actor) => actor.identity.actorId === id)?.visible) ||
       !contact ||
-      !nativeRaidOriginalImpact(context, ids, contact.tick))
+      !nativeRaidOriginalImpact(context, ids, Math.max(contact.tick, landing?.unloadedTick ?? 0)))
   )
     failures.push("raid_hidden_start_physical_contact_or_native_home_damage_missing");
-  const landing = branch === "boat_raid" ? nativeLandingEvidence(context, "raid") : undefined;
   if (landing) failures.push(...landing.failures);
   if (landing?.unloadedTick !== undefined && nativeRaidResponseBeforeLanding(context, new Set(ids), landing.unloadedTick))
     failures.push("raid_response_preceded_native_unload");
