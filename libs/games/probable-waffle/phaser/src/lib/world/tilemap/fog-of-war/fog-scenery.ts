@@ -12,6 +12,15 @@ export interface FogShade {
 export class FogScenery {
   private readonly applied = new WeakMap<Sprite, { original: CornerColors; shade: FogShade }>();
 
+  static supports(object: Phaser.GameObjects.GameObject): boolean {
+    return (
+      (object instanceof Phaser.GameObjects.Container ||
+        object instanceof Phaser.GameObjects.Image ||
+        object instanceof Phaser.GameObjects.Sprite) &&
+      typeof object.getBounds === "function"
+    );
+  }
+
   apply(object: Phaser.GameObjects.GameObject, shade: FogShade | undefined): void {
     if (object instanceof Phaser.GameObjects.Container) {
       for (const child of object.list) this.apply(child, shade);

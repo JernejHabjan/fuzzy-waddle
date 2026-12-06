@@ -572,7 +572,7 @@ export class FogOfWarComponent {
     const explored = { color: this.COLOR_EXPLORED, alpha: this.ALPHA_EXPLORED };
     const unexplored = { color: this.COLOR_UNEXPLORED, alpha: this.unexploredAlpha };
     for (const object of this.mapObjects) {
-      if (!object.scene) continue;
+      if (!object.scene || !FogScenery.supports(object)) continue;
       let shade: FogShade | undefined;
       if (
         this.fowMode !== FogOfWarMode.ALL_VISIBLE &&
