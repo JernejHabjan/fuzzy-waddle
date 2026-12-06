@@ -189,7 +189,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
   override create() {
     this.editorCreate();
-    if (this.probableWaffleScene?.isSpectator) this.resources_container.setVisible(false);
+    if (this.probableWaffleScene?.isSpectator) this.enterObserverView();
 
     this.resources_container.setScenarioPresentationPolicy(
       this.probableWaffleScene?.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
@@ -233,6 +233,16 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     }
 
     this.initializeCampaignUiWhenSceneReady();
+  }
+
+  /** Switches only local presentation after the player has been eliminated. */
+  enterObserverView(): void {
+    this.resources_container?.setVisible(false);
+    this.actor_actions_container?.setVisible(false);
+    this.groupContainer?.setVisible(false);
+    this.idleWorkersButton?.setVisible(false);
+    this.gameSpeedModifier?.setVisible(false);
+    this.aiControllerDebugPanel?.setVisible(false);
   }
 
   initializeCampaignObjectives(director: CampaignMissionDirector): void {
@@ -436,6 +446,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     // position confirmation dialog in center of screen
     this.confirmationDialog.x = this.scale.width / 2;
     this.confirmationDialog.y = this.scale.height / 2;
+
+    if (this.probableWaffleScene?.isSpectator) this.enterObserverView();
   }
 
   private get gameType() {

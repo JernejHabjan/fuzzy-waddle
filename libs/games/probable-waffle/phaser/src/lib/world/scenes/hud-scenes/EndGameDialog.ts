@@ -145,6 +145,19 @@ export default class EndGameDialog extends Phaser.Scene {
     this.callback = callback;
   }
 
+  /** Adds the optional observer choice without changing the normal score-screen action. */
+  setWatchCallback(callback: () => void): void {
+    this.continue_button.y = -4;
+    const watch = this.add.text(0, 45, "Keep watching", {
+      fontFamily: "disposabledroid", fontSize: "24px", color: "#ffffff"
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    this.dialog_container.add(watch);
+    watch.once("pointerup", () => {
+      callback();
+      this.destroySelf();
+    });
+  }
+
   private resize(gameSize: { width: number; height: number }) {
     // set dialog to center
     this.dialog_container.setPosition(gameSize.width / 2, gameSize.height / 2);

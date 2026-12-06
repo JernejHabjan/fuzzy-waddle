@@ -369,7 +369,9 @@ export function removeActorComponent(
 ) {
   fenceSceneResourceHistory(actor.scene, "resource_actor_components_change");
   const actorData = actor.getData(ActorDataKey) as ActorData;
-  actorData.components.delete(component.constructor);
+  // Callers may pass either a component class constructor (e.g. ColliderComponent) or an instance.
+  const componentKey = typeof component === "function" ? component : component.constructor;
+  actorData.components.delete(componentKey);
   applyActorDefinitionToActor(actor, actorDefinition);
   actor.emit(ActorDataChangedEvent, actorData);
 }
@@ -381,7 +383,8 @@ export function removeActorSystem(
 ) {
   fenceSceneResourceHistory(actor.scene, "resource_actor_components_change");
   const actorData = actor.getData(ActorDataKey) as ActorData;
-  actorData.systems.delete(system.constructor);
+  const systemKey = typeof system === "function" ? system : system.constructor;
+  actorData.systems.delete(systemKey);
   applyActorDefinitionToActor(actor, actorDefinition);
   actor.emit(ActorDataChangedEvent, actorData);
 }
