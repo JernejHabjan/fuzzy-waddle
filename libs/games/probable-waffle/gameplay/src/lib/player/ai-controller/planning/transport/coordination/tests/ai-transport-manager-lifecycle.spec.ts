@@ -82,6 +82,16 @@ describe("AiTransportManager CommonBoat lifecycle", () => {
       expect.objectContaining({ recoveryAttempt: 1, assignedTransportIds: [], seatAssignments: [] })
     );
 
+    const reducedCapacity = atPickup.map((entry) => entry.actorId === "boat-1" ? {
+      ...boat,
+      containerState: { ...boat.containerState, value: { ...boat.containerState.value, capacity: 1 } }
+    } : entry);
+    const capacityLoss = manager.propose(observation(reducedCapacity, 24), state);
+    expect(capacityLoss.statePatch?.transport?.[0]).toMatchObject({
+      phase: "recovering", lifecycle: { terminalReason: "carrier_capacity_or_ownership_changed" }
+    });
+    expect(capacityLoss.intents).toHaveLength(0);
+
     const loaded = atPickup.map((entry) =>
       entry.actorId === "boat-1"
         ? {
