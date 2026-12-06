@@ -267,6 +267,10 @@
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-transport-manager-lifecycle.spec.ts",
+          "title": "reserves, gathers, boards, travels, unloads, regroups and releases mission ownership"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-transport-manager-lifecycle.spec.ts",
           "title": "bounds a lost indispensable passenger instead of producing endless boats"
         },
         {

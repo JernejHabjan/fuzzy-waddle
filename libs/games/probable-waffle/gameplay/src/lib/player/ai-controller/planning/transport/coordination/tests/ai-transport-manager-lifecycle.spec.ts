@@ -1,7 +1,7 @@
 import { FactionType, ObjectNames, ProbableWaffleAiDifficulty } from "@fuzzy-waddle/probable-waffle-protocol";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
 import { createAiProfileConfig } from "../../../../profiles/ai-profile-defaults";
-import { AiTransportManager, createAiTransportPlan } from "../ai-transport-manager";
+import { AI_TRANSPORT_BOARDING_TIMEOUT_TICKS, AiTransportManager, createAiTransportPlan } from "../ai-transport-manager";
 import {
   actor,
   built,
@@ -68,6 +68,18 @@ describe("AiTransportManager CommonBoat lifecycle", () => {
     expect(state.transport[0]?.phase).toBe("boarding");
     expect(manager.propose(observation(atPickup, 24), state).intents).toContainEqual(
       expect.objectContaining({ kind: "board", transportId: "boat-1" })
+    );
+
+    // Sample the original boarding deadline without advancing or replacing its episode.
+    const boardingDeadline = state.transport[0]?.lifecycle?.phaseDeadline.dueTick;
+    if (boardingDeadline === undefined) throw new Error("boarding_deadline_missing");
+    expect(boardingDeadline).toBe(23 + AI_TRANSPORT_BOARDING_TIMEOUT_TICKS);
+    const beforeDeadline = manager.propose(observation(atPickup, boardingDeadline - 1), state);
+    expect(beforeDeadline.statePatch?.transport?.[0]?.phase).toBe("boarding");
+    const atDeadline = manager.propose(observation(atPickup, boardingDeadline), state);
+    expect(atDeadline.statePatch?.transport?.[0]).toEqual(expect.objectContaining({ phase: "reserving" }));
+    expect(atDeadline.statePatch?.transport?.[0]?.lifecycle).toEqual(
+      expect.objectContaining({ recoveryAttempt: 1, assignedTransportIds: [], seatAssignments: [] })
     );
 
     const loaded = atPickup.map((entry) =>
