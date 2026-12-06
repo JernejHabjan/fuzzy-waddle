@@ -162,7 +162,9 @@ export class SpellCastingSystem {
     // Play cast animation
     if (this.animationActorComponent && spellData.castAnimation) {
       this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
-        forceRestart: true
+        forceRestart: true,
+        repeat: 0,
+        returnToIdle: true
       });
     }
 

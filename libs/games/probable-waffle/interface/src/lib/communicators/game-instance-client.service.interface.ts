@@ -64,6 +64,8 @@ export interface GameInstanceClientServiceInterface {
    * implementations.
    */
   startGame(signal?: AbortSignal): Promise<void>;
+  /** Changes the local Skirmish setup between a player slot and an observer. */
+  setSkirmishObserver(watch: boolean): Promise<void>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary
    * for implementers and callers; keep ordering, return semantics, and error behavior aligned across

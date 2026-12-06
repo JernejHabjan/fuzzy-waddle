@@ -1,5 +1,6 @@
 import { FogOfWarGraphics } from "./fog-of-war/fog-of-war-graphics";
 import { FogOfWarViewport } from "./fog-of-war/fog-of-war-viewport";
+import { FogScenery, type FogShade } from "./fog-of-war/fog-scenery";
 import Phaser from "phaser";
 import { NavigationService } from "../services/navigation.service";
 import { throttle } from "../../library/throttle";
@@ -8,17 +9,22 @@ import { getActorComponent } from "../../data/actor-component";
 import { getCurrentPlayerNumber, getPlayer, getPlayers } from "../../data/scene-data";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import {
-  getGameObjectBounds,
   getGameObjectVisibility,
   getGameObjectCurrentTile,
   isGameObjectActiveInActiveScene
 } from "../../data/game-object-helper";
-import { IsoHelper } from "./iso-helper";
+import { getTileCoordsUnderObject } from "../../library/tile-under-object";
+import { isAnyActorBaseTileVisible } from "./fog-of-war-visibility";
 import { ResourceSourceComponent } from "../../entity/components/resource/resource-source-component";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
 import { getSceneService } from "../services/scene-component-helpers";
 import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { ContainableComponent } from "../../entity/components/building/containable-component";
+import { OwnerComponent } from "../../entity/components/owner-component";
+import {
+  ProjectileFiredSceneEvent,
+  type ProjectileFiredSceneEventPayload
+} from "../../entity/components/combat/projectile-fired.scene-event";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
@@ -48,10 +54,25 @@ export enum FogOfWarMode {
   ALL_VISIBLE = "allVisible"
 }
 
+/** Reasons that can temporarily reveal an actor without changing simulation or persistence state. */
+export enum TemporaryActorVisibilityReason {
+  /** Reveals an unseen attacker after it creates a projectile targeting the current player's actor. */
+  ProjectileFiredAtCurrentPlayer = "projectile-fired-at-current-player"
+}
+
+/** Local presentation policy for temporary actor reveal triggers. */
+export const temporaryActorVisibilityPolicy = {
+  projectileFiredAtCurrentPlayer: {
+    enabled: true,
+    durationMs: 1500
+  }
+} as const;
+
 export class FogOfWarComponent {
   private fowMode: FogOfWarMode = FogOfWarMode.PRE_EXPLORED;
   private readonly fowLayer: Phaser.GameObjects.Graphics;
   private readonly renderViewport: FogOfWarViewport;
+  private readonly sceneryFog = new FogScenery();
   private exploredTiles: Set<number> = new Set();
   private visibleTiles: Set<number> = new Set();
   private readonly tileWidth: number;
@@ -61,7 +82,6 @@ export class FogOfWarComponent {
   private readonly startX: number;
   private readonly startY: number;
   private readonly margin: number = 40; // Margin for the fog of war grid
-  private static depth: number = 10000000000; // High depth to ensure it's drawn above most game elements
 
   // Track actors with ID components for visibility management
   private playerActors: Map<string, GameObject> = new Map();
@@ -84,6 +104,12 @@ export class FogOfWarComponent {
 
   private actorIndex!: ActorIndexSystem;
 
+  /** Active local reveal expiry timers, grouped by actor identity and independent reveal reason. */
+  private readonly temporaryVisibilityTimers = new Map<
+    string,
+    Map<TemporaryActorVisibilityReason, Phaser.Time.TimerEvent>
+  >();
+
   // Colors for different FOW states
   private readonly COLOR_UNEXPLORED = 0x333333;
   private readonly COLOR_EXPLORED = 0x777777;
@@ -93,7 +119,8 @@ export class FogOfWarComponent {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly tilemap: Phaser.Tilemaps.Tilemap
+    private readonly tilemap: Phaser.Tilemaps.Tilemap,
+    private readonly mapObjects: readonly GameObject[]
   ) {
     this.tileWidth = this.tilemap.tileWidth;
     this.tileHeight = this.tilemap.tileHeight;
@@ -106,7 +133,6 @@ export class FogOfWarComponent {
     // Create graphics layer for fog of war
     this.renderViewport = new FogOfWarViewport(this.tileWidth, this.tileHeight);
     this.fowLayer = this.scene.add.existing(new FogOfWarGraphics(scene, (camera) => this.refreshFogForCamera(camera)));
-    this.fowLayer.setDepth(FogOfWarComponent.depth);
 
     // Pre-cache all tile world positions to avoid repeated coordinate transformations
     this.precacheTileWorldPositions();
@@ -129,6 +155,7 @@ export class FogOfWarComponent {
     ); // Navigation changes do not include actor XY movement or ownership and killed-state changes.
     // Keep this throttled frame update so visibility follows all actor state changes, not only navigation rebuilds.
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.throttleUpdateFogOfWarFrameNonDeterministic, this);
+    this.scene.events.on(ProjectileFiredSceneEvent, this.onProjectileFired, this);
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
 
     // Initial draw of fog
@@ -223,6 +250,7 @@ export class FogOfWarComponent {
     for (const [id, actor] of this.playerActors) {
       if (!currentActorIds.has(id) || !isGameObjectActiveInActiveScene(actor)) {
         this.playerActors.delete(id);
+        this.clearTemporaryActorVisibility(id);
         this.actorPositionCache.delete(id);
         this.dirtyActors.add(id); // Mark as dirty to recalculate vision
       }
@@ -268,6 +296,32 @@ export class FogOfWarComponent {
     return this.fowMode;
   }
 
+  /**
+   * Temporarily reveals an actor for a named local presentation reason. Repeating the same request replaces its
+   * timer, extending the reveal without accumulating callbacks; expiry immediately re-applies normal fog rules.
+   */
+  public requestTemporaryActorVisibility(
+    actor: GameObject,
+    reason: TemporaryActorVisibilityReason,
+    durationMs: number
+  ): void {
+    const actorId = getActorComponent(actor, IdComponent)?.id;
+    if (!actorId || durationMs <= 0 || !isGameObjectActiveInActiveScene(actor)) return;
+
+    const timersByReason = this.temporaryVisibilityTimers.get(actorId) ?? new Map();
+    timersByReason.get(reason)?.remove(false);
+    this.temporaryVisibilityTimers.set(actorId, timersByReason);
+    const timer = this.scene.time.delayedCall(durationMs, () => {
+      const activeTimers = this.temporaryVisibilityTimers.get(actorId);
+      if (!activeTimers || activeTimers.get(reason) !== timer) return;
+      activeTimers.delete(reason);
+      if (activeTimers.size === 0) this.temporaryVisibilityTimers.delete(actorId);
+      this.refreshActorVisibility(actor);
+    });
+    timersByReason.set(reason, timer);
+    this.refreshActorVisibility(actor);
+  }
+
   private drawInitialFog(): void {
     this.redrawFogOfWar(true);
   }
@@ -289,7 +343,7 @@ export class FogOfWarComponent {
     // Smart actor scanning - only rescans when needed (new/removed/moved actors)
     this.updatePlayerActorsIfNeeded();
 
-    // A spectator observes the combined explored and currently visible areas of every faction.
+    // Preserve the combined faction vision sets even when an observer's presentation reveals the map.
     const playerOwnedObjects: GameObject[] = [];
     const visionPlayerNumbers = this.getVisionPlayerNumbers();
 
@@ -390,6 +444,7 @@ export class FogOfWarComponent {
 
     // Update actor visibility based on fog of war
     this.updateActorsVisibility();
+    this.updateSceneryFog();
 
     // Redraw only changed fog-of-war tiles
     this.redrawFogOfWar();
@@ -423,47 +478,82 @@ export class FogOfWarComponent {
   }
 
   /**
-   * Updates the visibility of actors with IdComponent based on fog of war
+   * Updates actor visibility from logical base-footprint tiles and active local temporary-reveal reasons.
+   * Rendered bounds and sprite altitude are deliberately excluded so tall and wide actors obey the same tile rule.
    */
   private updateActorsVisibility(): void {
     this.playerActors.forEach((actor, id) => {
       // Skip if actor is no longer valid
       if (!isGameObjectActiveInActiveScene(actor)) {
         this.playerActors.delete(id);
+        this.clearTemporaryActorVisibility(id);
         return;
       }
 
-      if (this.fowMode === FogOfWarMode.ALL_VISIBLE) {
+      if (this.isSpectator || this.fowMode === FogOfWarMode.ALL_VISIBLE) {
         this.setActorVisibleByFow(actor, true);
         return;
       }
 
-      // Check if actor should be visible
-      const bounds = getGameObjectBounds(actor);
-      if (!bounds) return;
-
-      // Get tile position from the center of the actor
-      const centerX = bounds.centerX;
-      const centerY = bounds.centerY;
-
-      const tilePos = IsoHelper.isometricWorldToTileXY(this.scene, centerX, centerY, false);
-
-      if (!tilePos) return;
-
-      const tileKey = this.getTileKey(tilePos.x, tilePos.y);
-      const isVisible = this.visibleTiles.has(tileKey);
-
-      this.setActorVisibleByFow(actor, isVisible);
+      this.refreshActorVisibility(actor, id);
     });
+  }
+
+  /** Applies ordinary footprint visibility and any still-active local reveal reason to one actor. */
+  private refreshActorVisibility(actor: GameObject, knownActorId?: string): void {
+    const actorId = knownActorId ?? getActorComponent(actor, IdComponent)?.id;
+    if (!actorId || !isGameObjectActiveInActiveScene(actor)) return;
+    const isVisible =
+      this.fowMode === FogOfWarMode.ALL_VISIBLE ||
+      this.isActorBaseVisible(actor) ||
+      (this.temporaryVisibilityTimers.get(actorId)?.size ?? 0) > 0;
+    this.setActorVisibleByFow(actor, isVisible);
+  }
+
+  /** Returns whether at least one logical base tile currently belongs to the visible-tile set. */
+  private isActorBaseVisible(actor: GameObject): boolean {
+    return isAnyActorBaseTileVisible(getTileCoordsUnderObject(this.tilemap, actor), this.visibleTiles, (x, y) =>
+      this.getTileKey(x, y)
+    );
+  }
+
+  /** Handles the local projectile notification without introducing it into deterministic simulation state. */
+  private onProjectileFired(payload: ProjectileFiredSceneEventPayload): void {
+    const policy = temporaryActorVisibilityPolicy.projectileFiredAtCurrentPlayer;
+    if (!policy.enabled || !isGameObjectActiveInActiveScene(payload.attacker)) return;
+    const currentPlayerNumber = getCurrentPlayerNumber(this.scene);
+    const targetOwner = getActorComponent(payload.target, OwnerComponent)?.getOwner();
+    if (
+      currentPlayerNumber === undefined ||
+      targetOwner !== currentPlayerNumber ||
+      this.isActorBaseVisible(payload.attacker)
+    ) {
+      return;
+    }
+    this.requestTemporaryActorVisibility(
+      payload.attacker,
+      TemporaryActorVisibilityReason.ProjectileFiredAtCurrentPlayer,
+      policy.durationMs
+    );
+  }
+
+  /** Cancels and removes every local temporary-reveal timer for an actor that left the scene. */
+  private clearTemporaryActorVisibility(actorId: string): void {
+    const timers = this.temporaryVisibilityTimers.get(actorId);
+    if (!timers) return;
+    timers.forEach((timer) => timer.remove(false));
+    this.temporaryVisibilityTimers.delete(actorId);
   }
 
   private setActorVisibleByFow(actor: GameObject, visible: boolean): void {
     const visionComponent = getActorComponent(actor, VisionComponent);
-    if (!visionComponent && !this.isSpectator && this.fowMode !== FogOfWarMode.ALL_VISIBLE) return;
-    if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
-    const visibilityComponent = getGameObjectVisibility(actor);
-    if (!visibilityComponent) return;
-
+    if (
+      !visionComponent &&
+      !this.isSpectator &&
+      this.fowMode !== FogOfWarMode.ALL_VISIBLE &&
+      getActorComponent(actor, OwnerComponent)?.getOwner() === undefined
+    )
+      return;
     const healthComponent = getActorComponent(actor, HealthComponent);
     if (healthComponent && healthComponent.hidden) {
       visible = false;
@@ -473,7 +563,36 @@ export class FogOfWarComponent {
     if (containableComponent && containableComponent.isContained()) {
       visible = false;
     }
-    visibilityComponent.setVisible(visible);
+    if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
+    getGameObjectVisibility(actor)?.setVisible(visible);
+  }
+
+  /** Scenery takes the same shade as its base tile while owned units and buildings use actor visibility. */
+  private updateSceneryFog(): void {
+    const explored = { color: this.COLOR_EXPLORED, alpha: this.ALPHA_EXPLORED };
+    const unexplored = { color: this.COLOR_UNEXPLORED, alpha: this.unexploredAlpha };
+    for (const object of this.mapObjects) {
+      if (!object.scene || !FogScenery.supports(object)) continue;
+      let shade: FogShade | undefined;
+      if (
+        this.fowMode !== FogOfWarMode.ALL_VISIBLE &&
+        !getActorComponent(object, VisionComponent) &&
+        getActorComponent(object, OwnerComponent)?.getOwner() === undefined
+      ) {
+        const tile = getGameObjectCurrentTile(object);
+        if (tile) {
+          const visibility = this.getTileVisibility(tile.x, tile.y);
+          shade = visibility === "visible" ? undefined : visibility === "explored" ? explored : unexplored;
+        }
+      }
+      this.sceneryFog.apply(object, shade);
+    }
+  }
+
+  private get unexploredAlpha(): number {
+    return this.fowMode === FogOfWarMode.FULL_EXPLORATION
+      ? this.ALPHA_UNEXPLORED_FULL_EXPLORATION_MODE
+      : this.ALPHA_UNEXPLORED_PE_EXPLORED_MODE;
   }
 
   /** Identifies observer clients without asking the player-only scene getter for a missing player. */
@@ -517,23 +636,21 @@ export class FogOfWarComponent {
   }
 
   private redrawFogOfWar(force = false, camera = this.scene.cameras.main): void {
+    // Observer visibility is a local presentation policy, not an AI vision source.
+    if (this.isSpectator) {
+      this.renderViewport.capture(camera);
+      this.fowLayer.clear();
+      return;
+    }
     if (!force && this.dirtyTiles.size === 0) {
       return;
     }
     this.renderViewport.capture(camera);
-    let alphaUnexplored = 0;
-    switch (this.fowMode) {
-      case FogOfWarMode.FULL_EXPLORATION:
-        alphaUnexplored = this.ALPHA_UNEXPLORED_FULL_EXPLORATION_MODE;
-        break;
-      case FogOfWarMode.PRE_EXPLORED:
-        alphaUnexplored = this.ALPHA_UNEXPLORED_PE_EXPLORED_MODE;
-        break;
-      case FogOfWarMode.ALL_VISIBLE:
-        // Clear all fog and return
-        this.fowLayer.clear();
-        return;
+    if (this.fowMode === FogOfWarMode.ALL_VISIBLE) {
+      this.fowLayer.clear();
+      return;
     }
+    const alphaUnexplored = this.unexploredAlpha;
 
     // Clear the previous coverage: newly transparent tiles cannot be painted over old fog.
     // Logical fog still covers the whole map; only submitted polygons are bounded to this camera.
@@ -572,6 +689,7 @@ export class FogOfWarComponent {
   }
 
   public getTileVisibility(x: number, y: number): "visible" | "explored" | "unexplored" {
+    if (this.isSpectator) return "visible";
     const tileKey = this.getTileKey(x, y);
 
     if (this.visibleTiles.has(tileKey)) {
@@ -612,6 +730,7 @@ export class FogOfWarComponent {
       this
     );
     this.scene?.events.off(Phaser.Scenes.Events.UPDATE, this.throttleUpdateFogOfWarFrameNonDeterministic, this);
+    this.scene?.events.off(ProjectileFiredSceneEvent, this.onProjectileFired, this);
 
     // Clear all caches
     this.visionTilesCache.clear();
@@ -619,6 +738,7 @@ export class FogOfWarComponent {
     this.playerActors.clear();
     this.actorPositionCache.clear();
     this.dirtyActors.clear();
+    this.temporaryVisibilityTimers.forEach((_, actorId) => this.clearTemporaryActorVisibility(actorId));
 
     if (this.fowLayer) {
       this.fowLayer.destroy();

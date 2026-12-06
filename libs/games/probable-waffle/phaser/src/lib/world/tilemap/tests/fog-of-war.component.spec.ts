@@ -2,6 +2,11 @@ import { FogOfWarComponent, FogOfWarMode } from "../fog-of-war.component";
 import { FogOfWarViewport } from "../fog-of-war/fog-of-war-viewport";
 import * as actorComponents from "../../../data/actor-component";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { OwnerComponent } from "../../../entity/components/owner-component";
+import { HealthComponent } from "../../../entity/components/combat/components/health-component";
+import { VisionComponent } from "../../../entity/components/vision-component";
+import Phaser from "phaser";
+import * as gameObjectHelper from "../../../data/game-object-helper";
 
 /** Render-only boundary: the real fog loop retains its complete logical visibility sets. */
 function fixture() {
@@ -120,6 +125,75 @@ it("applies fog visibility to renderable actors that do not provide vision", () 
   }
 });
 
+it("skips map objects without renderable bounds while shading scenery", () => {
+  const { fog } = fixture();
+  const unsupported = { scene: {}, active: true };
+  const sprite = Object.assign(Object.create(Phaser.GameObjects.Sprite.prototype), { scene: {} });
+  const apply = jest.fn();
+  Reflect.set(fog, "mapObjects", [unsupported, sprite]);
+  Reflect.set(fog, "sceneryFog", { apply });
+  const lookup = jest.spyOn(actorComponents, "getActorComponent").mockReturnValue(undefined);
+  const tile = jest.spyOn(gameObjectHelper, "getGameObjectCurrentTile").mockReturnValue({ x: 0, y: 0 });
+  try {
+    Reflect.get(fog, "updateSceneryFog").call(fog);
+    expect(tile).toHaveBeenCalledTimes(1);
+    expect(tile).toHaveBeenCalledWith(sprite);
+    expect(apply).toHaveBeenCalledWith(sprite, expect.anything());
+  } finally {
+    lookup.mockRestore();
+    tile.mockRestore();
+  }
+});
+
+it("hides an owned enemy outside vision even if it supplies no sight", () => {
+  const { fog } = fixture();
+  const actor = { visible: true, setVisible: jest.fn() };
+  const ownerLookup = jest
+    .spyOn(actorComponents, "getActorComponent")
+    .mockImplementation((_actor, component) =>
+      component === OwnerComponent
+        ? Object.assign(Object.create(OwnerComponent.prototype), { getOwner: () => 2 })
+        : undefined
+    );
+  try {
+    Reflect.get(fog, "setActorVisibleByFow").call(fog, actor, false);
+    expect(actor.setVisible).toHaveBeenCalledWith(false);
+  } finally {
+    ownerLookup.mockRestore();
+  }
+});
+
+it("keeps intrinsically hidden actors hidden from spectators", () => {
+  const { fog } = fixture();
+  const scene = Object.create(BaseScene.prototype);
+  Object.defineProperty(scene, "isSpectator", { value: true });
+  Reflect.set(fog, "scene", scene);
+  const actor = {
+    visible: true,
+    setVisible(value: boolean) {
+      this.visible = value;
+      return this;
+    }
+  };
+  const vision = { visibilityByCurrentPlayer: true };
+  const lookup = jest
+    .spyOn(actorComponents, "getActorComponent")
+    .mockImplementation((_actor, token) =>
+      token === HealthComponent
+        ? ({ hidden: true } as never)
+        : token === VisionComponent
+          ? (vision as never)
+          : undefined
+    );
+  try {
+    Reflect.get(fog, "setActorVisibleByFow").call(fog, actor, true);
+    expect(actor.visible).toBe(false);
+    expect(vision.visibilityByCurrentPlayer).toBe(false);
+  } finally {
+    lookup.mockRestore();
+  }
+});
+
 it("recognizes spectators without requiring a player slot", () => {
   const { fog } = fixture();
   const scene = Object.create(BaseScene.prototype);
@@ -129,4 +203,17 @@ it("recognizes spectators without requiring a player slot", () => {
 
   expect(Reflect.get(fog, "isSpectator")).toBe(true);
   expect(Reflect.get(fog, "getVisionPlayerNumbers").call(fog)).toEqual([1, 2]);
+});
+
+it("reveals the spectator map without changing logical vision sets", () => {
+  const f = fixture();
+  const scene = Object.create(BaseScene.prototype);
+  Object.defineProperty(scene, "isSpectator", { value: true });
+  scene.cameras = { main: { worldView: { x: 0, y: 0, width: 100, height: 100 }, rotation: 0 } };
+  Reflect.set(f.fog, "scene", scene);
+  f.redraw();
+  expect(f.drawn).not.toHaveBeenCalled();
+  expect(f.fog.getTileVisibility(0, 0)).toBe("visible");
+  expect([...f.visible]).toEqual([42]);
+  expect([...f.explored]).toEqual([42, 43]);
 });
