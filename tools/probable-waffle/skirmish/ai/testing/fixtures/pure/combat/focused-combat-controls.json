@@ -78,6 +78,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
           "title": "FIGHT-02 keeps a valid committed target until an alternative improves useful score by 20 percent"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-scouting.spec.ts",
+          "title": "keeps a healthy native attack on the reserved target instead of restarting its windup"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
+          "title": "peels a critically wounded ranged member while healthy squadmates protect it"
         }
       ]
     },
