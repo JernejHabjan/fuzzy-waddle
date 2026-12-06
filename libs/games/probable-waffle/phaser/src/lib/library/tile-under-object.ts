@@ -5,7 +5,17 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import { drawDebugPoint } from "../debug/debug-point";
 import { getActorComponent } from "../data/actor-component";
 import { ColliderComponent } from "../entity/components/movement/collider-component";
-import { GateComponent } from "../entity/components/building/gate-component";
+import { type DynamicFootprintComponent, getDynamicFootprintComponentTypes } from "./dynamic-footprint-registry";
+
+function getDynamicFootprintComponent(
+  gameObject: Phaser.GameObjects.GameObject
+): DynamicFootprintComponent | undefined {
+  for (const ctor of getDynamicFootprintComponentTypes()) {
+    const component = getActorComponent(gameObject, ctor);
+    if (component) return component;
+  }
+  return undefined;
+}
 
 function getTileCoordsFromOffsets(
   tilemap: Phaser.Tilemaps.Tilemap,
@@ -35,9 +45,9 @@ export function getBlockingTileCoordsUnderObject(
   tilemap: Phaser.Tilemaps.Tilemap,
   gameObject: Phaser.GameObjects.GameObject
 ): Vector2Simple[] {
-  const gateComponent = getActorComponent(gameObject, GateComponent);
-  if (gateComponent) {
-    return getTileCoordsFromOffsets(tilemap, gameObject, gateComponent.getBlockingTileOffsets());
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getBlockingTileOffsets());
   }
   return getTileCoordsUnderObject(tilemap, gameObject);
 }
@@ -48,9 +58,9 @@ export function getTileCoordsUnderObject(
 ): Vector2Simple[] {
   const DEBUG = false;
 
-  const gateComponent = getActorComponent(gameObject, GateComponent);
-  if (gateComponent) {
-    return getTileCoordsFromOffsets(tilemap, gameObject, gateComponent.getFootprintTileOffsets());
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getFootprintTileOffsets());
   }
 
   const bounds = getGameObjectBounds(gameObject);

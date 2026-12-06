@@ -28,6 +28,7 @@ import {
   onObjectReady
 } from "../../../data/game-object-helper";
 import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../../library/tile-under-object";
+import { registerDynamicFootprintComponent } from "../../../library/dynamic-footprint-registry";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
@@ -342,3 +343,5 @@ export class GateComponent {
     this.commandSubscription = undefined;
   }
 }
+
+registerDynamicFootprintComponent(GateComponent);

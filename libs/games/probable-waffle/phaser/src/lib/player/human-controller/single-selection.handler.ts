@@ -212,15 +212,14 @@ export class SingleSelectionHandler {
   }
 
   private tryToggleSelectedGate(objectId: ActorId): boolean {
+    const actorIndex = getSceneService(this.scene, ActorIndexSystem);
+    const gate = actorIndex?.getActorById(objectId);
+    if (!gate || !getActorComponent(gate, GateComponent)) return false;
+
     const currentPlayer = getCurrentPlayerNumber(this.scene);
     if (!currentPlayer) return false;
     const currentSelection = getPlayer(this.scene)?.getSelection() ?? [];
     if (currentSelection.length !== 1 || currentSelection[0] !== objectId) return false;
-
-    const actorIndex = getSceneService(this.scene, ActorIndexSystem);
-    const gate = actorIndex?.getActorById(objectId);
-    if (!gate) return false;
-    if (!getActorComponent(gate, GateComponent)) return false;
     if (getActorComponent(gate, OwnerComponent)?.getOwner() !== currentPlayer) return false;
     const constructionSite = getActorComponent(gate, ConstructionSiteComponent);
     if (constructionSite && !constructionSite.isFinished) return false;
