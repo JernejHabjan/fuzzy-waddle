@@ -9,10 +9,10 @@
     {
       "scenarioId": "SCOUT-05",
       "coverage": "owner_contract",
-      "setup": "Identical permitted inputs and visible-contact control; owned vision projection",
+      "setup": "Two hidden positions captured by the production observation pipeline using controlled vision, topology and catalog inputs, plus an exposed-contact control",
       "expected": "Identical committed decisions until permitted sight changes; visible enemies follow owned vision",
       "remaining": [
-        "Pair actual production projections with different hidden positions and compare observation and committed decision digests"
+        "Establish parity with full production topology and catalog projection, and retain the original Banshee-specific native control until equivalence is reviewed"
       ],
       "tests": [
         {
@@ -26,6 +26,10 @@
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/knowledge/tests/ai-observation-visibility-policy.spec.ts",
           "title": "SCOUT-01/SCOUT-05 admit the original contact only after it crosses owned vision range"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-scout-hidden-decision.spec.ts",
+          "title": "SCOUT-05 captures identical permitted observations and decisions for hidden positions, then responds to sight"
         }
       ]
     }
