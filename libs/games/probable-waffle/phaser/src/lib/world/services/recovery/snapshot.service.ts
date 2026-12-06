@@ -125,6 +125,9 @@ export class SnapshotService {
     for (const actor of allActors) {
       const def = ActorManager.getActorDefinitionFromActor(actor);
       if (def) {
+        // Visibility and selection are local presentation state, not simulation state.
+        if (def.vision) delete def.vision.visibilityByCurrentPlayer;
+        delete def.selected;
         actors.push(def);
       }
     }
@@ -146,9 +149,18 @@ export class SnapshotService {
     // --- Research ---
     const rawResearch = scene.baseGameData.gameInstance.gameState?.data.playerResearch;
     const liveResearch = getSceneService(scene, TechTreeService)?.getResearchData();
-    const playerResearch = liveResearch ? Object.fromEntries([...liveResearch].map(([owner, types]) => [owner, [...types]]))
-      : rawResearch ? structuredClone(rawResearch) : undefined;
+    const playerResearch = liveResearch
+      ? Object.fromEntries([...liveResearch].map(([owner, types]) => [owner, [...types]]))
+      : rawResearch
+        ? structuredClone(rawResearch)
+        : undefined;
     const rawCampaignMission = scene.baseGameData.gameInstance.gameState?.data.campaignMission;
+    const gameState = scene.baseGameData.gameInstance.gameState?.data;
+    const scoreData = gameState?.scoreData ? structuredClone([...gameState.scoreData.entries()]) : undefined;
+    const scoreSnapshots = gameState?.scoreSnapshots?.map((snapshot) => ({
+      timestamp: snapshot.timestamp,
+      playerScores: structuredClone([...snapshot.playerScores.entries()])
+    }));
     const campaignMission = rawCampaignMission ? structuredClone(rawCampaignMission) : undefined;
     const randomState = getSceneService(scene, RandomService)?.getState();
     const commandAuthority = getSceneService(scene, CommandBusService)?.getAuthorityState();
@@ -159,6 +171,8 @@ export class SnapshotService {
       tick,
       actors,
       playerStates,
+      scoreData,
+      scoreSnapshots,
       playerSelectionGroups,
       playerResearch,
       campaignMission,
@@ -172,7 +186,7 @@ export class SnapshotService {
   sendSnapshot(
     scene: ProbableWaffleScene,
     targetUserId: UserId,
-    reason: "reconnect" | "spectator-catch-up" | "desync-correction"
+    reason: "reconnect" | "spectator-catch-up" | "spectator-final" | "desync-correction"
   ): void {
     // Reconnect/spectator catch-up must reflect the host's current sim state, not the
     // last periodic checkpoint, otherwise recent commands would be lost on restore.

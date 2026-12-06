@@ -40,6 +40,8 @@ export class NavigationService {
   private randomService!: RandomService;
   private easyStarNavigationGrid: number[][] = [];
   private tilemapGrid: number[][] = [];
+  // Bumped after every successful static grid rebuild so moving actors can revalidate routes only when needed.
+  private navigationRevision = 0;
   private readonly DEBUG = false;
   private readonly DEBUG_DEMO = false;
   private readonly DEBUG_CLICK_INFO = false;
@@ -186,6 +188,14 @@ export class NavigationService {
     return this.provenance.observe(call, observer);
   }
 
+  /**
+   * Scene-local revision of the static navigation grid and height graph. It changes only after a
+   * complete successful rebuild, so a route validated at one revision stays valid until it changes.
+   */
+  getNavigationRevision(): number {
+    return this.navigationRevision;
+  }
+
   getHeightGraphDebugSnapshot(): HeightNavigationGraph | undefined {
     return this.heightGraph.getHeightGraphDebugSnapshot();
   }
@@ -258,6 +268,7 @@ export class NavigationService {
       DistanceHelper.clearNavigationCache();
       this.groundPaths.clearCache();
       this.waterNavHelper.clearCache();
+      this.navigationRevision++;
       this.provenance.completeRebuild();
     } catch (error) {
       this.provenance.failedRebuild();

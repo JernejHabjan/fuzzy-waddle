@@ -602,6 +602,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
   /** Documents the show actor actions member and its declared contract at this boundary. */
   private showActorActions(actor: Phaser.GameObjects.GameObject, allActors: Phaser.GameObjects.GameObject[]) {
+    if (this.mainSceneWithActors.isSpectator) {
+      this.hideAllActions();
+      return;
+    }
     this.hideAllIcons();
     let index = 0;
 

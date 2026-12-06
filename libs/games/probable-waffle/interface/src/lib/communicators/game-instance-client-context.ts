@@ -52,6 +52,7 @@ export abstract class GameInstanceClientContext {
   protected externalModalOpen = false;
   protected externalModalRef?: NgbModalRef;
   protected selfExitInProgress = false;
+  protected spectatorJoinPending?: ProbableWaffleGameInstance;
   protected autosaveTimer?: ReturnType<typeof setInterval>;
   protected lastCheckpointAutosave?: { checkpointId: string; savedAt: number };
   gameInstanceToGameComponentCommunicator = new Subject<"refresh">();
@@ -121,6 +122,7 @@ export abstract class GameInstanceClientContext {
     data: Partial<ProbableWaffleGameInstanceMetadataData>
   ): Promise<void>;
   abstract saveGameInstance(data: SaveGamePayload): Promise<void>;
+  abstract disconnectSelfFromCurrentGame(): Promise<void>;
   abstract closeExternalModal(): void;
   protected abstract stopListeningToGameInstanceEvents(): Promise<void>;
 }
