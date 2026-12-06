@@ -1,7 +1,9 @@
 import Phaser from "phaser";
 import { getActorComponent } from "../../../data/actor-component";
-import { getBlockingTileCoordsUnderObject } from "../../../library/tile-under-object";
+import { getBlockingTileCoordsUnderObject, getTileCoordsUnderObject } from "../../../library/tile-under-object";
 import { ColliderComponent } from "../../../entity/components/movement/collider-component";
+import { NavigableComponent } from "../../../entity/components/movement/navigable-component";
+import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { NavigationObjectGrid } from "../navigation-object-grid";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
@@ -54,4 +56,44 @@ it("keeps an open gate doorway clear while its pillars remain blocked", () => {
   ]);
 
   expect(new NavigationObjectGrid(scene, tilemap, false).build([[0, 0, 0]])).toEqual([[1, undefined, 1]]);
+});
+
+it("ignores killed actors and non-actor rubble visuals while their death fadeout is still active", () => {
+  const scene = {} as Phaser.Scene;
+  const killedBuilding = { active: true, scene, tile: { x: 0, y: 0 } } as Phaser.GameObjects.GameObject & {
+    tile: { x: number; y: number };
+  };
+  const killedBridge = { active: true, scene, tile: { x: 1, y: 0 } } as Phaser.GameObjects.GameObject & {
+    tile: { x: number; y: number };
+  };
+  const rubbleVisual = { active: true, scene, tile: { x: 0, y: 0 } } as Phaser.GameObjects.GameObject & {
+    tile: { x: number; y: number };
+  };
+  const actors = [killedBuilding, killedBridge, rubbleVisual];
+  Reflect.set(scene, "children", {
+    each: (visit: (actor: Phaser.GameObjects.GameObject) => void) => actors.forEach(visit)
+  });
+  const tilemap = { getTileAt: (x: number, y: number) => ({ x, y }) } as unknown as Phaser.Tilemaps.Tilemap;
+  jest.mocked(getActorComponent).mockImplementation((actor, component) => {
+    if (component === HealthComponent && (actor === killedBuilding || actor === killedBridge)) {
+      return { killed: true } as never;
+    }
+    if (component === ColliderComponent && actor === killedBuilding) {
+      return { colliderDefinition: { enabled: true } } as never;
+    }
+    if (component === NavigableComponent && actor === killedBridge) {
+      return { navigableDefinition: {} } as never;
+    }
+    return undefined;
+  });
+  jest
+    .mocked(getBlockingTileCoordsUnderObject)
+    .mockImplementation((_tilemap, actor) => [(actor as typeof killedBuilding).tile]);
+  jest
+    .mocked(getTileCoordsUnderObject)
+    .mockImplementation((_tilemap, actor) => [(actor as typeof killedBuilding).tile]);
+
+  const projection = new NavigationObjectGrid(scene, tilemap, false).build([[0, 1]]);
+
+  expect(projection).toEqual([[undefined, undefined]]);
 });

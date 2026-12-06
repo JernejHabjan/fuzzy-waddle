@@ -84,9 +84,11 @@ export class ActorTranslateComponent {
   moveActorToLogicalPosition(logicalPosition: Vector3Simple) {
     // A spawn rally can start before the scheduled ready callback; its live transform is already authoritative.
     this.representableComponent ??= getActorComponent(this.gameObject, RepresentableComponent);
-    this._actorMovedLogicalPosition.next(logicalPosition);
+    // Update the live transform before notifying listeners so attached UI (health bars, selection rings, etc.)
+    // reads the new rendered bounds and depth instead of lagging at the previous position.
     if (this.representableComponent) {
       this.representableComponent.logicalWorldTransform = logicalPosition;
     }
+    this._actorMovedLogicalPosition.next(logicalPosition);
   }
 }

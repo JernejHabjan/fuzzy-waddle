@@ -24,7 +24,10 @@ describe("CurrentUserProfileService", () => {
     httpTesting = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => httpTesting.verify());
+  afterEach(() => {
+    httpTesting.verify();
+    jest.restoreAllMocks();
+  });
 
   it("reuses the in-flight current-profile request", async () => {
     const first = service.getCurrentUserProfile();
@@ -43,5 +46,27 @@ describe("CurrentUserProfileService", () => {
 
     await expect(service.getCurrentUserProfile()).resolves.toBeNull();
     httpTesting.expectNone(`${environment.api}api/profile/me`);
+  });
+
+  it("backs off after an offline error and retries once cooldown elapses or forceRefresh is requested", async () => {
+    let now = 1_000_000;
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+    const profile = { id: "user-1", displayName: "Player" } as CurrentUserProfileDto;
+
+    const failed = service.getCurrentUserProfile();
+    await Promise.resolve();
+    httpTesting.expectOne(`${environment.api}api/profile/me`).error(new ProgressEvent("error"));
+    await expect(failed).resolves.toBeNull();
+
+    // Within 5s cooldown, subsequent calls return null without hitting the API.
+    now += 4_999;
+    await expect(service.getCurrentUserProfile()).resolves.toBeNull();
+    httpTesting.expectNone(`${environment.api}api/profile/me`);
+
+    // Explicit forceRefresh bypasses cooldown and succeeds when server is back.
+    const forced = service.getCurrentUserProfile(true);
+    await Promise.resolve();
+    httpTesting.expectOne(`${environment.api}api/profile/me`).flush(profile);
+    await expect(forced).resolves.toEqual(profile);
   });
 });
