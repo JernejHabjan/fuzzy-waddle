@@ -104,6 +104,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
           "title": "WALL-05 rejects a front that would consume a known shore staging lane"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-03 records marginal tower coverage and only definition-supported target domains"
         }
       ]
     },
