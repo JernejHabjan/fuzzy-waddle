@@ -155,7 +155,12 @@ export class GateComponent {
         if (!isGameObjectActiveInActiveScene(this.gameObject)) return;
         const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
         if (!actorId || !cmd.actorIds.includes(actorId)) return;
+        if (!this.isConstructed()) {
+          commandBus.reportOutcome(cmd, "rejected", "invalid_target", [actorId]);
+          return;
+        }
         this.applyCommand(cmd.action);
+        commandBus.reportOutcome(cmd, "completed", "applied", [actorId]);
       });
     }
 

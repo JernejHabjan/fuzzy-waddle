@@ -1,12 +1,17 @@
 export type {
   ActorActionCommand,
+  CastSpellCommand,
   CancelProductionCommand,
   CancelResearchCommand,
+  ConcedeCommand,
+  ConstructCommand,
   GameCommand,
   GameCommandInput,
   GateControlCommand,
   MoveCommand,
   ProductionCommand,
   ResearchCommand,
-  StopCommand
+  SetRallyPointCommand,
+  StopCommand,
+  UnloadCommand
 } from "@fuzzy-waddle/probable-waffle-protocol";

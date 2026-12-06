@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { Subscription } from "rxjs";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { RoomsService } from "../../../communicators/rooms/rooms.service";
@@ -17,13 +17,33 @@ import type { MatchmakingOptions } from "./matchmaking-options";
   providedIn: "root"
 })
 export class MatchmakingService implements IMatchmakingService {
-  searching = false;
+  // Socket callbacks and countdown timers must notify every view that reads this service.
+  private readonly searchingState = signal(false);
+  private readonly gameFoundState = signal(false);
+  private readonly navigatingTextState = signal<string | undefined>(undefined);
+
+  get searching(): boolean {
+    return this.searchingState();
+  }
+  set searching(value: boolean) {
+    this.searchingState.set(value);
+  }
+  get gameFound(): boolean {
+    return this.gameFoundState();
+  }
+  set gameFound(value: boolean) {
+    this.gameFoundState.set(value);
+  }
+  get navigatingText(): string | undefined {
+    return this.navigatingTextState();
+  }
+  set navigatingText(value: string | undefined) {
+    this.navigatingTextState.set(value);
+  }
   readonly matchmakingOptions: MatchmakingOptions;
   private readonly roomsService = inject(RoomsService);
   readonly gameInstanceClientService = inject(GameInstanceClientService);
   private gameFoundSubscription?: Subscription;
-  gameFound: boolean = false;
-  navigatingText: string | undefined;
   private countdownTimers: number[] = [];
   private readonly excludeDevMaps = true;
 
@@ -80,7 +100,7 @@ export class MatchmakingService implements IMatchmakingService {
 
   private get levels(): MatchmakingLevel[] {
     return Object.values(ProbableWaffleLevels)
-      .filter((level) => (environment.production || this.excludeDevMaps ? !level.devOnly : true))
+      .filter((level) => !level.testOnly && (environment.production || this.excludeDevMaps ? !level.devOnly : true))
       .map((level) => ({
         id: level.id,
         name: level.name,
@@ -93,7 +113,7 @@ export class MatchmakingService implements IMatchmakingService {
 
   get nrOfPlayersOptions(): number[] {
     const options = new Set<number>();
-    Object.values(ProbableWaffleLevels).forEach((level) => {
+    Object.values(ProbableWaffleLevels).filter((level) => !level.testOnly).forEach((level) => {
       options.add(level.mapInfo.startPositionsOnTile.length);
     });
     return Array.from(options);

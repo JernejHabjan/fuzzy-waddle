@@ -7,7 +7,11 @@ export enum OrderType {
   Stop = "Stop",
   Repair = "Repair",
   Heal = "Heal",
-  EnterContainer = "EnterContainer"
+  EnterContainer = "EnterContainer",
+  /** Repeat a route between the unit’s start tile and the instructed ground tile. */
+  Patrol = "Patrol",
+  /** Remain stationary while continuing to attack valid targets in weapon range. */
+  HoldPosition = "HoldPosition"
 }
 
 export const OrderLabelToTypeMap: Record<string, OrderType> = {
@@ -19,7 +23,9 @@ export const OrderLabelToTypeMap: Record<string, OrderType> = {
   stop: OrderType.Stop,
   repair: OrderType.Repair,
   heal: OrderType.Heal,
-  enterContainer: OrderType.EnterContainer
+  enterContainer: OrderType.EnterContainer,
+  patrol: OrderType.Patrol,
+  holdPosition: OrderType.HoldPosition
 };
 
 export const AllOrderTypes = Object.values(OrderType);

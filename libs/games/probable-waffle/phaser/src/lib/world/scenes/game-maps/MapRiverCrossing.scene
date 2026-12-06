@@ -1672,6 +1672,17 @@
             "y": 272
         },
         {
+            "prefabId": "62c8d4ce-9f8b-4605-80cb-603d18f979fb",
+            "id": "de1c2ca6-1645-4fe1-85d9-baa548edc600",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "shark",
+            "x": 928,
+            "y": 480
+        },
+        {
             "prefabId": "26690ab3-3a0b-47ef-a80a-de41a0f83a9e",
             "id": "798a4d38-72ce-471d-b171-f9bc0890ca90",
             "unlock": [
@@ -1683,8 +1694,19 @@
             ],
             "label": "seagulls",
             "sfxType": "seagulls",
-            "x": 928,
-            "y": 448
+            "x": 1120,
+            "y": 608
+        },
+        {
+            "prefabId": "02e5907e-4675-4ad5-bc6b-e6b588ac4e54",
+            "id": "d2489e92-a5cc-4393-ac0f-43e2bcabcde9",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "waterSeagull",
+            "x": 1120,
+            "y": 640
         },
         {
             "prefabId": "26690ab3-3a0b-47ef-a80a-de41a0f83a9e",
@@ -3031,19 +3053,184 @@
             "y": 560
         },
         {
-            "prefabId": "e7f8a9b0-c1d2-4e3f-4a5b-6c7d8e9f0a1b",
-            "id": "2bb663b1-6702-48a3-bd3e-072c1912aaca",
+            "prefabId": "291b9ab6-90ea-41a3-b968-49db937a864a",
+            "id": "18b9b43d-48aa-48ee-baa4-16cbd34f2969",
             "unlock": [
                 "x",
                 "y"
             ],
-            "label": "granary",
+            "label": "tivaraGranary",
             "components": [
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
             "x": -127,
             "y": 690
+        },
+        {
+            "prefabId": "ff9985c7-0689-48cc-a657-7de12d98ec7d",
+            "id": "dfa2de22-3845-421a-b461-a55e405e7355",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tivaraDock",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 96,
+            "y": 368
+        },
+        {
+            "prefabId": "2f816085-06c2-49eb-9ef2-de11f9118436",
+            "id": "2f94ed5e-3938-4116-826f-d2e0e1b4af55",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tivaraSiegeWorkshop",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -320,
+            "y": 760
+        },
+        {
+            "prefabId": "6f428be8-f08d-4998-955f-48cd4959b866",
+            "id": "169d8e78-511b-471d-9c7d-c135420e5620",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "skaduweeGranary",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 1152,
+            "y": 1024
+        },
+        {
+            "prefabId": "746b212e-6641-4c87-8319-fee76842b8d0",
+            "id": "ae4cc084-3111-4314-839b-8845e8dae717",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "skaduweeDock",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 832,
+            "y": 432
+        },
+        {
+            "prefabId": "8d39c540-65e2-489e-9f2a-6ae196ad4e63",
+            "id": "fe7dd534-811d-4431-b592-8d23c09f11c3",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "skaduweeSiegeWorkshop",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 1216,
+            "y": 880
+        },
+        {
+            "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
+            "id": "970bd616-2db7-4aa9-8947-3bdd7457ac19",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "catapult",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -480,
+            "y": 760
+        },
+        {
+            "prefabId": "02aa91e5-6168-45c0-905a-1c7227941b3b",
+            "id": "f0bbc0a6-97b7-4592-9353-d3f3bec7b174",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "ballista",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -416,
+            "y": 816
+        },
+        {
+            "prefabId": "07cf7a72-e819-4e0f-86de-1503ef3dee20",
+            "id": "89bfa26d-5155-4182-acb4-8f324ecb4ffd",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "cannon",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -352,
+            "y": 864
+        },
+        {
+            "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
+            "id": "3629815f-4e39-48eb-b8b3-ad90a9038388",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "catapult_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 1056,
+            "y": 1040
+        },
+        {
+            "prefabId": "02aa91e5-6168-45c0-905a-1c7227941b3b",
+            "id": "1fea3877-eda5-4b17-b65d-efa2262fe5bb",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "ballista_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 1120,
+            "y": 1088
+        },
+        {
+            "prefabId": "07cf7a72-e819-4e0f-86de-1503ef3dee20",
+            "id": "72b2ad5a-8cc8-4c94-93b8-c5cc26d46111",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "cannon_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 1184,
+            "y": 1120
         },
         {
             "prefabId": "fe335e95-a540-43e1-9865-32bb3234755c",
