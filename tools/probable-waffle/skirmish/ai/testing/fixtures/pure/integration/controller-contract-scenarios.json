@@ -323,11 +323,19 @@
       "coverage": "owner_contract",
       "setup": "Two requested economic sites and centrally reserved tiles",
       "expected": "Reserve distinct aligned eligible sites without consuming central space",
-      "remaining": ["Definition-backed actual Field footprints, deposit/tending access and efficiency comparison"],
+      "remaining": ["Link the selected paid Field to real construction completion, tending access and first source-linked deposit credit; demonstrate production policy efficiency rather than only the selector"],
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/construction/tests/ai-placement-contract-scenarios.spec.ts",
           "title": "PLACE-01 reserves distinct aligned economic sites while preserving central reserved space"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/construction/tests/ai-placement-contract-scenarios.spec.ts",
+          "title": "PLACE-01 reserves whole field footprints, preserves the deposit route and falls back when constrained"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/catalog/tests/ai-observation-food-catalog.spec.ts",
+          "title": "rounds wide construction footprints up to the occupied tile radius"
         }
       ]
     },
