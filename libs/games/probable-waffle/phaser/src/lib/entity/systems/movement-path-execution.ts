@@ -3,8 +3,14 @@ import type { PathMoveConfig } from "@fuzzy-waddle/probable-waffle-gameplay/enti
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import { getActorComponent } from "../../data/actor-component";
-import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene, isSceneActive } from "../../data/game-object-helper";
+import {
+  getGameObjectCurrentTile,
+  isGameObjectActiveInActiveScene,
+  isSceneActive
+} from "../../data/game-object-helper";
 import { MovementStepBlockedError } from "./movement-step-blocked-error";
+import { MovementRouteBlockedError } from "./movement-route-blocked-error";
+import { findStaticallyBlockedRouteTile } from "./movement-route-validation";
 import type { BlockedStepRecoveryState } from "./blocked-step-recovery-state";
 import type { MovementRuntime } from "./movement-runtime";
 import type { MovementTween } from "./movement-tween";
@@ -27,8 +33,14 @@ const BLOCKED_STEP_MAX_REPATH_ATTEMPTS = 2;
 const BLOCKED_STEP_MAX_REPATH_WAIT_ATTEMPTS = 2;
 // Last-resort fallback search radius around the original destination tile.
 const BLOCKED_STEP_FALLBACK_RADIUS = 6;
+// Each static navigation change that closes the remaining route earns a repath. The cap only guards against a
+// validator/pathfinder disagreement looping forever; normal play needs one repath per placed obstacle.
+const ROUTE_CHANGE_MAX_REPATH_ATTEMPTS = 3;
 
-/** Executes a mutable native path and its bounded wait/sidestep/repath/fallback recovery. */
+/**
+ * Executes a mutable native path and its bounded wait/sidestep/repath/fallback recovery. The remaining route is
+ * revalidated against static navigation whenever the navigation grid is rebuilt while the actor walks.
+ */
 export class MovementPathExecution {
   private generation = 0;
 
@@ -56,6 +68,8 @@ export class MovementPathExecution {
    * - Moves to that tile using a tween animation
    * - When movement completes, recursively calls itself for the next tile
    * - Continues until the entire path is traversed
+   * - Before each step, revalidates the remaining route when static navigation was rebuilt since the last check,
+   *   so an obstacle placed on the route (for example a wall) causes a repath instead of walking through it
    *
    * Use cases:
    * - Executing a complete path from point A to point B
@@ -94,6 +108,19 @@ export class MovementPathExecution {
     if (!nextTile) return Promise.reject("No next tile to move to");
 
     this.tween.cancelMovement();
+    const staticallyBlockedTile = this.findRouteTileBlockedByNavigationChange(nextTile, path, recoveryState);
+    if (staticallyBlockedTile) {
+      await this.recoverFromNavigationChange(
+        staticallyBlockedTile,
+        nextTile,
+        path,
+        config,
+        recoveryState,
+        queryContext,
+        completion
+      );
+      return;
+    }
     config?.onPathUpdate?.(nextTile);
 
     let stepCompleted = false;
@@ -178,17 +205,114 @@ export class MovementPathExecution {
           // Continue with the bounded repath budget for the original destination.
         }
         this.ensureCurrent(recoveryState.generation);
-        const recovered = await this.repathToDestination(finalDestination, config, recoveryState, queryContext, "repath", completion);
+        const recovered = await this.repathToDestination(
+          finalDestination,
+          config,
+          recoveryState,
+          queryContext,
+          "repath",
+          completion
+        );
         if (recovered) return;
       }
     }
 
     if (recoveryState.repathAttempts < BLOCKED_STEP_MAX_REPATH_ATTEMPTS) {
       recoveryState.repathAttempts++;
-      const recovered = await this.repathToDestination(finalDestination, config, recoveryState, queryContext, "repath", completion);
+      const recovered = await this.repathToDestination(
+        finalDestination,
+        config,
+        recoveryState,
+        queryContext,
+        "repath",
+        completion
+      );
       if (recovered) return;
     }
 
+    await this.moveToFallbackDestination(finalDestination, error, config, recoveryState, queryContext, completion);
+  }
+
+  /**
+   * Returns the first remaining route tile closed by a static navigation rebuild since the route was last
+   * validated. Validation runs only when the navigation revision changed, so ordinary steps stay O(1).
+   * @param nextTile The step about to be taken.
+   * @param remainingPath The route after nextTile.
+   * @param recoveryState Holds the revision at which this route was last confirmed traversable.
+   */
+  private findRouteTileBlockedByNavigationChange(
+    nextTile: Vector2Simple,
+    remainingPath: Vector2Simple[],
+    recoveryState: BlockedStepRecoveryState
+  ): Vector2Simple | undefined {
+    const navigationService = this.runtime.navigationService;
+    if (!navigationService) return undefined;
+    const revision = navigationService.getNavigationRevision();
+    if (revision === recoveryState.validatedNavigationRevision) return undefined;
+    const terrainType =
+      this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ?? MovementTerrainType.Ground;
+    const blockedTile = findStaticallyBlockedRouteTile(
+      navigationService,
+      getGameObjectCurrentTile(this.runtime.gameObject),
+      [nextTile, ...remainingPath],
+      terrainType
+    );
+    // Routes produced by later recovery repaths are planned against this same revision and need no recheck.
+    if (!blockedTile) recoveryState.validatedNavigationRevision = revision;
+    return blockedTile;
+  }
+
+  /**
+   * Handles a route closed by static navigation (a wall or building placed while walking). The actor stays on
+   * its current tile and repaths to the original destination on the rebuilt grid; when the destination is no
+   * longer reachable it uses the shared nearby-fallback flow, and otherwise the order fails as blocked.
+   * @param blockedTile First route tile rejected by the rebuilt navigation.
+   * @param nextTile The step that was about to be taken.
+   * @param remainingPath The rest of the route after nextTile.
+   * @param config Optional movement callbacks and animation flags for the order.
+   * @param recoveryState Mutable counters that keep retries bounded across recursive recovery.
+   */
+  private async recoverFromNavigationChange(
+    blockedTile: Vector2Simple,
+    nextTile: Vector2Simple,
+    remainingPath: Vector2Simple[],
+    config: PathMoveConfig | undefined,
+    recoveryState: BlockedStepRecoveryState,
+    queryContext?: MovementQueryContext,
+    completion?: MovementCompletionObservation
+  ): Promise<void> {
+    this.ensureCurrent(recoveryState.generation);
+    const finalDestination = remainingPath[remainingPath.length - 1] ?? nextTile;
+    const error = new MovementRouteBlockedError(blockedTile);
+    const attempts = recoveryState.routeChangeRepathAttempts ?? 0;
+    if (attempts >= ROUTE_CHANGE_MAX_REPATH_ATTEMPTS) throw error;
+    recoveryState.routeChangeRepathAttempts = attempts + 1;
+    const recovered = await this.repathToDestination(
+      finalDestination,
+      config,
+      recoveryState,
+      queryContext,
+      "repath",
+      completion
+    );
+    if (recovered) return;
+    await this.moveToFallbackDestination(finalDestination, error, config, recoveryState, queryContext, completion);
+  }
+
+  /**
+   * Last-resort recovery shared by congestion and navigation changes: walk to the closest reachable same-height
+   * tile near the destination once per order, then fail the order because the destination itself was not reached.
+   * @param finalDestination The destination the order could not reach.
+   * @param error Rethrown when a fallback was already used or no fallback tile is reachable.
+   */
+  private async moveToFallbackDestination(
+    finalDestination: Vector2Simple,
+    error: Error,
+    config: PathMoveConfig | undefined,
+    recoveryState: BlockedStepRecoveryState,
+    queryContext?: MovementQueryContext,
+    completion?: MovementCompletionObservation
+  ): Promise<never> {
     if (recoveryState.fallbackAttempted) throw error;
     recoveryState.fallbackAttempted = true;
     const fallbackTile = await this.findReachableFallbackTile(finalDestination, queryContext);
@@ -240,6 +364,8 @@ export class MovementPathExecution {
     let waitAttempts = 0;
     while (waitAttempts <= BLOCKED_STEP_MAX_REPATH_WAIT_ATTEMPTS) {
       this.ensureCurrent(recoveryState.generation);
+      // The new route is planned on the grid of this revision, so it needs no revalidation until the grid changes again.
+      const planningRevision = navigationService.getNavigationRevision();
       // Repathing overlays only dynamic blockers. Static height edges stay owned
       // by NavigationService so wall/stairs connectivity cannot diverge here.
       const dynamicBlockers =
@@ -256,7 +382,10 @@ export class MovementPathExecution {
         )
       );
       this.ensureCurrent(recoveryState.generation);
-      if (newPath && newPath.length) break;
+      if (newPath && newPath.length) {
+        recoveryState.validatedNavigationRevision = planningRevision;
+        break;
+      }
 
       // Congestion can temporarily make every route around a large obstacle look closed.
       // Keep the order alive and retry after other actors release their current steps.
@@ -267,7 +396,13 @@ export class MovementPathExecution {
     if (!newPath || !newPath.length) return false;
     completion?.destination(newPath[newPath.length - 1], queryStage === "fallback");
     newPath.shift();
-    await this.moveAlongPathByFollowingPreCalculatedStaticPath(newPath, config, recoveryState, queryContext, completion);
+    await this.moveAlongPathByFollowingPreCalculatedStaticPath(
+      newPath,
+      config,
+      recoveryState,
+      queryContext,
+      completion
+    );
     return true;
   }
 
@@ -388,14 +523,24 @@ export class MovementPathExecution {
   ): Promise<void> {
     const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
     const heightLayer = this.runtime.navigationService?.getNavigableHeightAtTile(fallbackTile) ?? 0;
-    const footprint = this.runtime.movementOccupancyService?.getActorFootprintAtTile(this.runtime.gameObject, fallbackTile);
+    const footprint = this.runtime.movementOccupancyService?.getActorFootprintAtTile(
+      this.runtime.gameObject,
+      fallbackTile
+    );
     if (actorId && footprint) {
       this.runtime.movementOccupancyService?.releaseDestination(actorId);
       this.runtime.movementOccupancyService?.reserveDestination(actorId, footprint, heightLayer);
     }
     // Reserve the escape slot before repathing so another actor cannot claim it
     // while this unit is recalculating its route.
-    const recovered = await this.repathToDestination(fallbackTile, config, recoveryState, queryContext, "fallback", completion);
+    const recovered = await this.repathToDestination(
+      fallbackTile,
+      config,
+      recoveryState,
+      queryContext,
+      "fallback",
+      completion
+    );
     if (!recovered) {
       throw new Error("Failed to repath to fallback destination");
     }
