@@ -1985,11 +1985,10 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
   }
 
   override create() {
-    this.createGradientSky();
-
     this.editorCreate();
-
     super.create();
+    // Add the backdrop after the initial isometric depth sort so it keeps its authored depth.
+    this.createGradientSky();
   }
 
   /* END-USER-CODE */
