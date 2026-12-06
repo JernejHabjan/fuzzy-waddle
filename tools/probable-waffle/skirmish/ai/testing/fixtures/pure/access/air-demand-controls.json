@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "DOMAIN-05"
+  ],
+  "purpose": "Air demand decision controls; paid flight and useful impact remain a native obligation.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "DOMAIN-05",
+      "coverage": "owner_contract",
+      "setup": "Air-capable producer with exposed objective, irrelevant actor, or observed anti-air coverage",
+      "expected": "Select air pressure for confirmed exposed value and abstain for low value or anti-air",
+      "remaining": [
+        "Paid output linked to legal air route and useful impact; explicit ground-only weapon and wall controls"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "DOMAIN-05: produces one air unit for a confirmed exposed valuable objective"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "DOMAIN-05: suppresses air demand for an irrelevant target or one covered by observed anti-air"
+        }
+      ]
+    }
+  ]
+}

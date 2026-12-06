@@ -19,6 +19,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
           "title": "DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "DOMAIN-01/02 and D-05 fall back from an unsupported saved naval personality without rerolling a supported one"
         }
       ]
     },
@@ -34,6 +38,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
           "title": "DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "DOMAIN-01/02 and D-05 fall back from an unsupported saved naval personality without rerolling a supported one"
         }
       ]
     }

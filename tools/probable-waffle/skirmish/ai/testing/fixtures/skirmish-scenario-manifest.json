@@ -365,7 +365,7 @@
       "stages": [9, 14],
       "group": "access",
       "fixture": "native/access/domain-05-choose-air-when-travel-target-value-makes-it-useful-runtime.json",
-      "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
+      "authoredFixture": "pure/access/air-demand-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
