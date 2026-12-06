@@ -80,7 +80,6 @@ export class FogOfWarComponent {
   private readonly startX: number;
   private readonly startY: number;
   private readonly margin: number = 40; // Margin for the fog of war grid
-  private static depth: number = 10000000000; // High depth to ensure it's drawn above most game elements
 
   // Track actors with ID components for visibility management
   private playerActors: Map<string, GameObject> = new Map();
@@ -104,7 +103,10 @@ export class FogOfWarComponent {
   private actorIndex!: ActorIndexSystem;
 
   /** Active local reveal expiry timers, grouped by actor identity and independent reveal reason. */
-  private readonly temporaryVisibilityTimers = new Map<string, Map<TemporaryActorVisibilityReason, Phaser.Time.TimerEvent>>();
+  private readonly temporaryVisibilityTimers = new Map<
+    string,
+    Map<TemporaryActorVisibilityReason, Phaser.Time.TimerEvent>
+  >();
 
   // Colors for different FOW states
   private readonly COLOR_UNEXPLORED = 0x333333;
@@ -127,8 +129,9 @@ export class FogOfWarComponent {
 
     // Create graphics layer for fog of war
     this.renderViewport = new FogOfWarViewport(this.tileWidth, this.tileHeight);
-    this.fowLayer = this.scene.add.existing(new FogOfWarGraphics(scene, (camera) => this.refreshFogForCamera(camera)));
-    this.fowLayer.setDepth(FogOfWarComponent.depth);
+    this.fowLayer = this.scene.add.existing(
+      new FogOfWarGraphics(scene, tilemap, (camera) => this.refreshFogForCamera(camera))
+    );
 
     // Pre-cache all tile world positions to avoid repeated coordinate transformations
     this.precacheTileWorldPositions();
@@ -518,7 +521,11 @@ export class FogOfWarComponent {
     if (!policy.enabled || !isGameObjectActiveInActiveScene(payload.attacker)) return;
     const currentPlayerNumber = getCurrentPlayerNumber(this.scene);
     const targetOwner = getActorComponent(payload.target, OwnerComponent)?.getOwner();
-    if (currentPlayerNumber === undefined || targetOwner !== currentPlayerNumber || this.isActorBaseVisible(payload.attacker)) {
+    if (
+      currentPlayerNumber === undefined ||
+      targetOwner !== currentPlayerNumber ||
+      this.isActorBaseVisible(payload.attacker)
+    ) {
       return;
     }
     this.requestTemporaryActorVisibility(
