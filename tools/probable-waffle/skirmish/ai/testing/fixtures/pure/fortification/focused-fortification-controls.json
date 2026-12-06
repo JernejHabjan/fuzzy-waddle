@@ -15,10 +15,10 @@
     {
       "scenarioId": "WALL-01",
       "coverage": "owner_contract",
-      "setup": "Focused fortification owner inputs and controls",
+      "setup": "Same protected base and threat with narrow and wider terrain openings; occupied and no-choke controls",
       "expected": "Retain the bound planning, access or ownership assertions",
       "remaining": [
-        "Measured terrain-versus-freestanding connected length and applied prefix restriction"
+        "Apply the selected paid prefix and prove actual threat restriction and useful protection; retain the freestanding and no-value native controls"
       ],
       "tests": [
         {
@@ -28,6 +28,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
           "title": "WALL-01 moves an occupied opening without treating it as a terrain anchor"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-01 uses less artificial frontage between closer terrain boundaries while restricting crossing lanes"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "H-27 rejects an unanchored open-field wall that has no measured choke value"
         }
       ]
     },
