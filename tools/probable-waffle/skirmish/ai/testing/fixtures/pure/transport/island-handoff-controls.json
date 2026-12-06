@@ -9,10 +9,10 @@
     {
       "scenarioId": "H-29",
       "coverage": "owner_contract",
-      "setup": "Boat, assigned passengers, landing and mission handoff",
-      "expected": "Release passenger and transport ownership after the original unload episode",
+      "setup": "Boat and passenger unload, reversible claim release, retained irreversible claims and assignment of that boat to a new mission",
+      "expected": "Release passenger and transport ownership after the original unload episode; preserve applied/pending claims and reuse the carrier",
       "remaining": [
-        "Actual worker reassignment, source-linked post-unload income and boat next-mission service on a supported island map"
+        "Actual worker reassignment, source-linked post-unload income and applied boat next-mission service on a supported island map"
       ],
       "tests": [
         {
