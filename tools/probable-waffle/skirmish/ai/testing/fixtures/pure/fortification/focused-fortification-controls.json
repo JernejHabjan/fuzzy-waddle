@@ -142,6 +142,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
           "title": "H-28 deducts other-base commitments while admitting an affordable first construction stage"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "keeps turtle prefix funding after the tower so a useful wall still proceeds"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "reports a funding wait when the next safe construction prefix exceeds the current allowance"
         }
       ]
     }
