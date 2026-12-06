@@ -34,8 +34,8 @@
     {
       "scenarioId": "WALL-02",
       "coverage": "owner_contract",
-      "setup": "Focused fortification owner inputs and controls",
-      "expected": "Retain the bound planning, access or ownership assertions",
+      "setup": "A shared opening checked from both sides after each planned prefix and during a temporary seal",
+      "expected": "Keep the intended passage and required service/rally probes connected; reject an intermediate seal even if the final layout reopens",
       "remaining": [
         "Actual friendly and hostile traversal after each applied prefix"
       ],
@@ -47,6 +47,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
           "title": "WALL-02 requires the actual intended opening to remain passable rather than substituting a nearby cell"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "WALL-02 keeps the intended opening connected from both sides at every prefix"
         }
       ]
     },

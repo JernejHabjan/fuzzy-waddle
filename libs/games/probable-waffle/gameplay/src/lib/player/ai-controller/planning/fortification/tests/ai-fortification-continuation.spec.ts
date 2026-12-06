@@ -31,6 +31,37 @@ describe("fortification continuation and placement contracts", () => {
     ).toBe(false);
   });
 
+  it("WALL-02 keeps the intended opening connected from both sides at every prefix", () => {
+    const cells = Array.from({ length: 12 }, (_, x) => Array.from({ length: 10 }, (_, y) => {
+      const terrainWall = x === 6 && ![3, 5, 7].includes(y);
+      return { tileKey: `${x},${y}`, position: { x, y, z: 0 }, groundPassable: !terrainWall,
+        waterPassable: false, observedBlocked: terrainWall, elevation: 0 };
+    })).flat();
+    const opening = { x: 6, y: 5, z: 0 };
+    const inside = { x: 3, y: 5, z: 0 };
+    const outside = { x: 9, y: 5, z: 0 };
+    const worker = { x: 2, y: 4, z: 0 };
+    const deposit = { x: 2, y: 3, z: 0 };
+    const rally = { x: 9, y: 6, z: 0 };
+    const connected = (blockedTileKeys: string[], reverse = false) => fortificationPreservesConnectivity({
+      cells, blockedTileKeys, protectedPosition: reverse ? outside : inside,
+      openingPosition: opening, exteriorPosition: reverse ? inside : outside,
+      requiredPositions: [worker, deposit, rally], exactRoutePositions: true
+    });
+    const prefix: string[] = [];
+    expect(connected(prefix)).toBe(true);
+    expect(connected(prefix, true)).toBe(true);
+    for (const tile of ["6,3", "6,7"]) {
+      prefix.push(tile);
+      expect(connected(prefix)).toBe(true);
+      expect(connected(prefix, true)).toBe(true);
+    }
+    // A temporary seal is rejected at that prefix even if a later removal restores the final graph.
+    expect(connected(["6,3", "6,5"])).toBe(false);
+    expect(connected(["6,3", "6,5"], true)).toBe(false);
+    expect(connected(["6,3", "6,7"])).toBe(true);
+  });
+
   it("WALL-01 moves an occupied opening without treating it as a terrain anchor", () => {
     const source = observation();
     const proposal = manager.propose(
