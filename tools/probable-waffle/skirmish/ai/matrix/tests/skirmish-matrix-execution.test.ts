@@ -3,11 +3,22 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { pnpmInvocation, requiresMultiplayerForRuntime } from "../skirmish-matrix-execution.ts";
+import { pnpmInvocation, requiresMultiplayerForRuntime, selectedRuntimeRows } from "../skirmish-matrix-execution.ts";
 import { planRuntimeExecutionShards } from "../skirmish-runtime-shards.ts";
 import { assembleRuntimeParts, writeRuntimePart } from "../../shared/transport/skirmish-ai-runtime-parts.ts";
 import { decodeRuntimeArtifact } from "../../shared/transport/skirmish-ai-runtime-artifact-codec.ts";
 import { workspaceRoot } from "../../shared/workspace-paths.ts";
+
+test("pure-only DBG-02 creates no browser worlds alone or alongside runtime cases", () => {
+  const fixtureDirectory = join(workspaceRoot, "tools/probable-waffle/skirmish/ai/testing/fixtures");
+  const manifest = JSON.parse(readFileSync(join(fixtureDirectory, "skirmish-scenario-manifest.json"), "utf8"));
+  const unitOnly = manifest.rows.find((row) => row.id === "DBG-02");
+  const runtime = manifest.rows.find((row) => row.id === "PRO-07");
+  assert.ok(unitOnly && runtime);
+  assert.deepEqual(selectedRuntimeRows([unitOnly], "both"), []);
+  assert.deepEqual(selectedRuntimeRows([unitOnly, runtime], "both"), [runtime]);
+  assert.deepEqual(selectedRuntimeRows([unitOnly, runtime], "pure"), []);
+});
 
 test("focused runtime selection can override a mixed fixture's peer requirement", () => {
   const fixture = { recipe: { requiresMultiplayer: true } };

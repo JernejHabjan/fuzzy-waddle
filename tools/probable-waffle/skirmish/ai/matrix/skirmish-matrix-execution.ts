@@ -31,16 +31,18 @@ import {
 } from "./skirmish-runtime-shards.ts";
 import { loadReviewedRuntimeBudgets, validateRuntimePreLaunchGuard } from "./skirmish-runtime-prelaunch-guard.ts";
 
+/** Pure-only rows do not create browser work, including within a mixed selection. */
+export function selectedRuntimeRows(rows, mode) {
+  return mode === "pure" ? [] : rows.filter((row) => row.drivers.includes("runtime") && runtimeFixtureReference(row));
+}
+
 export async function invokeSelectedHarness(input, context) {
   const { manifest, fixtureDirectory } = context;
   const requestedPure = input.mode !== "runtime";
-  const requestedRuntime = input.mode !== "pure";
   const pureRows = requestedPure
     ? input.rows.filter((row) => row.drivers.includes("pure") && pureFixtureReference(row, fixtureDirectory))
     : [];
-  const runtimeRows = requestedRuntime
-    ? input.rows.filter((row) => row.drivers.includes("runtime") && runtimeFixtureReference(row))
-    : [];
+  const runtimeRows = selectedRuntimeRows(input.rows, input.mode);
   // Validate the entire selection before any shard can start a browser host.
   if (runtimeRows.length) {
     const fixtures = runtimeRows.map((row) => readNativeScenarioFixture(fixtureDirectory, runtimeFixtureReference(row)));
