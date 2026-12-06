@@ -4,6 +4,7 @@ import { combatActor } from "../../../fixtures/tactics/ai-tactics-test-fixtures"
 import { createAiProductionPolicyFixture } from "../../../fixtures/production/ai-production-policy-fixture";
 import { createAiTestOwnedActor } from "../../../fixtures/coordination/ai-test-fixtures";
 import type { AiObservation } from "../../../../contracts/observation/ai-observation";
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 
 const builder = {
   ...createAiTestOwnedActor("field-builder"),
@@ -56,21 +57,28 @@ describe("economic placement scenario contracts", () => {
   it("PLACE-02 uses the nearer economic site when safe and an inner alternative when that site is exposed", () => {
     const f = createAiProductionPolicyFixture();
     if (!f.observation.map) throw new Error("missing_map");
+    const home = {
+      ...createAiTestOwnedActor("home"),
+      objectName: ObjectNames.Sandhold,
+      logicalPosition: { status: "known" as const, value: { x: -8, y: 0, z: 0 }, observedTick: 100 },
+      mainBuilding: { status: "known" as const, value: true, observedTick: 100 }
+    };
     const safe = {
       ...f.observation,
       tick: 100,
-      actors: [builder],
+      actors: [builder, home],
       map: { ...f.observation.map, constructionCells: [cell(2), cell(-5)] }
     };
     const choose = (world: AiObservation) =>
       selectConstructionPosition(world, builder, 1, 0, new Set(), 0, (candidate) =>
         aiEconomySiteSafety(world).positionSafe(candidate.position)
       );
+    expect(Math.abs(2 - home.logicalPosition.value.x)).toBeGreaterThan(Math.abs(-5 - home.logicalPosition.value.x));
     expect(choose(safe)).toEqual({ x: 2, y: 0, z: 0 });
     const hostile = { ...combatActor("visible-raider", "enemy", 7), observedTick: 100 };
     const exposed = {
       ...safe,
-      actors: [builder, hostile],
+      actors: [builder, home, hostile],
       threatSummary: {
         observedTick: 100,
         visibleEnemyActorIds: [hostile.actorId],
@@ -82,13 +90,13 @@ describe("economic placement scenario contracts", () => {
     const secondHostile = { ...combatActor("second-raider", "enemy", -10), observedTick: 100 };
     const bothExposed = {
       ...exposed,
-      actors: [builder, hostile, secondHostile],
+      actors: [builder, home, hostile, secondHostile],
       threatSummary: { ...exposed.threatSummary, visibleEnemyActorIds: [hostile.actorId, secondHostile.actorId] }
     };
     expect(choose(bothExposed)).toBeUndefined();
     const remembered = {
       ...exposed,
-      actors: [builder, { ...hostile, visibility: "last_seen" as const }]
+      actors: [builder, home, { ...hostile, visibility: "last_seen" as const }]
     };
     expect(choose(remembered)).toEqual({ x: 2, y: 0, z: 0 });
   });
