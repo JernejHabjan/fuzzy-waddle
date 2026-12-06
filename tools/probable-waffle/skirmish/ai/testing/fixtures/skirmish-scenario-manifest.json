@@ -446,7 +446,7 @@
       "group": "fortification",
       "fixture": "native/fortification/wall-01-useful-connected-defense-exploits-terrain-covers-assets-and-reduces-required-artificial-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json"
     },
     {
       "id": "WALL-02",
@@ -454,14 +454,14 @@
       "group": "fortification",
       "fixture": "native/fortification/wall-02-preserve-intentional-opening-and-access-through-every-construction-prefix-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json"
     },
     {
       "id": "WALL-03",
       "stages": [11, 13],
       "group": "fortification",
       "fixture": "native/fortification/wall-03-reachable-posts-legal-elevated-firing-and-marginal-tower-coverage-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -470,7 +470,7 @@
       "group": "fortification",
       "fixture": "native/fortification/wall-04-repair-rebuild-needed-nodes-and-reposition-defenders-or-abandon-invalid-perimeter-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json"
     },
     {
       "id": "WALL-05",
@@ -478,7 +478,7 @@
       "group": "fortification",
       "fixture": "native/fortification/wall-05-preserve-shore-egress-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json"
     },
     {
       "id": "FIGHT-01",
@@ -739,7 +739,7 @@
       "group": "fortification",
       "fixture": "native/fortification/h-27-planner-cannot-claim-sealed-defense-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json"
     },
     {
       "id": "H-28",
@@ -747,7 +747,7 @@
       "group": "fortification",
       "fixture": "native/fortification/h-28-cumulative-base-player-commitments-counted-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/fortification/focused-fortification-controls.json"
     },
     {
       "id": "H-29",

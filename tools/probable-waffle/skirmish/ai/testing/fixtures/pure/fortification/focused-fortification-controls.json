@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "WALL-01",
+    "WALL-02",
+    "WALL-03",
+    "WALL-04",
+    "WALL-05",
+    "H-27",
+    "H-28"
+  ],
+  "purpose": "Fortification planning and ownership controls.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "WALL-01",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Measured terrain-versus-freestanding connected length and applied prefix restriction"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-01/02 creates a deterministic bounded front with a permanently empty opening"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "WALL-01 moves an occupied opening without treating it as a terrain anchor"
+        }
+      ]
+    },
+    {
+      "scenarioId": "WALL-02",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Actual friendly and hostile traversal after each applied prefix"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-01/02 creates a deterministic bounded front with a permanently empty opening"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "WALL-02 requires the actual intended opening to remain passable rather than substituting a nearby cell"
+        }
+      ]
+    },
+    {
+      "scenarioId": "WALL-03",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Actual defender ascent and elevated damage with missing-stair control"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-03 records marginal tower coverage and only definition-supported target domains"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-targeting.spec.ts",
+          "title": "WALL-03 assigns reachable rampart posts while retaining a mobile reserve"
+        }
+      ]
+    },
+    {
+      "scenarioId": "WALL-04",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Original defender reposition and exactly charged repair or abandonment"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "H-28 reuses stable node effects and WALL-04 turns a missing finished node into one bounded repair"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-04 repairs a destroyed stair without recreating its retained connected component"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "WALL-04 preserves requested effect identities and the remaining graph across a JSON save/load boundary"
+        }
+      ]
+    },
+    {
+      "scenarioId": "WALL-05",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Applied shore egress and actual air-domain interaction"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "WALL-05 rejects a front that would consume a known shore staging lane"
+        }
+      ]
+    },
+    {
+      "scenarioId": "H-27",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Hostile traversal and unaffordable protection with measured marginal coverage"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "H-27 rejects an unanchored open-field wall that has no measured choke value"
+        }
+      ]
+    },
+    {
+      "scenarioId": "H-28",
+      "coverage": "owner_contract",
+      "setup": "Focused fortification owner inputs and controls",
+      "expected": "Retain the bound planning, access or ownership assertions",
+      "remaining": [
+        "Cumulative paid and waiting prefixes across changed plan identity and repair ownership"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
+          "title": "H-28 reuses stable node effects and WALL-04 turns a missing finished node into one bounded repair"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "H-28 deducts other-base commitments while admitting an affordable first construction stage"
+        }
+      ]
+    }
+  ]
+}

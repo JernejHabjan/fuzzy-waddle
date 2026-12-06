@@ -9,6 +9,7 @@ import { recoveryReservationsPureSelection } from "./recovery-reservations-pure-
 import { accessPureSelection } from "./access-pure-selection.ts";
 import { scoutingPureSelection } from "./scouting-pure-selection.ts";
 import { placementPureSelection } from "./placement-pure-selection.ts";
+import { fortificationPureSelection } from "./fortification-pure-selection.ts";
 import { pnpmInvocation } from "../shared/command-invocation.ts";
 import { readPureFixtureCase } from "../scenarios/validation/pure-fixture-cases.ts";
 import { pureFixtureReference, runtimeFixtureReference } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
@@ -172,6 +173,7 @@ export function invokeHarness(input, context) {
     accessPureSelection(input.rows, cases) ??
     scoutingPureSelection(input.rows, cases) ??
     placementPureSelection(input.rows, cases) ??
+    fortificationPureSelection(input.rows, cases) ??
     economyPureSelection(input.rows) ??
     productionPureSelection(input.rows) ??
     technologyPureSelection(input.rows) ??
