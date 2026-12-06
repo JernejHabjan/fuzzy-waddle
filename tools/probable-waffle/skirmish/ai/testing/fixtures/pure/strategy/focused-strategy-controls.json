@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "STRAT-01",
+    "STRAT-05",
+    "STRAT-06",
+    "STRAT-07",
+    "STRAT-08"
+  ],
+  "purpose": "Strategy decision owner controls.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "STRAT-01",
+      "coverage": "owner_contract",
+      "setup": "Focused strategic decision and matched evidence controls",
+      "expected": "Retain the bound strategic policy and mission assertions",
+      "remaining": [
+        "Applied defense, protected work and paid quiet economy with earned income"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-pressure-strategy-scenarios.spec.ts",
+          "title": "does not freeze home growth for enemy contact near an outbound military actor"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-pressure-strategy-scenarios.spec.ts",
+          "title": "diverts the 200-resource budget only for a visible local threat and resumes growth after pressure"
+        }
+      ]
+    },
+    {
+      "scenarioId": "STRAT-05",
+      "coverage": "owner_contract",
+      "setup": "Focused strategic decision and matched evidence controls",
+      "expected": "Retain the bound strategic policy and mission assertions",
+      "remaining": [
+        "Paid active mission reassessment, blocked and open physical withdrawal, future counter commitment"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-pressure-scenarios.spec.ts",
+          "title": "forms instead of launching into a newly visible superior guard force"
+        }
+      ]
+    },
+    {
+      "scenarioId": "STRAT-06",
+      "coverage": "owner_contract",
+      "setup": "Focused strategic decision and matched evidence controls",
+      "expected": "Retain the bound strategic policy and mission assertions",
+      "remaining": [
+        "Accepted and applied recovery or buildup expenditure"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-pressure-scenarios.spec.ts",
+          "title": "presses a ready force but recovers a depleted workforce without a time-only phase switch"
+        }
+      ]
+    },
+    {
+      "scenarioId": "STRAT-07",
+      "coverage": "owner_contract",
+      "setup": "Focused strategic decision and matched evidence controls",
+      "expected": "Retain the bound strategic policy and mission assertions",
+      "remaining": [
+        "Comparable expansion, breach, unfinished and defended options plus actual objective pressure"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-route-scenarios.spec.ts",
+          "title": "chooses a reachable worker ahead of a higher-value core behind unknown topology"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-route-scenarios.spec.ts",
+          "title": "retains the unknown core as a scouting fallback without launching a blind attack"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-route-scenarios.spec.ts",
+          "title": "does not turn an expired assembly deadline into a one-unit attack against a visible defender"
+        }
+      ]
+    },
+    {
+      "scenarioId": "STRAT-08",
+      "coverage": "owner_contract",
+      "setup": "Focused strategic decision and matched evidence controls",
+      "expected": "Retain the bound strategic policy and mission assertions",
+      "remaining": [
+        "Actual authoritative match victory and score, defended control and derived native deadlines"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-route-scenarios.spec.ts",
+          "title": "commits an immediate finishing attack when the core and sufficient ground force share a known route"
+        }
+      ]
+    }
+  ]
+}

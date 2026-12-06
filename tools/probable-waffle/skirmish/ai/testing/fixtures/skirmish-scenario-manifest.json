@@ -223,7 +223,7 @@
       "stages": [6, 9],
       "group": "strategy",
       "fixture": "native/strategy/pressure-budget-native-gameplay.json",
-      "authoredFixture": "pure/strategy/pressure-strategy-scenarios.json",
+      "authoredFixture": "pure/strategy/focused-strategy-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -255,7 +255,7 @@
       "stages": [6, 13, 14],
       "group": "strategy",
       "fixture": "native/strategy/strat-05-suspend-retarget-retreat-and-adjust-future-plan-runtime.json",
-      "authoredFixture": "pure/strategy/victory-route-scenarios.json",
+      "authoredFixture": "pure/strategy/focused-strategy-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -263,7 +263,7 @@
       "stages": [6, 7, 14],
       "group": "strategy",
       "fixture": "native/strategy/strat-06-different-state-driven-phases-pressure-buildup-versus-stabilize-recover-runtime.json",
-      "authoredFixture": "pure/strategy/victory-route-scenarios.json",
+      "authoredFixture": "pure/strategy/focused-strategy-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -271,7 +271,7 @@
       "stages": [9, 13],
       "group": "strategy",
       "fixture": "native/strategy/strat-07-exploit-a-safe-high-value-opportunity-with-an-appropriate-force-runtime.json",
-      "authoredFixture": "pure/strategy/victory-route-scenarios.json",
+      "authoredFixture": "pure/strategy/focused-strategy-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -279,7 +279,7 @@
       "stages": [9, 13],
       "group": "strategy",
       "fixture": "native/strategy/strat-08-choose-finishing-objective-and-complete-ordinary-victory-score-path-runtime.json",
-      "authoredFixture": "pure/strategy/victory-route-scenarios.json",
+      "authoredFixture": "pure/strategy/focused-strategy-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
