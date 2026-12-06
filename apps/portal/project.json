@@ -7,9 +7,19 @@
   "tags": ["scope:portal", "type:app"],
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
-      "dependsOn": ["assets-check"],
+      "executor": "@angular/build:application",
+      "inputs": [
+        "portalProduction",
+        "^portalProduction",
+        "buildPackageManager",
+        {
+          "json": "{workspaceRoot}/package.json",
+          "fields": ["version", "browserslist", "type", "imports", "sideEffects"]
+        }
+      ],
+      "dependsOn": ["assets-check", "trump-defense-lines"],
       "outputs": ["{workspaceRoot}/dist/apps/portal"],
+      "defaultConfiguration": "production",
       "options": {
         "outputPath": {
           "base": "dist/apps/portal",
@@ -17,7 +27,7 @@
         },
         "index": "apps/portal/src/index.html",
         "browser": "apps/portal/src/main.ts",
-        "polyfills": ["libs/platform/game-host/src/lib/angular/polyfills.ts", "@angular/localize/init"],
+        "polyfills": ["@angular/localize/init"],
         "tsConfig": "apps/portal/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
@@ -53,6 +63,11 @@
             "glob": "**/*",
             "input": "libs/games/probable-waffle/phaser/src/assets",
             "output": "assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/games/trump-defense/interface/src/assets",
+            "output": "assets"
           }
         ],
         "styles": ["libs/platform/game-host/src/styles/styles.scss"],
@@ -77,8 +92,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "1.5mb",
-              "maximumError": "2mb"
+              "maximumWarning": "1mb",
+              "maximumError": "1.25mb"
             },
             {
               "type": "anyComponentStyle",
@@ -98,14 +113,65 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true,
-          "namedChunks": true
+          "namedChunks": true,
+          "assets": [
+            "apps/portal/src/assets",
+            "apps/portal/src/manifest.webmanifest",
+            {
+              "glob": "favicon.ico",
+              "input": "libs/platform/game-host/src/assets",
+              "output": "."
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/platform/game-host/src/assets",
+              "output": "assets",
+              "ignore": [
+                "favicon.ico"
+              ]
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/games/dungeon-crawler/gameplay/src/assets",
+              "output": "assets"
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/games/fly-squasher/gameplay/src/assets",
+              "output": "assets"
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/games/little-muncher/gameplay/src/assets",
+              "output": "assets"
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/games/probable-waffle/phaser/src/assets",
+              "output": "assets"
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/games/trump-defense/interface/src/assets",
+              "output": "assets"
+            },
+            {
+              "glob": "*.json",
+              "input": "tmp/ai-scenario-browser",
+              "output": "dev/ai-scenarios"
+            }
+          ]
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
-      "executor": "@angular-devkit/build-angular:dev-server",
-      "dependsOn": ["assets-check"],
+      "executor": "@angular/build:dev-server",
+      "dependsOn": ["assets-check", "prepare-ai-scenario-browser"],
+      "defaultConfiguration": "development",
+      "continuous": true,
+      "options": {
+        "proxyConfig": "apps/portal/proxy.conf.json"
+      },
       "configurations": {
         "production": {
           "buildTarget": "portal:build:production"
@@ -113,12 +179,13 @@
         "development": {
           "buildTarget": "portal:build:development"
         }
-      },
-      "defaultConfiguration": "development",
+      }
+    },
+    "prepare-ai-scenario-browser": {
+      "executor": "nx:run-commands",
       "options": {
-        "proxyConfig": "apps/portal/proxy.conf.json"
-      },
-      "continuous": true
+        "command": "node tools/probable-waffle/skirmish/ai/cli/prepare-scenario-browser.ts"
+      }
     },
     "assets-check": {
       "executor": "nx:run-commands",
@@ -128,8 +195,15 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "trump-defense-lines": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node tools/ci/check-trump-defense-ts-length.mjs",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "extract-i18n": {
-      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "executor": "@angular/build:extract-i18n",
       "options": {
         "buildTarget": "portal:build"
       }
