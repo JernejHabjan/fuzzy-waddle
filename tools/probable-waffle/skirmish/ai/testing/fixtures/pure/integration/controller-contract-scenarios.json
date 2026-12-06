@@ -88,6 +88,10 @@
       "tests": [
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pipeline.spec.ts",
+          "title": "SCOUT-02 retains the last sighting at the memory boundary and expires it on the next tick"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pipeline.spec.ts",
           "title": "decays remembered evidence without creating another sighting"
         },
         {
@@ -907,6 +911,10 @@
       "expected": "Retire stale objective and search another legal frontier",
       "remaining": ["Native exploration proves the region vacated without hidden current contact"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pipeline.spec.ts",
+          "title": "SCOUT-02 retains the last sighting at the memory boundary and expires it on the next tick"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-manager.spec.ts",
           "title": "retires an old last-seen objective and sends a bounded scout to the next frontier"
