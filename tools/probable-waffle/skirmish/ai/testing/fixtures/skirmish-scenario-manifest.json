@@ -327,7 +327,7 @@
       "stages": [8, 9, 14],
       "group": "access",
       "fixture": "native/access/domain-01-no-naval-demand-solely-from-water-existence-runtime.json",
-      "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
+      "authoredFixture": "pure/access/coastal-demand-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -335,7 +335,7 @@
       "stages": [8, 9, 14],
       "group": "access",
       "fixture": "native/access/domain-02-select-mission-specific-useful-fleet-runtime.json",
-      "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
+      "authoredFixture": "pure/access/coastal-demand-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {

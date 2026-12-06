@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "DOMAIN-01",
+    "DOMAIN-02"
+  ],
+  "purpose": "Coastal demand decision controls; native effects and land-work continuation remain separate obligations.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "DOMAIN-01",
+      "coverage": "owner_contract",
+      "setup": "Known shoreline and naval-capable producer with no observed objective; matched visible coastal objective",
+      "expected": "No water-control demand or boat production solely from water; confirmed coastal evidence admits a boat",
+      "remaining": [
+        "Independent useful land work while water is irrelevant"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control"
+        }
+      ]
+    },
+    {
+      "scenarioId": "DOMAIN-02",
+      "coverage": "owner_contract",
+      "setup": "Naval-capable producer, known shoreline and visible coastal objective across evidence evaluations",
+      "expected": "Confirmed coastal evidence admits bounded boat production",
+      "remaining": [
+        "Intercept, escort, disconnected water and missing capability controls; paid ship and actual mission effect"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control"
+        }
+      ]
+    }
+  ]
+}

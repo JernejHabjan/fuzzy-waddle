@@ -472,7 +472,7 @@ describe("AiAdaptationManager", () => {
     expect(second.statePatch?.adaptation?.lastTransitionTick).toBe(100);
   });
 
-  it("DOMAIN-02 treats a visible valuable shoreline objective as evidence for bounded naval control", () => {
+  it("DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control", () => {
     const base = createAiTestObservation();
     const access = buildAiAccessGraph({
       generation: 1,
@@ -585,6 +585,14 @@ describe("AiAdaptationManager", () => {
       ...initial,
       opening: { ...initial.opening, archetypeId: "opening:1:naval" }
     };
+
+    // The identical known shoreline without an enemy objective must not create fleet demand.
+    const waterOnly = navalManager.propose({ ...makeObservation(100), actors: [main] }, initial);
+    expect(waterOnly.intents.some((intent) => intent.kind === "produce" && intent.objectName === ObjectNames.VikingBoat))
+      .toBe(false);
+    expect(waterOnly.statePatch?.adaptationDemands ?? []).not.toContainEqual(
+      expect.objectContaining({ demandId: "demand:adapt:water_control" })
+    );
 
     const noObjective = navalManager.propose({ ...makeObservation(100), actors: [main] }, navalOpening);
     expect(noObjective.statePatch?.openingArchetypeId).toBeUndefined();
