@@ -13,7 +13,7 @@
       "setup": "Preexisting causal state at the affected boundary",
       "expected": "Preserve bound isolation or state continuation assertions",
       "remaining": [
-        "Invalid cost, debug and mandatory-failure controls; original receipt drain and real duty progress"
+        "Original native receipt drain and real duty progress through faults; fixture-injected actual planner/debug faults"
       ],
       "tests": [
         {
@@ -23,6 +23,22 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
           "title": "rejects invalid utility before it can rank as a winner"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "H-30 rejects an invalid cost without discarding another manager's valid work"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/arbitration/tests/ai-optional-boundaries.spec.ts",
+          "title": "preserves retry age across serialized continuation, skips cooldown, then records real recovery"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/arbitration/tests/ai-optional-boundaries.spec.ts",
+          "title": "a diagnostic exception cannot discard accepted work or poison mandatory authority"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/arbitration/tests/ai-optional-boundaries.spec.ts",
+          "title": "mandatory corruption is never converted into an empty optional proposal"
         }
       ]
     },

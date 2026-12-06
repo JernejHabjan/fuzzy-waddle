@@ -403,6 +403,25 @@ describe("PureAiBrain", () => {
     ]);
   });
 
+  it("H-30 rejects an invalid cost without discarding another manager's valid work", () => {
+    const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+    const state = createAiBrainState({
+      playerNumber: 1, faction: FactionType.Tivara, profile, tick: 0, archetypeId: "balanced"
+    });
+    const invalid = new DummyManager([stopIntent("invalid-cost", 1000, "worker-1", -1)]);
+    const valid = new DummyManager([stopIntent("valid-cost", 900, "worker-1", 1)]);
+    const manager = (id: string, subject: DummyManager): AiProposalManager => ({
+      managerId: id,
+      propose: () => ({ ...subject.propose(), managerId: id })
+    });
+    const result = new PureAiBrain(profile, [manager("invalid-cost", invalid), manager("valid-cost", valid)])
+      .step(createAiTestObservation(), state, []);
+    expect(result.acceptedIntents.map((intent) => intent.intentId)).toEqual(["intent:valid-cost"]);
+    expect(result.nextState.scheduler.boundaryFaults).toContainEqual(
+      expect.objectContaining({ owner: "invalid-cost", failures: 1 })
+    );
+  });
+
   it("does not reacquire a live physical claim from the same plan on the next decision", () => {
     const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
     const state = createAiBrainState({
