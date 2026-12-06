@@ -888,11 +888,15 @@
       "coverage": "owner_contract",
       "setup": "Connected region with corridor narrower than the requested formation",
       "expected": "Reject impossible clearance while admitting a single-tile mover",
-      "remaining": ["Native formation traversal and bounded alternate/failure"],
+      "remaining": ["Native formation traversal and native bounded alternate/failure"],
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/access/tests/ai-access-graph.spec.ts",
           "title": "rejects a wide formation at a narrow connected corridor but admits a single-tile mover"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/access/tests/ai-access-graph.spec.ts",
+          "title": "H-21 uses a wide alternate when the direct corridor cannot clear the footprint"
         }
       ]
     },

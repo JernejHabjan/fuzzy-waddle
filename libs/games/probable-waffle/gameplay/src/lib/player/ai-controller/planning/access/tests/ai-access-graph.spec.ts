@@ -195,6 +195,38 @@ describe("AI access graph", () => {
     );
   });
 
+  it("H-21 uses a wide alternate when the direct corridor cannot clear the footprint", () => {
+    const makeCell = (x: number, y: number, clearance: number, groundNeighborKeys: string[]): AiAccessCell => ({
+      x, y, clearance, groundNeighborKeys, ground: true, water: false, elevation: 0, knowledge: "known_static"
+    });
+    const endpoints = [
+      makeCell(0, 0, 2, ["1,0", "0,1"]),
+      makeCell(1, 0, 1, ["0,0", "2,0"]),
+      makeCell(2, 0, 2, ["1,0", "2,1"])
+    ];
+    const alternate = [
+      makeCell(0, 1, 2, ["0,0", "1,1"]),
+      makeCell(1, 1, 2, ["0,1", "2,1"]),
+      makeCell(2, 1, 2, ["1,1", "2,0"])
+    ];
+    const evaluate = (input: readonly AiAccessCell[]) => {
+      const graph = build(input);
+      const fromNodeId = graph.groundNodeByTileKey.get("0,0");
+      const toNodeId = graph.groundNodeByTileKey.get("2,0");
+      if (!fromNodeId || !toNodeId) throw new Error("clearance_endpoints_missing");
+      return queryAiAccessRoute(graph.graph, {
+        queryId: "query:wide-alternate", kind: "movement", fromNodeId, toNodeId,
+        capabilities: {
+          moverDomains: ["ground"], targetDomains: [], waterTransportSeats: 0, airTransportSeats: 0,
+          requiredPassengerSeats: 1, requiredClearance: 2
+        },
+        firingNodeIds: []
+      });
+    };
+    expect(evaluate([...endpoints, ...alternate])).toEqual(expect.objectContaining({ kind: "direct" }));
+    expect(evaluate(endpoints)).toEqual(expect.objectContaining({ kind: "impossible", reason: "insufficient_clearance" }));
+  });
+
   it("keeps one-way ground height transitions directional", () => {
     const ramp = build([
       {
