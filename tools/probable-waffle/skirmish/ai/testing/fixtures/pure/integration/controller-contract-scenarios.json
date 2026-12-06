@@ -378,7 +378,7 @@
       "coverage": "owner_contract",
       "setup": "Lost target or failed physical route and dated recovery episode",
       "expected": "Release invalid pursuit and retain bounded recovery ownership",
-      "remaining": ["Stun/slow durations, disconnected native retreat and actual wall blocker variants"],
+      "remaining": ["Actual resumed motion or damage after faction-supported status expiry; disconnected native retreat and wall blocker variants"],
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-targeting.spec.ts",
@@ -387,6 +387,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-recovery-manager.spec.ts",
           "title": "WALL-04/DOMAIN-04/FIGHT-05 preserves recovery as a bounded state instead of teleporting or deleting actors"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-targeting.spec.ts",
+          "title": "FIGHT-05 releases a stale mobile target at the first tick beyond its original pursuit boundary"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/status-effect/tests/status-effect-component.spec.ts",
+          "title": "FIGHT-05 keeps shipped freeze and slow effects until their exact simulation expiry"
         }
       ]
     },
