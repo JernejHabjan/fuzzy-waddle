@@ -1,4 +1,5 @@
 import type { AiBrainState } from "../../../../contracts/state/ai-state-contracts";
+import type { AiIntent } from "../../../../contracts/commands/ai-intent";
 
 import {
   combatActor,
@@ -36,6 +37,30 @@ describe("AiTacticsManager", () => {
         tactics: expect.objectContaining({ script: "land_regroup" })
       })
     );
+  });
+
+  it("H-23 keeps an absent optional member from blocking the ready core at the original assembly boundary", () => {
+    const core = [combatActor("core-a", "self", 1, "ground", 1000, { damage: 100 }),
+      combatActor("core-b", "self", 2, "ground", 1000, { damage: 100 })];
+    const enemy = combatActor("enemy", "enemy", 4, "ground", 1000, { damage: 1 });
+    const mission = { ...squad("squad:attack", "attack", ["core-a", "core-b", "optional-lost"]),
+      objectiveId: enemy.actorId };
+    if (!mission.lifecycle) throw new Error("assembly_deadline_missing");
+    const due = mission.lifecycle.assemblyDeadline.dueTick;
+    const state = fixtureState([mission]);
+    for (const tick of [due - 1, due]) {
+      const proposal = manager.propose(observation([...core, enemy], tick), state);
+      const updated = proposal.statePatch?.squadUpdates?.find((entry) => entry.squadId === mission.squadId);
+      expect(updated?.actorIds).toEqual(["core-a", "core-b"]);
+      expect(updated?.lifecycle?.assemblyDeadline.dueTick).toBe(due);
+      expect(updated?.state).toBe("engage");
+      const attacks = proposal.intents.filter((intent): intent is Extract<AiIntent, { kind: "attack" }> =>
+        intent.kind === "attack" && intent.targetActorId === enemy.actorId
+      );
+      expect(attacks.length).toBeGreaterThan(0);
+      expect(attacks.flatMap((intent) => intent.actorIds)).not.toContain("optional-lost");
+      expect(attacks.flatMap((intent) => intent.actorIds).every((id) => ["core-a", "core-b"].includes(id))).toBe(true);
+    }
   });
 
   it("C-06 makes a bounded decision at the assembly deadline and recovers at the effect deadline", () => {

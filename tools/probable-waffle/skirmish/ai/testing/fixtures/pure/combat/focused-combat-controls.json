@@ -127,10 +127,10 @@
     {
       "scenarioId": "H-23",
       "coverage": "owner_contract",
-      "setup": "Focused combat decision and causal episode",
+      "setup": "Ready combat core and absent optional member at the original assembly boundary; indispensable transport cargo and boarding timeout controls",
       "expected": "Retain the bound mission, targeting or transport owner assertions",
       "remaining": [
-        "Original squad assembly due boundary and actor-linked applied mission dispatch"
+        "Actor-linked applied mission dispatch and late rather than absent squad member control"
       ],
       "tests": [
         {
@@ -148,6 +148,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
           "title": "H-23 gives each actor one primary owner and releases an absent straggler"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-deadlines.spec.ts",
+          "title": "H-23 keeps an absent optional member from blocking the ready core at the original assembly boundary"
         }
       ]
     },
