@@ -645,6 +645,17 @@ describe("AiAdaptationManager", () => {
     expect(second.statePatch?.adaptationDemands).toContainEqual(
       expect.objectContaining({ demandId: "demand:adapt:water_control", desired: 1 })
     );
+    const unsupported = new AiAdaptationManager(profile, () => ({
+      ...navalCatalog,
+      entries: navalCatalog.entries.filter((entry) => entry.sourceObjectName !== ObjectNames.VikingBoat)
+    })).propose(makeObservation(140), {
+      ...initial,
+      economyProduction: { ...initial.economyProduction, adaptation: firstAdaptation }
+    });
+    expect(unsupported.intents.some((intent) =>
+      intent.kind === "produce" &&
+      (intent.objectName === ObjectNames.CommonBoat || intent.objectName === ObjectNames.VikingBoat)
+    )).toBe(false);
     const supportedNavalOpening = navalManager.propose(makeObservation(140), {
       ...navalOpening,
       economyProduction: { ...navalOpening.economyProduction, adaptation: firstAdaptation }

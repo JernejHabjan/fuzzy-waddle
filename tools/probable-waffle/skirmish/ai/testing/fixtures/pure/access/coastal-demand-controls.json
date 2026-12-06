@@ -33,7 +33,7 @@
       "setup": "Naval-capable producer, known shoreline and visible coastal objective across evidence evaluations",
       "expected": "Confirmed coastal evidence admits bounded boat production",
       "remaining": [
-        "Intercept, escort, disconnected water and missing capability controls; paid ship and actual mission effect",
+        "Intercept, escort and disconnected water controls; paid ship and actual mission effect",
         "Reconcile design naval faction/producer assumptions with both faction dock definitions and native projection before enabling a world"
       ],
       "tests": [
