@@ -286,6 +286,22 @@ test("Lifecycle legacy worlds fail closed in a mixed selection", () => {
   }
 });
 
+test("Debug selections fail closed until reviewed; DBG-02 has no browser fixture", () => {
+  const allowed = loadScenario("PRO-07");
+  for (let index = 1; index <= 6; index++) {
+    const id = `DBG-${String(index).padStart(2, "0")}`;
+    const { row, fixture } = loadScenario(id);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({
+        rows: [allowed.row, row], fixtures: fixture ? [allowed.fixture, fixture] : [allowed.fixture], reviewedBudgets
+      }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+    if (id === "DBG-02") assert.equal(fixture, null);
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));
