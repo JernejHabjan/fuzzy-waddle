@@ -69,12 +69,11 @@ export const ankGuardDefinition = {
     },
     research: {
       availableResearch: [
+        ResearchType.TivaraMacemanUpgradeLevel2,
         ResearchType.FirestormSpell,
         ResearchType.FrostNovaSpell,
         ResearchType.WendigoBranches,
-        ResearchType.HealingRainSpell,
-        ResearchType.CommonBoatUpgradeLevel2,
-        ResearchType.VikingBoatUpgradeLevel2
+        ResearchType.HealingRainSpell
       ]
     },
     queue: {

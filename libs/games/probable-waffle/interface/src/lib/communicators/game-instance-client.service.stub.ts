@@ -13,12 +13,13 @@ import {
   type ProbableWaffleGameStateData
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { GameInstanceId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
-import { Observable, Subject } from "rxjs";
+import { NEVER, Observable, Subject } from "rxjs";
 import { type GameInstanceClientServiceInterface } from "./game-instance-client.service.interface";
 import type { MatchmakingOptions } from "../gui/online/matchmaking/matchmaking-options";
 
 export const gameInstanceClientServiceStub = {
   gameInstance: undefined as ProbableWaffleGameInstance | undefined,
+  lobbyStateChanges: NEVER,
   gameInstanceToGameComponentCommunicator: new Subject<"refresh">(),
   get currentGameInstanceId(): string | null {
     return null;
@@ -27,8 +28,8 @@ export const gameInstanceClientServiceStub = {
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
     type: ProbableWaffleGameInstanceType
-  ): Promise<void> {
-    this.gameInstance = new ProbableWaffleGameInstance({
+  ): Promise<ProbableWaffleGameInstance> {
+    const instance = new ProbableWaffleGameInstance({
       gameInstanceMetadataData: {
         name,
         createdBy: "1",
@@ -52,6 +53,8 @@ export const gameInstanceClientServiceStub = {
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
+    this.gameInstance = instance;
+    return instance;
   },
   async stopGameInstance(): Promise<void> {
     return Promise.resolve();
@@ -73,11 +76,11 @@ export const gameInstanceClientServiceStub = {
   },
   async gameModeChanged(
     property: ProbableWaffleDataChangeEventProperty<ProbableWaffleGameModeData>,
-    gameModeData: ProbableWaffleGameModeData
+    gameModeData: Partial<ProbableWaffleGameModeData>
   ): Promise<void> {
     return Promise.resolve();
   },
-  async playerSlotOpened(playerDefinition: PositionPlayerDefinition): Promise<void> {
+  async playerSlotOpened(playerDefinition?: PositionPlayerDefinition): Promise<void> {
     return Promise.resolve();
   },
   async removePlayer(playerNumber: PlayerNumber): Promise<void> {
