@@ -1,6 +1,15 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "DOMAIN-01",
+    "DOMAIN-02",
+    "DOMAIN-03",
+    "DOMAIN-04",
+    "DOMAIN-05",
+    "DOMAIN-06",
+    "H-19",
+    "H-20",
+    "H-21",
     "H-01",
     "H-02",
     "H-03",
@@ -22,6 +31,15 @@
     "H-10"
   ],
   "scenarios": {
+    "DOMAIN-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "DOMAIN-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "DOMAIN-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "DOMAIN-04": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "DOMAIN-05": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "DOMAIN-06": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "H-19": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "H-20": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
+    "H-21": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
     "H-01": {
       "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {},
       "deferredReason": "persistent world requires applied attack, escalation, door application, path, weapon and capture bounds",

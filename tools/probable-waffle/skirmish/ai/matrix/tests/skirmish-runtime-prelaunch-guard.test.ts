@@ -168,6 +168,29 @@ test("reviewed recovery and reservation legacy requests fail before launch, incl
   }
 });
 
+test("Access legacy worlds cannot launch until their own bounds are reviewed", () => {
+  const allowed = loadScenario("PRO-07");
+  for (const id of ["DOMAIN-01", "DOMAIN-02", "DOMAIN-05", "DOMAIN-06", "H-19", "H-20"]) {
+    const { row, fixture } = loadScenario(id);
+    assert.ok(fixture);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [allowed.row, row], fixtures: [allowed.fixture, fixture], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+    const oversized = structuredClone(fixture);
+    oversized.recipe.variants[0].checkpointTicks = [20000];
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [row], fixtures: [oversized], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+  }
+  assert.throws(
+    () => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07", "UNKNOWN"], [allowed.fixture]),
+    /prelaunch_unknown_scenario:UNKNOWN/
+  );
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));
