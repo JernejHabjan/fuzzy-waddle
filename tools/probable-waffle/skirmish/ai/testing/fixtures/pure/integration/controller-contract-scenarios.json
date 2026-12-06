@@ -1012,10 +1012,10 @@
     },
     {
       "scenarioId": "DBG-02",
-      "coverage": "owner_contract",
+      "coverage": "scenario_contract",
       "setup": "Saved why-not answers for evaluated and missing subjects",
       "expected": "Distinguish recorded statuses and honest absence without mutating planner data",
-      "remaining": ["Projection/UI-to-real-rejection/unresolved command integration"],
+      "remaining": [],
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/coordination/tests/ai-controller-contract-scenarios.spec.ts",

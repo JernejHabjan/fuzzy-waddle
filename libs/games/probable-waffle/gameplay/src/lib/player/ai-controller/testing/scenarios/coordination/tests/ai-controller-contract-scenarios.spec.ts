@@ -628,6 +628,7 @@ describe("difficulty and debug scenario contracts", () => {
     ];
     const snapshot = { ...base, whyNot };
     const before = JSON.stringify(snapshot);
+    const plannerBefore = JSON.stringify(f.state);
     for (const record of whyNot) expect(findAiWhyNotExplanation(snapshot, record.subjectId)).toEqual(record);
     expect(findAiWhyNotExplanation(snapshot, "never-recorded")).toEqual({
       subjectId: "never-recorded",
@@ -635,6 +636,7 @@ describe("difficulty and debug scenario contracts", () => {
       reason: null
     });
     expect(JSON.stringify(snapshot)).toBe(before);
+    expect(JSON.stringify(f.state)).toBe(plannerBefore);
   });
 
   it("DBG-03 preserves the fortification proposal reason when no graph is justified", () => {

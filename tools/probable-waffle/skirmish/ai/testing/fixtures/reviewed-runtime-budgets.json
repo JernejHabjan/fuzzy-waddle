@@ -113,7 +113,7 @@
     "C-05": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Classic RTS proof and native milestone bounds not yet reviewed" },
     "C-06": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Classic RTS proof and native milestone bounds not yet reviewed" },
     "DBG-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Debug proof and native milestone bounds not yet reviewed" },
-    "DBG-02": { "drivers": ["pure"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Debug proof and native milestone bounds not yet reviewed" },
+    "DBG-02": { "drivers": ["pure"], "expectedBrowserWorlds": 0, "variants": {} },
     "DBG-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Debug proof and native milestone bounds not yet reviewed" },
     "DBG-04": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Debug proof and native milestone bounds not yet reviewed" },
     "DBG-05": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Debug proof and native milestone bounds not yet reviewed" },
