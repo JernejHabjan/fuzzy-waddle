@@ -247,13 +247,7 @@ describe("native static path execution/recovery extraction", () => {
       return true;
     });
     await expect(
-      f.execution.moveAlongPathByFollowingPreCalculatedStaticPath(
-        [tile],
-        { onComplete },
-        undefined,
-        context,
-        completion
-      )
+      f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([tile], { onComplete }, undefined, context, completion)
     ).rejects.toThrow("Movement reached fallback instead of destination");
     expect(onComplete).not.toHaveBeenCalled();
     expect(callers.map((caller) => caller?.stage)).toEqual(["repath", "repath", "repath", "fallback", "fallback"]);
@@ -291,8 +285,7 @@ describe("native static path execution/recovery extraction", () => {
     f.occupancy.getDynamicBlockersForActor
       .mockReturnValueOnce([{ tile: { x: 2, y: 0 }, heightLayer: 0 }])
       .mockReturnValue([]);
-    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers
-      .mockResolvedValueOnce(null)
+    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockResolvedValueOnce(null)
       .mockResolvedValue([{ x: 0, y: 0 }, candidate]);
     const search = f.execution as unknown as {
       findReachableFallbackTile(destination: Vector2Simple): Promise<Vector2Simple | undefined>;

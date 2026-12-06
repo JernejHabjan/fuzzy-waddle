@@ -3,11 +3,7 @@ import type { PathMoveConfig } from "@fuzzy-waddle/probable-waffle-gameplay/enti
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import { getActorComponent } from "../../data/actor-component";
-import {
-  getGameObjectCurrentTile,
-  isGameObjectActiveInActiveScene,
-  isSceneActive
-} from "../../data/game-object-helper";
+import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene, isSceneActive } from "../../data/game-object-helper";
 import { MovementStepBlockedError } from "./movement-step-blocked-error";
 import { MovementRouteBlockedError } from "./movement-route-blocked-error";
 import { findStaticallyBlockedRouteTile } from "./movement-route-validation";
@@ -205,28 +201,14 @@ export class MovementPathExecution {
           // Continue with the bounded repath budget for the original destination.
         }
         this.ensureCurrent(recoveryState.generation);
-        const recovered = await this.repathToDestination(
-          finalDestination,
-          config,
-          recoveryState,
-          queryContext,
-          "repath",
-          completion
-        );
+        const recovered = await this.repathToDestination(finalDestination, config, recoveryState, queryContext, "repath", completion);
         if (recovered) return;
       }
     }
 
     if (recoveryState.repathAttempts < BLOCKED_STEP_MAX_REPATH_ATTEMPTS) {
       recoveryState.repathAttempts++;
-      const recovered = await this.repathToDestination(
-        finalDestination,
-        config,
-        recoveryState,
-        queryContext,
-        "repath",
-        completion
-      );
+      const recovered = await this.repathToDestination(finalDestination, config, recoveryState, queryContext, "repath", completion);
       if (recovered) return;
     }
 
@@ -396,13 +378,7 @@ export class MovementPathExecution {
     if (!newPath || !newPath.length) return false;
     completion?.destination(newPath[newPath.length - 1], queryStage === "fallback");
     newPath.shift();
-    await this.moveAlongPathByFollowingPreCalculatedStaticPath(
-      newPath,
-      config,
-      recoveryState,
-      queryContext,
-      completion
-    );
+    await this.moveAlongPathByFollowingPreCalculatedStaticPath(newPath, config, recoveryState, queryContext, completion);
     return true;
   }
 
@@ -523,24 +499,14 @@ export class MovementPathExecution {
   ): Promise<void> {
     const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
     const heightLayer = this.runtime.navigationService?.getNavigableHeightAtTile(fallbackTile) ?? 0;
-    const footprint = this.runtime.movementOccupancyService?.getActorFootprintAtTile(
-      this.runtime.gameObject,
-      fallbackTile
-    );
+    const footprint = this.runtime.movementOccupancyService?.getActorFootprintAtTile(this.runtime.gameObject, fallbackTile);
     if (actorId && footprint) {
       this.runtime.movementOccupancyService?.releaseDestination(actorId);
       this.runtime.movementOccupancyService?.reserveDestination(actorId, footprint, heightLayer);
     }
     // Reserve the escape slot before repathing so another actor cannot claim it
     // while this unit is recalculating its route.
-    const recovered = await this.repathToDestination(
-      fallbackTile,
-      config,
-      recoveryState,
-      queryContext,
-      "fallback",
-      completion
-    );
+    const recovered = await this.repathToDestination(fallbackTile, config, recoveryState, queryContext, "fallback", completion);
     if (!recovered) {
       throw new Error("Failed to repath to fallback destination");
     }
