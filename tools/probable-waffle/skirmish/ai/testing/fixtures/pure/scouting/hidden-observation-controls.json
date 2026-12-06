@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "SCOUT-05"
+  ],
+  "purpose": "Fair observation and committed decision owner controls.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "SCOUT-05",
+      "coverage": "owner_contract",
+      "setup": "Identical permitted inputs and visible-contact control; owned vision projection",
+      "expected": "Identical committed decisions until permitted sight changes; visible enemies follow owned vision",
+      "remaining": [
+        "Pair actual production projections with different hidden positions and compare observation and committed decision digests"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "SCOUT-05 commits identical exact intents from identical permitted inputs, then responds to a real sighting"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pending-order.spec.ts",
+          "title": "projects exact visible enemies from each owned actor's vision source"
+        }
+      ]
+    }
+  ]
+}

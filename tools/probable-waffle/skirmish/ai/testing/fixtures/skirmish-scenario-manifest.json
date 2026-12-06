@@ -215,7 +215,7 @@
       "stages": [4, 9, 14],
       "group": "scouting",
       "fixture": "native/scouting/hidden-state-native-gameplay.json",
-      "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
+      "authoredFixture": "pure/scouting/hidden-observation-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
