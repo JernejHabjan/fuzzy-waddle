@@ -12,7 +12,7 @@
       "setup": "Boat, assigned passengers, landing and mission handoff",
       "expected": "Release passenger and transport ownership after the original unload episode",
       "remaining": [
-        "Actual passenger reassignment, source-linked post-unload income and boat next-mission service on a supported island map"
+        "Actual worker reassignment, source-linked post-unload income and boat next-mission service on a supported island map"
       ],
       "tests": [
         {
@@ -22,6 +22,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-island-establishment.spec.ts",
           "title": "does not invent offshore knowledge, take healthy busy builders or leave useful mainland income"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-deadlines.spec.ts",
+          "title": "H-29 leaves passengers under transport authority until the explicit squad handoff"
         }
       ]
     }
