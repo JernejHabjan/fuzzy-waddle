@@ -20,6 +20,7 @@ describe("getCurrentPlayerNumber", () => {
         user: { userId: null, playerNumber: 1 },
         gameInstance: {
           gameInstanceMetadata: { data: { type: ProbableWaffleGameInstanceType.Skirmish } },
+          isSpectator: () => false,
           players: [
             {
               playerNumber: 1,
