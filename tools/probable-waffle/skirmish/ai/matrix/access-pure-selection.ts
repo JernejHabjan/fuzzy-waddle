@@ -1,4 +1,4 @@
-const ids = new Set(["DOMAIN-01", "DOMAIN-02", "DOMAIN-03", "DOMAIN-04", "DOMAIN-05", "H-19", "H-20", "H-21"]);
+const ids = new Set(["DOMAIN-01", "DOMAIN-02", "DOMAIN-03", "DOMAIN-04", "DOMAIN-05", "DOMAIN-06", "H-19", "H-20", "H-21"]);
 
 /** Select each bound owner control by both source file and test title. */
 export function accessPureSelection(rows, cases) {

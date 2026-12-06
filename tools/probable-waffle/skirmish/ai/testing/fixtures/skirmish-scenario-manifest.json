@@ -373,7 +373,7 @@
       "stages": [8, 13],
       "group": "access",
       "fixture": "native/access/defense-native-gameplay.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/access/air-defense-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {

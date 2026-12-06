@@ -25,5 +25,6 @@ test("unbound or repeated access IDs fail closed", () => {
   assert.throws(() => accessPureSelection([{ id: "DOMAIN-01" }], []), /cannot_expand_unbound/);
   assert.throws(() => accessPureSelection([{ id: "DOMAIN-01" }, { id: "DOMAIN-01" }], [cases[0], cases[0]]),
     /cannot_expand_unbound/);
-  assert.equal(accessPureSelection([{ id: "DOMAIN-06" }], []), null);
+  assert.throws(() => accessPureSelection([{ id: "DOMAIN-06" }], []), /cannot_expand_unbound/);
+  assert.equal(accessPureSelection([{ id: "SCOUT-01" }], []), null);
 });
