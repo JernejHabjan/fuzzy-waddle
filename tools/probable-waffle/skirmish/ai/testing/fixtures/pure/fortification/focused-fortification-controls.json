@@ -129,10 +129,10 @@
     {
       "scenarioId": "H-28",
       "coverage": "owner_contract",
-      "setup": "Focused fortification owner inputs and controls",
+      "setup": "Paid and requested fortification nodes, other-base commitments and preserved repair identity across a plan rename",
       "expected": "Retain the bound planning, access or ownership assertions",
       "remaining": [
-        "Cumulative paid and waiting prefixes across changed plan identity and repair ownership"
+        "Confirm the same cumulative ledger through shared arbitration, actual charged repair and independent dated essential obligations"
       ],
       "tests": [
         {
@@ -150,6 +150,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-manager.spec.ts",
           "title": "reports a funding wait when the next safe construction prefix exceeds the current allowance"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "H-28 retains paid and requested node commitments across bases and a plan rename"
         }
       ]
     }

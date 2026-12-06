@@ -142,6 +142,56 @@ describe("fortification continuation and placement contracts", () => {
     ).not.toBeNull();
   });
 
+  it("H-28 retains paid and requested node commitments across bases and a plan rename", () => {
+    const initial = threatenedState();
+    const seed = requireAiTestEntry(manager.propose(observation(), initial).statePatch?.fortifications, 0);
+    if (!seed.graph) throw new Error("fortification_graph_missing");
+    const [paidNode, repairNode] = seed.graph.nodes.filter((node) => node.objectName !== null);
+    if (!paidNode?.objectName || !repairNode?.objectName) throw new Error("fortification_cost_nodes_missing");
+    const paid = { ...paidNode, lifecycle: "finished" as const, effectId: null,
+      completedActorId: "paid-wall", retryAfterTick: 1_000 };
+    const repair = { ...repairNode, lifecycle: "requested" as const, effectId: "effect:repair" as const,
+      completedActorId: null, retryAfterTick: 1_000 };
+    const other = { ...repair, nodeId: "other-base-node", effectId: "effect:other-base" as const };
+    const mainPlan = {
+      ...seed, lifecycle: "building" as const,
+      graph: { ...seed.graph, nodes: [paid, repair], constructionSequenceNodeIds: [] }
+    };
+    const otherPlan = {
+      ...seed, planId: "fortification:other" as const, lifecycle: "building" as const,
+      protectedBaseIds: ["base:other" as const],
+      graph: { ...seed.graph, baseId: "base:other" as const, nodes: [other], constructionSequenceNodeIds: [] }
+    };
+    const state: AiBrainState = {
+      ...initial,
+      bases: [...initial.bases, { ...initial.bases[0]!, baseId: "base:other" }],
+      fortifications: [mainPlan, otherPlan]
+    };
+    const cost = (name: typeof paidNode.objectName) =>
+      catalog.entries.find((entry) => entry.sourceObjectName === name)?.constructionProfile?.resourceCost.stone ?? 0;
+    const paidCost = cost(paidNode.objectName);
+    const repairCost = cost(repairNode.objectName);
+    expect(paidCost).toBeGreaterThan(0);
+    expect(repairCost).toBeGreaterThan(0);
+    const world = {
+      ...observation(),
+      resources: observation().resources.map((ledger) => ({ ...ledger, reservedUnspent: 100, obligationsDue: 200 }))
+    };
+    const expected = Math.max(0, Math.floor((5_000 - 100 - 200 + paidCost) * seed.graph.budget.spendPermille / 1_000) -
+      paidCost - repairCost * 2);
+    const decide = (input: AiBrainState) => manager.propose(world, input).statePatch?.fortifications?.[0];
+    const original = decide(state);
+    expect(original?.graph?.budget.committedByResource.stone).toBe(paidCost + repairCost);
+    expect(original?.graph?.budget.remainingByResource.stone).toBe(expected);
+    const withoutOtherBase = decide({ ...state, fortifications: [mainPlan] });
+    expect(withoutOtherBase?.graph?.budget.remainingByResource.stone).toBe(expected + repairCost);
+    const renamed = decide({ ...state, fortifications: [
+      { ...mainPlan, planId: "fortification:renamed" }, otherPlan
+    ] });
+    expect(renamed?.graph?.budget).toEqual(original?.graph?.budget);
+    expect(renamed?.graph?.nodes.find((node) => node.nodeId === repair.nodeId)?.effectId).toBe("effect:repair");
+  });
+
   it("WALL-04 preserves requested effect identities and the remaining graph across a JSON save/load boundary", () => {
     const initial = threatenedState();
     const first = manager.propose(observation(), initial);
