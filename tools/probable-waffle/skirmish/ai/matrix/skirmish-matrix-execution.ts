@@ -11,6 +11,7 @@ import { scoutingPureSelection } from "./scouting-pure-selection.ts";
 import { placementPureSelection } from "./placement-pure-selection.ts";
 import { fortificationPureSelection } from "./fortification-pure-selection.ts";
 import { transportPureSelection } from "./transport-pure-selection.ts";
+import { combatPureSelection } from "./combat-pure-selection.ts";
 import { pnpmInvocation } from "../shared/command-invocation.ts";
 import { readPureFixtureCase } from "../scenarios/validation/pure-fixture-cases.ts";
 import { pureFixtureReference, runtimeFixtureReference } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
@@ -176,6 +177,7 @@ export function invokeHarness(input, context) {
     placementPureSelection(input.rows, cases) ??
     fortificationPureSelection(input.rows, cases) ??
     transportPureSelection(input.rows, cases) ??
+    combatPureSelection(input.rows, cases) ??
     economyPureSelection(input.rows) ??
     productionPureSelection(input.rows) ??
     technologyPureSelection(input.rows) ??

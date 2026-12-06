@@ -381,7 +381,7 @@
       "stages": [9, 13],
       "group": "combat",
       "fixture": "native/combat/raid-01-choose-valuable-feasible-harassment-target-and-limited-squad-not-necessarily-main-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -389,7 +389,7 @@
       "stages": [13],
       "group": "combat",
       "fixture": "native/combat/raid-02-withdraw-after-target-reinforcement-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -485,7 +485,7 @@
       "stages": [13],
       "group": "combat",
       "fixture": "native/combat/fight-01-reassess-and-retreat-regroup-within-bound-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -493,7 +493,7 @@
       "stages": [13],
       "group": "combat",
       "fixture": "native/combat/fight-02-reposition-preserve-without-illegal-teleport-min-range-behavior-or-constant-windup-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -509,7 +509,7 @@
       "stages": [13],
       "group": "combat",
       "fixture": "native/combat/fight-04-coordinated-damage-caster-claims-useful-effects-safe-positions-and-actual-runtime-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -706,7 +706,7 @@
       "stages": [9, 13],
       "group": "combat",
       "fixture": "native/combat/h-23-useful-force-launches-or-changes-to-feasible-mission-by-deadline-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -714,7 +714,7 @@
       "stages": [9, 13],
       "group": "combat",
       "fixture": "native/combat/h-24-bounded-useful-probe-mission-not-permanent-assembly-or-forced-suicide-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -722,7 +722,7 @@
       "stages": [9, 13],
       "group": "combat",
       "fixture": "native/combat/h-25-detect-oscillation-alter-objective-force-route-and-achieve-recovery-progress-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/combat/focused-combat-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {

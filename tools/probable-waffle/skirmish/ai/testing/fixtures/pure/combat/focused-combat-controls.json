@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "RAID-01",
+    "RAID-02",
+    "FIGHT-01",
+    "FIGHT-02",
+    "FIGHT-04",
+    "H-23",
+    "H-24",
+    "H-25"
+  ],
+  "purpose": "Combat decision and lifecycle owner controls.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "RAID-01",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Limited squad selection, retained main force and actual objective-specific effect"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "RAID-01/02 prioritizes an exposed economy or production objective over a generic combat contact"
+        }
+      ]
+    },
+    {
+      "scenarioId": "RAID-02",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Matched reinforcement and quiet raid; applied withdrawal and original raider safe arrival"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "RAID-01/02 prioritizes an exposed economy or production objective over a generic combat contact"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "RAID-02/FIGHT-01/H-25 retreats a losing squad and converts rapid relaunch oscillation to hold-front"
+        }
+      ]
+    },
+    {
+      "scenarioId": "FIGHT-01",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Support-loss and completed-purpose controls; actual survivor withdrawal or useful continuation"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
+          "title": "FIGHT-01 keeps a quiet defense in defend and regroups an uncertain engagement"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "RAID-02/FIGHT-01/H-25 retreats a losing squad and converts rapid relaunch oscillation to hold-front"
+        }
+      ]
+    },
+    {
+      "scenarioId": "FIGHT-02",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Actual safe positioning, legal range, completed hit/heal and wind-up preservation"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "FIGHT-02 keeps a valid committed target until an alternative improves useful score by 20 percent"
+        }
+      ]
+    },
+    {
+      "scenarioId": "FIGHT-04",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Real effect, impact timing, faction-supported zone or summon expiry and claim release"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "FIGHT-04 reserves expected impact and spreads fire after lethal damage is covered"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "FIGHT-04 coordinates capped healing and manual spells while leaving autocast-owned spells alone"
+        }
+      ]
+    },
+    {
+      "scenarioId": "H-23",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Original squad assembly due boundary and actor-linked applied mission dispatch"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-transport-straggler.spec.ts",
+          "title": "H-23 drops a late optional passenger at sufficient original readiness but never drops its required builder"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-transport-manager-lifecycle.spec.ts",
+          "title": "reserves, gathers, boards, travels, unloads, regroups and releases mission ownership"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-island-establishment.spec.ts",
+          "title": "H-23 creates a real island establishment request with indispensable builder/protection and optional workers"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
+          "title": "H-23 gives each actor one primary owner and releases an absent straggler"
+        }
+      ]
+    },
+    {
+      "scenarioId": "H-24",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Useful bounded probe and unsafe matched control with actual discovery, damage or denial"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
+          "title": "H-24 releases a lost target and records observed squad casualties without resetting the mission"
+        }
+      ]
+    },
+    {
+      "scenarioId": "H-25",
+      "coverage": "owner_contract",
+      "setup": "Focused combat decision and causal episode",
+      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "remaining": [
+        "Changed-force and alternate-route controls with actual endpoint progress"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "RAID-02/FIGHT-01/H-25 retreats a losing squad and converts rapid relaunch oscillation to hold-front"
+        }
+      ]
+    }
+  ]
+}
