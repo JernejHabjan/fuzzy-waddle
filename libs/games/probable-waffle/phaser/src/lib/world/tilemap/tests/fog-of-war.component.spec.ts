@@ -2,6 +2,7 @@ import { FogOfWarComponent, FogOfWarMode } from "../fog-of-war.component";
 import { FogOfWarViewport } from "../fog-of-war/fog-of-war-viewport";
 import * as actorComponents from "../../../data/actor-component";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { OwnerComponent } from "../../../entity/components/owner-component";
 
 /** Render-only boundary: the real fog loop retains its complete logical visibility sets. */
 function fixture() {
@@ -117,6 +118,24 @@ it("applies fog visibility to renderable actors that do not provide vision", () 
     expect(actor.visible).toBe(true);
   } finally {
     componentLookup.mockRestore();
+  }
+});
+
+it("hides an owned enemy outside vision even if it supplies no sight", () => {
+  const { fog } = fixture();
+  const actor = { visible: true, setVisible: jest.fn() };
+  const ownerLookup = jest
+    .spyOn(actorComponents, "getActorComponent")
+    .mockImplementation((_actor, component) =>
+      component === OwnerComponent
+        ? Object.assign(Object.create(OwnerComponent.prototype), { getOwner: () => 2 })
+        : undefined
+    );
+  try {
+    Reflect.get(fog, "setActorVisibleByFow").call(fog, actor, false);
+    expect(actor.setVisible).toHaveBeenCalledWith(false);
+  } finally {
+    ownerLookup.mockRestore();
   }
 });
 

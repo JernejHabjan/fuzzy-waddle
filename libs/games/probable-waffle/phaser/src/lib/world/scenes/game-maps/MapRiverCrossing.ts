@@ -160,6 +160,7 @@ import ScenarioGroup from "../../../prefabs/scenario/ScenarioGroup";
 import ScenarioCameraShot from "../../../prefabs/scenario/ScenarioCameraShot";
 import ScenarioSpawnSet from "../../../prefabs/scenario/ScenarioSpawnSet";
 /* START-USER-IMPORTS */
+import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
 
 export default class MapRiverCrossing extends GameProbableWaffleScene {
@@ -1980,8 +1981,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // Keep the gradient fixed to the camera (doesn't scroll with the world)
     graphics.setScrollFactor(0);
 
-    // Set depth to ensure it's behind everything else
-    graphics.setDepth(-1000);
+    graphics.setDepth(MAP_RENDER_DEPTH.backdrop);
   }
 
   override create() {

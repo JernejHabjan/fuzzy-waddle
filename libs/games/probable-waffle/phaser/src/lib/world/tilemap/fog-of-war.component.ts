@@ -1,5 +1,6 @@
 import { FogOfWarGraphics } from "./fog-of-war/fog-of-war-graphics";
 import { FogOfWarViewport } from "./fog-of-war/fog-of-war-viewport";
+import { FogScenery, type FogShade } from "./fog-of-war/fog-scenery";
 import Phaser from "phaser";
 import { NavigationService } from "../services/navigation.service";
 import { throttle } from "../../library/throttle";
@@ -71,6 +72,7 @@ export class FogOfWarComponent {
   private fowMode: FogOfWarMode = FogOfWarMode.PRE_EXPLORED;
   private readonly fowLayer: Phaser.GameObjects.Graphics;
   private readonly renderViewport: FogOfWarViewport;
+  private readonly sceneryFog = new FogScenery();
   private exploredTiles: Set<number> = new Set();
   private visibleTiles: Set<number> = new Set();
   private readonly tileWidth: number;
@@ -117,7 +119,8 @@ export class FogOfWarComponent {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly tilemap: Phaser.Tilemaps.Tilemap
+    private readonly tilemap: Phaser.Tilemaps.Tilemap,
+    private readonly mapObjects: readonly GameObject[]
   ) {
     this.tileWidth = this.tilemap.tileWidth;
     this.tileHeight = this.tilemap.tileHeight;
@@ -129,9 +132,7 @@ export class FogOfWarComponent {
 
     // Create graphics layer for fog of war
     this.renderViewport = new FogOfWarViewport(this.tileWidth, this.tileHeight);
-    this.fowLayer = this.scene.add.existing(
-      new FogOfWarGraphics(scene, tilemap, (camera) => this.refreshFogForCamera(camera))
-    );
+    this.fowLayer = this.scene.add.existing(new FogOfWarGraphics(scene, (camera) => this.refreshFogForCamera(camera)));
 
     // Pre-cache all tile world positions to avoid repeated coordinate transformations
     this.precacheTileWorldPositions();
@@ -443,6 +444,7 @@ export class FogOfWarComponent {
 
     // Update actor visibility based on fog of war
     this.updateActorsVisibility();
+    this.updateSceneryFog();
 
     // Redraw only changed fog-of-war tiles
     this.redrawFogOfWar();
@@ -545,7 +547,13 @@ export class FogOfWarComponent {
 
   private setActorVisibleByFow(actor: GameObject, visible: boolean): void {
     const visionComponent = getActorComponent(actor, VisionComponent);
-    if (!visionComponent && !this.isSpectator && this.fowMode !== FogOfWarMode.ALL_VISIBLE) return;
+    if (
+      !visionComponent &&
+      !this.isSpectator &&
+      this.fowMode !== FogOfWarMode.ALL_VISIBLE &&
+      getActorComponent(actor, OwnerComponent)?.getOwner() === undefined
+    )
+      return;
     if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
     const visibilityComponent = getGameObjectVisibility(actor);
     if (!visibilityComponent) return;
@@ -560,6 +568,34 @@ export class FogOfWarComponent {
       visible = false;
     }
     visibilityComponent.setVisible(visible);
+  }
+
+  /** Scenery takes the same shade as its base tile while owned units and buildings use actor visibility. */
+  private updateSceneryFog(): void {
+    const explored = { color: this.COLOR_EXPLORED, alpha: this.ALPHA_EXPLORED };
+    const unexplored = { color: this.COLOR_UNEXPLORED, alpha: this.unexploredAlpha };
+    for (const object of this.mapObjects) {
+      if (!object.scene) continue;
+      let shade: FogShade | undefined;
+      if (
+        this.fowMode !== FogOfWarMode.ALL_VISIBLE &&
+        !getActorComponent(object, VisionComponent) &&
+        getActorComponent(object, OwnerComponent)?.getOwner() === undefined
+      ) {
+        const tile = getGameObjectCurrentTile(object);
+        if (tile) {
+          const visibility = this.getTileVisibility(tile.x, tile.y);
+          shade = visibility === "visible" ? undefined : visibility === "explored" ? explored : unexplored;
+        }
+      }
+      this.sceneryFog.apply(object, shade);
+    }
+  }
+
+  private get unexploredAlpha(): number {
+    return this.fowMode === FogOfWarMode.FULL_EXPLORATION
+      ? this.ALPHA_UNEXPLORED_FULL_EXPLORATION_MODE
+      : this.ALPHA_UNEXPLORED_PE_EXPLORED_MODE;
   }
 
   /** Identifies observer clients without asking the player-only scene getter for a missing player. */
@@ -607,19 +643,11 @@ export class FogOfWarComponent {
       return;
     }
     this.renderViewport.capture(camera);
-    let alphaUnexplored = 0;
-    switch (this.fowMode) {
-      case FogOfWarMode.FULL_EXPLORATION:
-        alphaUnexplored = this.ALPHA_UNEXPLORED_FULL_EXPLORATION_MODE;
-        break;
-      case FogOfWarMode.PRE_EXPLORED:
-        alphaUnexplored = this.ALPHA_UNEXPLORED_PE_EXPLORED_MODE;
-        break;
-      case FogOfWarMode.ALL_VISIBLE:
-        // Clear all fog and return
-        this.fowLayer.clear();
-        return;
+    if (this.fowMode === FogOfWarMode.ALL_VISIBLE) {
+      this.fowLayer.clear();
+      return;
     }
+    const alphaUnexplored = this.unexploredAlpha;
 
     // Clear the previous coverage: newly transparent tiles cannot be painted over old fog.
     // Logical fog still covers the whole map; only submitted polygons are bounded to this camera.

@@ -1,11 +1,11 @@
 import Phaser from "phaser";
 import { FogOfWarGraphics } from "../fog-of-war-graphics";
+import { MAP_RENDER_DEPTH, TilemapComponent } from "../../tilemap.component";
 
 const original = Object.getOwnPropertyDescriptor(Phaser.GameObjects.Graphics.prototype, "willRender");
 const originalSetDepth = Object.getOwnPropertyDescriptor(Phaser.GameObjects.Graphics.prototype, "setDepth");
 const base = jest.fn();
 const setDepth = jest.fn();
-const emptyTilemap = { layers: [] } as unknown as Phaser.Tilemaps.Tilemap;
 beforeEach(() => {
   base.mockReset().mockReturnValue(true);
   setDepth.mockReset();
@@ -21,7 +21,7 @@ afterEach(() => {
 
 it("refreshes against the actual rendering camera after its view was resolved, including a second camera", () => {
   const refresh = jest.fn();
-  const graphics = new FogOfWarGraphics({} as Phaser.Scene, emptyTilemap, refresh);
+  const graphics = new FogOfWarGraphics({} as Phaser.Scene, refresh);
   const camera = { worldView: { x: 0 } } as Phaser.Cameras.Scene2D.Camera;
   camera.worldView.x = 3000;
   expect(graphics.willRender(camera)).toBe(true);
@@ -34,7 +34,7 @@ it("refreshes against the actual rendering camera after its view was resolved, i
 
 it("preserves engine camera filtering and skips render callbacks after disposal", () => {
   const refresh = jest.fn();
-  const graphics = new FogOfWarGraphics({} as Phaser.Scene, emptyTilemap, refresh);
+  const graphics = new FogOfWarGraphics({} as Phaser.Scene, refresh);
   const camera = {} as Phaser.Cameras.Scene2D.Camera;
   base.mockReturnValue(false);
   expect(graphics.willRender(camera)).toBe(false);
@@ -45,14 +45,16 @@ it("preserves engine camera filtering and skips render callbacks after disposal"
   expect(refresh).not.toHaveBeenCalled();
 });
 
-it("draws fog above the ground and below isometric actors, including objects north of the map origin", () => {
+it("sets terrain depth without fog and leaves room for fog below north-edge scenery", () => {
   const terrain = { setDepth: jest.fn() };
   const tilemap = { layers: [{ tilemapLayer: terrain }, { tilemapLayer: null }] } as unknown as Phaser.Tilemaps.Tilemap;
-  new FogOfWarGraphics({} as Phaser.Scene, tilemap, jest.fn());
+  new TilemapComponent(tilemap);
+  expect(terrain.setDepth).toHaveBeenCalledWith(MAP_RENDER_DEPTH.terrain);
+  expect(setDepth).not.toHaveBeenCalled();
 
-  const groundDepth = terrain.setDepth.mock.calls[0]![0];
-  const fogDepth = setDepth.mock.calls[0]![0];
-  expect(groundDepth).toBeGreaterThan(-1000); // River Crossing's backdrop
-  expect(fogDepth).toBeGreaterThan(groundDepth);
-  expect(fogDepth).toBeLessThan(-16); // North-edge scenery still occludes actors by its normal depth
+  new FogOfWarGraphics({} as Phaser.Scene, jest.fn());
+  expect(setDepth).toHaveBeenCalledWith(MAP_RENDER_DEPTH.fog);
+  expect(MAP_RENDER_DEPTH.terrain).toBeGreaterThan(MAP_RENDER_DEPTH.backdrop);
+  expect(MAP_RENDER_DEPTH.fog).toBeGreaterThan(MAP_RENDER_DEPTH.terrain);
+  expect(MAP_RENDER_DEPTH.fog).toBeLessThan(-16); // North-edge scenery still occludes actors by its normal depth
 });

@@ -16,19 +16,28 @@ test("keeps a visible building clear at the terrain fog boundary", async ({ page
   await page.setContent("<style>body{margin:0}canvas{display:block}</style>");
   await page.addScriptTag({ path: require.resolve("phaser") });
   const result = await page.evaluate(
-    async ({ graphicsSource, visibilitySource }) => {
+    async ({ graphicsSource, scenerySource, tilemapSource, visibilitySource }) => {
       // The browser script above supplies Phaser without loading the game in the Node test runner.
       const phaser = globalThis["Phaser"];
-      function load<T>(code: string): T {
+      function load<T>(code: string, imports: Record<string, unknown> = {}): T {
         const exports = {};
-        new Function("exports", "require", code)(exports, () => phaser);
+        new Function("exports", "require", code)(exports, (name: string) => {
+          if (Object.hasOwn(imports, name)) return imports[name];
+          throw new Error(`Unexpected fixture import: ${name}`);
+        });
         return exports as T;
       }
 
-      const { FogOfWarGraphics } =
-        load<
-          typeof import("../../../../../libs/games/probable-waffle/phaser/src/lib/world/tilemap/fog-of-war/fog-of-war-graphics")
-        >(graphicsSource);
+      const tilemapModule =
+        load<typeof import("../../../../../libs/games/probable-waffle/phaser/src/lib/world/tilemap/tilemap.component")>(
+          tilemapSource
+        );
+      const { FogOfWarGraphics } = load<
+        typeof import("../../../../../libs/games/probable-waffle/phaser/src/lib/world/tilemap/fog-of-war/fog-of-war-graphics")
+      >(graphicsSource, { phaser, "../tilemap.component": tilemapModule });
+      const { FogScenery } = load<
+        typeof import("../../../../../libs/games/probable-waffle/phaser/src/lib/world/tilemap/fog-of-war/fog-scenery")
+      >(scenerySource, { phaser });
       const { isAnyActorBaseTileVisible } =
         load<
           typeof import("../../../../../libs/games/probable-waffle/phaser/src/lib/world/tilemap/fog-of-war-visibility")
@@ -42,11 +51,18 @@ test("keeps a visible building clear at the terrain fog boundary", async ({ page
           audio: { noAudio: true },
           scene: {
             async create() {
-              const ground = this.add.rectangle(0, 0, 240, 160, 0x78b65a).setOrigin(0);
-              const building = this.add.rectangle(94, 40, 56, 70, 0xdfa33c).setOrigin(0).setDepth(110);
-              const cliff = this.add.rectangle(134, 74, 22, 38, 0x5c6380).setOrigin(0).setDepth(112);
+              this.add
+                .rectangle(0, 0, 240, 160, 0x304658)
+                .setOrigin(0)
+                .setDepth(tilemapModule.MAP_RENDER_DEPTH.backdrop);
+              const ground = this.add.rectangle(0, 0, 230, 160, 0x78b65a).setOrigin(0);
+              const building = this.add.rectangle(94, 40, 56, 70, 0xdfa33c).setOrigin(0).setDepth(-18);
+              const cliff = this.add.image(134, 74, "__WHITE").setDisplaySize(22, 38).setOrigin(0).setDepth(-16);
+              cliff.setTint(0x5c6380);
+              const sceneryFog = new FogScenery();
               const tilemap = { layers: [{ tilemapLayer: ground }] } as unknown as Tilemaps.Tilemap;
-              const fog = this.add.existing(new FogOfWarGraphics(this, tilemap, () => undefined));
+              new tilemapModule.TilemapComponent(tilemap);
+              const fog = this.add.existing(new FogOfWarGraphics(this, () => undefined));
               const footprint = [
                 { x: 2, y: 1 },
                 { x: 3, y: 1 }
@@ -76,6 +92,13 @@ test("keeps a visible building clear at the terrain fog boundary", async ({ page
               const foggedGround = await pixel(50, 62);
               const visibleGround = await pixel(204, 94);
               const foreground = await pixel(141, 88);
+              const backdrop = await pixel(235, 94);
+              sceneryFog.apply(cliff, { color: 0x333333, alpha: 0.7 });
+              const foggedForeground = await pixel(141, 88);
+              sceneryFog.apply(cliff, { color: 0x333333, alpha: 1 });
+              const unexploredForeground = await pixel(141, 88);
+              sceneryFog.apply(cliff, undefined);
+              const restoredForeground = await pixel(141, 88);
 
               visible.clear();
               updateBuilding();
@@ -92,6 +115,10 @@ test("keeps a visible building clear at the terrain fog boundary", async ({ page
                 foggedGround,
                 visibleGround,
                 foreground,
+                foggedForeground,
+                unexploredForeground,
+                restoredForeground,
+                backdrop,
                 lostSight,
                 temporaryReveal,
                 groundDuringReveal
@@ -103,6 +130,8 @@ test("keeps a visible building clear at the terrain fog boundary", async ({ page
     },
     {
       graphicsSource: browserModule("fog-of-war/fog-of-war-graphics.ts"),
+      scenerySource: browserModule("fog-of-war/fog-scenery.ts"),
+      tilemapSource: browserModule("tilemap.component.ts"),
       visibilitySource: browserModule("fog-of-war-visibility.ts")
     }
   );
@@ -111,6 +140,14 @@ test("keeps a visible building clear at the terrain fog boundary", async ({ page
   expect(result.visibleGround).toBe(0x78b65a);
   expect(result.foggedGround).not.toBe(result.visibleGround);
   expect(result.foreground).toBe(0x5c6380);
+  if (result.foggedForeground === undefined) throw new Error("Missing pixel sample for the fogged foreground");
+  for (const shift of [16, 8, 0]) {
+    const channel = (color: number) => (color >> shift) & 255;
+    expect(Math.abs(channel(result.foggedForeground) - channel(0x282c38))).toBeLessThanOrEqual(1);
+  }
+  expect(result.unexploredForeground).toBe(0x333333);
+  expect(result.restoredForeground).toBe(result.foreground);
+  expect(result.backdrop).toBe(0x304658);
   expect(result.lostSight).toBe(result.foggedGround);
   expect(result.temporaryReveal).toBe(0xdfa33c);
   expect(result.groundDuringReveal).toBe(result.foggedGround);
