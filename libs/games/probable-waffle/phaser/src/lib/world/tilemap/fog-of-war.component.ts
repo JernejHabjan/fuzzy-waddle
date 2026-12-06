@@ -343,7 +343,7 @@ export class FogOfWarComponent {
     // Smart actor scanning - only rescans when needed (new/removed/moved actors)
     this.updatePlayerActorsIfNeeded();
 
-    // A spectator observes the combined explored and currently visible areas of every faction.
+    // Preserve the combined faction vision sets even when an observer's presentation reveals the map.
     const playerOwnedObjects: GameObject[] = [];
     const visionPlayerNumbers = this.getVisionPlayerNumbers();
 
@@ -490,7 +490,7 @@ export class FogOfWarComponent {
         return;
       }
 
-      if (this.fowMode === FogOfWarMode.ALL_VISIBLE) {
+      if (this.isSpectator || this.fowMode === FogOfWarMode.ALL_VISIBLE) {
         this.setActorVisibleByFow(actor, true);
         return;
       }
@@ -554,10 +554,6 @@ export class FogOfWarComponent {
       getActorComponent(actor, OwnerComponent)?.getOwner() === undefined
     )
       return;
-    if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
-    const visibilityComponent = getGameObjectVisibility(actor);
-    if (!visibilityComponent) return;
-
     const healthComponent = getActorComponent(actor, HealthComponent);
     if (healthComponent && healthComponent.hidden) {
       visible = false;
@@ -567,7 +563,8 @@ export class FogOfWarComponent {
     if (containableComponent && containableComponent.isContained()) {
       visible = false;
     }
-    visibilityComponent.setVisible(visible);
+    if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
+    getGameObjectVisibility(actor)?.setVisible(visible);
   }
 
   /** Scenery takes the same shade as its base tile while owned units and buildings use actor visibility. */
@@ -639,6 +636,12 @@ export class FogOfWarComponent {
   }
 
   private redrawFogOfWar(force = false, camera = this.scene.cameras.main): void {
+    // Observer visibility is a local presentation policy, not an AI vision source.
+    if (this.isSpectator) {
+      this.renderViewport.capture(camera);
+      this.fowLayer.clear();
+      return;
+    }
     if (!force && this.dirtyTiles.size === 0) {
       return;
     }
@@ -686,6 +689,7 @@ export class FogOfWarComponent {
   }
 
   public getTileVisibility(x: number, y: number): "visible" | "explored" | "unexplored" {
+    if (this.isSpectator) return "visible";
     const tileKey = this.getTileKey(x, y);
 
     if (this.visibleTiles.has(tileKey)) {

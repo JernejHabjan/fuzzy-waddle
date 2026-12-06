@@ -178,7 +178,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    // Interactive local-player previews keep their fog bypass; spectators use combined faction vision.
+    // Interactive local-player previews keep their fog bypass; spectators use observer presentation.
     const runtimeHost = environment.production ? undefined : window.__fuzzyWaddleAiRuntimeBrowserTest;
     const preview = runtimeHost?.interactive && runtimeHost.game === this.game;
     if (this.isSpectator || !preview) {

@@ -13,6 +13,9 @@ import { CampaignProgressService } from "../campaign/campaign-progress.service";
 import { CampaignProgressServiceStub } from "../campaign/campaign-progress.service.stub";
 import { CampaignProfileService } from "../campaign/campaign-profile.service";
 import { CampaignProfileServiceStub } from "../campaign/campaign-profile.service.stub";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { ScoreSubmissionService } from "../../services/score-submission.service";
+import { ProbableWaffleGameInstance, ProbableWaffleGameInstanceType } from "@fuzzy-waddle/probable-waffle-protocol";
 
 describe("ScoreScreenComponent", () => {
   let component: ScoreScreenComponent;
@@ -45,6 +48,24 @@ describe("ScoreScreenComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("does not submit a local Skirmish observer result", async () => {
+    const game = new ProbableWaffleGameInstance();
+    game.gameInstanceMetadata.data.type = ProbableWaffleGameInstanceType.Skirmish;
+    gameInstanceClientServiceStub.gameInstance = game;
+    const session = jest
+      .spyOn(TestBed.inject(AuthService), "session", "get")
+      .mockReturnValue({ user: { id: "viewer" } } as never);
+    const last = jest.spyOn(TestBed.inject(ScoreSubmissionService), "isLastHumanPlayer");
+    try {
+      await component.ngOnInit();
+      expect(last).not.toHaveBeenCalled();
+    } finally {
+      gameInstanceClientServiceStub.gameInstance = undefined;
+      session.mockRestore();
+      last.mockRestore();
+    }
   });
 
   it("projects completed campaign objectives into stable result order", () => {

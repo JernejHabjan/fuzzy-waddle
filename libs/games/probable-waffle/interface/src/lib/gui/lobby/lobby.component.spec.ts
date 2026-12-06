@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { LobbyComponent } from "./lobby.component";
 import { Component, provideZonelessChangeDetection } from "@angular/core";
 import { Subject } from "rxjs";
-import { ProbableWaffleGameInstanceType, ProbableWaffleGameInstanceVisibility } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleGameInstanceVisibility
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { PlayerDefinitionTestingComponent } from "./player-definition/player-definition.component.spec";
 import { MapDefinitionTestingComponent } from "./map-definition/map-definition.component.spec";
 import { GameModeDefinitionTestingComponent } from "./game-mode-definition/game-mode-definition.component.spec";
@@ -68,10 +71,25 @@ describe("ProbableWaffleLobbyLobbyComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("routes the Skirmish watch choice to the local setup service", async () => {
+    service.gameInstance = await service.createGameInstance(
+      "Skirmish",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.Skirmish
+    );
+    const change = jest.spyOn(service, "setSkirmishObserver");
+    expect(component["isSkirmish"]).toBe(true);
+    await component["setWatching"](true);
+    expect(change).toHaveBeenCalledWith(true);
+    change.mockRestore();
+  });
+
   it("refreshes the lobby after a mutable game instance update", async () => {
     await fixture.whenStable();
     service.gameInstance = await service.createGameInstance(
-      "Lobby", ProbableWaffleGameInstanceVisibility.Public, ProbableWaffleGameInstanceType.SelfHosted
+      "Lobby",
+      ProbableWaffleGameInstanceVisibility.Public,
+      ProbableWaffleGameInstanceType.SelfHosted
     );
     lobbyStateChanges.next();
     await fixture.whenStable();

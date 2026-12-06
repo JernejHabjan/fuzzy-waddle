@@ -1,97 +1,96 @@
 import { HttpClient } from "@angular/common/http";
-import { inject, Injectable } from "@angular/core";
+import { DestroyRef, inject, Injectable } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { BackedOffSyncRunner } from "@fuzzy-waddle/platform-game-host/angular/http/backed-off-sync-runner";
 import { GameSaveRepository } from "./game-save.repository";
-import {
-  GameSaveScope,
-  GameSaveSyncState,
-  type EncodedGameSaveRecord,
-  type GameSaveRecord
-} from "@fuzzy-waddle/probable-waffle-protocol";
+import { GameSaveScope, GameSaveSyncState, type EncodedGameSaveRecord } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameSaveSyncServiceInterface } from "./game-save-sync.service.interface";
 import type { RemoteGameSaveRecord } from "./remote-game-save-record";
 
 @Injectable({ providedIn: "root" })
-/** Defines the game save sync service contract used by this module; its declared members form the compatible boundary for linked consumers. */
+/**
+ * Synchronizes queued local saves with the remote API using {@link BackedOffSyncRunner} so offline or
+ * failing backend requests back off cleanly instead of causing retry storms.
+ */
 export class GameSaveSyncService implements GameSaveSyncServiceInterface {
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly httpClient = inject(HttpClient);
   private readonly repository = inject(GameSaveRepository);
-  private flushInProgress?: Promise<void>;
+  private readonly syncRunner = new BackedOffSyncRunner({
+    canRun: () => this.authService.isAuthenticated
+  });
+  /** Tracks the current session identity so duplicate emissions do not clear active backoff. */
+  private activeSessionKey?: string;
 
   constructor() {
     // A save queued while offline must retry when connectivity returns even if the player does not save again.
-    if (typeof window !== "undefined") window.addEventListener("online", this.flushOnReconnect);
-    this.authService.sessionChanges?.subscribe((session) => {
-      if (session) void this.flush();
+    if (typeof window !== "undefined") {
+      window.addEventListener("online", this.flushOnReconnect);
+      this.destroyRef.onDestroy(() => window.removeEventListener("online", this.flushOnReconnect));
+    }
+    const sessionSubscription = this.authService.sessionChanges?.subscribe((session) => {
+      if (!session) {
+        this.activeSessionKey = undefined;
+        this.syncRunner.resetBackoff();
+        this.syncRunner.clearRejectedItems();
+        return;
+      }
+      const sessionKey = session.access_token ?? session.user?.id ?? "__authenticated__";
+      if (this.activeSessionKey !== sessionKey) {
+        this.activeSessionKey = sessionKey;
+        this.syncRunner.resetBackoff();
+      }
+      void this.flush();
+    });
+    if (sessionSubscription) {
+      this.destroyRef.onDestroy(() => sessionSubscription.unsubscribe());
+    }
+  }
+
+  /**
+   * Pulls remote saves and uploads unsynced local records when authenticated and outside the active backoff
+   * window. Concurrent callers share the active sync pass.
+   */
+  flush(): Promise<void> {
+    return this.syncRunner.run(async (context) => {
+      await this.pullAndMerge();
+      const pendingSaves = (await this.repository.listIncludingDeleted()).filter(
+        (save) => save.syncState !== GameSaveSyncState.Synced
+      );
+      await context.runBatch(pendingSaves, {
+        getItemKey: (save) => save.id,
+        getItemRevision: (save) => save.revision,
+        process: (save) => this.uploadSave(this.toSyncPayload(save)),
+        onSuccess: async (save) => {
+          if (save.syncState === GameSaveSyncState.Deleted) await this.repository.remove(save.id);
+          else await this.repository.upsert({ ...save, syncState: GameSaveSyncState.Synced });
+        },
+        onFailure: async (save) => {
+          // Preserve Deleted tombstones on failure so offline deletes are not resurrected into the load list.
+          if (save.syncState !== GameSaveSyncState.Deleted && save.syncState !== GameSaveSyncState.Failed) {
+            await this.repository.upsert({ ...save, syncState: GameSaveSyncState.Failed });
+          }
+        }
+      });
     });
   }
 
-  /** Documents the flush member and its declared contract at this boundary. */
-  async flush(): Promise<void> {
-    if (!this.authService.isAuthenticated) return;
-    if (this.flushInProgress) return this.flushInProgress;
-    this.flushInProgress = this.flushQueuedSaves();
-    try {
-      await this.flushInProgress;
-    } finally {
-      this.flushInProgress = undefined;
-    }
-  }
-
-  /** Documents the flush queued saves member and its declared contract at this boundary. */
-  private async flushQueuedSaves(): Promise<void> {
-    await this.pullAndMerge();
-    for (const save of await this.repository.listIncludingDeleted()) {
-      if (save.syncState === GameSaveSyncState.Synced) continue;
-      try {
-        await this.uploadWithRetry({
-          id: save.id,
-          scope: save.scope,
-          kind: save.kind,
-          name: save.name,
-          revision: save.revision,
-          formatVersion: save.formatVersion,
-          isDeleted: save.syncState === GameSaveSyncState.Deleted,
-          thumbnail: save.thumbnail,
-          encodedGameInstanceData: save.encodedGameInstanceData,
-          campaignChapterId: save.campaign?.chapterId,
-          campaignId: save.campaign?.campaignId,
-          campaignMissionId: save.campaign?.missionId,
-          campaignRunId: save.campaign?.runId,
-          campaignMissionRevision: save.campaign?.missionRevision,
-          campaignRuntimeSchemaVersion: save.campaign?.runtimeSchemaVersion,
-          campaignProfileRevision: save.campaign?.profileRevision,
-          campaignLoadoutIds: save.campaign?.selectedLoadoutIds,
-          campaignLoadoutSnapshotHash: save.campaign?.loadoutSnapshotHash,
-          campaignCheckpointId: save.campaign?.checkpointId,
-          campaignParticipantCount: save.campaign?.participantCount,
-          campaignParticipantProgressionSnapshots: save.campaign?.participantProgressionSnapshots
-        });
-        if (save.syncState === GameSaveSyncState.Deleted) await this.repository.remove(save.id);
-        else await this.repository.upsert({ ...save, syncState: GameSaveSyncState.Synced });
-      } catch {
-        await this.repository.upsert({ ...save, syncState: GameSaveSyncState.Failed });
-      }
-    }
-  }
-
   private readonly flushOnReconnect = (): void => {
+    this.syncRunner.resetBackoff();
     void this.flush();
   };
 
-  /** Documents the pull and merge member and its declared contract at this boundary. */
+  /**
+   * Pulls remote save metadata and merges newer server revisions into IndexedDB. Throws on HTTP failure so
+   * {@link syncRunner} aborts queued POST uploads and enters exponential backoff.
+   */
   private async pullAndMerge(): Promise<void> {
-    let remoteRecords: RemoteGameSaveRecord[];
-    try {
-      remoteRecords = await firstValueFrom(
-        this.httpClient.get<RemoteGameSaveRecord[]>(`${environment.api}api/probable-waffle/game-saves`)
-      );
-    } catch {
-      return;
-    }
+    const remoteRecords = await firstValueFrom(
+      this.httpClient.get<RemoteGameSaveRecord[]>(`${environment.api}api/probable-waffle/game-saves`)
+    );
     const local = new Map((await this.repository.listIncludingDeleted()).map((record) => [record.id, record]));
     for (const remote of remoteRecords) {
       const localRecord = local.get(remote.id);
@@ -148,22 +147,39 @@ export class GameSaveSyncService implements GameSaveSyncServiceInterface {
     }
   }
 
+  /** Serializes a local save record into the API upsert payload expected by `GameSaveController`. */
+  private toSyncPayload(save: EncodedGameSaveRecord): object {
+    return {
+      id: save.id,
+      scope: save.scope,
+      kind: save.kind,
+      name: save.name,
+      revision: save.revision,
+      formatVersion: save.formatVersion,
+      isDeleted: save.syncState === GameSaveSyncState.Deleted,
+      thumbnail: save.thumbnail,
+      encodedGameInstanceData: save.encodedGameInstanceData,
+      campaignChapterId: save.campaign?.chapterId,
+      campaignId: save.campaign?.campaignId,
+      campaignMissionId: save.campaign?.missionId,
+      campaignRunId: save.campaign?.runId,
+      campaignMissionRevision: save.campaign?.missionRevision,
+      campaignRuntimeSchemaVersion: save.campaign?.runtimeSchemaVersion,
+      campaignProfileRevision: save.campaign?.profileRevision,
+      campaignLoadoutIds: save.campaign?.selectedLoadoutIds,
+      campaignLoadoutSnapshotHash: save.campaign?.loadoutSnapshotHash,
+      campaignCheckpointId: save.campaign?.checkpointId,
+      campaignParticipantCount: save.campaign?.participantCount,
+      campaignParticipantProgressionSnapshots: save.campaign?.participantProgressionSnapshots
+    };
+  }
+
   // payload.encodedGameInstanceData contains the full serialized game/campaign runtime state, so
   // this request can exceed Express/body-parser's default 100kb limit. The API endpoint
   // (GameSaveController) relies on a raised JSON body-size limit configured in apps/api/src/main.ts
   // (app.useBodyParser); if save sizes keep growing, that limit needs to grow (or saves need to be
   // compressed/diffed) alongside this upload.
-  private async uploadWithRetry(payload: object): Promise<void> {
-    let failure: unknown;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        await firstValueFrom(this.httpClient.post(`${environment.api}api/probable-waffle/game-saves`, payload));
-        return;
-      } catch (error) {
-        failure = error;
-        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
-      }
-    }
-    throw failure;
+  private async uploadSave(payload: object): Promise<void> {
+    await firstValueFrom(this.httpClient.post(`${environment.api}api/probable-waffle/game-saves`, payload));
   }
 }

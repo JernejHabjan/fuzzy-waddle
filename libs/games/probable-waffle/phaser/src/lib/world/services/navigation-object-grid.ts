@@ -3,6 +3,7 @@ import type Phaser from "phaser";
 import { getActorComponent } from "../../data/actor-component";
 import { NavigableComponent } from "../../entity/components/movement/navigable-component";
 import { ColliderComponent } from "../../entity/components/movement/collider-component";
+import { HealthComponent } from "../../entity/components/combat/components/health-component";
 import { getTileCoordsUnderObject } from "../../library/tile-under-object";
 
 /** Builds the existing collider overlay, then applies navigable footprints in native order. */
@@ -62,6 +63,8 @@ export class NavigationObjectGrid {
     const colliders: Vector2Simple[] = [];
     this.scene.children.each((child) => {
       if (!includeCollider(child)) return;
+      // Killed actors linger in scene.children until their death/rubble delay calls destroy().
+      if (getActorComponent(child, HealthComponent)?.killed) return;
       const colliderComponent = getActorComponent(child, ColliderComponent);
       if (!colliderComponent) return;
       if (!colliderComponent.colliderDefinition?.enabled) return;
@@ -77,6 +80,7 @@ export class NavigationObjectGrid {
   private getTileIndexesForNavigables(): Vector2Simple[] {
     const navigables: Vector2Simple[] = [];
     this.scene.children.each((child) => {
+      if (getActorComponent(child, HealthComponent)?.killed) return;
       const navigableComponent = getActorComponent(child, NavigableComponent);
       if (!navigableComponent) return;
       const tilesUnderObject: Vector2Simple[] = getTileCoordsUnderObject(this.tilemap, child);

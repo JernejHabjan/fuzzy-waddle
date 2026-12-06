@@ -3,6 +3,8 @@ import { FogOfWarViewport } from "../fog-of-war/fog-of-war-viewport";
 import * as actorComponents from "../../../data/actor-component";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import { OwnerComponent } from "../../../entity/components/owner-component";
+import { HealthComponent } from "../../../entity/components/combat/components/health-component";
+import { VisionComponent } from "../../../entity/components/vision-component";
 
 /** Render-only boundary: the real fog loop retains its complete logical visibility sets. */
 function fixture() {
@@ -139,6 +141,37 @@ it("hides an owned enemy outside vision even if it supplies no sight", () => {
   }
 });
 
+it("keeps intrinsically hidden actors hidden from spectators", () => {
+  const { fog } = fixture();
+  const scene = Object.create(BaseScene.prototype);
+  Object.defineProperty(scene, "isSpectator", { value: true });
+  Reflect.set(fog, "scene", scene);
+  const actor = {
+    visible: true,
+    setVisible(value: boolean) {
+      this.visible = value;
+      return this;
+    }
+  };
+  const vision = { visibilityByCurrentPlayer: true };
+  const lookup = jest
+    .spyOn(actorComponents, "getActorComponent")
+    .mockImplementation((_actor, token) =>
+      token === HealthComponent
+        ? ({ hidden: true } as never)
+        : token === VisionComponent
+          ? (vision as never)
+          : undefined
+    );
+  try {
+    Reflect.get(fog, "setActorVisibleByFow").call(fog, actor, true);
+    expect(actor.visible).toBe(false);
+    expect(vision.visibilityByCurrentPlayer).toBe(false);
+  } finally {
+    lookup.mockRestore();
+  }
+});
+
 it("recognizes spectators without requiring a player slot", () => {
   const { fog } = fixture();
   const scene = Object.create(BaseScene.prototype);
@@ -148,4 +181,17 @@ it("recognizes spectators without requiring a player slot", () => {
 
   expect(Reflect.get(fog, "isSpectator")).toBe(true);
   expect(Reflect.get(fog, "getVisionPlayerNumbers").call(fog)).toEqual([1, 2]);
+});
+
+it("reveals the spectator map without changing logical vision sets", () => {
+  const f = fixture();
+  const scene = Object.create(BaseScene.prototype);
+  Object.defineProperty(scene, "isSpectator", { value: true });
+  scene.cameras = { main: { worldView: { x: 0, y: 0, width: 100, height: 100 }, rotation: 0 } };
+  Reflect.set(f.fog, "scene", scene);
+  f.redraw();
+  expect(f.drawn).not.toHaveBeenCalled();
+  expect(f.fog.getTileVisibility(0, 0)).toBe("visible");
+  expect([...f.visible]).toEqual([42]);
+  expect([...f.explored]).toEqual([42, 43]);
 });
