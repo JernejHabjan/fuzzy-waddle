@@ -89,6 +89,8 @@ describe("AiSkirmishManager", () => {
         mode: { ...initial.skirmish.mode, state: "hopeless" as const, hopelessSinceTick: 0 }
       }
     };
+    const before = manager.propose(observation(AI_CONCESSION_HOPELESS_TICKS - 1, [], []), state);
+    expect(before.intents.some((intent) => intent.kind === "concede")).toBe(false);
     const proposal = manager.propose(observation(AI_CONCESSION_HOPELESS_TICKS, [], []), state);
 
     expect(proposal.intents).toContainEqual(
