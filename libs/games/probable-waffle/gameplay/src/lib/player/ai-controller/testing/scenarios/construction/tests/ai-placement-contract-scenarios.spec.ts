@@ -79,5 +79,17 @@ describe("economic placement scenario contracts", () => {
       }
     };
     expect(choose(exposed)).toEqual({ x: -5, y: 0, z: 0 });
+    const secondHostile = { ...combatActor("second-raider", "enemy", -10), observedTick: 100 };
+    const bothExposed = {
+      ...exposed,
+      actors: [builder, hostile, secondHostile],
+      threatSummary: { ...exposed.threatSummary, visibleEnemyActorIds: [hostile.actorId, secondHostile.actorId] }
+    };
+    expect(choose(bothExposed)).toBeUndefined();
+    const remembered = {
+      ...exposed,
+      actors: [builder, { ...hostile, visibility: "last_seen" as const }]
+    };
+    expect(choose(remembered)).toEqual({ x: 2, y: 0, z: 0 });
   });
 });
