@@ -877,6 +877,10 @@
       "remaining": ["Concurrent nearby attack executes local defense while query never completes"],
       "tests": [
         {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/economy/service/tests/ai-economy-defense.spec.ts",
+          "title": "defends a distant worker with a credible local force instead of leaving all guards idle at home"
+        },
+        {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pipeline.spec.ts",
           "title": "H-19/H-20 schedules only bounded optional access work and preserves a fair continuation"
         }
