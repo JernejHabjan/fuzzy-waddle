@@ -10,10 +10,11 @@
     {
       "scenarioId": "DOMAIN-01",
       "coverage": "owner_contract",
-      "setup": "Known shoreline and naval-capable producer with no observed objective; matched visible coastal objective",
+      "setup": "Known shoreline and synthetic catalog with an owned Tivara dock and the definition-priced VikingBoat with no observed objective; matched visible coastal objective",
       "expected": "No water-control demand or boat production solely from water; confirmed coastal evidence admits a boat",
       "remaining": [
-        "Independent useful land work while water is irrelevant"
+        "Independent useful land work while water is irrelevant",
+        "Reconcile design naval faction/producer assumptions with both faction dock definitions and native projection before enabling a world"
       ],
       "tests": [
         {
@@ -32,7 +33,8 @@
       "setup": "Naval-capable producer, known shoreline and visible coastal objective across evidence evaluations",
       "expected": "Confirmed coastal evidence admits bounded boat production",
       "remaining": [
-        "Intercept, escort, disconnected water and missing capability controls; paid ship and actual mission effect"
+        "Intercept, escort, disconnected water and missing capability controls; paid ship and actual mission effect",
+        "Reconcile design naval faction/producer assumptions with both faction dock definitions and native projection before enabling a world"
       ],
       "tests": [
         {
@@ -42,6 +44,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
           "title": "DOMAIN-01/02 and D-05 fall back from an unsupported saved naval personality without rerolling a supported one"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/data/tech-tree/tests/tech-tree-or-prerequisites.spec.ts",
+          "title": "DOMAIN-02 reads ship production from each faction dock rather than its main building"
         }
       ]
     }

@@ -528,11 +528,22 @@ describe("AiAdaptationManager", () => {
     const navalCatalog: AiCapabilityCatalog = {
       ...catalog,
       entries: [
-        ...catalog.entries.map((entry) =>
-          entry.sourceObjectName === ObjectNames.Sandhold
-            ? { ...entry, produces: [...entry.produces, ObjectNames.VikingBoat] }
-            : entry
-        ),
+        ...catalog.entries.filter((entry) => entry.sourceObjectName !== ObjectNames.VikingBoat),
+        {
+          capabilityId: "tivara-dock",
+          family: "producer",
+          sourceObjectName: ObjectNames.TivaraDock,
+          effectiveLevel: 1,
+          movementDomains: [],
+          targetDomains: [],
+          produces: [ObjectNames.CommonBoat, ObjectNames.VikingBoat],
+          constructs: [],
+          researches: [],
+          gathers: [],
+          housingCapacity: null,
+          housingCost: null,
+          cargoCapacity: null
+        },
         {
           capabilityId: "viking-boat",
           family: "naval",
@@ -548,7 +559,7 @@ describe("AiAdaptationManager", () => {
           housingCost: 1,
           cargoCapacity: null,
           constructionProfile: {
-            resourceCost: { [ResourceType.Wood]: 40 },
+            resourceCost: { [ResourceType.Wood]: 120, [ResourceType.Stone]: 80, [ResourceType.Minerals]: 60 },
             footprintRadiusTiles: 0,
             visionRange: 8,
             navigableHeight: null,
@@ -560,10 +571,18 @@ describe("AiAdaptationManager", () => {
     };
     const navalManager = new AiAdaptationManager(profile, () => navalCatalog);
     const main = { ...createAiTestOwnedActor("main"), objectName: ObjectNames.Sandhold };
+    const dock = { ...createAiTestOwnedActor("dock"), objectName: ObjectNames.TivaraDock };
     const makeObservation = (tick: number) => ({
       ...base,
       tick,
-      actors: [main, shoreline],
+      actors: [main, dock, shoreline],
+      resources: [ResourceType.Wood, ResourceType.Stone, ResourceType.Minerals].map((resourceType) => ({
+        resourceType,
+        stockpile: 200,
+        reservedUnspent: 0,
+        obligationsDue: 0,
+        deliveredIncomePerMinute: { status: "known" as const, value: 0, observedTick: tick }
+      })),
       map: {
         bounds: { status: "known" as const, value: { width: 2, height: 1 }, observedTick: tick },
         staticRevision: 1,
@@ -587,17 +606,17 @@ describe("AiAdaptationManager", () => {
     };
 
     // The identical known shoreline without an enemy objective must not create fleet demand.
-    const waterOnly = navalManager.propose({ ...makeObservation(100), actors: [main] }, initial);
+    const waterOnly = navalManager.propose({ ...makeObservation(100), actors: [main, dock] }, initial);
     expect(waterOnly.intents.some((intent) => intent.kind === "produce" && intent.objectName === ObjectNames.VikingBoat))
       .toBe(false);
     expect(waterOnly.statePatch?.adaptationDemands ?? []).not.toContainEqual(
       expect.objectContaining({ demandId: "demand:adapt:water_control" })
     );
 
-    const noObjective = navalManager.propose({ ...makeObservation(100), actors: [main] }, navalOpening);
+    const noObjective = navalManager.propose({ ...makeObservation(100), actors: [main, dock] }, navalOpening);
     expect(noObjective.statePatch?.openingArchetypeId).toBeUndefined();
     const noObjectiveAfterOpening = navalManager.propose(
-      { ...makeObservation(100), actors: [main] },
+      { ...makeObservation(100), actors: [main, dock] },
       {
         ...navalOpening,
         opening: { ...navalOpening.opening, plan: { ...navalOpening.opening.plan, lifecycle: "completed" } }
