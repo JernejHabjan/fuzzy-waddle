@@ -66,6 +66,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/reproduction/tests/ai-repro-cli.spec.ts",
           "title": "DBG-04 runs a pure what-if without mutating the captured observation, state or RNG"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/reproduction/tests/ai-repro-cli.spec.ts",
+          "title": "labels changed provenance separately from same-input divergence"
         }
       ]
     },
@@ -81,6 +85,22 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/ai-incident-capture-store.spec.ts",
           "title": "DBG-05 stores labels as inert data rather than rendering HTML"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/parse-ai-runtime-artifact.spec.ts",
+          "title": "accepts intact host-local data without applying it or changing the original"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/parse-ai-runtime-artifact.spec.ts",
+          "title": "denies a player before parsing confidential bytes"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/parse-ai-runtime-artifact.spec.ts",
+          "title": "rejects malformed, traversal, markup, schema and payload tampering"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/parse-ai-repro-bundle.spec.ts",
+          "title": "rejects oversized input before JSON parsing"
         }
       ]
     }

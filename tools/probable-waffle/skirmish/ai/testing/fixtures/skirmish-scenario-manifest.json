@@ -979,7 +979,8 @@
       "stages": [13, 15],
       "group": "debug",
       "fixture": "native/debug/dbg-06-capture-quota-history-truncation-scene-disposal-stay-bounded-runtime.json",
-      "drivers": ["runtime"]
+      "authoredFixture": "pure/debug/capture-quota-controls.json",
+      "drivers": ["pure", "runtime"]
     }
   ]
 }

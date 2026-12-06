@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "DBG-06"
+  ],
+  "purpose": "Capture quota and disposal owner controls.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "DBG-06",
+      "coverage": "owner_contract",
+      "setup": "Bounded capture store with repeated incident, quota crossing and disposal",
+      "expected": "Retain bounded history, reject excess capture and close on disposal",
+      "remaining": [
+        "Scene-owned 16 KiB quota, subscriber disposal and matched hidden/shown/filter/export gameplay parity"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/ai-incident-capture-store.spec.ts",
+          "title": "DBG-01/06 retains one automatic capture per episode and evicts beyond five"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/ai-incident-capture-store.spec.ts",
+          "title": "DBG-06 rejects an automatic capture that would exceed the configured session quota"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/debug/tests/ai-incident-capture-store.spec.ts",
+          "title": "DBG-06 cannot replenish session quota by evicting retained incidents and closes on disposal"
+        }
+      ]
+    }
+  ]
+}
