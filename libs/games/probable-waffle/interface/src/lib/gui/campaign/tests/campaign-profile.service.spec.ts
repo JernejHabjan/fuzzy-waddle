@@ -22,7 +22,10 @@ describe("CampaignProfileService", () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    jest.restoreAllMocks();
+  });
 
   it("migrates completion-only guest progress without losing the original record", async () => {
     localStorage.setItem(
@@ -81,5 +84,54 @@ describe("CampaignProfileService", () => {
 
     expect(result?.status).toBe("rejected");
     expect(service.profile()).toEqual(before);
+  });
+
+  it("backs off repeated offline loads and keeps local cinematic state without throwing", async () => {
+    let now = 1_000_000;
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+    auth.isAuthenticated = true;
+    service = TestBed.inject(CampaignProfileService);
+
+    const firstLoad = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/profile")).error(new ProgressEvent("error"));
+    await firstLoad;
+
+    expect(service.syncState()).toBe("error");
+
+    // Within 5s cooldown, repeated load() and markCinematicSeen() make no extra HTTP calls.
+    now += 4_999;
+    await service.load();
+    await service.markCinematicSeen("prologue-intro");
+    expect(service.profile().seenCinematicIds).toContain("prologue-intro");
+    http.expectNone((request) => request.url.endsWith("/campaign/profile"));
+    http.expectNone((request) => request.url.endsWith("/campaign/merge"));
+
+    // After cooldown passes, load() retries once and recovers.
+    const profile = createInitialCampaignProfile(AOTA_CAMPAIGN_PROGRESSION_REGISTRY);
+    now += 1;
+    const retryLoad = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/profile")).flush({ profile, completedMissions: [] });
+    await Promise.resolve();
+    http.expectOne((request) => request.url.endsWith("/campaign/merge")).flush({ profile, completedMissions: [] });
+    await retryLoad;
+
+    expect(service.syncState()).toBe("synced");
+  });
+
+  it("distinguishes offline outages from 409 multi-device conflicts when persisting profile edits", async () => {
+    auth.isAuthenticated = true;
+    service = TestBed.inject(CampaignProfileService);
+
+    const offlineSave = service.selectActiveLoadouts([]);
+    http.expectOne((request) => request.url.endsWith("/campaign/profile")).error(new ProgressEvent("error"));
+    await offlineSave;
+    expect(service.error()).toContain("Reconnect");
+
+    const conflictSave = service.selectActiveLoadouts([]);
+    http
+      .expectOne((request) => request.url.endsWith("/campaign/profile"))
+      .flush("conflict", { status: 409, statusText: "Conflict" });
+    await conflictSave;
+    expect(service.error()).toContain("another device");
   });
 });

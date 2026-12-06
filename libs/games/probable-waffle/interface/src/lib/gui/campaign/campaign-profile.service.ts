@@ -1,5 +1,5 @@
 import { HttpClient } from "@angular/common/http";
-import { computed, inject, Injectable, signal } from "@angular/core";
+import { computed, DestroyRef, inject, Injectable, signal } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 import {
   CampaignMissionOutcome,
@@ -33,6 +33,11 @@ import {
 } from "@fuzzy-waddle/probable-waffle-campaign";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { BackedOffSyncRunner } from "@fuzzy-waddle/platform-game-host/angular/http/backed-off-sync-runner";
+import {
+  getHttpErrorStatus,
+  isTransientHttpOutageError
+} from "@fuzzy-waddle/platform-game-host/angular/http/http-error-classification";
 import { CampaignProfileServiceInterface } from "./campaign-profile.service.interface";
 import { AOTA_CAMPAIGN_CATALOG } from "./campaign-catalog";
 
@@ -53,13 +58,18 @@ const LEGACY_PROGRESS_KEY = "aota-campaign-progress";
  */
 export class CampaignProfileService implements CampaignProfileServiceInterface {
   private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly httpClient = inject(HttpClient);
+  private readonly syncRunner = new BackedOffSyncRunner({
+    canRun: () => this.authService.isAuthenticated
+  });
   private readonly rewardCommitter = new CampaignRewardCommitService(AOTA_CAMPAIGN_PROGRESSION_REGISTRY);
   private readonly data = signal<CampaignProfileData>(this.readGuestProfile());
   private readonly loadedState = signal(false);
   private readonly errorState = signal<string | undefined>(undefined);
   private readonly syncStateValue = signal<CampaignProfileSyncState>(CampaignProfileSyncState.Guest);
   private readonly lastCommitResultValue = signal<CampaignRewardCommitResult | undefined>(undefined);
+  private activeSessionKey?: string;
 
   readonly loaded = this.loadedState.asReadonly();
   readonly profileData = this.data.asReadonly();
@@ -67,6 +77,28 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
   readonly error = this.errorState.asReadonly();
   readonly syncState = this.syncStateValue.asReadonly();
   readonly lastCommitResult = this.lastCommitResultValue.asReadonly();
+
+  constructor() {
+    if (typeof window !== "undefined") {
+      window.addEventListener("online", this.resetBackoffOnOnline);
+      this.destroyRef.onDestroy(() => window.removeEventListener("online", this.resetBackoffOnOnline));
+    }
+    const sessionSubscription = this.authService.sessionChanges?.subscribe((session) => {
+      if (!session) {
+        this.activeSessionKey = undefined;
+        this.syncRunner.resetBackoff();
+        return;
+      }
+      const sessionKey = session.access_token ?? session.user?.id ?? "__authenticated__";
+      if (this.activeSessionKey !== sessionKey) {
+        this.activeSessionKey = sessionKey;
+        this.syncRunner.resetBackoff();
+      }
+    });
+    if (sessionSubscription) {
+      this.destroyRef.onDestroy(() => sessionSubscription.unsubscribe());
+    }
+  }
 
   async load(): Promise<void> {
     if (this.loadedState() && this.syncStateValue() !== CampaignProfileSyncState.Error) return;
@@ -77,32 +109,35 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       this.syncStateValue.set(CampaignProfileSyncState.Guest);
       return;
     }
-    this.syncStateValue.set(CampaignProfileSyncState.Loading);
-    try {
-      const remote = await firstValueFrom(
-        this.httpClient.get<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/profile`)
-      );
-      const merged = mergeCampaignProfileData(guest, remote);
-      this.data.set(merged);
-      this.writeGuestProfile(merged);
-      const reconciled = await firstValueFrom(
-        this.httpClient.post<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/merge`, {
-          profile: guest.profile,
-          completedMissions: guest.completedMissions
-        } satisfies CampaignProfileMergeRequest)
-      );
-      this.data.set(reconciled);
-      this.writeGuestProfile(reconciled);
-      this.errorState.set(undefined);
-      this.syncStateValue.set(CampaignProfileSyncState.Synced);
-    } catch {
-      this.errorState.set(
-        "Campaign profile could not be synchronized. Reconnect before starting a reward-bearing run."
-      );
-      this.syncStateValue.set(CampaignProfileSyncState.Error);
-    } finally {
-      this.loadedState.set(true);
-    }
+    await this.syncRunner.run(async () => {
+      this.syncStateValue.set(CampaignProfileSyncState.Loading);
+      try {
+        const remote = await firstValueFrom(
+          this.httpClient.get<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/profile`)
+        );
+        const merged = mergeCampaignProfileData(guest, remote);
+        this.data.set(merged);
+        this.writeGuestProfile(merged);
+        const reconciled = await firstValueFrom(
+          this.httpClient.post<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/merge`, {
+            profile: guest.profile,
+            completedMissions: guest.completedMissions
+          } satisfies CampaignProfileMergeRequest)
+        );
+        this.data.set(reconciled);
+        this.writeGuestProfile(reconciled);
+        this.errorState.set(undefined);
+        this.syncStateValue.set(CampaignProfileSyncState.Synced);
+      } catch (error) {
+        this.errorState.set(
+          "Campaign profile could not be synchronized. Reconnect before starting a reward-bearing run."
+        );
+        this.syncStateValue.set(CampaignProfileSyncState.Error);
+        throw error;
+      } finally {
+        this.loadedState.set(true);
+      }
+    });
   }
 
   async startRun(
@@ -282,14 +317,16 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
     this.data.set(next);
     this.writeGuestProfile(next);
     if (this.authService.isAuthenticated) {
-      const profileData = await firstValueFrom(
-        this.httpClient.post<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/merge`, {
-          profile: next.profile,
-          completedMissions: next.completedMissions
-        } satisfies CampaignProfileMergeRequest)
-      );
-      this.data.set(profileData);
-      this.writeGuestProfile(profileData);
+      await this.syncRunner.run(async () => {
+        const profileData = await firstValueFrom(
+          this.httpClient.post<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/merge`, {
+            profile: next.profile,
+            completedMissions: next.completedMissions
+          } satisfies CampaignProfileMergeRequest)
+        );
+        this.data.set(profileData);
+        this.writeGuestProfile(profileData);
+      });
     }
   }
 
@@ -309,13 +346,20 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
             profile: next.profile
           } satisfies CampaignProfileUpdateRequest)
         );
+        this.syncRunner.resetBackoff();
         this.data.set(profileData);
         this.writeGuestProfile(profileData);
         this.errorState.set(undefined);
         this.syncStateValue.set(CampaignProfileSyncState.Synced);
         return true;
-      } catch {
-        this.errorState.set("Campaign profile changed on another device. Reload before editing loadouts.");
+      } catch (error) {
+        if (getHttpErrorStatus(error) === 409) {
+          this.errorState.set("Campaign profile changed on another device. Reload before editing loadouts.");
+        } else if (isTransientHttpOutageError(error)) {
+          this.errorState.set("Campaign profile could not be synchronized. Reconnect and try again.");
+        } else {
+          this.errorState.set("Campaign profile update was rejected. Reload and try again.");
+        }
         this.syncStateValue.set(CampaignProfileSyncState.Error);
         return false;
       }
@@ -324,6 +368,10 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
     this.writeGuestProfile(next);
     return true;
   }
+
+  private readonly resetBackoffOnOnline = (): void => {
+    this.syncRunner.resetBackoff();
+  };
 
   private readGuestProfile(): CampaignProfileData {
     try {
