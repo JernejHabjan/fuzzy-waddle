@@ -4,6 +4,7 @@ import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-s
 import {
   evaluateNativeRaidStrategy,
   nativeMaximumRaidResponseMembers,
+  nativeRaidOriginalImpact,
   nativeRaidOffenseAfterRecall,
   nativeRaidThreatIds
 } from "./skirmish-ai-native-raid-strategy-evaluation";
@@ -167,4 +168,38 @@ test("serious raid defense is measured against the reinforcing wave", () => {
 test("withdrawn raid resumes against the enemy core when its main objective is already gone", () => {
   const context = raidContext(1, 2, "enemy-home", 1500);
   expect(nativeRaidOffenseAfterRecall(context, "main-target", "enemy-home", 1400)).toBe(true);
+});
+
+
+test("RAID-03 credits only an original raider's applied home-worker damage after contact", () => {
+  const context = {
+    roles: { "raider-0": "raider", "worker-0": "worker" },
+    facts: [{
+      kind: "native_damage", tick: 21, sequence: 1,
+      damage: {
+        initiator: actor("raider", "TivaraMacemanMale", 1),
+        target: actor("worker", "SkaduweeWorkerMale", 2),
+        damageTick: 21, amount: 2, appliedAmount: 2, sceneActive: true, targetInCaptureScene: true,
+        initiatorInCaptureScene: true, snapshotRestoreInProgress: false
+      }
+    }]
+  } as unknown as ReturnType<typeof nativeScenarioContext>;
+  expect(nativeRaidOriginalImpact(context, ["raider"], 20)).toBe(true);
+  expect(nativeRaidOriginalImpact(context, ["raider"], 22)).toBe(false);
+  const damage = context.facts[0];
+  if (!damage || damage.kind !== "native_damage") throw new Error("raid_damage_fixture_missing");
+  for (const override of [
+    { initiator: actor("other", "TivaraMacemanMale", 1) },
+    { target: actor("other-worker", "SkaduweeWorkerMale", 2) },
+    { amount: 0 },
+    { appliedAmount: 0 },
+    { appliedAmount: null },
+    { snapshotRestoreInProgress: true },
+    { targetInCaptureScene: false },
+    { initiatorInCaptureScene: false },
+    { damageTick: 20 }
+  ]) {
+    const altered = { ...context, facts: [{ ...damage, damage: { ...damage.damage, ...override } }] } as typeof context;
+    expect(nativeRaidOriginalImpact(altered, ["raider"], 20)).toBe(false);
+  }
 });

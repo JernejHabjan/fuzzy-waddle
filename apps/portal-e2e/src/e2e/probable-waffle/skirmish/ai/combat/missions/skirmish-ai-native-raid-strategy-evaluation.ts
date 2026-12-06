@@ -72,6 +72,27 @@ export function nativeRaidOffenseAfterRecall(
   return [mainTargetId, enemyHomeId].some((targetId) => nativeWeaponHits(context, targetId, afterTick).length > 0);
 }
 
+/** Credit only an original visible raider's applied damage to an original home worker. */
+export function nativeRaidOriginalImpact(
+  context: ReturnType<typeof nativeScenarioContext>,
+  raiderIds: readonly string[],
+  contactTick: number
+): boolean {
+  const raiders = new Set(raiderIds.filter(Boolean));
+  const workers = new Set(Object.entries(context.roles)
+    .filter(([role]) => role.startsWith("worker-"))
+    .map(([, actorId]) => actorId));
+  return context.facts.some((fact) => fact.kind === "native_damage" &&
+    fact.tick >= contactTick && fact.damage.damageTick === fact.tick &&
+    fact.damage.initiator?.playerNumber === 1 && !!fact.damage.initiator.actorId &&
+    raiders.has(fact.damage.initiator.actorId) && fact.damage.target.playerNumber === 2 &&
+    !!fact.damage.target.actorId && workers.has(fact.damage.target.actorId) &&
+    Number.isFinite(fact.damage.amount) && fact.damage.amount > 0 &&
+    typeof fact.damage.appliedAmount === "number" && Number.isFinite(fact.damage.appliedAmount) &&
+    fact.damage.appliedAmount > 0 && fact.damage.sceneActive && fact.damage.targetInCaptureScene &&
+    fact.damage.initiatorInCaptureScene && !fact.damage.snapshotRestoreInProgress);
+}
+
 /** Real threat arrival, proportional physical defense and continuing offense must agree across raid controls. */
 export function evaluateNativeRaidStrategy(
   id: string,
@@ -104,15 +125,7 @@ export function evaluateNativeRaidStrategy(
     (!initial ||
       ids.some((id) => initial.actors.find((actor) => actor.identity.actorId === id)?.visible) ||
       !contact ||
-      !context.facts.some(
-        (fact) =>
-          fact.kind === "native_damage" &&
-          fact.damage.initiator?.playerNumber === 1 &&
-          Object.entries(context.roles).some(
-            ([role, id]) => role.startsWith("worker-") && id === fact.damage.target.actorId
-          ) &&
-          fact.damage.amount > 0
-      ))
+      !nativeRaidOriginalImpact(context, ids, contact.tick))
   )
     failures.push("raid_hidden_start_physical_contact_or_native_home_damage_missing");
   if (branch === "boat_raid") failures.push(...nativeLandingFailures(context, "raid"));
