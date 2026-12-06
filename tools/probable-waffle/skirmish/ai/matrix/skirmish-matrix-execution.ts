@@ -167,7 +167,7 @@ export function invokeHarness(input, context) {
     includesAuthoredVictoryRoute;
   const focusedSelection =
     recoveryReservationsPureSelection(input.rows, cases) ??
-    accessPureSelection(input.rows) ??
+    accessPureSelection(input.rows, cases) ??
     economyPureSelection(input.rows) ??
     productionPureSelection(input.rows) ??
     technologyPureSelection(input.rows) ??

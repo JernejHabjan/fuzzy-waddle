@@ -1,20 +1,29 @@
-const coastalIds = new Set(["DOMAIN-01", "DOMAIN-02"]);
+const ids = new Set(["DOMAIN-01", "DOMAIN-02", "DOMAIN-03", "DOMAIN-04", "DOMAIN-05", "H-19", "H-20", "H-21"]);
 
-/** Select only the decision controls bound to the requested coastal and air IDs. */
-export function accessPureSelection(rows: readonly { id: string }[]) {
-  if (!rows.length || rows.some((row) => !coastalIds.has(row.id) && row.id !== "DOMAIN-05")) return null;
-  const patterns: string[] = [];
-  if (rows.some((row) => coastalIds.has(row.id))) {
-    patterns.push("DOMAIN-01/(?:DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control" +
-      "|02 and D-05 fall back from an unsupported saved naval personality without rerolling a supported one)$");
+/** Select each bound owner control by both source file and test title. */
+export function accessPureSelection(rows, cases) {
+  if (!rows.length || rows.some((row) => !ids.has(row.id))) return null;
+  const selectedIds = rows.map((row) => row.id);
+  const caseIds = cases.map((entry) => entry.scenarioId);
+  if (cases.length !== rows.length || new Set(selectedIds).size !== selectedIds.length ||
+      new Set(caseIds).size !== caseIds.length || caseIds.some((id) => !selectedIds.includes(id))) {
+    throw new Error("access_pure_selection_cannot_expand_unbound_scenarios");
   }
-  if (rows.some((row) => row.id === "DOMAIN-05")) {
-    patterns.push("DOMAIN-05: (?:produces one air unit for a confirmed exposed valuable objective" +
-      "|suppresses air demand for an irrelevant target or one covered by observed anti-air)$");
-  }
+  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tests = cases.flatMap((entry) => entry.tests);
+  const files = [...new Set<string>(tests.map((entry) => entry.file))];
+  const projects = ["gameplay", "phaser"].filter((project) =>
+    files.some((file) => file.startsWith(`libs/games/probable-waffle/${project}/`))
+  );
   return {
-    testPathPattern: "ai-adaptation-manager\\.spec\\.ts$",
-    testNamePattern: patterns.join("|"),
-    projects: ["gameplay"] as const
+    testPathPattern: `(${files.map((file) => escape(file)).join("|")})$`,
+    testNamePattern: tests.map((entry) => `(?:^| )${escape(entry.title)}$`).join("|"),
+    projects: projects.length ? projects : ["gameplay"],
+    fileSelections: files.map((file) => ({
+      project: file.startsWith("libs/games/probable-waffle/phaser/") ? "phaser" : "gameplay",
+      testPathPattern: `${escape(file)}$`,
+      testNamePattern: tests.filter((entry) => entry.file === file)
+        .map((entry) => `(?:^| )${escape(entry.title)}$`).join("|")
+    }))
   };
 }

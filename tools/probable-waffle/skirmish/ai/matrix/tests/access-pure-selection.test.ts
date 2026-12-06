@@ -2,23 +2,28 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { accessPureSelection } from "../access-pure-selection.ts";
 
-test("each coastal ID and their joint selection use the same focused component control", () => {
-  const first = accessPureSelection([{ id: "DOMAIN-01" }]);
-  const second = accessPureSelection([{ id: "DOMAIN-02" }]);
-  const pair = accessPureSelection([{ id: "DOMAIN-01" }, { id: "DOMAIN-02" }]);
-  assert.ok(first);
-  assert.deepEqual(first, second);
-  assert.deepEqual(first, pair);
-  assert.deepEqual(first.projects, ["gameplay"]);
-  assert.equal(accessPureSelection([{ id: "DOMAIN-01" }, { id: "DOMAIN-03" }]), null);
+const file = "libs/games/probable-waffle/gameplay/src/lib/access.spec.ts";
+const cases = [
+  { scenarioId: "DOMAIN-01", tests: [{ file, title: "shared coast" }] },
+  { scenarioId: "DOMAIN-02", tests: [{ file, title: "shared coast" }] },
+  { scenarioId: "DOMAIN-04", tests: [{ file, title: "boarding timeout" }] }
+];
+
+test("single and joint access selections retain exact bound controls", () => {
+  const one = accessPureSelection([{ id: "DOMAIN-01" }], cases.slice(0, 1));
+  const pair = accessPureSelection([{ id: "DOMAIN-01" }, { id: "DOMAIN-02" }], cases.slice(0, 2));
+  const recovery = accessPureSelection([{ id: "DOMAIN-04" }], cases.slice(2));
+  assert.ok(one && pair && recovery);
+  assert.match("suite shared coast", new RegExp(one.fileSelections[0].testNamePattern));
+  assert.match("suite shared coast", new RegExp(pair.fileSelections[0].testNamePattern));
+  assert.doesNotMatch("suite boarding timeout", new RegExp(one.fileSelections[0].testNamePattern));
+  assert.match("suite boarding timeout", new RegExp(recovery.fileSelections[0].testNamePattern));
+  assert.deepEqual(one.projects, ["gameplay"]);
 });
 
-test("air-only selection excludes the coastal controls and a mixed selection includes both", () => {
-  const air = accessPureSelection([{ id: "DOMAIN-05" }]);
-  const mixed = accessPureSelection([{ id: "DOMAIN-01" }, { id: "DOMAIN-05" }]);
-  assert.ok(air);
-  assert.ok(mixed);
-  assert.doesNotMatch(air.testNamePattern, /DOMAIN-01/);
-  assert.match(mixed.testNamePattern, /DOMAIN-01/);
-  assert.match(mixed.testNamePattern, /DOMAIN-05/);
+test("unbound or repeated access IDs fail closed", () => {
+  assert.throws(() => accessPureSelection([{ id: "DOMAIN-01" }], []), /cannot_expand_unbound/);
+  assert.throws(() => accessPureSelection([{ id: "DOMAIN-01" }, { id: "DOMAIN-01" }], [cases[0], cases[0]]),
+    /cannot_expand_unbound/);
+  assert.equal(accessPureSelection([{ id: "DOMAIN-06" }], []), null);
 });
