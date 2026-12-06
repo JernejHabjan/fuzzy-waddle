@@ -8,6 +8,7 @@ import { getActorSystem } from "../../../../data/actor-system";
 import { getPlayer } from "../../../../data/scene-data";
 import { BuilderComponent } from "../../../../entity/components/construction/builder-component";
 import { ConstructionSiteComponent } from "../../../../entity/components/construction/construction-site-component";
+import { HealthComponent } from "../../../../entity/components/combat/components/health-component";
 import { OwnerComponent } from "../../../../entity/components/owner-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { BuildingCursor } from "../../../../player/human-controller/building-cursor";
@@ -165,5 +166,45 @@ describe("native construction placement seam", () => {
     expect(unobserved.events).toEqual([]);
     expect(unobserved.execute).toHaveBeenCalledTimes(1);
     expect(unobserved.order).toEqual(["assignment", "applied", "active"]);
+  });
+  it("releases siteKey and fails unfinished construction on KilledEvent so the same spot can be rebuilt immediately", () => {
+    const f = fixture();
+    const emitter = new Phaser.Events.EventEmitter();
+    Object.assign(f.site, { once: emitter.once.bind(emitter), emit: emitter.emit.bind(emitter) });
+    const sites = new Map<string, string>();
+
+    applySharedConstructionCommand(f.scene, f.command, sites, []);
+    expect(sites.get(f.command.siteKey)).toBe("site");
+
+    emitter.emit(HealthComponent.KilledEvent);
+
+    expect(sites.size).toBe(0);
+    expect(f.bus.reportOutcome).toHaveBeenLastCalledWith(
+      f.command,
+      "failed",
+      "application_failed",
+      ["builder"],
+      ["site"],
+      "site_destroyed"
+    );
+    applySharedConstructionCommand(f.scene, f.command, sites, []);
+    expect(f.execute).toHaveBeenCalledTimes(2);
+  });
+  it("releases siteKey on KilledEvent after completion without re-reporting site_destroyed", () => {
+    const f = fixture();
+    const emitter = new Phaser.Events.EventEmitter();
+    Object.assign(f.site, { once: emitter.once.bind(emitter), emit: emitter.emit.bind(emitter) });
+    const sites = new Map<string, string>();
+
+    applySharedConstructionCommand(f.scene, f.command, sites, []);
+    f.changes.next(ConstructionStateEnum.Finished);
+    const outcomeCountAtCompletion = f.bus.reportOutcome.mock.calls.length;
+
+    emitter.emit(HealthComponent.KilledEvent);
+
+    expect(sites.size).toBe(0);
+    expect(f.bus.reportOutcome).toHaveBeenCalledTimes(outcomeCountAtCompletion);
+    applySharedConstructionCommand(f.scene, f.command, sites, []);
+    expect(f.execute).toHaveBeenCalledTimes(2);
   });
 });
