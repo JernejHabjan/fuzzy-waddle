@@ -267,9 +267,10 @@ root [Move] {
                     action [LeaveConstructionSiteOrCurrentContainer]
                 }
 
-                /* move */
-                fail {
+                /* Successful paths may end at an accepted congestion fallback. */
+                sequence {
                     action [MoveToTargetOrLocation, "move"]
+                    action [Stop, "Move - Completed"]
                 }
 
                 /* if reached target, stop */
