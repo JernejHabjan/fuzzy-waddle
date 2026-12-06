@@ -1,5 +1,5 @@
 import { nativeScenarioContext } from "../contracts/skirmish-ai-native-scenario-context";
-import { nativeWeaponHits } from "../combat/effects/skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits } from "../combat/effects/skirmish-ai-native-combat-effects";
 import type { RuntimeAssertion } from "../evaluation/controls/skirmish-ai-runtime-assertion";
 import type { RuntimeVariantResult } from "../runner/skirmish-ai-runtime-variant-result";
 
@@ -27,7 +27,7 @@ export function evaluateRuntimePresetWorld(assertion: RuntimeAssertion, variant:
     const compatibleDefense =
       raid &&
       !context.failures.length &&
-      nativeWeaponHits(context, undefined, raid.tick).some(
+      nativeAppliedWeaponHits(context, undefined, raid.tick).some(
         ({ damage, tick }) =>
           (assertion.requiredDefenseTargetName === undefined ||
             damage.target.canonicalObjectName === assertion.requiredDefenseTargetName) &&
