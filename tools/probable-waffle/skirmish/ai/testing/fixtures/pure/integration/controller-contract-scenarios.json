@@ -109,8 +109,16 @@
       "coverage": "owner_contract",
       "setup": "Scout plus safe and fully blocked ground escape cells",
       "expected": "Return a legal escape location or explicit lack of escape",
-      "remaining": ["Integrated scout danger/risk decision, knowledge update and native escape route"],
+      "remaining": ["Matched safe/trapped scout decisions, knowledge retention and original actor's native escape route"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/tactics/tests/ai-combat-contract-scenarios.spec.ts",
+          "title": "SCOUT-03 chooses a legal retreat cell that increases distance from visible threats"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-scouting.spec.ts",
+          "title": "withdraws a frontier scout from a local enemy before damage is observed"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/tactics/tests/ai-combat-contract-scenarios.spec.ts",
           "title": "SCOUT-03 chooses a legal escape cell and returns no fabricated escape when every cell is blocked"
