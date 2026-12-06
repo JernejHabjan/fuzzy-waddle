@@ -1,5 +1,6 @@
 import { OrderType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiIntent } from "../../../../contracts/commands/ai-intent";
+import type { AiCommandOutcome } from "../../../../contracts/commands/ai-command-contracts";
 
 import { SpellType } from "../../../../../../entity/components/combat/spell-type";
 
@@ -12,7 +13,7 @@ import {
   requireValue,
   squad
 } from "../../../../testing/fixtures/tactics/ai-tactics-test-fixtures";
-import { canSeeTarget, estimateAiEngagement } from "../ai-tactics-combat";
+import { assignDamage, canSeeTarget, estimateAiEngagement } from "../ai-tactics-combat";
 import * as approachPositions from "../ai-tactics-approach-positions";
 
 describe("AiTacticsManager", () => {
@@ -571,6 +572,33 @@ describe("AiTacticsManager", () => {
     const reservations = proposal.statePatch?.squadUpdates?.[0]?.tactics?.damageReservations ?? [];
     expect(new Set(reservations.map((entry) => entry.targetActorId)).size).toBe(2);
     expect(reservations.every((entry) => entry.impactTick === 204)).toBe(true);
+  });
+
+  it("FIGHT-04 retains a pending damage claim through impact and releases expired or failed claims", () => {
+    const attackers = [combatActor("archer-a", "self", 1, "ground", 1000, { damage: 30 }),
+      combatActor("archer-b", "self", 2, "ground", 1000, { damage: 30 })];
+    const first = combatActor("enemy-a", "enemy", 4, "ground", 500);
+    if (first.combatProfile?.status !== "known") throw new Error("target_profile_missing");
+    const target = { ...first, combatProfile: { ...first.combatProfile,
+      value: { ...first.combatProfile.value, maxArmour: 0 } } };
+    const alternate = combatActor("enemy-b", "enemy", 5, "ground", 1000);
+    const previous = [{ actorId: "archer-a", targetActorId: "enemy-a", expectedDamage: 50,
+      impactTick: 204, effectId: "effect:original-shot" }];
+    const allocate = (tick: number, outcomes: readonly AiCommandOutcome[] = []) =>
+      assignDamage(attackers, [target, alternate], tick, "squad:attack", previous, outcomes);
+    for (const tick of [203, 204]) {
+      const active = allocate(tick);
+      expect(active.find((entry) => entry.actorId === "archer-a")).toEqual(previous[0]);
+      expect(active.find((entry) => entry.actorId === "archer-b")?.targetActorId).toBe("enemy-b");
+    }
+    const expired = allocate(205);
+    expect(expired.find((entry) => entry.actorId === "archer-a")?.effectId).not.toBe("effect:original-shot");
+    expect(expired.find((entry) => entry.actorId === "archer-b")?.targetActorId).toBe("enemy-a");
+    const failure = { kind: "failed", identity: { effectId: "effect:original-shot" }, tick: 203,
+      reason: "native_attack_failed" } as unknown as AiCommandOutcome;
+    const failed = allocate(203, [failure]);
+    expect(failed.find((entry) => entry.actorId === "archer-a")?.effectId).not.toBe("effect:original-shot");
+    expect(failed.find((entry) => entry.actorId === "archer-b")?.targetActorId).toBe("enemy-a");
   });
 
   it("FIGHT-02 keeps a valid committed target until an alternative improves useful score by 20 percent", () => {

@@ -104,7 +104,7 @@
     {
       "scenarioId": "FIGHT-04",
       "coverage": "owner_contract",
-      "setup": "Focused combat decision and causal episode",
+      "setup": "Coordinated damage and support, including original impact due boundary and failed-effect release",
       "expected": "Retain the bound mission, targeting or transport owner assertions",
       "remaining": [
         "Real effect, impact timing, faction-supported zone or summon expiry and claim release"
@@ -117,6 +117,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
           "title": "FIGHT-04 coordinates capped healing and manual spells while leaving autocast-owned spells alone"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "FIGHT-04 retains a pending damage claim through impact and releases expired or failed claims"
         }
       ]
     },
