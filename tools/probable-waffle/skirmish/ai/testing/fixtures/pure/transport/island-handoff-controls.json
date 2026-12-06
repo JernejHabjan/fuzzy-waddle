@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "H-29"
+  ],
+  "purpose": "Transport and passenger handoff owner controls; island income needs content.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "H-29",
+      "coverage": "owner_contract",
+      "setup": "Boat, assigned passengers, landing and mission handoff",
+      "expected": "Release passenger and transport ownership after the original unload episode",
+      "remaining": [
+        "Actual passenger reassignment, source-linked post-unload income and boat next-mission service on a supported island map"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-transport-manager-lifecycle.spec.ts",
+          "title": "reserves, gathers, boards, travels, unloads, regroups and releases mission ownership"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/transport/coordination/tests/ai-island-establishment.spec.ts",
+          "title": "does not invent offshore knowledge, take healthy busy builders or leave useful mainland income"
+        }
+      ]
+    }
+  ]
+}

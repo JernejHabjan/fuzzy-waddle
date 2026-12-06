@@ -759,7 +759,7 @@
         "issue": 822,
         "reason": "No shipped transport-required island map"
       },
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/transport/island-handoff-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {

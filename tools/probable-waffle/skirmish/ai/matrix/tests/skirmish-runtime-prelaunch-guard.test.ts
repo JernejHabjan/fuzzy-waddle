@@ -234,6 +234,17 @@ test("Fortification legacy worlds fail closed in a mixed selection", () => {
   }
 });
 
+test("H-29 retains its island content gate", () => {
+  const { row } = loadScenario("H-29");
+  assert.equal(row.fixture, null);
+  assert.equal(row.runtimeSupport.status, "deferred_content");
+  assert.equal(reviewedBudgets.scenarios["H-29"].expectedBrowserWorlds, 0);
+  assert.throws(
+    () => validateRuntimePreLaunchGuard({ rows: [row], fixtures: [], reviewedBudgets }),
+    /prelaunch_unit_only_browser_launch:H-29/
+  );
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));

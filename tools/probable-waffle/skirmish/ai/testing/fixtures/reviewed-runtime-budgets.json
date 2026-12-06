@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "H-29",
     "WALL-01",
     "WALL-02",
     "WALL-03",
@@ -49,6 +50,7 @@
     "H-10"
   ],
   "scenarios": {
+    "H-29": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "No shipped transport-required island map; income handoff remains open" },
     "WALL-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
     "WALL-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
     "WALL-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
