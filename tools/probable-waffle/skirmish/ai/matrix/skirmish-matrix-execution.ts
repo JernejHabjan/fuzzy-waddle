@@ -16,6 +16,7 @@ import { strategyPureSelection } from "./strategy-pure-selection.ts";
 import { lifecyclePureSelection } from "./lifecycle-pure-selection.ts";
 import { debugPureSelection } from "./debug-pure-selection.ts";
 import { classicPureSelection } from "./classic-pure-selection.ts";
+import { mixedFocusedPureSelection } from "./mixed-focused-pure-selection.ts";
 import { pnpmInvocation } from "../shared/command-invocation.ts";
 import { readPureFixtureCase } from "../scenarios/validation/pure-fixture-cases.ts";
 import { pureFixtureReference, runtimeFixtureReference } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
@@ -178,6 +179,7 @@ export function invokeHarness(input, context) {
     includesAuthoredVictoryRoute;
   const focusedSelection =
     recoveryReservationsPureSelection(input.rows, cases) ??
+    mixedFocusedPureSelection(input.rows, cases) ??
     accessPureSelection(input.rows, cases) ??
     scoutingPureSelection(input.rows, cases) ??
     placementPureSelection(input.rows, cases) ??
