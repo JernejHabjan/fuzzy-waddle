@@ -315,6 +315,25 @@ test("Classic RTS legacy worlds fail closed in a mixed selection", () => {
   }
 });
 
+test("Continuous legacy worlds and deferred island content cannot launch", () => {
+  const allowed = loadScenario("PRO-07");
+  for (let index = 1; index <= 8; index++) {
+    const id = `SEQ-${String(index).padStart(2, "0")}`;
+    const { row, fixture } = loadScenario(id);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({
+        rows: [allowed.row, row], fixtures: fixture ? [allowed.fixture, fixture] : [allowed.fixture], reviewedBudgets
+      }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+    if (id === "SEQ-05") {
+      assert.equal(fixture, null);
+      assert.equal(row.runtimeSupport.status, "deferred_content");
+    }
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));

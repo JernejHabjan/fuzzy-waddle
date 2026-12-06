@@ -1,6 +1,14 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "SEQ-01",
+    "SEQ-02",
+    "SEQ-03",
+    "SEQ-04",
+    "SEQ-05",
+    "SEQ-06",
+    "SEQ-07",
+    "SEQ-08",
     "C-01",
     "C-02",
     "C-03",
@@ -90,6 +98,14 @@
     "H-10"
   ],
   "scenarios": {
+    "SEQ-01": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-02": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-03": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-04": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-05": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-06": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-07": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
+    "SEQ-08": { "drivers": ["runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Continuous history and native milestone bounds not yet reviewed" },
     "C-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Classic RTS proof and native milestone bounds not yet reviewed" },
     "C-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Classic RTS proof and native milestone bounds not yet reviewed" },
     "C-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Classic RTS proof and native milestone bounds not yet reviewed" },
