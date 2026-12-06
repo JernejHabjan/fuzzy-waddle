@@ -63,14 +63,25 @@ describe("economic placement scenario contracts", () => {
       logicalPosition: { status: "known" as const, value: { x: -8, y: 0, z: 0 }, observedTick: 100 },
       mainBuilding: { status: "known" as const, value: true, observedTick: 100 }
     };
+    const fieldBuilder = {
+      ...builder,
+      logicalPosition: { status: "known" as const, value: { x: -1, y: 0, z: 0 }, observedTick: 100 }
+    };
     const safe = {
       ...f.observation,
       tick: 100,
-      actors: [builder, home],
-      map: { ...f.observation.map, constructionCells: [cell(2), cell(-5)] }
+      actors: [fieldBuilder, home],
+      map: {
+        ...f.observation.map,
+        constructionCells: Array.from({ length: 16 }, (_, x) =>
+          Array.from({ length: 7 }, (_, y) => cell(x - 10, y - 3))
+        ).flat()
+      }
     };
     const choose = (world: AiObservation) =>
-      selectConstructionPosition(world, builder, 1, 0, new Set(), 0, (candidate) =>
+      selectConstructionPosition(world, fieldBuilder, 1, 0, new Set(), 1, (candidate) =>
+        Math.abs(candidate.position.y) <= 1 &&
+        (Math.abs(candidate.position.x - 2) <= 1 || Math.abs(candidate.position.x + 5) <= 1) &&
         aiEconomySiteSafety(world).positionSafe(candidate.position)
       );
     expect(Math.abs(2 - home.logicalPosition.value.x)).toBeGreaterThan(Math.abs(-5 - home.logicalPosition.value.x));
@@ -78,7 +89,7 @@ describe("economic placement scenario contracts", () => {
     const hostile = { ...combatActor("visible-raider", "enemy", 7), observedTick: 100 };
     const exposed = {
       ...safe,
-      actors: [builder, home, hostile],
+      actors: [fieldBuilder, home, hostile],
       threatSummary: {
         observedTick: 100,
         visibleEnemyActorIds: [hostile.actorId],
@@ -90,13 +101,13 @@ describe("economic placement scenario contracts", () => {
     const secondHostile = { ...combatActor("second-raider", "enemy", -10), observedTick: 100 };
     const bothExposed = {
       ...exposed,
-      actors: [builder, home, hostile, secondHostile],
+      actors: [fieldBuilder, home, hostile, secondHostile],
       threatSummary: { ...exposed.threatSummary, visibleEnemyActorIds: [hostile.actorId, secondHostile.actorId] }
     };
     expect(choose(bothExposed)).toBeUndefined();
     const remembered = {
       ...exposed,
-      actors: [builder, home, { ...hostile, visibility: "last_seen" as const }]
+      actors: [fieldBuilder, home, { ...hostile, visibility: "last_seen" as const }]
     };
     expect(choose(remembered)).toEqual({ x: 2, y: 0, z: 0 });
   });

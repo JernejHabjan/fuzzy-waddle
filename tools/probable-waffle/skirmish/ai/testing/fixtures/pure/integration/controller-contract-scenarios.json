@@ -334,10 +334,14 @@
     {
       "scenarioId": "PLACE-02",
       "coverage": "owner_contract",
-      "setup": "Near economic candidate paired with visible enemy exposure",
-      "expected": "Use the near site when safe and choose the safer alternative when exposed",
-      "remaining": ["Actual Field admission and inner/outer geometry across native maps"],
+      "setup": "Projected Field footprint and fixed outer/inner candidates with safe, exposed, both-exposed and remembered-threat inputs",
+      "expected": "Prefer the nearer outer site when safe, select the inner site under visible threat, and decline when both are exposed",
+      "remaining": ["Legacy native control requires the selected paid Field to complete and deliver its first harvest; no equivalent shared physical evidence is established"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/catalog/tests/ai-observation-food-catalog.spec.ts",
+          "title": "rounds wide construction footprints up to the occupied tile radius"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/construction/tests/ai-placement-contract-scenarios.spec.ts",
           "title": "PLACE-02 uses the nearer economic site when safe and an inner alternative when that site is exposed"
