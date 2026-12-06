@@ -414,6 +414,7 @@ function fight02Context(uncommittedRequests = 0): ReturnType<typeof nativeScenar
       targetInCaptureScene: true,
       initiatorInCaptureScene: true,
       amount: 5,
+      appliedAmount: 5,
       damageType: 0,
       healthAfter: 95,
       armourAfter: 0,
@@ -423,7 +424,7 @@ function fight02Context(uncommittedRequests = 0): ReturnType<typeof nativeScenar
     }
   });
   return {
-    roles: { "ranged-probe": rangedId },
+    roles: { "ranged-probe": rangedId, "contact-group": targetId },
     facts,
     frames: [
       {
@@ -467,6 +468,35 @@ it.describe("FIGHT-02 native attack outcomes", () => {
     expect(evaluateNativeCombat("FIGHT-02", "escape", fight02Context())).not.toContain(
       "combat_preserved_actor_no_useful_shot"
     );
+  });
+
+  it("requires a legal applied hit by the original ranged actor against the original target", () => {
+    const context = fight02Context();
+    const damaged = context.facts.find((fact) => fact.kind === "native_damage");
+    if (!damaged || damaged.kind !== "native_damage") throw new Error("ranged_damage_fixture_missing");
+    for (const changed of [
+      { ...damaged, damage: { ...damaged.damage, appliedAmount: 0 } },
+      { ...damaged, damage: { ...damaged.damage, initiator: { ...damaged.damage.initiator!, actorId: "other" } } },
+      { ...damaged, damage: { ...damaged.damage, target: { ...damaged.damage.target, actorId: "other" } } }
+    ]) {
+      const changedContext = { ...context, facts: context.facts.map((fact) => fact === damaged ? changed : fact) };
+      expect(evaluateNativeCombat("FIGHT-02", "escape", changedContext)).toContain("combat_preserved_actor_no_useful_shot");
+    }
+    const request = context.facts.find((fact) => fact.kind === "native_combat" && fact.operation.kind === "attack_requested");
+    if (!request || request.kind !== "native_combat" || request.operation.kind !== "attack_requested")
+      throw new Error("ranged_attack_request_missing");
+    const tooClose = { ...request, operation: { ...request.operation, distance: 0 } };
+    const illegal = { ...context, facts: context.facts.map((fact) => fact === request ? tooClose : fact) };
+    expect(evaluateNativeCombat("FIGHT-02", "escape", illegal)).toContain("combat_preserved_actor_no_useful_shot");
+  });
+
+  it("does not require a needless move for a retained actor with an already safe legal shot", () => {
+    const context = { ...fight02Context(), arrived: () => [] };
+    expect(evaluateNativeCombat("FIGHT-02", "safe_shot", context)).not.toContain(
+      "combat_valuable_actor_not_physically_preserved"
+    );
+    expect(evaluateNativeCombat("FIGHT-02", "safe_shot", context)).not.toContain("combat_preserved_actor_no_useful_shot");
+    expect(evaluateNativeCombat("FIGHT-02", "escape", context)).toContain("combat_valuable_actor_not_physically_preserved");
   });
 
   it("detects repeated ranged attack requests with no matching native commit", () =>

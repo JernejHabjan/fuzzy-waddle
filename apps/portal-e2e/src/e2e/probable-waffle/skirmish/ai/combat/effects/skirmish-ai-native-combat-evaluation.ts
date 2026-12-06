@@ -2,7 +2,7 @@ import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
 import { evaluateNativeSupport } from "./skirmish-ai-native-support-evaluation";
 import {
-  nativePhysicalDamageFromActor,
+  nativeAppliedWeaponHits,
   nativeRetainedActor,
   nativeRetreats,
   nativeWeaponHits
@@ -170,9 +170,11 @@ export function evaluateNativeCombat(
       initial.health > initial.combat.value.maxHealth * 0.45
     )
       failures.push("combat_damaged_ranged_premise_missing");
-    if (!nativeRetainedActor(context, ranged) || !context.arrived(ranged, 200).length)
+    if (!nativeRetainedActor(context, ranged) || (branch !== "safe_shot" && !context.arrived(ranged, 200).length))
       failures.push("combat_valuable_actor_not_physically_preserved");
-    if (!nativePhysicalDamageFromActor(context, ranged, undefined).length)
+    if (!ranged || !target || !nativeAppliedWeaponHits(context, target).some(
+      (fact) => fact.damage.initiator?.actorId === ranged
+    ))
       failures.push("combat_preserved_actor_no_useful_shot");
     const requests = operations.filter(
       ({ value }) => value.kind === "attack_requested" && value.actor.actorId === ranged
