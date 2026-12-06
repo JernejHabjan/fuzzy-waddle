@@ -99,6 +99,46 @@ describe("reproduction runner / DBG-01,03,04,05", () => {
     expect(compareAiDecisionBundles(original, candidate).classification).toBe("same_input_divergence");
   });
 
+  it("DBG-04 distinguishes input and config changes from the first same-input result field", () => {
+    const original = artifact();
+    expect(compareAiDecisionBundles(original, structuredClone(original))).toEqual({
+      classification: "same", firstDifference: null
+    });
+    const changedInput = captureAiDecisionBundle(
+      { ...original.payload, observation: { ...original.payload.observation, tick: 21 } },
+      original.manifest.replayInputs,
+      "changed input"
+    );
+    expect(compareAiDecisionBundles(original, changedInput)).toMatchObject({
+      classification: "changed_input", firstDifference: { path: "$.inputDigest" }
+    });
+    const changedConfig = {
+      ...original,
+      manifest: { ...original.manifest, replayInputs: { ...original.manifest.replayInputs, configVersion: "config:2" } }
+    };
+    expect(compareAiDecisionBundles(original, changedConfig)).toMatchObject({
+      classification: "changed_input", firstDifference: { path: "$.configVersion" }
+    });
+    const result = brain.step(original.payload.observation, original.payload.priorState, original.payload.outcomes);
+    const baseline = { ...original, payload: { ...original.payload, expectedResult: result } };
+    const divergent = {
+      ...baseline,
+      payload: {
+        ...baseline.payload,
+        expectedResult: {
+          ...result,
+          nextState: {
+            ...result.nextState,
+            scheduler: { ...result.nextState.scheduler, decisionSequence: result.nextState.scheduler.decisionSequence + 1 }
+          }
+        }
+      }
+    };
+    expect(compareAiDecisionBundles(baseline, divergent)).toMatchObject({
+      classification: "same_input_divergence", firstDifference: { path: "$.nextState.scheduler.decisionSequence" }
+    });
+  });
+
   it("steps an isolated decision once and stops on a named safe boundary", () => {
     const stepper = new AiOfflineDecisionStepper(artifact(), brain);
     expect(stepper.stepDecision("decision_complete").status).toBe("breakpoint");

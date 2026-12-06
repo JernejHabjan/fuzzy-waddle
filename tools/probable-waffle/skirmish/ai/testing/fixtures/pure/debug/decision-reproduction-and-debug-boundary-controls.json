@@ -58,9 +58,9 @@
       "scenarioId": "DBG-04",
       "coverage": "owner_contract",
       "setup": "Use the existing deterministic isolated owner fixture",
-      "expected": "Keep the original capture unchanged during an isolated what-if",
+      "expected": "Classify changed inputs and config, report the first divergent result field, and keep the original capture unchanged during an isolated what-if",
       "remaining": [
-        "Native world, UI, physical continuation and applicable peer acceptance remain required by the registered runtime recipe"
+        "Connect these diff controls to one genuine DBG-01 incident capture"
       ],
       "tests": [
         {
@@ -70,6 +70,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/reproduction/tests/ai-repro-cli.spec.ts",
           "title": "labels changed provenance separately from same-input divergence"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/reproduction/tests/ai-repro-cli.spec.ts",
+          "title": "DBG-04 distinguishes input and config changes from the first same-input result field"
         }
       ]
     },
