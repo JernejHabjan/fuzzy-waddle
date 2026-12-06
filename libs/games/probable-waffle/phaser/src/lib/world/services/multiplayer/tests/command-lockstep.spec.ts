@@ -2,6 +2,7 @@ import { requireAiTestEntry } from "@fuzzy-waddle/probable-waffle-gameplay/playe
 import { Subject } from "rxjs";
 import {
   ProbableWafflePlayerType,
+  ProbableWaffleGameInstanceType,
   type ProbableWaffleGameCommandEvent,
   type GameCommand
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -9,12 +10,18 @@ import { commandBusTestScene } from "./command-bus-test-scene";
 import { CommandLockstep } from "../command-lockstep";
 import { SimulationTickService } from "../../simulation-tick.service";
 
-function setup() {
+function setup(singleHumanSelfHosted = false) {
   const scene = commandBusTestScene();
   for (const player of scene.players) {
     const definition = player.playerController.data.playerDefinition;
     if (!definition) throw new Error("Missing fixture player definition");
     definition.playerType = ProbableWafflePlayerType.Human;
+  }
+  if (singleHumanSelfHosted) {
+    const definition = scene.players[1]?.playerController.data.playerDefinition;
+    if (!definition) throw new Error("Missing opponent definition");
+    definition.playerType = ProbableWafflePlayerType.AI;
+    scene.baseGameData.gameInstance.gameInstanceMetadata.data.type = ProbableWaffleGameInstanceType.SelfHosted;
   }
   scene.baseGameData.user.userId = "ai-2";
   const incoming = new Subject<ProbableWaffleGameCommandEvent>(),
@@ -36,6 +43,24 @@ function setup() {
 }
 
 describe("command relay ownership after extraction", () => {
+  it("relays a self-hosted game with one human so a late spectator can mirror it", () => {
+    const f = setup(true);
+    expect(f.transport.isMultiplayer).toBe(true);
+    expect(f.sent.map((event) => event.tick)).toEqual([1, 2]);
+    f.transport.destroy();
+    f.scene.events.emit("shutdown");
+  });
+  it("retains live future batches across a snapshot without duplicating its tail", () => {
+    const f = setup();
+    const command: GameCommand = { type: "CONCEDE", playerNumber: 3, actorIds: [], reason: "live", tick: 5 };
+    f.transport.buffer.commit(5, 3, [command]);
+    f.transport.buffer.commit(6, 3, [{ ...command, tick: 6 }]);
+    f.transport.resetAfterSnapshot(4, [{ tick: 5, playerNumber: 3, commands: [command] }]);
+    expect(f.transport.buffer.flush(5)).toEqual([command]);
+    expect(f.transport.buffer.flush(6)).toEqual([{ ...command, tick: 6 }]);
+    f.transport.destroy();
+    f.scene.events.emit("shutdown");
+  });
   it("seeds empty startup slots and keeps a gameplay payload gated on its authoritative echo", () => {
     const f = setup();
     expect(f.sent.map((event) => event.tick)).toEqual([1, 2]);
@@ -79,9 +104,23 @@ describe("command relay ownership after extraction", () => {
 
 it("preserves an unsent original identity after snapshot correction without bypassing server echo", () => {
   const f = setup();
-  const command: GameCommand = { type: "CONCEDE", playerNumber: 2, actorIds: [], reason: "unsent", tick: 3,
-    execution: { schemaVersion: 1, commandId: "2:0:4:authority-test", commitmentKey: "pending", source: "ai",
-      authorityEpoch: 0, sequence: 4, effectId: "effect:pending", intentId: "intent:pending" } };
+  const command: GameCommand = {
+    type: "CONCEDE",
+    playerNumber: 2,
+    actorIds: [],
+    reason: "unsent",
+    tick: 3,
+    execution: {
+      schemaVersion: 1,
+      commandId: "2:0:4:authority-test",
+      commitmentKey: "pending",
+      source: "ai",
+      authorityEpoch: 0,
+      sequence: 4,
+      effectId: "effect:pending",
+      intentId: "intent:pending"
+    }
+  };
   f.transport.pendingOutbound.set(3, [command]);
   f.transport.resetAfterSnapshot(2);
   const retained = [...f.transport.pendingOutbound.values()].flat();

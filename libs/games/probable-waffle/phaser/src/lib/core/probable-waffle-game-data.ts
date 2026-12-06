@@ -6,4 +6,9 @@ export type ProbableWaffleGameData = BaseGameData<
   ProbableWaffleCommunicatorServiceInterface,
   ProbableWaffleGameInstance,
   ProbableWaffleUserInfo
->;
+> & {
+  /** Local presentation capability after the human has been eliminated; never persisted. */
+  observerAfterDefeat?: boolean;
+  /** Prevents commands while an eliminated player chooses whether to keep watching. */
+  inputRevoked?: boolean;
+};

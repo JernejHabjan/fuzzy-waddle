@@ -22,6 +22,7 @@ This document is the long-term reference for how multiplayer works in **Ashes of
 
 - Reconnect uses host snapshot + command tail replay.
 - Desync uses hash mismatch detection and host-driven correction.
+- Registered spectators of public self-hosted games receive the same command stream without contributing ready signals, heartbeats, hashes, or player input. A late viewer pauses until the host snapshot and command tail are installed; timeout returns the viewer to the menu.
 
 ---
 
@@ -128,9 +129,7 @@ Current snapshot payload includes:
 - research ownership (`playerResearch`)
 - post-snapshot authoritative command tail (`commandTail`)
 
-Current snapshot payload intentionally excludes presentation-only state (UI/interpolation/FX).
-
-RNG/deterministic scheduler internals are not modeled as a dedicated top-level snapshot field. The current design relies on actor/player/research state plus command-tail replay for correction.
+Snapshots omit local actor visibility and carry deterministic random state, score entries and score timelines. Scores use arrays on the wire and are rebuilt as maps by the receiving client. The host sends a targeted final score snapshot to each spectator before the match-wide result transition.
 
 ---
 

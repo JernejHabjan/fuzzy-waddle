@@ -64,7 +64,11 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   }
 
   protected canAddSelfAsSpectator(): boolean {
-    return !!this.selectedRoom && this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.Stopped;
+    return (
+      !!this.selectedRoom &&
+      this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.Stopped &&
+      this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.ToScoreScreen
+    );
   }
 
   protected async addSelfAsPlayer() {
@@ -86,10 +90,14 @@ export class LobbiesComponent implements OnInit, OnDestroy {
 
   protected async addSelfAsSpectator() {
     if (!this.selectedRoom?.gameInstanceMetadataData?.gameInstanceId) return;
-    await this.gameInstanceClientService.joinGameInstanceAsSpectator(
-      this.selectedRoom.gameInstanceMetadataData.gameInstanceId
-    );
-    await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
+    try {
+      await this.gameInstanceClientService.joinGameInstanceAsSpectator(
+        this.selectedRoom.gameInstanceMetadataData.gameInstanceId
+      );
+      await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
+    } catch (error) {
+      this.toastService.showWarning("Cannot watch game", error instanceof Error ? error.message : "Join failed.");
+    }
   }
 
   protected select(room: ProbableWaffleRoom) {

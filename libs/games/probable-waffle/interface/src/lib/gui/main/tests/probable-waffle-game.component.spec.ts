@@ -125,6 +125,7 @@ describe("ProbableWaffleGameComponent", () => {
     );
     await gameInstanceClientServiceStub.addSelfAsPlayer();
     const savedPlayer = gameInstanceClientServiceStub.gameInstance!.players[0];
+    if (!savedPlayer) throw new Error("Expected the saved human player");
     savedPlayer.playerState.data.resources = { food: 777, wood: 666, stone: 555, minerals: 444 };
     const metadata = gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data;
     metadata.startOptions.loadFromSave = true;
@@ -180,7 +181,9 @@ describe("ProbableWaffleGameComponent", () => {
     );
     await gameInstanceClientServiceStub.addSelfAsPlayer();
     const defaultInstance = gameInstanceClientServiceStub.gameInstance!;
-    expect(defaultInstance.players[0].getResources()).toEqual({ food: 500, wood: 500, stone: 500, minerals: 500 });
+    const defaultPlayer = defaultInstance.players[0];
+    if (!defaultPlayer) throw new Error("Expected the default scenario player");
+    expect(defaultPlayer.getResources()).toEqual({ food: 500, wood: 500, stone: 500, minerals: 500 });
 
     activeAiScenarios.set(defaultInstance, {
       title: "ECO-01 · default",
@@ -188,7 +191,7 @@ describe("ProbableWaffleGameComponent", () => {
     });
     fixture = TestBed.createComponent(ProbableWaffleGameComponent);
     fixture.detectChanges();
-    expect(defaultInstance.players[0].getResources()).toEqual({ food: 200, wood: 200, stone: 200, minerals: 200 });
+    expect(defaultPlayer.getResources()).toEqual({ food: 200, wood: 200, stone: 200, minerals: 200 });
     fixture.destroy();
 
     await gameInstanceClientServiceStub.createGameInstance(
@@ -198,6 +201,8 @@ describe("ProbableWaffleGameComponent", () => {
     );
     await gameInstanceClientServiceStub.addSelfAsPlayer();
     const customInstance = gameInstanceClientServiceStub.gameInstance!;
+    const customPlayer = customInstance.players[0];
+    if (!customPlayer) throw new Error("Expected the custom scenario player");
     activeAiScenarios.set(customInstance, {
       title: "ECO-02 · custom",
       config: {
@@ -210,7 +215,7 @@ describe("ProbableWaffleGameComponent", () => {
     });
     fixture = TestBed.createComponent(ProbableWaffleGameComponent);
     fixture.detectChanges();
-    expect(customInstance.players[0].getResources()).toEqual({ food: 350, wood: 100, stone: 200, minerals: 200 });
+    expect(customPlayer.getResources()).toEqual({ food: 350, wood: 100, stone: 200, minerals: 200 });
     fixture.destroy();
   });
 });

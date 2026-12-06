@@ -50,7 +50,7 @@ export class ReplayRecorderService {
   };
 
   init(scene: ProbableWaffleScene): void {
-    if (scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
+    if (scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay() || (scene.isSpectator && !scene.isHost)) {
       return;
     }
     this.scene = scene;

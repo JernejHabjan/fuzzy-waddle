@@ -12,7 +12,10 @@ import { SnapshotService } from "./snapshot.service";
 import type { ReconnectSnapshotAppliedSceneEvent } from "./probable-waffle-scene-events";
 import { ProbableWaffleSceneEventName } from "./probable-waffle-scene-events";
 import { createMultiplayerClientLogger } from "../multiplayer/multiplayer-client-logger";
-import { digestAuthoritativeStateProjection, type AuthoritativeStateProjection } from "./authoritative-state-projection";
+import {
+  digestAuthoritativeStateProjection,
+  type AuthoritativeStateProjection
+} from "./authoritative-state-projection";
 import { StateHashProjection } from "./state-hash-projection";
 import { StateHashDiagnostics } from "./state-hash-diagnostics";
 import type { HashSnapshot } from "./hash-snapshot";
@@ -74,6 +77,7 @@ export class StateHashService {
   /** Documents the init member and its declared contract at this boundary. */
   init(scene: ProbableWaffleScene): void {
     this.destroy();
+    if (scene.isSpectator) return;
     this.scene = scene;
     const communicator = getCommunicator(scene);
     if (!communicator.stateHashChanged) return; // SP: no-op
@@ -179,7 +183,8 @@ export class StateHashService {
       const latestTick = knownTicks[knownTicks.length - 1] ?? "none";
       const currentTickLabel = currentTick ?? "unknown";
       const pauseReasons = getSceneService(scene, SimulationTickService)?.getPauseReasons().join(",") || "none";
-      const signature = `${event.tick}|${event.playerNumber ?? "unknown"}|${earliestTick}|${latestTick}|` +
+      const signature =
+        `${event.tick}|${event.playerNumber ?? "unknown"}|${earliestTick}|${latestTick}|` +
         `${pauseReasons}|${currentTickLabel}`;
       if (this.missingLocalHashLogSignature !== signature) {
         this.missingLocalHashLogSignature = signature;

@@ -85,7 +85,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
           case "sessionState":
             switch (payload.data.sessionState) {
               case GameSessionState.MovingPlayersToGame:
-                await this.router.navigate(["aota/game"]);
+                if (this.spectatorJoinPending !== instance) await this.router.navigate(["aota/game"]);
                 break;
               case GameSessionState.ToScoreScreen:
                 await this.router.navigate(["aota/score-screen"]);
@@ -115,6 +115,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
               config.name === "save-game" ||
               config.name === "save-game-rejected" ||
               config.name === "campaign-restore-failed" ||
+              config.name === "spectator-catch-up-failed" ||
               config.name === "load-game" ||
               config.name === "settings" ||
               config.name === "chat"
@@ -123,6 +124,15 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         .subscribe(async (payload) => {
           let modalRef: NgbModalRef | undefined;
           switch (payload.name) {
+            case "spectator-catch-up-failed":
+              this.toastService.showWarning(
+                "Unable to watch",
+                "The match could not be synchronized. Please try again."
+              );
+              await this.disconnectSelfFromCurrentGame();
+              await this.cleanupLocalGameState();
+              await this.router.navigate(["aota"]);
+              break;
             case "save-game":
               if (this.DEBUG) {
                 console.log("save game requested", payload.data);
@@ -138,8 +148,9 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
             case "campaign-restore-failed":
               this.toastService.showWarning(
                 "Save recovery required",
-                `${payload.data?.issues?.join(" ") ??
-                  "The save could not be restored safely."} Try an earlier autosave or restart the mission.`
+                `${
+                  payload.data?.issues?.join(" ") ?? "The save could not be restored safely."
+                } Try an earlier autosave or restart the mission.`
               );
               break;
             case "load-game":
@@ -249,7 +260,8 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         if (payload.gameInstanceId !== this.currentGameInstanceId) return;
         const joiningUserId = payload.data.playerControllerData?.userId;
         // A late echo can arrive after the HTTP snapshot has already recorded this join.
-        if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId)) return;
+        if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId))
+          return;
         ProbableWaffleListeners.playerChanged(this.gameInstance, payload);
         let currentUserHasJoined = false;
         switch (payload.property) {
@@ -310,12 +322,14 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
   }
 
   protected async startListeningToGameInstanceEvents() {
-    const instance = this.gameInstance, instanceId = this.currentGameInstanceId;
+    const instance = this.gameInstance,
+      instanceId = this.currentGameInstanceId;
     if (!instanceId)
       throw new Error("Game instance not found in startListeningToGameInstanceEvents in GameInstanceClientService");
     await this.stopListeningToGameInstanceEvents();
     if (this.gameInstance !== instance) return;
-    const generation = ++this.eventBindingGeneration, server = this.shouldUseServerTransportForCurrentGame();
+    const generation = ++this.eventBindingGeneration,
+      server = this.shouldUseServerTransportForCurrentGame();
     this.communicatorInstanceId = instanceId;
     this.communicatorUsesServer = server;
     const communicators = await this.sceneCommunicatorClientService.createCommunicators(instanceId, server);
@@ -334,7 +348,8 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
 
   protected async stopListeningToGameInstanceEvents() {
     ++this.eventBindingGeneration;
-    const instanceId = this.communicatorInstanceId, server = this.communicatorUsesServer;
+    const instanceId = this.communicatorInstanceId,
+      server = this.communicatorUsesServer;
     const subscriptions = this.communicatorSubscriptions.splice(0);
     subscriptions.forEach((subscription) => subscription.unsubscribe());
     this.communicatorInstanceId = undefined;
@@ -342,9 +357,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
     this.stopAutosaveTimer();
     this.lastCheckpointAutosave = undefined;
     if (!instanceId) return;
-    await this.sceneCommunicatorClientService.destroyCommunicators(
-      instanceId, subscriptions, server
-    );
+    await this.sceneCommunicatorClientService.destroyCommunicators(instanceId, subscriptions, server);
   }
 
   /** Documents the start autosave timer member and its declared contract at this boundary. */
@@ -378,5 +391,4 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
       data: { kind: "autosave", checkpointId }
     });
   }
-
 }

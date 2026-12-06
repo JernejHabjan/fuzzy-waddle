@@ -20,13 +20,16 @@ import {
 import { type ProbableWaffleGameData } from "../../core/probable-waffle-game-data";
 import { isGameObjectActiveInActiveScene, isSceneActive } from "../../data/game-object-helper";
 import { ScenePlayerHelpers } from "../../data/scene-player-helpers";
-import { getCurrentPlayerNumber } from "../../data/scene-data";
+import { emitEventSelection, getCurrentPlayerNumber } from "../../data/scene-data";
 import { getActorComponent } from "../../data/actor-component";
 import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
 import { filter, type Subscription } from "rxjs";
 import type { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import type EndGameDialog from "../scenes/hud-scenes/EndGameDialog";
-import { getSceneService, getSceneSystem } from "../services/scene-component-helpers";
+import { getSceneComponent, getSceneService, getSceneSystem } from "../services/scene-component-helpers";
+import { SelectionGroupsComponent } from "../../player/human-controller/selection-groups.component";
+import { BuildingCursor } from "../../player/human-controller/building-cursor";
+import { SpellCursor } from "../../player/human-controller/spell-cursor";
 import { AiPlayerHandler } from "../../player/ai-controller/commands/ai-player-handler";
 import HudProbableWaffle from "../scenes/hud-scenes/HudProbableWaffle";
 import { SceneDialogHelper } from "../scenes/scene-dialog-helper";
@@ -34,6 +37,7 @@ import { ScoreTracker } from "./ScoreTracker";
 import { SimulationTickService } from "../services/simulation-tick.service";
 import { CancelableSimDelay } from "../services/simulation-time";
 import { CommandBusService } from "../services/multiplayer/command-bus.service";
+import { SnapshotService } from "../services/recovery/snapshot.service";
 
 export class GameModeConditionChecker {
   private loseConditions: LoseConditions;
@@ -46,6 +50,9 @@ export class GameModeConditionChecker {
   private quitSubscription?: Subscription;
   private playerLeftOrKilledSubscription?: Subscription;
   private stopped: boolean = false;
+  private awaitingDefeatChoice = false;
+  private checkingEliminations = false;
+  private selfConceded = false;
   private readonly checkIntervalTicks = 20; // 1 second at the fixed 20 Hz simulation rate.
   private readonly surrenderCheckIntervalTicks = 40; // 2 seconds at the fixed 20 Hz simulation rate.
   private lastSurrenderCheckTick = 0;
@@ -58,9 +65,12 @@ export class GameModeConditionChecker {
     this.winConditions = gameModeData.winConditions;
     this.tieConditions = gameModeData.tieConditions;
 
-    if (!scene.isSpectator && !scene.baseGameData.gameInstance.gameInstanceMetadata.data.campaignContext) {
+    if (
+      (!scene.isSpectator || this.isLocalObserverHost()) &&
+      !scene.baseGameData.gameInstance.gameInstanceMetadata.data.campaignContext
+    ) {
       this.currentDelay = new CancelableSimDelay(this.scene, 1000, () => this.startChecking());
-      this.listenToPlayerLeftOrKilled();
+      if (!scene.isSpectator) this.listenToPlayerLeftOrKilled();
     }
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.listenToQuit();
@@ -84,9 +94,22 @@ export class GameModeConditionChecker {
 
   private check(tick: number) {
     if (!isSceneActive(this.scene)) return;
-    if (this.stopped || this.scene.isSpectator) return;
+    if (this.stopped || this.awaitingDefeatChoice) return;
+    if (this.scene.isSpectator) {
+      if (this.isLocalObserverHost()) this.checkObserverMatch(tick);
+      return;
+    }
     this.prepareData();
     this.checkAiSurrender(tick);
+    if (
+      this.currentPlayer.playerController.data.leftOrKilled &&
+      this.players
+        .filter((player) => player.playerController.data.playerDefinition?.player.joined)
+        .every((player) => player.playerController.data.leftOrKilled)
+    ) {
+      this.tieGame();
+      return;
+    }
     if (this.checkWinConditions()) {
       this.winGame();
       return;
@@ -99,6 +122,81 @@ export class GameModeConditionChecker {
       this.tieGame();
       return;
     }
+  }
+
+  private isLocalObserverHost(): boolean {
+    return (
+      this.scene.isHost &&
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Skirmish
+    );
+  }
+
+  /** Classifies every elimination before resolving a winner so roster iteration cannot decide the result. */
+  private checkObserverMatch(tick: number): void {
+    this.players = getPlayersFromScene<ProbableWafflePlayer>(this.scene).filter(
+      (player) => player.playerController.data.playerDefinition?.player.joined
+    );
+    this.actorsByPlayer = ScenePlayerHelpers.getActorsByPlayer(this.scene).actorsByPlayer;
+    if (tick - this.lastSurrenderCheckTick >= this.surrenderCheckIntervalTicks) {
+      this.lastSurrenderCheckTick = tick;
+      const handler = getSceneSystem(this.scene, AiPlayerHandler);
+      const bus = getSceneService(this.scene, CommandBusService);
+      for (const player of this.players) {
+        if (
+          player.playerNumber === undefined ||
+          player.playerController.data.leftOrKilled ||
+          player.playerController.data.playerDefinition?.playerType !== ProbableWafflePlayerType.AI
+        )
+          continue;
+        const ai = handler?.getAiPlayerController(player.playerNumber);
+        if (!ai?.blackboard.wantsToSurrender) continue;
+        const id = `observer-concede:${player.playerNumber}`;
+        const receipt = bus?.dispatchAi(
+          { type: "CONCEDE", playerNumber: player.playerNumber, actorIds: [], reason: "surrender_accepted" },
+          { intentId: id, effectId: id, commitmentKey: id }
+        );
+        if (receipt?.status === "dispatched") ai.blackboard.wantsToSurrender = false;
+      }
+    }
+    for (const player of this.players) {
+      if (player.playerController.data.leftOrKilled || player.playerNumber === undefined) continue;
+      const actors = this.actorsByPlayer.get(player.playerNumber) ?? [];
+      if (
+        (this.loseConditions.allActorsMustBeEliminated && actors.length === 0) ||
+        (this.loseConditions.allBuildingsMustBeEliminated &&
+          !actors.some((actor) => getActorComponent(actor, ConstructionSiteComponent)))
+      ) {
+        this.markPlayerLeftOrKilled(player);
+      }
+    }
+    const active = this.players.filter((player) => !player.playerController.data.leftOrKilled);
+    const winners = active.filter((player) => {
+      if (player.playerNumber === undefined) return false;
+      this.currentPlayer = player;
+      this.currentPlayerNumber = player.playerNumber;
+      return this.checkWinConditions();
+    });
+    const winningTeams = new Set(winners.map((player) => player.playerController.data.playerDefinition?.team));
+    const tied = active.length === 0 || this.checkTieConditions() || winningTeams.size > 1;
+    if (!tied && winners.length === 0) return;
+    const tracker = getSceneSystem(this.scene, ScoreTracker);
+    for (const player of this.players) {
+      if (player.playerNumber === undefined) continue;
+      const status =
+        this.scene.baseGameData.observerAfterDefeat && player.playerNumber === this.scene.baseGameData.user.playerNumber
+          ? GameResultStatus.Loss
+          : tied
+            ? GameResultStatus.Tie
+            : winningTeams.has(player.playerController.data.playerDefinition?.team) &&
+                !player.playerController.data.leftOrKilled
+              ? GameResultStatus.Win
+              : GameResultStatus.Loss;
+      tracker?.setPlayerResult(player.playerNumber, status);
+    }
+    tracker?.finalizeScores();
+    tracker?.stop();
+    this.stop();
+    this.broadcastScoreScreenTransition();
   }
 
   private prepareData() {
@@ -125,12 +223,29 @@ export class GameModeConditionChecker {
       .subscribe(() => {
         if (this.stopped) return;
         if (this.scene.isSpectator) {
+          if (this.isLocalObserverHost()) {
+            this.finalizePartialObserverScores();
+          }
           this.navigateToScoreScreenLocally();
           this.stop();
           return;
         }
         this.selfQuit();
       });
+  }
+
+  /** A viewer leaving before match completion must not assign winners or mark active AIs as quitters. */
+  private finalizePartialObserverScores(): void {
+    const tracker = getSceneSystem(this.scene, ScoreTracker);
+    for (const player of getPlayersFromScene<ProbableWafflePlayer>(this.scene)) {
+      if (player.playerNumber === undefined || !player.playerController.data.playerDefinition?.player.joined) continue;
+      tracker?.setPlayerResult(
+        player.playerNumber,
+        player.playerController.data.leftOrKilled ? GameResultStatus.Loss : GameResultStatus.Pending
+      );
+    }
+    tracker?.finalizeScores();
+    tracker?.stop();
   }
 
   private runChecksForSelfAndAiPlayers() {
@@ -140,27 +255,43 @@ export class GameModeConditionChecker {
     );
 
     const playersToCheck = isHost ? [this.currentPlayer, ...aiPlayers] : [this.currentPlayer];
-    playersToCheck.forEach((player) => {
-      if (player.playerController.data.leftOrKilled) return;
+    this.checkingEliminations = true;
+    try {
+      playersToCheck.forEach((player) => {
+        if (player.playerController.data.leftOrKilled) return;
 
-      // check if player has no actors left, if yes, mark as left or killed
-      const actors = this.actorsByPlayer?.get(player.playerNumber!) || [];
-      if (actors.length === 0) {
-        this.markPlayerLeftOrKilled(player);
-        console.log(`Player ${player.playerNumber} has no actors left, marked as killed.`);
-      }
-    });
+        // check if player has no actors left, if yes, mark as left or killed
+        const actors = this.actorsByPlayer?.get(player.playerNumber!) || [];
+        if (
+          actors.length === 0 ||
+          (this.loseConditions.allBuildingsMustBeEliminated &&
+            !actors.some((actor) => getActorComponent(actor, ConstructionSiteComponent)))
+        ) {
+          this.markPlayerLeftOrKilled(player);
+          console.log(`Player ${player.playerNumber} met an elimination condition.`);
+        }
+      });
+    } finally {
+      this.checkingEliminations = false;
+    }
   }
 
   private listenToPlayerLeftOrKilled() {
     this.playerLeftOrKilledSubscription = this.scene.communicator.playerChanged?.on
       .pipe(filter((event) => event.property === ProbableWafflePlayerDataChangeProperties.LeftOrKilledChanged))
       .subscribe((event) => {
-        if (this.stopped || !isSceneActive(this.scene)) {
+        if (
+          this.stopped ||
+          this.awaitingDefeatChoice ||
+          this.checkingEliminations ||
+          this.scene.isSpectator ||
+          !isSceneActive(this.scene)
+        ) {
           return;
         }
 
         this.ensureCurrentPlayerPrepared();
+        if (this.currentPlayer.playerController.data.leftOrKilled) return;
         if (event.data.playerNumber === this.currentPlayerNumber) {
           return;
         }
@@ -271,6 +402,7 @@ export class GameModeConditionChecker {
     const players = this.players ?? getPlayersFromScene<ProbableWafflePlayer>(this.scene);
     const player = players.find((candidate) => candidate.playerNumber === playerNumber);
     if (!player || player.playerController.data.leftOrKilled) return false;
+    if (!this.scene.isSpectator && playerNumber === this.scene.playerOrNull?.playerNumber) this.selfConceded = true;
     this.markPlayerLeftOrKilled(player);
     const actorsByPlayer = this.actorsByPlayer ?? ScenePlayerHelpers.getActorsByPlayer(this.scene).actorsByPlayer;
     const actors = actorsByPlayer.get(player.playerNumber!) || [];
@@ -481,6 +613,43 @@ export class GameModeConditionChecker {
   }
 
   private loseGame() {
+    const activeTeams = new Set(
+      this.players
+        .filter(
+          (player) =>
+            player.playerController.data.playerDefinition?.player.joined && !player.playerController.data.leftOrKilled
+        )
+        .map((player) => player.playerController.data.playerDefinition?.team)
+    );
+    if (
+      this.scene.isHost &&
+      !this.selfConceded &&
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Skirmish &&
+      activeTeams.size >= 2 &&
+      !this.checkTieConditions()
+    ) {
+      this.awaitingDefeatChoice = true;
+      this.scene.baseGameData.inputRevoked = true;
+      getSceneSystem(this.scene, ScoreTracker)?.setPlayerResult(this.currentPlayerNumber, GameResultStatus.Loss);
+      this.createEndGameLayer(
+        "You have lost the game.",
+        () => {
+          this.finalizePartialObserverScores();
+          this.stop();
+          this.navigateToScoreScreenLocally();
+        },
+        () => {
+          emitEventSelection(this.scene, "selection.cleared");
+          getSceneComponent(this.scene, SelectionGroupsComponent)?.clearGroups();
+          getSceneComponent(this.scene, BuildingCursor)?.stop();
+          getSceneService(this.scene, SpellCursor)?.deactivate();
+          this.scene.baseGameData.observerAfterDefeat = true;
+          (this.scene.scene.get("HudProbableWaffle") as HudProbableWaffle | undefined)?.enterObserverView();
+          this.awaitingDefeatChoice = false;
+        }
+      );
+      return;
+    }
     // Update ScoreTracker with results
     const scoreTracker = getSceneSystem(this.scene, ScoreTracker);
     if (scoreTracker) {
@@ -524,6 +693,12 @@ export class GameModeConditionChecker {
   private broadcastScoreScreenTransition() {
     const baseGameData = getBaseGameDataFromScene<ProbableWaffleGameData>(this.scene);
     const communicator = baseGameData.communicator;
+    if (this.scene.isHost) {
+      const snapshots = getSceneService(this.scene, SnapshotService);
+      for (const spectator of baseGameData.gameInstance.spectators) {
+        if (spectator.data.userId) snapshots?.sendSnapshot(this.scene, spectator.data.userId, "spectator-final");
+      }
+    }
     // Win/loss/tie are match-wide outcomes, so this session-state transition
     // must be broadcast to every client that is still attached to the match.
     communicator.gameInstanceMetadataChanged?.send({
@@ -547,11 +722,13 @@ export class GameModeConditionChecker {
     });
   }
 
-  private createEndGameLayer = (message: string, callback: () => void) => {
+  private createEndGameLayer = (message: string, callback: () => void, watchCallback?: () => void) => {
     const layer = SceneDialogHelper.showDialog<EndGameDialog>(this.scene, "EndGameDialog");
     setTimeout(() => {
+      if (!layer.scene.isActive()) return;
       layer.setMessage(message);
       layer.setCallback(callback);
+      if (watchCallback) layer.setWatchCallback(watchCallback);
     }, 100);
   };
 

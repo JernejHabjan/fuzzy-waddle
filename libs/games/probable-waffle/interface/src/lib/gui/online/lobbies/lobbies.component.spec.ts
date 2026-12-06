@@ -84,7 +84,8 @@ describe("LobbiesComponent", () => {
       gameInstanceMetadataData: { gameInstanceId: "game-1", sessionState: GameSessionState.NotStarted },
       players: [{ controllerData: { playerDefinition: { playerType: ProbableWafflePlayerType.NetworkOpen } } }]
     } as ProbableWaffleRoom);
-    const join = jest.spyOn(gameInstanceClientServiceStub, "joinGameInstanceAsPlayer")
+    const join = jest
+      .spyOn(gameInstanceClientServiceStub, "joinGameInstanceAsPlayer")
       .mockRejectedValueOnce(new Error("The server did not confirm your player slot."));
     const navigate = jest.spyOn(gameInstanceClientServiceStub, "navigateToLobbyOrDirectlyToGame");
     const warn = jest.spyOn(TestBed.inject(ToastService), "showWarning").mockImplementation(() => {});
@@ -126,5 +127,23 @@ describe("LobbiesComponent", () => {
     expect((component as any).getRoomsToJoin).toEqual([inProgressLobby]);
     expect((component as any).canAddSelfAsPlayer()).toBe(false);
     expect((component as any).canAddSelfAsSpectator()).toBe(true);
+  });
+
+  it("reports a rejected spectator join without navigating", async () => {
+    component["select"]({ gameInstanceMetadataData: { gameInstanceId: "game-1" } } as ProbableWaffleRoom);
+    const join = jest
+      .spyOn(gameInstanceClientServiceStub, "joinGameInstanceAsSpectator")
+      .mockRejectedValueOnce(new Error("Join denied"));
+    const navigate = jest.spyOn(gameInstanceClientServiceStub, "navigateToLobbyOrDirectlyToGame");
+    const warn = jest.spyOn(TestBed.inject(ToastService), "showWarning").mockImplementation(() => {});
+    try {
+      await component["addSelfAsSpectator"]();
+      expect(warn).toHaveBeenCalledWith("Cannot watch game", "Join denied");
+      expect(navigate).not.toHaveBeenCalled();
+    } finally {
+      join.mockRestore();
+      navigate.mockRestore();
+      warn.mockRestore();
+    }
   });
 });

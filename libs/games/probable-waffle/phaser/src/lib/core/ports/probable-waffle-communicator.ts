@@ -59,7 +59,14 @@ export type ProbableWaffleUtilityEventData = {
    * human-facing name for {@link ProbableWaffleUtilityEventData}. It supports UI, narration, or diagnostics and
    * must not be used as the stable identity of the record.
    */
-  name: "save-game" | "save-game-rejected" | "campaign-restore-failed" | "load-game" | "settings" | "chat";
+  name:
+    | "save-game"
+    | "save-game-rejected"
+    | "campaign-restore-failed"
+    | "spectator-catch-up-failed"
+    | "load-game"
+    | "settings"
+    | "chat";
   /**
    * Optional typed data associated with {@link ProbableWaffleUtilityEventData}. Preserve its declared contract
    * at serialization and adapter boundaries instead of weakening it to an unstructured record.

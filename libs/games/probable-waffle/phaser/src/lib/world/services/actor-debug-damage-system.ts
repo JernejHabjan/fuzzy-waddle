@@ -35,7 +35,7 @@ export class ActorDebugDamageSystem {
 
   private onKeyDown(event: KeyboardEvent) {
     // Don't process keyboard events if chat modal is open
-    if (this.externalModalOpen) return;
+    if (this.externalModalOpen || this.scene.isSpectator) return;
 
     const code = event.code;
     if (!code) return;

@@ -6,6 +6,7 @@ import {
   type GameCommandOutcomeKind,
   type GameCommandOutcomeReason,
   ProbableWafflePlayer,
+  ProbableWaffleGameInstanceType,
   ProbableWafflePlayerType,
   type ProbableWaffleReplayCommandBatch
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -78,7 +79,9 @@ export class CommandLockstep {
     const humanPlayerCount = this.scene.baseGameData.gameInstance.players.filter(
       (player) => player.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human
     ).length;
-    if (hasMultiplayerCommandRelay(this.scene) && humanPlayerCount > 1) {
+    const selfHosted =
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.SelfHosted;
+    if (hasMultiplayerCommandRelay(this.scene) && (humanPlayerCount > 1 || selfHosted)) {
       this.initMultiplayer();
     }
   }
@@ -97,14 +100,14 @@ export class CommandLockstep {
       .filter((p) => p.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human)
       .map((p) => p.playerNumber!);
     this.humanPlayerNumbers.sort((a, b) => a - b);
-    if (this.localPlayerNumber === null) {
+    if (this.localPlayerNumber === null && !scene.isSpectator) {
       this.diagnostics.logger.error(
         "[CommandBus] " +
           this.diagnostics.getMultiplayerLogContext() +
           " Could not resolve local player number. Local command batches can" +
           "not be sent."
       );
-    } else if (!this.humanPlayerNumbers.includes(this.localPlayerNumber)) {
+    } else if (this.localPlayerNumber !== null && !this.humanPlayerNumbers.includes(this.localPlayerNumber)) {
       this.diagnostics.logger.error(
         "[CommandBus] " +
           this.diagnostics.getMultiplayerLogContext() +
@@ -169,6 +172,11 @@ export class CommandLockstep {
         // Packet arrival order is diagnostic only. Buffer/received-tick state must
         // still follow authoritative accepted tick progress so one late empty
         // heartbeat cannot strand a permanent gap in lockstep.
+        // A late viewer starts at the host's current tick, not at tick zero; its
+        // snapshot tail supplies the earlier frontier after catch-up.
+        if (scene.isSpectator && !this.lastReceivedTickByPlayer.has(event.playerNumber)) {
+          this.lastReceivedTickByPlayer.set(event.playerNumber, event.tick - 1);
+        }
         this.materializeAcceptedTickProgress(event.playerNumber, event.tick);
         this.buffer.commit(event.tick, event.playerNumber, event.commands);
         this.lastReceivedTickByPlayer.set(

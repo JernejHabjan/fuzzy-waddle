@@ -12,6 +12,7 @@ import { ProbableWaffleGameInstanceType, ProbableWaffleMapEnum } from "@fuzzy-wa
 import { TriggerComponent } from "./trigger/trigger.component";
 
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
+import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
 
 @Component({
   selector: "probable-waffle-lobby",
@@ -38,6 +39,7 @@ export class LobbyComponent implements OnInit {
   private router = inject(Router);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly toastService = inject(ToastService);
 
   constructor() {
     // The lobby's forms read nested fields that the communicator mutates in place.
@@ -75,6 +77,30 @@ export class LobbyComponent implements OnInit {
       this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.type ===
       ProbableWaffleGameInstanceType.SelfHosted
     );
+  }
+
+  protected get isSkirmish(): boolean {
+    return (
+      this.gameInstanceClientService.gameInstance?.gameInstanceMetadata.data.type ===
+      ProbableWaffleGameInstanceType.Skirmish
+    );
+  }
+
+  protected get isWatching(): boolean {
+    return this.gameInstanceClientService.currentPlayerNumber === undefined;
+  }
+
+  protected async setWatching(watch: boolean): Promise<void> {
+    try {
+      await this.gameInstanceClientService.setSkirmishObserver(watch);
+    } catch (error) {
+      this.toastService.showWarning(
+        "Cannot change match role",
+        error instanceof Error ? error.message : "Setup failed."
+      );
+    } finally {
+      this.cdr.markForCheck();
+    }
   }
 
   async leaveLobby() {
