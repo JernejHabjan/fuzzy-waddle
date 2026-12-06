@@ -246,7 +246,7 @@
       "coverage": "owner_contract",
       "setup": "Transport-capable access graph and a phased carrier operation",
       "expected": "Select legal transport access and retain passenger ownership through handoff",
-      "remaining": ["Costed detour/escort comparison and real island map establishment (content remains deferred)"],
+      "remaining": ["Costed detour/escort comparison: queryAiAccessRoute returns any feasible direct route before evaluating water and does not price a land path; real island map establishment remains deferred"],
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/access/tests/ai-access-graph.spec.ts",
