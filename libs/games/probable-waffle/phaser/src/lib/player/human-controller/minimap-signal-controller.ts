@@ -68,7 +68,8 @@ export class MinimapSignalController {
 
   toggle(): void {
     if (!this.canSignal()) return;
-    this.armed ? this.cancel() : this.arm();
+    if (this.armed) this.cancel();
+    else this.arm();
   }
 
   arm(): void {
