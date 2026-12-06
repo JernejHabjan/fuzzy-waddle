@@ -105,7 +105,15 @@ describe("reproduction runner / DBG-01,03,04,05", () => {
       classification: "same", firstDifference: null
     });
     const changedInput = captureAiDecisionBundle(
-      { ...original.payload, observation: { ...original.payload.observation, tick: 21 } },
+      {
+        ...original.payload,
+        observation: {
+          ...original.payload.observation,
+          resources: original.payload.observation.resources.map((resource) => ({
+            ...resource, stockpile: resource.stockpile + 1
+          }))
+        }
+      },
       original.manifest.replayInputs,
       "changed input"
     );
