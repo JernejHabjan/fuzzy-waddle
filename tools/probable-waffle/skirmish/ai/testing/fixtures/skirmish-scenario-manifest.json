@@ -422,7 +422,7 @@
       "group": "placement",
       "fixture": "native/placement/place-03-preserve-production-spawn-worker-resource-army-rally-retreat-and-future-building-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/placement/placement-expansion-controls.json"
     },
     {
       "id": "EXP-01",
@@ -430,7 +430,7 @@
       "group": "placement",
       "fixture": "native/placement/exp-01-select-defensible-high-benefit-reachable-site-including-complete-island-establishment-when-runtime.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/placement/placement-expansion-controls.json"
     },
     {
       "id": "EXP-02",
@@ -438,7 +438,7 @@
       "group": "placement",
       "fixture": "native/placement/expansion-pressure-native-gameplay.json",
       "drivers": ["pure", "runtime"],
-      "authoredFixture": "pure/fortification/placement-recovery-scenarios.json"
+      "authoredFixture": "pure/placement/placement-expansion-controls.json"
     },
     {
       "id": "WALL-01",
