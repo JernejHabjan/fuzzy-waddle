@@ -102,7 +102,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
   private autocastIndicator?: Phaser.GameObjects.Image;
 
   /** Overlay owned by this prefab while a research-gated spell is unavailable. */
-  private lockIndicator?: Phaser.GameObjects.Text;
+  private lockIndicator?: Phaser.GameObjects.Image;
   private availability: SpellActionAvailability = "ready";
 
   /**
@@ -180,7 +180,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
 
   /**
    * Keeps unavailable research discoverable without conflating it with a cast
-   * cooldown. The simple text overlay is code-owned so the paired editor scene
+   * cooldown. The icon overlay is code-owned so the paired editor scene
    * remains structurally unchanged.
    */
   private setAvailability(availability: SpellActionAvailability) {
@@ -192,14 +192,9 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     }
 
     if (!this.lockIndicator) {
-      this.lockIndicator = this.scene.add.text(0, 0, "LOCK", {
-        fontSize: "7px",
-        fontFamily: "disposabledroid",
-        color: "#ffffff",
-        backgroundColor: "#1c2638",
-        resolution: 10
-      });
+      this.lockIndicator = this.scene.add.image(0, 1, "gui", "action_icons/lock.png");
       this.lockIndicator.setOrigin(0.5);
+      this.lockIndicator.setDisplaySize(16, 16);
       this.lockIndicator.setDepth(10);
       this.add(this.lockIndicator);
     }
@@ -268,9 +263,9 @@ export default class ActorAction extends Phaser.GameObjects.Container {
 
     // Ensure autocast indicator exists
     if (!this.autocastIndicator) {
-      this.autocastIndicator = this.scene.add.image(10, -8, "gui", "cryos_mini_gui/icons/recycle.png");
+      this.autocastIndicator = this.scene.add.image(10, -7, "gui", "action_icons/autocast.png");
       this.autocastIndicator.setOrigin(0.5, 0.5);
-      this.autocastIndicator.setScale(0.4);
+      this.autocastIndicator.setDisplaySize(12, 12);
       this.autocastIndicator.setDepth(10);
       this.autocastIndicator.setTint(0xffaa00); // Golden/orange tint
       this.add(this.autocastIndicator);
