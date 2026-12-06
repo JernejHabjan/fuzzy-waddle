@@ -34,10 +34,10 @@
     {
       "scenarioId": "EXP-01",
       "coverage": "owner_contract",
-      "setup": "Competing expansion sites with occupancy, visible threat and route controls",
+      "setup": "Competing expansion sites with occupancy, visible threat, route and free-versus-busy worker controls",
       "expected": "Choose a legal viable alternative or decline blocked access",
       "remaining": [
-        "Busy-worker comparison and paid construction to first source-linked income; island content remains deferred"
+        "Paid construction to first source-linked income; island content remains deferred"
       ],
       "tests": [
         {
@@ -51,6 +51,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/expansion/tests/ai-expansion-access-scenarios.spec.ts",
           "title": "EXP-01 declines a known blocked route instead of repeatedly assigning its builder"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/expansion/tests/ai-expansion-access-scenarios.spec.ts",
+          "title": "EXP-01 assigns the free builder rather than the closer worker carrying a delivery"
         }
       ]
     },
