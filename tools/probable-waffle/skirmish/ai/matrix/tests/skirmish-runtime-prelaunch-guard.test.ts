@@ -368,6 +368,23 @@ test("rejects malformed checkpoint ticks and diagnostic repetitions instead of c
   );
 });
 
+test("reviewed standalone selection rejects an unauthorized faction and repeat", () => {
+  const { row, fixture } = loadScenario("PRO-07");
+  const altered = structuredClone(fixture);
+  altered.recipe.variants[0].aiFaction = "Skaduwee";
+  assert.throws(
+    () => validateRuntimePreLaunchGuard({ rows: [row], fixtures: [altered], reviewedBudgets }),
+    /prelaunch_faction_mismatch:PRO-07/
+  );
+  assert.throws(
+    () => validateRuntimePreLaunchGuard({
+      rows: [row], fixtures: [fixture], reviewedBudgets,
+      diagnosticSelection: { scenarioId: "PRO-07", variantId: "tivara-shared-contention", repetition: 2 }
+    }),
+    /prelaunch_repetition_mismatch:PRO-07/
+  );
+});
+
 test("rejects missing milestone bounds and milestones beyond the independently approved proof tick", () => {
   const { row, fixture } = loadScenario("PRO-07");
   const record = reviewedBudgets.scenarios["PRO-07"];
