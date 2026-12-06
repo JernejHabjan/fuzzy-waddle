@@ -245,6 +245,20 @@ test("H-29 retains its island content gate", () => {
   );
 });
 
+test("Combat legacy worlds fail closed in a mixed selection", () => {
+  const allowed = loadScenario("PRO-07");
+  for (const id of ["RAID-01", "RAID-02", "RAID-03", "FIGHT-01", "FIGHT-02", "FIGHT-03", "FIGHT-04",
+    "FIGHT-05", "H-23", "H-24", "H-25", "H-26"]) {
+    const { row, fixture } = loadScenario(id);
+    assert.ok(fixture);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [allowed.row, row], fixtures: [allowed.fixture, fixture], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));
