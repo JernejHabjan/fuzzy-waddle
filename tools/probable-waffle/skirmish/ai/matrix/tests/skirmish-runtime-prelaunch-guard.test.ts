@@ -302,6 +302,19 @@ test("Debug selections fail closed until reviewed; DBG-02 has no browser fixture
   }
 });
 
+test("Classic RTS legacy worlds fail closed in a mixed selection", () => {
+  const allowed = loadScenario("PRO-07");
+  for (let index = 1; index <= 6; index++) {
+    const id = `C-${String(index).padStart(2, "0")}`;
+    const { row, fixture } = loadScenario(id);
+    assert.ok(fixture);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [allowed.row, row], fixtures: [allowed.fixture, fixture], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));
