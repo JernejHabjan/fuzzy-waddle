@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "H-30",
+    "H-31",
+    "H-32",
     "STRAT-01",
     "STRAT-02",
     "STRAT-03",
@@ -75,6 +78,9 @@
     "H-10"
   ],
   "scenarios": {
+    "H-30": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Lifecycle proof and native milestone bounds not yet reviewed" },
+    "H-31": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Lifecycle proof and native milestone bounds not yet reviewed" },
+    "H-32": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Lifecycle proof and native milestone bounds not yet reviewed" },
     "STRAT-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Strategy proof and native milestone bounds not yet reviewed" },
     "STRAT-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Strategy proof and native milestone bounds not yet reviewed" },
     "STRAT-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Strategy proof and native milestone bounds not yet reviewed" },
