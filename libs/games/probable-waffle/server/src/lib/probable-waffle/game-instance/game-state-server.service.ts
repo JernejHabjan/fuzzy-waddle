@@ -176,6 +176,14 @@ export class GameStateServerService {
         }
         // Response is routed by gateway to target user only.
         const snapshotResponse = body.payload as ProbableWaffleSnapshotResponseEvent;
+        if (
+          snapshotResponse.gameInstanceId !== gameInstanceId ||
+          snapshotResponse.emitterUserId !== user.id ||
+          (!gameInstance.isPlayer(snapshotResponse.targetUserId) &&
+            !gameInstance.isSpectator(snapshotResponse.targetUserId))
+        ) {
+          return { success: false, relayEmpty: false };
+        }
         snapshotResponse.commandTail = this.getCommandTail(gameInstanceId, snapshotResponse.snapshot.tick);
         break;
       case ProbableWaffleCommunicators.DesyncAlert:

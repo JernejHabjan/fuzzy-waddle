@@ -57,10 +57,14 @@ export class ReconnectService {
   private socketConnectHandler?: () => void;
   private socketDisconnectHandler?: (reason: string) => void;
   private instanceReseedRequiredSub?: Subscription;
+  private hostMigrationSub?: Subscription;
+  private hostMigrationRetry?: ReturnType<typeof setTimeout>;
   /** Documents the raw socket member and its declared contract at this boundary. */
   private rawSocket?: NgxSocketIoRawSocket;
   private awaitingReconnect = false;
   private reseedSent = false;
+  private spectatorSnapshotPending = false;
+  private spectatorSnapshotTimeout?: ReturnType<typeof setTimeout>;
 
   private static readonly AUTHORITATIVE_CORRECTION_STRUCTURAL_REBUILD_REASON =
     "authoritative correction included structural actor churn";
@@ -83,13 +87,37 @@ export class ReconnectService {
     // guard is intentionally kept for compatibility with older relay behavior.
     if (!scene.isHost) {
       this.snapshotSub = communicator.snapshotResponse.on.subscribe((e: ProbableWaffleSnapshotResponseEvent) => {
-        if (e.targetUserId !== scene.userId) {
+        if (e.targetUserId !== scene.userId || e.gameInstanceId !== scene.gameInstanceId) {
           return;
         }
-        this.applySnapshot(scene, e);
+        if (scene.isSpectator) {
+          const metadata = scene.baseGameData.gameInstance.gameInstanceMetadata.data;
+          const hostId = metadata.currentHostUserId ?? metadata.createdBy;
+          if (e.reason === "spectator-final" && e.emitterUserId === hostId) {
+            this.restoreScores(scene, e);
+            return;
+          }
+          if (!this.spectatorSnapshotPending || e.reason !== "spectator-catch-up" || e.emitterUserId !== hostId) return;
+        }
+        try {
+          this.applySnapshot(scene, e);
+        } catch (error) {
+          this.logger.error("[Reconnect] Snapshot restore failed.", error);
+          if (!scene.isSpectator) throw error;
+          if (scene.isSpectator) {
+            this.spectatorSnapshotPending = false;
+            if (this.spectatorSnapshotTimeout) clearTimeout(this.spectatorSnapshotTimeout);
+            this.spectatorSnapshotTimeout = undefined;
+            scene.communicator.utilityEvents.emit({ name: "spectator-catch-up-failed" });
+          }
+        }
       });
 
-      if (scene.isSpectator) {
+      if (
+        scene.isSpectator &&
+        (scene.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.StartingTheGame ||
+          scene.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.InProgress)
+      ) {
         this.requestSnapshot(scene, "spectator catch-up");
       }
     }
@@ -97,6 +125,15 @@ export class ReconnectService {
     this.instanceReseedRequiredSub = communicator.instanceReseedRequired?.on
       .pipe(filter((event: ProbableWaffleInstanceReseedRequiredEvent) => event.reason === "missing-game-instance"))
       .subscribe(() => this.handleInstanceReseedRequired(scene));
+
+    this.hostMigrationSub = communicator.hostMigrated?.on.subscribe(() => {
+      if (!scene.isSpectator || !this.spectatorSnapshotPending) return;
+      if (this.hostMigrationRetry) clearTimeout(this.hostMigrationRetry);
+      this.hostMigrationRetry = setTimeout(() => {
+        this.hostMigrationRetry = undefined;
+        if (this.spectatorSnapshotPending) this.requestSnapshot(scene, "spectator catch-up");
+      }, 500);
+    });
 
     // Hook into socket reconnect so we can re-join the room and catch up.
     const socket = communicator.activeSocket;
@@ -190,10 +227,20 @@ export class ReconnectService {
 
     this.logger.info(`[Reconnect] Requesting host snapshot for ${reason}.`);
 
+    if (scene.isSpectator) {
+      this.spectatorSnapshotPending = true;
+      getSceneService(scene, SimulationTickService)?.pauseTick(SimulationPauseReason.SnapshotRestore);
+      if (this.spectatorSnapshotTimeout) clearTimeout(this.spectatorSnapshotTimeout);
+      this.spectatorSnapshotTimeout = setTimeout(() => {
+        this.spectatorSnapshotPending = false;
+        scene.communicator.utilityEvents.emit({ name: "spectator-catch-up-failed" });
+      }, 15000);
+    }
+
     communicator.snapshotRequested.send({
       gameInstanceId: scene.gameInstanceId,
       emitterUserId: scene.userId,
-      reason: reason === "reconnect" ? "reconnect" : "spectator-catch-up"
+      reason: scene.isSpectator ? "spectator-catch-up" : reason === "reconnect" ? "reconnect" : "spectator-catch-up"
     });
   }
 
@@ -206,7 +253,7 @@ export class ReconnectService {
     }
     this.awaitingReconnect = true;
     scene.events.emit(ProbableWaffleSceneEventName.LocalConnectionLost, {
-      playerNumber: scene.playerOrNull?.playerNumber ?? scene.player?.playerNumber,
+      playerNumber: scene.playerOrNull?.playerNumber,
       reason
     });
   }
@@ -329,7 +376,7 @@ export class ReconnectService {
         }
 
         player.playerController.data.selectionGroups = structuredClone(selectionGroups);
-        if (playerNumber === scene.player?.playerNumber) {
+        if (playerNumber === scene.playerOrNull?.playerNumber) {
           getSceneComponent(scene, SelectionGroupsComponent)?.setGroups(selectionGroups);
         }
       }
@@ -344,6 +391,7 @@ export class ReconnectService {
 
       // Restore the authoritative mission state before the director observes the snapshot-applied event.
       const gameStateData = scene.baseGameData.gameInstance.gameState?.data;
+      this.restoreScores(scene, response);
       if (snapshot.randomState) {
         getSceneService(scene, RandomService)?.restoreState(snapshot.randomState);
         if (gameStateData) gameStateData.randomState = structuredClone(snapshot.randomState);
@@ -377,6 +425,11 @@ export class ReconnectService {
       );
 
       simTick?.resumeTick(pauseReason);
+      if (scene.isSpectator && response.reason === "spectator-catch-up") {
+        this.spectatorSnapshotPending = false;
+        if (this.spectatorSnapshotTimeout) clearTimeout(this.spectatorSnapshotTimeout);
+        this.spectatorSnapshotTimeout = undefined;
+      }
       if (response.reason === "desync-correction") {
         simTick?.resumeTick(SimulationPauseReason.Desync);
       }
@@ -394,6 +447,18 @@ export class ReconnectService {
       this.logger.info("[Reconnect] Snapshot applied. Simulation resumed.");
     } finally {
       setSnapshotApplyInProgress(scene, false);
+    }
+  }
+
+  private restoreScores(scene: ProbableWaffleScene, response: ProbableWaffleSnapshotResponseEvent): void {
+    const state = scene.baseGameData.gameInstance.gameState?.data;
+    if (!state) return;
+    if (response.snapshot.scoreData) state.scoreData = new Map(response.snapshot.scoreData);
+    if (response.snapshot.scoreSnapshots) {
+      state.scoreSnapshots = response.snapshot.scoreSnapshots.map((entry) => ({
+        timestamp: entry.timestamp,
+        playerScores: new Map(entry.playerScores)
+      }));
     }
   }
 
@@ -674,8 +739,14 @@ export class ReconnectService {
   destroy(): void {
     this.snapshotSub?.unsubscribe();
     this.instanceReseedRequiredSub?.unsubscribe();
+    this.hostMigrationSub?.unsubscribe();
+    if (this.hostMigrationRetry) clearTimeout(this.hostMigrationRetry);
+    this.hostMigrationRetry = undefined;
     this.awaitingReconnect = false;
     this.reseedSent = false;
+    if (this.spectatorSnapshotTimeout) clearTimeout(this.spectatorSnapshotTimeout);
+    this.spectatorSnapshotTimeout = undefined;
+    this.spectatorSnapshotPending = false;
     if (this.socketConnectHandler && this.rawSocket) {
       this.rawSocket.off?.("connect", this.socketConnectHandler);
       this.rawSocket.removeListener?.("connect", this.socketConnectHandler);

@@ -1,4 +1,12 @@
-import { Component, computed, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  computed,
+  HostListener,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  ChangeDetectionStrategy
+} from "@angular/core";
 import { Subscription } from "rxjs";
 import { ScoreTableComponent } from "./table/score-table.component";
 import { ScoreThroughTimeComponent } from "./chart/score-through-time.component";
@@ -93,6 +101,12 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     }
 
     const currentUser = session.user;
+
+    if (
+      gameInstance.isSpectator(currentUser.id) ||
+      gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Skirmish
+    )
+      return;
 
     // Check if current user is the last human player
     const isLast = this.scoreSubmissionService.isLastHumanPlayer(gameInstance, currentUser.id);
