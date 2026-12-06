@@ -191,6 +191,23 @@ test("Access legacy worlds cannot launch until their own bounds are reviewed", (
   );
 });
 
+test("Scouting legacy worlds cannot launch alone or with a reviewed selection", () => {
+  const allowed = loadScenario("PRO-07");
+  for (const id of ["SCOUT-01", "SCOUT-02", "SCOUT-03", "SCOUT-04", "SCOUT-05", "H-22"]) {
+    const { row, fixture } = loadScenario(id);
+    assert.ok(fixture);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [allowed.row, row], fixtures: [allowed.fixture, fixture], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+    assert.throws(
+      () => validateRuntimeRequestPreLaunch(fixtureDirectory, [id], [fixture]),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));

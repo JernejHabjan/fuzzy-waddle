@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "SCOUT-01",
+    "SCOUT-02",
+    "SCOUT-03",
+    "SCOUT-04",
+    "SCOUT-05",
+    "H-22",
     "DOMAIN-01",
     "DOMAIN-02",
     "DOMAIN-03",
@@ -31,6 +37,12 @@
     "H-10"
   ],
   "scenarios": {
+    "SCOUT-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Scouting proof and native milestone bounds not yet reviewed" },
+    "SCOUT-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Scouting proof and native milestone bounds not yet reviewed" },
+    "SCOUT-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Scouting proof and native milestone bounds not yet reviewed" },
+    "SCOUT-04": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Scouting proof and native milestone bounds not yet reviewed" },
+    "SCOUT-05": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Scouting proof and native milestone bounds not yet reviewed" },
+    "H-22": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Scouting proof and native milestone bounds not yet reviewed" },
     "DOMAIN-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
     "DOMAIN-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
     "DOMAIN-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Access proof and native milestone bounds not yet reviewed" },
