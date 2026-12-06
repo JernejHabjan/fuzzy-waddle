@@ -19,12 +19,20 @@
       "setup": "Focused combat decision and causal episode",
       "expected": "Retain the bound mission, targeting or transport owner assertions",
       "remaining": [
-        "Limited squad selection, retained main force and actual objective-specific effect"
+        "Applied original raider arrival and objective-specific damage or worker disruption"
       ],
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
           "title": "RAID-01/02 prioritizes an exposed economy or production objective over a generic combat contact"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/ai-skirmish-offense.spec.ts",
+          "title": "assigns a limited reserve squad to an exposed economic raid while the main force keeps its objective"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
+          "title": "does not launch a tiny raid at a producer inside an observed production cluster"
         }
       ]
     },
@@ -44,6 +52,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
           "title": "RAID-02/FIGHT-01/H-25 retreats a losing squad and converts rapid relaunch oscillation to hold-front"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/ai-skirmish-offense.spec.ts",
+          "title": "disengages a raid when new visible defenders make its force inadequate and a return route remains"
         }
       ]
     },
@@ -147,6 +159,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
           "title": "H-24 releases a lost target and records observed squad casualties without resetting the mission"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
+          "title": "finishes an exposed reachable core with a small compatible force before the old six-unit gate"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
+          "title": "does not launch a tiny raid at a producer inside an observed production cluster"
         }
       ]
     },
