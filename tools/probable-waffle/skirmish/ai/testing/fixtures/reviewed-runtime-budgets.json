@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "enforcedScenarioIds": [
+    "WALL-01",
+    "WALL-02",
+    "WALL-03",
+    "WALL-04",
+    "WALL-05",
+    "H-27",
+    "H-28",
     "PLACE-01",
     "PLACE-02",
     "PLACE-03",
@@ -42,6 +49,13 @@
     "H-10"
   ],
   "scenarios": {
+    "WALL-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
+    "WALL-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
+    "WALL-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
+    "WALL-04": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
+    "WALL-05": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
+    "H-27": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
+    "H-28": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Fortification proof and native milestone bounds not yet reviewed" },
     "PLACE-01": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Placement proof and native milestone bounds not yet reviewed" },
     "PLACE-02": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Placement proof and native milestone bounds not yet reviewed" },
     "PLACE-03": { "drivers": ["pure", "runtime"], "expectedBrowserWorlds": 0, "variants": {}, "deferredReason": "Placement proof and native milestone bounds not yet reviewed" },

@@ -221,6 +221,19 @@ test("Placement and expansion legacy worlds fail closed in a mixed selection", (
   }
 });
 
+test("Fortification legacy worlds fail closed in a mixed selection", () => {
+  const allowed = loadScenario("PRO-07");
+  for (const id of ["WALL-01", "WALL-02", "WALL-03", "WALL-04", "WALL-05", "H-27", "H-28"]) {
+    const { row, fixture } = loadScenario(id);
+    assert.ok(fixture);
+    assert.equal(reviewedBudgets.scenarios[id].expectedBrowserWorlds, 0);
+    assert.throws(
+      () => validateRuntimePreLaunchGuard({ rows: [allowed.row, row], fixtures: [allowed.fixture, fixture], reviewedBudgets }),
+      new RegExp(`prelaunch_unit_only_browser_launch:${id}`)
+    );
+  }
+});
+
 test("direct requests accept a reviewed single ID and reject a changed expanded fixture", () => {
   const { fixture } = loadScenario("PRO-07");
   assert.doesNotThrow(() => validateRuntimeRequestPreLaunch(fixtureDirectory, ["PRO-07"], [fixture]));
