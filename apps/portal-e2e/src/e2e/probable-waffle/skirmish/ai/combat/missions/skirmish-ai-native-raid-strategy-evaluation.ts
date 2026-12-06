@@ -1,6 +1,6 @@
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
 import { nativeRetainedActor, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
-import { nativeLandingFailures, nativeUsefulMissionMembers } from "./skirmish-ai-native-mission-evidence";
+import { nativeLandingEvidence, nativeUsefulMissionMembers } from "./skirmish-ai-native-mission-evidence";
 import { hasNativeSourceDeliveryToAnyDropOff } from "../../economy/service/skirmish-ai-source-delivery";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 
@@ -93,6 +93,16 @@ export function nativeRaidOriginalImpact(
     fact.damage.initiatorInCaptureScene && !fact.damage.snapshotRestoreInProgress);
 }
 
+/** A squad explicitly targeting an original passenger is a response, not an idle home garrison. */
+export function nativeRaidResponseBeforeLanding(
+  context: ReturnType<typeof nativeScenarioContext>,
+  raiderIds: ReadonlySet<string>,
+  landingTick: number
+): boolean {
+  return context.frames.some((frame) => frame.tick < landingTick &&
+    frame.decision.missionState?.squads.some((squad) => raiderIds.has(squad.objectiveId ?? "")));
+}
+
 /** Real threat arrival, proportional physical defense and continuing offense must agree across raid controls. */
 export function evaluateNativeRaidStrategy(
   id: string,
@@ -128,8 +138,11 @@ export function evaluateNativeRaidStrategy(
       !nativeRaidOriginalImpact(context, ids, contact.tick))
   )
     failures.push("raid_hidden_start_physical_contact_or_native_home_damage_missing");
-  if (branch === "boat_raid") failures.push(...nativeLandingFailures(context, "raid"));
-  const responseTick = serious ? 800 : (contact?.tick ?? 400);
+  const landing = branch === "boat_raid" ? nativeLandingEvidence(context, "raid") : undefined;
+  if (landing) failures.push(...landing.failures);
+  if (landing?.unloadedTick !== undefined && nativeRaidResponseBeforeLanding(context, new Set(ids), landing.unloadedTick))
+    failures.push("raid_response_preceded_native_unload");
+  const responseTick = serious ? 800 : Math.max(contact?.tick ?? 400, landing?.unloadedTick ?? 0);
   if ((context.capture?.frontiers?.closedThroughTick ?? -1) < responseTick + 800)
     failures.push("raid_response_observation_window_incomplete");
   const responseSquads = context.frames

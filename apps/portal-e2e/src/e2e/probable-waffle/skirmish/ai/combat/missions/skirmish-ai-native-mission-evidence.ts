@@ -102,8 +102,29 @@ export function nativeUsefulMissionMembers(
   );
 }
 
+/** Earliest observed original passengers ashore after the shared unload application. */
+export function nativeUnloadedFrameTick(
+  frames: ReturnType<typeof nativeScenarioContext>["frames"],
+  carrier: string | undefined,
+  passengers: readonly (string | undefined)[],
+  applicationTicks: readonly number[],
+  scheduledTick: number,
+  minimumY: number
+): number | undefined {
+  if (!carrier || !passengers.length || passengers.some((id) => !id || id === carrier) ||
+      new Set(passengers).size !== passengers.length) return undefined;
+  return [...frames].sort((left, right) => left.tick - right.tick).find((frame) =>
+    frame.tick >= scheduledTick && frame.tick <= scheduledTick + 200 &&
+    applicationTicks.some((tick) => tick >= scheduledTick && tick <= frame.tick) &&
+    frame.tacticalBoundary?.actors.some((actor) => actor.identity.actorId === carrier && actor.passengerIds?.length === 0) &&
+    passengers.every((id) => frame.tacticalBoundary?.actors.some((actor) =>
+      actor.identity.actorId === id && actor.identity.alive && actor.identity.active && actor.containerId === null &&
+      actor.tile && actor.tile.x >= 28 && actor.tile.y >= minimumY))
+  )?.tick;
+}
+
 /** Exact carrier membership before sailing, native transit and actual uncontained living passengers after unload. */
-export function nativeLandingFailures(context: ReturnType<typeof nativeScenarioContext>, prefix: "raid" | "escort") {
+export function nativeLandingEvidence(context: ReturnType<typeof nativeScenarioContext>, prefix: "raid" | "escort") {
   const failures: string[] = [],
     carrier = context.roles[`${prefix}-carrier`];
   const passengers =
@@ -126,40 +147,27 @@ export function nativeLandingFailures(context: ReturnType<typeof nativeScenarioC
           actor.identity.actorId === carrier && passengers.every((id) => !!id && actor.passengerIds?.includes(id))
       )
   );
-  const unloaded = context.frames.find(
-    (frame) =>
-      frame.tick >= unloadTick &&
-      frame.tick <= unloadTick + 200 &&
-      frame.tacticalBoundary?.actors.some(
-        (actor) => actor.identity.actorId === carrier && actor.passengerIds?.length === 0
-      ) &&
-      passengers.every((id) =>
-        frame.tacticalBoundary?.actors.some(
-          (actor) =>
-            actor.identity.actorId === id &&
-            actor.identity.alive &&
-            actor.identity.active &&
-            actor.containerId === null &&
-            actor.tile &&
-            actor.tile.x >= 28 &&
-            actor.tile.y >= (prefix === "raid" ? 17 : 30)
-        )
-      )
+  const unloadApplications = capture?.facts.filter(
+    (fact): fact is Extract<AiRuntimeProductionFact, { kind: "preset_control" }> =>
+      fact.kind === "preset_control" && nativePresetControlSucceeded(fact, `${prefix}-unload`)
+  ) ?? [];
+  const unloadedTick = nativeUnloadedFrameTick(
+    context.frames, carrier, passengers, unloadApplications.map((fact) => fact.tick), unloadTick,
+    prefix === "raid" ? 17 : 30
   );
   if (
     !carrier ||
     !loaded ||
-    !unloaded ||
+    unloadedTick === undefined ||
     !capture ||
     runtimeControlTransitFailures(capture, `${prefix}-sail`, unloadTick, "arrive").length
   )
     failures.push("mission_real_board_sail_unload_missing");
-  if (
-    !capture?.facts.some(
-      (fact): fact is Extract<AiRuntimeProductionFact, { kind: "preset_control" }> =>
-        fact.kind === "preset_control" && nativePresetControlSucceeded(fact, `${prefix}-unload`)
-    )
-  )
-    failures.push("mission_native_unload_application_missing");
-  return failures;
+  if (!unloadApplications.length) failures.push("mission_native_unload_application_missing");
+  return { failures, unloadedTick: failures.length ? undefined : unloadedTick };
+}
+
+/** Preserve the existing failure-only API for non-raid consumers. */
+export function nativeLandingFailures(context: ReturnType<typeof nativeScenarioContext>, prefix: "raid" | "escort") {
+  return nativeLandingEvidence(context, prefix).failures;
 }

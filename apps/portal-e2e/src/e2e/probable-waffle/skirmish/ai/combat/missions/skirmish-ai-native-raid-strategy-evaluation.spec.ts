@@ -5,6 +5,7 @@ import {
   evaluateNativeRaidStrategy,
   nativeMaximumRaidResponseMembers,
   nativeRaidOriginalImpact,
+  nativeRaidResponseBeforeLanding,
   nativeRaidOffenseAfterRecall,
   nativeRaidThreatIds
 } from "./skirmish-ai-native-raid-strategy-evaluation";
@@ -202,4 +203,17 @@ test("RAID-03 credits only an original raider's applied home-worker damage after
     const altered = { ...context, facts: [{ ...damage, damage: { ...damage.damage, ...override } }] } as typeof context;
     expect(nativeRaidOriginalImpact(altered, ["raider"], 20)).toBe(false);
   }
+});
+
+
+test("RAID-03 rejects a passenger-targeted response before unload without treating an idle garrison as a response", () => {
+  const context = {
+    frames: [
+      { tick: 40, decision: { missionState: { squads: [{ role: "defense", objectiveId: "home" }] } } },
+      { tick: 60, decision: { missionState: { squads: [{ role: "defense", objectiveId: "raider" }] } } }
+    ]
+  } as unknown as ReturnType<typeof nativeScenarioContext>;
+  expect(nativeRaidResponseBeforeLanding(context, new Set(["raider"]), 60)).toBe(false);
+  expect(nativeRaidResponseBeforeLanding(context, new Set(["raider"]), 61)).toBe(true);
+  expect(nativeRaidResponseBeforeLanding(context, new Set(["other"]), 61)).toBe(false);
 });
