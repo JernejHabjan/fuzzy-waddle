@@ -767,7 +767,7 @@
       "stages": [6, 13],
       "group": "lifecycle",
       "fixture": "native/lifecycle/h-30-boundary-guards-isolate-faulty-output-preserve-valid-orders-and-surface-incident-runtime.json",
-      "authoredFixture": "pure/combat/tactical-domain-support-and-transport-controls.json",
+      "authoredFixture": "pure/lifecycle/focused-lifecycle-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {
@@ -775,7 +775,7 @@
       "stages": [12, 14, 15],
       "group": "lifecycle",
       "fixture": "native/lifecycle/h-31-failure-age-debt-claims-epoch-and-next-legitimate-decisions-preserved-runtime.json",
-      "authoredFixture": "pure/adaptation/research-counter-composition-and-visibility-controls.json",
+      "authoredFixture": "pure/lifecycle/focused-lifecycle-controls.json",
       "drivers": ["pure", "runtime"]
     },
     {

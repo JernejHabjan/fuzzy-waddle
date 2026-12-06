@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scenarioIds": [
+    "H-30",
+    "H-31"
+  ],
+  "purpose": "Fault isolation and saved-state continuation owner controls.",
+  "driver": "pure",
+  "pureCases": [
+    {
+      "scenarioId": "H-30",
+      "coverage": "owner_contract",
+      "setup": "Preexisting causal state at the affected boundary",
+      "expected": "Preserve bound isolation or state continuation assertions",
+      "remaining": [
+        "Invalid cost, debug and mandatory-failure controls; original receipt drain and real duty progress"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "H-30 isolates an optional proposer exception and records why it was not evaluated"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-brain.spec.ts",
+          "title": "rejects invalid utility before it can rank as a winner"
+        }
+      ]
+    },
+    {
+      "scenarioId": "H-31",
+      "coverage": "owner_contract",
+      "setup": "Preexisting causal state at the affected boundary",
+      "expected": "Preserve bound isolation or state continuation assertions",
+      "remaining": [
+        "Actual encrypted save/load around paid and pending work; queue-inclusive hash and first native continuation"
+      ],
+      "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/tests/ai-saved-continuation.spec.ts",
+          "title": "H-31 preserves absolute expiry, recovery age, service debt and unknown command ownership across 1 migration"
+        }
+      ]
+    }
+  ]
+}
