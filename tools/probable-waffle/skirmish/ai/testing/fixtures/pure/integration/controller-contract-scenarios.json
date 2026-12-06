@@ -139,7 +139,7 @@
       "tests": [
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-defense-sizing.spec.ts",
-          "title": "uses a bounded pair of defenders against one mobile home raider"
+          "title": "uses a bounded three-unit response against one mobile home raider"
         },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/economy/service/tests/ai-economy-defense.spec.ts",
