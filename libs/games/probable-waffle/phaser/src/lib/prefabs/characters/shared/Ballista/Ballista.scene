@@ -10,8 +10,8 @@
         "preloadPackFiles": [],
         "createMethodName": "",
         "compilerOutputLanguage": "TYPE_SCRIPT",
-        "borderWidth": 128,
-        "borderHeight": 128
+        "borderWidth": 96,
+        "borderHeight": 96
     },
     "displayList": [
         {
@@ -26,8 +26,10 @@
                 "key": "siege_weapons_ballista",
                 "frame": "level1/move/s/0.png"
             },
-            "x": 64,
-            "y": 64
+            "x": 48,
+            "y": 48,
+            "scaleX": 0.75,
+            "scaleY": 0.75
         }
     ],
     "plainObjects": [],

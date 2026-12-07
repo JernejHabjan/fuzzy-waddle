@@ -13,6 +13,7 @@ import type {
   ContainerComponentData,
   ConvertibleComponentData,
   GathererComponentData,
+  GateComponentData,
   HealingComponentData,
   HousingComponentData,
   IdComponentData,
@@ -38,6 +39,8 @@ import type {
  * persistence, and callers remain compatible.
  */
 export interface ActorDefinition {
+  /** Persisted gate orientation, mode and transition state. */
+  gate?: Partial<GateComponentData>;
   [key: string]: unknown;
   /** Reserved air destination in tile coordinates; null means no reservation in this snapshot. */
   airDestination?: Vector3Simple | null;

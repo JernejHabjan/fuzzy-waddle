@@ -743,6 +743,92 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/foundation/foundation.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_bottom_right_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_top_left_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_empty.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_full.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_right_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_top_right_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_right.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.75</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>16,24,32,48</rect>
+                <key>scale9Paddings</key>
+                <rect>16,24,32,48</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_stairs/stairs_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_stairs/stairs_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_stairs/stairs_top_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_stairs/stairs_top_right.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.75</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>16,24,32,48</rect>
+                <key>scale9Paddings</key>
+                <rect>16,24,32,48</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_foundation.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_with_roof_base.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_with_roof_only_roof.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_without_roof.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.879</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>64,120,128,240</rect>
+                <key>scale9Paddings</key>
+                <rect>64,120,128,240</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_bottom_right_open.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_bottom_right_opening_closing.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_closed.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_top_left_open.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_top_left_opening_closing.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.818</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>64,88,128,176</rect>
+                <key>scale9Paddings</key>
+                <rect>64,88,128,176</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
             <key type="filename">../sprites/factions/character_icons/general/warrior.png</key>
             <key type="filename">../sprites/factions/character_icons/skaduwee/magician_female.png</key>
             <key type="filename">../sprites/factions/character_icons/skaduwee/ranged_female.png</key>

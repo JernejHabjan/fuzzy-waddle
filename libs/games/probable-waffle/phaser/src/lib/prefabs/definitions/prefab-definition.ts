@@ -33,6 +33,7 @@ import type { ResearchDefinition } from "../../entity/components/research/resear
 import type { QueueDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/queue-definition";
 import type { LevelDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/level/level-definition";
 import type { TendableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/tendable/tendable-definition";
+import type { GateDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-definition";
 
 // Extract components definition to reuse in both PrefabDefinition and LevelOverrides
 export type ComponentsDefinition = Partial<{
@@ -108,6 +109,8 @@ export type ComponentsDefinition = Partial<{
   level: LevelDefinition;
   /** Farming/tending interaction supported by crops or similar actors. */
   tendable: TendableDefinition;
+  /** Rotatable gate behavior with automatic enemy-proximity closing and manual toggle. */
+  gate: GateDefinition;
 }>;
 
 // Extract systems definition to reuse in both PrefabDefinition and LevelOverrides

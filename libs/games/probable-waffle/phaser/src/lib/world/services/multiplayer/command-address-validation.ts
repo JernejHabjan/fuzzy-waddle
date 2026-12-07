@@ -14,6 +14,7 @@ import { getSceneService } from "../scene-component-helpers";
 import { ActorIndexSystem } from "../ActorIndexSystem";
 import { getActorComponent } from "../../../data/actor-component";
 import { OwnerComponent } from "../../../entity/components/owner-component";
+import { GateComponent } from "../../../entity/components/building/gate-component";
 
 import type { CommandLockstep } from "./command-lockstep";
 
@@ -99,6 +100,9 @@ export function getInputAddressError(
       actor.name === ObjectNames.Shark &&
       owner === undefined;
     if (owner !== command.playerNumber && !hostNeutralSharkMove) return "invalid_owner";
+    if (command.type === ProbableWaffleGameCommandTypes.GateControl && !getActorComponent(actor, GateComponent)) {
+      return "unsupported_action";
+    }
   }
   if (command.type === ProbableWaffleGameCommandTypes.ActorAction) {
     if (command.targetObjectIds?.some((targetId) => !actorIndex.getActorById(targetId))) return "invalid_target";
@@ -133,10 +137,11 @@ export function getApplicationAddressError(
     if (!actor.active) return "inactive_actor";
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
     const neutralSharkMove =
-      command.type === ProbableWaffleGameCommandTypes.Move &&
-      actor.name === ObjectNames.Shark &&
-      owner === undefined;
+      command.type === ProbableWaffleGameCommandTypes.Move && actor.name === ObjectNames.Shark && owner === undefined;
     if (owner !== command.playerNumber && !neutralSharkMove) return "invalid_owner";
+    if (command.type === ProbableWaffleGameCommandTypes.GateControl && !getActorComponent(actor, GateComponent)) {
+      return "unsupported_action";
+    }
   }
   if (command.type === ProbableWaffleGameCommandTypes.ActorAction) {
     if (command.targetObjectIds?.some((targetId) => !actorIndex.getActorById(targetId))) return "invalid_target";

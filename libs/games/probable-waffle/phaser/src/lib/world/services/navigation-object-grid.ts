@@ -4,7 +4,7 @@ import { getActorComponent } from "../../data/actor-component";
 import { NavigableComponent } from "../../entity/components/movement/navigable-component";
 import { ColliderComponent } from "../../entity/components/movement/collider-component";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
-import { getTileCoordsUnderObject } from "../../library/tile-under-object";
+import { getBlockingTileCoordsUnderObject, getTileCoordsUnderObject } from "../../library/tile-under-object";
 
 /** Builds the existing collider overlay, then applies navigable footprints in native order. */
 export class NavigationObjectGrid {
@@ -68,7 +68,7 @@ export class NavigationObjectGrid {
       const colliderComponent = getActorComponent(child, ColliderComponent);
       if (!colliderComponent) return;
       if (!colliderComponent.colliderDefinition?.enabled) return;
-      const tilesUnderObject = getTileCoordsUnderObject(this.tilemap, child);
+      const tilesUnderObject = getBlockingTileCoordsUnderObject(this.tilemap, child);
       colliders.push(...tilesUnderObject);
     });
     return colliders;

@@ -101,11 +101,13 @@ export class StateHashProjection {
           economyState,
           combatState,
           orderState,
-          scenarioState
+          scenarioState,
+          ...(actor.gate ? [this.stableSerialize(actor.gate)] : [])
         ].join(":");
         const aiState = {
           gatherer: actor.gatherer ?? null,
           container: actor.container ?? null,
+          gate: actor.gate ?? null,
           production: actor.production ?? null,
           research: actor.research ?? null,
           sharedQueue: actor.sharedQueue ?? null,

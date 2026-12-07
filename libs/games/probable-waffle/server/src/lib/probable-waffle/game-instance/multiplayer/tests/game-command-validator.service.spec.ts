@@ -68,7 +68,12 @@ describe("GameCommandValidatorService", () => {
     } as unknown as ProbableWaffleGameInstance;
   }
 
-  function createMoveEvent(worldX: number, worldY: number, tick = 0, actorId = "actor-1"): ProbableWaffleGameCommandEvent {
+  function createMoveEvent(
+    worldX: number,
+    worldY: number,
+    tick = 0,
+    actorId = "actor-1"
+  ): ProbableWaffleGameCommandEvent {
     return {
       gameInstanceId: "gi-1",
       emitterUserId: "user-1",
@@ -106,19 +111,26 @@ describe("GameCommandValidatorService", () => {
 
     const nonHostInstance = createGameInstance();
     Object.assign(nonHostInstance.gameInstanceMetadata.data, { currentHostUserId: "other-user" });
-    expect(new GameCommandValidatorService().validate(event, nonHostInstance, { id: "user-1" } as never))
-      .toMatchObject({ valid: false, relayEmpty: true });
+    expect(new GameCommandValidatorService().validate(event, nonHostInstance, { id: "user-1" } as never)).toMatchObject(
+      { valid: false, relayEmpty: true }
+    );
   });
 
   it("does not grant the host control of other neutral animals or shark actions", () => {
     const move = createMoveEvent(640, 0, 0, "neutral-hare");
-    expect(service.validate(move, createGameInstance(), { id: "user-1" } as never))
-      .toMatchObject({ valid: false, relayEmpty: true });
-    const action = createQueueEvent({
-      type: "STOP", tick: 0, playerNumber: 1, actorIds: ["neutral-shark"]
+    expect(service.validate(move, createGameInstance(), { id: "user-1" } as never)).toMatchObject({
+      valid: false,
+      relayEmpty: true
     });
-    expect(new GameCommandValidatorService().validate(action, createGameInstance(), { id: "user-1" } as never))
-      .toMatchObject({ valid: false, relayEmpty: true });
+    const action = createQueueEvent({
+      type: "STOP",
+      tick: 0,
+      playerNumber: 1,
+      actorIds: ["neutral-shark"]
+    });
+    expect(
+      new GameCommandValidatorService().validate(action, createGameInstance(), { id: "user-1" } as never)
+    ).toMatchObject({ valid: false, relayEmpty: true });
   });
 
   it("accepts move commands with consistent tile and world coordinates", () => {
@@ -270,6 +282,62 @@ describe("GameCommandValidatorService", () => {
     service.allowInitialTickBootstrap("gi-1");
     const result = service.validate(createMoveEvent(640, 0, 93), createGameInstance(), { id: "user-1" } as never);
     expect(result).toEqual({ valid: true });
+  });
+
+  it("accepts valid GATE_CONTROL commands and relays empty on invalid action", () => {
+    expect(
+      service.validate(
+        createQueueEvent({
+          type: "GATE_CONTROL",
+          tick: 0,
+          playerNumber: 1,
+          actorIds: ["actor-1"],
+          action: "toggle"
+        }),
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: true });
+
+    expect(
+      service.validate(
+        {
+          ...createQueueEvent({
+            type: "GATE_CONTROL",
+            tick: 1,
+            playerNumber: 1,
+            actorIds: ["actor-1"],
+            action: "destroy" as never
+          }),
+          tick: 1
+        },
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: false, relayEmpty: true, reason: "invalid action for GATE_CONTROL" });
+  });
+
+  it("validates gate orientation on construction commands", () => {
+    const command = {
+      type: "CONSTRUCT",
+      tick: 0,
+      playerNumber: 1,
+      actorIds: ["actor-1"],
+      actorName: ObjectNames.WoodenGate,
+      tileVec3: { x: 1, y: 2, z: 0 },
+      siteKey: "gate-site",
+      gateOrientation: "topRight"
+    } as const;
+    expect(service.validate(createQueueEvent(command), createGameInstance(), { id: "user-1" } as never)).toEqual({
+      valid: true
+    });
+    expect(
+      service.validate(
+        { ...createQueueEvent({ ...command, tick: 1, gateOrientation: "sideways" } as never), tick: 1 },
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: false, relayEmpty: true, reason: "invalid gateOrientation for CONSTRUCT" });
   });
 
   it("accepts a host-delegated AI command with deterministic execution identity", () => {

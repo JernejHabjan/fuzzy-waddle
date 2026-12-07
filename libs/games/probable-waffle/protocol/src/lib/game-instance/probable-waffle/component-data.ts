@@ -6,6 +6,8 @@ import type { PrerequisiteType } from "./prereque-type";
 import type { StatusEffectData } from "../../probable-waffle/status-effect";
 import type { PreRequirement } from "./pre-requirement";
 import type { ResearchType } from "./research-type";
+import type { GateOrientation } from "./gate-orientation";
+import type { GateControlMode, GateState } from "./gate-state";
 import type { GameCommandOutcome } from "./game-command";
 
 /**
@@ -910,4 +912,15 @@ export interface LevelComponentData {
    * {@link LevelComponentData} and must remain consistent across producers and consumers.
    */
   maxLevel?: number;
+}
+
+/**
+ * Serializable gate state persisted across save/load and host snapshots.
+ */
+export interface GateComponentData {
+  orientation?: GateOrientation;
+  state?: GateState;
+  controlMode?: GateControlMode;
+  transitionElapsedMs?: number;
+  reopenElapsedMs?: number;
 }

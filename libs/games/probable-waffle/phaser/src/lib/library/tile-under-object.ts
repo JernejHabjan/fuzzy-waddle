@@ -5,12 +5,63 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import { drawDebugPoint } from "../debug/debug-point";
 import { getActorComponent } from "../data/actor-component";
 import { ColliderComponent } from "../entity/components/movement/collider-component";
+import { type DynamicFootprintComponent, getDynamicFootprintComponentTypes } from "./dynamic-footprint-registry";
+
+function getDynamicFootprintComponent(
+  gameObject: Phaser.GameObjects.GameObject
+): DynamicFootprintComponent | undefined {
+  for (const ctor of getDynamicFootprintComponentTypes()) {
+    const component = getActorComponent(gameObject, ctor);
+    if (component) return component;
+  }
+  return undefined;
+}
+
+function getTileCoordsFromOffsets(
+  tilemap: Phaser.Tilemaps.Tilemap,
+  gameObject: Phaser.GameObjects.GameObject,
+  offsets: readonly Vector2Simple[]
+): Vector2Simple[] {
+  const bounds = getGameObjectBounds(gameObject);
+  const logicalTransform = getGameObjectLogicalTransform(gameObject);
+  if (!bounds || !logicalTransform) return [];
+
+  const originX = bounds.left + bounds.width / 2;
+  const originY = logicalTransform.y;
+  const logicalTileUnderOrigin = tilemap.getTileAtWorldXY(originX, originY + 32);
+  if (!logicalTileUnderOrigin) return [];
+
+  return offsets.map((offset) => ({
+    x: logicalTileUnderOrigin.x + offset.x,
+    y: logicalTileUnderOrigin.y + offset.y
+  }));
+}
+
+/**
+ * Returns tile coordinates currently blocking ground movement for an actor.
+ * Gates dynamically exclude their center doorway tile when open.
+ */
+export function getBlockingTileCoordsUnderObject(
+  tilemap: Phaser.Tilemaps.Tilemap,
+  gameObject: Phaser.GameObjects.GameObject
+): Vector2Simple[] {
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getBlockingTileOffsets());
+  }
+  return getTileCoordsUnderObject(tilemap, gameObject);
+}
 
 export function getTileCoordsUnderObject(
   tilemap: Phaser.Tilemaps.Tilemap,
   gameObject: Phaser.GameObjects.GameObject
 ): Vector2Simple[] {
   const DEBUG = false;
+
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getFootprintTileOffsets());
+  }
 
   const bounds = getGameObjectBounds(gameObject);
   if (!bounds) return [];

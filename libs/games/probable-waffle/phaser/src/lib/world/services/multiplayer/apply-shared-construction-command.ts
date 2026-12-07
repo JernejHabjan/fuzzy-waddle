@@ -96,7 +96,8 @@ export function applySharedConstructionCommand(
       scene,
       command.actorName,
       { x: world.x, y: world.y, z: command.tileVec3.z },
-      command.playerNumber
+      command.playerNumber,
+      command.gateOrientation
     );
   } catch {
     commandBus.reportOutcome(command, "failed", "application_failed", command.actorIds, [], "site_spawn_failed");
