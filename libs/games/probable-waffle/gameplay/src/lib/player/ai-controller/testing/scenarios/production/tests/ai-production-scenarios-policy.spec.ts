@@ -220,7 +220,11 @@ describe.each([FactionType.Tivara, FactionType.Skaduwee])("production policy %s"
     const { state, observation, catalog } = fixture();
     const manager = new AiMacroManager(() => catalog);
     const committed = projectAiManagerState(state, [manager.propose(observation, state)]);
-    const late = manager.propose({ ...observation, tick: 800 }, committed);
+    for (const tick of [789, 790]) {
+      expect(manager.propose({ ...observation, tick }, committed).statePatch?.economyProduction?.transition)
+        .toMatchObject({ status: "committed", forceDeadlineTick: 790 });
+    }
+    const late = manager.propose({ ...observation, tick: 791 }, committed);
     expect(late.statePatch?.economyProduction?.transition).toMatchObject({
       status: "expired",
       beginsTick: 390,
