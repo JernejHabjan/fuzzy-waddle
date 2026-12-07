@@ -14,6 +14,8 @@ import { nativeFortificationBudgetFailures } from "./skirmish-ai-native-fortific
 import { nativeWallElevatedImpact } from "./skirmish-ai-wall-elevated-impact";
 import { nativeWallFinalPassageFailures } from "./skirmish-ai-wall-final-passage";
 
+import { nativeUniqueWallRecovery, nativeWallDefenderRepositioned } from "./skirmish-ai-wall-recovery-evidence";
+
 /** Real paid prefixes, friendly passage, hostile access and occupied compatible firing stay separate obligations. */
 export function evaluateNativeFortification(
   id: string,
@@ -152,24 +154,20 @@ export function evaluateNativeFortification(
   }
   if (id === "WALL-04") {
     const role = branch === "breach" ? "perimeter-wall" : "perimeter-stair";
-    if (
-      branch !== "no_value" &&
-      !context.result.perturbations.some(
-        (event) => event.id === `loss-${role}` && event.affectedActorId === context.roles[role] && event.tick === 400
-      )
-    )
-      failures.push("fortification_pinned_native_breach_missing");
+    const lostRole = branch === "no_value" ? "protected-deposit" : role;
+    const lossTick = branch === "no_value" ? 200 : 400;
+    const loss = context.result.perturbations.find((event) =>
+      event.id === `loss-${lostRole}` && event.affectedActorId === context.roles[lostRole] && event.tick === lossTick
+    );
+    if (!loss) failures.push("fortification_pinned_native_breach_or_value_loss_missing");
+    const after = loss?.tick ?? Infinity;
     if (
       ["stairs_loss", "breach"].includes(branch) &&
-      !nodes.some(
-        (node) =>
-          node.fact.tick > 400 &&
-          node.value.site.canonicalObjectName === (role === "perimeter-wall" ? "Wall" : "Stairs")
-      )
+      !nativeUniqueWallRecovery(context, nodes, role === "perimeter-wall" ? "Wall" : "Stairs", after)
     )
       failures.push("fortification_useful_breach_has_no_native_paid_recovery");
-    if (["no_value", "unreachable"].includes(branch) && !context.arrived(context.roles["ranged-probe"], 400).length)
-      failures.push("fortification_obsolete_or_unreachable_post_not_physically_released");
+    if (!nativeWallDefenderRepositioned(context, after))
+      failures.push("fortification_original_defender_not_physically_repositioned");
     if (
       branch === "unreachable" &&
       !context.facts.some(
@@ -182,10 +180,17 @@ export function evaluateNativeFortification(
     )
       failures.push("fortification_repair_route_never_natively_blocked");
     const intact = context.capture?.setup?.actors.find((actor) => actor.actorId === context.roles["perimeter-wall-2"]);
+    if (!intact?.footprint?.length) failures.push("fortification_original_intact_node_footprint_missing");
+    if (context.frames.some((frame) => frame.tick > after && frame.decision.acceptedIntents.some((intent) =>
+      intent.kind === "construct" && intact?.footprint?.some((tile) =>
+        tile.x === intent.logicalPosition.x && tile.y === intent.logicalPosition.y
+      )
+    ))) failures.push("fortification_duplicate_intact_node_claimed");
     if (
-      nodes.some((node) =>
+      context.capture?.facts.some((fact) =>
+        fact.tick > after && fact.kind === "spatial_authority" && fact.spatial.kind === "placement" &&
         intact?.footprint?.some((tile) =>
-          node.value.footprint?.some((other) => tile.x === other.x && tile.y === other.y)
+          fact.spatial.kind === "placement" && fact.spatial.footprint?.some((other) => tile.x === other.x && tile.y === other.y)
         )
       )
     )
