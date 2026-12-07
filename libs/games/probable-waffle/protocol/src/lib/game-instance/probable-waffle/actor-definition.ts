@@ -12,12 +12,14 @@ import type {
   BuilderComponentData,
   ContainerComponentData,
   ConvertibleComponentData,
+  DrawbridgeComponentData,
   GathererComponentData,
   GateComponentData,
   HealingComponentData,
   HousingComponentData,
   IdComponentData,
   LevelComponentData,
+  MoatComponentData,
   OwnerComponentData,
   ProductionComponentData,
   RepresentableComponentData,
@@ -41,6 +43,10 @@ import type {
 export interface ActorDefinition {
   /** Persisted gate orientation, mode and transition state. */
   gate?: Partial<GateComponentData>;
+  /** Persisted drawbridge gate attachment and side orientation. */
+  drawbridge?: Partial<DrawbridgeComponentData>;
+  /** Persisted moat dig state and original terrain tile index. */
+  moat?: Partial<MoatComponentData>;
   [key: string]: unknown;
   /** Reserved air destination in tile coordinates; null means no reservation in this snapshot. */
   airDestination?: Vector3Simple | null;
