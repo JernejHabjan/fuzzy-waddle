@@ -113,4 +113,18 @@ describe("ProbableWaffleListeners.gameModeChanged", () => {
 
     expect(gameInstance.gameMode?.data.scenarioPresentation).toBeUndefined();
   });
+
+  it("throws when scenarioPresentation arrives before gameMode is initialized", () => {
+    const gameInstance = createTestGameInstance();
+    gameInstance.gameMode = null;
+
+    expect(() =>
+      ProbableWaffleListeners.gameModeChanged(gameInstance, {
+        gameInstanceId: gameInstance.gameInstanceMetadata.data.gameInstanceId!,
+        emitterUserId: null,
+        property: "scenarioPresentation",
+        data: { scenarioPresentation: undefined }
+      })
+    ).toThrow("Game mode empty");
+  });
 });

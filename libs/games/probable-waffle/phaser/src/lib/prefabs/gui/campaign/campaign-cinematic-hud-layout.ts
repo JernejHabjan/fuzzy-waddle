@@ -4,23 +4,25 @@ const CINEMATIC_TOP_BAR_HEIGHT = 86;
 const CINEMATIC_BOTTOM_BAR_HEIGHT = 132;
 const CINEMATIC_MIN_SCALE = 0.5;
 
-/** Local-space rectangle positioned inside the scaled {@link CampaignCinematicHud} container. */
-export interface CampaignCinematicLocalRect {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-}
-
 /** Container transform and full-bleed viewport bounds for {@link CampaignCinematicHud}. */
 export interface CampaignCinematicHudLayout {
   readonly scale: number;
   readonly containerX: number;
   readonly containerY: number;
   /** Top letterbox bar anchored with origin (0, 0) to the top-left of the viewport. */
-  readonly topBar: CampaignCinematicLocalRect;
+  readonly topBar: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
   /** Bottom letterbox bar anchored with origin (0, 1) to the bottom-left of the viewport. */
-  readonly bottomBar: CampaignCinematicLocalRect;
+  readonly bottomBar: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
   /** Full-viewport backdrop centered inside the dialogue log panel. */
   readonly logOverlay: {
     readonly width: number;

@@ -24,8 +24,12 @@ export interface HudVisibilityContext {
   readonly hasCampaignObjectives: boolean;
 }
 
-/** Resolved visibility flags for every non-cinematic HUD surface managed by {@link HudProbableWaffle}. */
-export interface HudVisibilityState {
+/**
+ * Resolves authoritative visibility for every non-cinematic HUD surface from current layout,
+ * observer mode, scenario policy, and cinematic suppression state. Keeping this as one pure
+ * computation prevents startup/resize ordering from re-showing suppressed or policy-hidden UI.
+ */
+export function resolveHudElementVisibility(context: HudVisibilityContext): {
   /** Whether the speed modifier occupies vertical layout space when HUD UI is unsuppressed. */
   readonly layoutGameSpeedModifierVisible: boolean;
   /** Visibility applied directly to each HUD container/control. */
@@ -46,14 +50,7 @@ export interface HudVisibilityState {
   };
   /** Whether self-updating overlays (day/night clock, chat toasts) must stay hidden. */
   readonly suppressDynamicOverlays: boolean;
-}
-
-/**
- * Resolves authoritative visibility for every non-cinematic HUD surface from current layout,
- * observer mode, scenario policy, and cinematic suppression state. Keeping this as one pure
- * computation prevents startup/resize ordering from re-showing suppressed or policy-hidden UI.
- */
-export function resolveHudElementVisibility(context: HudVisibilityContext): HudVisibilityState {
+} {
   const showDesktopActorPanels = context.sceneWidth > context.actorInfoSmallScreenBreakpoint;
   const showMinimapColumn = context.sceneWidth > context.minimapHideBreakpoint;
   const baseGameSpeedModifier = !context.isObserverView && context.isSinglePlayerSpeedSupported && showMinimapColumn;

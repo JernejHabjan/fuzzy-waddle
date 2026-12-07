@@ -33,7 +33,7 @@ import { getPlayers } from "../../../data/scene-data";
 import { ConnectionRecoveryService } from "../../services/recovery/connection-recovery.service";
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import CampaignDeveloperPanel from "../../../prefabs/gui/campaign/CampaignDeveloperPanel";
-import { resolveHudElementVisibility, type HudVisibilityState } from "./hud-visibility-state";
+import { resolveHudElementVisibility } from "./hud-visibility-state";
 /* END-USER-IMPORTS */
 
 export default class HudProbableWaffle extends ProbableWaffleScene {
@@ -174,6 +174,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   /* START-USER-CODE */
   private readonly enabledNavigationDebugToggle = false;
   private saveGameSubscription?: Subscription;
+  private shutdownSubscription?: Subscription;
   private readonly actorInfoSmallScreenBreakpoint = 1200;
   private readonly dayNightClockBottomMargin = 14;
   private cursorHandler?: CursorHandler;
@@ -236,6 +237,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.subscribeToSaveGameEvent();
     this.subscribeToSceneShutdown();
 
+    this.connectionRecovery?.destroy();
     this.connectionRecovery = new ConnectionRecoveryService();
     this.connectionRecovery.init(this, probableWaffleScene);
 
@@ -296,7 +298,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.applyHudVisibility();
   }
 
-  private applyHudVisibility(): HudVisibilityState | undefined {
+  private applyHudVisibility() {
     if (!this.hudCreated || !this.resources_container?.scene) return undefined;
 
     const nrOfRemainingHumanPlayers = this.probableWaffleScene
@@ -347,13 +349,19 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   }
 
   private subscribeToSceneShutdown() {
-    this.onShutdown.subscribe(() => {
+    this.shutdownSubscription?.unsubscribe();
+    this.shutdownSubscription = this.onShutdown.subscribe(() => {
       // Emit event to close chat modal when leaving the game
       this.communicator.allScenes.emit({
         name: "hud-scene-shutdown",
         data: undefined
       });
       this.scale.off("resize", this.resize, this);
+      this.events.off("scene-awake", this.setupCampaignUi, this);
+      this.saveGameSubscription?.unsubscribe();
+      this.saveGameSubscription = undefined;
+      this.shutdownSubscription?.unsubscribe();
+      this.shutdownSubscription = undefined;
       this.hudCreated = false;
       this.campaignUiSuppressed = false;
       this.observerViewActive = false;
@@ -494,11 +502,13 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   }
 
   private subscribeToSaveGameEvent() {
+    this.saveGameSubscription?.unsubscribe();
     this.saveGameSubscription = this.subscribeToGameEvent("save-game", "Game saved");
   }
 
   override destroy() {
     this.saveGameSubscription?.unsubscribe();
+    this.shutdownSubscription?.unsubscribe();
     this.connectionRecovery?.destroy();
     super.destroy();
   }

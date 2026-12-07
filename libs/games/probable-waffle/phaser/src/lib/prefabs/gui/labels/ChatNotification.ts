@@ -148,6 +148,7 @@ export default class ChatNotification extends Phaser.GameObjects.Container {
     this.chatMessageSubscription?.unsubscribe();
     if (this.hideTimer) {
       this.hideTimer.destroy();
+      this.hideTimer = undefined;
     }
     super.destroy();
   }

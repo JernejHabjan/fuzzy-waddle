@@ -82,13 +82,14 @@ export class ProbableWaffleListeners {
         gameInstance.gameMode!.data.difficultyModifiers.reducedIncome = payload.data.difficultyModifiers!.reducedIncome;
         break;
       case "scenarioPresentation":
+        if (!gameInstance.gameMode) throw new Error("Game mode empty");
         if (
           payload.data.scenarioPresentation !== undefined &&
           !isScenarioPresentationPolicy(payload.data.scenarioPresentation)
         ) {
           throw new Error("Invalid scenarioPresentation policy");
         }
-        gameInstance.gameMode!.data.scenarioPresentation = payload.data.scenarioPresentation
+        gameInstance.gameMode.data.scenarioPresentation = payload.data.scenarioPresentation
           ? {
               resourceHud: {
                 visibleResources: [...payload.data.scenarioPresentation.resourceHud.visibleResources],

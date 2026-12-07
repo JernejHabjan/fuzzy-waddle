@@ -262,6 +262,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
     this.logButton.setVisible(view.dialogueLog.length > 0 && !view.uiSuppressed);
+    if (view.uiSuppressed) this.hideLog();
     this.renderLog();
     (this.scene as HudProbableWaffle).setCampaignUiSuppressed(view.uiSuppressed);
   }
