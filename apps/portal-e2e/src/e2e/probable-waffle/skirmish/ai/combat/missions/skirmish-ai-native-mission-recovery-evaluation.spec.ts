@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import {
+  nativeRecoveryAlternateArrival,
   nativeRecoveryGroupAtThreat,
   nativeRecoveryNoSafeWindowClear
 } from "./skirmish-ai-native-mission-recovery-evaluation";
+import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
 
 function frame(
   positions: Record<string, { x: number; y: number }>,
@@ -119,4 +121,17 @@ test("H-26 no-safe-route requires the late window and rejects an isolated unit i
   expect(nativeRecoveryNoSafeWindowClear([safe], ["unit"], ["guard"])).toBe(true);
   expect(nativeRecoveryNoSafeWindowClear([exposed], ["unit"], ["guard"])).toBe(false);
   expect(nativeRecoveryNoSafeWindowClear([approaching], ["unit"], ["guard"])).toBe(false);
+});
+
+
+test("H-26 counts the selected reinforcement's alternate endpoint, not an earlier crossing", () => {
+  const context = (arrival: { x: number; y: number }) => ({
+    arrived: (id: string) => id === "reinforcement" ? [{ observations: [
+      { spatial: { phase: "started", actualTile: { x: 22, y: 38 } } },
+      { spatial: { phase: "arrived", actualTile: arrival } }
+    ] }] : []
+  }) as unknown as ReturnType<typeof nativeScenarioContext>;
+  expect(nativeRecoveryAlternateArrival(context({ x: 30, y: 30 }), ["reinforcement"])).toBe(false);
+  expect(nativeRecoveryAlternateArrival(context({ x: 22, y: 38 }), ["other"])).toBe(false);
+  expect(nativeRecoveryAlternateArrival(context({ x: 22, y: 38 }), ["reinforcement"])).toBe(true);
 });

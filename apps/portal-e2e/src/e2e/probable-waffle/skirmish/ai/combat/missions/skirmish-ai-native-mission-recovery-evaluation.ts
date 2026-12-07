@@ -127,6 +127,17 @@ function oscillationFailures(branch: string, context: ReturnType<typeof nativeSc
   return failures;
 }
 
+/** Credit only a proven arrival whose endpoint, rather than an earlier sample, is in the alternate area. */
+export function nativeRecoveryAlternateArrival(
+  context: ReturnType<typeof nativeScenarioContext>,
+  actorIds: readonly string[]
+): boolean {
+  return actorIds.some((id) => context.arrived(id).some((movement) =>
+    movement.observations.some((entry) => entry.spatial.phase === "arrived" &&
+      entry.spatial.actualTile && entry.spatial.actualTile.x <= 23 && entry.spatial.actualTile.y >= 37)
+  ));
+}
+
 /** Identify actual paid outputs; complete group/alternate arrivals or safe restraint must accompany continuing front effects. */
 function reinforcementFailures(branch: string, context: ReturnType<typeof nativeScenarioContext>) {
   const failures: string[] = [],
@@ -166,15 +177,7 @@ function reinforcementFailures(branch: string, context: ReturnType<typeof native
     failures.push("recovery_reinforcements_never_physically_grouped_at_choke");
   if (
     branch === "safe_alternate" &&
-    !ids.some((id) =>
-      context
-        .arrived(id)
-        .some((movement) =>
-          movement.observations.some(
-            (entry) => entry.spatial.actualTile && entry.spatial.actualTile.x <= 23 && entry.spatial.actualTile.y >= 37
-          )
-        )
-    )
+    !nativeRecoveryAlternateArrival(context, ids)
   )
     failures.push("recovery_reinforcements_never_used_native_safe_alternate");
   if (
