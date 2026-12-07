@@ -96,6 +96,18 @@ function fixture() {
 
 describe("native construction placement seam", () => {
   afterEach(() => jest.restoreAllMocks());
+  it("passes the gate orientation to the site before validating its footprint", () => {
+    const f = fixture();
+    const command = { ...f.command, gateOrientation: "topRight" } satisfies ConstructCommand;
+    applySharedConstructionCommand(f.scene, command, new Map(), []);
+    expect(BuildingCursor.spawnBuildingForPlayer).toHaveBeenCalledWith(
+      f.scene,
+      command.actorName,
+      { x: 100, y: 200, z: 0 },
+      1,
+      "topRight"
+    );
+  });
   it("rejects a site covering its assigned builder before payment or assignment can strand it", () => {
     const f = fixture();
     jest.mocked(getTileCoordsUnderObject).mockReturnValue([{ x: 7, y: 9 }]);

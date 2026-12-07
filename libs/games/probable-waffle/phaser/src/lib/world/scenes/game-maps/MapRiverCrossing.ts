@@ -8,9 +8,13 @@ import Phaser from "phaser";
 import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorOwner from "../editor-components/EditorOwner";
+import SkaduweeGranary from "../../../prefabs/buildings/skaduwee/SkaduweeGranary";
 import Wall from "../../../prefabs/buildings/tivara/wall/Wall";
+import SkaduweeSiegeWorkshop from "../../../prefabs/buildings/skaduwee/SkaduweeSiegeWorkshop";
+import WoodenStairs from "../../../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
 import ChristmasTree from "../../../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
 import Sheep from "../../../prefabs/animals/sheep/Sheep";
+import EditorScenarioReference from "../editor-components/EditorScenarioReference";
 import Hedgehog from "../../../prefabs/animals/hedgehog/Hedgehog";
 import Tree7 from "../../../prefabs/outside/foliage/trees/resources/Tree7";
 import Owlery from "../../../prefabs/buildings/skaduwee/Owlery";
@@ -71,9 +75,9 @@ import Reeds1 from "../../../prefabs/outside/nature/grass/Reeds1";
 import TivaraWorkerFemale from "../../../prefabs/characters/tivara/tivara-worker/tivara-worker-female/TivaraWorkerFemale";
 import TivaraWorkerMale from "../../../prefabs/characters/tivara/tivara-worker/tivara-worker-male/TivaraWorkerMale";
 import Stairs from "../../../prefabs/buildings/tivara/stairs/Stairs";
+import Shark from "../../../prefabs/animals/shark/Shark";
 import SoundEffectMarker from "../../../prefabs/buildings/misc/SoundEffectMarker";
 import WaterSeagull from "../../../prefabs/animals/water-seagull/WaterSeagull";
-import Shark from "../../../prefabs/animals/shark/Shark";
 import SkaduweeMagicianFemale from "../../../prefabs/characters/skaduwee/skaduwee-magician-female/SkaduweeMagicianFemale";
 import EditorActorLevel from "../editor-components/EditorActorLevel";
 import FenceRightCorner from "../../../prefabs/outside/architecture/obstruction/FenceRightCorner";
@@ -140,9 +144,7 @@ import Field from "../../../prefabs/buildings/shared/Field";
 import TivaraGranary from "../../../prefabs/buildings/tivara/TivaraGranary";
 import TivaraDock from "../../../prefabs/buildings/tivara/TivaraDock";
 import TivaraSiegeWorkshop from "../../../prefabs/buildings/tivara/TivaraSiegeWorkshop";
-import SkaduweeGranary from "../../../prefabs/buildings/skaduwee/SkaduweeGranary";
 import SkaduweeDock from "../../../prefabs/buildings/skaduwee/SkaduweeDock";
-import SkaduweeSiegeWorkshop from "../../../prefabs/buildings/skaduwee/SkaduweeSiegeWorkshop";
 import Catapult from "../../../prefabs/characters/shared/Catapult/Catapult";
 import Ballista from "../../../prefabs/characters/shared/Ballista/Ballista";
 import Cannon from "../../../prefabs/characters/shared/Cannon/Cannon";
@@ -152,13 +154,15 @@ import UndeadLandDeadTreeAnim1 from "../../../prefabs/outside/environment/undead
 import CommonBoat from "../../../prefabs/characters/shared/CommonBoat/CommonBoat";
 import VikingBoat from "../../../prefabs/characters/shared/VikingBoat/VikingBoat";
 import Corpy from "../../../prefabs/characters/mobs/corpy/Corpy";
-import EditorScenarioReference from "../editor-components/EditorScenarioReference";
 import ScenarioPoint from "../../../prefabs/scenario/ScenarioPoint";
 import ScenarioRegion from "../../../prefabs/scenario/ScenarioRegion";
 import ScenarioRoute from "../../../prefabs/scenario/ScenarioRoute";
 import ScenarioGroup from "../../../prefabs/scenario/ScenarioGroup";
 import ScenarioCameraShot from "../../../prefabs/scenario/ScenarioCameraShot";
 import ScenarioSpawnSet from "../../../prefabs/scenario/ScenarioSpawnSet";
+import WoodenGate from "../../../prefabs/buildings/shared/wooden-gate/WoodenGate";
+import WoodenTower from "../../../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import WoodenWall from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall";
 /* START-USER-IMPORTS */
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
@@ -172,12 +176,6 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     /* END-USER-CTR-CODE */
   }
 
-  /**
-   * Materializes the River Crossing editor scene, including the large Cyclops & Sheep
-   * scenario-reference manifest. Object names and display hierarchy are editor concerns;
-   * mission actions use the stable markers created here so content revisions remain
-   * resilient to map-layout changes.
-   */
   editorCreate(): void {
     // tilemap
     const tilemap = this.add.tilemap("tiles_river_crossing");
@@ -191,9 +189,21 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const spawn = new Spawn(this, 96, 608);
     this.add.existing(spawn);
 
+    // skaduweeGranary
+    const skaduweeGranary = new SkaduweeGranary(this, 576, 1088);
+    this.add.existing(skaduweeGranary);
+
     // wall_6
     const wall_6 = new Wall(this, -448, 256);
     this.add.existing(wall_6);
+
+    // skaduweeSiegeWorkshop
+    const skaduweeSiegeWorkshop = new SkaduweeSiegeWorkshop(this, 336, 1120);
+    this.add.existing(skaduweeSiegeWorkshop);
+
+    // woodenStairs_2
+    const woodenStairs_2 = new WoodenStairs(this, 800, 976);
+    this.add.existing(woodenStairs_2);
 
     // christmasTree
     const christmasTree = new ChristmasTree(this, -288, 1200);
@@ -432,7 +442,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(bushDownwardsSmall_1);
 
     // workMill_1
-    const workMill_1 = new WorkMill(this, 384, 1184);
+    const workMill_1 = new WorkMill(this, 624, 1240);
     this.add.existing(workMill_1);
 
     // bushUpwardsSmall_1
@@ -504,7 +514,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(tree5);
 
     // skaduweeOwl
-    const skaduweeOwl = new SkaduweeOwl(this, 976, 1040);
+    const skaduweeOwl = new SkaduweeOwl(this, 832, 856);
     this.add.existing(skaduweeOwl);
 
     // tree10
@@ -735,17 +745,17 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const stairs_2 = new Stairs(this, -480, 272);
     this.add.existing(stairs_2);
 
-    // seagulls
-    const seagulls = new SoundEffectMarker(this, 1120, 608);
-    this.add.existing(seagulls);
-
-    // waterSeagull
-    const waterSeagull = new WaterSeagull(this, 1120, 640);
-    this.add.existing(waterSeagull);
-
     // shark
     const shark = new Shark(this, 928, 480);
     this.add.existing(shark);
+
+    // seagulls
+    const seagulls = new SoundEffectMarker(this, 1024, 536);
+    this.add.existing(seagulls);
+
+    // waterSeagull
+    const waterSeagull = new WaterSeagull(this, 1008, 536);
+    this.add.existing(waterSeagull);
 
     // water flowing
     const water_flowing = new SoundEffectMarker(this, 704, 896);
@@ -886,15 +896,15 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(badger);
 
     // tree_12
-    const tree_12 = new Tree7(this, 1024, 720);
+    const tree_12 = new Tree7(this, 1424, 712);
     this.add.existing(tree_12);
 
     // tree_15
-    const tree_15 = new Tree7(this, 1088, 688);
+    const tree_15 = new Tree7(this, 1280, 656);
     this.add.existing(tree_15);
 
     // tree_16
-    const tree_16 = new Tree1(this, 1184, 672);
+    const tree_16 = new Tree1(this, 1568, 800);
     this.add.existing(tree_16);
 
     // tree_17
@@ -1014,7 +1024,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(tivaraAlchemist);
 
     // tivaraMacemanMale
-    const tivaraMacemanMale = new TivaraMacemanMale(this, -32, 272);
+    const tivaraMacemanMale = new TivaraMacemanMale(this, -480, 336);
     this.add.existing(tivaraMacemanMale);
 
     // black_grouse
@@ -1106,7 +1116,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(medusa);
 
     // flowerMonster
-    const flowerMonster = new FlowerMonster(this, 592, 816);
+    const flowerMonster = new FlowerMonster(this, 432, 680);
     this.add.existing(flowerMonster);
 
     // flyingDemonBlue
@@ -1150,7 +1160,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(field);
 
     // tivaraGranary
-    const tivaraGranary = new TivaraGranary(this, -127, 690);
+    const tivaraGranary = new TivaraGranary(this, -64, 232);
     this.add.existing(tivaraGranary);
 
     // tivaraDock
@@ -1161,17 +1171,9 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const tivaraSiegeWorkshop = new TivaraSiegeWorkshop(this, -320, 760);
     this.add.existing(tivaraSiegeWorkshop);
 
-    // skaduweeGranary
-    const skaduweeGranary = new SkaduweeGranary(this, 1152, 1024);
-    this.add.existing(skaduweeGranary);
-
     // skaduweeDock
-    const skaduweeDock = new SkaduweeDock(this, 832, 432);
+    const skaduweeDock = new SkaduweeDock(this, 1104, 632);
     this.add.existing(skaduweeDock);
-
-    // skaduweeSiegeWorkshop
-    const skaduweeSiegeWorkshop = new SkaduweeSiegeWorkshop(this, 1216, 880);
-    this.add.existing(skaduweeSiegeWorkshop);
 
     // catapult
     const catapult = new Catapult(this, -480, 760);
@@ -1186,15 +1188,15 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(cannon);
 
     // catapult_1
-    const catapult_1 = new Catapult(this, 1056, 1040);
+    const catapult_1 = new Catapult(this, 880, 936);
     this.add.existing(catapult_1);
 
     // ballista_1
-    const ballista_1 = new Ballista(this, 1120, 1088);
+    const ballista_1 = new Ballista(this, 960, 952);
     this.add.existing(ballista_1);
 
     // cannon_1
-    const cannon_1 = new Cannon(this, 1184, 1120);
+    const cannon_1 = new Cannon(this, 880, 1040);
     this.add.existing(cannon_1);
 
     // undeadLandDeadTreeAnim3
@@ -1221,335 +1223,274 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const corpy = new Corpy(this, -416, 456);
     this.add.existing(corpy);
 
+    // wakePoint
+    const wakePoint = new ScenarioPoint(this, -192, 816);
+    this.add.existing(wakePoint);
+
+    // largePondDropPoint
+    const largePondDropPoint = new ScenarioPoint(this, 64, 944);
+    this.add.existing(largePondDropPoint);
+
+    // frogFallbackPoint
+    const frogFallbackPoint = new ScenarioPoint(this, 16, 912);
+    this.add.existing(frogFallbackPoint);
+
+    // bridgeCrossingPoint
+    const bridgeCrossingPoint = new ScenarioPoint(this, -416, 456);
+    this.add.existing(bridgeCrossingPoint);
+
+    // captiveRescuePointA
+    const captiveRescuePointA = new ScenarioPoint(this, -672, 608);
+    this.add.existing(captiveRescuePointA);
+
+    // captiveRescuePointB
+    const captiveRescuePointB = new ScenarioPoint(this, -720, 640);
+    this.add.existing(captiveRescuePointB);
+
+    // caveFallbackPoint
+    const caveFallbackPoint = new ScenarioPoint(this, -976, 800);
+    this.add.existing(caveFallbackPoint);
+
+    // boarClearingPoint
+    const boarClearingPoint = new ScenarioPoint(this, 224, 1264);
+    this.add.existing(boarClearingPoint);
+
+    // sheepClearingPoint
+    const sheepClearingPoint = new ScenarioPoint(this, -176, 1248);
+    this.add.existing(sheepClearingPoint);
+
+    // disguisePreparationPoint
+    const disguisePreparationPoint = new ScenarioPoint(this, -560, 1088);
+    this.add.existing(disguisePreparationPoint);
+
+    // cyclopsApproachPoint
+    const cyclopsApproachPoint = new ScenarioPoint(this, -1056, 928);
+    this.add.existing(cyclopsApproachPoint);
+
+    // cyclopsExitPoint
+    const cyclopsExitPoint = new ScenarioPoint(this, -1392, 960);
+    this.add.existing(cyclopsExitPoint);
+
+    // corpyNestFocusPoint
+    const corpyNestFocusPoint = new ScenarioPoint(this, 1088, 928);
+    this.add.existing(corpyNestFocusPoint);
+
+    // counterattackPointA
+    const counterattackPointA = new ScenarioPoint(this, -32, 1184);
+    this.add.existing(counterattackPointA);
+
+    // counterattackPointB
+    const counterattackPointB = new ScenarioPoint(this, -320, 1152);
+    this.add.existing(counterattackPointB);
+
+    // heroRecoveryPoint
+    const heroRecoveryPoint = new ScenarioPoint(this, -896, 832);
+    this.add.existing(heroRecoveryPoint);
+
+    // bridgeAttackerPoint
+    const bridgeAttackerPoint = new ScenarioPoint(this, -496, 480);
+    this.add.existing(bridgeAttackerPoint);
+
+    // wakePondRegion
+    const wakePondRegion = new ScenarioRegion(this, -288, 736, 256, 224);
+    this.add.existing(wakePondRegion);
+
+    // frogPickupRegion
+    const frogPickupRegion = new ScenarioRegion(this, -272, 744, 192, 176);
+    this.add.existing(frogPickupRegion);
+
+    // frogDropRegion
+    const frogDropRegion = new ScenarioRegion(this, -16, 880, 208, 176);
+    this.add.existing(frogDropRegion);
+
+    // dryCanyonLoreRegion
+    const dryCanyonLoreRegion = new ScenarioRegion(this, -448, 704, 320, 176);
+    this.add.existing(dryCanyonLoreRegion);
+
+    // bridgeGuardianRegion
+    const bridgeGuardianRegion = new ScenarioRegion(this, -544, 352, 288, 240);
+    this.add.existing(bridgeGuardianRegion);
+
+    // captiveRescueRegion
+    const captiveRescueRegion = new ScenarioRegion(this, -800, 512, 272, 240);
+    this.add.existing(captiveRescueRegion);
+
+    // cyclopsDetectionRegion
+    const cyclopsDetectionRegion = new ScenarioRegion(this, -1408, 704, 576, 416);
+    this.add.existing(cyclopsDetectionRegion);
+
+    // stealthCorridorRegion
+    const stealthCorridorRegion = new ScenarioRegion(this, -1056, 1008, 416, 176);
+    this.add.existing(stealthCorridorRegion);
+
+    // caveFallbackRegion
+    const caveFallbackRegion = new ScenarioRegion(this, -1056, 736, 224, 224);
+    this.add.existing(caveFallbackRegion);
+
+    // boarClearingRegion
+    const boarClearingRegion = new ScenarioRegion(this, 128, 1168, 256, 224);
+    this.add.existing(boarClearingRegion);
+
+    // sheepClearingRegion
+    const sheepClearingRegion = new ScenarioRegion(this, -320, 1120, 352, 256);
+    this.add.existing(sheepClearingRegion);
+
+    // disguisePreparationRegion
+    const disguisePreparationRegion = new ScenarioRegion(this, -672, 1008, 256, 224);
+    this.add.existing(disguisePreparationRegion);
+
+    // cyclopsFoolRegion
+    const cyclopsFoolRegion = new ScenarioRegion(this, -1168, 832, 288, 224);
+    this.add.existing(cyclopsFoolRegion);
+
+    // cyclopsExitRegion
+    const cyclopsExitRegion = new ScenarioRegion(this, -1488, 864, 224, 224);
+    this.add.existing(cyclopsExitRegion);
+
+    // counterattackTriggerRegion
+    const counterattackTriggerRegion = new ScenarioRegion(this, -352, 1088, 448, 320);
+    this.add.existing(counterattackTriggerRegion);
+
+    // cyclopsPatrolRoute
+    const cyclopsPatrolRoute = new ScenarioRoute(this, -1200, 928);
+    this.add.existing(cyclopsPatrolRoute);
+
+    // stealthRoute
+    const stealthRoute = new ScenarioRoute(this, -832, 1056);
+    this.add.existing(stealthRoute);
+
+    // bridgeAttackRoute
+    const bridgeAttackRoute = new ScenarioRoute(this, -448, 480);
+    this.add.existing(bridgeAttackRoute);
+
+    // counterattackRoute
+    const counterattackRoute = new ScenarioRoute(this, -160, 1184);
+    this.add.existing(counterattackRoute);
+
+    // requiredFrogGroup
+    const requiredFrogGroup = new ScenarioGroup(this, -208, 832);
+    this.add.existing(requiredFrogGroup);
+
+    // captiveMeleeGroup
+    const captiveMeleeGroup = new ScenarioGroup(this, -696, 624);
+    this.add.existing(captiveMeleeGroup);
+
+    // missionSheepGroup
+    const missionSheepGroup = new ScenarioGroup(this, -176, 1248);
+    this.add.existing(missionSheepGroup);
+
+    // disguiseTargetGroup
+    const disguiseTargetGroup = new ScenarioGroup(this, -560, 1088);
+    this.add.existing(disguiseTargetGroup);
+
+    // pondIntroShot
+    const pondIntroShot = new ScenarioCameraShot(this, -160, 848);
+    this.add.existing(pondIntroShot);
+
+    // bridgeRevealShot
+    const bridgeRevealShot = new ScenarioCameraShot(this, -416, 456);
+    this.add.existing(bridgeRevealShot);
+
+    // cyclopsWarningShot
+    const cyclopsWarningShot = new ScenarioCameraShot(this, -1257, 910);
+    this.add.existing(cyclopsWarningShot);
+
+    // sheepClearingShot
+    const sheepClearingShot = new ScenarioCameraShot(this, -176, 1248);
+    this.add.existing(sheepClearingShot);
+
+    // counterattackShot
+    const counterattackShot = new ScenarioCameraShot(this, -160, 1184);
+    this.add.existing(counterattackShot);
+
+    // cyclopsFooledShot
+    const cyclopsFooledShot = new ScenarioCameraShot(this, -1120, 928);
+    this.add.existing(cyclopsFooledShot);
+
+    // missionOutroShot
+    const missionOutroShot = new ScenarioCameraShot(this, -1392, 960);
+    this.add.existing(missionOutroShot);
+
+    // captiveSpawnSet
+    const captiveSpawnSet = new ScenarioSpawnSet(this, -696, 624);
+    this.add.existing(captiveSpawnSet);
+
+    // bridgeBlockerSpawnSet
+    const bridgeBlockerSpawnSet = new ScenarioSpawnSet(this, -496, 480);
+    this.add.existing(bridgeBlockerSpawnSet);
+
+    // corpyCounterattackSpawnSet
+    const corpyCounterattackSpawnSet = new ScenarioSpawnSet(this, -160, 1184);
+    this.add.existing(corpyCounterattackSpawnSet);
+
     // banshee_1
     const banshee_1 = new Banshee(this, -320, 400);
     this.add.existing(banshee_1);
 
-    const wakePoint = new ScenarioPoint(this, -192, 816);
-    this.add.existing(wakePoint);
-    wakePoint.z = 0;
-    wakePoint.scenarioId = "wake-point";
-    const largePondDropPoint = new ScenarioPoint(this, 64, 944);
-    this.add.existing(largePondDropPoint);
-    largePondDropPoint.z = 0;
-    largePondDropPoint.scenarioId = "large-pond-drop-point";
-    const frogFallbackPoint = new ScenarioPoint(this, 16, 912);
-    this.add.existing(frogFallbackPoint);
-    frogFallbackPoint.z = 0;
-    frogFallbackPoint.scenarioId = "frog-fallback-point";
-    const bridgeCrossingPoint = new ScenarioPoint(this, -416, 456);
-    this.add.existing(bridgeCrossingPoint);
-    bridgeCrossingPoint.z = 0;
-    bridgeCrossingPoint.scenarioId = "bridge-crossing-point";
-    const captiveRescuePointA = new ScenarioPoint(this, -672, 608);
-    this.add.existing(captiveRescuePointA);
-    captiveRescuePointA.z = 0;
-    captiveRescuePointA.scenarioId = "captive-rescue-point-a";
-    const captiveRescuePointB = new ScenarioPoint(this, -720, 640);
-    this.add.existing(captiveRescuePointB);
-    captiveRescuePointB.z = 0;
-    captiveRescuePointB.scenarioId = "captive-rescue-point-b";
-    const caveFallbackPoint = new ScenarioPoint(this, -976, 800);
-    this.add.existing(caveFallbackPoint);
-    caveFallbackPoint.z = 0;
-    caveFallbackPoint.scenarioId = "cave-fallback-point";
-    const boarClearingPoint = new ScenarioPoint(this, 224, 1264);
-    this.add.existing(boarClearingPoint);
-    boarClearingPoint.z = 0;
-    boarClearingPoint.scenarioId = "boar-clearing-point";
-    const sheepClearingPoint = new ScenarioPoint(this, -176, 1248);
-    this.add.existing(sheepClearingPoint);
-    sheepClearingPoint.z = 0;
-    sheepClearingPoint.scenarioId = "sheep-clearing-point";
-    const disguisePreparationPoint = new ScenarioPoint(this, -560, 1088);
-    this.add.existing(disguisePreparationPoint);
-    disguisePreparationPoint.z = 0;
-    disguisePreparationPoint.scenarioId = "disguise-preparation-point";
-    const cyclopsApproachPoint = new ScenarioPoint(this, -1056, 928);
-    this.add.existing(cyclopsApproachPoint);
-    cyclopsApproachPoint.z = 0;
-    cyclopsApproachPoint.scenarioId = "cyclops-approach-point";
-    const cyclopsExitPoint = new ScenarioPoint(this, -1392, 960);
-    this.add.existing(cyclopsExitPoint);
-    cyclopsExitPoint.z = 0;
-    cyclopsExitPoint.scenarioId = "cyclops-exit-point";
-    const corpyNestFocusPoint = new ScenarioPoint(this, 1088, 928);
-    this.add.existing(corpyNestFocusPoint);
-    corpyNestFocusPoint.z = 0;
-    corpyNestFocusPoint.scenarioId = "corpy-nest-focus-point";
-    const counterattackPointA = new ScenarioPoint(this, -32, 1184);
-    this.add.existing(counterattackPointA);
-    counterattackPointA.z = 0;
-    counterattackPointA.scenarioId = "counterattack-point-a";
-    const counterattackPointB = new ScenarioPoint(this, -320, 1152);
-    this.add.existing(counterattackPointB);
-    counterattackPointB.z = 0;
-    counterattackPointB.scenarioId = "counterattack-point-b";
-    const heroRecoveryPoint = new ScenarioPoint(this, -896, 832);
-    this.add.existing(heroRecoveryPoint);
-    heroRecoveryPoint.z = 0;
-    heroRecoveryPoint.scenarioId = "hero-recovery-point";
-    const bridgeAttackerPoint = new ScenarioPoint(this, -496, 480);
-    this.add.existing(bridgeAttackerPoint);
-    bridgeAttackerPoint.z = 0;
-    bridgeAttackerPoint.scenarioId = "bridge-attacker-point";
+    // woodenGate_1
+    const woodenGate_1 = new WoodenGate(this, -32, 744);
+    this.add.existing(woodenGate_1);
 
-    const wakePondRegion = new ScenarioRegion(this, -288, 736, 256, 224);
-    this.add.existing(wakePondRegion);
-    wakePondRegion.shape = "rectangle";
-    wakePondRegion.polygonPoints = "";
-    wakePondRegion.elevationPolicy = "any";
-    wakePondRegion.elevation = 0;
-    wakePondRegion.minimumElevation = 0;
-    wakePondRegion.maximumElevation = 0;
-    wakePondRegion.scenarioId = "wake-pond-region";
-    const frogPickupRegion = new ScenarioRegion(this, -288, 736, 192, 176);
-    this.add.existing(frogPickupRegion);
-    frogPickupRegion.shape = "rectangle";
-    frogPickupRegion.polygonPoints = "";
-    frogPickupRegion.elevationPolicy = "any";
-    frogPickupRegion.elevation = 0;
-    frogPickupRegion.minimumElevation = 0;
-    frogPickupRegion.maximumElevation = 0;
-    frogPickupRegion.scenarioId = "frog-pickup-region";
-    const frogDropRegion = new ScenarioRegion(this, -16, 880, 208, 176);
-    this.add.existing(frogDropRegion);
-    frogDropRegion.shape = "rectangle";
-    frogDropRegion.polygonPoints = "";
-    frogDropRegion.elevationPolicy = "any";
-    frogDropRegion.elevation = 0;
-    frogDropRegion.minimumElevation = 0;
-    frogDropRegion.maximumElevation = 0;
-    frogDropRegion.scenarioId = "frog-drop-region";
-    const dryCanyonLoreRegion = new ScenarioRegion(this, -448, 704, 320, 176);
-    this.add.existing(dryCanyonLoreRegion);
-    dryCanyonLoreRegion.shape = "rectangle";
-    dryCanyonLoreRegion.polygonPoints = "";
-    dryCanyonLoreRegion.elevationPolicy = "any";
-    dryCanyonLoreRegion.elevation = 0;
-    dryCanyonLoreRegion.minimumElevation = 0;
-    dryCanyonLoreRegion.maximumElevation = 0;
-    dryCanyonLoreRegion.scenarioId = "dry-canyon-lore-region";
-    const bridgeGuardianRegion = new ScenarioRegion(this, -544, 352, 288, 240);
-    this.add.existing(bridgeGuardianRegion);
-    bridgeGuardianRegion.shape = "rectangle";
-    bridgeGuardianRegion.polygonPoints = "";
-    bridgeGuardianRegion.elevationPolicy = "any";
-    bridgeGuardianRegion.elevation = 0;
-    bridgeGuardianRegion.minimumElevation = 0;
-    bridgeGuardianRegion.maximumElevation = 0;
-    bridgeGuardianRegion.scenarioId = "bridge-guardian-region";
-    const captiveRescueRegion = new ScenarioRegion(this, -800, 512, 272, 240);
-    this.add.existing(captiveRescueRegion);
-    captiveRescueRegion.shape = "rectangle";
-    captiveRescueRegion.polygonPoints = "";
-    captiveRescueRegion.elevationPolicy = "any";
-    captiveRescueRegion.elevation = 0;
-    captiveRescueRegion.minimumElevation = 0;
-    captiveRescueRegion.maximumElevation = 0;
-    captiveRescueRegion.scenarioId = "captive-rescue-region";
-    const cyclopsDetectionRegion = new ScenarioRegion(this, -1408, 704, 576, 416);
-    this.add.existing(cyclopsDetectionRegion);
-    cyclopsDetectionRegion.shape = "rectangle";
-    cyclopsDetectionRegion.polygonPoints = "";
-    cyclopsDetectionRegion.elevationPolicy = "any";
-    cyclopsDetectionRegion.elevation = 0;
-    cyclopsDetectionRegion.minimumElevation = 0;
-    cyclopsDetectionRegion.maximumElevation = 0;
-    cyclopsDetectionRegion.scenarioId = "cyclops-detection-region";
-    const stealthCorridorRegion = new ScenarioRegion(this, -1056, 1008, 416, 176);
-    this.add.existing(stealthCorridorRegion);
-    stealthCorridorRegion.shape = "rectangle";
-    stealthCorridorRegion.polygonPoints = "";
-    stealthCorridorRegion.elevationPolicy = "any";
-    stealthCorridorRegion.elevation = 0;
-    stealthCorridorRegion.minimumElevation = 0;
-    stealthCorridorRegion.maximumElevation = 0;
-    stealthCorridorRegion.scenarioId = "stealth-corridor-region";
-    const caveFallbackRegion = new ScenarioRegion(this, -1056, 736, 224, 224);
-    this.add.existing(caveFallbackRegion);
-    caveFallbackRegion.shape = "rectangle";
-    caveFallbackRegion.polygonPoints = "";
-    caveFallbackRegion.elevationPolicy = "any";
-    caveFallbackRegion.elevation = 0;
-    caveFallbackRegion.minimumElevation = 0;
-    caveFallbackRegion.maximumElevation = 0;
-    caveFallbackRegion.scenarioId = "cave-fallback-region";
-    const boarClearingRegion = new ScenarioRegion(this, 128, 1168, 256, 224);
-    this.add.existing(boarClearingRegion);
-    boarClearingRegion.shape = "rectangle";
-    boarClearingRegion.polygonPoints = "";
-    boarClearingRegion.elevationPolicy = "any";
-    boarClearingRegion.elevation = 0;
-    boarClearingRegion.minimumElevation = 0;
-    boarClearingRegion.maximumElevation = 0;
-    boarClearingRegion.scenarioId = "boar-clearing-region";
-    const sheepClearingRegion = new ScenarioRegion(this, -320, 1120, 352, 256);
-    this.add.existing(sheepClearingRegion);
-    sheepClearingRegion.shape = "rectangle";
-    sheepClearingRegion.polygonPoints = "";
-    sheepClearingRegion.elevationPolicy = "any";
-    sheepClearingRegion.elevation = 0;
-    sheepClearingRegion.minimumElevation = 0;
-    sheepClearingRegion.maximumElevation = 0;
-    sheepClearingRegion.scenarioId = "sheep-clearing-region";
-    const disguisePreparationRegion = new ScenarioRegion(this, -672, 1008, 256, 224);
-    this.add.existing(disguisePreparationRegion);
-    disguisePreparationRegion.shape = "rectangle";
-    disguisePreparationRegion.polygonPoints = "";
-    disguisePreparationRegion.elevationPolicy = "any";
-    disguisePreparationRegion.elevation = 0;
-    disguisePreparationRegion.minimumElevation = 0;
-    disguisePreparationRegion.maximumElevation = 0;
-    disguisePreparationRegion.scenarioId = "disguise-preparation-region";
-    const cyclopsFoolRegion = new ScenarioRegion(this, -1168, 832, 288, 224);
-    this.add.existing(cyclopsFoolRegion);
-    cyclopsFoolRegion.shape = "rectangle";
-    cyclopsFoolRegion.polygonPoints = "";
-    cyclopsFoolRegion.elevationPolicy = "any";
-    cyclopsFoolRegion.elevation = 0;
-    cyclopsFoolRegion.minimumElevation = 0;
-    cyclopsFoolRegion.maximumElevation = 0;
-    cyclopsFoolRegion.scenarioId = "cyclops-fool-region";
-    const cyclopsExitRegion = new ScenarioRegion(this, -1488, 864, 224, 224);
-    this.add.existing(cyclopsExitRegion);
-    cyclopsExitRegion.shape = "rectangle";
-    cyclopsExitRegion.polygonPoints = "";
-    cyclopsExitRegion.elevationPolicy = "any";
-    cyclopsExitRegion.elevation = 0;
-    cyclopsExitRegion.minimumElevation = 0;
-    cyclopsExitRegion.maximumElevation = 0;
-    cyclopsExitRegion.scenarioId = "cyclops-exit-region";
-    const counterattackTriggerRegion = new ScenarioRegion(this, -352, 1088, 448, 320);
-    this.add.existing(counterattackTriggerRegion);
-    counterattackTriggerRegion.shape = "rectangle";
-    counterattackTriggerRegion.polygonPoints = "";
-    counterattackTriggerRegion.elevationPolicy = "any";
-    counterattackTriggerRegion.elevation = 0;
-    counterattackTriggerRegion.minimumElevation = 0;
-    counterattackTriggerRegion.maximumElevation = 0;
-    counterattackTriggerRegion.scenarioId = "counterattack-trigger-region";
+    // woodenTower_2
+    const woodenTower_2 = new WoodenTower(this, 704, 952);
+    this.add.existing(woodenTower_2);
 
-    const cyclopsPatrolRoute = new ScenarioRoute(this, -1200, 928);
-    this.add.existing(cyclopsPatrolRoute);
-    cyclopsPatrolRoute.pointIds = "cyclops-approach-point,hero-recovery-point,cyclops-exit-point";
-    cyclopsPatrolRoute.loop = true;
-    cyclopsPatrolRoute.facingAngles = "0,180,0";
-    cyclopsPatrolRoute.scenarioId = "cyclops-patrol-route";
-    const stealthRoute = new ScenarioRoute(this, -832, 1056);
-    this.add.existing(stealthRoute);
-    stealthRoute.pointIds = "captive-rescue-point-a,cave-fallback-point,disguise-preparation-point";
-    stealthRoute.loop = false;
-    stealthRoute.facingAngles = "0,0,0";
-    stealthRoute.scenarioId = "stealth-route";
-    const bridgeAttackRoute = new ScenarioRoute(this, -448, 480);
-    this.add.existing(bridgeAttackRoute);
-    bridgeAttackRoute.pointIds = "bridge-attacker-point,bridge-crossing-point";
-    bridgeAttackRoute.loop = false;
-    bridgeAttackRoute.facingAngles = "0,0";
-    bridgeAttackRoute.scenarioId = "bridge-attack-route";
-    const counterattackRoute = new ScenarioRoute(this, -160, 1184);
-    this.add.existing(counterattackRoute);
-    counterattackRoute.pointIds = "counterattack-point-a,counterattack-point-b,sheep-clearing-point";
-    counterattackRoute.loop = false;
-    counterattackRoute.facingAngles = "0,0,0";
-    counterattackRoute.scenarioId = "counterattack-route";
+    // woodenStairs_1
+    const woodenStairs_1 = new WoodenStairs(this, 176, 872);
+    this.add.existing(woodenStairs_1);
 
-    const requiredFrogGroup = new ScenarioGroup(this, -208, 832);
-    this.add.existing(requiredFrogGroup);
-    requiredFrogGroup.memberActorIds = "dry-frog-a,dry-frog-b";
-    requiredFrogGroup.requiredTags = "required-frog";
-    requiredFrogGroup.scenarioId = "required-frog-group";
-    const captiveMeleeGroup = new ScenarioGroup(this, -696, 624);
-    this.add.existing(captiveMeleeGroup);
-    captiveMeleeGroup.memberActorIds = "captive-maceman-a,captive-maceman-b";
-    captiveMeleeGroup.requiredTags = "rescued-companion";
-    captiveMeleeGroup.scenarioId = "captive-melee-group";
-    const missionSheepGroup = new ScenarioGroup(this, -176, 1248);
-    this.add.existing(missionSheepGroup);
-    missionSheepGroup.memberActorIds = "mission-sheep-a,mission-sheep-b,mission-sheep-c";
-    missionSheepGroup.requiredTags = "mission-sheep";
-    missionSheepGroup.scenarioId = "mission-sheep-group";
-    const disguiseTargetGroup = new ScenarioGroup(this, -560, 1088);
-    this.add.existing(disguiseTargetGroup);
-    disguiseTargetGroup.memberActorIds = "tivara-protagonist,captive-maceman-a,captive-maceman-b";
-    disguiseTargetGroup.requiredTags = "disguise-target";
-    disguiseTargetGroup.scenarioId = "disguise-target-group";
+    // woodenWall_1
+    const woodenWall_1 = new WoodenWall(this, -96, 776);
+    this.add.existing(woodenWall_1);
 
-    const pondIntroShot = new ScenarioCameraShot(this, -160, 848);
-    this.add.existing(pondIntroShot);
-    pondIntroShot.z = 0;
-    pondIntroShot.zoom = 0.9;
-    pondIntroShot.durationTicks = 90;
-    pondIntroShot.letterbox = true;
-    pondIntroShot.scenarioId = "pond-intro-shot";
-    const bridgeRevealShot = new ScenarioCameraShot(this, -416, 456);
-    this.add.existing(bridgeRevealShot);
-    bridgeRevealShot.z = 0;
-    bridgeRevealShot.zoom = 0.85;
-    bridgeRevealShot.durationTicks = 75;
-    bridgeRevealShot.letterbox = true;
-    bridgeRevealShot.scenarioId = "bridge-reveal-shot";
-    const cyclopsWarningShot = new ScenarioCameraShot(this, -1257, 910);
-    this.add.existing(cyclopsWarningShot);
-    cyclopsWarningShot.z = 0;
-    cyclopsWarningShot.zoom = 0.75;
-    cyclopsWarningShot.durationTicks = 90;
-    cyclopsWarningShot.letterbox = true;
-    cyclopsWarningShot.scenarioId = "cyclops-warning-shot";
-    const sheepClearingShot = new ScenarioCameraShot(this, -176, 1248);
-    this.add.existing(sheepClearingShot);
-    sheepClearingShot.z = 0;
-    sheepClearingShot.zoom = 0.85;
-    sheepClearingShot.durationTicks = 75;
-    sheepClearingShot.letterbox = true;
-    sheepClearingShot.scenarioId = "sheep-clearing-shot";
-    const counterattackShot = new ScenarioCameraShot(this, -160, 1184);
-    this.add.existing(counterattackShot);
-    counterattackShot.z = 0;
-    counterattackShot.zoom = 0.8;
-    counterattackShot.durationTicks = 75;
-    counterattackShot.letterbox = true;
-    counterattackShot.scenarioId = "counterattack-shot";
-    const cyclopsFooledShot = new ScenarioCameraShot(this, -1120, 928);
-    this.add.existing(cyclopsFooledShot);
-    cyclopsFooledShot.z = 0;
-    cyclopsFooledShot.zoom = 0.72;
-    cyclopsFooledShot.durationTicks = 105;
-    cyclopsFooledShot.letterbox = true;
-    cyclopsFooledShot.scenarioId = "cyclops-fooled-shot";
-    const missionOutroShot = new ScenarioCameraShot(this, -1392, 960);
-    this.add.existing(missionOutroShot);
-    missionOutroShot.z = 0;
-    missionOutroShot.zoom = 0.8;
-    missionOutroShot.durationTicks = 105;
-    missionOutroShot.letterbox = true;
-    missionOutroShot.scenarioId = "mission-outro-shot";
+    // woodenWall_4
+    const woodenWall_4 = new WoodenWall(this, 736, 976);
+    this.add.existing(woodenWall_4);
 
-    const captiveSpawnSet = new ScenarioSpawnSet(this, -696, 624);
-    this.add.existing(captiveSpawnSet);
-    captiveSpawnSet.pointIds = "captive-rescue-point-a,captive-rescue-point-b";
-    captiveSpawnSet.scenarioId = "captive-spawn-set";
-    const bridgeBlockerSpawnSet = new ScenarioSpawnSet(this, -496, 480);
-    this.add.existing(bridgeBlockerSpawnSet);
-    bridgeBlockerSpawnSet.pointIds = "bridge-attacker-point";
-    bridgeBlockerSpawnSet.scenarioId = "bridge-blocker-spawn-set";
-    const corpyCounterattackSpawnSet = new ScenarioSpawnSet(this, -160, 1184);
-    this.add.existing(corpyCounterattackSpawnSet);
-    corpyCounterattackSpawnSet.pointIds = "counterattack-point-a,counterattack-point-b";
-    corpyCounterattackSpawnSet.scenarioId = "corpy-counterattack-spawn-set";
+    // woodenTower_1
+    const woodenTower_1 = new WoodenTower(this, 128, 888);
+    this.add.existing(woodenTower_1);
+
+    // woodenWall_2
+    const woodenWall_2 = new WoodenWall(this, -128, 792);
+    this.add.existing(woodenWall_2);
+
+    // woodenWall_3
+    const woodenWall_3 = new WoodenWall(this, 768, 992);
+    this.add.existing(woodenWall_3);
+
+    // woodenGate_2
+    const woodenGate_2 = new WoodenGate(this, 704, 1032);
+    this.add.existing(woodenGate_2);
 
     // spawn (components)
     const spawnEditorOwner = new EditorOwner(spawn);
     spawnEditorOwner.owner_id = "1";
 
+    // skaduweeGranary (components)
+    const skaduweeGranaryEditorOwner = new EditorOwner(skaduweeGranary);
+    skaduweeGranaryEditorOwner.owner_id = "2";
+
     // wall_6 (components)
     const wall_6EditorOwner = new EditorOwner(wall_6);
     wall_6EditorOwner.owner_id = "1";
 
+    // skaduweeSiegeWorkshop (components)
+    const skaduweeSiegeWorkshopEditorOwner = new EditorOwner(skaduweeSiegeWorkshop);
+    skaduweeSiegeWorkshopEditorOwner.owner_id = "2";
+
+    // woodenStairs_2 (components)
+    const woodenStairs_2EditorOwner = new EditorOwner(woodenStairs_2);
+    woodenStairs_2EditorOwner.owner_id = "2";
+
     // spawn_1 (components)
     const spawn_1EditorOwner = new EditorOwner(spawn_1);
     spawn_1EditorOwner.owner_id = "2";
+
+    // sheep_2 (components)
+    const sheep_2EditorScenarioReference = new EditorScenarioReference(sheep_2);
+    sheep_2EditorScenarioReference.scenarioId = "mission-sheep-c";
+    sheep_2EditorScenarioReference.tags = "mission-sheep,disguise-source";
 
     // wall_7 (components)
     const wall_7EditorOwner = new EditorOwner(wall_7);
@@ -1562,6 +1503,9 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // infantryInn (components)
     const infantryInnEditorOwner = new EditorOwner(infantryInn);
     infantryInnEditorOwner.owner_id = "2";
+    const infantryInnEditorScenarioReference = new EditorScenarioReference(infantryInn);
+    infantryInnEditorScenarioReference.scenarioId = "corpy-nest";
+    infantryInnEditorScenarioReference.tags = "corpy-objective";
 
     // ankGuard (components)
     const ankGuardEditorOwner = new EditorOwner(ankGuard);
@@ -1641,6 +1585,16 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const skaduweeOwlEditorOwner = new EditorOwner(skaduweeOwl);
     skaduweeOwlEditorOwner.owner_id = "2";
 
+    // sheep (components)
+    const sheepEditorScenarioReference = new EditorScenarioReference(sheep);
+    sheepEditorScenarioReference.scenarioId = "mission-sheep-a";
+    sheepEditorScenarioReference.tags = "mission-sheep,disguise-source";
+
+    // sheep_1 (components)
+    const sheep_1EditorScenarioReference = new EditorScenarioReference(sheep_1);
+    sheep_1EditorScenarioReference.scenarioId = "mission-sheep-b";
+    sheep_1EditorScenarioReference.tags = "mission-sheep,disguise-source";
+
     // tivaraWorkerFemale (components)
     const tivaraWorkerFemaleEditorOwner = new EditorOwner(tivaraWorkerFemale);
     tivaraWorkerFemaleEditorOwner.owner_id = "1";
@@ -1709,6 +1663,31 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const skaduweeOwl_1EditorOwner = new EditorOwner(skaduweeOwl_1);
     skaduweeOwl_1EditorOwner.owner_id = "1";
 
+    // toxicFrog (components)
+    const toxicFrogEditorScenarioReference = new EditorScenarioReference(toxicFrog);
+    toxicFrogEditorScenarioReference.scenarioId = "pond-frog-c";
+    toxicFrogEditorScenarioReference.tags = "mission-frog,pond-frog";
+
+    // toxicFrog_1 (components)
+    const toxicFrog_1EditorScenarioReference = new EditorScenarioReference(toxicFrog_1);
+    toxicFrog_1EditorScenarioReference.scenarioId = "pond-frog-d";
+    toxicFrog_1EditorScenarioReference.tags = "mission-frog,pond-frog";
+
+    // toxicFrog_2 (components)
+    const toxicFrog_2EditorScenarioReference = new EditorScenarioReference(toxicFrog_2);
+    toxicFrog_2EditorScenarioReference.scenarioId = "dry-frog-a";
+    toxicFrog_2EditorScenarioReference.tags = "mission-frog,required-frog";
+
+    // toxicFrog_3 (components)
+    const toxicFrog_3EditorScenarioReference = new EditorScenarioReference(toxicFrog_3);
+    toxicFrog_3EditorScenarioReference.scenarioId = "dry-frog-b";
+    toxicFrog_3EditorScenarioReference.tags = "mission-frog,required-frog";
+
+    // boar (components)
+    const boarEditorScenarioReference = new EditorScenarioReference(boar);
+    boarEditorScenarioReference.scenarioId = "tusk-boar";
+    boarEditorScenarioReference.tags = "quest-boar";
+
     // emberstone (components)
     const emberstoneEditorOwner = new EditorOwner(emberstone);
     emberstoneEditorOwner.owner_id = "2";
@@ -1740,6 +1719,9 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // cyclops (components)
     const cyclopsEditorOwner = new EditorOwner(cyclops);
     cyclopsEditorOwner.owner_id = "1";
+    const cyclopsEditorScenarioReference = new EditorScenarioReference(cyclops);
+    cyclopsEditorScenarioReference.scenarioId = "roaming-cyclops";
+    cyclopsEditorScenarioReference.tags = "cyclops-patrol,boss-avoidance";
 
     // minotaur (components)
     const minotaurEditorOwner = new EditorOwner(minotaur);
@@ -1804,6 +1786,9 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // tivaraMacemanMale (components)
     const tivaraMacemanMaleEditorOwner = new EditorOwner(tivaraMacemanMale);
     tivaraMacemanMaleEditorOwner.owner_id = "1";
+    const tivaraMacemanMaleEditorScenarioReference = new EditorScenarioReference(tivaraMacemanMale);
+    tivaraMacemanMaleEditorScenarioReference.scenarioId = "tivara-protagonist";
+    tivaraMacemanMaleEditorScenarioReference.tags = "required-hero,disguise-target";
 
     // eartGolem (components)
     const eartGolemEditorOwner = new EditorOwner(eartGolem);
@@ -1853,17 +1838,9 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const tivaraSiegeWorkshopEditorOwner = new EditorOwner(tivaraSiegeWorkshop);
     tivaraSiegeWorkshopEditorOwner.owner_id = "1";
 
-    // skaduweeGranary (components)
-    const skaduweeGranaryEditorOwner = new EditorOwner(skaduweeGranary);
-    skaduweeGranaryEditorOwner.owner_id = "2";
-
     // skaduweeDock (components)
     const skaduweeDockEditorOwner = new EditorOwner(skaduweeDock);
     skaduweeDockEditorOwner.owner_id = "2";
-
-    // skaduweeSiegeWorkshop (components)
-    const skaduweeSiegeWorkshopEditorOwner = new EditorOwner(skaduweeSiegeWorkshop);
-    skaduweeSiegeWorkshopEditorOwner.owner_id = "2";
 
     // catapult (components)
     const catapultEditorOwner = new EditorOwner(catapult);
@@ -1900,54 +1877,364 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // corpy (components)
     const corpyEditorOwner = new EditorOwner(corpy);
     corpyEditorOwner.owner_id = "1";
+    const corpyEditorScenarioReference = new EditorScenarioReference(corpy);
+    corpyEditorScenarioReference.scenarioId = "bridge-guardian";
+    corpyEditorScenarioReference.tags = "corpy-guardian";
+
+    // wakePoint (prefab fields)
+    wakePoint.scenarioId = "wake-point";
+    wakePoint.z = 0;
+
+    // largePondDropPoint (prefab fields)
+    largePondDropPoint.scenarioId = "large-pond-drop-point";
+    largePondDropPoint.z = 0;
+
+    // frogFallbackPoint (prefab fields)
+    frogFallbackPoint.scenarioId = "frog-fallback-point";
+    frogFallbackPoint.z = 0;
+
+    // bridgeCrossingPoint (prefab fields)
+    bridgeCrossingPoint.scenarioId = "bridge-crossing-point";
+    bridgeCrossingPoint.z = 0;
+
+    // captiveRescuePointA (prefab fields)
+    captiveRescuePointA.scenarioId = "captive-rescue-point-a";
+    captiveRescuePointA.z = 0;
+
+    // captiveRescuePointB (prefab fields)
+    captiveRescuePointB.scenarioId = "captive-rescue-point-b";
+    captiveRescuePointB.z = 0;
+
+    // caveFallbackPoint (prefab fields)
+    caveFallbackPoint.scenarioId = "cave-fallback-point";
+    caveFallbackPoint.z = 0;
+
+    // boarClearingPoint (prefab fields)
+    boarClearingPoint.scenarioId = "boar-clearing-point";
+    boarClearingPoint.z = 0;
+
+    // sheepClearingPoint (prefab fields)
+    sheepClearingPoint.scenarioId = "sheep-clearing-point";
+    sheepClearingPoint.z = 0;
+
+    // disguisePreparationPoint (prefab fields)
+    disguisePreparationPoint.scenarioId = "disguise-preparation-point";
+    disguisePreparationPoint.z = 0;
+
+    // cyclopsApproachPoint (prefab fields)
+    cyclopsApproachPoint.scenarioId = "cyclops-approach-point";
+    cyclopsApproachPoint.z = 0;
+
+    // cyclopsExitPoint (prefab fields)
+    cyclopsExitPoint.scenarioId = "cyclops-exit-point";
+    cyclopsExitPoint.z = 0;
+
+    // corpyNestFocusPoint (prefab fields)
+    corpyNestFocusPoint.scenarioId = "corpy-nest-focus-point";
+    corpyNestFocusPoint.z = 0;
+
+    // counterattackPointA (prefab fields)
+    counterattackPointA.scenarioId = "counterattack-point-a";
+    counterattackPointA.z = 0;
+
+    // counterattackPointB (prefab fields)
+    counterattackPointB.scenarioId = "counterattack-point-b";
+    counterattackPointB.z = 0;
+
+    // heroRecoveryPoint (prefab fields)
+    heroRecoveryPoint.scenarioId = "hero-recovery-point";
+    heroRecoveryPoint.z = 0;
+
+    // bridgeAttackerPoint (prefab fields)
+    bridgeAttackerPoint.scenarioId = "bridge-attacker-point";
+    bridgeAttackerPoint.z = 0;
+
+    // wakePondRegion (prefab fields)
+    wakePondRegion.scenarioId = "wake-pond-region";
+    wakePondRegion.shape = "rectangle";
+    wakePondRegion.polygonPoints = "";
+    wakePondRegion.elevationPolicy = "any";
+    wakePondRegion.elevation = 0;
+    wakePondRegion.minimumElevation = 0;
+    wakePondRegion.maximumElevation = 0;
+
+    // frogPickupRegion (prefab fields)
+    frogPickupRegion.scenarioId = "frog-pickup-region";
+    frogPickupRegion.shape = "rectangle";
+    frogPickupRegion.polygonPoints = "";
+    frogPickupRegion.elevationPolicy = "any";
+    frogPickupRegion.elevation = 0;
+    frogPickupRegion.minimumElevation = 0;
+    frogPickupRegion.maximumElevation = 0;
+
+    // frogDropRegion (prefab fields)
+    frogDropRegion.scenarioId = "frog-drop-region";
+    frogDropRegion.shape = "rectangle";
+    frogDropRegion.polygonPoints = "";
+    frogDropRegion.elevationPolicy = "any";
+    frogDropRegion.elevation = 0;
+    frogDropRegion.minimumElevation = 0;
+    frogDropRegion.maximumElevation = 0;
+
+    // dryCanyonLoreRegion (prefab fields)
+    dryCanyonLoreRegion.scenarioId = "dry-canyon-lore-region";
+    dryCanyonLoreRegion.shape = "rectangle";
+    dryCanyonLoreRegion.polygonPoints = "";
+    dryCanyonLoreRegion.elevationPolicy = "any";
+    dryCanyonLoreRegion.elevation = 0;
+    dryCanyonLoreRegion.minimumElevation = 0;
+    dryCanyonLoreRegion.maximumElevation = 0;
+
+    // bridgeGuardianRegion (prefab fields)
+    bridgeGuardianRegion.scenarioId = "bridge-guardian-region";
+    bridgeGuardianRegion.shape = "rectangle";
+    bridgeGuardianRegion.polygonPoints = "";
+    bridgeGuardianRegion.elevationPolicy = "any";
+    bridgeGuardianRegion.elevation = 0;
+    bridgeGuardianRegion.minimumElevation = 0;
+    bridgeGuardianRegion.maximumElevation = 0;
+
+    // captiveRescueRegion (prefab fields)
+    captiveRescueRegion.scenarioId = "captive-rescue-region";
+    captiveRescueRegion.shape = "rectangle";
+    captiveRescueRegion.polygonPoints = "";
+    captiveRescueRegion.elevationPolicy = "any";
+    captiveRescueRegion.elevation = 0;
+    captiveRescueRegion.minimumElevation = 0;
+    captiveRescueRegion.maximumElevation = 0;
+
+    // cyclopsDetectionRegion (prefab fields)
+    cyclopsDetectionRegion.scenarioId = "cyclops-detection-region";
+    cyclopsDetectionRegion.shape = "rectangle";
+    cyclopsDetectionRegion.polygonPoints = "";
+    cyclopsDetectionRegion.elevationPolicy = "any";
+    cyclopsDetectionRegion.elevation = 0;
+    cyclopsDetectionRegion.minimumElevation = 0;
+    cyclopsDetectionRegion.maximumElevation = 0;
+
+    // stealthCorridorRegion (prefab fields)
+    stealthCorridorRegion.scenarioId = "stealth-corridor-region";
+    stealthCorridorRegion.shape = "rectangle";
+    stealthCorridorRegion.polygonPoints = "";
+    stealthCorridorRegion.elevationPolicy = "any";
+    stealthCorridorRegion.elevation = 0;
+    stealthCorridorRegion.minimumElevation = 0;
+    stealthCorridorRegion.maximumElevation = 0;
+
+    // caveFallbackRegion (prefab fields)
+    caveFallbackRegion.scenarioId = "cave-fallback-region";
+    caveFallbackRegion.shape = "rectangle";
+    caveFallbackRegion.polygonPoints = "";
+    caveFallbackRegion.elevationPolicy = "any";
+    caveFallbackRegion.elevation = 0;
+    caveFallbackRegion.minimumElevation = 0;
+    caveFallbackRegion.maximumElevation = 0;
+
+    // boarClearingRegion (prefab fields)
+    boarClearingRegion.scenarioId = "boar-clearing-region";
+    boarClearingRegion.shape = "rectangle";
+    boarClearingRegion.polygonPoints = "";
+    boarClearingRegion.elevationPolicy = "any";
+    boarClearingRegion.elevation = 0;
+    boarClearingRegion.minimumElevation = 0;
+    boarClearingRegion.maximumElevation = 0;
+
+    // sheepClearingRegion (prefab fields)
+    sheepClearingRegion.scenarioId = "sheep-clearing-region";
+    sheepClearingRegion.shape = "rectangle";
+    sheepClearingRegion.polygonPoints = "";
+    sheepClearingRegion.elevationPolicy = "any";
+    sheepClearingRegion.elevation = 0;
+    sheepClearingRegion.minimumElevation = 0;
+    sheepClearingRegion.maximumElevation = 0;
+
+    // disguisePreparationRegion (prefab fields)
+    disguisePreparationRegion.scenarioId = "disguise-preparation-region";
+    disguisePreparationRegion.shape = "rectangle";
+    disguisePreparationRegion.polygonPoints = "";
+    disguisePreparationRegion.elevationPolicy = "any";
+    disguisePreparationRegion.elevation = 0;
+    disguisePreparationRegion.minimumElevation = 0;
+    disguisePreparationRegion.maximumElevation = 0;
+
+    // cyclopsFoolRegion (prefab fields)
+    cyclopsFoolRegion.scenarioId = "cyclops-fool-region";
+    cyclopsFoolRegion.shape = "rectangle";
+    cyclopsFoolRegion.polygonPoints = "";
+    cyclopsFoolRegion.elevationPolicy = "any";
+    cyclopsFoolRegion.elevation = 0;
+    cyclopsFoolRegion.minimumElevation = 0;
+    cyclopsFoolRegion.maximumElevation = 0;
+
+    // cyclopsExitRegion (prefab fields)
+    cyclopsExitRegion.scenarioId = "cyclops-exit-region";
+    cyclopsExitRegion.shape = "rectangle";
+    cyclopsExitRegion.polygonPoints = "";
+    cyclopsExitRegion.elevationPolicy = "any";
+    cyclopsExitRegion.elevation = 0;
+    cyclopsExitRegion.minimumElevation = 0;
+    cyclopsExitRegion.maximumElevation = 0;
+
+    // counterattackTriggerRegion (prefab fields)
+    counterattackTriggerRegion.scenarioId = "counterattack-trigger-region";
+    counterattackTriggerRegion.shape = "rectangle";
+    counterattackTriggerRegion.polygonPoints = "";
+    counterattackTriggerRegion.elevationPolicy = "any";
+    counterattackTriggerRegion.elevation = 0;
+    counterattackTriggerRegion.minimumElevation = 0;
+    counterattackTriggerRegion.maximumElevation = 0;
+
+    // cyclopsPatrolRoute (prefab fields)
+    cyclopsPatrolRoute.scenarioId = "cyclops-patrol-route";
+    cyclopsPatrolRoute.pointIds = "cyclops-approach-point,hero-recovery-point,cyclops-exit-point";
+    cyclopsPatrolRoute.loop = true;
+    cyclopsPatrolRoute.facingAngles = "0,180,0";
+
+    // stealthRoute (prefab fields)
+    stealthRoute.scenarioId = "stealth-route";
+    stealthRoute.pointIds = "captive-rescue-point-a,cave-fallback-point,disguise-preparation-point";
+    stealthRoute.loop = false;
+    stealthRoute.facingAngles = "0,0,0";
+
+    // bridgeAttackRoute (prefab fields)
+    bridgeAttackRoute.scenarioId = "bridge-attack-route";
+    bridgeAttackRoute.pointIds = "bridge-attacker-point,bridge-crossing-point";
+    bridgeAttackRoute.loop = false;
+    bridgeAttackRoute.facingAngles = "0,0";
+
+    // counterattackRoute (prefab fields)
+    counterattackRoute.scenarioId = "counterattack-route";
+    counterattackRoute.pointIds = "counterattack-point-a,counterattack-point-b,sheep-clearing-point";
+    counterattackRoute.loop = false;
+    counterattackRoute.facingAngles = "0,0,0";
+
+    // requiredFrogGroup (prefab fields)
+    requiredFrogGroup.scenarioId = "required-frog-group";
+    requiredFrogGroup.memberActorIds = "dry-frog-a,dry-frog-b";
+    requiredFrogGroup.requiredTags = "required-frog";
+
+    // captiveMeleeGroup (prefab fields)
+    captiveMeleeGroup.scenarioId = "captive-melee-group";
+    captiveMeleeGroup.memberActorIds = "captive-maceman-a,captive-maceman-b";
+    captiveMeleeGroup.requiredTags = "rescued-companion";
+
+    // missionSheepGroup (prefab fields)
+    missionSheepGroup.scenarioId = "mission-sheep-group";
+    missionSheepGroup.memberActorIds = "mission-sheep-a,mission-sheep-b,mission-sheep-c";
+    missionSheepGroup.requiredTags = "mission-sheep";
+
+    // disguiseTargetGroup (prefab fields)
+    disguiseTargetGroup.scenarioId = "disguise-target-group";
+    disguiseTargetGroup.memberActorIds = "tivara-protagonist,captive-maceman-a,captive-maceman-b";
+    disguiseTargetGroup.requiredTags = "disguise-target";
+
+    // pondIntroShot (prefab fields)
+    pondIntroShot.scenarioId = "pond-intro-shot";
+    pondIntroShot.z = 0;
+    pondIntroShot.zoom = 0.9;
+    pondIntroShot.durationTicks = 90;
+    pondIntroShot.letterbox = true;
+
+    // bridgeRevealShot (prefab fields)
+    bridgeRevealShot.scenarioId = "bridge-reveal-shot";
+    bridgeRevealShot.z = 0;
+    bridgeRevealShot.zoom = 0.85;
+    bridgeRevealShot.durationTicks = 75;
+    bridgeRevealShot.letterbox = true;
+
+    // cyclopsWarningShot (prefab fields)
+    cyclopsWarningShot.scenarioId = "cyclops-warning-shot";
+    cyclopsWarningShot.z = 0;
+    cyclopsWarningShot.zoom = 0.75;
+    cyclopsWarningShot.durationTicks = 90;
+    cyclopsWarningShot.letterbox = true;
+
+    // sheepClearingShot (prefab fields)
+    sheepClearingShot.scenarioId = "sheep-clearing-shot";
+    sheepClearingShot.z = 0;
+    sheepClearingShot.zoom = 0.85;
+    sheepClearingShot.durationTicks = 75;
+    sheepClearingShot.letterbox = true;
+
+    // counterattackShot (prefab fields)
+    counterattackShot.scenarioId = "counterattack-shot";
+    counterattackShot.z = 0;
+    counterattackShot.zoom = 0.8;
+    counterattackShot.durationTicks = 75;
+    counterattackShot.letterbox = true;
+
+    // cyclopsFooledShot (prefab fields)
+    cyclopsFooledShot.scenarioId = "cyclops-fooled-shot";
+    cyclopsFooledShot.z = 0;
+    cyclopsFooledShot.zoom = 0.72;
+    cyclopsFooledShot.durationTicks = 105;
+    cyclopsFooledShot.letterbox = true;
+
+    // missionOutroShot (prefab fields)
+    missionOutroShot.scenarioId = "mission-outro-shot";
+    missionOutroShot.z = 0;
+    missionOutroShot.zoom = 0.8;
+    missionOutroShot.durationTicks = 105;
+    missionOutroShot.letterbox = true;
+
+    // captiveSpawnSet (prefab fields)
+    captiveSpawnSet.scenarioId = "captive-spawn-set";
+    captiveSpawnSet.pointIds = "captive-rescue-point-a,captive-rescue-point-b";
+
+    // bridgeBlockerSpawnSet (prefab fields)
+    bridgeBlockerSpawnSet.scenarioId = "bridge-blocker-spawn-set";
+    bridgeBlockerSpawnSet.pointIds = "bridge-attacker-point";
+
+    // corpyCounterattackSpawnSet (prefab fields)
+    corpyCounterattackSpawnSet.scenarioId = "corpy-counterattack-spawn-set";
+    corpyCounterattackSpawnSet.pointIds = "counterattack-point-a,counterattack-point-b";
 
     // banshee_1 (components)
     const banshee_1EditorOwner = new EditorOwner(banshee_1);
     banshee_1EditorOwner.owner_id = "1";
 
-    const infantryInnEditorScenarioReference = new EditorScenarioReference(infantryInn);
-    infantryInnEditorScenarioReference.scenarioId = "corpy-nest";
-    infantryInnEditorScenarioReference.tags = "corpy-objective";
-    const sheep_2EditorScenarioReference = new EditorScenarioReference(sheep_2);
-    sheep_2EditorScenarioReference.scenarioId = "mission-sheep-c";
-    sheep_2EditorScenarioReference.tags = "mission-sheep,disguise-source";
-    const sheepEditorScenarioReference = new EditorScenarioReference(sheep);
-    sheepEditorScenarioReference.scenarioId = "mission-sheep-a";
-    sheepEditorScenarioReference.tags = "mission-sheep,disguise-source";
-    const sheep_1EditorScenarioReference = new EditorScenarioReference(sheep_1);
-    sheep_1EditorScenarioReference.scenarioId = "mission-sheep-b";
-    sheep_1EditorScenarioReference.tags = "mission-sheep,disguise-source";
-    const toxicFrogEditorScenarioReference = new EditorScenarioReference(toxicFrog);
-    toxicFrogEditorScenarioReference.scenarioId = "pond-frog-c";
-    toxicFrogEditorScenarioReference.tags = "mission-frog,pond-frog";
-    const toxicFrog_1EditorScenarioReference = new EditorScenarioReference(toxicFrog_1);
-    toxicFrog_1EditorScenarioReference.scenarioId = "pond-frog-d";
-    toxicFrog_1EditorScenarioReference.tags = "mission-frog,pond-frog";
-    const toxicFrog_2EditorScenarioReference = new EditorScenarioReference(toxicFrog_2);
-    toxicFrog_2EditorScenarioReference.scenarioId = "dry-frog-a";
-    toxicFrog_2EditorScenarioReference.tags = "mission-frog,required-frog";
-    const toxicFrog_3EditorScenarioReference = new EditorScenarioReference(toxicFrog_3);
-    toxicFrog_3EditorScenarioReference.scenarioId = "dry-frog-b";
-    toxicFrog_3EditorScenarioReference.tags = "mission-frog,required-frog";
-    const boarEditorScenarioReference = new EditorScenarioReference(boar);
-    boarEditorScenarioReference.scenarioId = "tusk-boar";
-    boarEditorScenarioReference.tags = "quest-boar";
-    const cyclopsEditorScenarioReference = new EditorScenarioReference(cyclops);
-    cyclopsEditorScenarioReference.scenarioId = "roaming-cyclops";
-    cyclopsEditorScenarioReference.tags = "cyclops-patrol,boss-avoidance";
-    const tivaraMacemanMaleEditorScenarioReference = new EditorScenarioReference(tivaraMacemanMale);
-    tivaraMacemanMaleEditorScenarioReference.scenarioId = "tivara-protagonist";
-    tivaraMacemanMaleEditorScenarioReference.tags = "required-hero,disguise-target";
-    const corpyEditorScenarioReference = new EditorScenarioReference(corpy);
-    corpyEditorScenarioReference.scenarioId = "bridge-guardian";
-    corpyEditorScenarioReference.tags = "corpy-guardian";
+    // woodenGate_1 (components)
+    const woodenGate_1EditorOwner = new EditorOwner(woodenGate_1);
+    woodenGate_1EditorOwner.owner_id = "1";
+
+    // woodenTower_2 (components)
+    const woodenTower_2EditorOwner = new EditorOwner(woodenTower_2);
+    woodenTower_2EditorOwner.owner_id = "2";
+
+    // woodenStairs_1 (components)
+    const woodenStairs_1EditorOwner = new EditorOwner(woodenStairs_1);
+    woodenStairs_1EditorOwner.owner_id = "1";
+
+    // woodenWall_1 (components)
+    const woodenWall_1EditorOwner = new EditorOwner(woodenWall_1);
+    woodenWall_1EditorOwner.owner_id = "1";
+
+    // woodenWall_4 (components)
+    const woodenWall_4EditorOwner = new EditorOwner(woodenWall_4);
+    woodenWall_4EditorOwner.owner_id = "2";
+
+    // woodenTower_1 (components)
+    const woodenTower_1EditorOwner = new EditorOwner(woodenTower_1);
+    woodenTower_1EditorOwner.owner_id = "1";
+
+    // woodenWall_2 (components)
+    const woodenWall_2EditorOwner = new EditorOwner(woodenWall_2);
+    woodenWall_2EditorOwner.owner_id = "1";
+
+    // woodenWall_3 (components)
+    const woodenWall_3EditorOwner = new EditorOwner(woodenWall_3);
+    woodenWall_3EditorOwner.owner_id = "2";
+
+    // woodenGate_2 (components)
+    const woodenGate_2EditorOwner = new EditorOwner(woodenGate_2);
+    woodenGate_2EditorOwner.owner_id = "2";
 
     this.tilemap = tilemap;
 
     this.events.emit("scene-awake");
   }
 
-  public declare tilemap: Phaser.Tilemaps.Tilemap;
+  declare public tilemap: Phaser.Tilemaps.Tilemap;
 
   /* START-USER-CODE */
 
