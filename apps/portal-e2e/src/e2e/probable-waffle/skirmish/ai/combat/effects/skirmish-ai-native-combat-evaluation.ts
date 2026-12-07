@@ -234,7 +234,7 @@ export function evaluateNativeCombat(
         )
         .map((squad) => ({ tick: frame.tick, squad }))
     );
-    const raidHits = nativeWeaponHits(context).filter((fact) => {
+    const raidHits = nativeAppliedWeaponHits(context).filter((fact) => {
       const actorId = fact.damage.initiator?.actorId;
       return (
         !!actorId &&
@@ -242,7 +242,11 @@ export function evaluateNativeCombat(
           ({ tick, squad }) =>
             fact.tick >= tick &&
             squad.actorIds.includes(actorId) &&
-            squad.tactics?.targetActorId === fact.damage.target.actorId
+            squad.tactics?.targetActorId === fact.damage.target.actorId &&
+            context.arrived(actorId, tick).some((movement) => movement.observations.some(
+              (entry) => entry.spatial.phase === "arrived" &&
+                (entry.tick < fact.tick || (entry.tick === fact.tick && entry.sequence < fact.sequence))
+            ))
         )
       );
     });
@@ -250,10 +254,7 @@ export function evaluateNativeCombat(
       branch !== "protected" &&
       (!workerUsesRaidTarget ||
         !raidMissions.length ||
-        !raidHits.length ||
-        !raidMissions.some(({ tick, squad }) =>
-          squad.actorIds.some((actorId) => context.arrived(actorId, tick).length)
-        ))
+        !raidHits.length)
     )
       failures.push("raid_limited_suitable_squad_has_no_native_harassment");
     if (
@@ -299,7 +300,7 @@ export function evaluateNativeCombat(
         )
         .map((squad) => ({ tick: frame.tick, squad }));
     });
-    const mainObjectiveHits = nativeWeaponHits(context).filter((fact) => {
+    const mainObjectiveHits = nativeAppliedWeaponHits(context).filter((fact) => {
       const actorId = fact.damage.initiator?.actorId;
       return (
         !!actorId &&

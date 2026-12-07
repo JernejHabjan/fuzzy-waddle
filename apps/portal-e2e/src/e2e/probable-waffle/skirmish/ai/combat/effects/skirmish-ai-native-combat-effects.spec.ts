@@ -57,6 +57,24 @@ it.describe("RAID-01 native target roles", () => {
     ).toEqual([]);
   });
 
+  it("RAID-01 requires the same original raider to arrive and apply the objective hit", () => {
+    const base = raidContext("squad:attack:raid:contact", "contact");
+    const missingApplied = { ...base, facts: base.facts.map((fact) =>
+      fact.kind === "native_damage" && "damage" in fact && fact.damage?.initiator?.actorId === "raider"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount: 0 } } : fact
+    ) };
+    expect(evaluateNativeCombat("RAID-01", "unfinished", missingApplied as never)).toContain(
+      "raid_limited_suitable_squad_has_no_native_harassment"
+    );
+    expect(evaluateNativeCombat("RAID-01", "unfinished", { ...base, arrived: () => [] } as never)).toContain(
+      "raid_limited_suitable_squad_has_no_native_harassment"
+    );
+    const lateArrival = { ...base, arrived: () => [{ observations: [{ tick: 12, spatial: { phase: "arrived" } }] }] };
+    expect(evaluateNativeCombat("RAID-01", "unfinished", lateArrival as never)).toContain(
+      "raid_limited_suitable_squad_has_no_native_harassment"
+    );
+  });
+
   it("rejects any dedicated raid against the protected control target", () =>
     expect(
       evaluateNativeCombat("RAID-01", "protected", raidContext("squad:attack:raid:contact", "contact") as never)
@@ -125,6 +143,7 @@ function raidContext(
           targetInCaptureScene: true,
           initiatorInCaptureScene: true,
           amount: 5,
+          appliedAmount: 5,
           damageType: 0,
           healthAfter: 95,
           armourAfter: 0,
@@ -202,7 +221,8 @@ function raidContext(
         }
       }
     ],
-    arrived: (actorId: string) => (actorId === raiderId ? [{}] : [])
+    arrived: (actorId: string) => actorId === raiderId
+      ? [{ observations: [{ tick: 10, spatial: { phase: "arrived" } }] }] : []
   };
 }
 
