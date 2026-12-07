@@ -1,6 +1,6 @@
 import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
-import { nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits } from "./skirmish-ai-native-combat-effects";
 
 /** Claims must settle into real effects and release on native expiry; declarative support capacity is insufficient. */
 export function evaluateNativeSupport(branch: string, context: ReturnType<typeof nativeScenarioContext>): string[] {
@@ -9,9 +9,12 @@ export function evaluateNativeSupport(branch: string, context: ReturnType<typeof
     fact.kind === "native_combat" ? [{ fact, value: fact.operation }] : []
   );
   if (branch === "overkill") {
+    const firstTarget = context.roles["contact-group"];
+    const secondTarget = context.roles["front-target-a"];
     if (
-      !nativeWeaponHits(context, context.roles["contact-group"]).length ||
-      !nativeWeaponHits(context, context.roles["front-target-a"]).length
+      !firstTarget || !secondTarget || firstTarget === secondTarget ||
+      !nativeAppliedWeaponHits(context, firstTarget).length ||
+      !nativeAppliedWeaponHits(context, secondTarget).length
     )
       failures.push("combat_overkill_no_actual_target_distribution");
     for (const frame of context.frames) {

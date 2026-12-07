@@ -4,6 +4,7 @@ import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phas
 import type { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { nativeAppliedWeaponHits, nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
+import { evaluateNativeSupport } from "./skirmish-ai-native-support-evaluation";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
@@ -755,6 +756,29 @@ it.describe("native weapon hits against building footprints", () => {
     expect(nativeAppliedWeaponHits(withApplied(2), "target")).toHaveLength(1);
     expect(nativeAppliedWeaponHits(withApplied(2), "target", 0, (tick, sequence) => tick === 10 && sequence === 1)).toHaveLength(1);
     expect(nativeAppliedWeaponHits(withApplied(2), "target", 0, (tick) => tick !== 10)).toHaveLength(0);
+  });
+
+  it("FIGHT-04 requires applied weapon damage to each distinct original overkill target", () => {
+    const first = hitFacts("FrostForge", 1).map((fact) =>
+      fact.kind === "native_damage" ? { ...fact, damage: { ...fact.damage, appliedAmount: 2 } } : fact
+    );
+    const second = JSON.parse(JSON.stringify(first).replaceAll('"target"', '"other-target"'));
+    const context = {
+      ...contextFor([...first, ...second], "FrostForge", 1),
+      roles: { "contact-group": "target", "front-target-a": "other-target" }
+    };
+    expect(evaluateNativeSupport("overkill", context)).toEqual([]);
+    expect(evaluateNativeSupport("overkill", {
+      ...context,
+      facts: context.facts.map((fact) => fact.kind === "native_damage" && fact.damage.target.actorId === "other-target"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount: 0 } } : fact)
+    })).toContain("combat_overkill_no_actual_target_distribution");
+    expect(evaluateNativeSupport("overkill", {
+      ...context, roles: { "contact-group": "target", "front-target-a": "target" }
+    })).toContain("combat_overkill_no_actual_target_distribution");
+    expect(evaluateNativeSupport("overkill", {
+      ...context, roles: { "contact-group": "target" }
+    })).toContain("combat_overkill_no_actual_target_distribution");
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {
