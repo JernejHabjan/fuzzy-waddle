@@ -15,6 +15,7 @@ import {
 } from "../../game-instance/probable-waffle/player";
 import { type ProbableWaffleSpectatorData } from "../../game-instance/probable-waffle/spectator";
 import { ProbableWaffleGameMode, type ProbableWaffleGameModeData } from "../../game-instance/probable-waffle/game-mode";
+import { isScenarioPresentationPolicy } from "../../game-instance/probable-waffle/scenario-presentation-policy";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { GameSetupHelpers } from "../../probable-waffle/game-setup.helpers";
 import type { ActorDefinition } from "../../game-instance/probable-waffle/game-state";
@@ -79,6 +80,22 @@ export class ProbableWaffleListeners {
         break;
       case "difficultyModifiers.reducedIncome":
         gameInstance.gameMode!.data.difficultyModifiers.reducedIncome = payload.data.difficultyModifiers!.reducedIncome;
+        break;
+      case "scenarioPresentation":
+        if (
+          payload.data.scenarioPresentation !== undefined &&
+          !isScenarioPresentationPolicy(payload.data.scenarioPresentation)
+        ) {
+          throw new Error("Invalid scenarioPresentation policy");
+        }
+        gameInstance.gameMode!.data.scenarioPresentation = payload.data.scenarioPresentation
+          ? {
+              resourceHud: {
+                visibleResources: [...payload.data.scenarioPresentation.resourceHud.visibleResources],
+                showHousing: payload.data.scenarioPresentation.resourceHud.showHousing
+              }
+            }
+          : undefined;
         break;
       default:
         throw new Error("Unknown communicator for gameModeDataChange: " + payload.property);
