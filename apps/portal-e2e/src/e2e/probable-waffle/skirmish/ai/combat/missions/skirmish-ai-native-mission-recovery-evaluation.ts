@@ -1,5 +1,5 @@
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
-import { nativeAppliedWeaponHits, nativeRetainedActor, nativeRetreats, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits, nativeRetainedActor, nativeRetreats } from "../effects/skirmish-ai-native-combat-effects";
 import { nativePaidMissionOutputs } from "./skirmish-ai-native-mission-evidence";
 import { nativeScoutTrips } from "../../evaluation/controls/skirmish-ai-native-scouting-evaluation";
 
@@ -85,7 +85,7 @@ function oscillationFailures(branch: string, context: ReturnType<typeof nativeSc
     transitions.filter((squad) => ["retreat", "retreating", "regroup"].includes(squad.state)).length >= 2 &&
     transitions.filter((squad) => ["advance", "moving", "engage", "engaged"].includes(squad.state)).length >= 2;
   const alternate = context.roles["alternative-target"];
-  const earlyAlternate = !!alternate && nativeWeaponHits(context, alternate).some((fact) => fact.tick <= 1200);
+  const earlyAlternate = !!alternate && nativeAppliedWeaponHits(context, alternate).some((fact) => fact.tick <= 1200);
   if (
     !earlyAlternate &&
     (!looped ||
@@ -119,12 +119,12 @@ function oscillationFailures(branch: string, context: ReturnType<typeof nativeSc
       failures.push("recovery_infeasible_optional_attack_never_safely_closed");
   } else {
     const objective = branch === "alternative" ? context.roles["alternative-target"] : context.roles["mission-target"];
-    if (!objective || !nativeWeaponHits(context, objective, earlyAlternate ? 0 : 1200).length)
+    if (!objective || !nativeAppliedWeaponHits(context, objective, earlyAlternate ? 0 : 1200).length)
       failures.push("recovery_oscillation_has_no_native_changed_mission_effect");
     if (
       branch === "changed_force" &&
       !nativePaidMissionOutputs(context).some((output) =>
-        nativeWeaponHits(context, objective, 1200).some(
+        nativeAppliedWeaponHits(context, objective, 1200).some(
           (fact) => fact.kind === "native_damage" && fact.damage.initiator?.actorId === output.actor.actorId
         )
       )

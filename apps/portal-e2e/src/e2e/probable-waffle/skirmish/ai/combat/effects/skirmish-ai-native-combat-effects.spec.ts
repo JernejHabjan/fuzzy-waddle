@@ -840,6 +840,21 @@ it.describe("native weapon hits against building footprints", () => {
     expect(evaluateNativeMissionRecovery("H-26", "safe_alternate", make(2, "unrelated"))).toContain(failure);
   });
 
+  it("H-25 requires applied damage before crediting an early alternate objective", () => {
+    const make = (appliedAmount: number) => {
+      const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact), "FrostForge", 1);
+      return {
+        ...base,
+        roles: { "alternative-target": "target", "army-0": "attacker" },
+        frames: base.frames.map((frame) => ({ ...frame, tick: 10 }))
+      } as ReturnType<typeof nativeScenarioContext>;
+    };
+    const failure = "recovery_oscillation_has_no_native_changed_mission_effect";
+    expect(evaluateNativeMissionRecovery("H-25", "alternative", make(2))).not.toContain(failure);
+    expect(evaluateNativeMissionRecovery("H-25", "alternative", make(0))).toContain(failure);
+  });
+
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {
     const facts = hitFacts("FrostForge", 1).map((fact) =>
       fact.kind === "native_damage" && "damage" in fact
