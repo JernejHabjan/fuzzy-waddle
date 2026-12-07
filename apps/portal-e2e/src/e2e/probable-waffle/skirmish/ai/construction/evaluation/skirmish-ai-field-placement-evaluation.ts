@@ -1,7 +1,33 @@
+import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { runtimeClosedHistoryFailures } from "../../capture/skirmish-ai-runtime-closed-history";
 import type { RuntimeVariantResult } from "../../runner/skirmish-ai-runtime-variant-result";
 import { hasNativeFieldFoodDelivery } from "../../economy/policy/skirmish-ai-field-food-delivery";
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
+
+type SequencedFact = { readonly tick: number; readonly sequence: number };
+type FieldChargeFact = Extract<AiRuntimeProductionFact, { kind: "construction_authority" }>;
+
+/** A paid automatic field must follow its applied site, charge its definition price, then finish. */
+export function nativeFieldPaidLifecycleOrdered(
+  placement: SequencedFact,
+  application: SequencedFact,
+  charge: FieldChargeFact,
+  completion: SequencedFact
+): boolean {
+  if (charge.construction.kind !== "resource") return false;
+  const { configuredCost, requested } = charge.construction;
+  return (
+    placement.sequence < application.sequence && application.sequence < charge.sequence &&
+    charge.sequence < completion.sequence && placement.tick <= application.tick &&
+    application.tick <= charge.tick && charge.tick <= completion.tick &&
+    configuredCost !== null && requested !== null &&
+    Object.values(ResourceType).some((type) => (configuredCost[type] ?? 0) > 0) &&
+    Object.values(ResourceType).every((type) =>
+      Number.isFinite(configuredCost[type] ?? 0) && (configuredCost[type] ?? 0) >= 0 &&
+      (configuredCost[type] ?? 0) === (requested[type] ?? 0)
+    )
+  );
+}
 
 /** Safe-room owner outcome: native new fields, reserved-space exclusion and actual crop-to-food delivery. */
 export function evaluateFieldPlacementWorld(
@@ -39,7 +65,7 @@ export function evaluateFieldPlacementWorld(
       )
     )
       failures.push("field_construction_native_boundary_invalid");
-    const applied = facts.some(
+    const applied = facts.find(
       (entry) =>
         entry.kind === "outcome" &&
         entry.outcome.kind === "applied" &&
@@ -56,7 +82,7 @@ export function evaluateFieldPlacementWorld(
     );
     const completion = finished[0];
     const price = facts.filter(
-      (entry) =>
+      (entry): entry is FieldChargeFact =>
         entry.kind === "construction_authority" &&
         entry.construction.kind === "resource" &&
         entry.construction.operation === "start_charge" &&
@@ -83,7 +109,9 @@ export function evaluateFieldPlacementWorld(
       fields.some((field) => field.id === id) ||
       finished.length !== 1 ||
       !completion ||
-      price.length !== 1
+      price.length !== 1 ||
+      !price[0] ||
+      !nativeFieldPaidLifecycleOrdered(fact, applied, price[0], completion)
     ) {
       failures.push("new_field_not_native_paid_ai_completion");
       continue;
