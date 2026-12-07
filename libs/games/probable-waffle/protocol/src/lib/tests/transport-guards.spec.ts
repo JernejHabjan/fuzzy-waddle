@@ -8,6 +8,27 @@ import {
 } from "../transport-guards";
 
 describe("probable-waffle protocol transport guards", () => {
+  it("accepts known gate controls and rejects unsupported actions", () => {
+    const gate = { type: ProbableWaffleGameCommandTypes.GateControl, tick: 1, playerNumber: 1, actorIds: ["gate-1"] };
+    expect(isProbableWaffleGameCommand({ ...gate, action: "toggle" })).toBe(true);
+    expect(isProbableWaffleGameCommand({ ...gate, action: "destroy" })).toBe(false);
+  });
+  it("validates gate construction orientation and actor type", () => {
+    const command = {
+      type: ProbableWaffleGameCommandTypes.Construct,
+      tick: 1,
+      playerNumber: 1,
+      actorIds: ["builder"],
+      actorName: ObjectNames.WoodenGate,
+      tileVec3: { x: 1, y: 2, z: 0 },
+      siteKey: "site"
+    };
+    expect(isProbableWaffleGameCommand({ ...command, gateOrientation: "topRight" })).toBe(true);
+    expect(isProbableWaffleGameCommand({ ...command, gateOrientation: "sideways" })).toBe(false);
+    expect(
+      isProbableWaffleGameCommand({ ...command, actorName: ObjectNames.Olival, gateOrientation: "topRight" })
+    ).toBe(false);
+  });
   it("selects valid shared command/save/replay envelopes", () => {
     expect(
       isProbableWaffleGameCommand({

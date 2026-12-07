@@ -15,6 +15,7 @@ import { HealingComponent } from "../entity/components/combat/components/healing
 import { BuilderComponent } from "../entity/components/construction/builder-component";
 import { GathererComponent } from "../entity/components/resource/gatherer-component";
 import { ContainerComponent } from "../entity/components/building/container-component";
+import { GateComponent } from "../entity/components/building/gate-component";
 import { ResourceDrainComponent } from "../entity/components/resource/resource-drain-component";
 import { ResourceSourceComponent } from "../entity/components/resource/resource-source-component";
 import { ProductionComponent } from "../entity/components/production/production-component";
@@ -63,6 +64,7 @@ export class ActorManager {
       builder: getActorComponent(actor, BuilderComponent)?.getData(),
       gatherer: getActorComponent(actor, GathererComponent)?.getData(),
       container: getActorComponent(actor, ContainerComponent)?.getData(),
+      gate: getActorComponent(actor, GateComponent)?.getData(),
       resourceDrain: getActorComponent(actor, ResourceDrainComponent)?.getData(),
       resourceSource: getActorComponent(actor, ResourceSourceComponent)?.getData(),
       production: getActorComponent(actor, ProductionComponent)?.getData(),

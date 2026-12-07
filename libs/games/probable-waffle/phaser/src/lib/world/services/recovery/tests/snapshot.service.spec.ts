@@ -3,6 +3,9 @@ import { Subject } from "rxjs";
 import type { ProbableWaffleScene } from "../../../../core/probable-waffle.scene";
 import { getCommunicator } from "../../../../data/scene-data";
 import { SnapshotService } from "../snapshot.service";
+import { ActorManager } from "../../../../data/actor-manager";
+import * as sceneHelpers from "../../scene-component-helpers";
+import { ActorIndexSystem } from "../../ActorIndexSystem";
 
 jest.mock("../../../../data/scene-data", () => ({ getCommunicator: jest.fn() }));
 jest.mock("../../simulation-time", () => ({
@@ -39,5 +42,44 @@ describe("SnapshotService host lifecycle", () => {
     expect(requests.observers).toHaveLength(1);
     expect(events.listenerCount(Phaser.Scenes.Events.SHUTDOWN)).toBe(1);
     service.destroy();
+  });
+
+  it("does not serialize the host's local fog or selection presentation", () => {
+    const actor = {};
+    const lookup = jest
+      .spyOn(sceneHelpers, "getSceneService")
+      .mockImplementation((_scene, token) =>
+        token === ActorIndexSystem ? ({ getAllIdActors: () => [actor] } as never) : undefined
+      );
+    const serialize = jest.spyOn(ActorManager, "getActorDefinitionFromActor").mockReturnValue({
+      vision: { visibilityByCurrentPlayer: true },
+      selected: { selected: true }
+    } as never);
+    const scene = {
+      players: [],
+      baseGameData: {
+        gameInstance: {
+          gameState: {
+            data: {
+              scoreData: new Map([[1, { playerNumber: 1, finalScore: 42 }]]),
+              scoreSnapshots: [{ timestamp: 500, playerScores: new Map([[1, { unitsCount: 2 }]]) }]
+            }
+          }
+        }
+      }
+    } as unknown as ProbableWaffleScene;
+    try {
+      const service = new SnapshotService();
+      service.captureSnapshot(scene);
+      expect(service.getLatestSnapshot()?.actors[0]?.vision).toEqual({});
+      expect(service.getLatestSnapshot()?.actors[0]?.selected).toBeUndefined();
+      expect(service.getLatestSnapshot()?.scoreData).toEqual([[1, { playerNumber: 1, finalScore: 42 }]]);
+      expect(service.getLatestSnapshot()?.scoreSnapshots).toEqual([
+        { timestamp: 500, playerScores: [[1, { unitsCount: 2 }]] }
+      ]);
+    } finally {
+      lookup.mockRestore();
+      serialize.mockRestore();
+    }
   });
 });

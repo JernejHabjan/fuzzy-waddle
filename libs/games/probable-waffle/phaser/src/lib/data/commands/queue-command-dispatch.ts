@@ -93,3 +93,26 @@ export function dispatchCancelResearchCommand(
   });
   return receipt.status === "dispatched";
 }
+
+export function dispatchGateControlCommand(
+  scene: Phaser.Scene,
+  gates: Phaser.GameObjects.GameObject[],
+  playerNumber: PlayerNumber,
+  action: "open" | "close" | "toggle" | "auto"
+): boolean {
+  const actorIds = gates
+    .map((gate) => getActorComponent(gate, IdComponent)?.id)
+    .filter((id): id is string => typeof id === "string" && id.length > 0);
+  const commandBus = getCommandBus(scene);
+  if (actorIds.length === 0 || !commandBus) {
+    return false;
+  }
+
+  const receipt = commandBus.dispatch({
+    type: ProbableWaffleGameCommandTypes.GateControl,
+    playerNumber,
+    actorIds,
+    action
+  });
+  return receipt.status === "dispatched";
+}

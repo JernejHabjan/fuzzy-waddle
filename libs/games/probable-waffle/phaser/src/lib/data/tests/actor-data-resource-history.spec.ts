@@ -34,6 +34,23 @@ describe("actor data resource history boundary (authored; final gate pending)", 
     release();
   });
 
+  it("removes a component when called with the component class constructor", () => {
+    class Removable {}
+    const scene = {} as Phaser.Scene;
+    const instance = new Removable();
+    const actorData = new ActorData(new Map([[Removable, instance]]), new Map());
+    const actor = {
+      scene,
+      emit: jest.fn(),
+      getData: (key: string) => (key === ActorDataKey ? actorData : undefined)
+    } as unknown as Phaser.GameObjects.GameObject;
+
+    removeActorComponent(actor, Removable);
+
+    expect(actorData.components.has(Removable)).toBe(false);
+    expect(actor.emit).toHaveBeenCalledWith("actorDataChanged", actorData);
+  });
+
   it("retains the old component map and skips the actor notification if setup throws after the fence", () => {
     const scene = {} as Phaser.Scene, actorData = new ActorData(new Map(), new Map());
     const failure = new Error("get_data");

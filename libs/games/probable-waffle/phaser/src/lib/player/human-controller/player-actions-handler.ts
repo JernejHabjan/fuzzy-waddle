@@ -28,8 +28,9 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { canUseStandingOrder, getPatrolStartTile } from "../../entity/systems/standing-order-target";
 import { NavigationService } from "../../world/services/navigation.service";
+import { dispatchGateControlCommand, dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
+import { GateComponent } from "../../entity/components/building/gate-component";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
-import { dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
 type GameObject = Phaser.GameObjects.GameObject;
 
 export class PlayerActionsHandler {
@@ -122,6 +123,10 @@ export class PlayerActionsHandler {
     const listIndex = this.HOTKEYS.findIndex((h) => this.mapKeyToCode(h) === code);
     if (listIndex !== -1) {
       if (this.buildingModeActive) {
+        const buildingCursor = getSceneComponent(this.scene, BuildingCursor);
+        if (code === "KeyR" && buildingCursor?.isPlacingRotatable()) {
+          return;
+        }
         // In build mode, don't handle here - let ActorActions handle it via button emission
         this.scene.events.emit(PlayerActionsHandler.BUILDING_MODE_SHORTCUT_PRESSED, listIndex);
         e.preventDefault();
@@ -168,8 +173,26 @@ export class PlayerActionsHandler {
         e.preventDefault();
         break;
       case "KeyG":
-        if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Gather, this.currentSelectedActors);
+        if (this.currentSelectedActors.length) {
+          const selectedGates = this.currentSelectedActors.filter((a) => !!getActorComponent(a, GateComponent));
+          const playerNumber = getCurrentPlayerNumber(this.scene);
+          if (selectedGates.length > 0 && playerNumber) {
+            dispatchGateControlCommand(this.scene, selectedGates, playerNumber, "toggle");
+          } else {
+            this.startOrderCommand(OrderType.Gather, this.currentSelectedActors);
+          }
+        }
         e.preventDefault();
+        break;
+      case "KeyT":
+        if (this.currentSelectedActors.length) {
+          const selectedGates = this.currentSelectedActors.filter((a) => !!getActorComponent(a, GateComponent));
+          const playerNumber = getCurrentPlayerNumber(this.scene);
+          if (selectedGates.length > 0 && playerNumber) {
+            dispatchGateControlCommand(this.scene, selectedGates, playerNumber, "auto");
+            e.preventDefault();
+          }
+        }
         break;
       case "KeyH":
         this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
@@ -464,7 +487,9 @@ export class PlayerActionsHandler {
         ? getSceneService(this.scene, ActorIndexSystem)?.getActorById(targetGameObjectId)
         : undefined;
       const rallyTargetTile = (targetActor ? getGameObjectCurrentTile(targetActor) : undefined) ?? tileVec3;
-      const producerActors = this.currentSelectedActors.filter((actor) => getActorComponent(actor, ProductionComponent));
+      const producerActors = this.currentSelectedActors.filter((actor) =>
+        getActorComponent(actor, ProductionComponent)
+      );
       const compatibleProducers = navigationService
         ? producerActors.filter((actor) => {
             const production = getActorComponent(actor, ProductionComponent);

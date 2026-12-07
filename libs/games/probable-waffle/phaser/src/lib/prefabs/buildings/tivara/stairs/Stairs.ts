@@ -11,9 +11,7 @@ import {
   getIsometricNeighbourDirectionsByTypes,
   getNeighbourDirectionsByTypes
 } from "../../../../data/tile-map-helpers";
-import WatchTower from "../wall/WatchTower";
 import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
-import Wall from "../wall/Wall";
 import StairsTopRight from "./StairsTopRight";
 import StairsBottomLeft from "./StairsBottomLeft";
 import StairsBottomRight from "./StairsBottomRight";
@@ -25,6 +23,7 @@ import type { HeightDirectionPortDefinition } from "@fuzzy-waddle/probable-waffl
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
 import { StructureTopologyService } from "../navigation-topology.events";
+import { getStructureNeighbourTypes, registerStructureNeighbourType } from "../structure-neighbour-types";
 import {
   countStructureDirectionMatches,
   type StructureDirectionKey,
@@ -224,13 +223,13 @@ export default class Stairs extends Phaser.GameObjects.Container {
 
   private get visualNeighborDirections(): StructureNeighborDirections {
     return toStructureNeighborDirections(
-      getIsometricNeighbourDirectionsByTypes(this, [Wall, WatchTower, Stairs], TilemapComponent.tileWidth)
+      getIsometricNeighbourDirectionsByTypes(this, getStructureNeighbourTypes(), TilemapComponent.tileWidth)
     );
   }
 
   private get elevatedNeighborDirections(): StructureNeighborDirections {
     return toStructureNeighborDirections(
-      getNeighbourDirectionsByTypes(this, [Wall, WatchTower, Stairs], TilemapComponent.tileWidth)
+      getNeighbourDirectionsByTypes(this, getStructureNeighbourTypes(), TilemapComponent.tileWidth)
     );
   }
 
@@ -357,3 +356,6 @@ export const STAIRS_PREFAB_DEFINITIONS: Record<StairsPrefabKey, StairsPrefabDefi
 
 export const STAIRS_PREFAB_LIST = Object.values(STAIRS_PREFAB_DEFINITIONS);
 export const STAIRS_PREFAB_KEYS = Object.keys(STAIRS_PREFAB_DEFINITIONS) as StairsPrefabKey[];
+
+registerStructureNeighbourType(Stairs);
+

@@ -250,7 +250,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
   }
 
   private setGameSpeed(speed: number): void {
-    if (!this.mainSceneWithActors) {
+    if (!this.mainSceneWithActors || this.mainSceneWithActors.isSpectator || this.mainSceneWithActors.baseGameData.inputRevoked) {
       return;
     }
 

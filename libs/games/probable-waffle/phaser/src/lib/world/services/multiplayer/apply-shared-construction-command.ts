@@ -96,7 +96,8 @@ export function applySharedConstructionCommand(
       scene,
       command.actorName,
       { x: world.x, y: world.y, z: command.tileVec3.z },
-      command.playerNumber
+      command.playerNumber,
+      command.gateOrientation
     );
   } catch {
     commandBus.reportOutcome(command, "failed", "application_failed", command.actorIds, [], "site_spawn_failed");
@@ -181,7 +182,7 @@ export function applySharedConstructionCommand(
     completionSubscription.unsubscribe();
   });
   siteCompletionSubscriptions.push(completionSubscription);
-  site.once(Phaser.GameObjects.Events.DESTROY, () => {
+  const cleanupSite = () => {
     if (appliedSiteKeys.get(command.siteKey) === siteId) appliedSiteKeys.delete(command.siteKey);
     if (settled) return;
     settled = true;
@@ -189,5 +190,8 @@ export function applySharedConstructionCommand(
     if (scene.sys.isActive()) {
       commandBus.reportOutcome(command, "failed", "application_failed", command.actorIds, [siteId], "site_destroyed");
     }
-  });
+  };
+  // Killed sites linger visually for 30s before destroy(); release siteKey immediately so the spot can be rebuilt.
+  site.once(HealthComponent.KilledEvent, cleanupSite);
+  site.once(Phaser.GameObjects.Events.DESTROY, cleanupSite);
 }
