@@ -85,6 +85,44 @@ it.each([false, true])("releases retained native queries in request order, shutd
   if (dispose) expect(await retained(mover, { x: 3, y: 2 })).toBeNull();
 });
 
+it("H-20 fences a released native query that settles after scene shutdown", async () => {
+  for (const outcome of ["resolve", "reject"] as const) {
+    const shutdown = new Subject<void>(), tick$ = new Subject<number>(), events = new EventEmitter();
+    const scene = { onShutdown: shutdown, events } as unknown as ProbableWaffleScene;
+    const mover = { scene, name: "original" } as unknown as Phaser.GameObjects.GameObject;
+    let complete!: (value: { x: number; y: number }[]) => void;
+    let fail!: (error: Error) => void;
+    const native = new Promise<{ x: number; y: number }[]>((resolve, reject) => {
+      complete = resolve;
+      fail = reject;
+    });
+    const basic = jest.fn(() => native);
+    const nav = { findPathFromGameObjectToTile: basic, findPathFromGameObjectToTileAvoidingDynamicBlockers: basic } as
+      unknown as NavigationService;
+    const clock = { currentTick: 400, tick$ };
+    jest.mocked(getSceneService).mockImplementation((_scene, service) =>
+      (service === NavigationService ? nav : service === SimulationTickService ? clock : undefined) as never);
+    installAiRuntimeRouteOutages(scene, { fixtureId: "released-pending-route-world", actors: [], resourceGrants: [],
+      provenance: { sourceRevision: "a".repeat(40), fixtureDigest: "fnv1a32:12345678" },
+      routeOutages: [{ id: "released-held-query", fromTick: 400, throughTick: 800,
+        fixtureActorIds: ["mover"], mode: "pending" }]
+    }, new Map([["mover", mover]]));
+    const result = nav.findPathFromGameObjectToTile(mover, { x: 1, y: 2 });
+    clock.currentTick = 801;
+    tick$.next(801);
+    expect(basic).toHaveBeenCalledTimes(1);
+    expect(shutdown.observed).toBe(true);
+    events.emit("shutdown");
+    await expect(result).resolves.toBeNull();
+    expect(shutdown.observed).toBe(false);
+    expect(tick$.observed).toBe(false);
+    if (outcome === "resolve") complete([{ x: 1, y: 2 }]);
+    else fail(new Error("late native failure"));
+    await Promise.resolve();
+    await expect(result).resolves.toBeNull();
+  }
+});
+
 it("settles retained native queries on Phaser's destroy-only scene lifecycle", async () => {
   const shutdown = new Subject<void>(), tick$ = new Subject<number>(), events = new EventEmitter();
   const scene = { onShutdown: shutdown, events } as unknown as ProbableWaffleScene;

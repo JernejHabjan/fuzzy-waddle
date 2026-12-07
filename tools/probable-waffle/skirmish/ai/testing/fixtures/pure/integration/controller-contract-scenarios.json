@@ -922,6 +922,10 @@
       "remaining": ["Native continuous topology churn with unrelated applied progress"],
       "tests": [
         {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/test-support/navigation/controls/tests/ai-runtime-route-outages.spec.ts",
+          "title": "H-20 fences a released native query that settles after scene shutdown"
+        },
+        {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/world/tests/ai-access-graph-progress.spec.ts",
           "title": "H-20 discards an obsolete partial graph and publishes only the latest stable topology"
         },

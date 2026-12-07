@@ -50,6 +50,13 @@ export function installAiRuntimeRouteOutages(
   const cleanup = new Subscription();
   let disposed = false;
   const pending: { throughTick: number; release: (shutdown: boolean) => void }[] = [];
+  const inFlight = new Set<() => void>();
+  const lastTick = Math.max(...entries.map((entry) => entry.throughTick));
+  let releasing = false;
+  const finishWhenIdle = () => {
+    if (!cleanup.closed && !releasing && clock.currentTick > lastTick && !pending.length && !inFlight.size)
+      cleanup.unsubscribe();
+  };
   const blocked = (actor: Phaser.GameObjects.GameObject) => {
     if (cleanup.closed || actor.scene !== scene) return undefined;
     const actorId = getActorComponent(actor, IdComponent)?.id;
@@ -88,12 +95,21 @@ export function installAiRuntimeRouteOutages(
     return new Promise((resolve, reject) => {
       pending.push({ throughTick: entry.throughTick, release: (shutdown) => {
         if (shutdown || !live(actor)) { resolve(null); return; }
+        let settled = false;
+        const finish = (path: Awaited<ReturnType<typeof original>>, failed = false, error?: unknown) => {
+          if (settled) return;
+          settled = true;
+          inFlight.delete(cancel);
+          if (failed && live(actor)) reject(error);
+          else resolve(live(actor) ? path : null);
+          finishWhenIdle();
+        };
+        const cancel = () => finish(null);
+        inFlight.add(cancel);
         try {
-          Promise.resolve(call()).then((path) => resolve(live(actor) ? path : null),
-            (error: unknown) => live(actor) ? reject(error) : resolve(null));
+          Promise.resolve(call()).then((path) => finish(path), (error: unknown) => finish(null, true, error));
         } catch (error) {
-          if (live(actor)) reject(error);
-          else resolve(null);
+          finish(null, true, error);
         }
       } });
     });
@@ -105,18 +121,23 @@ export function installAiRuntimeRouteOutages(
   navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers = dynamicWrapper;
   cleanup.add(() => {
     for (const entry of pending.splice(0)) entry.release(disposed);
+    if (disposed) for (const cancel of [...inFlight]) cancel();
     if (navigation.findPathFromGameObjectToTile === simpleWrapper) navigation.findPathFromGameObjectToTile = original;
     if (navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers === dynamicWrapper)
       navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers = dynamic;
   });
-  const lastTick = Math.max(...entries.map((entry) => entry.throughTick));
   const shutdown = () => { disposed = true; cleanup.unsubscribe(); };
   cleanup.add(clock.tick$.subscribe({
     next: () => {
       const due = pending.filter((entry) => clock.currentTick > entry.throughTick);
       for (const entry of due) pending.splice(pending.indexOf(entry), 1);
-      for (const entry of due) entry.release(false);
-      if (clock.currentTick > lastTick) cleanup.unsubscribe();
+      releasing = true;
+      try {
+        for (const entry of due) entry.release(false);
+      } finally {
+        releasing = false;
+      }
+      finishWhenIdle();
     },
     // The clock is a scene-owned service; its completion still fences retained work if
     // an earlier scene listener aborts Phaser's SHUTDOWN event dispatch.
