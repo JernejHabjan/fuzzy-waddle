@@ -923,6 +923,10 @@
       "tests": [
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/world/tests/ai-access-graph-progress.spec.ts",
+          "title": "H-20 discards an obsolete partial graph and publishes only the latest stable topology"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/world/tests/ai-access-graph-progress.spec.ts",
           "title": "completes current supported-map topology even when observed blockers change on every decision"
         },
         {
