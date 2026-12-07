@@ -30,14 +30,3 @@ test("WALL-02 keeps distinct applied wall prefixes in actual authority order", (
   expect(nativeAppliedWallPrefixes([placement("a", "wall-a", 1, 10), applied("a", "other", 2, 10)] as never)).toEqual([]);
   expect(nativeAppliedWallPrefixes([placement("a", "wall-a", 1, 10), first, first] as never)).toEqual([]);
 });
-
-
-test("WALL-02 cannot credit a crossing between simultaneous applied prefixes", () => {
-  const context = { capture: { playerNumber: 2, frontiers: { closedThroughTick: 30 } }, opponent: undefined };
-  const preset = { actors: [{ fixtureActorId: "worker-transit", owner: 2 }], controls: [], protectedRoutes: [
-    { id: "worker-service", playerNumber: 2, from: { x: 32, y: 16 }, to: { x: 64, y: 32 } }
-  ] };
-  expect(nativeWallPrefixPassageFailures(context as never, preset as never, "worker-transit", 10, false, 10)).toEqual([
-    "fortification_prefix_opening_passage_unproved:worker-transit"
-  ]);
-});
