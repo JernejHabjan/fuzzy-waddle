@@ -26,6 +26,7 @@ import { getCurrentPlayerNumber } from "../../data/scene-data";
 import { getBuildingCountsByPlayer, isLastEnemyBuilding } from "../../library/building-helpers";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
+import { projectMinimapTileToScreen } from "./minimap-signal-projection";
 /* END-USER-IMPORTS */
 
 export default class Minimap extends Phaser.GameObjects.Container {
@@ -100,6 +101,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
   // Store tile coordinates for each diamond to avoid recreating listeners
   private diamondTileCoords: Map<Phaser.GameObjects.Polygon, { i: number; j: number }> = new Map();
   private readonly activeSignalGraphics = new Set<Phaser.GameObjects.Graphics>();
+  private readonly activeSignalTweens = new Set<Phaser.Tweens.Tween>();
 
   initializeWithParentScene(probableWaffleScene: ProbableWaffleScene, hudProbableWaffle: HudProbableWaffle) {
     this.probableWaffleScene = probableWaffleScene;
@@ -255,25 +257,49 @@ export default class Minimap extends Phaser.GameObjects.Container {
           diamond.on(Phaser.Input.Events.POINTER_OVER, (pointer: Phaser.Input.Pointer) => {
             if (this.playerActionsHandler?.isHandlingActions()) return;
             if (multiSelectionHandler?.multiSelecting) return;
+            const minimapSignalController = getSceneService(this.probableWaffleScene!, MinimapSignalController);
+            if (
+              minimapSignalController?.isArmed() ||
+              minimapSignalController?.isPointerConsumed(pointer) ||
+              (pointer.event.altKey && minimapSignalController?.isAvailable())
+            ) {
+              return;
+            }
             if (pointer.leftButtonDown()) {
               this.moveCameraToTileCoordinates({ x: i, y: j });
             }
           });
           // pointer down is needed for single minimap click to move camera or assign action
-          diamond.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-            if (multiSelectionHandler?.multiSelecting) return;
-            const minimapSignalController = getSceneService(this.probableWaffleScene!, MinimapSignalController);
-            if (minimapSignalController?.trySignalMinimapTile({ x: j, y: i }, pointer)) return;
-            const isHandlingPlayerAction = this.playerActionsHandler?.isHandlingActions() === true;
-            if (pointer.rightButtonDown() || isHandlingPlayerAction) {
-              const tileVec3 = { x: j, y: i, z: 0 };
-              const orderType = this.playerActionsHandler?.getCurrentOrderType() ?? OrderType.Move;
-              this.assignActorActionToTileCoordinates(tileVec3, orderType);
-            } else if (pointer.leftButtonDown()) {
-              this.moveCameraToTileCoordinates({ x: i, y: j });
+          diamond.on(
+            Phaser.Input.Events.POINTER_DOWN,
+            (
+              pointer: Phaser.Input.Pointer,
+              _localX: number,
+              _localY: number,
+              event: Phaser.Types.Input.EventData
+            ) => {
+              if (multiSelectionHandler?.multiSelecting) return;
+              const minimapSignalController = getSceneService(this.probableWaffleScene!, MinimapSignalController);
+              if (minimapSignalController?.isArmed() && pointer.rightButtonDown()) {
+                minimapSignalController.cancelFromPointer(pointer);
+                event.stopPropagation();
+                return;
+              }
+              if (minimapSignalController?.trySignalMinimapTile({ x: j, y: i }, pointer)) {
+                event.stopPropagation();
+                return;
+              }
+              const isHandlingPlayerAction = this.playerActionsHandler?.isHandlingActions() === true;
+              if (pointer.rightButtonDown() || isHandlingPlayerAction) {
+                const tileVec3 = { x: j, y: i, z: 0 };
+                const orderType = this.playerActionsHandler?.getCurrentOrderType() ?? OrderType.Move;
+                this.assignActorActionToTileCoordinates(tileVec3, orderType);
+              } else if (pointer.leftButtonDown()) {
+                this.moveCameraToTileCoordinates({ x: i, y: j });
+              }
+              this.playerActionsHandler?.stopOrderCommand();
             }
-            this.playerActionsHandler?.stopOrderCommand();
-          });
+          );
         }
 
         diamondIndex++;
@@ -355,33 +381,44 @@ export default class Minimap extends Phaser.GameObjects.Container {
     if (!this.probableWaffleScene || !this.hudProbableWaffle) return;
     const tilemap = getSceneComponent(this.probableWaffleScene, TilemapComponent)?.tilemap;
     if (!tilemap) return;
-    const widthInPixels = this.hudProbableWaffle.scale.width > this.minimapSmallScreenBreakpoint ? this.minimapWidth : this.smallMinimapWidth;
-    const pixelWidth = widthInPixels / tilemap.width;
-    const pixelHeight = widthInPixels / 2 / tilemap.height;
-    const centerX = widthInPixels / 2 - pixelWidth / 2;
-    const x = this.minimapMargin + centerX + (tile.x - tile.y) * (pixelWidth / 2) + pixelWidth / 2;
-    const y = this.hudProbableWaffle.scale.height - widthInPixels / 2 - this.minimapMargin + (tile.x + tile.y) * (pixelHeight / 2) + pixelHeight / 2;
+
     const graphics = this.hudProbableWaffle.add.graphics().setDepth(10_000);
     this.activeSignalGraphics.add(graphics);
-    this.hudProbableWaffle.tweens.addCounter({
-      from: 4,
-      to: 26,
+    const tween = this.hudProbableWaffle.tweens.addCounter({
+      from: 0,
+      to: 1,
       duration: 1_500,
-      onUpdate: (tween) => {
-        const progress = tween.getValue() / 26;
+      onUpdate: (activeTween) => {
         graphics.clear();
+        if (!this.visible || !this.hudProbableWaffle) return;
+        const point = projectMinimapTileToScreen(tile, {
+          sceneWidth: this.hudProbableWaffle.scale.width,
+          sceneHeight: this.hudProbableWaffle.scale.height,
+          minimapWidth: this.minimapWidth,
+          smallMinimapWidth: this.smallMinimapWidth,
+          minimapSmallScreenBreakpoint: this.minimapSmallScreenBreakpoint,
+          minimapHideBreakpoint: this.minimapHideBreakpoint,
+          minimapMargin: this.minimapMargin,
+          mapWidthTiles: tilemap.width,
+          mapHeightTiles: tilemap.height
+        });
+        if (!point) return;
+
+        const progress = activeTween.getValue() ?? 0;
         for (const delay of [0, 0.22, 0.44]) {
           const ringProgress = Math.max(0, (progress - delay) / (1 - delay));
           if (ringProgress === 0) continue;
           graphics.lineStyle(2, color, 1 - ringProgress);
-          graphics.strokeCircle(x, y, 4 + ringProgress * 22);
+          graphics.strokeCircle(point.x, point.y, 4 + ringProgress * 22);
         }
       },
       onComplete: () => {
+        this.activeSignalTweens.delete(tween);
         this.activeSignalGraphics.delete(graphics);
         graphics.destroy();
       }
     });
+    this.activeSignalTweens.add(tween);
   }
 
   private assignActorActionToTileCoordinates(tileVec3: Vector3Simple, orderType: OrderType) {
@@ -528,6 +565,10 @@ export default class Minimap extends Phaser.GameObjects.Container {
   override destroy(fromScene?: boolean) {
     this.minimapDiamonds.forEach((diamond) => diamond.destroy());
     this.actorDiamonds.forEach((diamond) => diamond.destroy());
+    this.activeSignalTweens.forEach((tween) => tween.stop());
+    this.activeSignalTweens.clear();
+    this.activeSignalGraphics.forEach((graphics) => graphics.destroy());
+    this.activeSignalGraphics.clear();
     this.tileColorCache.clear();
     this.diamondTileCoords.clear();
     this.probableWaffleScene?.events.off(NavigationService.UpdateNavigationEvent, this.throttleRedrawMinimapFrameNonDeterministic, this);

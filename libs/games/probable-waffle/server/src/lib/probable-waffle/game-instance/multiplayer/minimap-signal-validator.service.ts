@@ -19,7 +19,11 @@ export class MinimapSignalValidatorService extends MinimapSignalValidatorService
   private readonly logger = new Logger(MinimapSignalValidatorService.name);
   private readonly lastSignalAtByGame = new Map<string, Map<number, number>>();
 
-  override validate(event: ProbableWaffleMinimapSignalEvent, gameInstance: ProbableWaffleGameInstance, user: User): boolean {
+  override validate(
+    event: ProbableWaffleMinimapSignalEvent,
+    gameInstance: ProbableWaffleGameInstance,
+    user: User
+  ): boolean {
     const player = gameInstance.getPlayerByNumber(event.playerNumber);
     if (!player || player.playerController.data.userId !== user.id) {
       this.logger.warn(`[MinimapSignal] Ownership violation from user ${user.id} in ${event.gameInstanceId}`);
@@ -58,6 +62,7 @@ export class MinimapSignalValidatorService extends MinimapSignalValidatorService
 
   /** Keeps invalid client numbers from reaching Phaser rendering or teammate sockets. */
   private isTileWithinMap(event: ProbableWaffleMinimapSignalEvent, widthTiles: number, heightTiles: number): boolean {
+    if (!event?.tile || typeof event.tile !== "object") return false;
     const { x, y } = event.tile;
     return Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < widthTiles && y < heightTiles;
   }

@@ -261,7 +261,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
           .emit(ProbableWaffleGatewayEvent.ProbableWaffleMessage, newPayload);
         break;
       case "minimap-signal":
-        this.relayMinimapSignal(newPayload.payload as ProbableWaffleMinimapSignalEvent, user);
+        this.relayMinimapSignal(body.gameInstanceId, newPayload.payload as ProbableWaffleMinimapSignalEvent, user);
         break;
       default:
         throw new Error("Ashes of the Ancients - Message broadcast - unknown communicator");
@@ -274,8 +274,13 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
    * The sender renders optimistically, so this deliberately targets socket IDs
    * instead of the match room and never echoes the signal to its origin socket.
    */
-  private relayMinimapSignal(signal: ProbableWaffleMinimapSignalEvent, user: AuthUser): void {
-    const gameInstance = this.gameInstanceService.findGameInstance(signal.gameInstanceId);
+  private relayMinimapSignal(
+    gameInstanceId: string,
+    signal: ProbableWaffleMinimapSignalEvent | undefined,
+    user: AuthUser
+  ): void {
+    if (!signal || signal.gameInstanceId !== gameInstanceId) return;
+    const gameInstance = this.gameInstanceService.findGameInstance(gameInstanceId);
     if (!gameInstance || !this.minimapSignalValidator.validate(signal, gameInstance, user)) return;
 
     const sender = gameInstance.getPlayerByNumber(signal.playerNumber);

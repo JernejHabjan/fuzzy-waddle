@@ -116,6 +116,7 @@ export class PlayerActionsHandler {
     // Don't process keyboard events if chat modal is open
     if (this.externalModalOpen) return;
     if (this.scene.isSpectator || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
+    if (e.altKey) return;
 
     const code = e.code;
     if (!code) return;

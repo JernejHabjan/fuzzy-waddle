@@ -75,7 +75,8 @@ export class MultiSelectionHandler {
 
   private handlePointerDown(pointer: Input.Pointer) {
     if (!pointer.leftButtonDown()) return;
-    if (pointer.event.altKey || getSceneService(this.probableWaffleScene, MinimapSignalController)?.isArmed()) return;
+    const minimapSignalController = getSceneService(this.probableWaffleScene, MinimapSignalController);
+    if (minimapSignalController?.isArmed() || (pointer.event.altKey && minimapSignalController?.isAvailable())) return;
 
     const buildingCursor = getSceneComponent(this.probableWaffleScene, BuildingCursor);
     if (buildingCursor && buildingCursor.placingBuilding) return;

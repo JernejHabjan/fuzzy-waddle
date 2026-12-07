@@ -190,6 +190,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private campaignMissionDirector?: CampaignMissionDirector;
   private campaignUiInitializationScheduled = false;
   private minimapSignalButton?: Phaser.GameObjects.Container;
+  private minimapSignalButtonBg?: Phaser.GameObjects.NineSlice;
   private minimapSignalTooltip?: Phaser.GameObjects.Text;
 
   probableWaffleScene?: ProbableWaffleScene;
@@ -363,9 +364,17 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       ? getSceneService(this.probableWaffleScene, MinimapSignalController)
       : undefined;
     const showMinimapSignalButton =
-      state.elements.chatButton && !this.observerViewActive && minimapSignalController?.canSignal() === true;
+      state.elements.chatButton && !this.observerViewActive && minimapSignalController?.isAvailable() === true;
     this.minimapSignalButton?.setVisible(showMinimapSignalButton);
-    if (!showMinimapSignalButton) {
+    if (showMinimapSignalButton && this.minimapSignalButton) {
+      const onCooldown = minimapSignalController?.isOnCooldown() === true;
+      this.minimapSignalButton.setAlpha(onCooldown ? 0.45 : 1);
+      if (minimapSignalController?.isArmed()) {
+        this.minimapSignalButtonBg?.setTint(0xffe08a);
+      } else {
+        this.minimapSignalButtonBg?.clearTint();
+      }
+    } else {
       this.minimapSignalTooltip?.destroy();
       this.minimapSignalTooltip = undefined;
     }
@@ -398,6 +407,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.minimapSignalTooltip = undefined;
       this.minimapSignalButton?.destroy();
       this.minimapSignalButton = undefined;
+      this.minimapSignalButtonBg = undefined;
       this.connectionRecovery?.destroy();
     });
   }
@@ -526,11 +536,20 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     });
     label.setOrigin(0.5);
     button.add([background, label]);
-    button.setSize(48, 28);
-    button.setInteractive(new Phaser.Geom.Rectangle(0, 0, 48, 28), Phaser.Geom.Rectangle.Contains);
-    button.on(Phaser.Input.Events.POINTER_UP, () => {
-      getSceneService(this.probableWaffleScene!, MinimapSignalController)?.toggle();
-    });
+    button.setInteractive(new Phaser.Geom.Rectangle(3, 3, 42, 24), Phaser.Geom.Rectangle.Contains);
+    button.on(
+      Phaser.Input.Events.POINTER_DOWN,
+      (_pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Phaser.Types.Input.EventData) => {
+        event.stopPropagation();
+      }
+    );
+    button.on(
+      Phaser.Input.Events.POINTER_UP,
+      (_pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Phaser.Types.Input.EventData) => {
+        event.stopPropagation();
+        getSceneService(this.probableWaffleScene!, MinimapSignalController)?.toggle();
+      }
+    );
     button.on(Phaser.Input.Events.POINTER_OVER, () => {
       this.minimapSignalTooltip?.destroy();
       this.minimapSignalTooltip = this.add.text(
@@ -548,8 +567,12 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       );
       this.minimapSignalTooltip.setDepth(20_000).setOrigin(1, 1);
     });
-    button.on(Phaser.Input.Events.POINTER_OUT, () => this.minimapSignalTooltip?.destroy());
+    button.on(Phaser.Input.Events.POINTER_OUT, () => {
+      this.minimapSignalTooltip?.destroy();
+      this.minimapSignalTooltip = undefined;
+    });
     this.minimapSignalButton = button;
+    this.minimapSignalButtonBg = background;
   }
 
   private subscribeToGameEvent(eventName: string, displayText: string) {
