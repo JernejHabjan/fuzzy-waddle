@@ -1,5 +1,5 @@
 import { expect, test as it } from "@playwright/test";
-import { nativeScoutingObjectiveResponse, nativeScoutTrips } from "./skirmish-ai-native-scouting-evaluation";
+import { nativeScoutingObjectiveResponse, nativeScoutRetainsContactAfter, nativeScoutTrips } from "./skirmish-ai-native-scouting-evaluation";
 
 function contextFor(executionEffectId: string, discoveryTick = 120) {
   const movement = {
@@ -155,3 +155,20 @@ it("does not treat an unrelated objective change as a response to discovery", ()
       "new-producer"
     )
   ).toBe(false));
+
+
+it("SCOUT-03 requires the original discovered contact in a later decision after arrival", () => {
+  const frame = (tick: number, actorId: string, observedTick: number, visibility: "visible" | "last_seen") => ({
+    tick, decision: { input: { observation: { actors: [{
+      actorId, relation: "enemy", visibility, observedTick, logicalPosition: { status: "known", value: { x: 1, y: 1, z: 0 } }
+    }] } } }
+  });
+  const retained = (frames: ReturnType<typeof frame>[]) =>
+    nativeScoutRetainsContactAfter(frames as never, "contact", 20, 40);
+  expect(retained([frame(41, "contact", 20, "last_seen")])).toBe(true);
+  expect(retained([frame(41, "contact", 41, "visible")])).toBe(true);
+  expect(retained([frame(40, "contact", 20, "last_seen")])).toBe(false);
+  expect(retained([frame(41, "other", 20, "last_seen")])).toBe(false);
+  expect(retained([frame(41, "contact", 19, "last_seen")])).toBe(false);
+  expect(retained([frame(41, "contact", 42, "visible")])).toBe(false);
+});

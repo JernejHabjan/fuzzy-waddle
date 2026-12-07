@@ -318,6 +318,23 @@ function nativeScoutCrossedApproach(
   );
 }
 
+/** A later player-scoped decision must still contain the original discovered contact. */
+export function nativeScoutRetainsContactAfter(
+  frames: ReturnType<typeof nativeScenarioContext>["frames"],
+  targetId: string,
+  discoveryTick: number,
+  arrivalTick: number
+): boolean {
+  return frames.some((frame) =>
+    frame.tick > arrivalTick && frame.decision.input?.observation?.actors.some((actor) =>
+      actor.actorId === targetId && actor.relation === "enemy" &&
+      (actor.visibility === "visible" || actor.visibility === "last_seen") &&
+      actor.observedTick >= discoveryTick && actor.observedTick <= frame.tick &&
+      actor.logicalPosition.status === "known"
+    )
+  );
+}
+
 /** Fixed per-ID predicates; missing prerequisites fail instead of turning a control into a vacuous pass. */
 export function evaluateNativeScouting(
   scenarioId: string,
@@ -457,7 +474,7 @@ export function evaluateNativeScouting(
           )
       );
       if (!seenWhileScouting) failures.push("scouting_escape_actor_was_not_scouting_before_contact");
-      const escaped = nativeRetreats(context, Math.max(contact?.tick ?? Infinity, pursuit?.tick ?? Infinity)).some(
+      const escaped = nativeRetreats(context, Math.max(contact?.tick ?? Infinity, pursuit?.tick ?? Infinity)).find(
         (movement) => {
           if (movement.observations[0]?.spatial.source.actorId !== scoutId) return false;
           const arrival = movement.observations.find((entry) => entry.spatial.phase === "arrived");
@@ -491,6 +508,9 @@ export function evaluateNativeScouting(
         }
       );
       if (!escaped) failures.push("scouting_surviving_physical_escape_missing");
+      const arrival = escaped?.observations.find((entry) => entry.spatial.phase === "arrived");
+      if (!contact || !arrival || !nativeScoutRetainsContactAfter(context.frames, targetId, contact.tick, arrival.tick))
+        failures.push("scouting_escape_contact_not_retained_after_arrival");
     }
     if (branch === "trapped") {
       const firstTrip = trips.find((trip) => trip.selectedTick <= (contact?.tick ?? -Infinity));
