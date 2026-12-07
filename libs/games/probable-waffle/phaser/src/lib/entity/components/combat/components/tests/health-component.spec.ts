@@ -19,6 +19,10 @@ import { EffectsAnims } from "../../../../../animations/effects";
 import { CancelableSimDelay } from "../../../../../world/services/simulation-time";
 import { FadeOutComponent } from "../../../building/fade-out-component";
 import { ProbableWaffleSceneEventName } from "../../../../../world/services/recovery/probable-waffle-scene-events";
+import { frostForgeDefinition } from "../../../../../prefabs/buildings/skaduwee/FrostForge/frost-forge.definition";
+import { sandholdDefinition } from "../../../../../prefabs/buildings/tivara/Sandhold/sandhold.definition";
+import { weaponDefinitions } from "../../weapon-definitions";
+import { WeaponType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/weapon-type";
 
 jest.mock("../health-ui-component", () => ({
   HealthUiComponent: jest.fn().mockImplementation(() => ({
@@ -140,6 +144,21 @@ describe("health facade and presentation", () => {
     f.health.setData({ health: 0, armour: 0 });
     f.health.takeDamage(5, DamageType.Physical);
     expect(applied).toEqual([2, 5, 0]);
+  });
+
+  it("STRAT-08 counts each core's actual armour and health through the final base-weapon hit", () => {
+    for (const [definition, weapon] of [
+      [frostForgeDefinition.components.health, weaponDefinitions[WeaponType.TivaraSlingshot]],
+      [sandholdDefinition.components.health, weaponDefinitions[WeaponType.SkaduweeRangedBow]]
+    ] as const) {
+      const f = fixture(definition);
+      ready(f);
+      const hits = Math.ceil(definition.maxArmour / weapon.damage) + Math.ceil(definition.maxHealth / weapon.damage);
+      for (let index = 1; index < hits; index++) f.health.takeDamage(weapon.damage, weapon.damageType);
+      expect(f.health.killed).toBe(false);
+      f.health.takeDamage(weapon.damage, weapon.damageType);
+      expect(f.health.killed).toBe(true);
+    }
   });
 
   it("preserves live data, defined restore events without reactions, no-op restores and definition replacement", () => {

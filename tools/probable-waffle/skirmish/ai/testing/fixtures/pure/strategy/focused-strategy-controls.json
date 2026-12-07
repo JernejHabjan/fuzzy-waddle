@@ -118,6 +118,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-route-scenarios.spec.ts",
           "title": "commits an immediate finishing attack when the core and sufficient ground force share a known route"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/combat/components/tests/health-component.spec.ts",
+          "title": "STRAT-08 counts each core's actual armour and health through the final base-weapon hit"
         }
       ]
     }
