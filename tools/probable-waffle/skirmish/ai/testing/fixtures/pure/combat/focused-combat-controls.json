@@ -158,10 +158,10 @@
     {
       "scenarioId": "H-24",
       "coverage": "owner_contract",
-      "setup": "Focused combat decision and causal episode",
+      "setup": "Same limited force and targets with a reserve observed far away or next to the producer",
       "expected": "Retain the bound mission, targeting or transport owner assertions",
       "remaining": [
-        "Useful bounded probe and unsafe matched control with actual discovery, damage or denial"
+        "Actual bounded discovery, damage or denial by a selected actor and a physical unsafe control"
       ],
       "tests": [
         {
@@ -175,6 +175,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
           "title": "does not launch a tiny raid at a producer inside an observed production cluster"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
+          "title": "STRAT-09 chooses an observed exposed producer while a stronger enemy reserve guards its core"
         }
       ]
     },
