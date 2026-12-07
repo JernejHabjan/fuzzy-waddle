@@ -11,6 +11,8 @@ import {
 import { evaluateNativeWallApproach } from "./skirmish-ai-native-wall-approach";
 import { nativeFortificationBudgetFailures } from "./skirmish-ai-native-fortification-budget";
 
+import { nativeWallFinalPassageFailures } from "./skirmish-ai-wall-final-passage";
+
 /** Real paid prefixes, friendly passage, hostile access and occupied compatible firing stay separate obligations. */
 export function evaluateNativeFortification(
   id: string,
@@ -89,6 +91,11 @@ export function evaluateNativeFortification(
     // native clearance snapshots still check every later placement prefix.
     const transitPrefixes =
       id === "WALL-02" ? nodes.filter((node) => node.value.site.canonicalObjectName === "Wall") : nodes;
+    const finalPrefixTick = transitPrefixes.at(-1)?.completionTick ?? Infinity;
+    const finalRoles = branch === "worker" ? ["worker-transit"] : branch === "army" ? ["army-transit"] :
+      branch === "concurrent" ? ["worker-transit", "army-transit"] : branch === "enemy_opening" ? ["hostile-transit"] : [];
+    for (const role of finalRoles)
+      failures.push(...nativeWallFinalPassageFailures(context, preset, role, finalPrefixTick, role === "hostile-transit"));
     for (const [index, node] of transitPrefixes.slice(0, 1).entries()) {
       const after = node.completionTick;
       const through = transitPrefixes[index + 1]?.completionTick ?? context.capture?.frontiers?.latestTick ?? 0;
