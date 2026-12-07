@@ -68,6 +68,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-pressure-scenarios.spec.ts",
           "title": "presses a ready force but recovers a depleted workforce without a time-only phase switch"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/recovery/tests/ai-worker-recovery.spec.ts",
+          "title": "replaces a lost worker ahead of military spending while preserving the completed opening"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/macro/tests/ai-macro-production.spec.ts",
+          "title": "reserves scarce food for workforce recovery before optional reinforcements"
         }
       ]
     },
