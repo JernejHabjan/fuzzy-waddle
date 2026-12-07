@@ -888,6 +888,10 @@ it.describe("native weapon hits against building footprints", () => {
     expect(evaluateNativeFinish("unopposed", make(0, 21))).toContain(failure);
     expect(evaluateNativeFinish("unopposed", make(2, 19))).toContain(failure);
     expect(evaluateNativeFinish("unopposed", make(2, 21, false))).toContain(failure);
+    const onlyWin = make(2, 21);
+    expect(evaluateNativeFinish("unopposed", {
+      ...onlyWin, result: { ...onlyWin.result, checkpoints: [onlyWin.result.checkpoints[1]!] }
+    })).toContain(failure);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {
