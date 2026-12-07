@@ -78,7 +78,10 @@ export function nativeCompletedPlacements(context: ReturnType<typeof nativeScena
           ))
     )
       return [];
-    return [{ fact, value, siteId, selected, completionTick: completion.tick, charge: charges[0] }];
+    return [{
+      fact, value, siteId, selected, completionTick: completion.tick,
+      completionSequence: completion.sequence, charge: charges[0]
+    }];
   });
 }
 

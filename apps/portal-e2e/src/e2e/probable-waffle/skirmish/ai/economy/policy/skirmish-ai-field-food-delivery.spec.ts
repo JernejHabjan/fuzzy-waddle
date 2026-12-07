@@ -237,6 +237,9 @@ test.describe("new-field delivered-food attribution", () => {
   test("requires actual extraction after completion and its exact successful offered transfer", () => {
     const facts = stream();
     expect(hasNativeFieldFoodDelivery(facts, "field", 10, 2)).toBe(true);
+    // All service events occur at tick 20. A same-tick completion must precede extraction.
+    expect(hasNativeFieldFoodDelivery(facts, "field", 20, 2, 0)).toBe(true);
+    expect(hasNativeFieldFoodDelivery(facts, "field", 20, 2, 1)).toBe(false);
     expect(hasNativeFieldFoodDelivery(facts, "other-field", 10, 2)).toBe(false);
     expect(hasNativeFieldFoodDelivery(facts, "field", 21, 2)).toBe(false);
     expect(hasNativeFieldFoodDelivery(facts.slice(1), "field", 10, 2)).toBe(false);

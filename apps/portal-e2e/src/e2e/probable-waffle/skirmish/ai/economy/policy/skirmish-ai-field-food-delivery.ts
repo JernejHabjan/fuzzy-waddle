@@ -9,14 +9,18 @@ export function hasNativeFieldFoodDelivery(
   facts: readonly AiRuntimeProductionFact[],
   fieldId: string,
   completedAt: number,
-  playerNumber: number
+  playerNumber: number,
+  completionSequence?: number
 ): boolean {
-  return hasNativeSourceDelivery(facts, {
-    sourceActorId: fieldId,
-    sourceOwner: playerNumber,
-    playerNumber,
-    resourceType: ResourceType.Food,
-    fromTick: completedAt,
-    throughTick: Number.MAX_SAFE_INTEGER
-  });
+  return hasNativeSourceDelivery(
+    completionSequence === undefined ? facts : facts.filter((fact) => fact.sequence > completionSequence),
+    {
+      sourceActorId: fieldId,
+      sourceOwner: playerNumber,
+      playerNumber,
+      resourceType: ResourceType.Food,
+      fromTick: completedAt,
+      throughTick: Number.MAX_SAFE_INTEGER
+    }
+  );
 }

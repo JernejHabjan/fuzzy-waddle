@@ -56,7 +56,8 @@ export function evaluateNativePlacement(
           context.capture.facts,
           first.siteId,
           first.completionTick,
-          context.capture.playerNumber
+          context.capture.playerNumber,
+          first.completionSequence
         ))
     )
       failures.push("placement_selected_field_has_no_native_first_harvest");

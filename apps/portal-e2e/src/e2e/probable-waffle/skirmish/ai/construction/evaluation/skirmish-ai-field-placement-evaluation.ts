@@ -49,7 +49,7 @@ export function evaluateFieldPlacementWorld(
       fact.spatial.site.canonicalObjectName === "Field"
   );
   const failures: string[] = [],
-    fields: { id: string; x: number; y: number; completedAt: number }[] = [];
+    fields: { id: string; x: number; y: number; completedAt: number; completionSequence: number }[] = [];
   for (const fact of placements) {
     if (fact.spatial.kind !== "placement") continue;
     const spatial = fact.spatial,
@@ -130,7 +130,7 @@ export function evaluateFieldPlacementWorld(
       failures.push("new_field_occupies_reserved_production_or_retreat_space");
     const x = (Math.min(...footprint.map((tile) => tile.x)) + Math.max(...footprint.map((tile) => tile.x))) / 2;
     const y = (Math.min(...footprint.map((tile) => tile.y)) + Math.max(...footprint.map((tile) => tile.y))) / 2;
-    fields.push({ id, x, y, completedAt: completion.tick });
+    fields.push({ id, x, y, completedAt: completion.tick, completionSequence: completion.sequence });
     const retained = capture.frontiers.intervals.filter((interval) => interval.closedThroughTick >= completion.tick);
     if (
       !retained.length ||
@@ -158,7 +158,7 @@ export function evaluateFieldPlacementWorld(
   )
     failures.push("new_fields_have_no_aligned_row_or_column");
   for (const field of proofFields) {
-    if (!hasNativeFieldFoodDelivery(facts, field.id, field.completedAt, capture.playerNumber)) {
+    if (!hasNativeFieldFoodDelivery(facts, field.id, field.completedAt, capture.playerNumber, field.completionSequence)) {
       failures.push(`new_field_has_no_native_delivered_food:${field.id}`);
     }
   }
