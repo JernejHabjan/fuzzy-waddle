@@ -99,6 +99,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-route-scenarios.spec.ts",
           "title": "does not turn an expired assembly deadline into a one-unit attack against a visible defender"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
+          "title": "STRAT-09 chooses an observed exposed producer while a stronger enemy reserve guards its core"
         }
       ]
     },
