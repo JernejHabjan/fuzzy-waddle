@@ -78,6 +78,7 @@ export default class ChatNotification extends Phaser.GameObjects.Container {
   private probableWaffleScene?: ProbableWaffleScene;
   private chatButton?: ChatButton;
   private chatMessageSubscription?: Subscription;
+  private suppressed = false;
 
   initializeWithParentScene(probableWaffleScene: ProbableWaffleScene, chatButton: ChatButton) {
     this.probableWaffleScene = probableWaffleScene;
@@ -95,6 +96,12 @@ export default class ChatNotification extends Phaser.GameObjects.Container {
         this.showMessage(fullName, text);
         this.chatButton?.showUnreadBadge();
       });
+  }
+
+  /** Keeps transient chat toasts hidden while full-HUD cinematic suppression is active. */
+  setSuppressed(suppressed: boolean): void {
+    this.suppressed = suppressed;
+    this.visible = !suppressed && Boolean(this.hideTimer);
   }
 
   showMessage(playerName: string, messageText: string) {
@@ -115,7 +122,7 @@ export default class ChatNotification extends Phaser.GameObjects.Container {
     this.player_name.y = -this.background.height + 8;
     this.message_text.y = this.player_name.y + this.player_name.height + 2;
 
-    this.visible = true;
+    this.visible = !this.suppressed;
 
     // Clear previous timer if exists
     if (this.hideTimer) {
@@ -141,6 +148,7 @@ export default class ChatNotification extends Phaser.GameObjects.Container {
     this.chatMessageSubscription?.unsubscribe();
     if (this.hideTimer) {
       this.hideTimer.destroy();
+      this.hideTimer = undefined;
     }
     super.destroy();
   }
