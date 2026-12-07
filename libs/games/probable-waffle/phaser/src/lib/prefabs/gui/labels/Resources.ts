@@ -105,6 +105,10 @@ export default class Resources extends Phaser.GameObjects.Container {
   private visibleEntries = resolveScenarioResourceHudEntries();
   private isMobileLayout = false;
 
+  hasVisibleEntries(): boolean {
+    return this.visibleEntries.length > 0;
+  }
+
   /**
    * Applies scenario-authored visibility while leaving player economy state untouched.
    * Missing policy data deliberately restores the legacy complete HUD.
@@ -115,7 +119,7 @@ export default class Resources extends Phaser.GameObjects.Container {
     for (const child of this.resources_container.list) {
       if (child instanceof Resource) child.setVisible(child.type !== "" && visibleTypes.has(child.type));
     }
-    this.setVisible(this.visibleEntries.length > 0);
+    this.setVisible(this.hasVisibleEntries());
     this.setMobileLayout(this.isMobileLayout);
   }
 
