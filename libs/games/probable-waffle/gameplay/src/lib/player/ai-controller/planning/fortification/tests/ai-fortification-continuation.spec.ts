@@ -9,6 +9,8 @@ import { requireAiTestEntry } from "../../../testing/fixtures/coordination/ai-te
 import { createFortificationPlan, createFortificationPlanWithReason } from "../ai-fortification-plan";
 import type { AiBrainState } from "../../../contracts/state/ai-state-contracts";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { arbitrateAiIntents } from "../../../brain/arbitration/ai-intent-arbiter";
+import { aiDeadline } from "../../../contracts/ai-core-types";
 
 const manager = new AiFortificationManager(profile, () => catalog);
 
@@ -221,6 +223,30 @@ describe("fortification continuation and placement contracts", () => {
     ] });
     expect(renamed?.graph?.budget).toEqual(original?.graph?.budget);
     expect(renamed?.graph?.nodes.find((node) => node.nodeId === repair.nodeId)?.effectId).toBe("effect:repair");
+  });
+
+  it("H-28 admits the actual fortification proposal only after other commitments are funded", () => {
+    const world = observation();
+    const initial = threatenedState();
+    const construct = manager.propose(world, initial).intents.find((intent) => intent.kind === "construct");
+    if (!construct) throw new Error("fortification_construction_missing");
+    const stone = construct.claims.find((claim) => claim.kind === "resource" && claim.resourceType === ResourceType.Stone);
+    if (!stone || stone.kind !== "resource" || stone.amount <= 0) throw new Error("fortification_stone_cost_missing");
+    const state: AiBrainState = { ...initial, reservations: [{
+      claimId: "claim:other-base:stone", subjectKey: `resource:${ResourceType.Stone}`,
+      resourceAmount: 20, ownerPlanId: "plan:other-base", prerequisites: [], createdTick: 0,
+      state: { kind: "provisional", expiresAt: aiDeadline(1000) }
+    }] };
+    const withStock = (available: number) => ({
+      ...world,
+      resources: world.resources.map((ledger) => ledger.resourceType === ResourceType.Stone
+        ? { ...ledger, stockpile: available + 320, reservedUnspent: 100, obligationsDue: 200 } : ledger)
+    });
+    const atCost = arbitrateAiIntents(withStock(stone.amount), state, [construct], [], profile, undefined);
+    const short = arbitrateAiIntents(withStock(stone.amount - 1), state, [construct], [], profile, undefined);
+    expect(atCost.accepted).toContain(construct);
+    expect(short.accepted).not.toContain(construct);
+    expect(short.decisions).toContainEqual(expect.objectContaining({ outcome: "rejected", intent: construct }));
   });
 
   it("WALL-04 preserves requested effect identities and the remaining graph across a JSON save/load boundary", () => {

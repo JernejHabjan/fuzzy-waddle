@@ -166,6 +166,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
           "title": "H-28 retains paid and requested node commitments across bases and a plan rename"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/fortification/tests/ai-fortification-continuation.spec.ts",
+          "title": "H-28 admits the actual fortification proposal only after other commitments are funded"
         }
       ]
     }
