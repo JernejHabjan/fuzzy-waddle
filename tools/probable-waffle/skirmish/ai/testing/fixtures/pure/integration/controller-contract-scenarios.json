@@ -147,8 +147,12 @@
       "coverage": "owner_contract",
       "setup": "Minor visible mobile home raid with a larger available force",
       "expected": "Commit only a bounded local defense rather than every unit",
-      "remaining": ["Authored 30-army/4-raider bands, retained offensive claims and landing integration"],
+      "remaining": ["Applied defense, retained away mission and shared landing with actual effects"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-defense-sizing.spec.ts",
+          "title": "STRAT-02/03 sizes a thirty-unit force for a minor raid and an escalated raid"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-defense-sizing.spec.ts",
           "title": "uses a bounded three-unit response against one mobile home raider"
@@ -164,8 +168,12 @@
       "coverage": "owner_contract",
       "setup": "Escalated multi-unit home pressure",
       "expected": "Increase defenders and keep useful recruitment pressure until defense can fight",
-      "remaining": ["Escalating landed raid during an applied offensive with recall outcomes"],
+      "remaining": ["Continuous escalation and withdrawal with retained offensive ownership, actual ingress, defense and away-objective effects"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-defense-sizing.spec.ts",
+          "title": "STRAT-02/03 sizes a thirty-unit force for a minor raid and an escalated raid"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-defense-sizing.spec.ts",
           "title": "scales defense to visible multi-unit home pressure instead of recalling only a quarter of the army"
