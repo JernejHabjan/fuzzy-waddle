@@ -86,7 +86,14 @@ export class ProbableWaffleCommunicatorService
    * utility events that are broadcast to game instance and other angular services - for example save game
    */
   utilityEvents = new EventEmitter<{
-    name: "save-game" | "save-game-rejected" | "campaign-restore-failed" | "load-game" | "settings" | "chat";
+    name:
+      | "save-game"
+      | "save-game-rejected"
+      | "campaign-restore-failed"
+      | "spectator-catch-up-failed"
+      | "load-game"
+      | "settings"
+      | "chat";
     data?: any;
   }>();
   /**
@@ -274,7 +281,14 @@ export class ProbableWaffleCommunicatorService
     this.utilityEvents.complete();
     this.allScenes.complete();
     this.utilityEvents = new EventEmitter<{
-      name: "save-game" | "save-game-rejected" | "campaign-restore-failed" | "load-game" | "settings" | "chat";
+      name:
+        | "save-game"
+        | "save-game-rejected"
+        | "campaign-restore-failed"
+        | "spectator-catch-up-failed"
+        | "load-game"
+        | "settings"
+        | "chat";
       data?: any;
     }>();
     this.allScenes = new EventEmitter<AllScenesEventData>();

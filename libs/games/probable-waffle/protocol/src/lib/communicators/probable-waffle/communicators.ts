@@ -15,6 +15,7 @@ import type { SelectionGroupData } from "../../game-instance/probable-waffle/com
 import type { ProbableWaffleGameInstanceData } from "../../game-instance/probable-waffle/game-instance";
 import type { ProbableWaffleDoubleSelectionData, ProbableWaffleSelectionData } from "./communicator-game-events";
 import type { CampaignMissionRuntimeState } from "../../probable-waffle/campaign-runtime";
+import type { PlayerScoreData, PlayerScoreSnapshot } from "../../game-instance/probable-waffle/score-data";
 
 export const ProbableWaffleGameCommunicatorTypes = {
   Selection: "selection"
@@ -433,6 +434,9 @@ export interface ProbableWaffleSnapshotData {
    * Keyed by playerNumber so receiver can restore each player independently.
    */
   playerStates: Record<PlayerNumber, ProbableWafflePlayerStateData>;
+  /** Socket-safe score entries and timeline at the captured simulation tick. */
+  scoreData?: [PlayerNumber, PlayerScoreData][];
+  scoreSnapshots?: { timestamp: number; playerScores: [PlayerNumber, PlayerScoreSnapshot][] }[];
   /** Documents the player selection groups member and its declared contract at this boundary. */
   playerSelectionGroups?: Record<PlayerNumber, SelectionGroupData[]>;
   /** Documents the player research member and its declared contract at this boundary. */
@@ -476,7 +480,7 @@ export interface ProbableWaffleSnapshotResponseEvent extends ProbableWaffleCommu
    */
   snapshot: ProbableWaffleSnapshotData;
   /** Documents the reason member and its declared contract at this boundary. */
-  reason?: "reconnect" | "spectator-catch-up" | "desync-correction";
+  reason?: "reconnect" | "spectator-catch-up" | "spectator-final" | "desync-correction";
   /**
    * Short rolling tail of command batches committed after snapshot.tick.
    * This closes the race between host snapshot capture and the reconnecting

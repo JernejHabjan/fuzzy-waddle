@@ -27,7 +27,6 @@ import {
   ProbableWafflePlayerType,
   type ProbableWafflePlayerReconnectedEvent,
   type ProbableWaffleSnapshotResponseEvent,
-  type ProbableWaffleSpectatorDataChangeEvent,
   type ProbableWaffleWebsocketRoomEvent
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProbableWaffleChatService } from "../chat/probable-waffle-chat.service";
@@ -464,13 +463,10 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     return gameInstance?.getPlayerByNumber(playerNumber)?.playerController.data.userId ?? null;
   }
 
-  /** True when this action removes a player or spectator from the game instance. */
+  /** Only player departures can change host authority or terminate a match. */
   private isParticipantLeaving(body: ProbableWaffleCommunicatorEventUnion): boolean {
     if (body.communicator === ProbableWaffleCommunicators.PlayerDataChange) {
       return (body.payload as ProbableWafflePlayerDataChangeEvent).property === "left";
-    }
-    if (body.communicator === ProbableWaffleCommunicators.SpectatorDataChange) {
-      return (body.payload as ProbableWaffleSpectatorDataChangeEvent).property === "left";
     }
     return false;
   }
