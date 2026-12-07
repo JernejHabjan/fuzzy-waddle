@@ -44,12 +44,13 @@ export function evaluateNativeCombat(
   )
     failures.push("combat_attack_started_with_illegal_status_range_or_domain");
   if (id === "FIGHT-01") {
-    const hits = target ? nativeWeaponHits(context, target) : [];
-    if (!hits.some((fact) => fact.tick < 400)) failures.push("combat_initial_favorable_fight_missing");
+    const hits = target ? nativeAppliedWeaponHits(context, target) : [];
     const changeTick = branch === "reinforced" ? 200 : 400;
+    if (!hits.some((fact) => fact.tick < changeTick)) failures.push("combat_initial_favorable_fight_missing");
     const engaged = new Set(hits.filter((hit) => hit.tick < changeTick).map((hit) => hit.damage.initiator?.actorId));
     let regroupAfter = changeTick + 1;
     let regroupBefore = Infinity;
+    let reinforcementSeenSequence = 0;
     if (branch === "reinforced") {
       const reserves = new Set(
         Object.entries(context.roles)
@@ -71,16 +72,23 @@ export function evaluateNativeCombat(
         (frame) =>
           frame.tick > changeTick &&
           frame.decision.input?.observation?.actors.some(
-            (actor) => actor.visibility === "visible" && reserves.has(actor.actorId)
+            (actor) => actor.visibility === "visible" && reserves.has(actor.actorId) &&
+              frame.tacticalBoundary?.actors.some((entry) =>
+                entry.identity.actorId === actor.actorId && entry.identity.alive && entry.visible
+              )
           )
       );
       const pressure = context.facts.find(
         (fact) =>
           fact.kind === "native_damage" &&
-          fact.tick >= (seen?.tick ?? Infinity) &&
+          !!seen && (fact.tick > seen.tick || (fact.tick === seen.tick && fact.sequence > seen.sequence)) &&
           engaged.has(fact.damage.target.actorId) &&
           reserves.has(fact.damage.initiator?.actorId ?? "") &&
-          fact.damage.amount > 0
+          fact.damage.amount > 0 && typeof fact.damage.appliedAmount === "number" &&
+          Number.isFinite(fact.damage.appliedAmount) && fact.damage.appliedAmount > 0 &&
+          fact.damage.damageTick === fact.tick && fact.damage.sceneActive &&
+          fact.damage.targetInCaptureScene && fact.damage.initiatorInCaptureScene &&
+          !fact.damage.snapshotRestoreInProgress
       );
       const prematurePressure = context.facts.some(
         (fact) =>
@@ -92,7 +100,7 @@ export function evaluateNativeCombat(
       );
       if (prematurePressure) failures.push("combat_reinforcements_damaged_the_opening_force_before_arrival");
       if (!moved || !seen || !pressure || !heldFront) failures.push("combat_real_reinforcement_change_missing");
-      if (seen) regroupAfter = seen.tick;
+      if (seen) { regroupAfter = seen.tick; reinforcementSeenSequence = seen.sequence; }
       if (heldFront) regroupBefore = heldFront.tick;
     }
     if (["support_loss", "completed"].includes(branch)) {
@@ -126,7 +134,7 @@ export function evaluateNativeCombat(
     const redirectedAfterCompletion =
       branch === "completed" &&
       nextTarget &&
-      nativeWeaponHits(context, nextTarget, regroupAfter).some(
+      nativeAppliedWeaponHits(context, nextTarget, regroupAfter).some(
         ({ tick, damage }) =>
           tick <= changeTick + 400 &&
           engaged.has(damage.initiator?.actorId) &&
@@ -148,7 +156,8 @@ export function evaluateNativeCombat(
       !redirectedAfterCompletion &&
       !nativeRetreats(context, regroupAfter, branch === "reinforced").some(
         (movement) =>
-          movement.started.tick < regroupBefore && engaged.has(movement.observations[0]?.spatial.source.actorId)
+          movement.started.tick < regroupBefore && movement.started.sequence > reinforcementSeenSequence &&
+          engaged.has(movement.observations[0]?.spatial.source.actorId)
       )
     )
       failures.push(

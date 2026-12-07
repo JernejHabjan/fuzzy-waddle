@@ -645,6 +645,7 @@ it.describe("native weapon hits against building footprints", () => {
         target: { ...actor("target", "SkaduweeWarriorMale", 1), alive: !lethal },
         initiator: actor("attacker", "TivaraMacemanMale", 2),
         amount: 6,
+        appliedAmount: 6,
         damageType: 0,
         healthAfter: lethal ? 0 : 94,
         damageTick: 20
@@ -655,6 +656,14 @@ it.describe("native weapon hits against building footprints", () => {
 
   it("accepts native weapon defeat as completion of a quiet favorable fight before the continuation window", () =>
     expect(evaluateNativeCombat("FIGHT-01", "quiet", quietContext(true))).toEqual([]));
+
+  it("FIGHT-01 rejects a favorable opening without applied damage", () => {
+    const base = quietContext(true);
+    const noApplication = { ...base, facts: base.facts.map((fact) => fact.kind === "native_damage"
+      ? { ...fact, damage: { ...fact.damage, appliedAmount: 0 } } : fact) };
+    expect(evaluateNativeCombat("FIGHT-01", "quiet", noApplication)).toContain("combat_initial_favorable_fight_missing");
+    expect(evaluateNativeCombat("FIGHT-01", "quiet", noApplication)).toContain("combat_favorable_control_did_not_continue_useful_fighting");
+  });
 
   it("still requires continuing useful combat against a surviving quiet control target", () =>
     expect(evaluateNativeCombat("FIGHT-01", "quiet", quietContext(false))).toContain(
