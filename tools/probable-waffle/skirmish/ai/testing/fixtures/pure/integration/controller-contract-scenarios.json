@@ -1017,7 +1017,7 @@
     {
       "scenarioId": "C-03",
       "coverage": "owner_contract",
-      "setup": "Useful composition demand with sufficient and fulfilled commitments",
+      "setup": "Useful composition demand with sufficient and fulfilled commitments, workforce food priority and an existing housing buffer",
       "expected": "Produce useful repeated units and stop when demand is satisfied",
       "remaining": ["Full army growth with simultaneous worker/supply obligations"],
       "tests": [
@@ -1028,6 +1028,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/macro/tests/ai-macro-production.spec.ts",
           "title": "stops production and capacity admission after ready and queued commitments satisfy demand"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/macro/tests/ai-macro-production.spec.ts",
+          "title": "reserves scarce food for workforce recovery before optional reinforcements"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/macro/tests/ai-macro-manager.spec.ts",
+          "title": "does not request housing when the committed supply buffer already exists"
         }
       ]
     },
