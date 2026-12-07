@@ -68,6 +68,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/offense/tests/select-ai-offensive-opportunity.spec.ts",
           "title": "keeps a visible reachable core as the objective while a force just below its local-threat requirement assembles"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/production/tests/ai-production-scenarios-policy.spec.ts",
+          "title": "1: records a missed deadline instead of sliding dates or repeatedly reviving the same objective"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/production/tests/ai-production-scenarios-policy.spec.ts",
+          "title": "2: records a missed deadline instead of sliding dates or repeatedly reviving the same objective"
         }
       ]
     },

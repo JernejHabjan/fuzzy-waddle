@@ -216,7 +216,7 @@ describe.each([FactionType.Tivara, FactionType.Skaduwee])("production policy %s"
     ).toBeUndefined();
   });
 
-  it("records a missed deadline instead of sliding dates or repeatedly reviving the same objective", () => {
+  it(`${faction}: records a missed deadline instead of sliding dates or repeatedly reviving the same objective`, () => {
     const { state, observation, catalog } = fixture();
     const manager = new AiMacroManager(() => catalog);
     const committed = projectAiManagerState(state, [manager.propose(observation, state)]);
