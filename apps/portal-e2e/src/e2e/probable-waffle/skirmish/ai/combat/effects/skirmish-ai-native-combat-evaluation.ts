@@ -398,7 +398,7 @@ export function evaluateNativeCombat(
         )
       )
         failures.push("combat_bounded_alternative_duty_missing");
-      const alternativeHits = nativeWeaponHits(context, undefined, effectStartTick).filter(
+      const alternativeHits = nativeAppliedWeaponHits(context, undefined, effectStartTick).filter(
         (fact) => fact.kind === "native_damage" && fact.damage.target.actorId !== target
       );
       if (!nativeRetreats(context, effectStartTick).length && !alternativeHits.length)

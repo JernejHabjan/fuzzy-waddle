@@ -807,6 +807,22 @@ it.describe("native weapon hits against building footprints", () => {
     );
   });
 
+  it("FIGHT-05 requires applied damage to credit an alternate duty after target loss", () => {
+    const make = (appliedAmount: number) => {
+      const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact), "FrostForge", 1);
+      return {
+        ...base,
+        roles: { "contact-group": "lost-target" },
+        result: { perturbations: [{ id: "loss-contact-group", tick: 5, affectedActorId: "lost-target" }] },
+        frames: base.frames.map((frame) => ({ ...frame, tick: 10, decision: { ...frame.decision, acceptedIntents: [] } }))
+      } as unknown as ReturnType<typeof nativeScenarioContext>;
+    };
+    const failure = "combat_alternative_duty_has_no_native_effect";
+    expect(evaluateNativeCombat("FIGHT-05", "target_loss", make(2))).not.toContain(failure);
+    expect(evaluateNativeCombat("FIGHT-05", "target_loss", make(0))).toContain(failure);
+  });
+
   it("H-24 binds a useful applied hit to a selected actor and the original opportunity", () => {
     const make = (selected: string, appliedAmount: number, target = "target") => {
       const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
