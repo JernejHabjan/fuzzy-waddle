@@ -198,6 +198,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-liveness.spec.ts",
           "title": "keeps a visible strategic raid objective instead of replacing it with a higher-scored fortified core"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "keeps a committed attack focused when a harmless local contact appears"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/strategy/missions/tests/ai-skirmish-defense-sizing.spec.ts",
+          "title": "keeps most of a large army available when a harmless mobile contact approaches home"
         }
       ]
     },
