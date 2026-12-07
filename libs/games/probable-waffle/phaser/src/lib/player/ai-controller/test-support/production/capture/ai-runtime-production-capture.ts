@@ -388,7 +388,6 @@ export class AiRuntimeProductionCapture {
 
   private watchQueue(actor: Phaser.GameObjects.GameObject): void {
     this.combatAuthority?.watch(actor);
-    this.fieldGrowth?.watch(actor);
     this.spatialCapture.watchActor(actor);
     if (this.disposed || actor.scene !== this.scene || this.queueSubscriptions.has(actor)) return;
     const queue = getActorComponent(actor, QueueComponent);
