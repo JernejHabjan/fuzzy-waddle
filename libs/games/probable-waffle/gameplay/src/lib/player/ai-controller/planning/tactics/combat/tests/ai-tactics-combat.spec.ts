@@ -677,6 +677,24 @@ describe("AiTacticsManager", () => {
       })
     );
     expect(relaunch.intents.some((intent) => intent.kind === "attack")).toBe(false);
+    let held = requireValue(relaunch.statePatch?.squadUpdates?.[0], "missing_hold_front_update");
+    const reconsider = requireValue(held.tactics?.nextReconsiderTick, "missing_hold_front_deadline");
+    expect(reconsider).toBeGreaterThan(111);
+    for (const tick of [111, reconsider - 1]) {
+      const waiting = manager.propose(observation([strongFriend, weakEnemy], tick), {
+        ...fixtureState([]), squads: [held]
+      });
+      held = requireValue(waiting.statePatch?.squadUpdates?.[0], "missing_continued_hold_front");
+      expect(held.state).toBe("regroup");
+      expect(held.tactics).toEqual(expect.objectContaining({ script: "hold_front", oscillationCount: 2,
+        nextReconsiderTick: reconsider }));
+      expect(waiting.intents.some((intent) => intent.kind === "attack")).toBe(false);
+    }
+    const afterHold = manager.propose(observation([strongFriend, weakEnemy], reconsider), {
+      ...fixtureState([]), squads: [held]
+    });
+    expect(afterHold.statePatch?.squadUpdates?.[0]?.state).toBe("engage");
+    expect(afterHold.intents).toContainEqual(expect.objectContaining({ kind: "attack", targetActorId: weakEnemy.actorId }));
   });
 
   it("does not relaunch a protected retreat while its active move order is still in flight", () => {

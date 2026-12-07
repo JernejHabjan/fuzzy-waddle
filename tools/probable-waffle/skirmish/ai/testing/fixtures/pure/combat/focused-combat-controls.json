@@ -185,8 +185,8 @@
     {
       "scenarioId": "H-25",
       "coverage": "owner_contract",
-      "setup": "Focused combat decision and causal episode",
-      "expected": "Retain the bound mission, targeting or transport owner assertions",
+      "setup": "Retreat/relaunch history, unchanged hold through the original reconsideration boundary and favorable resumed combat",
+      "expected": "Stop the rapid cycle without renewing the deadline, then permit a new favorable action",
       "remaining": [
         "Changed-force and alternate-route controls with actual endpoint progress"
       ],

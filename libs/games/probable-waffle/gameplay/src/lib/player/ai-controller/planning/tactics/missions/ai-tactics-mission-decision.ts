@@ -293,7 +293,13 @@ export function decideAiTacticalSquad(input: NonNullable<ReturnType<typeof prepa
     !missionExpired &&
     !topologyLost &&
     (localEnemies.length > 0 ? holdCombatRetreat : holdQuietRetreat);
-  const nextState: AiSquadState["state"] = holdRetreat ? "retreat" : proposedState;
+  // A hold-front response owns its original reconsideration window; otherwise the next
+  // decision can immediately undo the anti-oscillation state without any new evidence.
+  const holdOscillation = squad.state === "regroup" && squad.tactics?.script === "hold_front" &&
+    proposedState === "engage" && observation.tick < squad.tactics.nextReconsiderTick &&
+    !urgentHomeDefense && !endangeredMemberThreat && !committedPressure && !missionProgressed &&
+    !missionExpired && !raidAbortRequested && !topologyLost;
+  const nextState: AiSquadState["state"] = holdRetreat ? "retreat" : holdOscillation ? "regroup" : proposedState;
   const nowRetreat = nextState === "retreat";
   const stateReason =
     nextState === "retreat"
@@ -333,8 +339,9 @@ export function decideAiTacticalSquad(input: NonNullable<ReturnType<typeof prepa
                   ? "raid_disengagement_complete"
                   : "mission_completed_or_exhausted"
               : "continue_committed_mission";
-  const oscillationCount =
-    previousRetreat !== nowRetreat && squad.tactics && observation.tick <= squad.tactics.nextReconsiderTick
+  const oscillationCount = holdOscillation
+    ? squad.tactics!.oscillationCount
+    : previousRetreat !== nowRetreat && squad.tactics && observation.tick <= squad.tactics.nextReconsiderTick
       ? squad.tactics.oscillationCount + 1
       : Math.max(0, (squad.tactics?.oscillationCount ?? 0) - 1);
   const script: NonNullable<AiSquadState["tactics"]>["script"] =
