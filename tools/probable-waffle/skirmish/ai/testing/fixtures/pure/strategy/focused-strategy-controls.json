@@ -45,6 +45,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-victory-pressure-scenarios.spec.ts",
           "title": "forms instead of launching into a newly visible superior guard force"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-manager.spec.ts",
+          "title": "FIGHT-01 keeps a quiet defense in defend and regroups an uncertain engagement"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
+          "title": "RAID-02/FIGHT-01/H-25 retreats a losing squad and converts rapid relaunch oscillation to hold-front"
         }
       ]
     },
