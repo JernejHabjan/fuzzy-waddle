@@ -1,5 +1,6 @@
 import { combatActor, fixtureState, manager, observation, squad } from "../../../../testing/fixtures/tactics/ai-tactics-test-fixtures";
 import { selectAiReinforcementFront } from "../ai-tactics-reinforcement-allocation";
+import { estimateAiEngagement } from "../../combat/ai-tactics-combat";
 
 /** Synthetic decision controls: no native path, order application or combat result is implied. */
 function fixture(equal = false) {
@@ -16,6 +17,16 @@ function fixture(equal = false) {
   const actors = [originalA, originalB, ...arrivals, important, minor];
   return { important, minor, arrivals, squads, world: observation(actors), actorById: new Map(actors.map((actor) => [actor.actorId, actor])) };
 }
+
+it("STRAT-13 distinguishes unequal observed front risks for the same friendly force", () => {
+  const defender = combatActor("defender", "self", 0, "ground", 1000, { damage: 10 });
+  const light = combatActor("threat", "enemy", 3, "ground", 1000, { damage: 2 });
+  const severe = combatActor("threat", "enemy", 3, "ground", 1000, { damage: 30 });
+  const lightEstimate = estimateAiEngagement([defender], [light], 64);
+  const severeEstimate = estimateAiEngagement([defender], [severe], 64);
+  expect(lightEstimate.confidencePermille).toBe(1000);
+  expect(severeEstimate.predictedFriendlyLossPermille).toBeGreaterThan(lightEstimate.predictedFriendlyLossPermille);
+});
 
 it("FIGHT-03 allocates by observed target value while retaining both original fronts", () => {
   const f = fixture();

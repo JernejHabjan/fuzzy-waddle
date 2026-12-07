@@ -265,6 +265,10 @@
         },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
+          "title": "STRAT-13 distinguishes unequal observed front risks for the same friendly force"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
           "title": "FIGHT-03 allocates by observed target value while retaining both original fronts"
         },
         {
