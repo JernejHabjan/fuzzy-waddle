@@ -5,6 +5,7 @@ import type { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { nativeAppliedWeaponHits, nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
 import { evaluateNativeSupport } from "./skirmish-ai-native-support-evaluation";
+import { evaluateNativeMissionRecovery } from "../missions/skirmish-ai-native-mission-recovery-evaluation";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
@@ -804,6 +805,26 @@ it.describe("native weapon hits against building footprints", () => {
     expect(evaluateNativeCombat("FIGHT-05", "stun", withDamage(2))).not.toContain(
       "combat_no_useful_recovery_after_native_status_expiry"
     );
+  });
+
+  it("H-24 binds a useful applied hit to a selected actor and the original opportunity", () => {
+    const make = (selected: string, appliedAmount: number, target = "target") => {
+      const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact), "FrostForge", 1);
+      const first = base.frames[0]!;
+      return {
+        ...base,
+        roles: { "mission-target": target },
+        frames: [{ ...first, tick: 10, decision: { ...first.decision,
+          acceptedIntents: [{ kind: "attack", actorIds: [selected], targetActorId: target }]
+        } }]
+      } as unknown as ReturnType<typeof nativeScenarioContext>;
+    };
+    const failure = "recovery_uncertain_force_did_not_reach_and_contest_opportunity";
+    expect(evaluateNativeMissionRecovery("H-24", "opportunity", make("attacker", 2))).not.toContain(failure);
+    expect(evaluateNativeMissionRecovery("H-24", "opportunity", make("other", 2))).toContain(failure);
+    expect(evaluateNativeMissionRecovery("H-24", "opportunity", make("attacker", 0))).toContain(failure);
+    expect(evaluateNativeMissionRecovery("H-24", "opportunity", make("attacker", 2, "other"))).toContain(failure);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {

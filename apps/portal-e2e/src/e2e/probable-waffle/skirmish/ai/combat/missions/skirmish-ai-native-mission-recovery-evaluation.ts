@@ -1,5 +1,5 @@
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
-import { nativeRetainedActor, nativeRetreats, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits, nativeRetainedActor, nativeRetreats, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
 import { nativePaidMissionOutputs } from "./skirmish-ai-native-mission-evidence";
 import { nativeScoutTrips } from "../../evaluation/controls/skirmish-ai-native-scouting-evaluation";
 
@@ -58,7 +58,14 @@ function uncertaintyFailures(branch: string, context: ReturnType<typeof nativeSc
       );
     if (!trips.some((trip) => trip.selectedTick <= 400) || !discovery || discovery.tick > 400)
       failures.push("recovery_uncertain_force_has_no_bounded_native_information_gain");
-  } else if (!nativeWeaponHits(context, target).some((fact) => fact.tick <= 400))
+  } else if (!target || !nativeAppliedWeaponHits(context, target).some((fact) =>
+    fact.tick <= 400 && context.frames.some((frame) =>
+      frame.tick <= fact.tick && frame.decision.acceptedIntents.some((intent) =>
+        (intent.kind === "move" || (intent.kind === "attack" && intent.targetActorId === target)) &&
+        intent.actorIds.includes(fact.damage.initiator!.actorId!)
+      )
+    )
+  ))
     failures.push("recovery_uncertain_force_did_not_reach_and_contest_opportunity");
   return failures;
 }
