@@ -13,10 +13,10 @@
     {
       "scenarioId": "STRAT-01",
       "coverage": "owner_contract",
-      "setup": "Focused strategic decision and matched evidence controls",
+      "setup": "Matched 200-resource local, quiet and remembered observations with competing authored economy and defense claims",
       "expected": "Retain the bound strategic policy and mission assertions",
       "remaining": [
-        "Applied defense, protected work and paid quiet economy with earned income"
+        "Applied defense, protected work and definition-priced quiet construction with earned income"
       ],
       "tests": [
         {
@@ -26,6 +26,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-pressure-strategy-scenarios.spec.ts",
           "title": "diverts the 200-resource budget only for a visible local threat and resumes growth after pressure"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/strategy/tests/ai-pressure-strategy-scenarios.spec.ts",
+          "title": "STRAT-01 applies the paired posture to competing affordable spending claims"
         }
       ]
     },
