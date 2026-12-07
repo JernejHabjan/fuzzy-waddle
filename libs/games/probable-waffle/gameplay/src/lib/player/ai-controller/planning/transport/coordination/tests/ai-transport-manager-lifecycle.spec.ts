@@ -1,6 +1,8 @@
-import { FactionType, ObjectNames, ProbableWaffleAiDifficulty } from "@fuzzy-waddle/probable-waffle-protocol";
+import { FactionType, ObjectNames, ProbableWaffleAiDifficulty, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
 import { aiTransportReleasedClaimIds } from "../../../../brain/arbitration/ai-transport-released-claims";
+import { proposeAiOpening } from "../../../production/opening/ai-opening-proposal";
+import { proposeAiGeneralGathering } from "../../../economy/gathering/ai-general-gathering-proposal";
 import { aiDeadline } from "../../../../contracts/ai-core-types";
 import type { AiBrainState } from "../../../../contracts/state/ai-state-contracts";
 import { createAiProfileConfig } from "../../../../profiles/ai-profile-defaults";
@@ -168,6 +170,38 @@ describe("AiTransportManager CommonBoat lifecycle", () => {
     expect([...aiTransportReleasedClaimIds({ ...state, reservations })].sort()).toEqual([
       "claim:transport:boat-1", "claim:transport:guard-1", "claim:transport:worker-1"
     ]);
+
+    // A later economy decision can use the original landed passenger once the brain releases its lease.
+    const landedWorker = unloaded.find((entry) => entry.actorId === "worker-1");
+    if (!landedWorker) throw new Error("landed_worker_missing");
+    const worker = { ...landedWorker, activeOrder: { status: "known" as const, value: null, observedTick: 32 } };
+    const source = {
+      ...actor("island-tree", ObjectNames.Tree1, toNodeId, 4), owner: null,
+      relation: "neutral" as const, visibility: "visible" as const,
+      resourceState: { status: "known" as const, observedTick: 32, value: {
+        resourceType: ResourceType.Wood,
+        available: { status: "known" as const, value: 100, observedTick: 32 },
+        carried: { status: "unknown" as const, reason: "not_observed" as const },
+        growthReadyTick: { status: "unknown" as const, reason: "not_supported" as const },
+        serviceCapacity: { status: "known" as const, value: 1, observedTick: 32 }
+      } }
+    };
+    const gatherCatalog = { ...catalog, entries: [...catalog.entries, {
+      ...catalog.entries[0]!, capabilityId: "landed-worker", sourceObjectName: ObjectNames.TivaraWorker,
+      movementDomains: ["ground" as const], cargoCapacity: null, gathers: [ResourceType.Wood]
+    }] };
+    const economyWorld = observation([worker, source], 32);
+    const onlyTransportLeases = reservations.filter((claim) => claim.claimId.startsWith("claim:transport:"));
+    const beforeRelease = { ...state, reservations: onlyTransportLeases };
+    const releasedIds = aiTransportReleasedClaimIds(beforeRelease);
+    const afterRelease = { ...beforeRelease, reservations: onlyTransportLeases.filter((claim) => !releasedIds.has(claim.claimId)) };
+    const gather = (candidate: AiBrainState) => {
+      const opening = proposeAiOpening(economyWorld, candidate, gatherCatalog);
+      return proposeAiGeneralGathering(economyWorld, candidate, gatherCatalog, [worker], [], opening.reservedActorIds, 0);
+    };
+    expect(gather(beforeRelease)).toBeNull();
+    expect(gather(afterRelease)).toMatchObject({ kind: "assign_gatherers", actorIds: ["worker-1"], sourceActorId: "island-tree" });
+    expect(gather({ ...afterRelease, reservations: [reservations.find((claim) => claim.claimId === "claim:foreign")!] })).toBeNull();
 
     const next = createAiTransportPlan({
       planId: "transport:next", routeRequest, route, tick: 32, missionKind: "army_transfer", estimatedTravelTicks: 40,
