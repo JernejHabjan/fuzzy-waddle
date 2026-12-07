@@ -22,6 +22,8 @@ export class AnimationActorComponent {
   private currentAnimation: string | null = null;
   private currentDirection: IsoDirection;
   private isAnimating: boolean = false;
+  private currentAnimationReturnToIdle: boolean = false;
+  private activeCompleteHandler?: () => void;
   private directionChangedSubscription?: Subscription;
 
   constructor(
@@ -60,7 +62,10 @@ export class AnimationActorComponent {
 
     // Restart current animation with new definition if one was playing
     if (this.currentAnimation && this.isAnimating) {
-      this.playAnimation(this.currentAnimation, { forceRestart: true });
+      this.playAnimation(this.currentAnimation, {
+        forceRestart: true,
+        returnToIdle: this.currentAnimationReturnToIdle
+      });
     }
   }
 
@@ -103,7 +108,10 @@ export class AnimationActorComponent {
     this.currentDirection = direction;
     // If there's a current animation playing, update it with the new direction
     if (this.currentAnimation && this.sprite) {
-      this.playAnimation(this.currentAnimation, { forceRestart: true });
+      this.playAnimation(this.currentAnimation, {
+        forceRestart: true,
+        returnToIdle: this.currentAnimationReturnToIdle
+      });
     }
   }
 
@@ -168,15 +176,13 @@ export class AnimationActorComponent {
       return;
     }
 
-    if (!animationOptions) {
-      animationOptions = {
-        forceRestart: false
-      } satisfies AnimationOptions;
-    }
+    const requestedOptions: AnimationOptions = animationOptions ?? {
+      forceRestart: false
+    };
 
     // Check if a variant is requested and exists
     let effectiveDef = animationDef;
-    const variantDef = animationOptions.variant && animationDef.variants?.[animationOptions.variant];
+    const variantDef = requestedOptions.variant && animationDef.variants?.[requestedOptions.variant];
     if (variantDef) {
       // If variant is a string, create a temporary definition with that key
       if (typeof variantDef === "string") {
@@ -188,11 +194,13 @@ export class AnimationActorComponent {
     }
 
     // Don't restart the animation if it's already playing unless forced
-    if (!animationOptions.forceRestart && this.currentAnimation === type && this.sprite.anims.isPlaying) {
+    if (!requestedOptions.forceRestart && this.currentAnimation === type && this.sprite.anims.isPlaying) {
       return;
     }
 
+    const shouldReturnToIdle = requestedOptions.returnToIdle ?? oneTimeAnimations.includes(type as AnimationType);
     this.currentAnimation = type;
+    this.currentAnimationReturnToIdle = shouldReturnToIdle;
 
     const config: Phaser.Types.Animations.PlayAnimationConfig = {
       key: effectiveDef.key
@@ -206,9 +214,17 @@ export class AnimationActorComponent {
       config.repeat = effectiveDef.repeat;
     }
 
-    if (animationOptions.repeat !== undefined) {
+    if (requestedOptions.repeat !== undefined) {
       // Override the repeat value if provided in animationOptions
-      config.repeat = animationOptions.repeat;
+      config.repeat = requestedOptions.repeat;
+    } else if (shouldReturnToIdle && config.repeat === undefined) {
+      // Exported sprite animations often specify repeat: -1; force one cycle so animationcomplete fires.
+      config.repeat = 0;
+    }
+
+    if (this.activeCompleteHandler) {
+      this.sprite.off("animationcomplete", this.activeCompleteHandler);
+      this.activeCompleteHandler = undefined;
     }
 
     // Mirroring is owned by the animation definition so changing to a non-mirrored anim always clears it.
@@ -217,19 +233,25 @@ export class AnimationActorComponent {
     this.sprite.play(config);
 
     // Handle animation completion
-    this.sprite.once("animationcomplete", () => {
+    const onCompleteCallback = requestedOptions.onComplete;
+    const completeHandler = () => {
+      if (this.activeCompleteHandler === completeHandler) {
+        this.activeCompleteHandler = undefined;
+      }
       this.isAnimating = false;
 
-      animationOptions?.onComplete?.();
+      onCompleteCallback?.();
 
-      // If this was a one-time animation like attack, return to idle
-      if (oneTimeAnimations.includes(type as AnimationType)) {
+      // Return one-time / returnToIdle clips to Idle without forwarding their repeat or onComplete options.
+      if (shouldReturnToIdle) {
         const healthComponent = getActorComponent(this.gameObject, HealthComponent);
         if (this.gameObject && this.gameObject.scene && (!healthComponent || !healthComponent.killed)) {
-          this.playAnimation(AnimationType.Idle, animationOptions);
+          this.playAnimation(AnimationType.Idle);
         }
       }
-    });
+    };
+    this.activeCompleteHandler = completeHandler;
+    this.sprite.once("animationcomplete", completeHandler);
   }
 
   private mapOrderTypeToAnimationType(orderType: OrderType): AnimationType | string | null {
@@ -294,5 +316,9 @@ export class AnimationActorComponent {
 
   private destroy() {
     this.directionChangedSubscription?.unsubscribe();
+    if (this.activeCompleteHandler && this.sprite) {
+      this.sprite.off("animationcomplete", this.activeCompleteHandler);
+      this.activeCompleteHandler = undefined;
+    }
   }
 }

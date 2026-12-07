@@ -21,7 +21,8 @@ export class SkirmishComponent implements OnInit {
     await this.gameInstanceClientService.createGameInstance(
       "Skirmish",
       ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.Skirmish
+      ProbableWaffleGameInstanceType.Skirmish,
+      { localOnly: true }
     );
     await this.gameInstanceClientService.addSelfAsPlayer();
     await this.gameInstanceClientService.addAiPlayer();

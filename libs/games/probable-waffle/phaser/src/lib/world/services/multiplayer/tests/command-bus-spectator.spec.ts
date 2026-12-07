@@ -73,3 +73,13 @@ it("keeps replays read-only for a spectator host", () => {
 
   bus.destroy();
 });
+
+it("blocks personal input during the defeat choice while allowing the host's AI", () => {
+  const scene = commandBusTestScene();
+  Object.defineProperties(scene, { isHost: { value: true }, isSpectator: { value: false } });
+  scene.baseGameData.inputRevoked = true;
+  const bus = new CommandBusService(scene);
+  expect(bus.dispatch(input).status).toBe("rejected");
+  expect(bus.dispatchAi(input, correlation).status).toBe("dispatched");
+  bus.destroy();
+});

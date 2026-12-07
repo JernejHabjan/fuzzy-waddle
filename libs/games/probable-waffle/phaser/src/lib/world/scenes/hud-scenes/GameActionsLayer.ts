@@ -467,6 +467,7 @@ export default class GameActionsLayer extends ProbableWaffleScene {
 
   private handleLoadGame() {
     this.game_action_load.once("game-load", () => {
+      if (this.isSpectator || this.baseGameData.inputRevoked) return;
       this.communicator.utilityEvents.emit({ name: "load-game" });
       this.destroySelf();
     });
@@ -544,11 +545,11 @@ export default class GameActionsLayer extends ProbableWaffleScene {
   }
 
   private get isVisibleLoadButton() {
-    return !this.isReplay;
+    return !this.isReplay && !this.isSpectator;
   }
 
   private get isVisibleRestartButton() {
-    return !this.isReplay;
+    return !this.isReplay && !this.isSpectator;
   }
 
   private handleButtonVisibility() {

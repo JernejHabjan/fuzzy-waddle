@@ -104,6 +104,10 @@ export enum ObjectNames {
   Stairs = "Stairs",
   WatchTower = "WatchTower",
   Wall = "Wall",
+  WoodenStairs = "WoodenStairs",
+  WoodenTower = "WoodenTower",
+  WoodenWall = "WoodenWall",
+  WoodenGate = "WoodenGate",
   // Resources
   Minerals = "Minerals",
   StonePile = "StonePile",

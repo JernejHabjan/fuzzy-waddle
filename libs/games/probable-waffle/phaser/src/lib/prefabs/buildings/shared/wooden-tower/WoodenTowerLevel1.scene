@@ -1,0 +1,72 @@
+{
+    "id": "a1c8e210-4b11-4f92-9c01-100000000005",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 128,
+        "borderHeight": 240
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "a1c8e210-4b11-4f92-9c01-100000000006",
+            "label": "container_1",
+            "x": 64,
+            "y": 211,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "a1c8e210-4b11-4f92-9c01-100000000007",
+                    "label": "withRoofBase",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "8 68 64 38 120 68 120 210 64 240 8 210",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_tower/wooden_tower_with_roof_base.png"
+                    },
+                    "originY": 0.879
+                },
+                {
+                    "type": "Image",
+                    "id": "a1c8e210-4b11-4f92-9c01-100000000008",
+                    "label": "onlyRoof",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_tower/wooden_tower_with_roof_only_roof.png"
+                    },
+                    "originY": 0.879
+                },
+                {
+                    "type": "Image",
+                    "id": "a1c8e210-4b11-4f92-9c01-100000000009",
+                    "label": "withoutRoof",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "8 68 64 38 120 68 120 210 64 240 8 210",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_tower/wooden_tower_without_roof.png"
+                    },
+                    "originY": 0.879,
+                    "visible": false
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}
