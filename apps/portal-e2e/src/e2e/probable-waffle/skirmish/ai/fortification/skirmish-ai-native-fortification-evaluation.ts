@@ -11,7 +11,7 @@ import {
 import { evaluateNativeWallApproach } from "./skirmish-ai-native-wall-approach";
 import { nativeFortificationBudgetFailures } from "./skirmish-ai-native-fortification-budget";
 
-import { nativeWallFinalPassageFailures } from "./skirmish-ai-wall-final-passage";
+import { nativeAppliedWallPrefixes, nativeWallPrefixPassageFailures } from "./skirmish-ai-wall-prefix-passage";
 
 /** Real paid prefixes, friendly passage, hostile access and occupied compatible firing stay separate obligations. */
 export function evaluateNativeFortification(
@@ -86,33 +86,15 @@ export function evaluateNativeFortification(
         );
       if (!hostileStaging) failures.push("fortification_opening_hostile_access_not_physically_proven_before_wall");
     }
-    // For WALL-02, stairs may complete well before the wall begins. Measure passage between
-    // paid Wall prefixes so the worker can prove access while the actual perimeter is changing;
-    // native clearance snapshots still check every later placement prefix.
-    const transitPrefixes =
-      id === "WALL-02" ? nodes.filter((node) => node.value.site.canonicalObjectName === "Wall") : nodes;
-    const finalPrefixTick = transitPrefixes.at(-1)?.completionTick ?? Infinity;
-    const finalRoles = branch === "worker" ? ["worker-transit"] : branch === "army" ? ["army-transit"] :
+    const wallPrefixes = nativeAppliedWallPrefixes(context.capture?.facts ?? []);
+    const roles = branch === "worker" ? ["worker-transit"] : branch === "army" ? ["army-transit"] :
       branch === "concurrent" ? ["worker-transit", "army-transit"] : branch === "enemy_opening" ? ["hostile-transit"] : [];
-    for (const role of finalRoles)
-      failures.push(...nativeWallFinalPassageFailures(context, preset, role, finalPrefixTick, role === "hostile-transit"));
-    for (const [index, node] of transitPrefixes.slice(0, 1).entries()) {
-      const after = node.completionTick;
-      const through = transitPrefixes[index + 1]?.completionTick ?? context.capture?.frontiers?.latestTick ?? 0;
-      for (const role of transitRoles ?? ["worker-transit", "army-transit"]) {
-        if (role === "army-transit" && index > 0) continue;
-        const commands =
-          preset.controls?.filter(
-            (control) => control.producerFixtureActorId === role && control.applicationTick < through
-          ) ?? [];
-        if (
-          !capture ||
-          !commands.some((control) => {
-            const arrivalTick = runtimeControlTransitArrivalTick(capture, control.id, through);
-            return arrivalTick !== undefined && arrivalTick > after;
-          })
-        )
-          failures.push(`fortification_prefix_has_no_physical_friendly_clearance:${index}:${role}`);
+    if (!wallPrefixes.length) failures.push("fortification_opening_applied_wall_prefix_missing");
+    for (const [index, prefix] of wallPrefixes.entries()) {
+      const nextTick = wallPrefixes[index + 1]?.tick;
+      for (const role of roles) {
+        const gaps = nativeWallPrefixPassageFailures(context, preset, role, prefix.tick, role === "hostile-transit", nextTick);
+        failures.push(...gaps.map((gap) => `${gap}:prefix-${index}`));
       }
     }
   }
