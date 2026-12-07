@@ -1,7 +1,7 @@
 import type { nativeScenarioContext } from "../contracts/skirmish-ai-native-scenario-context";
 import type { AiRuntimeMovement } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/navigation/controls/ai-runtime-movement";
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
-import { nativeWeaponHits } from "../combat/effects/skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits } from "../combat/effects/skirmish-ai-native-combat-effects";
 import { nativePaidMissionOutputs } from "../combat/missions/skirmish-ai-native-mission-evidence";
 import {
   nativeRecoveryCommonFailures,
@@ -110,15 +110,18 @@ function healthyWorkFailures(branch: string, context: ReturnType<typeof nativeSc
   return failures;
 }
 
-/** The authored pending/error seam must actually intercept; nearby native defense has to execute during that fixed fault. */
-function optionalQueryFailures(branch: string, context: ReturnType<typeof nativeScenarioContext>) {
-  const failures: string[] = [],
-    end = branch === "pending" ? 1001 : 600;
-  const actorId = context.role("army-0");
+/** Bind the fault and the applied local combat effects to the exact fixture actors. */
+export function nativeH19LocalDefenseFailures(
+  context: ReturnType<typeof nativeScenarioContext>,
+  end: number
+): string[] {
+  const failures: string[] = [];
   const fault = context.result.perturbations.find(
-    (event) => event.id === "optional-query-outage" && event.affectedActorId === actorId
+    (event) => event.id === "optional-query-outage" && event.affectedActorId === context.role("army-0")
   );
-  const defense = nativeWeaponHits(context, context.role("local-attacker"), 200).find((fact) => fact.tick <= end);
+  const defense = nativeAppliedWeaponHits(context, context.role("local-attacker"), 200).find(
+    (fact) => fact.damage.initiator?.actorId === context.role("army-1") && fact.tick <= end
+  );
   if (!fault || !defense || fault.tick >= defense.tick)
     failures.push("recovery_local_defense_not_effective_during_optional_query_fault");
   if (
@@ -126,11 +129,25 @@ function optionalQueryFailures(branch: string, context: ReturnType<typeof native
       (fact) =>
         fact.kind === "native_damage" &&
         fact.damage.initiator?.actorId === context.role("local-attacker") &&
+        fact.damage.initiator.playerNumber === 1 &&
         fact.damage.target.actorId === context.role("worker-0") &&
-        fact.tick <= end
+        fault !== undefined && fact.tick > fault.tick && fact.tick >= 200 && fact.tick <= end &&
+        fact.damage.damageTick === fact.tick &&
+        fact.damage.amount > 0 && typeof fact.damage.appliedAmount === "number" &&
+        Number.isFinite(fact.damage.appliedAmount) && fact.damage.appliedAmount > 0 &&
+        fact.damage.sceneActive && fact.damage.targetInCaptureScene && fact.damage.initiatorInCaptureScene &&
+        !fact.damage.snapshotRestoreInProgress
     )
   )
     failures.push("recovery_real_local_attack_premise_missing");
+  return failures;
+}
+
+/** The authored pending/error seam must actually intercept; nearby native defense has to execute during that fixed fault. */
+function optionalQueryFailures(branch: string, context: ReturnType<typeof nativeScenarioContext>) {
+  const end = branch === "pending" ? 1001 : 600;
+  const failures = nativeH19LocalDefenseFailures(context, end);
+  const actorId = context.role("army-0");
   const original = context.facts.find(
     (fact) =>
       fact.kind === "spatial_authority" &&
