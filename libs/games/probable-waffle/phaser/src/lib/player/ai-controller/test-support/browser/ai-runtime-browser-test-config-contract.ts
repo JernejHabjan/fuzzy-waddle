@@ -28,6 +28,8 @@ export interface AiRuntimeBrowserTestConfig {
   readonly captureCombat?: true;
   /** Decision-boundary tactical facts without subscribing to every combat event. */
   readonly captureTactics?: true;
+  /** First native growth on newly placed fields, including actual assigned tender identity. */
+  readonly captureFieldGrowth?: true;
   readonly presetWorld?: AiRuntimePresetWorld;
 }
 

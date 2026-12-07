@@ -42,6 +42,14 @@ describe("runtime preset neutral source validation", () => {
     expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureTactics: true, captureMovementOnly: true })).toBe(false);
   });
 
+  it("requires full production capture for field growth diagnostics", () => {
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureFieldGrowth: true })).toBe(true);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureFieldGrowth: true })).toBe(false);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureFieldGrowth: false })).toBe(false);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureFieldGrowth: true,
+      captureMovementOnly: true })).toBe(false);
+  });
+
   it("requires explicit capture for owned placement-route declarations", () => {
     const scoped = { ...config, captureProduction: true, presetWorld: { ...config.presetWorld,
       actors: [{ ...neutralSource, owner: 2 }], protectedRoutes: [{

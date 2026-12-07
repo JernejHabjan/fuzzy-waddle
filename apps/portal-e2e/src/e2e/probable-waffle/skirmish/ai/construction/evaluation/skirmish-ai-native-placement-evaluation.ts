@@ -2,7 +2,7 @@ import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-s
 import type { RuntimePresetWorld } from "../../setup/skirmish-ai-runtime-preset-world";
 import { nativeCompletedPlacements, nativeInitialFieldSites } from "./skirmish-ai-native-construction-evidence";
 import { evaluateRuntimePlacementPrefixes } from "./skirmish-ai-placement-prefix-evaluation";
-import { evaluateFieldPlacementWorld } from "./skirmish-ai-field-placement-evaluation";
+import { evaluateFieldPlacementWorld, nativeFieldGrowthAfterCompletion } from "./skirmish-ai-field-placement-evaluation";
 import { hasNativeFieldFoodDelivery } from "../../economy/policy/skirmish-ai-field-food-delivery";
 import { runtimeControlTransitFailures } from "../../navigation/skirmish-ai-runtime-control-transit";
 import { isWithinObservedGroundWeaponRange } from "../../combat/effects/skirmish-ai-native-weapon-range";
@@ -48,6 +48,11 @@ export function evaluateNativePlacement(
   if (id === "PLACE-02") {
     const fields = placed.filter((placement) => placement.value.site.canonicalObjectName === "Field");
     const first = fields[0];
+    const growth = first && context.capture
+      ? nativeFieldGrowthAfterCompletion(context.capture.facts, first.siteId, first.completionSequence, context.capture.playerNumber)
+      : undefined;
+    if (branch !== "both_exposed" && !growth)
+      failures.push("placement_selected_field_has_no_native_assigned_tender_growth");
     if (
       branch !== "both_exposed" &&
       (!first ||
@@ -57,7 +62,7 @@ export function evaluateNativePlacement(
           first.siteId,
           first.completionTick,
           context.capture.playerNumber,
-          first.completionSequence
+          growth?.sequence ?? first.completionSequence
         ))
     )
       failures.push("placement_selected_field_has_no_native_first_harvest");

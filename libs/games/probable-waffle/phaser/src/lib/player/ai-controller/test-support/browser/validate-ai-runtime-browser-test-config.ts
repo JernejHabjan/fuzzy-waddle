@@ -28,6 +28,7 @@ export function isAiRuntimeBrowserTestConfig(value: unknown): value is AiRuntime
       "captureProduction",
       "captureCombat",
       "captureTactics",
+      "captureFieldGrowth",
       "captureMovementOnly"
     ])
   ) {
@@ -48,6 +49,9 @@ export function isAiRuntimeBrowserTestConfig(value: unknown): value is AiRuntime
       (value["captureMovementOnly"] === true && value["captureProduction"] === true)) &&
     (value["captureCombat"] === undefined ||
       (value["captureCombat"] === true && value["captureProduction"] === true)) &&
+    (value["captureFieldGrowth"] === undefined ||
+      (value["captureFieldGrowth"] === true && value["captureProduction"] === true &&
+        value["captureMovementOnly"] !== true)) &&
     (value["captureTactics"] === undefined ||
       (value["captureTactics"] === true &&
         value["captureProduction"] === true &&

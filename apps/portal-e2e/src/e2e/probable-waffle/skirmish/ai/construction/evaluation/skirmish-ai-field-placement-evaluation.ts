@@ -29,6 +29,23 @@ export function nativeFieldPaidLifecycleOrdered(
   );
 }
 
+/** First actual growth must retain the paid field and a live assigned owner, after completion. */
+export function nativeFieldGrowthAfterCompletion(
+  facts: readonly AiRuntimeProductionFact[], siteId: string, completionSequence: number, owner: number
+) {
+  return facts.find((fact) =>
+    fact.kind === "field_growth" && fact.sequence > completionSequence && fact.playerNumber === owner &&
+    fact.growth.field.actorId === siteId && fact.growth.field.playerNumber === owner &&
+    fact.growth.field.active && fact.growth.field.alive && fact.growth.field.indexed && fact.growth.field.finished &&
+    fact.growth.sceneActive && !fact.growth.snapshotRestoreInProgress &&
+    Number.isFinite(fact.growth.before) && Number.isFinite(fact.growth.after) &&
+    fact.growth.before >= 0 && fact.growth.after <= 100 && fact.growth.after > fact.growth.before &&
+    fact.growth.tenders.some((tender) =>
+      !!tender.actorId && tender.playerNumber === owner && tender.active && tender.alive && tender.indexed
+    )
+  );
+}
+
 /** Safe-room owner outcome: native new fields, reserved-space exclusion and actual crop-to-food delivery. */
 export function evaluateFieldPlacementWorld(
   result: Pick<RuntimeVariantResult, "productionPreset" | "productionCapture" | "presetCreatedActorIds">,
@@ -158,7 +175,11 @@ export function evaluateFieldPlacementWorld(
   )
     failures.push("new_fields_have_no_aligned_row_or_column");
   for (const field of proofFields) {
-    if (!hasNativeFieldFoodDelivery(facts, field.id, field.completedAt, capture.playerNumber, field.completionSequence)) {
+    const growth = nativeFieldGrowthAfterCompletion(facts, field.id, field.completionSequence, capture.playerNumber);
+    if (!growth) failures.push(`new_field_has_no_native_assigned_tender_growth:${field.id}`);
+    if (!hasNativeFieldFoodDelivery(
+      facts, field.id, field.completedAt, capture.playerNumber, growth?.sequence ?? field.completionSequence
+    )) {
       failures.push(`new_field_has_no_native_delivered_food:${field.id}`);
     }
   }

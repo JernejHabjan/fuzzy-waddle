@@ -46,6 +46,8 @@ import { AiRuntimeProductionProofCapture } from "./ai-runtime-production-proof-c
 import { AiRuntimeProductionQueueCapture } from "../queues/ai-runtime-production-queue-capture";
 import type { AiRuntimeProtectedRoute } from "../../navigation/controls/ai-runtime-protected-route";
 
+import { AiRuntimeFieldGrowthCapture } from "../field/ai-runtime-field-growth-capture";
+
 const MAX_SNAPSHOTS = 256;
 
 /** Test-owned passive subscriptions. It retains callback order and actual money without inferring refund attribution. */
@@ -73,13 +75,15 @@ export class AiRuntimeProductionCapture {
   private queueAuthority?: AiRuntimeProductionQueueCapture;
   private worldAuthority?: AiRuntimeProductionWorldCapture;
   private combatAuthority?: AiRuntimeCombatCapture;
+  private fieldGrowth?: AiRuntimeFieldGrowthCapture;
 
   constructor(
     private readonly scene: ProbableWaffleScene,
     intervals: readonly AiRuntimeResourceServiceInterval[] = [],
     protectedRoutes: readonly AiRuntimeProtectedRoute[] = [],
     captureCombat = false,
-    captureTactics = captureCombat
+    captureTactics = captureCombat,
+    captureFieldGrowth = false
   ) {
     const ticks = getSceneService(scene, SimulationTickService);
     const bus = getSceneService(scene, CommandBusService);
@@ -119,6 +123,10 @@ export class AiRuntimeProductionCapture {
       );
       if (captureCombat) this.combatAuthority = new AiRuntimeCombatCapture(scene, (player, operation) =>
         this.append({ ...this.boundary(player), kind: "native_combat", operation }), this.resourceCoverage.lose);
+      if (captureFieldGrowth) this.fieldGrowth = new AiRuntimeFieldGrowthCapture(
+        scene, (player, growth) => this.append({ ...this.boundary(player), kind: "field_growth", growth }),
+        this.resourceCoverage.lose
+      );
       this.initialConstruction = captureAiRuntimeInitialConstruction(scene, initialActors, this.startedTick);
       this.spatialCapture = new AiRuntimeProductionSpatialCapture(
         scene,
@@ -126,6 +134,11 @@ export class AiRuntimeProductionCapture {
         (playerNumber, spatial) => {
           if (spatial.kind === "placement" && spatial.site.actorId && spatial.legal) {
             this.unspentClaims.observePlacement(spatial.command, spatial.site.actorId);
+            if (this.fieldGrowth && spatial.site.canonicalObjectName === "Field") {
+              const actor = index.getActorById(spatial.site.actorId);
+              if (actor) this.fieldGrowth.track(actor);
+              else this.resourceCoverage.lose("field_growth_placed_actor_missing");
+            }
           }
           this.append({ ...this.boundary(playerNumber), kind: "spatial_authority", spatial });
         },
@@ -175,6 +188,7 @@ export class AiRuntimeProductionCapture {
         watchQueue: (actor) => this.watchQueue(actor),
         unwatchActor: (actor) => {
           this.combatAuthority?.unwatch(actor);
+          this.fieldGrowth?.unwatch(actor);
           this.queueSubscriptions.get(actor)?.unsubscribe();
           this.queueSubscriptions.delete(actor);
           this.spatialCapture.unwatchActor(actor);
@@ -342,6 +356,7 @@ export class AiRuntimeProductionCapture {
     this.queueAuthority?.dispose();
     this.worldAuthority?.dispose();
     this.combatAuthority?.dispose();
+    this.fieldGrowth?.dispose();
     this.recipientResources?.dispose();
     this.resourceInputs?.dispose();
     this.spatialCapture?.dispose();
@@ -373,6 +388,7 @@ export class AiRuntimeProductionCapture {
 
   private watchQueue(actor: Phaser.GameObjects.GameObject): void {
     this.combatAuthority?.watch(actor);
+    this.fieldGrowth?.watch(actor);
     this.spatialCapture.watchActor(actor);
     if (this.disposed || actor.scene !== this.scene || this.queueSubscriptions.has(actor)) return;
     const queue = getActorComponent(actor, QueueComponent);

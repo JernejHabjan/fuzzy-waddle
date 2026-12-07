@@ -31,6 +31,8 @@ import type { AiRuntimeTacticalBoundary } from "../../combat/ai-runtime-tactical
 import type { AiRuntimeCombatOperation } from "../../combat/ai-runtime-combat-operation";
 import type { AiRuntimeAuthorityDelivery } from "../../authority/controls/ai-runtime-authority-delivery";
 
+import type { AiRuntimeFieldGrowth } from "../field/ai-runtime-field-growth";
+
 /** Raw authority callbacks in observer order. No resource event is labelled a payment/refund without item provenance. */
 export type AiRuntimeProductionFact = {
   readonly sequence: number;
@@ -78,6 +80,7 @@ export type AiRuntimeProductionFact = {
       /** Detached ownership before this selection adds/retires claims; boundaryState carries the accepting frame. */
       readonly unspentClaimsBeforeSelection?: AiRuntimeUnspentClaimsSnapshot;
     }
+  | { readonly kind: "field_growth"; readonly growth: AiRuntimeFieldGrowth }
   | { readonly kind: "construction_authority"; readonly construction: AiRuntimeConstruction }
   | { readonly kind: "spatial_authority"; readonly spatial: AiRuntimeProductionSpatial }
   | {
