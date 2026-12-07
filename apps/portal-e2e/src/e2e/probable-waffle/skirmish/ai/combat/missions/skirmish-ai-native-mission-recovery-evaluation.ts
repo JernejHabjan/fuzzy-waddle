@@ -206,7 +206,7 @@ function reinforcementFailures(branch: string, context: ReturnType<typeof native
   )
     failures.push("recovery_cleared_route_not_natively_reused");
   if (
-    !nativeWeaponHits(context).some(
+    !nativeAppliedWeaponHits(context).some(
       (fact) =>
         fact.kind === "native_damage" &&
         (fact.damage.target.actorId === context.roles["mission-target"] ||

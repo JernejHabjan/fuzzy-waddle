@@ -827,6 +827,19 @@ it.describe("native weapon hits against building footprints", () => {
     expect(evaluateNativeMissionRecovery("H-24", "opportunity", make("attacker", 2, "other"))).toContain(failure);
   });
 
+  it("H-26 counts applied original-front damage rather than a damage request", () => {
+    const make = (appliedAmount: number, actorId = "attacker") => ({
+      ...contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact), "FrostForge", 1),
+      roles: { "mission-target": "target", "army-0": actorId },
+      result: { presetInitialQueueItems: [], perturbations: [] }
+    } as unknown as ReturnType<typeof nativeScenarioContext>);
+    const failure = "recovery_original_main_front_lost_useful_effect";
+    expect(evaluateNativeMissionRecovery("H-26", "safe_alternate", make(2))).not.toContain(failure);
+    expect(evaluateNativeMissionRecovery("H-26", "safe_alternate", make(0))).toContain(failure);
+    expect(evaluateNativeMissionRecovery("H-26", "safe_alternate", make(2, "unrelated"))).toContain(failure);
+  });
+
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {
     const facts = hitFacts("FrostForge", 1).map((fact) =>
       fact.kind === "native_damage" && "damage" in fact
