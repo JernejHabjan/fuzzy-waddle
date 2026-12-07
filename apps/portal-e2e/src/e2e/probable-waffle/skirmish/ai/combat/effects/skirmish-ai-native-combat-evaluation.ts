@@ -350,10 +350,14 @@ export function evaluateNativeCombat(
           removed.fact.tick > applied.fact.tick + duration + 1
         )
           failures.push("combat_native_status_duration_or_expiry_invalid");
+        const afterRemoval = (tick: number, sequence: number) =>
+          !!removed && (tick > removed.fact.tick || (tick === removed.fact.tick && sequence > removed.fact.sequence));
         if (
-          !context.arrived(ranged, removed?.fact.tick ?? Infinity).length &&
-          !nativeAppliedWeaponHits(context, undefined, removed?.fact.tick ?? Infinity).some(
-            (fact) => fact.kind === "native_damage" && fact.damage.initiator?.actorId === ranged
+          !context.arrived(ranged, removed?.fact.tick ?? Infinity).some((movement) =>
+            afterRemoval(movement.started.tick, movement.started.sequence)
+          ) &&
+          !nativeAppliedWeaponHits(context, undefined, removed?.fact.tick ?? Infinity, afterRemoval).some(
+            (fact) => fact.damage.initiator?.actorId === ranged
           )
         )
           failures.push("combat_no_useful_recovery_after_native_status_expiry");

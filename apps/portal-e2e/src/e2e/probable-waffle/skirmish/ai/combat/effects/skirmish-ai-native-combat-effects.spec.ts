@@ -808,6 +808,31 @@ it.describe("native weapon hits against building footprints", () => {
     );
   });
 
+  it("FIGHT-05 counts only movement or an attack started after the original status removal", () => {
+    const make = (removalSequence: number, appliedAmount: number, movementSequence?: number) => {
+      const status = [
+        { kind: "native_combat", tick: 9, sequence: -2, operation: {
+          kind: "status_applied", actor: { actorId: "attacker" },
+          effect: { type: StatusEffectType.Stunned, sourceActorId: "enemy", duration: 50 }
+        } },
+        { kind: "native_combat", tick: 10, sequence: removalSequence, operation: {
+          kind: "status_removed", actor: { actorId: "attacker" }, effectType: StatusEffectType.Stunned
+        } }
+      ];
+      return {
+        ...contextFor([...status, ...hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+          ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact)], "FrostForge", 1),
+        roles: { "ranged-probe": "attacker" },
+        arrived: () => movementSequence === undefined ? [] : [{ started: { tick: 10, sequence: movementSequence } }]
+      } as unknown as ReturnType<typeof nativeScenarioContext>;
+    };
+    const failure = "combat_no_useful_recovery_after_native_status_expiry";
+    expect(evaluateNativeCombat("FIGHT-05", "stun", make(2, 2))).toContain(failure);
+    expect(evaluateNativeCombat("FIGHT-05", "stun", make(0, 2))).not.toContain(failure);
+    expect(evaluateNativeCombat("FIGHT-05", "stun", make(2, 0, 1))).toContain(failure);
+    expect(evaluateNativeCombat("FIGHT-05", "stun", make(2, 0, 3))).not.toContain(failure);
+  });
+
   it("FIGHT-05 requires applied damage to credit an alternate duty after target loss", () => {
     const make = (appliedAmount: number) => {
       const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
