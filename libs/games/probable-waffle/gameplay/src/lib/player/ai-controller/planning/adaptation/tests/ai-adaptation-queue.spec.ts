@@ -123,9 +123,9 @@ describe("adaptation queue commitments", () => {
       const localWorld = (tick: number): AiObservation => {
         const base = world(tick, 1);
         return { ...base, faction, actors: base.actors.map((member) => member.actorId !== "main" ? member : {
-          ...member, objectName: producer, queue: { status: "known", observedTick: tick, value: {
+          ...member, objectName: producer, queue: { status: "known" as const, observedTick: tick, value: {
             capacity: 4, occupied: 1, itemIds: ["old-paid"], items: [{
-              itemId: "old-paid", kind: "production", objectName: oldUnit, researchType: null
+              itemId: "old-paid", kind: "production" as const, objectName: oldUnit, researchType: null
             }]
           } }
         }) };
