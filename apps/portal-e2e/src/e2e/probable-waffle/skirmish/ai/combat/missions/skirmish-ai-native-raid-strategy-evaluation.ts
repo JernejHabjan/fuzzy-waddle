@@ -1,5 +1,5 @@
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
-import { nativeRetainedActor, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits, nativeRetainedActor, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
 import { nativeLandingEvidence, nativeUsefulMissionMembers } from "./skirmish-ai-native-mission-evidence";
 import { hasNativeSourceDeliveryToAnyDropOff } from "../../economy/service/skirmish-ai-source-delivery";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -297,7 +297,7 @@ export function evaluateNativeComeback(branch: string, context: ReturnType<typeo
 export function evaluateNativeFinish(branch: string, context: ReturnType<typeof nativeScenarioContext>) {
   const win = context.result.checkpoints.find((checkpoint) => checkpoint.gameResult === "win");
   const core = context.role("enemy-home");
-  const damage = nativeWeaponHits(context, core);
+  const damage = nativeAppliedWeaponHits(context, core);
   if (
     branch === "defended" &&
     (!context.frames.some(
@@ -320,7 +320,11 @@ export function evaluateNativeFinish(branch: string, context: ReturnType<typeof 
   )
     return ["finish_defended_core_opening_not_natively_exercised"];
   return win &&
-    damage.length &&
+    context.result.checkpoints.some((checkpoint) => checkpoint.tick < win.tick && checkpoint.gameResult !== "win") &&
+    damage.some((fact) => fact.tick <= win.tick) &&
+    context.opponent?.frontiers?.intervals
+      .at(0)
+      ?.actors.some(({ identity }) => identity.actorId === core && identity.alive) &&
     context.opponent?.frontiers?.intervals
       .at(-1)
       ?.actors.every(({ identity }) => identity.actorId !== core || !identity.alive) &&

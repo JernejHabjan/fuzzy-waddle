@@ -6,6 +6,7 @@ import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { nativeAppliedWeaponHits, nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
 import { evaluateNativeSupport } from "./skirmish-ai-native-support-evaluation";
 import { evaluateNativeMissionRecovery } from "../missions/skirmish-ai-native-mission-recovery-evaluation";
+import { evaluateNativeFinish } from "../missions/skirmish-ai-native-raid-strategy-evaluation";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
@@ -869,6 +870,24 @@ it.describe("native weapon hits against building footprints", () => {
     const failure = "recovery_oscillation_has_no_native_changed_mission_effect";
     expect(evaluateNativeMissionRecovery("H-25", "alternative", make(2))).not.toContain(failure);
     expect(evaluateNativeMissionRecovery("H-25", "alternative", make(0))).toContain(failure);
+  });
+
+  it("STRAT-08 requires an original live core, applied damage and a later win transition", () => {
+    const make = (appliedAmount: number, winTick: number, originalCore = true) => ({
+      ...contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+        ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact), "FrostForge", 1),
+      role: () => "target",
+      result: { checkpoints: [{ tick: 1, gameResult: "quit" }, { tick: winTick, gameResult: "win" }] },
+      opponent: { frontiers: { intervals: [
+        { actors: originalCore ? [{ identity: { actorId: "target", alive: true } }] : [] },
+        { actors: [] }
+      ] } }
+    } as unknown as ReturnType<typeof nativeScenarioContext>);
+    const failure = "finish_native_core_defeat_and_authoritative_win_missing";
+    expect(evaluateNativeFinish("unopposed", make(2, 21))).not.toContain(failure);
+    expect(evaluateNativeFinish("unopposed", make(0, 21))).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", make(2, 19))).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", make(2, 21, false))).toContain(failure);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {
