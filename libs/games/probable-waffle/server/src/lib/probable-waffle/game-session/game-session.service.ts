@@ -93,6 +93,9 @@ export class GameSessionService implements GameSessionServiceInterface {
     sessionMeta?: { gameType?: string; mapId?: number; humanPlayerCount?: number },
     snapshots?: GameScoreSnapshotDto[]
   ): Promise<{ success: boolean; message: string }> {
+    if (playerScores.some((score) => score.gameResult === GameResultStatus.Pending)) {
+      return { success: false, message: "Incomplete match results cannot be submitted" };
+    }
     const alreadySubmitted = await this.checkScoresSubmitted(gameInstanceId);
     if (alreadySubmitted) {
       return { success: true, message: "Scores already recorded (idempotent)" };
@@ -125,6 +128,8 @@ export class GameSessionService implements GameSessionServiceInterface {
       const metricKeyToId = await this.getMetricDefinitionIds(playerScores);
 
       for (const playerScore of playerScores) {
+        // The database stores completed results only; the early check prevents partial writes.
+        if (playerScore.gameResult === GameResultStatus.Pending) throw new Error("Incomplete match result");
         const { data: participant, error: participantError } = await this.supabase
           .from("game_session_participants")
           .insert({

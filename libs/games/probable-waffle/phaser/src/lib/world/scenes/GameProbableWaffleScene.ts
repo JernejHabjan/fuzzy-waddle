@@ -102,6 +102,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
+    const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
     new GameObjectActionAssigner(this);
@@ -177,11 +178,11 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    // Interactive local-player previews keep their fog bypass; spectators use combined faction vision.
+    // Interactive local-player previews keep their fog bypass; spectators use observer presentation.
     const runtimeHost = environment.production ? undefined : window.__fuzzyWaddleAiRuntimeBrowserTest;
     const preview = runtimeHost?.interactive && runtimeHost.game === this.game;
     if (this.isSpectator || !preview) {
-      this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap));
+      this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
     }
 
     creator.initInitialActors();

@@ -3,23 +3,26 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-/* START-USER-IMPORTS */
 import TivaraDockCursor from "./TivaraDock/TivaraDockCursor";
 import TivaraDockFoundation1 from "./TivaraDock/TivaraDockFoundation1";
 import TivaraDockFoundation2 from "./TivaraDock/TivaraDockFoundation2";
 import TivaraDockLevel1 from "./TivaraDock/TivaraDockLevel1";
+/* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
-import {
-  ConstructionGameObjectInterfaceComponent
-} from "../../../entity/components/construction/construction-game-object-interface-component";
+import { ConstructionGameObjectInterfaceComponent } from "../../../entity/components/construction/construction-game-object-interface-component";
 import { setActorData } from "../../../data/actor-data";
 /* END-USER-IMPORTS */
 
 export default class TivaraDock extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x?: number, y?: number) {
-    super(scene, x ?? 64, y ?? 96);
+    super(scene, x ?? 128, y ?? 160);
 
-    this.setInteractive(new Phaser.Geom.Polygon("-64 -48 0 -80 64 -48 64 16 0 48 -64 16"), Phaser.Geom.Polygon.Contains);
+    this.setInteractive(
+      new Phaser.Geom.Polygon(
+        "-99.98977341054152 -69.68882902074485 -84.4982028512566 -126.64313254752773 -22.98755504233108 -95.20435700074358 6.173048363381753 -113.88536855752837 76.79638473659256 -77.43461430038732 126.00490298373293 -53.74162403324564 125.0936341273044 -29.592999337889694 84.54217001623502 2.3014106371087166 121.60201516643167 27.34489326871892 120.53728984516178 46.953584602106474 88.6428798701634 66.5458650153198 33.05547962802328 35.5627238967499 5.261779506953218 57.88881087924881 -29.36643703733077 37.84089603782121 -88.14327827697068 67.91276829996258 -121.40459153661189 47.86485345853501 -84.4982028512566 13.236636914251022 -122.77149482125466 -31.87117147896103"
+      ),
+      Phaser.Geom.Polygon.Contains
+    );
 
     // tivaraDockCursor
     const tivaraDockCursor = new TivaraDockCursor(scene, 0, 0);
