@@ -184,7 +184,13 @@ describe("AiTacticsManager", () => {
       combatActor(`attacker-${index}`, "self", 0, "ground", 1000, { damage: 40 })
     );
     const objective = combatActor("front-objective", "enemy", 20, "ground", 1000, { damage: 1 });
-    const harmlessScout = combatActor("harmless-scout", "enemy", 3, "ground", 1000, { damage: 1 });
+    const scout = combatActor("harmless-scout", "enemy", 3, "ground", 1000, { damage: 1 });
+    if (scout.combatProfile?.status !== "known") throw new Error("missing_scout_combat_profile");
+    const harmlessScout = {
+      ...scout,
+      capabilities: scout.capabilities.filter((capability) => capability.family !== "attack"),
+      combatProfile: { ...scout.combatProfile, value: { ...scout.combatProfile.value, attacks: [] } }
+    };
     const mission = {
       ...squad(
         "squad:attack",
