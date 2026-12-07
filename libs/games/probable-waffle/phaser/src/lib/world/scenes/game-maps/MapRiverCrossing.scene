@@ -44,6 +44,21 @@
             "y": 608
         },
         {
+            "prefabId": "6f428be8-f08d-4998-955f-48cd4959b866",
+            "id": "169d8e78-511b-471d-9c7d-c135420e5620",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "skaduweeGranary",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 576,
+            "y": 1088
+        },
+        {
             "prefabId": "5f8b7bf2-30e6-4361-b3c5-7a796ee21bd3",
             "id": "a5f8b237-0ef3-4e26-9393-2f6f00391a9e",
             "unlock": [
@@ -57,6 +72,36 @@
             "EditorOwner.owner_id": "1",
             "x": -448,
             "y": 256
+        },
+        {
+            "prefabId": "8d39c540-65e2-489e-9f2a-6ae196ad4e63",
+            "id": "fe7dd534-811d-4431-b592-8d23c09f11c3",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "skaduweeSiegeWorkshop",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 336,
+            "y": 1120
+        },
+        {
+            "prefabId": "af365a9d-ef20-4646-b87b-0bb784c9d13b",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000006",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenStairs_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 800,
+            "y": 976
         },
         {
             "prefabId": "7dc9d47e-dfca-4b74-9bcc-d46afa393c41",
@@ -797,8 +842,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 384,
-            "y": 1184
+            "x": 624,
+            "y": 1240
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-8401-856ffe433f28",
@@ -1007,8 +1052,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 976,
-            "y": 1040
+            "x": 832,
+            "y": 856
         },
         {
             "prefabId": "c0d76b4e-4215-46c7-a7f6-4e52c672fdb1",
@@ -1694,8 +1739,8 @@
             ],
             "label": "seagulls",
             "sfxType": "seagulls",
-            "x": 1120,
-            "y": 608
+            "x": 1024,
+            "y": 536
         },
         {
             "prefabId": "02e5907e-4675-4ad5-bc6b-e6b588ac4e54",
@@ -1705,8 +1750,8 @@
                 "y"
             ],
             "label": "waterSeagull",
-            "x": 1120,
-            "y": 640
+            "x": 1008,
+            "y": 536
         },
         {
             "prefabId": "26690ab3-3a0b-47ef-a80a-de41a0f83a9e",
@@ -2196,8 +2241,8 @@
                 "y"
             ],
             "label": "tree_12",
-            "x": 1024,
-            "y": 720
+            "x": 1424,
+            "y": 712
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f47",
@@ -2207,8 +2252,8 @@
                 "y"
             ],
             "label": "tree_15",
-            "x": 1088,
-            "y": 688
+            "x": 1280,
+            "y": 656
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-8401-856efe433f36",
@@ -2218,8 +2263,8 @@
                 "y"
             ],
             "label": "tree_16",
-            "x": 1184,
-            "y": 672
+            "x": 1568,
+            "y": 800
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f36",
@@ -2650,8 +2695,8 @@
             "EditorOwner.owner_id": "1",
             "EditorScenarioReference.scenarioId": "tivara-protagonist",
             "EditorScenarioReference.tags": "required-hero,disguise-target",
-            "x": -32,
-            "y": 272
+            "x": -480,
+            "y": 336
         },
         {
             "prefabId": "e7588d39-50b6-4ac5-b741-34487f3b5458",
@@ -2923,8 +2968,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
-            "x": 592,
-            "y": 816
+            "x": 432,
+            "y": 680
         },
         {
             "prefabId": "579c629d-1200-40e0-87b8-a743851497cc",
@@ -3064,8 +3109,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
-            "x": -127,
-            "y": 690
+            "x": -64,
+            "y": 232
         },
         {
             "prefabId": "ff9985c7-0689-48cc-a657-7de12d98ec7d",
@@ -3098,21 +3143,6 @@
             "y": 760
         },
         {
-            "prefabId": "6f428be8-f08d-4998-955f-48cd4959b866",
-            "id": "169d8e78-511b-471d-9c7d-c135420e5620",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "skaduweeGranary",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "2",
-            "x": 1152,
-            "y": 1024
-        },
-        {
             "prefabId": "746b212e-6641-4c87-8319-fee76842b8d0",
             "id": "ae4cc084-3111-4314-839b-8845e8dae717",
             "unlock": [
@@ -3124,23 +3154,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 832,
-            "y": 432
-        },
-        {
-            "prefabId": "8d39c540-65e2-489e-9f2a-6ae196ad4e63",
-            "id": "fe7dd534-811d-4431-b592-8d23c09f11c3",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "skaduweeSiegeWorkshop",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "2",
-            "x": 1216,
-            "y": 880
+            "x": 1104,
+            "y": 632
         },
         {
             "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
@@ -3199,8 +3214,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 1056,
-            "y": 1040
+            "x": 880,
+            "y": 936
         },
         {
             "prefabId": "02aa91e5-6168-45c0-905a-1c7227941b3b",
@@ -3214,8 +3229,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 1120,
-            "y": 1088
+            "x": 960,
+            "y": 952
         },
         {
             "prefabId": "07cf7a72-e819-4e0f-86de-1503ef3dee20",
@@ -3229,8 +3244,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 1184,
-            "y": 1120
+            "x": 880,
+            "y": 1040
         },
         {
             "prefabId": "fe335e95-a540-43e1-9865-32bb3234755c",
@@ -3324,9 +3339,9 @@
             ],
             "label": "wakePoint",
             "scenarioId": "wake-point",
+            "z": 0,
             "x": -192,
-            "y": 816,
-            "z": 0
+            "y": 816
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3339,9 +3354,9 @@
             ],
             "label": "largePondDropPoint",
             "scenarioId": "large-pond-drop-point",
+            "z": 0,
             "x": 64,
-            "y": 944,
-            "z": 0
+            "y": 944
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3354,9 +3369,9 @@
             ],
             "label": "frogFallbackPoint",
             "scenarioId": "frog-fallback-point",
+            "z": 0,
             "x": 16,
-            "y": 912,
-            "z": 0
+            "y": 912
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3369,9 +3384,9 @@
             ],
             "label": "bridgeCrossingPoint",
             "scenarioId": "bridge-crossing-point",
+            "z": 0,
             "x": -416,
-            "y": 456,
-            "z": 0
+            "y": 456
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3384,9 +3399,9 @@
             ],
             "label": "captiveRescuePointA",
             "scenarioId": "captive-rescue-point-a",
+            "z": 0,
             "x": -672,
-            "y": 608,
-            "z": 0
+            "y": 608
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3399,9 +3414,9 @@
             ],
             "label": "captiveRescuePointB",
             "scenarioId": "captive-rescue-point-b",
+            "z": 0,
             "x": -720,
-            "y": 640,
-            "z": 0
+            "y": 640
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3414,9 +3429,9 @@
             ],
             "label": "caveFallbackPoint",
             "scenarioId": "cave-fallback-point",
+            "z": 0,
             "x": -976,
-            "y": 800,
-            "z": 0
+            "y": 800
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3429,9 +3444,9 @@
             ],
             "label": "boarClearingPoint",
             "scenarioId": "boar-clearing-point",
+            "z": 0,
             "x": 224,
-            "y": 1264,
-            "z": 0
+            "y": 1264
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3444,9 +3459,9 @@
             ],
             "label": "sheepClearingPoint",
             "scenarioId": "sheep-clearing-point",
+            "z": 0,
             "x": -176,
-            "y": 1248,
-            "z": 0
+            "y": 1248
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3459,9 +3474,9 @@
             ],
             "label": "disguisePreparationPoint",
             "scenarioId": "disguise-preparation-point",
+            "z": 0,
             "x": -560,
-            "y": 1088,
-            "z": 0
+            "y": 1088
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3474,9 +3489,9 @@
             ],
             "label": "cyclopsApproachPoint",
             "scenarioId": "cyclops-approach-point",
+            "z": 0,
             "x": -1056,
-            "y": 928,
-            "z": 0
+            "y": 928
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3489,9 +3504,9 @@
             ],
             "label": "cyclopsExitPoint",
             "scenarioId": "cyclops-exit-point",
+            "z": 0,
             "x": -1392,
-            "y": 960,
-            "z": 0
+            "y": 960
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3504,9 +3519,9 @@
             ],
             "label": "corpyNestFocusPoint",
             "scenarioId": "corpy-nest-focus-point",
+            "z": 0,
             "x": 1088,
-            "y": 928,
-            "z": 0
+            "y": 928
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3519,9 +3534,9 @@
             ],
             "label": "counterattackPointA",
             "scenarioId": "counterattack-point-a",
+            "z": 0,
             "x": -32,
-            "y": 1184,
-            "z": 0
+            "y": 1184
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3534,9 +3549,9 @@
             ],
             "label": "counterattackPointB",
             "scenarioId": "counterattack-point-b",
+            "z": 0,
             "x": -320,
-            "y": 1152,
-            "z": 0
+            "y": 1152
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3549,9 +3564,9 @@
             ],
             "label": "heroRecoveryPoint",
             "scenarioId": "hero-recovery-point",
+            "z": 0,
             "x": -896,
-            "y": 832,
-            "z": 0
+            "y": 832
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000001",
@@ -3564,9 +3579,9 @@
             ],
             "label": "bridgeAttackerPoint",
             "scenarioId": "bridge-attacker-point",
+            "z": 0,
             "x": -496,
-            "y": 480,
-            "z": 0
+            "y": 480
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3586,16 +3601,16 @@
             ],
             "label": "wakePondRegion",
             "scenarioId": "wake-pond-region",
-            "x": -288,
-            "y": 736,
-            "width": 256,
-            "height": 224,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -288,
+            "y": 736,
+            "width": 256,
+            "height": 224
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3615,16 +3630,16 @@
             ],
             "label": "frogPickupRegion",
             "scenarioId": "frog-pickup-region",
-            "x": -288,
-            "y": 736,
-            "width": 192,
-            "height": 176,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -272,
+            "y": 744,
+            "width": 192,
+            "height": 176
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3644,16 +3659,16 @@
             ],
             "label": "frogDropRegion",
             "scenarioId": "frog-drop-region",
-            "x": -16,
-            "y": 880,
-            "width": 208,
-            "height": 176,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -16,
+            "y": 880,
+            "width": 208,
+            "height": 176
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3673,16 +3688,16 @@
             ],
             "label": "dryCanyonLoreRegion",
             "scenarioId": "dry-canyon-lore-region",
-            "x": -448,
-            "y": 704,
-            "width": 320,
-            "height": 176,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -448,
+            "y": 704,
+            "width": 320,
+            "height": 176
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3702,16 +3717,16 @@
             ],
             "label": "bridgeGuardianRegion",
             "scenarioId": "bridge-guardian-region",
-            "x": -544,
-            "y": 352,
-            "width": 288,
-            "height": 240,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -544,
+            "y": 352,
+            "width": 288,
+            "height": 240
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3731,16 +3746,16 @@
             ],
             "label": "captiveRescueRegion",
             "scenarioId": "captive-rescue-region",
-            "x": -800,
-            "y": 512,
-            "width": 272,
-            "height": 240,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -800,
+            "y": 512,
+            "width": 272,
+            "height": 240
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3760,16 +3775,16 @@
             ],
             "label": "cyclopsDetectionRegion",
             "scenarioId": "cyclops-detection-region",
-            "x": -1408,
-            "y": 704,
-            "width": 576,
-            "height": 416,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -1408,
+            "y": 704,
+            "width": 576,
+            "height": 416
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3789,16 +3804,16 @@
             ],
             "label": "stealthCorridorRegion",
             "scenarioId": "stealth-corridor-region",
-            "x": -1056,
-            "y": 1008,
-            "width": 416,
-            "height": 176,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -1056,
+            "y": 1008,
+            "width": 416,
+            "height": 176
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3818,16 +3833,16 @@
             ],
             "label": "caveFallbackRegion",
             "scenarioId": "cave-fallback-region",
-            "x": -1056,
-            "y": 736,
-            "width": 224,
-            "height": 224,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -1056,
+            "y": 736,
+            "width": 224,
+            "height": 224
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3847,16 +3862,16 @@
             ],
             "label": "boarClearingRegion",
             "scenarioId": "boar-clearing-region",
-            "x": 128,
-            "y": 1168,
-            "width": 256,
-            "height": 224,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": 128,
+            "y": 1168,
+            "width": 256,
+            "height": 224
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3876,16 +3891,16 @@
             ],
             "label": "sheepClearingRegion",
             "scenarioId": "sheep-clearing-region",
-            "x": -320,
-            "y": 1120,
-            "width": 352,
-            "height": 256,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -320,
+            "y": 1120,
+            "width": 352,
+            "height": 256
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3905,16 +3920,16 @@
             ],
             "label": "disguisePreparationRegion",
             "scenarioId": "disguise-preparation-region",
-            "x": -672,
-            "y": 1008,
-            "width": 256,
-            "height": 224,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -672,
+            "y": 1008,
+            "width": 256,
+            "height": 224
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3934,16 +3949,16 @@
             ],
             "label": "cyclopsFoolRegion",
             "scenarioId": "cyclops-fool-region",
-            "x": -1168,
-            "y": 832,
-            "width": 288,
-            "height": 224,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -1168,
+            "y": 832,
+            "width": 288,
+            "height": 224
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3963,16 +3978,16 @@
             ],
             "label": "cyclopsExitRegion",
             "scenarioId": "cyclops-exit-region",
-            "x": -1488,
-            "y": 864,
-            "width": 224,
-            "height": 224,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -1488,
+            "y": 864,
+            "width": 224,
+            "height": 224
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000002",
@@ -3992,16 +4007,16 @@
             ],
             "label": "counterattackTriggerRegion",
             "scenarioId": "counterattack-trigger-region",
-            "x": -352,
-            "y": 1088,
-            "width": 448,
-            "height": 320,
             "shape": "rectangle",
             "polygonPoints": "",
             "elevationPolicy": "any",
             "elevation": 0,
             "minimumElevation": 0,
-            "maximumElevation": 0
+            "maximumElevation": 0,
+            "x": -352,
+            "y": 1088,
+            "width": 448,
+            "height": 320
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000003",
@@ -4016,11 +4031,11 @@
             ],
             "label": "cyclopsPatrolRoute",
             "scenarioId": "cyclops-patrol-route",
-            "x": -1200,
-            "y": 928,
             "pointIds": "cyclops-approach-point,hero-recovery-point,cyclops-exit-point",
             "loop": true,
-            "facingAngles": "0,180,0"
+            "facingAngles": "0,180,0",
+            "x": -1200,
+            "y": 928
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000003",
@@ -4035,11 +4050,11 @@
             ],
             "label": "stealthRoute",
             "scenarioId": "stealth-route",
-            "x": -832,
-            "y": 1056,
             "pointIds": "captive-rescue-point-a,cave-fallback-point,disguise-preparation-point",
             "loop": false,
-            "facingAngles": "0,0,0"
+            "facingAngles": "0,0,0",
+            "x": -832,
+            "y": 1056
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000003",
@@ -4054,11 +4069,11 @@
             ],
             "label": "bridgeAttackRoute",
             "scenarioId": "bridge-attack-route",
-            "x": -448,
-            "y": 480,
             "pointIds": "bridge-attacker-point,bridge-crossing-point",
             "loop": false,
-            "facingAngles": "0,0"
+            "facingAngles": "0,0",
+            "x": -448,
+            "y": 480
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000003",
@@ -4073,11 +4088,11 @@
             ],
             "label": "counterattackRoute",
             "scenarioId": "counterattack-route",
-            "x": -160,
-            "y": 1184,
             "pointIds": "counterattack-point-a,counterattack-point-b,sheep-clearing-point",
             "loop": false,
-            "facingAngles": "0,0,0"
+            "facingAngles": "0,0,0",
+            "x": -160,
+            "y": 1184
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000004",
@@ -4091,10 +4106,10 @@
             ],
             "label": "requiredFrogGroup",
             "scenarioId": "required-frog-group",
-            "x": -208,
-            "y": 832,
             "memberActorIds": "dry-frog-a,dry-frog-b",
-            "requiredTags": "required-frog"
+            "requiredTags": "required-frog",
+            "x": -208,
+            "y": 832
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000004",
@@ -4108,10 +4123,10 @@
             ],
             "label": "captiveMeleeGroup",
             "scenarioId": "captive-melee-group",
-            "x": -696,
-            "y": 624,
             "memberActorIds": "captive-maceman-a,captive-maceman-b",
-            "requiredTags": "rescued-companion"
+            "requiredTags": "rescued-companion",
+            "x": -696,
+            "y": 624
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000004",
@@ -4125,10 +4140,10 @@
             ],
             "label": "missionSheepGroup",
             "scenarioId": "mission-sheep-group",
-            "x": -176,
-            "y": 1248,
             "memberActorIds": "mission-sheep-a,mission-sheep-b,mission-sheep-c",
-            "requiredTags": "mission-sheep"
+            "requiredTags": "mission-sheep",
+            "x": -176,
+            "y": 1248
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000004",
@@ -4142,10 +4157,10 @@
             ],
             "label": "disguiseTargetGroup",
             "scenarioId": "disguise-target-group",
-            "x": -560,
-            "y": 1088,
             "memberActorIds": "tivara-protagonist,captive-maceman-a,captive-maceman-b",
-            "requiredTags": "disguise-target"
+            "requiredTags": "disguise-target",
+            "x": -560,
+            "y": 1088
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4161,12 +4176,12 @@
             ],
             "label": "pondIntroShot",
             "scenarioId": "pond-intro-shot",
-            "x": -160,
-            "y": 848,
             "z": 0,
             "zoom": 0.9,
             "durationTicks": 90,
-            "letterbox": true
+            "letterbox": true,
+            "x": -160,
+            "y": 848
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4182,12 +4197,12 @@
             ],
             "label": "bridgeRevealShot",
             "scenarioId": "bridge-reveal-shot",
-            "x": -416,
-            "y": 456,
             "z": 0,
             "zoom": 0.85,
             "durationTicks": 75,
-            "letterbox": true
+            "letterbox": true,
+            "x": -416,
+            "y": 456
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4203,12 +4218,12 @@
             ],
             "label": "cyclopsWarningShot",
             "scenarioId": "cyclops-warning-shot",
-            "x": -1257,
-            "y": 910,
             "z": 0,
             "zoom": 0.75,
             "durationTicks": 90,
-            "letterbox": true
+            "letterbox": true,
+            "x": -1257,
+            "y": 910
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4224,12 +4239,12 @@
             ],
             "label": "sheepClearingShot",
             "scenarioId": "sheep-clearing-shot",
-            "x": -176,
-            "y": 1248,
             "z": 0,
             "zoom": 0.85,
             "durationTicks": 75,
-            "letterbox": true
+            "letterbox": true,
+            "x": -176,
+            "y": 1248
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4245,12 +4260,12 @@
             ],
             "label": "counterattackShot",
             "scenarioId": "counterattack-shot",
-            "x": -160,
-            "y": 1184,
             "z": 0,
             "zoom": 0.8,
             "durationTicks": 75,
-            "letterbox": true
+            "letterbox": true,
+            "x": -160,
+            "y": 1184
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4266,12 +4281,12 @@
             ],
             "label": "cyclopsFooledShot",
             "scenarioId": "cyclops-fooled-shot",
-            "x": -1120,
-            "y": 928,
             "z": 0,
             "zoom": 0.72,
             "durationTicks": 105,
-            "letterbox": true
+            "letterbox": true,
+            "x": -1120,
+            "y": 928
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000005",
@@ -4287,12 +4302,12 @@
             ],
             "label": "missionOutroShot",
             "scenarioId": "mission-outro-shot",
-            "x": -1392,
-            "y": 960,
             "z": 0,
             "zoom": 0.8,
             "durationTicks": 105,
-            "letterbox": true
+            "letterbox": true,
+            "x": -1392,
+            "y": 960
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000006",
@@ -4305,9 +4320,9 @@
             ],
             "label": "captiveSpawnSet",
             "scenarioId": "captive-spawn-set",
+            "pointIds": "captive-rescue-point-a,captive-rescue-point-b",
             "x": -696,
-            "y": 624,
-            "pointIds": "captive-rescue-point-a,captive-rescue-point-b"
+            "y": 624
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000006",
@@ -4320,9 +4335,9 @@
             ],
             "label": "bridgeBlockerSpawnSet",
             "scenarioId": "bridge-blocker-spawn-set",
+            "pointIds": "bridge-attacker-point",
             "x": -496,
-            "y": 480,
-            "pointIds": "bridge-attacker-point"
+            "y": 480
         },
         {
             "prefabId": "d1000000-0000-4000-8000-000000000006",
@@ -4335,9 +4350,9 @@
             ],
             "label": "corpyCounterattackSpawnSet",
             "scenarioId": "corpy-counterattack-spawn-set",
+            "pointIds": "counterattack-point-a,counterattack-point-b",
             "x": -160,
-            "y": 1184,
-            "pointIds": "counterattack-point-a,counterattack-point-b"
+            "y": 1184
         },
         {
             "prefabId": "2da4ac72-30ff-4a63-a1c9-507ed4cda6ae",
@@ -4355,66 +4370,6 @@
             "y": 400
         },
         {
-            "prefabId": "af365a9d-ef20-4646-b87b-0bb784c9d13b",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000001",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenStairs_1",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "1",
-            "x": 160,
-            "y": 544
-        },
-        {
-            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000002",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenWall_1",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "1",
-            "x": 192,
-            "y": 528
-        },
-        {
-            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000003",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenWall_2",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "1",
-            "x": 224,
-            "y": 512
-        },
-        {
-            "prefabId": "a1c8e210-4b11-4f92-9c01-100000000010",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000004",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenTower_1",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "1",
-            "x": 256,
-            "y": 496
-        },
-        {
             "prefabId": "a1c8e210-4b11-4f92-9c02-200000000001",
             "id": "a1c8e210-4b11-4f92-9c03-300000000005",
             "unlock": [
@@ -4426,53 +4381,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
-            "x": 128,
-            "y": 672
-        },
-        {
-            "prefabId": "af365a9d-ef20-4646-b87b-0bb784c9d13b",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000006",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenStairs_2",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "2",
-            "x": 1088,
-            "y": 832
-        },
-        {
-            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000007",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenWall_3",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "2",
-            "x": 1120,
-            "y": 816
-        },
-        {
-            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
-            "id": "a1c8e210-4b11-4f92-9c03-300000000008",
-            "unlock": [
-                "x",
-                "y"
-            ],
-            "label": "woodenWall_4",
-            "components": [
-                "EditorOwner"
-            ],
-            "EditorOwner.owner_id": "2",
-            "x": 1152,
-            "y": 800
+            "x": -32,
+            "y": 744
         },
         {
             "prefabId": "a1c8e210-4b11-4f92-9c01-100000000010",
@@ -4486,8 +4396,98 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 1184,
-            "y": 784
+            "x": 704,
+            "y": 952
+        },
+        {
+            "prefabId": "af365a9d-ef20-4646-b87b-0bb784c9d13b",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000001",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenStairs_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 176,
+            "y": 872
+        },
+        {
+            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000002",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenWall_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -96,
+            "y": 776
+        },
+        {
+            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000008",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenWall_4",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 736,
+            "y": 976
+        },
+        {
+            "prefabId": "a1c8e210-4b11-4f92-9c01-100000000010",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000004",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenTower_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 128,
+            "y": 888
+        },
+        {
+            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000003",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenWall_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -128,
+            "y": 792
+        },
+        {
+            "prefabId": "dfa2a9f9-add2-456b-8e27-014fba7dae49",
+            "id": "a1c8e210-4b11-4f92-9c03-300000000007",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodenWall_3",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 768,
+            "y": 992
         },
         {
             "prefabId": "a1c8e210-4b11-4f92-9c02-200000000001",
@@ -4501,8 +4501,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "2",
-            "x": 1344,
-            "y": 832
+            "x": 704,
+            "y": 1032
         }
     ],
     "plainObjects": [
