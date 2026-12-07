@@ -63,6 +63,24 @@ describe("AiTacticsManager", () => {
     }
   });
 
+  it("H-23 lets the original core fight while an observed optional member is still distant at assembly", () => {
+    const front = combatActor("front", "self", 1, "ground", 1000, { damage: 100 });
+    const late = combatActor("late", "self", 20, "ground", 1000, { damage: 100 });
+    const enemy = combatActor("enemy", "enemy", 3, "ground", 1000, { damage: 1 });
+    const mission = { ...squad("squad:attack", "attack", [front.actorId, late.actorId]), objectiveId: enemy.actorId };
+    if (!mission.lifecycle) throw new Error("assembly_deadline_missing");
+    const due = mission.lifecycle.assemblyDeadline.dueTick;
+    for (const tick of [due - 1, due]) {
+      const proposal = manager.propose(observation([front, late, enemy], tick), fixtureState([mission]));
+      const updated = proposal.statePatch?.squadUpdates?.find((entry) => entry.squadId === mission.squadId);
+      expect(updated?.lifecycle?.assemblyDeadline.dueTick).toBe(due);
+      expect(proposal.intents).toContainEqual(expect.objectContaining({
+        kind: "attack", actorIds: [front.actorId], targetActorId: enemy.actorId
+      }));
+      expect(proposal.intents).toContainEqual(expect.objectContaining({ kind: "move", actorIds: [late.actorId] }));
+    }
+  });
+
   it("C-06 makes a bounded decision at the assembly deadline and recovers at the effect deadline", () => {
     const friend = combatActor("guard", "self", 1, "ground", 1000, { damage: 10 });
     const enemy = combatActor("enemy", "enemy", 3, "ground", 1000, { damage: 10 });
