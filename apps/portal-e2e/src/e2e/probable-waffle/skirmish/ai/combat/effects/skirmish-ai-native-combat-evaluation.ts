@@ -352,7 +352,7 @@ export function evaluateNativeCombat(
           failures.push("combat_native_status_duration_or_expiry_invalid");
         if (
           !context.arrived(ranged, removed?.fact.tick ?? Infinity).length &&
-          !nativeWeaponHits(context, undefined, removed?.fact.tick ?? Infinity).some(
+          !nativeAppliedWeaponHits(context, undefined, removed?.fact.tick ?? Infinity).some(
             (fact) => fact.kind === "native_damage" && fact.damage.initiator?.actorId === ranged
           )
         )

@@ -781,6 +781,31 @@ it.describe("native weapon hits against building footprints", () => {
     })).toContain("combat_overkill_no_actual_target_distribution");
   });
 
+  it("FIGHT-05 requires applied damage when a recovered unit does not move", () => {
+    const status = [
+      { kind: "native_combat", tick: 0, sequence: -2, operation: {
+        kind: "status_applied", actor: { actorId: "attacker" },
+        effect: { type: StatusEffectType.Stunned, sourceActorId: "enemy", duration: 50 }
+      } },
+      { kind: "native_combat", tick: 1, sequence: -1, operation: {
+        kind: "status_removed", actor: { actorId: "attacker" }, effectType: StatusEffectType.Stunned
+      } }
+    ];
+    const withDamage = (appliedAmount: number) => ({
+      ...contextFor([...status, ...hitFacts("FrostForge", 1).map((fact) =>
+        fact.kind === "native_damage" ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact
+      )], "FrostForge", 1),
+      roles: { "ranged-probe": "attacker" },
+      arrived: () => []
+    });
+    expect(evaluateNativeCombat("FIGHT-05", "stun", withDamage(0))).toContain(
+      "combat_no_useful_recovery_after_native_status_expiry"
+    );
+    expect(evaluateNativeCombat("FIGHT-05", "stun", withDamage(2))).not.toContain(
+      "combat_no_useful_recovery_after_native_status_expiry"
+    );
+  });
+
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {
     const facts = hitFacts("FrostForge", 1).map((fact) =>
       fact.kind === "native_damage" && "damage" in fact
