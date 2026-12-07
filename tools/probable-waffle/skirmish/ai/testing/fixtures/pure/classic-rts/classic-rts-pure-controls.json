@@ -39,6 +39,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-queue.spec.ts",
           "title": "C-01 retains an older queued unit while both factions propose a compatible air counter"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/production/tests/ai-opening-bootstrap-scenarios.spec.ts",
+          "title": "1: counts queued work once and retires the two-worker opening gate"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/scenarios/production/tests/ai-opening-bootstrap-scenarios.spec.ts",
+          "title": "2: counts queued work once and retires the two-worker opening gate"
         }
       ]
     },
