@@ -4,6 +4,9 @@ import type { RuntimeVariantResult } from "../../runner/skirmish-ai-runtime-vari
 import { hasNativeFieldFoodDelivery } from "../../economy/policy/skirmish-ai-field-food-delivery";
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 
+import { normalizeRuntimeMovement } from "../../navigation/skirmish-ai-runtime-movement-normalization";
+import { nativeFieldTenderArrival } from "./skirmish-ai-field-tender-arrival";
+
 type SequencedFact = { readonly tick: number; readonly sequence: number };
 type FieldChargeFact = Extract<AiRuntimeProductionFact, { kind: "construction_authority" }>;
 
@@ -33,7 +36,7 @@ export function nativeFieldPaidLifecycleOrdered(
 export function nativeFieldGrowthAfterCompletion(
   facts: readonly AiRuntimeProductionFact[], siteId: string, completionSequence: number, owner: number
 ) {
-  return facts.find((fact) =>
+  return facts.find((fact): fact is Extract<AiRuntimeProductionFact, { kind: "field_growth" }> =>
     fact.kind === "field_growth" && fact.sequence > completionSequence && fact.playerNumber === owner &&
     fact.growth.field.actorId === siteId && fact.growth.field.playerNumber === owner &&
     fact.growth.field.active && fact.growth.field.alive && fact.growth.field.indexed && fact.growth.field.finished &&
@@ -174,11 +177,15 @@ export function evaluateFieldPlacementWorld(
     )
   )
     failures.push("new_fields_have_no_aligned_row_or_column");
+  const movements = normalizeRuntimeMovement(capture);
   for (const field of proofFields) {
     const growth = nativeFieldGrowthAfterCompletion(facts, field.id, field.completionSequence, capture.playerNumber);
     if (!growth) failures.push(`new_field_has_no_native_assigned_tender_growth:${field.id}`);
+    const arrival = growth && nativeFieldTenderArrival(movements.movements, growth, field.completionSequence);
+    if (!arrival) failures.push(`new_field_has_no_native_tender_arrival:${field.id}`);
     if (!hasNativeFieldFoodDelivery(
-      facts, field.id, field.completedAt, capture.playerNumber, growth?.sequence ?? field.completionSequence
+      facts, field.id, field.completedAt, capture.playerNumber,
+      Math.max(growth?.sequence ?? field.completionSequence, arrival?.sequence ?? field.completionSequence)
     )) {
       failures.push(`new_field_has_no_native_delivered_food:${field.id}`);
     }

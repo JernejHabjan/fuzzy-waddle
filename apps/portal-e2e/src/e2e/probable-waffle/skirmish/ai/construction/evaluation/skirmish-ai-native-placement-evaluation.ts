@@ -3,6 +3,8 @@ import type { RuntimePresetWorld } from "../../setup/skirmish-ai-runtime-preset-
 import { nativeCompletedPlacements, nativeInitialFieldSites } from "./skirmish-ai-native-construction-evidence";
 import { evaluateRuntimePlacementPrefixes } from "./skirmish-ai-placement-prefix-evaluation";
 import { evaluateFieldPlacementWorld, nativeFieldGrowthAfterCompletion } from "./skirmish-ai-field-placement-evaluation";
+import { normalizeRuntimeMovement } from "../../navigation/skirmish-ai-runtime-movement-normalization";
+import { nativeFieldTenderArrival } from "./skirmish-ai-field-tender-arrival";
 import { hasNativeFieldFoodDelivery } from "../../economy/policy/skirmish-ai-field-food-delivery";
 import { runtimeControlTransitFailures } from "../../navigation/skirmish-ai-runtime-control-transit";
 import { isWithinObservedGroundWeaponRange } from "../../combat/effects/skirmish-ai-native-weapon-range";
@@ -53,6 +55,11 @@ export function evaluateNativePlacement(
       : undefined;
     if (branch !== "both_exposed" && !growth)
       failures.push("placement_selected_field_has_no_native_assigned_tender_growth");
+    const arrival = first && growth && context.capture
+      ? nativeFieldTenderArrival(normalizeRuntimeMovement(context.capture).movements, growth, first.completionSequence)
+      : undefined;
+    if (branch !== "both_exposed" && !arrival)
+      failures.push("placement_selected_field_has_no_native_tender_arrival");
     if (
       branch !== "both_exposed" &&
       (!first ||
@@ -62,7 +69,7 @@ export function evaluateNativePlacement(
           first.siteId,
           first.completionTick,
           context.capture.playerNumber,
-          growth?.sequence ?? first.completionSequence
+          Math.max(growth?.sequence ?? first.completionSequence, arrival?.sequence ?? first.completionSequence)
         ))
     )
       failures.push("placement_selected_field_has_no_native_first_harvest");
