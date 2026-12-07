@@ -14,6 +14,8 @@ import { decideAiTacticalSquad } from "../missions/ai-tactics-mission-decision";
 import { projectAiTacticalSquad } from "../missions/ai-tactics-mission-projection";
 import { proposeAiTacticalOrders } from "../missions/ai-tactics-mission-orders";
 
+import { selectAiReinforcementFront } from "./ai-tactics-reinforcement-allocation";
+
 import type { AiTacticsContext } from "./ai-tactics-context";
 
 /** Owns deterministic local combat preservation, focus reservations, support windows and tactical recovery. */
@@ -56,13 +58,14 @@ export class AiTacticsManager implements AiProposalManager {
       .sort((left, right) => left.actorId.localeCompare(right.actorId));
     const augmentedSquads = state.squads.map((squad) => ({ ...squad, actorIds: [...squad.actorIds] }));
     for (const actor of reinforcementActors) {
+      const selectedFront = selectAiReinforcementFront(actor, augmentedSquads, observation, actorById);
+      const attack = selectedFront === undefined
+        ? augmentedSquads.find((squad) =>
+            squad.role === "attack" && (squad.domain === "mixed" || movementDomains(actor).includes(squad.domain)))
+        : augmentedSquads.find((squad) => squad.squadId === selectedFront);
       const destination =
         augmentedSquads.find((squad) => underLocalPressure && squad.role === "defense") ??
-        augmentedSquads.find(
-          (squad) =>
-            squad.role === "attack" && (squad.domain === "mixed" || movementDomains(actor).includes(squad.domain))
-        ) ??
-        augmentedSquads.find((squad) => squad.role === "reinforcement" || squad.role === "reserve");
+        attack ?? augmentedSquads.find((squad) => squad.role === "reinforcement" || squad.role === "reserve");
       if (destination) destination.actorIds = [...destination.actorIds, actor.actorId];
     }
     const claimedActors = new Set<ActorId>();

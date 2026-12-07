@@ -367,10 +367,30 @@
     {
       "scenarioId": "FIGHT-03",
       "coverage": "owner_contract",
-      "setup": "Committed useful front with a distant reinforcement and two independent fronts",
-      "expected": "Continue local combat while moving reinforcements and preserve separate objectives",
-      "remaining": ["Unequal-value contact allocation with independently calculated force bands"],
+      "setup": "Committed distinct fronts with unequal, equal and infeasible reinforcement options",
+      "expected": "Allocate eligible reinforcements by observed objective value while preserving separate fronts",
+      "remaining": ["Applied actor orders and native useful pressure; review source-backed proportional policy"],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
+          "title": "FIGHT-03 allocates by observed target value while retaining both original fronts"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
+          "title": "FIGHT-03 splits equal fronts deterministically despite input order"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
+          "title": "FIGHT-03 excludes a blocked distant front and keeps the single-front fallback"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
+          "title": "FIGHT-03 leaves a reinforcement unassigned when neither visible front can be reached"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/orders/tests/ai-tactics-reinforcement-allocation.spec.ts",
+          "title": "FIGHT-03 carries the allocated original actors into separate tactical squads"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/tactics/combat/tests/ai-tactics-combat.spec.ts",
           "title": "moves a distant reinforcement while locally aware members continue fighting"
