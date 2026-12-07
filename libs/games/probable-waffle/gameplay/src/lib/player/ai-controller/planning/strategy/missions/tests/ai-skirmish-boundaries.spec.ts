@@ -107,5 +107,14 @@ describe("AiSkirmishManager", () => {
     const blocked = manager.propose(routeOutage, state);
     expect(blocked.intents.some((intent) => intent.kind === "concede")).toBe(false);
     expect(blocked.statePatch?.skirmish?.mode.hopelessSinceTick).toBeNull();
+    for (const status of ["pending", "service_failed"] as const) {
+      const unknownRoute = {
+        ...recoverable,
+        map: { ...recoverable.map, accessGraph: { ...recoverable.map.accessGraph, status } }
+      };
+      const first = manager.propose(unknownRoute, initial);
+      expect(first.statePatch?.skirmish?.mode.hopelessSinceTick).toBeNull();
+      expect(first.intents.some((intent) => intent.kind === "concede")).toBe(false);
+    }
   });
 });
