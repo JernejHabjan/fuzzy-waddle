@@ -258,11 +258,20 @@ export class NavigationService {
     this.waterNavHelper.setup(data);
   }
 
+  private refreshTilemapGridIfAvailable(): void {
+    const tileMapComponent = getSceneComponent(this.scene, TilemapComponent);
+    if (!tileMapComponent) return;
+    const data = tileMapComponent.data;
+    this.tilemapGrid = TerrainGridBuilder.buildGroundGrid(data);
+    this.waterNavHelper.setup(data);
+  }
+
   private throttleUpdateNavigation = throttleWithTrailing(this.updateNavigation.bind(this), 100);
 
   private updateNavigation() {
     this.provenance.beginRebuild();
     try {
+      this.refreshTilemapGridIfAvailable();
       this.setup();
       // Clear both the distance cache and path cache when navigation grid changes
       DistanceHelper.clearNavigationCache();
@@ -383,6 +392,10 @@ export class NavigationService {
     return this.tilemapGrid[tile.y]?.[tile.x] === 0; // Check if the tile is navigable in the base tilemap grid
   }
 
+  public isMoatTile(tile: Vector2Simple): boolean {
+    return this.tilemap.getTileAt(tile.x, tile.y)?.properties?.terrainType === TerrainType.Moat;
+  }
+
   private destroy() {
     this.scene?.events.off(NavigationService.UpdateNavigationEvent, this.throttleUpdateNavigation, this);
     this.groundPaths.clearCache();
@@ -390,10 +403,16 @@ export class NavigationService {
 
   getTerrainUnderActor(gameObject: Phaser.GameObjects.GameObject): TerrainType | undefined {
     const tilesUnderActor = getTileCoordsUnderObject(this.tilemap, gameObject);
+    const hasWalkableSurface = tilesUnderActor.some(
+      (tile) => this.heightGraph.getNavigationCell(tile)?.navigableComponent
+    );
     for (const tile of tilesUnderActor) {
       const tileData = this.tilemap.getTileAt(tile.x, tile.y);
       const terrainType = tileData?.properties.terrainType;
       if (terrainType && this.terrainTypes.includes(terrainType)) {
+        if (hasWalkableSurface && (terrainType === TerrainType.Water || terrainType === TerrainType.Moat)) {
+          return TerrainType.Stone;
+        }
         return terrainType as TerrainType;
       }
     }
@@ -401,7 +420,7 @@ export class NavigationService {
     // Walkable prefabs can replace non-navigable map tiles (for example a bridge
     // over water). They are a solid surface for movement audio when no terrain
     // tile supplies a terrain type.
-    if (tilesUnderActor.some((tile) => this.heightGraph.getNavigationCell(tile)?.navigableComponent)) {
+    if (hasWalkableSurface) {
       return TerrainType.Stone;
     }
 

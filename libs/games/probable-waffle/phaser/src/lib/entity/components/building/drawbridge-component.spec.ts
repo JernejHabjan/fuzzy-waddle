@@ -1,0 +1,169 @@
+import Phaser from "phaser";
+import { Subject } from "rxjs";
+import type { GateState } from "@fuzzy-waddle/probable-waffle-protocol";
+import { DrawbridgeComponent } from "./drawbridge-component";
+import { GateComponent } from "./gate-component";
+import { ConstructionSiteComponent } from "../construction/construction-site-component";
+import { HealthComponent } from "../combat/components/health-component";
+import { NavigableComponent } from "../movement/navigable-component";
+import { ActorDataChangedEvent } from "../../../data/actor-data";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { NavigationService } from "../../../world/services/navigation.service";
+import { SimulationTickService } from "../../../world/services/simulation-tick.service";
+import * as gameObjectHelper from "../../../data/game-object-helper";
+import * as services from "../../../world/services/scene-component-helpers";
+
+function createEventActor(scene: Phaser.Scene, components: Map<unknown, unknown>): Phaser.GameObjects.GameObject {
+  const emitter = new Phaser.Events.EventEmitter();
+  return Object.assign(emitter, {
+    active: true,
+    scene,
+    getData: () => ({ components }),
+    destroy: jest.fn()
+  }) as unknown as Phaser.GameObjects.GameObject;
+}
+
+describe("DrawbridgeComponent", () => {
+  beforeEach(() => {
+    jest.spyOn(gameObjectHelper, "onObjectReady").mockImplementation((obj, cb, scope) => {
+      obj.scene.events.once("scene-awake", () => cb.call(scope));
+    });
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it("synchronizes passability, NavigableComponent, and animation frames with its attached StoneGate", () => {
+    const tick$ = new Subject<number>();
+    const sceneEvents = new Phaser.Events.EventEmitter();
+    const scene = {
+      events: sceneEvents,
+      sys: { isActive: () => true },
+      scene: { scene: {}, isActive: () => true }
+    } as unknown as Phaser.Scene;
+
+    let gateState: GateState = "open";
+    let gateProgress = 0;
+    const gateComponent = {
+      getOrientation: () => "topRight" as const,
+      getState: () => gateState,
+      getTransitionProgress: () => gateProgress,
+      isPassable: () => gateState === "open"
+    };
+    const gateHealth = { killed: false };
+    const gateActor = createEventActor(
+      scene,
+      new Map<unknown, unknown>([
+        [GateComponent, gateComponent],
+        [HealthComponent, gateHealth]
+      ])
+    );
+
+    const setActive = jest.fn();
+    let isFinished = true;
+    const bridgeHealth = { killed: false, killActor: jest.fn() };
+    const bridgeComponents = new Map<unknown, unknown>([
+      [ConstructionSiteComponent, { get isFinished() { return isFinished; } }],
+      [NavigableComponent, { setActive }],
+      [HealthComponent, bridgeHealth]
+    ]);
+    const bridgeActor = createEventActor(scene, bridgeComponents);
+
+    jest.spyOn(services, "getSceneService").mockImplementation((_s, svc) => {
+      if (svc === SimulationTickService) return { tick$ } as never;
+      if (svc === ActorIndexSystem) return { getActorById: (id: string) => (id === "gate-1" ? gateActor : undefined) } as never;
+      return undefined;
+    });
+    jest.spyOn(services, "getSceneComponent").mockReturnValue(undefined);
+
+    const drawbridge = new DrawbridgeComponent(bridgeActor, {
+      allowedGateNames: [],
+      snapRadiusTiles: 2
+    });
+    bridgeComponents.set(DrawbridgeComponent, drawbridge);
+    drawbridge.setData({ gateActorId: "gate-1", side: "front", orientation: "bottomRight" });
+    sceneEvents.emit("scene-awake");
+
+    expect(drawbridge.getOrientation()).toBe("topRight");
+    expect(drawbridge.getFrameIndex()).toBe(1);
+    expect(drawbridge.isLoweredPassable()).toBe(true);
+    expect(drawbridge.getBlockingTileOffsets()).toEqual([]);
+    expect(setActive).toHaveBeenLastCalledWith(true);
+
+    const navUpdates = jest.fn();
+    sceneEvents.on(NavigationService.UpdateNavigationEvent, navUpdates);
+
+    // Gate begins closing -> drawbridge immediately becomes impassable and tracks frames via ticks
+    gateState = "closing";
+    gateProgress = 0.5;
+    gateActor.emit(GateComponent.StateChangedEvent);
+
+    expect(drawbridge.isLoweredPassable()).toBe(false);
+    expect(drawbridge.getBlockingTileOffsets()).toEqual([{ x: 0, y: 0 }]);
+    expect(drawbridge.getFrameIndex()).toBe(3);
+    expect(setActive).toHaveBeenLastCalledWith(false);
+    expect(navUpdates).toHaveBeenCalledTimes(1);
+
+    // Further tick updates frame cleanly during transition
+    gateProgress = 1;
+    tick$.next(1);
+    expect(drawbridge.getFrameIndex()).toBe(5);
+
+    // Unfinished drawbridge stays impassable even if gate is open
+    isFinished = false;
+    gateState = "open";
+    gateProgress = 0;
+    bridgeActor.emit(ActorDataChangedEvent);
+    expect(drawbridge.isLoweredPassable()).toBe(false);
+    expect(setActive).toHaveBeenLastCalledWith(false);
+  });
+
+  it("kills the drawbridge automatically when its attached StoneGate is killed", () => {
+    const sceneEvents = new Phaser.Events.EventEmitter();
+    const scene = {
+      events: sceneEvents,
+      sys: { isActive: () => true },
+      scene: { scene: {}, isActive: () => true }
+    } as unknown as Phaser.Scene;
+
+    const gateActor = createEventActor(
+      scene,
+      new Map<unknown, unknown>([
+        [
+          GateComponent,
+          {
+            getOrientation: () => "bottomRight",
+            getState: () => "open",
+            getTransitionProgress: () => 0,
+            isPassable: () => true
+          }
+        ],
+        [HealthComponent, { killed: false }]
+      ])
+    );
+
+    const killActor = jest.fn();
+    const bridgeActor = createEventActor(
+      scene,
+      new Map<unknown, unknown>([
+        [ConstructionSiteComponent, { isFinished: true }],
+        [NavigableComponent, { setActive: jest.fn() }],
+        [HealthComponent, { killed: false, killActor }]
+      ])
+    );
+
+    jest.spyOn(services, "getSceneService").mockImplementation((_s, svc) => {
+      if (svc === ActorIndexSystem) return { getActorById: () => gateActor } as never;
+      return undefined;
+    });
+
+    const drawbridge = new DrawbridgeComponent(bridgeActor, {
+      allowedGateNames: [],
+      snapRadiusTiles: 2
+    });
+    drawbridge.setData({ gateActorId: "gate-1", side: "front", orientation: "bottomRight" });
+    sceneEvents.emit("scene-awake");
+
+    gateActor.emit(HealthComponent.KilledEvent);
+    expect(killActor).toHaveBeenCalledTimes(1);
+  });
+});

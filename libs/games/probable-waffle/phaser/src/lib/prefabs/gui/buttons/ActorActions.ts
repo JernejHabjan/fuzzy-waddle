@@ -962,14 +962,20 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     const selectedGates = allActors.filter((candidate) => !!getActorComponent(candidate, GateComponent));
     const gateState = gateComponent.getState();
     const isCurrentlyOpen = gateState === "open" || gateState === "opening";
+    const isStoneGate = actor.name === ObjectNames.StoneGate;
+    const toggleFrame = isStoneGate
+      ? isCurrentlyOpen
+        ? "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate1.png"
+        : "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png"
+      : isCurrentlyOpen
+        ? "buildings/shared/wooden_gate/wooden_gate_closed.png"
+        : "buildings/shared/wooden_gate/wooden_gate_top_left_open.png";
     const toggleAction = this.actor_actions[index];
     if (toggleAction) {
       toggleAction.setup({
         icon: {
           key: "factions",
-          frame: isCurrentlyOpen
-            ? "buildings/shared/wooden_gate/wooden_gate_closed.png"
-            : "buildings/shared/wooden_gate/wooden_gate_top_left_open.png",
+          frame: toggleFrame,
           origin: { x: 0.5, y: 0.5 }
         },
         visible: true,
@@ -983,9 +989,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
             ? "Manually close the gate and lock out automatic reopening"
             : "Manually open the gate and override automatic enemy closing",
           iconKey: "factions",
-          iconFrame: isCurrentlyOpen
-            ? "buildings/shared/wooden_gate/wooden_gate_closed.png"
-            : "buildings/shared/wooden_gate/wooden_gate_top_left_open.png",
+          iconFrame: toggleFrame,
           iconOrigin: { x: 0.5, y: 0.5 }
         },
         shortcut: "g"
