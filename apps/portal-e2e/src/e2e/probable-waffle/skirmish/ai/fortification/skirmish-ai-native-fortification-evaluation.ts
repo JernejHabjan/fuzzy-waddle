@@ -4,10 +4,7 @@ import { nativeCompletedPlacements } from "../construction/evaluation/skirmish-a
 import { evaluateRuntimePlacementPrefixes } from "../construction/evaluation/skirmish-ai-placement-prefix-evaluation";
 import { nativeProtectedTransits } from "../construction/evaluation/skirmish-ai-native-placement-evaluation";
 import { nativeWeaponHits } from "../combat/effects/skirmish-ai-native-combat-effects";
-import {
-  runtimeControlTransitArrivalTick,
-  runtimeControlTransitFailures
-} from "../navigation/skirmish-ai-runtime-control-transit";
+import { runtimeControlTransitArrivalTick } from "../navigation/skirmish-ai-runtime-control-transit";
 import { evaluateNativeWallApproach } from "./skirmish-ai-native-wall-approach";
 import { nativeFortificationBudgetFailures } from "./skirmish-ai-native-fortification-budget";
 
@@ -15,6 +12,8 @@ import { nativeWallElevatedImpact } from "./skirmish-ai-wall-elevated-impact";
 import { nativeWallFinalPassageFailures } from "./skirmish-ai-wall-final-passage";
 
 import { nativeUniqueWallRecovery, nativeWallDefenderRepositioned } from "./skirmish-ai-wall-recovery-evidence";
+
+import { nativeWallAirDefense, nativeWallShoreEgress } from "./skirmish-ai-wall-domain-evidence";
 
 /** Real paid prefixes, friendly passage, hostile access and occupied compatible firing stay separate obligations. */
 export function evaluateNativeFortification(
@@ -204,7 +203,7 @@ export function evaluateNativeFortification(
     )
       failures.push("fortification_real_shore_terrain_missing");
     if (branch === "air") {
-      if (!nativeWeaponHits(context, context.roles["air-threat"]).length)
+      if (!nativeWallAirDefense(context))
         failures.push("fortification_air_threat_no_actual_compatible_weapon_hit");
       if (
         context.frames.some((frame) =>
@@ -220,7 +219,8 @@ export function evaluateNativeFortification(
     }
     if (
       branch === "shore" &&
-      (!context.capture || runtimeControlTransitFailures(context.capture, "shore-egress", 800, "arrive").length)
+      !nativeWallShoreEgress(context, preset,
+        nodes.filter((node) => node.value.site.canonicalObjectName === "Wall").at(-1)?.completionTick ?? Infinity)
     )
       failures.push("fortification_native_shore_egress_missing");
   }
