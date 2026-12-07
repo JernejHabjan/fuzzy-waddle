@@ -1036,6 +1036,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/macro/tests/ai-macro-manager.spec.ts",
           "title": "does not request housing when the committed supply buffer already exists"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/production/capacity/tests/ai-military-unit-queue.spec.ts",
+          "title": "does not count an observed queue effect again as accepted-but-unobserved work"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/testing/harness/tests/ai-production-resource-authority.spec.ts",
+          "title": "H-18: funds housing after a reversible military lease is released without counting paid cash twice"
         }
       ]
     },
