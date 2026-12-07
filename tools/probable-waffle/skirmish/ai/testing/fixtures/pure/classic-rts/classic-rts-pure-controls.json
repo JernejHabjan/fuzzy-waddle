@@ -27,6 +27,14 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/brain/arbitration/tests/ai-optional-release.spec.ts",
           "title": "H-05 releases the complete terminal optional forecast/lease bundle while preserving paid, unknown and foreign ownership"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
+          "title": "TECH-03/04 records one visible flyer as persisted evidence before it changes composition"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-queue.spec.ts",
+          "title": "PRO-07 / TECH-05: counts queued counters without redundant production or cancellation loops"
         }
       ]
     },
