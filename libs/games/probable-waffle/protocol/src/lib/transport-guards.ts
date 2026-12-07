@@ -6,6 +6,9 @@ import {
   GameCommandOutcomeKinds
 } from "./game-instance/probable-waffle/game-command";
 import type { ProbableWaffleStartLevelDto } from "./probable-waffle/probable-waffle-api";
+import { GATE_CONTROL_ACTIONS, type GateControlAction } from "./game-instance/probable-waffle/gate-state";
+import { GATE_ORIENTATIONS, type GateOrientation } from "./game-instance/probable-waffle/gate-orientation";
+import { ObjectNames } from "./game-instance/probable-waffle/object-names";
 
 interface RawPayload {
   [key: string]: unknown;
@@ -42,8 +45,18 @@ export const isProbableWaffleGameCommand = (value: unknown): value is GameComman
       return Number.isInteger(value.queueIndex) && (value.queueIndex as number) >= 0;
     case ProbableWaffleGameCommandTypes.Research:
       return typeof value.researchType === "string";
+    case ProbableWaffleGameCommandTypes.GateControl:
+      return typeof value.action === "string" && GATE_CONTROL_ACTIONS.includes(value.action as GateControlAction);
     case ProbableWaffleGameCommandTypes.Construct:
-      return typeof value.actorName === "string" && isVector3(value.tileVec3) && isSafeId(value.siteKey);
+      return (
+        typeof value.actorName === "string" &&
+        isVector3(value.tileVec3) &&
+        isSafeId(value.siteKey) &&
+        (value.gateOrientation === undefined ||
+          (value.actorName === ObjectNames.WoodenGate &&
+            typeof value.gateOrientation === "string" &&
+            GATE_ORIENTATIONS.includes(value.gateOrientation as GateOrientation)))
+      );
     case ProbableWaffleGameCommandTypes.CastSpell:
       return (
         isSafeId(value.spellType) &&

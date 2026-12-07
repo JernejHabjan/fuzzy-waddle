@@ -47,7 +47,8 @@ export class PauseSyncService {
   }
 
   private togglePause(): void {
-    if (this.scene.isSpectator || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
+    if (this.scene.isSpectator || this.scene.baseGameData.inputRevoked ||
+        this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       return;
     }
 

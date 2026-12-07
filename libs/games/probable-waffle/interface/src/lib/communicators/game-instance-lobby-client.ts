@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { filter, firstValueFrom, Observable, of, timeout } from "rxjs";
+import { filter, firstValueFrom, Observable, of, timeout, timer } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import {
   createPlayerLobbyDefinition,
@@ -15,6 +15,7 @@ import {
   ProbableWaffleGameInstanceEvent,
   type ProbableWaffleGameInstanceMetadataData,
   ProbableWaffleGameInstanceType,
+  ProbableWaffleLevels,
   type ProbableWaffleGameModeData,
   type ProbableWafflePlayerDataChangeEventPayload,
   type ProbableWafflePlayerDataChangeEventProperty,
@@ -30,19 +31,119 @@ import { GameInstanceEventClient } from "./game-instance-event-client";
 /** Owns lobby membership, matchmaking and navigation over the same subscribed client instance. */
 @Injectable()
 export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
+  private skirmishRoleChangeInProgress = false;
+  private startingMatch = false;
+  private skirmishRoleDraft?: {
+    match: ProbableWaffleGameInstance;
+    playerNumber: PlayerNumber;
+    definition: PositionPlayerDefinition;
+  };
+
+  /** Switches one local lobby slot without treating setup removal as leaving the match. */
+  async setSkirmishObserver(watch: boolean): Promise<void> {
+    const match = this.gameInstance;
+    if (!match || match.gameInstanceMetadata.data.type !== ProbableWaffleGameInstanceType.Skirmish) {
+      throw new Error("Observer setup is only available in Skirmish.");
+    }
+    if (this.skirmishRoleChangeInProgress || this.startingMatch) return;
+    const observing = match.isSpectator(this.authService.userId);
+    if (observing === watch) return;
+    this.skirmishRoleChangeInProgress = true;
+    try {
+      const displayName = await this.getCurrentPlayerName();
+      const ensureMatch = () => {
+        if (this.gameInstance !== match) throw new Error("The local match was replaced.");
+      };
+      ensureMatch();
+      const previousPlayers = [...match.players];
+      const previousSpectators = [...match.spectators];
+      const previousNumber = this.currentPlayerNumber;
+      try {
+        if (watch) {
+          const human = match.players.find((p) => p.playerNumber === this.currentPlayerNumber);
+          const definition = human?.playerController.data.playerDefinition;
+          if (!human || human.playerNumber === undefined || !definition) throw new Error("Human slot not found.");
+          const draft = { match, playerNumber: human.playerNumber, definition: structuredClone(definition) };
+          await this.spectatorChanged("joined", { userId: this.authService.userId!, displayName });
+          ensureMatch();
+          this.selfExitInProgress = true;
+          try {
+            await this.removePlayer(human.playerNumber);
+          } finally {
+            this.selfExitInProgress = false;
+          }
+          ensureMatch();
+          await this.addSelfOrAiPlayer({
+            ...structuredClone(definition),
+            playerType: ProbableWafflePlayerType.AI,
+            difficulty: definition.difficulty ?? ProbableWaffleAiDifficulty.Medium
+          });
+          ensureMatch();
+          this.skirmishRoleDraft = draft;
+          this.stopAutosaveTimer();
+        } else {
+          const draft = this.skirmishRoleDraft;
+          if (!draft || draft.match !== match) throw new Error("The original player slot is unavailable.");
+          const slot = match.getPlayerByNumber(draft.playerNumber);
+          if (slot && slot.playerController.data.playerDefinition?.playerType !== ProbableWafflePlayerType.AI) {
+            throw new Error("The original player slot is occupied.");
+          }
+          const map = match.gameMode?.data.map;
+          const capacity =
+            map === undefined ? undefined : ProbableWaffleLevels[map]?.mapInfo?.startPositionsOnTile.length;
+          if (!slot && capacity !== undefined && match.players.length >= capacity) {
+            throw new Error("There is no free slot for the player on this map.");
+          }
+          if (slot) await this.removePlayer(draft.playerNumber);
+          ensureMatch();
+          await this.spectatorChanged("left", { userId: this.authService.userId! });
+          ensureMatch();
+          const definition = structuredClone(draft.definition);
+          if (
+            match.players.some(
+              (player) =>
+                player.playerController.data.playerDefinition?.player.playerPosition ===
+                definition.player.playerPosition
+            )
+          ) {
+            definition.player.playerPosition = GameSetupHelpers.getFirstFreePosition(match.players);
+          }
+          await this.addSelfOrAiPlayer({ ...definition, playerType: ProbableWafflePlayerType.Human });
+          ensureMatch();
+          this.skirmishRoleDraft = undefined;
+          this.startAutosaveTimer();
+        }
+      } catch (error) {
+        if (this.gameInstance === match) {
+          match.players = previousPlayers;
+          match.spectators = previousSpectators;
+          this.currentPlayerNumber = previousNumber;
+        }
+        throw error;
+      }
+    } finally {
+      this.skirmishRoleChangeInProgress = false;
+    }
+  }
   /** Complete faction and team assignment against the lobby that requested the start. */
   async startGame(signal?: AbortSignal): Promise<void> {
-    const match = this.gameInstance;
-    if (!match) throw new Error("There is no game to start.");
-    const ensureMatch = () => {
-      signal?.throwIfAborted();
-      if (this.gameInstance !== match) throw new Error("The local match was replaced.");
-    };
-    await this.assignMissingFactionTypes(match, ensureMatch);
-    await this.assignMissingTeams(match, ensureMatch);
+    if (this.skirmishRoleChangeInProgress || this.startingMatch) throw new Error("Match setup is already in progress.");
+    this.startingMatch = true;
+    try {
+      const match = this.gameInstance;
+      if (!match) throw new Error("There is no game to start.");
+      const ensureMatch = () => {
+        signal?.throwIfAborted();
+        if (this.gameInstance !== match) throw new Error("The local match was replaced.");
+      };
+      await this.assignMissingFactionTypes(match, ensureMatch);
+      await this.assignMissingTeams(match, ensureMatch);
 
-    ensureMatch();
-    await this.gameInstanceMetadataChanged("sessionState", { sessionState: GameSessionState.MovingPlayersToGame });
+      ensureMatch();
+      await this.gameInstanceMetadataChanged("sessionState", { sessionState: GameSessionState.MovingPlayersToGame });
+    } finally {
+      this.startingMatch = false;
+    }
   }
 
   private async assignMissingFactionTypes(match: ProbableWaffleGameInstance, ensureMatch: () => void) {
@@ -248,10 +349,41 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     const gameInstanceData = await this.getGameInstanceData(gameInstanceId);
     if (!gameInstanceData)
       throw new Error("Game instance not found in joinGameInstanceAsSpectator in GameInstanceClientService");
-    this.gameInstance = new ProbableWaffleGameInstance(gameInstanceData);
+    if (this.currentGameInstanceId) throw new Error("Game instance already exists");
+    const userId = this.authService.userId;
+    if (!userId) throw new Error("Not authenticated");
+    const instance = new ProbableWaffleGameInstance(gameInstanceData);
+    if (instance.isPlayer(userId)) throw new Error("A player cannot join as a spectator.");
+    this.gameInstance = instance;
     this.syncCurrentPlayerNumberFromGameInstance();
-    await this.startListeningToGameInstanceEvents();
-    await this.addSelfAsSpectator();
+    this.spectatorJoinPending = instance;
+    try {
+      await this.startListeningToGameInstanceEvents();
+      if (this.gameInstance !== instance) throw new Error("The local match was replaced.");
+      if (!instance.isSpectator(userId)) await this.addSelfAsSpectator();
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const refreshed = await this.getGameInstanceData(gameInstanceId);
+        if (this.gameInstance !== instance) throw new Error("The local match was replaced.");
+        if (refreshed && new ProbableWaffleGameInstance(refreshed).isSpectator(userId)) {
+          // A socket transition may have overtaken the HTTP response.
+          const current = instance.gameInstanceMetadata.data.sessionState ?? GameSessionState.NotStarted;
+          const confirmed = refreshed.gameInstanceMetadataData?.sessionState ?? GameSessionState.NotStarted;
+          instance.gameInstanceMetadata.data.sessionState = Math.max(current, confirmed);
+          if (instance.gameInstanceMetadata.data.sessionState >= GameSessionState.ToScoreScreen) {
+            await this.spectatorChanged("left", { userId });
+            throw new Error("The match has already finished.");
+          }
+          return;
+        }
+        await firstValueFrom(timer(250));
+      }
+      throw new Error("The server did not confirm spectator membership.");
+    } catch (error) {
+      if (this.gameInstance === instance) await this.cleanupLocalGameState();
+      throw error;
+    } finally {
+      if (this.spectatorJoinPending === instance) this.spectatorJoinPending = undefined;
+    }
   }
 
   async getGameInstanceData(gameInstanceId: GameInstanceId): Promise<ProbableWaffleGameInstanceData | null> {
@@ -311,15 +443,17 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     const firstFreePosition = GameSetupHelpers.getFirstFreePosition(this.gameInstance!.players);
     await this.playerChanged("joined", {
       playerControllerData: {
-        playerDefinition: playerDefinition ?? {
-          player: {
-            playerNumber: firstFreePlayerNumber,
-            playerName: "Player " + firstFreePlayerNumber,
-            playerPosition: firstFreePosition,
-            joined: false
-          } satisfies PlayerLobbyDefinition,
-          playerType: ProbableWafflePlayerType.NetworkOpen
-        } satisfies PositionPlayerDefinition
+        playerDefinition:
+          playerDefinition ??
+          ({
+            player: {
+              playerNumber: firstFreePlayerNumber,
+              playerName: "Player " + firstFreePlayerNumber,
+              playerPosition: firstFreePosition,
+              joined: false
+            } satisfies PlayerLobbyDefinition,
+            playerType: ProbableWafflePlayerType.NetworkOpen
+          } satisfies PositionPlayerDefinition)
       }
     });
   }
@@ -415,5 +549,4 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     const url = environment.api + "api/probable-waffle/matchmaking/stop-request-game-search-for-matchmaking";
     await firstValueFrom(this.httpClient.delete<void>(url, {}));
   }
-
 }
