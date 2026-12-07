@@ -9,7 +9,7 @@ import {
 import { CampaignProfileService } from "../campaign-profile.service";
 
 describe("CampaignProfileService", () => {
-  const auth = { isAuthenticated: false };
+  const auth = { isAuthenticated: false, userId: "user-1" };
   let service: CampaignProfileService;
   let http: HttpTestingController;
 
@@ -64,6 +64,117 @@ describe("CampaignProfileService", () => {
     expect(request.request.body.loadoutSnapshotHash).toMatch(/^[0-9a-f]{8}$/);
     request.flush({});
     expect((await starting).missionRevision).toBeGreaterThan(0);
+  });
+
+  it("keeps an offline victory in the account queue until the server confirms it", async () => {
+    let now = 1_000_000;
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+    auth.isAuthenticated = true;
+    service = TestBed.inject(CampaignProfileService);
+    const loading = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/profile")).error(new ProgressEvent("error"));
+    await loading;
+
+    const run = await service.startRun("dreams");
+    const result = await service.commitVictory({
+      runId: run.runId,
+      missionId: run.missionId,
+      missionRevision: run.missionRevision,
+      baseProfileRevision: run.baseProfileRevision,
+      discoveredRewardIds: [],
+      completedObjectiveIds: [],
+      difficulty: "normal",
+      outcome: "victory",
+      replayPlayback: false,
+      integrity: { eligibleForRewards: true, invalidationReasons: [] }
+    });
+    expect(result?.status).toBe("committed");
+    expect(service.profileData().completedMissions).toEqual([expect.objectContaining({ missionId: "dreams" })]);
+    expect(JSON.parse(localStorage.getItem("aota-campaign-offline:user-1")!).runs).toHaveLength(1);
+
+    const profileData = service.profileData();
+    now += 5_000;
+    const syncing = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/runs")).flush({});
+    await Promise.resolve();
+    http
+      .expectOne((request) => request.url.endsWith("/campaign/results"))
+      .flush({
+        profileOwnerId: "user-1",
+        profileData,
+        result
+      });
+    await syncing;
+    expect(JSON.parse(localStorage.getItem("aota-campaign-offline:user-1")!).runs).toHaveLength(0);
+    expect(service.syncState()).toBe("synced");
+  });
+
+  it("preserves queued progress when the server profile has changed", async () => {
+    let now = 1_000_000;
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+    auth.isAuthenticated = true;
+    service = TestBed.inject(CampaignProfileService);
+    const loading = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/profile")).error(new ProgressEvent("error"));
+    await loading;
+    const run = await service.startRun("dreams");
+    await service.commitVictory({
+      runId: run.runId,
+      missionId: run.missionId,
+      missionRevision: run.missionRevision,
+      baseProfileRevision: run.baseProfileRevision,
+      discoveredRewardIds: [],
+      completedObjectiveIds: [],
+      difficulty: "normal",
+      outcome: "victory",
+      replayPlayback: false,
+      integrity: { eligibleForRewards: true, invalidationReasons: [] }
+    });
+    const local = service.profileData();
+    now += 5_000;
+    const syncing = service.load();
+    http
+      .expectOne((request) => request.url.endsWith("/campaign/runs"))
+      .flush("stale", { status: 409, statusText: "Conflict" });
+    await syncing;
+
+    expect(service.profileData()).toEqual(local);
+    expect(JSON.parse(localStorage.getItem("aota-campaign-offline:user-1")!).runs).toHaveLength(1);
+    expect(service.error()).toContain("saved locally");
+  });
+
+  it("restores an unfinished offline result after the service is recreated", async () => {
+    auth.isAuthenticated = true;
+    service = TestBed.inject(CampaignProfileService);
+    const loading = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/profile")).error(new ProgressEvent("error"));
+    await loading;
+    const run = await service.startRun("dreams");
+    await service.commitVictory({
+      runId: run.runId,
+      missionId: run.missionId,
+      missionRevision: run.missionRevision,
+      baseProfileRevision: run.baseProfileRevision,
+      discoveredRewardIds: [],
+      completedObjectiveIds: [],
+      difficulty: "normal",
+      outcome: "victory",
+      replayPlayback: false,
+      integrity: { eligibleForRewards: true, invalidationReasons: [] }
+    });
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AuthService, useValue: auth }]
+    });
+    http = TestBed.inject(HttpTestingController);
+    service = TestBed.inject(CampaignProfileService);
+    const restoring = service.load();
+    http.expectOne((request) => request.url.endsWith("/campaign/runs")).error(new ProgressEvent("error"));
+    await restoring;
+
+    expect(service.profileData().completedMissions).toEqual([expect.objectContaining({ missionId: "dreams" })]);
+    expect(JSON.parse(localStorage.getItem("aota-campaign-offline:user-1")!).runs).toHaveLength(1);
   });
 
   it("rejects replay reward commits locally without mutating the profile or calling the API", async () => {

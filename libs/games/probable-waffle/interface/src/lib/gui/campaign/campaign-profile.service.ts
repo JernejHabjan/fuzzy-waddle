@@ -44,6 +44,12 @@ import { AOTA_CAMPAIGN_CATALOG } from "./campaign-catalog";
 const GUEST_PROFILE_KEY = "aota-campaign-profile";
 const LEGACY_PROGRESS_KEY = "aota-campaign-progress";
 
+/** Durable, account-scoped runs awaiting the server's atomic reward transaction. */
+interface OfflineCampaignState {
+  profileData: CampaignProfileData;
+  runs: Array<{ start: CampaignRunStartRequest; result?: CampaignVictoryCommitRequest }>;
+}
+
 @Injectable({ providedIn: "root" })
 /**
  * UI-facing authority for the versioned campaign profile. It exposes one reactive
@@ -63,13 +69,16 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
   private readonly syncRunner = new BackedOffSyncRunner({
     canRun: () => this.authService.isAuthenticated
   });
-  private readonly rewardCommitter = new CampaignRewardCommitService(AOTA_CAMPAIGN_PROGRESSION_REGISTRY);
   private readonly data = signal<CampaignProfileData>(this.readGuestProfile());
   private readonly loadedState = signal(false);
   private readonly errorState = signal<string | undefined>(undefined);
   private readonly syncStateValue = signal<CampaignProfileSyncState>(CampaignProfileSyncState.Guest);
   private readonly lastCommitResultValue = signal<CampaignRewardCommitResult | undefined>(undefined);
   private activeSessionKey?: string;
+  private offlineState?: OfflineCampaignState;
+  private offlineOwner?: string;
+  private offlineAvailable = false;
+  private retryTimer?: ReturnType<typeof setTimeout>;
 
   readonly loaded = this.loadedState.asReadonly();
   readonly profileData = this.data.asReadonly();
@@ -83,15 +92,18 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       window.addEventListener("online", this.resetBackoffOnOnline);
       this.destroyRef.onDestroy(() => window.removeEventListener("online", this.resetBackoffOnOnline));
     }
+    this.destroyRef.onDestroy(() => clearTimeout(this.retryTimer));
     const sessionSubscription = this.authService.sessionChanges?.subscribe((session) => {
       if (!session) {
         this.activeSessionKey = undefined;
+        this.loadedState.set(false);
         this.syncRunner.resetBackoff();
         return;
       }
       const sessionKey = session.access_token ?? session.user?.id ?? "__authenticated__";
       if (this.activeSessionKey !== sessionKey) {
         this.activeSessionKey = sessionKey;
+        this.loadedState.set(false);
         this.syncRunner.resetBackoff();
       }
     });
@@ -109,35 +121,78 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       this.syncStateValue.set(CampaignProfileSyncState.Guest);
       return;
     }
+    const owner = this.authService.userId;
+    if (!owner) throw new Error("Campaign account identity is unavailable");
+    if (this.offlineOwner !== owner) {
+      this.offlineOwner = owner;
+      this.offlineState = this.readOfflineState(owner);
+      this.data.set(this.offlineState?.profileData ?? guest);
+    }
     await this.syncRunner.run(async () => {
       this.syncStateValue.set(CampaignProfileSyncState.Loading);
       try {
+        if (this.offlineState?.runs.length) {
+          await this.reconcileOfflineRuns(owner);
+          if (this.authService.userId !== owner) return;
+          if (this.offlineState?.runs.length) {
+            this.errorState.set(undefined);
+            this.syncStateValue.set(CampaignProfileSyncState.Pending);
+            return;
+          }
+          this.offlineAvailable = false;
+          this.errorState.set(undefined);
+          this.syncStateValue.set(CampaignProfileSyncState.Synced);
+          return;
+        }
         const remote = await firstValueFrom(
           this.httpClient.get<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/profile`)
         );
+        if (this.authService.userId !== owner) return;
+        if (this.offlineState) {
+          this.data.set(remote);
+          this.offlineState.profileData = remote;
+          this.writeOfflineState(owner);
+          this.offlineAvailable = false;
+          this.errorState.set(undefined);
+          this.syncStateValue.set(CampaignProfileSyncState.Synced);
+          return;
+        }
         const merged = mergeCampaignProfileData(guest, remote);
         this.data.set(merged);
-        this.writeGuestProfile(merged);
         const reconciled = await firstValueFrom(
           this.httpClient.post<CampaignProfileData>(`${environment.api}api/probable-waffle/campaign/merge`, {
             profile: guest.profile,
             completedMissions: guest.completedMissions
           } satisfies CampaignProfileMergeRequest)
         );
+        if (this.authService.userId !== owner) return;
         this.data.set(reconciled);
-        this.writeGuestProfile(reconciled);
+        this.offlineState = { profileData: reconciled, runs: [] };
+        this.writeOfflineState(owner);
+        this.offlineAvailable = false;
         this.errorState.set(undefined);
         this.syncStateValue.set(CampaignProfileSyncState.Synced);
       } catch (error) {
+        if (this.authService.userId !== owner) return;
+        this.offlineAvailable = isTransientHttpOutageError(error);
         this.errorState.set(
-          "Campaign profile could not be synchronized. Reconnect before starting a reward-bearing run."
+          this.offlineAvailable
+            ? "Campaign progress is saved locally and will synchronize when the connection returns."
+            : "Campaign progress is saved locally, but synchronization stopped because the server rejected it."
         );
         this.syncStateValue.set(CampaignProfileSyncState.Error);
         throw error;
       } finally {
-        this.loadedState.set(true);
+        if (this.authService.userId === owner) this.loadedState.set(true);
       }
     });
+    if (this.offlineAvailable && !this.retryTimer) {
+      const delay = Math.max(1000, this.syncRunner.nextRetryAt - Date.now());
+      this.retryTimer = setTimeout(() => {
+        this.retryTimer = undefined;
+        if (this.authService.isAuthenticated) void this.load();
+      }, delay);
+    }
   }
 
   async startRun(
@@ -145,7 +200,8 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
     difficulty: CampaignDifficulty = "normal"
   ): Promise<CampaignRunStartRequest> {
     await this.load();
-    if (this.authService.isAuthenticated && this.errorState()) throw new Error(this.errorState());
+    if (this.authService.isAuthenticated && this.errorState() && !this.offlineAvailable)
+      throw new Error(this.errorState());
     const profile = this.profile();
     const selectedLoadoutIds = [...profile.activeLoadoutIds].sort();
     const mission = AOTA_CAMPAIGN_CATALOG.chapters
@@ -169,7 +225,26 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       developerOverride: !environment.production && requiresDeveloperOverride
     };
     if (this.authService.isAuthenticated) {
-      await firstValueFrom(this.httpClient.post(`${environment.api}api/probable-waffle/campaign/runs`, request));
+      const owner = this.authService.userId;
+      if (!owner) throw new Error("Campaign account identity is unavailable");
+      const state = this.offlineState ?? { profileData: this.data(), runs: [] };
+      const nextState: OfflineCampaignState = { ...state, runs: [...state.runs, { start: request }] };
+      this.writeOfflineState(owner, nextState);
+      this.offlineState = nextState;
+      if (!this.offlineAvailable) {
+        try {
+          await firstValueFrom(this.httpClient.post(`${environment.api}api/probable-waffle/campaign/runs`, request));
+        } catch (error) {
+          if (!isTransientHttpOutageError(error)) {
+            this.offlineState.runs = this.offlineState.runs.filter((run) => run.start.runId !== request.runId);
+            this.writeOfflineState(owner);
+            throw error;
+          }
+          this.offlineAvailable = true;
+          this.errorState.set("Campaign progress is saved locally and will synchronize when the connection returns.");
+          this.syncStateValue.set(CampaignProfileSyncState.Error);
+        }
+      }
     }
     return request;
   }
@@ -181,7 +256,11 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
    * completed reward claim.
    */
   async commitVictory(request: CampaignVictoryCommitRequest): Promise<CampaignRewardCommitResult | undefined> {
-    await this.load();
+    const queuedOwner = this.offlineState?.runs.some((run) => run.start.runId === request.runId)
+      ? this.offlineOwner
+      : undefined;
+    const sessionChanged = !!queuedOwner && this.authService.userId !== queuedOwner;
+    if (!sessionChanged) await this.load();
     if (request.replayPlayback) {
       const result: CampaignRewardCommitResult = {
         runId: request.runId,
@@ -195,28 +274,10 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       this.lastCommitResultValue.set(result);
       return result;
     }
-    if (this.authService.isAuthenticated) {
-      this.syncStateValue.set(CampaignProfileSyncState.Pending);
-      try {
-        const response = await firstValueFrom(
-          this.httpClient.post<CampaignVictoryCommitResponse>(
-            `${environment.api}api/probable-waffle/campaign/results`,
-            sortedCommitRequest(request)
-          )
-        );
-        this.data.set(response.profileData);
-        this.writeGuestProfile(response.profileData);
-        this.errorState.set(undefined);
-        this.syncStateValue.set(CampaignProfileSyncState.Synced);
-        this.lastCommitResultValue.set(response.result);
-        return response.result;
-      } catch {
-        this.errorState.set("Campaign rewards are pending synchronization. Retrying this run is safe.");
-        this.syncStateValue.set(CampaignProfileSyncState.Error);
-        return undefined;
-      }
-    }
-    const current = this.data();
+    const owner = queuedOwner ?? (this.authService.isAuthenticated ? this.authService.userId : null);
+    const queuedRun = owner ? this.offlineState?.runs.find((run) => run.start.runId === request.runId) : undefined;
+    if (owner && !queuedRun) throw new Error("Campaign run was not found in the local queue");
+    const current = sessionChanged && this.offlineState ? this.offlineState.profileData : this.data();
     if (current.profile.committedRunIds.includes(request.runId)) {
       const result: CampaignRewardCommitResult = {
         runId: request.runId,
@@ -229,8 +290,8 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       this.lastCommitResultValue.set(result);
       return result;
     }
-    const result = this.rewardCommitter.commit(
-      "guest",
+    const result = new CampaignRewardCommitService(AOTA_CAMPAIGN_PROGRESSION_REGISTRY).commit(
+      owner ?? "guest",
       current.profile.progression,
       request,
       AOTA_CAMPAIGN_CONTENT_REGISTRY.getRewards(request.missionId)
@@ -245,15 +306,34 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       profile = { ...profile, committedRunIds: [...profile.committedRunIds, request.runId].sort() };
     }
     const completedMissions =
-      request.outcome === CampaignMissionOutcome.Victory
+      request.outcome === CampaignMissionOutcome.Victory && result.status === "committed"
         ? mergeCampaignProfileData(current, {
             profile,
             completedMissions: [{ missionId: request.missionId, completedAt: new Date().toISOString() }]
           }).completedMissions
         : current.completedMissions;
     const next = { profile, completedMissions } satisfies CampaignProfileData;
-    this.data.set(next);
-    this.writeGuestProfile(next);
+    if (owner && queuedRun && this.offlineState) {
+      const eligibleResult = request.outcome === CampaignMissionOutcome.Victory && request.integrity.eligibleForRewards;
+      const runs = eligibleResult
+        ? this.offlineState.runs.map((run) =>
+            run.start.runId === request.runId ? { ...run, result: sortedCommitRequest(request) } : run
+          )
+        : this.offlineState.runs.filter((run) => run.start.runId !== request.runId);
+      const nextState: OfflineCampaignState = { profileData: next, runs };
+      this.writeOfflineState(owner, nextState);
+      this.offlineState = nextState;
+      if (!sessionChanged) {
+        this.data.set(next);
+        this.syncStateValue.set(CampaignProfileSyncState.Error);
+        await this.load();
+      } else {
+        this.errorState.set("Campaign progress is saved locally. Sign in to the same account to synchronize it.");
+      }
+    } else {
+      this.data.set(next);
+      this.writeGuestProfile(next);
+    }
     this.lastCommitResultValue.set(result);
     return result;
   }
@@ -315,7 +395,13 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
       }
     } satisfies CampaignProfileData;
     this.data.set(next);
-    this.writeGuestProfile(next);
+    if (this.authService.isAuthenticated && this.offlineOwner && this.offlineState) {
+      this.offlineState.profileData = next;
+      this.writeOfflineState(this.offlineOwner);
+      if (this.offlineState.runs.length) return;
+    } else {
+      this.writeGuestProfile(next);
+    }
     if (this.authService.isAuthenticated) {
       await this.syncRunner.run(async () => {
         const profileData = await firstValueFrom(
@@ -325,7 +411,10 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
           } satisfies CampaignProfileMergeRequest)
         );
         this.data.set(profileData);
-        this.writeGuestProfile(profileData);
+        if (this.offlineOwner && this.offlineState) {
+          this.offlineState.profileData = profileData;
+          this.writeOfflineState(this.offlineOwner);
+        }
       });
     }
   }
@@ -338,6 +427,10 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
    */
   private async persistProfile(baseProfileRevision: number, next: CampaignProfileData): Promise<boolean> {
     if (this.authService.isAuthenticated) {
+      if (this.offlineState?.runs.length) {
+        this.errorState.set("Finish synchronizing campaign runs before editing your loadout.");
+        return false;
+      }
       this.syncStateValue.set(CampaignProfileSyncState.Pending);
       try {
         const profileData = await firstValueFrom(
@@ -348,7 +441,10 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
         );
         this.syncRunner.resetBackoff();
         this.data.set(profileData);
-        this.writeGuestProfile(profileData);
+        if (this.offlineOwner && this.offlineState) {
+          this.offlineState.profileData = profileData;
+          this.writeOfflineState(this.offlineOwner);
+        }
         this.errorState.set(undefined);
         this.syncStateValue.set(CampaignProfileSyncState.Synced);
         return true;
@@ -371,7 +467,60 @@ export class CampaignProfileService implements CampaignProfileServiceInterface {
 
   private readonly resetBackoffOnOnline = (): void => {
     this.syncRunner.resetBackoff();
+    if (this.authService.isAuthenticated) {
+      this.syncStateValue.set(CampaignProfileSyncState.Error);
+      void this.load();
+    }
   };
+
+  /** Replays only completed runs, in order, retaining every item until the server confirms it. */
+  private async reconcileOfflineRuns(owner: string): Promise<void> {
+    const state = this.offlineState;
+    if (!state) return;
+    while (true) {
+      const index = state.runs.findIndex((entry) => entry.result !== undefined);
+      if (index < 0) return;
+      const run = state.runs[index];
+      if (!run?.result) return;
+      await firstValueFrom(this.httpClient.post(`${environment.api}api/probable-waffle/campaign/runs`, run.start));
+      if (this.offlineState !== state || this.authService.userId !== owner) return;
+      const response = await firstValueFrom(
+        this.httpClient.post<CampaignVictoryCommitResponse>(
+          `${environment.api}api/probable-waffle/campaign/results`,
+          run.result
+        )
+      );
+      if (this.offlineState !== state || this.authService.userId !== owner) return;
+      if (response.result.status !== "committed" && response.result.status !== "already-committed") {
+        throw new Error(response.result.rejectionReason ?? "Campaign result was rejected");
+      }
+      state.runs.splice(index, 1);
+      if (!state.runs.some((entry) => entry.result)) {
+        state.profileData = response.profileData;
+        this.data.set(response.profileData);
+      }
+      this.writeOfflineState(owner);
+    }
+  }
+
+  private readOfflineState(owner: string): OfflineCampaignState | undefined {
+    const stored = localStorage.getItem(`aota-campaign-offline:${owner}`);
+    if (!stored) return undefined;
+    const state = JSON.parse(stored) as OfflineCampaignState;
+    if (
+      !state.profileData ||
+      !isCampaignProfile(state.profileData.profile) ||
+      !Array.isArray(state.profileData.completedMissions) ||
+      !Array.isArray(state.runs)
+    ) {
+      throw new Error("Saved offline campaign data is invalid and has been preserved");
+    }
+    return state;
+  }
+
+  private writeOfflineState(owner: string, state = this.offlineState): void {
+    if (state) localStorage.setItem(`aota-campaign-offline:${owner}`, JSON.stringify(state));
+  }
 
   private readGuestProfile(): CampaignProfileData {
     try {

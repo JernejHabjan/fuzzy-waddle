@@ -40,8 +40,6 @@ import type { CampaignProfileServerServiceInterface } from "./campaign.service.i
  * @see {@link CampaignRewardCommitService} for pure reward resolution before persistence.
  */
 export class CampaignServerService implements CampaignProfileServerServiceInterface {
-  private readonly rewardCommitter = new CampaignRewardCommitService(AOTA_CAMPAIGN_PROGRESSION_REGISTRY);
-
   constructor(private readonly supabaseProviderService: SupabaseProviderService) {}
 
   async profile(userId: string): Promise<CampaignProfileData> {
@@ -163,6 +161,32 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
    * @see {@link result} for the matching idempotent terminal transaction.
    */
   async start(userId: string, request: StartCampaignRunDto): Promise<void> {
+    // Check an existing immutable run before checking the current profile revision: a
+    // previous response may have been lost after the run was committed.
+    const { data: existing, error: readError } = await this.supabaseProviderService.supabaseClient
+      .from("probable_waffle_campaign_runs")
+      .select(
+        "user_id, mission_id, mission_revision, difficulty, base_profile_revision, selected_loadout_ids, loadout_snapshot_hash, integrity"
+      )
+      .eq("id", request.runId)
+      .maybeSingle();
+    if (readError) throw readError;
+    if (existing) {
+      if (
+        existing.user_id !== userId ||
+        existing.mission_id !== request.missionId ||
+        existing.mission_revision !== request.missionRevision ||
+        existing.difficulty !== request.difficulty ||
+        existing.base_profile_revision !== request.baseProfileRevision ||
+        canonicalJson(existing.selected_loadout_ids) !== canonicalJson(request.selectedLoadoutIds) ||
+        existing.loadout_snapshot_hash !== request.loadoutSnapshotHash ||
+        missionRunIntegrity(existing.integrity).invalidationReasons.includes("developer-content-override") !==
+          request.developerOverride
+      ) {
+        throw new ConflictException("Campaign run ID belongs to another run");
+      }
+      return;
+    }
     const profile = await this.profile(userId);
     if (profile.profile.progression.revision !== request.baseProfileRevision) {
       throw new ConflictException("Campaign run profile revision is stale");
@@ -188,15 +212,6 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
     if (requiresDeveloperOverride && !request.developerOverride) {
       throw new ConflictException("Campaign mission is locked or planned");
     }
-    const { data: existing, error: readError } = await this.supabaseProviderService.supabaseClient
-      .from("probable_waffle_campaign_runs")
-      .select("user_id, mission_id")
-      .eq("id", request.runId)
-      .maybeSingle();
-    if (readError) throw readError;
-    if (existing && (existing.user_id !== userId || existing.mission_id !== request.missionId)) {
-      throw new ConflictException("Campaign run ID belongs to another run");
-    }
     const { error } = await this.supabaseProviderService.supabaseClient.from("probable_waffle_campaign_runs").upsert(
       {
         id: request.runId,
@@ -211,7 +226,7 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
           ? { eligibleForRewards: false, invalidationReasons: ["developer-content-override"] }
           : { eligibleForRewards: true, invalidationReasons: [] }
       },
-      { onConflict: "id" }
+      { onConflict: "id", ignoreDuplicates: true }
     );
     if (error) throw error;
   }
@@ -252,7 +267,8 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
             ].sort()
           }
         };
-    const result = this.rewardCommitter.commit(
+    // The database, not an in-memory resolver cache, decides whether a retry committed.
+    const result = new CampaignRewardCommitService(AOTA_CAMPAIGN_PROGRESSION_REGISTRY).commit(
       userId,
       current.profile.progression,
       commitRequest,
