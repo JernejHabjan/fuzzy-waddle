@@ -35,6 +35,10 @@
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-queue.spec.ts",
           "title": "PRO-07 / TECH-05: counts queued counters without redundant production or cancellation loops"
+        },
+        {
+          "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-queue.spec.ts",
+          "title": "C-01 retains an older queued unit while both factions propose a compatible air counter"
         }
       ]
     },
