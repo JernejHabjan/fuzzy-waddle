@@ -11,6 +11,7 @@ import {
 import { evaluateNativeWallApproach } from "./skirmish-ai-native-wall-approach";
 import { nativeFortificationBudgetFailures } from "./skirmish-ai-native-fortification-budget";
 
+import { nativeWallElevatedImpact } from "./skirmish-ai-wall-elevated-impact";
 import { nativeWallFinalPassageFailures } from "./skirmish-ai-wall-final-passage";
 
 /** Real paid prefixes, friendly passage, hostile access and occupied compatible firing stay separate obligations. */
@@ -125,13 +126,7 @@ export function evaluateNativeFortification(
     );
     if (
       branch !== "stairs_missing" &&
-      (!post ||
-        !context
-          .arrived(ranged)
-          .some((movement) => movement.observations.some((entry) => entry.tick <= post.closedThroughTick)) ||
-        !nativeWeaponHits(context, undefined, post.closedThroughTick).some(
-          (fact) => fact.kind === "native_damage" && fact.damage.initiator?.actorId === ranged
-        ))
+      (!post || !nativeWallElevatedImpact(context))
     )
       failures.push("fortification_elevated_post_not_physically_reached_and_used");
     if (branch === "stairs_missing" && post) failures.push("fortification_stairless_elevated_post_occupied");

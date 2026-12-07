@@ -724,6 +724,8 @@ it.describe("native weapon hits against building footprints", () => {
     expect(nativeAppliedWeaponHits(withApplied(null), "target")).toHaveLength(0);
     expect(nativeAppliedWeaponHits(withApplied(0), "target")).toHaveLength(0);
     expect(nativeAppliedWeaponHits(withApplied(2), "target")).toHaveLength(1);
+    expect(nativeAppliedWeaponHits(withApplied(2), "target", 0, (tick, sequence) => tick === 10 && sequence === 1)).toHaveLength(1);
+    expect(nativeAppliedWeaponHits(withApplied(2), "target", 0, (tick) => tick !== 10)).toHaveLength(0);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {

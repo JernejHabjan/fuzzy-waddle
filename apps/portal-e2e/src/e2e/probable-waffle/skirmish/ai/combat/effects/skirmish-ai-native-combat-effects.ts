@@ -29,7 +29,8 @@ export function nativePhysicalDamageFromActor(
 export function nativeWeaponHits(
   context: ReturnType<typeof nativeScenarioContext>,
   targetId?: string,
-  fromTick = 0
+  fromTick = 0,
+  acceptStart?: (tick: number, sequence: number, hit: Extract<AiRuntimeProductionFact, { kind: "native_damage" }>) => boolean
 ): Extract<AiRuntimeProductionFact, { kind: "native_damage" }>[] {
   const targetFootprintRadiusTiles = new Map<string, number>();
   for (const frame of context.frames) {
@@ -114,15 +115,17 @@ export function nativeWeaponHits(
         )
       );
     });
-    return starts.length === 1;
+    const start = starts[0];
+    return starts.length === 1 && !!start && (!acceptStart || acceptStart(start.fact.tick, start.fact.sequence, fact));
   });
 }
 
 /** Require a direct native health or armour decrement, not merely a positive requested damage value. */
 export function nativeAppliedWeaponHits(
-  context: ReturnType<typeof nativeScenarioContext>, targetId?: string, fromTick = 0
+  context: ReturnType<typeof nativeScenarioContext>, targetId?: string, fromTick = 0,
+  acceptStart?: (tick: number, sequence: number, hit: Extract<AiRuntimeProductionFact, { kind: "native_damage" }>) => boolean
 ): Extract<AiRuntimeProductionFact, { kind: "native_damage" }>[] {
-  return nativeWeaponHits(context, targetId, fromTick).filter(({ damage }) =>
+  return nativeWeaponHits(context, targetId, fromTick, acceptStart).filter(({ damage }) =>
     typeof damage.appliedAmount === "number" && Number.isFinite(damage.appliedAmount) && damage.appliedAmount > 0);
 }
 
