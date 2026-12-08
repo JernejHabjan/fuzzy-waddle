@@ -27,10 +27,10 @@ test("economy selection restricts projects, files and scenario names while prese
 
 test("production selection routes each ID independently and binds Phaser component specs for H-17", () => {
   const pro02 = productionPureSelection([{ id: "PRO-02", group: "production" }]);
-  assert.ok(pro02);
+  assert.ok(pro02 && "testNamePattern" in pro02);
   assert.deepEqual(pro02.projects, ["gameplay"]);
   assert.equal(new RegExp(pro02.testPathPattern).test("ai-production-scenarios-capacity.spec.ts"), true);
-  assert.equal(new RegExp(pro02.testNamePattern!).test("PRO-02 counts an unfinished producer"), true);
+  assert.equal(new RegExp(pro02.testNamePattern).test("PRO-02 counts an unfinished producer"), true);
   const h17 = productionPureSelection([{ id: "H-17", group: "production" }]);
   assert.ok(h17);
   assert.deepEqual(h17.projects, ["gameplay", "phaser"]);

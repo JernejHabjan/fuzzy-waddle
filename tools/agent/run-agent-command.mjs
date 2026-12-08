@@ -269,7 +269,7 @@ function helpText() {
     "    [--target-branch BRANCH] [--adapter ID] [--execute] [--output PATH]",
     "  node tools/agent/run-agent-command.mjs triage --report PATH [--adapter ID] [--output PATH]",
     "  node tools/agent/run-agent-command.mjs metrics --before PATH --after PATH [--adapter ID] [--output PATH]",
-    "  node tools/agent/run-agent-command.mjs scenario --adapter skirmish-ai --scenario ID --mode pure|runtime|both",
+    "  node tools/agent/run-agent-command.mjs scenario --adapter skirmish-ai --scenario ID --mode pure",
     "    [--seed INTEGER] [--execute] [--output PATH]",
     ""
   ].join("\n");

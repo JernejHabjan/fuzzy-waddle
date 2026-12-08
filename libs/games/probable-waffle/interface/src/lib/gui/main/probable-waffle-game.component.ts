@@ -20,8 +20,6 @@ import { AchievementService } from "../../services/achievement/achievement.servi
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import type { Game, Types } from "phaser";
 import { environment } from "@fuzzy-waddle/environments/environment";
-import { RouterLink } from "@angular/router";
-import { activeAiScenarios } from "../ai-scenarios/active-ai-scenario";
 import {
   clearAiRuntimeBrowserTestHost,
   publishAiRuntimeBrowserTestHost,
@@ -36,14 +34,12 @@ import {
 
 @Component({
   templateUrl: "./probable-waffle-game.component.html",
-  styleUrls: ["./probable-waffle-game.component.scss"],
-  imports: [GameContainerComponent, RouterLink],
+  imports: [GameContainerComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: AngularHost.contentFlexFullHeight
 })
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected gameConfig?: Types.Core.GameConfig;
-  protected scenarioTitle?: string;
   protected gameData?: BaseGameData<
     ProbableWaffleCommunicatorService,
     ProbableWaffleGameInstance,
@@ -82,9 +78,7 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
     const gameInstance = this.gameInstanceClientService.gameInstance;
     if (!gameInstance) return;
 
-    const scenario = environment.production ? undefined : activeAiScenarios.get(gameInstance);
-    this.scenarioTitle = scenario?.title;
-    const runtimeTestConfig = environment.production ? null : scenario?.config ?? readAiRuntimeBrowserTestConfig();
+    const runtimeTestConfig = environment.production ? null : readAiRuntimeBrowserTestConfig();
     if (runtimeTestConfig && !gameInstance.gameInstanceMetadata.data.startOptions.loadFromSave) {
       gameInstance.gameInstanceMetadata.data.rndSeed = runtimeTestConfig.seed;
       const scenarioStartingResources = resolveAiScenarioStartingResources(runtimeTestConfig);
@@ -92,10 +86,8 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
         player.playerState.data.resources = { ...scenarioStartingResources };
       }
       // Actor identity includes the session ID, so continuous seeded worlds need the same stable test salt as presets.
-      if (!scenario) {
-        gameInstance.gameInstanceMetadata.data.gameInstanceId =
-          `runtime-fixture-${runtimeTestConfig.seed}-${runtimeTestConfig.presetWorld?.fixtureId ?? "continuous"}`;
-      }
+      gameInstance.gameInstanceMetadata.data.gameInstanceId =
+        `runtime-fixture-${runtimeTestConfig.seed}-${runtimeTestConfig.presetWorld?.fixtureId ?? "continuous"}`;
     }
 
     // Derive seed from rndSeed for deterministic lock-stepping
@@ -113,7 +105,7 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
               postBoot: (game: Game) => {
                 configuredPostBoot?.(game);
                 this.runtimeTestGame = game;
-                if (runtimeTestConfig) publishAiRuntimeBrowserTestHost(game, runtimeTestConfig, !!scenario);
+                if (runtimeTestConfig) publishAiRuntimeBrowserTestHost(game, runtimeTestConfig, false);
                 else publishMultiplayerBrowserTestHost(game);
               }
             }

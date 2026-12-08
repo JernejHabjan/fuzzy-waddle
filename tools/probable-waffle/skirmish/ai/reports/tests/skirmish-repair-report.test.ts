@@ -47,11 +47,6 @@ test("counts passing and failing shards while accepting distinct aggregate fixtu
   assert.equal(report.clusters[0].representative.failedPredicate, "missing_field");
   assert.equal(report.clusters[0].representative.lastObserved.tick, 300);
   assert.equal(report.clusters[0].representative.artifact, "tmp/sweep/ECO-01.json");
-  assert.equal(
-    report.clusters[0].representative.rerunVariant,
-    "node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --scenario ECO-01 --mode runtime" +
-      " --variant subject --repetition 2 --seed 42"
-  );
 });
 
 test("diagnostic reruns never count as complete matrix coverage", () => {

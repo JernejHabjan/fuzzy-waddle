@@ -2,17 +2,10 @@
 import { encodeRuntimeArtifact } from "../shared/transport/skirmish-ai-runtime-artifact-codec.ts";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { invokeHarness, invokeSelectedHarness } from "../matrix/skirmish-matrix-execution.ts";
-import { selectDiagnosticVariant } from "../matrix/skirmish-runtime-diagnostic-selection.ts";
+import { invokeHarness } from "../matrix/skirmish-matrix-execution.ts";
 import { buildSkirmishShardIndex } from "../matrix/skirmish-shard-index.ts";
 import { selectedMatrixIds, summarizeMatrixRun } from "../matrix/skirmish-matrix-summary.ts";
-import {
-  fixtureReference,
-  pureFixtureReference,
-  runtimeFixtureReference,
-  safeReference,
-  validateManifest
-} from "../scenarios/validation/skirmish-matrix-fixtures.ts";
+import { safeReference, validateManifest } from "../scenarios/validation/skirmish-matrix-fixtures.ts";
 import {
   digestString,
   isRecord,
@@ -22,11 +15,9 @@ import {
   required,
   requireEnum,
   requireInteger,
-  requireSha,
   resolveExplicitPath,
   workspaceRoot
 } from "../matrix/skirmish-matrix-io.ts";
-import { readNativeScenarioFixture } from "../scenarios/registration/read-native-scenario-fixture.ts";
 
 const args = parseArguments(process.argv.slice(2));
 if (args.help === true) {
@@ -59,131 +50,17 @@ try {
 }
 
 async function dispatch(options) {
-  if (options.variant !== undefined || options.repetition !== undefined) {
-    if (
-      !options.scenario ||
-      options.scenarios ||
-      options.suite ||
-      options.candidate ||
-      options["replay-bundle"] ||
-      options["compare-bundle"]
-    ) {
-      throw new Error("diagnostic_selection_requires_single_scenario");
-    }
+  requireEnum(options.mode ?? "pure", ["pure"], "mode");
+  if (options.variant || options.repetition || options.suite || options.candidate) {
+    throw new Error("browser_matrix_retired: select a pure scenario");
   }
   if (options["compare-bundle"]) return compareBundles(options);
   if (options["replay-bundle"]) return replayBundle(options);
-  if (options.suite) return runSuite(options);
-  if (options.scenarios) return runSelectedScenarios(options);
-  if (options.scenario) return runSelectedScenario(options);
-  if (options.candidate) return runSuite({ ...options, suite: "release" });
-  throw new Error(
-    "missing_mode: use --candidate, --suite, --scenario, --scenarios, --replay-bundle or --compare-bundle"
-  );
-}
-
-async function runSuite(options) {
-  const suite = requireEnum(options.suite, ["stage-smoke", "release"], "suite");
-  if (suite === "stage-smoke") {
-    const stage = requireInteger(options.stage, "stage", 0, 15);
-    if (options["working-tree"] !== true) throw new Error("stage_smoke_requires_working_tree");
-    const rows = manifest.rows.filter((row) => row.stages.includes(stage));
-    if (rows.length === 0) throw new Error(`missing_stage_coverage:${stage}`);
-    const runnable = rows.filter((row) => typeof fixtureReference(row) === "string");
-    if (stage === 5 && runnable.length < 4) throw new Error("stage_5_harness_coverage_missing");
-    return invokeSelectedHarness({ suite, stage, rows: runnable, mode: "both", options }, matrixContext);
-  }
-  const candidate = requireSha(options.candidate, "candidate");
-  const missingRuntime = manifest.rows.filter(
-    (row) =>
-      row.drivers.includes("runtime") &&
-      row.runtimeSupport?.status !== "deferred_content" &&
-      runtimeFixtureReference(row) === null
-  );
-  const missingPure = manifest.rows.filter(
-    (row) => row.drivers.includes("pure") && pureFixtureReference(row, fixtureDirectory) === null
-  );
-  if (missingRuntime.length > 0 || missingPure.length > 0) {
-    throw new Error(
-      `mandatory_coverage_missing:runtime=${missingRuntime.map((row) => row.id).join(",")};pure=${missingPure
-        .map((row) => row.id)
-        .join(",")}`
-    );
-  }
-  if (readHead() !== candidate) throw new Error(`candidate_source_not_checked_out:${candidate}`);
-  if (readWorkingTreeSource().length > 0) throw new Error("candidate_source_is_dirty");
-  return invokeSelectedHarness(
-    {
-      suite,
-      mode: "both",
-      rows: manifest.rows,
-      options,
-      candidate
-    },
-    matrixContext
-  );
-}
-
-function runSelectedScenario(options) {
-  return runSelectedScenarios({ ...options, scenarios: options.scenario });
-}
-
-function runSelectedScenarios(options) {
-  const scenarioIds = String(options.scenarios)
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
-  if (scenarioIds.length === 0) throw new Error("missing_scenarios");
-  if (new Set(scenarioIds).size !== scenarioIds.length) throw new Error("duplicate_scenarios");
-  const rows = scenarioIds.map((scenarioId) => {
-    const row = manifest.rows.find((candidate) => candidate.id === scenarioId);
-    if (!row) throw new Error(`unknown_scenario:${scenarioId}`);
-    if (pureFixtureReference(row, fixtureDirectory) === null && runtimeFixtureReference(row) === null) {
-      throw new Error(`scenario_fixture_not_implemented:${row.id}`);
-    }
-    return row;
-  });
-  const allHavePure = rows.every((row) => pureFixtureReference(row, fixtureDirectory) !== null);
-  const anyHasRuntime = rows.some((row) => row.drivers.includes("runtime") && runtimeFixtureReference(row) !== null);
-  const defaultMode = anyHasRuntime && allHavePure ? "both" : anyHasRuntime ? "runtime" : "pure";
-  const mode = requireEnum(options.mode ?? defaultMode, ["pure", "runtime", "both"], "mode");
-  const diagnosticSelection =
-    options.variant === undefined && options.repetition === undefined
-      ? null
-      : selectedDiagnosticVariant(options, rows, mode);
-  const seed =
-    options.seed === undefined
-      ? mode === "runtime"
-        ? null
-        : requireInteger(manifest.defaultSeeds[0], "seed", 0, Number.MAX_SAFE_INTEGER)
-      : requireInteger(options.seed, "seed", 0, Number.MAX_SAFE_INTEGER);
-  const missingDriver = rows.find((row) => mode !== "both" && !row.drivers.includes(mode));
-  if (missingDriver) throw new Error(`scenario_driver_missing:${missingDriver.id}:${mode}`);
-  const missingPure = rows.filter(
-    (row) => (mode === "pure" || row.drivers.includes("pure")) && pureFixtureReference(row, fixtureDirectory) === null
-  );
-  if ((mode === "pure" || mode === "both") && missingPure.length > 0) {
-    throw new Error(`scenario_pure_fixture_deferred:${missingPure.map((row) => row.id).join(",")}`);
-  }
-  const missingRuntime = rows.filter(
-    (row) => (mode === "runtime" || row.drivers.includes("runtime")) && runtimeFixtureReference(row) === null
-  );
-  if ((mode === "runtime" || mode === "both") && missingRuntime.length > 0) {
-    throw new Error(`scenario_runtime_fixture_deferred:${missingRuntime.map((row) => row.id).join(",")}`);
-  }
-  return invokeSelectedHarness(
-    { suite: scenarioIds.length === 1 ? "single" : "selection", seed, mode, rows, options, diagnosticSelection },
-    matrixContext
-  );
-}
-
-function selectedDiagnosticVariant(options, rows, mode) {
-  if (rows.length !== 1) throw new Error("diagnostic_selection_requires_single_scenario");
-  const row = rows[0];
-  const reference = runtimeFixtureReference(row);
-  if (!reference) throw new Error(`diagnostic_runtime_fixture_missing:${row.id}`);
-  const fixture = readNativeScenarioFixture(fixtureDirectory, reference);
-  return selectDiagnosticVariant(options, row.id, mode, fixture);
+  const ids = String(options.scenarios ?? options.scenario ?? "").split(",").map((id) => id.trim());
+  if (ids.includes("") || new Set(ids).size !== ids.length) throw new Error("invalid_scenario_selection");
+  const rows = ids.map(scenarioRow);
+  const seed = requireInteger(options.seed ?? manifest.defaultSeeds[0], "seed", 0, Number.MAX_SAFE_INTEGER);
+  return invokeHarness({ suite: ids.length === 1 ? "single" : "selection", rows, seed, options }, matrixContext);
 }
 
 function replayBundle(options) {
@@ -348,30 +225,7 @@ function parseArguments(tokens: string[]): Record<string, string | true> {
 }
 
 function helpText() {
-  return [
-    "Run deterministic or real-runtime skirmish AI scenarios.",
-    "",
-    "Usage:",
-    "  node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --scenario ID [--mode pure|runtime|both]",
-    "  node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --scenario ID --mode runtime " +
-      "--variant ID --repetition N [--seed INTEGER]",
-    "  node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --scenarios ID,ID [--mode pure|runtime|both]",
-    "  node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --suite stage-smoke --stage N --working-tree",
-    "  node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --candidate SHA",
-    "",
-    "Options:",
-    "  --manifest PATH       Override tools/probable-waffle/skirmish/ai/testing/fixtures/skirmish-scenario-manifest.json",
-    "  --output DIRECTORY    Store the JSON artifact in this directory",
-    "  --seed INTEGER        Override the authored seed for a selected run",
-    "  --variant ID          Diagnostic-only: run one variant of --scenario in runtime mode",
-    "  --repetition INTEGER  Diagnostic-only: select one 1-based repetition with --variant",
-    "  --help                Show this help without creating a failure artifact",
-    "",
-    "Diagnostic replays cannot satisfy full scenario coverage.",
-    "Use tools/probable-waffle/skirmish/ai/reports/summarize-skirmish-report.ts on the emitted artifact.",
-    "Group compatible runtime IDs with --scenarios so Playwright starts once.",
-    ""
-  ].join("\n");
+  return "Select pure AI checks with --scenario ID or --scenarios ID,ID [--seed INTEGER].";
 }
 
 function writeReport(report) {

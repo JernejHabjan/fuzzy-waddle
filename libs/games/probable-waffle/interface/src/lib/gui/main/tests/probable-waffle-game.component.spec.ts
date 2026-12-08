@@ -13,7 +13,6 @@ import type Phaser from "phaser";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import { AI_RUNTIME_BROWSER_TEST_CONFIG_KEY } from "../ai-runtime-browser-test-host";
-import { activeAiScenarios } from "../../ai-scenarios/active-ai-scenario";
 import {
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility
@@ -59,26 +58,6 @@ describe("ProbableWaffleGameComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("binds interactive playback to the local match without changing its routing identity", async () => {
-    fixture.destroy();
-    await gameInstanceClientServiceStub.createGameInstance("C-05", ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame);
-    const instance = gameInstanceClientServiceStub.gameInstance!;
-    const id = instance.gameInstanceMetadata.data.gameInstanceId;
-    activeAiScenarios.set(instance, { title: "C-05 · bait", config: {
-      schemaVersion: 1, enabled: true, startPaused: true, seed: 759940
-    } });
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    const container = fixture.debugElement.query(By.directive(GameContainerTestingComponent))
-      .componentInstance as GameContainerTestingComponent;
-    container.gameConfig()?.callbacks?.postBoot?.({} as Phaser.Game);
-    expect(window.__fuzzyWaddleAiRuntimeBrowserTest?.interactive).toBe(true);
-    expect(instance.gameInstanceMetadata.data.gameInstanceId).toBe(id);
-    expect(container.gameConfig()?.seed).toEqual(["759940"]);
-    expect(fixture.nativeElement.textContent).toContain("C-05 · bait");
-    expect(window.sessionStorage.getItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY)).toBeNull();
-  });
 
   it("publishes and clears the real game only for an explicit developer runtime session", async () => {
     fixture.destroy();
@@ -171,46 +150,4 @@ describe("ProbableWaffleGameComponent", () => {
     expect(observed.__fuzzyWaddleAiMultiplayerBrowserTest).toBeUndefined();
   });
 
-  it("resets AI scenario player resources to 200 by default and applies per-scenario startingResources overrides", async () => {
-    fixture.destroy();
-    await gameInstanceClientServiceStub.createGameInstance(
-      "scenario-resources-default",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame
-    );
-    await gameInstanceClientServiceStub.addSelfAsPlayer();
-    const defaultInstance = gameInstanceClientServiceStub.gameInstance!;
-    expect(defaultInstance.players[0].getResources()).toEqual({ food: 500, wood: 500, stone: 500, minerals: 500 });
-
-    activeAiScenarios.set(defaultInstance, {
-      title: "ECO-01 · default",
-      config: { schemaVersion: 1, enabled: true, startPaused: true, seed: 759940 }
-    });
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    expect(defaultInstance.players[0].getResources()).toEqual({ food: 200, wood: 200, stone: 200, minerals: 200 });
-    fixture.destroy();
-
-    await gameInstanceClientServiceStub.createGameInstance(
-      "scenario-resources-custom",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame
-    );
-    await gameInstanceClientServiceStub.addSelfAsPlayer();
-    const customInstance = gameInstanceClientServiceStub.gameInstance!;
-    activeAiScenarios.set(customInstance, {
-      title: "ECO-02 · custom",
-      config: {
-        schemaVersion: 1,
-        enabled: true,
-        startPaused: true,
-        seed: 759941,
-        startingResources: { food: 350, wood: 100 }
-      }
-    });
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    expect(customInstance.players[0].getResources()).toEqual({ food: 350, wood: 100, stone: 200, minerals: 200 });
-    fixture.destroy();
-  });
 });

@@ -274,18 +274,7 @@ export function buildRepairReport(entries, options: RepairReportOptions = {}) {
         failedPredicate: first.code,
         lastObserved: first.observed,
         stopReason: first.stopReason,
-        artifact: first.path,
-        rerunScenario:
-          `node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --scenario ${first.scenarioId} --mode runtime` +
-          (Number.isSafeInteger(first.seed) ? ` --seed ${first.seed}` : ""),
-        rerunVariant:
-          /^[A-Za-z0-9._-]{1,100}$/.test(first.variantId) &&
-          first.variantId !== "unknown" &&
-          Number.isSafeInteger(first.repetition)
-            ? `node tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts --scenario ${first.scenarioId} --mode runtime` +
-              ` --variant ${first.variantId} --repetition ${first.repetition}` +
-              (Number.isSafeInteger(first.seed) ? ` --seed ${first.seed}` : "")
-            : null
+        artifact: first.path
       }
     };
     const withCluster = { ...base, clusters: [...base.clusters, cluster] };

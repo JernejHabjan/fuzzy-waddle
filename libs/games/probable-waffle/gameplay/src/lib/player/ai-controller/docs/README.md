@@ -4,7 +4,7 @@ These documents describe the shipped AI controller by responsibility. They are n
 
 The controller coordinates openings, sustainable economy, useful production, scouting, squads, combat, research, placement, expansion, fortification and recovery through a fair deterministic decision cycle. Shared runtime validation applies the same ownership, cost, queue, placement and targeting rules to human and AI commands. The debug workbench explains committed intent and alternatives without participating in gameplay decisions.
 
-When reviewing changes, follow the observation/state/command contracts first, then the affected pure manager, Phaser application and lifecycle owner, and finally its typed fixture and independent physical outcome oracle. Data fixtures do not require an LLM evaluator. Browser scenarios exercise real native gameplay; pure tests and local skirmishes do not establish socket-backed peer equality.
+When reviewing changes, follow the observation/state/command contracts first, then the affected pure manager, Phaser application and lifecycle owner, and the corresponding unit or component check. Data fixtures do not require an LLM evaluator. Dedicated multiplayer checks exercise real peers.
 
 ## Source layout
 
@@ -37,7 +37,7 @@ Pawn order executors remain under Phaser `prefabs/ai-agents/`, grouped by action
 - [Testing](./testing/README.md): test layers, source locations and stable commands.
 - [Scenario requirements](./testing/README.md#scenario-descriptions-and-inventory): concise descriptions, inventory and runnable commands.
 - [Test map contract](./testing/test-map-contract.md): planned frozen CI maps and map/fixture authority boundaries.
-- [Runtime E2E](./testing/runtime-e2e.md): Playwright matrix, execution contracts and optional broader certification.
+- [Runtime E2E](./testing/runtime-e2e.md): retirement of the scripted browser suite.
 - [Debugging](./debugging/README.md): in-game workbench contracts.
 - [Incident reproduction](./debugging/incident-reproduction.md): capture, replay and first-difference workflow.
 

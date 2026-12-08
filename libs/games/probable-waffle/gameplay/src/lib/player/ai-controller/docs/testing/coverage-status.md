@@ -6,13 +6,7 @@ The current single-player iteration covers purposeful economy/production, both-f
 
 The gameplay reliability batch addressed local save control, scene teardown, movement stability, pursuit, defense, counter production and retreat. Camera-bounded fog drawing reduced median elapsed time by 25.5% in the two measured workloads, with logical fog coverage retained (see historical commit `33b9c5680` for evidence and limits). Broader save continuation remains in #823.
 
-`tools/probable-waffle/skirmish/ai/testing/fixtures/skirmish-scenario-manifest.json` and `tools/probable-waffle/skirmish/ai/testing/bindings/native-scenario-bindings.json` own scenario registration. The regression selection is `tools/probable-waffle/skirmish/ai/testing/fixtures/periodic-native-regression-profiles.json`; use `pnpm ai:skirmish:regression -- --list` or the scout profile's `--list` for current variants/exclusions.
-
-## Validation closure
-
-**Main testing priority:** [#865](https://github.com/JernejHabjan/fuzzy-waddle/issues/865), make focused scenarios
-more targeted and shorter before another broad certification campaign. The [runtime guide](./runtime-e2e.md#highest-priority-focus-and-shorten-scenarios)
-requires agents to flag overbroad or slow selections to the user before execution.
+## Historical browser campaign
 
 The 110-variant validation campaign was stopped at the user's request before complete certification.
 The final temporary summary recorded 54 selected variants with matching source/fixture passes, 105 with historical
@@ -59,9 +53,3 @@ Issues contain source anchors, acceptance, constraints and known evidence. They 
 | #829 economy  | Equal 200-resource defaults, demand/capacity-driven workforce above the six-worker recovery floor, food runway, threat budgets, recovery hysteresis and finish-aware growth. `player.spec.ts`, `ai-economy-policy.spec.ts`, `ai-resource-forecast.spec.ts` and macro tests cover these contracts; workforce/posture are committed debug state. | Focused ECO-08 growth beyond six workers and the broader low-resource growth/recovery acceptance lack complete retained physical evidence. Do not interpret already-proven defaults/policy as missing implementation or restart both-faction victory work.                                                                                                   |
 
 These are separately tracked follow-ups to the single-player delivery. Their broader acceptance is not a claim made by this PR. Source-structure warnings do not imply that every source meets the suggested limits.
-
-## Execution policy
-
-The `e2e:ai` runtime pack runs in CI on non-draft PRs to `main` via `.github/workflows/pull-request-checks.yml` (manifest-selected, parallelized per case). Local `pnpm ai:skirmish:regression`, `pnpm e2e:ai`, and `pnpm e2e:ai-full` remain documented in [testing commands](./README.md#periodic-regression-profiles). PRs to `develop` and `develop-ci.yml` do not run AI runtime matches.
-
-Use focused causal checks before affected native confirmation. Keep one local native runner and each invocation at or below 30 minutes. Retain valid evidence and avoid unchanged full-family reruns. Missing or infrastructure-only results are not gameplay passes. PR review/readiness is separate from broader matrix certification; merging remains a user-controlled action.

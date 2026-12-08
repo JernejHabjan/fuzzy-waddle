@@ -1,11 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { selectedMatrixIds, summarizeMatrixRun } from "../skirmish-matrix-summary.ts";
-import { workspaceRoot } from "../../shared/workspace-paths.ts";
 
 test("setup failure retains the full catalog denominator and does not invent scenario failures", () => {
   const rows = Array.from({ length: 120 }, (_, i) => ({ id: `CASE-${i}`, stages: [1] }));
@@ -82,38 +77,4 @@ test("combined report separates pure evidence and runtime results", () => {
   assert.match(text, /- C: no passing test matched/);
   assert.match(text, /AI runtime scenarios: 1\/2 executed; 1 passed; 0 failed; 1 not run/);
   assert.match(text, /Not run runtime scenarios \(1\): B/);
-});
-
-test("CLI setup failure prints selected totals and persists them without launching matches", () => {
-  const directory = mkdtempSync(join(tmpdir(), "fuzzy-matrix-summary-"));
-  try {
-    const result = spawnSync(
-      process.execPath,
-      [
-        "tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts",
-        "--suite",
-        "release",
-        "--candidate",
-        "invalid",
-        "--output",
-        directory
-      ],
-      { cwd: workspaceRoot, encoding: "utf8" }
-    );
-    const manifest = JSON.parse(
-      readFileSync(
-        join(workspaceRoot, "tools/probable-waffle/skirmish/ai/testing/fixtures/skirmish-scenario-manifest.json"),
-        "utf8"
-      )
-    );
-    assert.equal(result.status, 1);
-    assert.match(result.stdout, new RegExp(`0/${manifest.rows.length} executed; 0 passed; 0 failed`));
-    const indexName = readdirSync(join(directory, "indexes"))[0];
-    const index = JSON.parse(readFileSync(join(directory, "indexes", indexName), "utf8"));
-    assert.equal(index.totals.expected, manifest.rows.length);
-    assert.equal(index.totals.unexecuted, manifest.rows.length);
-    assert.equal(index.reason, "invalid_candidate_sha");
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
 });

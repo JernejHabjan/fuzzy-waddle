@@ -38,9 +38,6 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Check skirmish test catalog
-        run: pnpm ai:skirmish:catalog
-
       - name: Derive affected project SHAs
         uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:

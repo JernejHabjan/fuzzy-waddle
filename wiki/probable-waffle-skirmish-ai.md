@@ -42,27 +42,9 @@ The pure brain cannot query Phaser or mutate actors. It receives immutable permi
 
 Persistent state holds goals, knowledge, squads, demand, bases, reservations, transport and recovery. Deadlines use simulation ticks. Deterministic ordering and bounded work reproduce decisions from equal input/state/seed. Debugging reads committed history and never supplies hidden information or chooses gameplay.
 
-## Tests and regression
+## Tests
 
-| Layer                        | What it establishes                                                                                                                                       |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pure decision/contract tests | Sensible choices under controlled facts, deterministic arbitration, budgets, claim ownership, migration and negative controls.                            |
-| Phaser integration tests     | Actual adapter, resource, queue, construction, command and lifecycle contracts, including registered preset validation.                                   |
-| Native Playwright scenarios  | Ordinary lobby/game startup, real definitions/components, native commands, and independently measured payment, delivery, movement, combat and completion. |
-| Catalog and tooling          | Manifest-derived selection, paired controls, source/fixture provenance, bounded reports and rejection of missing or zero-work evidence.                   |
-| Periodic regression          | A bounded core land pack or the complete SCOUT-02 family, selected from the same scenario authority.                                                      |
-
-The catalog contains 121 named obligations before variants. Registration, an explanation label or an accepted command does not prove a useful physical result. Retained evidence includes both-faction victory, placement/recovery, walls/expansion, scouting fairness, justified air, harassment, upgrades and selected ownership controls. Full-family adaptation and extended save/load limitations remain explicit in the coverage record.
-
-```sh
-pnpm ai:skirmish:regression -- --list
-pnpm ai:skirmish:regression
-pnpm ai:skirmish:regression -- --profile scout
-pnpm ai:skirmish:matrix -- --scenario SCOUT-02 --mode runtime
-pnpm ai:skirmish:report -- --failures-only --details
-```
-
-Ordinary `pnpm e2e` runs the generic E2E suite. Use `pnpm e2e:ai` to add the core AI regression, or `pnpm e2e:ai-full` to add the full release matrix with its clean-tree requirement and documented coverage limitations. Automatic AI CI jobs are currently commented out; local commands and manual dispatch remain. Native invocations are bounded to 30 minutes.
+Select a non-browser scenario with `pnpm ai:skirmish:matrix -- --scenario ECO-03 --mode pure`. The manifest registers 112 IDs. Their unit and component checks exercise decisions and game systems.
 
 ## Source layout
 
@@ -70,7 +52,7 @@ Ordinary `pnpm e2e` runs the generic E2E suite. Use `pnpm e2e:ai` to add the cor
 | --------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Pure brain, planners and contracts            | [Gameplay AI](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller) |
 | Phaser adapter and game-side test support     | [Runtime AI](../libs/games/probable-waffle/phaser/src/lib/player/ai-controller)    |
-| Browser scenarios and outcome readers         | [Skirmish E2E](../apps/portal-e2e/src/e2e/probable-waffle/skirmish/ai)             |
+| Multiplayer checks and supporting code         | [Skirmish E2E](../apps/portal-e2e/src/e2e/probable-waffle/skirmish/ai)             |
 | TypeScript tools, manifests and JSON fixtures | [Game-specific tooling](../tools/probable-waffle/skirmish/ai/README.md)            |
 
 ## Detailed contracts

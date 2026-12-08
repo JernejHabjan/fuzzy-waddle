@@ -5,23 +5,27 @@ import { resolve } from "node:path";
 export function selectSkirmishScenarios(root, { mode, scenarioIds, seed }) {
   if (!Array.isArray(scenarioIds) || scenarioIds.length === 0 || new Set(scenarioIds).size !== scenarioIds.length)
     throw new Error("invalid_skirmish_scenarios");
-  if (!new Set(["pure", "runtime", "both"]).has(mode)) throw new Error(`invalid_skirmish_mode:${mode ?? "missing"}`);
+  if (mode !== "pure") throw new Error(`invalid_skirmish_mode:${mode ?? "missing"}`);
   if (seed !== null && (!Number.isInteger(seed) || seed < 0)) throw new Error("invalid_skirmish_seed");
   const manifestPath = "tools/probable-waffle/skirmish/ai/testing/fixtures/skirmish-scenario-manifest.json";
   const manifest = readManifest(root, manifestPath);
   const rows = scenarioIds.map((id) => findScenario(manifest, id));
-  validateMode(manifest, rows, mode);
+  for (const row of rows) {
+    if (!fixtureMatches(manifest, row.authoredFixture, row.id)) {
+      throw new Error(`skirmish_fixture_deferred:${row.id}`);
+    }
+  }
   const arguments_ = ["ai:skirmish:matrix", "--scenarios", scenarioIds.join(","), "--mode", mode];
   if (seed !== null) arguments_.push("--seed", String(seed));
   return {
     configured: true,
     manifest: [manifestPath],
-    projects: ["portal", "portal-e2e", "probable-waffle-gameplay", "probable-waffle-phaser"],
+    projects: ["probable-waffle-gameplay", "probable-waffle-phaser"],
     scenarios: rows.map((row) => row.id),
     checks: [
       {
         id: "skirmish-scenarios",
-        projects: ["probable-waffle-gameplay", "probable-waffle-phaser", "portal", "portal-e2e"],
+        projects: ["probable-waffle-gameplay", "probable-waffle-phaser"],
         commands: [{ executable: "pnpm", arguments: arguments_ }]
       }
     ]
@@ -44,39 +48,13 @@ function findScenario(manifest, id) {
   return row;
 }
 
-function validateMode(manifest, rows, mode) {
-  const requiredDrivers = mode === "both" ? ["pure", "runtime"] : [mode];
-  const deferred = rows.filter((row) => requiredDrivers.some((driver) => !row.drivers.includes(driver)));
-  if (deferred.length > 0) throw new Error(`skirmish_driver_deferred:${deferred.map((row) => row.id).join(",")}`);
-  const missingFixture = rows.filter((row) => missingFixtureForMode(manifest, row, mode));
-  if (missingFixture.length > 0)
-    throw new Error(`skirmish_fixture_deferred:${missingFixture.map((row) => row.id).join(",")}`);
-}
-
-function missingFixtureForMode(manifest, row, mode) {
-  const wantsPure = mode === "pure" || mode === "both";
-  const wantsRuntime = mode === "runtime" || mode === "both";
-  return (wantsPure && !hasPureFixture(manifest, row)) || (wantsRuntime && !hasRuntimeFixture(manifest, row));
-}
-
-function hasPureFixture(manifest, row) {
-  return (
-    fixtureMatches(manifest, row.authoredFixture, row.id, "pure") ||
-    fixtureMatches(manifest, row.fixture, row.id, "pure")
-  );
-}
-
-function hasRuntimeFixture(manifest, row) {
-  return fixtureMatches(manifest, row.fixture, row.id, "runtime");
-}
-
-function fixtureMatches(manifest, fixturePath, scenarioId, driver) {
+function fixtureMatches(manifest, fixturePath, scenarioId) {
   if (typeof fixturePath !== "string") return false;
   try {
     const fixture = JSON.parse(
       readFileSync(resolve(manifest.root, "tools/probable-waffle/skirmish/ai/testing/fixtures", fixturePath), "utf8")
     );
-    return fixture.driver === driver && Array.isArray(fixture.scenarioIds) && fixture.scenarioIds.includes(scenarioId);
+    return fixture.driver === "pure" && Array.isArray(fixture.scenarioIds) && fixture.scenarioIds.includes(scenarioId);
   } catch {
     return false;
   }
