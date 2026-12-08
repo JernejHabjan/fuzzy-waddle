@@ -53,10 +53,7 @@ export function projectResearchCandidates(
   );
 }
 
-export function projectThreatSummary(
-  actors: readonly AiObservedActor[],
-  tick: number
-): AiObservation["threatSummary"] {
+export function projectThreatSummary(actors: readonly AiObservedActor[], tick: number): AiObservation["threatSummary"] {
   const enemies = actors.filter((actor) => actor.relation === "enemy");
   return {
     observedTick: tick,

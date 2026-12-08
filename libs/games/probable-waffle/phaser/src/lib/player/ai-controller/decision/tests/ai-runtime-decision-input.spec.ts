@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import type { AiCapabilityCatalog } from "@fuzzy-waddle/probable-waffle-gameplay";
-import { FactionType, ProbableWaffleAiDifficulty } from "@fuzzy-waddle/probable-waffle-protocol";
+import { FactionType, ProbableWaffleAiDifficulty, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import {
   createAiTestObservation,
   requireAiTestEntry
@@ -60,6 +60,20 @@ function fixture() {
 describe("consumed AI decision inputs", () => {
   beforeEach(() => jest.clearAllMocks());
 
+  it("H-04 captures the attributed child effects consumed by the parent projection", () => {
+    const f = fixture();
+    f.events.on(AI_DECISION_DISPATCH_EVENT, () => undefined);
+    const effect = { parentPlanId: "plan:parent" as const, childPlanId: "plan:child" as const, playerNumber: 2,
+      evidence: { kind: "income_delivered" as const, tick: 98, sourceId: "tree", amount: 5,
+        resourceType: ResourceType.Wood, actorId: "worker", receiptId: "receipt:1" } };
+    const input = captureAiDecisionInput(f.scene, { ...f.observation, childProgressEffects: [effect] }, f.catalog, 250, 8);
+    expect(input?.observation?.childProgressEffects).toEqual([effect]);
+    const overflow = captureAiDecisionInput(f.scene, { ...f.observation, childProgressEffects: Array(65).fill(effect) },
+      f.catalog, 250, 8);
+    expect(overflow?.observation).toBeNull();
+    expect(overflow?.gaps).toContain("production_decision_observation_overflow");
+  });
+
   it("avoids authority reads without a decision listener and retains fallback/restore explicitly", () => {
     const f = fixture();
     expect(captureAiDecisionInput(f.scene, f.observation, f.catalog, 250, 8)).toBeUndefined();
@@ -92,6 +106,8 @@ describe("consumed AI decision inputs", () => {
       debugSnapshot: projectAiDebugSnapshot(f.observation, state, [])
     };
     const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    Reflect.set(controller, "childIncome", { sync: () => undefined, through: () => [],
+      committed: () => undefined, dispose: () => undefined });
     const step = jest.fn(() => result);
     Reflect.set(controller, "scene", f.scene);
     Reflect.set(controller, "player", { playerNumber: 2 });

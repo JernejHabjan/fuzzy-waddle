@@ -16,6 +16,7 @@ import {
   threatPosition
 } from "./ai-fortification-support";
 import { createFortificationLayout, type FortificationLayoutRejection } from "./ai-fortification-layout";
+import { pendingAiConstructionCost } from "../economy/service/ai-economy-policy";
 
 /** Creates one justified layout and prices its actual definition-backed nodes against protected macro funds. */
 export type FortificationPlanCreation =
@@ -142,14 +143,23 @@ export function createFortificationPlanWithReason(
     const ledger = observation.resources.find((entry) => entry.resourceType === resourceType);
     const spendable = Math.max(
       0,
-      (ledger?.stockpile ?? 0) - (ledger?.reservedUnspent ?? 0) - (ledger?.obligationsDue ?? 0)
+      (ledger?.stockpile ?? 0) -
+        (ledger?.reservedUnspent ?? 0) -
+        (ledger?.obligationsDue ?? 0) -
+        pendingAiConstructionCost(observation, resourceType)
     );
     const ceiling = Math.floor(((spendable + (priorCommittedByResource[resourceType] ?? 0)) * spendPermille) / 1000);
     const prior = priorCommittedByResource[resourceType] ?? 0;
     if (prior + amount > ceiling) return { plan: null, reason: "first_stage_over_protected_macro_budget" };
   }
   for (const ledger of observation.resources) {
-    const spendable = Math.max(0, ledger.stockpile - ledger.reservedUnspent - ledger.obligationsDue);
+    const spendable = Math.max(
+      0,
+      ledger.stockpile -
+        ledger.reservedUnspent -
+        ledger.obligationsDue -
+        pendingAiConstructionCost(observation, ledger.resourceType)
+    );
     const prior = priorCommittedByResource[ledger.resourceType] ?? 0;
     const ceiling = Math.floor(((spendable + prior) * spendPermille) / 1000);
     remainingByResource[ledger.resourceType] = Math.max(0, ceiling - prior);

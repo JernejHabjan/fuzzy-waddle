@@ -1,5 +1,6 @@
 import { OrderType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AiIntent } from "../../../../contracts/commands/ai-intent";
+import type { AiCommandOutcome } from "../../../../contracts/commands/ai-command-contracts";
 
 import { SpellType } from "../../../../../../entity/components/combat/spell-type";
 
@@ -12,7 +13,7 @@ import {
   requireValue,
   squad
 } from "../../../../testing/fixtures/tactics/ai-tactics-test-fixtures";
-import { canSeeTarget, estimateAiEngagement } from "../ai-tactics-combat";
+import { assignDamage, canSeeTarget, estimateAiEngagement } from "../ai-tactics-combat";
 import * as approachPositions from "../ai-tactics-approach-positions";
 
 describe("AiTacticsManager", () => {
@@ -183,7 +184,13 @@ describe("AiTacticsManager", () => {
       combatActor(`attacker-${index}`, "self", 0, "ground", 1000, { damage: 40 })
     );
     const objective = combatActor("front-objective", "enemy", 20, "ground", 1000, { damage: 1 });
-    const harmlessScout = combatActor("harmless-scout", "enemy", 3, "ground", 1000, { damage: 1 });
+    const scout = combatActor("harmless-scout", "enemy", 3, "ground", 1000, { damage: 1 });
+    if (scout.combatProfile?.status !== "known") throw new Error("missing_scout_combat_profile");
+    const harmlessScout = {
+      ...scout,
+      capabilities: scout.capabilities.filter((capability) => capability.family !== "attack"),
+      combatProfile: { ...scout.combatProfile, value: { ...scout.combatProfile.value, attacks: [] } }
+    };
     const mission = {
       ...squad(
         "squad:attack",
@@ -573,6 +580,33 @@ describe("AiTacticsManager", () => {
     expect(reservations.every((entry) => entry.impactTick === 204)).toBe(true);
   });
 
+  it("FIGHT-04 retains a pending damage claim through impact and releases expired or failed claims", () => {
+    const attackers = [combatActor("archer-a", "self", 1, "ground", 1000, { damage: 30 }),
+      combatActor("archer-b", "self", 2, "ground", 1000, { damage: 30 })];
+    const first = combatActor("enemy-a", "enemy", 4, "ground", 500);
+    if (first.combatProfile?.status !== "known") throw new Error("target_profile_missing");
+    const target = { ...first, combatProfile: { ...first.combatProfile,
+      value: { ...first.combatProfile.value, maxArmour: 0 } } };
+    const alternate = combatActor("enemy-b", "enemy", 5, "ground", 1000);
+    const previous = [{ actorId: "archer-a", targetActorId: "enemy-a", expectedDamage: 50,
+      impactTick: 204, effectId: "effect:original-shot" }];
+    const allocate = (tick: number, outcomes: readonly AiCommandOutcome[] = []) =>
+      assignDamage(attackers, [target, alternate], tick, "squad:attack", previous, outcomes);
+    for (const tick of [203, 204]) {
+      const active = allocate(tick);
+      expect(active.find((entry) => entry.actorId === "archer-a")).toEqual(previous[0]);
+      expect(active.find((entry) => entry.actorId === "archer-b")?.targetActorId).toBe("enemy-b");
+    }
+    const expired = allocate(205);
+    expect(expired.find((entry) => entry.actorId === "archer-a")?.effectId).not.toBe("effect:original-shot");
+    expect(expired.find((entry) => entry.actorId === "archer-b")?.targetActorId).toBe("enemy-a");
+    const failure = { kind: "failed", identity: { effectId: "effect:original-shot" }, tick: 203,
+      reason: "native_attack_failed" } as unknown as AiCommandOutcome;
+    const failed = allocate(203, [failure]);
+    expect(failed.find((entry) => entry.actorId === "archer-a")?.effectId).not.toBe("effect:original-shot");
+    expect(failed.find((entry) => entry.actorId === "archer-b")?.targetActorId).toBe("enemy-a");
+  });
+
   it("FIGHT-02 keeps a valid committed target until an alternative improves useful score by 20 percent", () => {
     const guard = combatActor("guard", "self", 1, "ground", 1000, { damage: 30 });
     const firstEnemies = [
@@ -649,6 +683,24 @@ describe("AiTacticsManager", () => {
       })
     );
     expect(relaunch.intents.some((intent) => intent.kind === "attack")).toBe(false);
+    let held = requireValue(relaunch.statePatch?.squadUpdates?.[0], "missing_hold_front_update");
+    const reconsider = requireValue(held.tactics?.nextReconsiderTick, "missing_hold_front_deadline");
+    expect(reconsider).toBeGreaterThan(111);
+    for (const tick of [111, reconsider - 1]) {
+      const waiting = manager.propose(observation([strongFriend, weakEnemy], tick), {
+        ...fixtureState([]), squads: [held]
+      });
+      held = requireValue(waiting.statePatch?.squadUpdates?.[0], "missing_continued_hold_front");
+      expect(held.state).toBe("regroup");
+      expect(held.tactics).toEqual(expect.objectContaining({ script: "hold_front", oscillationCount: 2,
+        nextReconsiderTick: reconsider }));
+      expect(waiting.intents.some((intent) => intent.kind === "attack")).toBe(false);
+    }
+    const afterHold = manager.propose(observation([strongFriend, weakEnemy], reconsider), {
+      ...fixtureState([]), squads: [held]
+    });
+    expect(afterHold.statePatch?.squadUpdates?.[0]?.state).toBe("engage");
+    expect(afterHold.intents).toContainEqual(expect.objectContaining({ kind: "attack", targetActorId: weakEnemy.actorId }));
   });
 
   it("does not relaunch a protected retreat while its active move order is still in flight", () => {

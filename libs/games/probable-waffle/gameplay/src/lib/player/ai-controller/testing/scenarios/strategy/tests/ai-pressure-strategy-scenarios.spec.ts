@@ -1,4 +1,8 @@
-import { FactionType, ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { FactionType, ObjectNames, ProbableWaffleAiDifficulty, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { arbitrateAiIntents } from "../../../../brain/arbitration/ai-intent-arbiter";
+import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
+import { createAiProfileConfig } from "../../../../profiles/ai-profile-defaults";
+import type { AiIntent } from "../../../../contracts/commands/ai-intent";
 import { digestCanonicalAiValue } from "../../../../brain/persistence/canonical-ai-serialization";
 import type { AiCapabilityCatalog } from "../../../../contracts/observation/ai-capability-catalog";
 import type { AiObservation } from "../../../../contracts/observation/ai-observation";
@@ -145,6 +149,37 @@ describe("STRAT-01 paired early-raid economy policy", () => {
     const recovered = decideAiEconomyPolicy(recoveryWorld, catalog, forecasts, false, raided.postureState);
     expect(recovered.posture).toBe("safe");
     expect(recovered.desiredWorkers).toBeGreaterThan(8);
+  });
+
+  it("STRAT-01 applies the paired posture to competing affordable spending claims", () => {
+    const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+    const state = createAiBrainState({ playerNumber: 1, faction: FactionType.Tivara, profile, tick: 0, archetypeId: "balanced" });
+    const purchase = (category: "economy" | "defense", actorId: string, cost: number, utility: number): AiIntent => ({
+      kind: "construct", intentId: `intent:${category}`, effectId: `effect:${category}`, planId: "plan:opening",
+      demandId: null, lane: "supply_production", proposedTick: 20, urgencyClass: 2, utility,
+      spendingCategory: category, preconditions: [{ kind: "actor_exists", actorId }],
+      claims: [
+        { kind: "actor", claimId: `claim:${category}:actor`, actorId },
+        { kind: "resource", claimId: `claim:${category}:wood`, resourceType: ResourceType.Wood, amount: cost },
+        { kind: "site", claimId: `claim:${category}:site`, siteKey: `site:${category}` },
+        { kind: "effect", claimId: `claim:${category}:effect`, effectId: `effect:${category}` }
+      ],
+      reasonCode: category, builderIds: [actorId], objectName: category === "economy" ? ObjectNames.Field : ObjectNames.WatchTower,
+      logicalPosition: { x: category === "economy" ? 6 : 8, y: 3, z: 0 }, siteKey: `site:${category}`
+    });
+    const proposals = [purchase("economy", "worker-0", 100, 950), purchase("defense", "worker-1", 140, 900)];
+    const decide = (world: AiObservation) => arbitrateAiIntents(
+      world, state, proposals, [], profile, decideAiEconomyPolicy(world, catalog, forecasts).budget
+    );
+    const safe = decide(economyWorld("none"));
+    expect(safe.accepted.map((intent) => intent.intentId)).toEqual(["intent:economy"]);
+    const pressured = decide(economyWorld("local"));
+    expect(pressured.accepted.map((intent) => intent.intentId)).toEqual(["intent:defense"]);
+    expect(pressured.decisions).toContainEqual(expect.objectContaining({
+      outcome: "rejected", reason: "posture_budget", detail: ResourceType.Wood,
+      intent: expect.objectContaining({ intentId: "intent:economy" })
+    }));
+    expect(decide(economyWorld("remembered")).accepted.map((intent) => intent.intentId)).toEqual(["intent:economy"]);
   });
 
   it("repeats the same paired decision digest across three deterministic evaluations", () => {

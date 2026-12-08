@@ -33,6 +33,10 @@ import { getPlayers } from "../../../data/scene-data";
 import { ConnectionRecoveryService } from "../../services/recovery/connection-recovery.service";
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import CampaignDeveloperPanel from "../../../prefabs/gui/campaign/CampaignDeveloperPanel";
+import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import { MinimapSignalController } from "../../../player/human-controller/minimap-signal-controller";
+import { getSceneService } from "../../services/scene-component-helpers";
+import { resolveHudElementVisibility } from "./hud-visibility-state";
 /* END-USER-IMPORTS */
 
 export default class HudProbableWaffle extends ProbableWaffleScene {
@@ -173,14 +177,21 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   /* START-USER-CODE */
   private readonly enabledNavigationDebugToggle = false;
   private saveGameSubscription?: Subscription;
+  private shutdownSubscription?: Subscription;
   private readonly actorInfoSmallScreenBreakpoint = 1200;
   private readonly dayNightClockBottomMargin = 14;
   private cursorHandler?: CursorHandler;
   private connectionRecovery?: ConnectionRecoveryService;
-  private readonly campaignSuppressedVisibility = new Map<Phaser.GameObjects.Components.Visible, boolean>();
+  private campaignUiSuppressed = false;
+  private observerViewActive = false;
+  private campaignObjectivesReady = false;
+  private hudCreated = false;
   private campaignDeveloperPanel?: CampaignDeveloperPanel;
   private campaignMissionDirector?: CampaignMissionDirector;
   private campaignUiInitializationScheduled = false;
+  private minimapSignalButton?: Phaser.GameObjects.Container;
+  private minimapSignalButtonBg?: Phaser.GameObjects.NineSlice;
+  private minimapSignalTooltip?: Phaser.GameObjects.Text;
 
   probableWaffleScene?: ProbableWaffleScene;
   override preload() {
@@ -188,8 +199,9 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   }
 
   override create() {
+    this.observerViewActive = Boolean(this.probableWaffleScene?.isSpectator);
+    this.hudCreated = true;
     this.editorCreate();
-    if (this.probableWaffleScene?.isSpectator) this.enterObserverView();
 
     this.resources_container.setScenarioPresentationPolicy(
       this.probableWaffleScene?.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
@@ -211,6 +223,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.idleWorkersButton.setup(this.probableWaffleScene!);
     this.dayNightClockLabel.initializeWithParentScene(this.probableWaffleScene!);
     this.chatNotification.initializeWithParentScene(this.probableWaffleScene!, this.chatButton);
+    this.createMinimapSignalButton();
+    this.updatePositionOfUiElements();
 
     // Initialize cursor handler with main scene for hover detection
     if (this.probableWaffleScene && this.cursorHandler) {
@@ -220,10 +234,17 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
   initializeWithParentScene(probableWaffleScene: ProbableWaffleScene) {
     this.probableWaffleScene = probableWaffleScene;
-    this.resources_container?.setVisible(!probableWaffleScene.isSpectator);
+    this.observerViewActive = probableWaffleScene.isSpectator;
+    if (this.hudCreated && this.resources_container?.scene) {
+      this.resources_container.setScenarioPresentationPolicy(
+        probableWaffleScene.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
+      );
+      this.applyHudVisibility();
+    }
     this.subscribeToSaveGameEvent();
     this.subscribeToSceneShutdown();
 
+    this.connectionRecovery?.destroy();
     this.connectionRecovery = new ConnectionRecoveryService();
     this.connectionRecovery.init(this, probableWaffleScene);
 
@@ -235,14 +256,18 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.initializeCampaignUiWhenSceneReady();
   }
 
+  displayMinimapSignal(tile: Vector2Simple, color: number): void {
+    this.minimap_container.displaySignal(tile, color);
+  }
+
+  refreshMinimapSignalButton(): void {
+    this.applyHudVisibility();
+  }
+
   /** Switches only local presentation after the player has been eliminated. */
   enterObserverView(): void {
-    this.resources_container?.setVisible(false);
-    this.actor_actions_container?.setVisible(false);
-    this.groupContainer?.setVisible(false);
-    this.idleWorkersButton?.setVisible(false);
-    this.gameSpeedModifier?.setVisible(false);
-    this.aiControllerDebugPanel?.setVisible(false);
+    this.observerViewActive = true;
+    this.applyHudVisibility();
   }
 
   initializeCampaignObjectives(director: CampaignMissionDirector): void {
@@ -270,6 +295,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     const director = this.campaignMissionDirector;
     if (!director) return;
 
+    this.campaignObjectivesReady = true;
     this.campaignObjectivesHud.setup(director);
     this.campaignCinematicHud.setup(director);
     if (!environment.production) {
@@ -279,42 +305,109 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       }
       this.campaignDeveloperPanel.setup(director);
     }
+    this.applyHudVisibility();
   }
 
   setCampaignUiSuppressed(suppressed: boolean): void {
-    const elements: Phaser.GameObjects.Components.Visible[] = [
-      this.actor_actions_container,
-      this.actor_info_container,
-      this.minimap_container,
-      this.game_actions_container,
-      this.resources_container,
-      this.hudMessages,
-      this.groupContainer,
-      this.idleWorkersButton,
-      this.chatButton,
-      this.chatNotification,
-      this.dayNightClockLabel,
-      this.campaignObjectivesHud
-    ];
-    if (suppressed) {
-      if (this.campaignSuppressedVisibility.size > 0) return;
-      for (const element of elements) {
-        this.campaignSuppressedVisibility.set(element, element.visible);
-        element.setVisible(false);
+    this.campaignUiSuppressed = suppressed;
+    this.applyHudVisibility();
+  }
+
+  private applyHudVisibility() {
+    if (!this.hudCreated || !this.resources_container?.scene) return undefined;
+
+    const nrOfRemainingHumanPlayers = this.probableWaffleScene
+      ? getPlayers(this.probableWaffleScene).filter(
+          (p) =>
+            p.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human &&
+            !p.playerController.data.leftOrKilled
+        ).length
+      : 0;
+
+    const state = resolveHudElementVisibility({
+      campaignUiSuppressed: this.campaignUiSuppressed,
+      isObserverView: this.observerViewActive || Boolean(this.probableWaffleScene?.isSpectator),
+      hasVisibleResources: this.resources_container.hasVisibleEntries(),
+      sceneWidth: this.scale.width,
+      actorInfoSmallScreenBreakpoint: this.actorInfoSmallScreenBreakpoint,
+      minimapHideBreakpoint: this.minimap_container.minimapHideBreakpoint,
+      isProduction: environment.production,
+      enabledNavigationDebugToggle: this.enabledNavigationDebugToggle,
+      isSinglePlayerSpeedSupported:
+        this.gameType === ProbableWaffleGameInstanceType.InstantGame ||
+        this.gameType === ProbableWaffleGameInstanceType.Replay ||
+        this.gameType === ProbableWaffleGameInstanceType.Skirmish,
+      isChatSupported:
+        (this.gameType === ProbableWaffleGameInstanceType.Matchmaking ||
+          this.gameType === ProbableWaffleGameInstanceType.SelfHosted) &&
+        nrOfRemainingHumanPlayers > 1,
+      hasCampaignObjectives: this.campaignObjectivesReady
+    });
+
+    this.actor_actions_container.setVisible(state.elements.actorActions);
+    this.actor_info_container.setVisible(state.elements.actorInfo);
+    this.minimap_container.setVisible(state.elements.minimap);
+    this.game_actions_container.setVisible(state.elements.gameActions);
+    this.resources_container.setVisible(state.elements.resources);
+    this.aiControllerDebugPanel.setVisible(state.elements.aiControllerDebugPanel);
+    this.navigationDebugToggle.setVisible(state.elements.navigationDebugToggle);
+    this.gameSpeedModifier.setVisible(state.elements.gameSpeedModifier);
+    this.hudMessages.setVisible(state.elements.hudMessages);
+    this.groupContainer.setVisible(state.elements.groupContainer);
+    this.idleWorkersButton.setVisible(state.elements.idleWorkersButton);
+    this.chatButton.setVisible(state.elements.chatButton);
+    this.campaignObjectivesHud.setVisible(state.elements.campaignObjectives);
+    this.dayNightClockLabel.setSuppressed(state.suppressDynamicOverlays);
+    this.chatNotification.setSuppressed(state.suppressDynamicOverlays);
+
+    const minimapSignalController = this.probableWaffleScene
+      ? getSceneService(this.probableWaffleScene, MinimapSignalController)
+      : undefined;
+    const showMinimapSignalButton =
+      state.elements.chatButton && !this.observerViewActive && minimapSignalController?.isAvailable() === true;
+    this.minimapSignalButton?.setVisible(showMinimapSignalButton);
+    if (showMinimapSignalButton && this.minimapSignalButton) {
+      const onCooldown = minimapSignalController?.isOnCooldown() === true;
+      this.minimapSignalButton.setAlpha(onCooldown ? 0.45 : 1);
+      if (minimapSignalController?.isArmed()) {
+        this.minimapSignalButtonBg?.setTint(0xffe08a);
+      } else {
+        this.minimapSignalButtonBg?.clearTint();
       }
-      return;
+    } else {
+      this.minimapSignalTooltip?.destroy();
+      this.minimapSignalTooltip = undefined;
     }
-    for (const [element, visible] of this.campaignSuppressedVisibility) element.setVisible(visible);
-    this.campaignSuppressedVisibility.clear();
+
+    return state;
   }
 
   private subscribeToSceneShutdown() {
-    this.onShutdown.subscribe(() => {
+    this.shutdownSubscription?.unsubscribe();
+    this.shutdownSubscription = this.onShutdown.subscribe(() => {
       // Emit event to close chat modal when leaving the game
       this.communicator.allScenes.emit({
         name: "hud-scene-shutdown",
         data: undefined
       });
+      this.scale.off("resize", this.resize, this);
+      this.events.off("scene-awake", this.setupCampaignUi, this);
+      this.saveGameSubscription?.unsubscribe();
+      this.saveGameSubscription = undefined;
+      this.shutdownSubscription?.unsubscribe();
+      this.shutdownSubscription = undefined;
+      this.hudCreated = false;
+      this.campaignUiSuppressed = false;
+      this.observerViewActive = false;
+      this.campaignObjectivesReady = false;
+      this.campaignUiInitializationScheduled = false;
+      this.campaignDeveloperPanel = undefined;
+      this.campaignMissionDirector = undefined;
+      this.minimapSignalTooltip?.destroy();
+      this.minimapSignalTooltip = undefined;
+      this.minimapSignalButton?.destroy();
+      this.minimapSignalButton = undefined;
+      this.minimapSignalButtonBg = undefined;
       this.connectionRecovery?.destroy();
     });
   }
@@ -348,7 +441,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     // set width of minimap container to match the minimap
     this.minimap_container.scaleX = sceneWidth > this.minimap_container.minimapSmallScreenBreakpoint ? 1.026 : 0.55;
     this.minimap_container.scaleY = sceneWidth > this.minimap_container.minimapSmallScreenBreakpoint ? 0.953 : 0.55;
-    this.minimap_container.visible = sceneWidth > this.minimap_container.minimapHideBreakpoint;
     const minimapBounds = getGameObjectBounds(this.minimap_container)!;
     const minimapHeight = minimapBounds.height;
 
@@ -365,66 +457,47 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     const actorActionsWidth = getGameObjectBounds(this.actor_actions_container)!.width;
     this.actor_info_container.x = this.scale.width - actorActionsWidth;
     this.actor_info_container.y = this.scale.height;
-    // hide on small devices
-    this.actor_info_container.visible = sceneWidth > this.actorInfoSmallScreenBreakpoint;
 
     // set groupContainer above actor_info_container on the left side and hide on small devices
     const actorInfoContainerBounds = getGameObjectBounds(this.actor_info_container)!;
     this.groupContainer.x = this.actor_info_container.x - actorInfoContainerBounds.width;
     this.groupContainer.y = this.actor_info_container.y - actorInfoContainerBounds.height;
-    this.groupContainer.visible = sceneWidth > this.actorInfoSmallScreenBreakpoint;
 
     // set AI controller debug panel to top right below game actions
     const gameActionsHeight = getGameObjectBounds(this.game_actions_container)!.height;
     this.aiControllerDebugPanel.x = this.scale.width - 10;
     this.aiControllerDebugPanel.y = gameActionsHeight + 10;
     this.aiControllerDebugPanel.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    this.aiControllerDebugPanel.visible = !environment.production;
 
     const aiDebugPanelBounds = getGameObjectBounds(this.aiControllerDebugPanel)!;
     this.navigationDebugToggle.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    this.navigationDebugToggle.visible = !environment.production && this.enabledNavigationDebugToggle;
     this.navigationDebugToggle.x = aiDebugPanelBounds.x;
     this.navigationDebugToggle.y = aiDebugPanelBounds.height + 8;
+
+    const visibility = this.applyHudVisibility();
 
     // position game speed modifier above minimap on left side
     this.gameSpeedModifier.x = 10;
     this.gameSpeedModifier.y = this.scale.height - minimapHeight + 10;
     this.gameSpeedModifier.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    // hide if game mode is not single player
-    this.gameSpeedModifier.visible =
-      (this.gameType === ProbableWaffleGameInstanceType.InstantGame ||
-        this.gameType === ProbableWaffleGameInstanceType.Replay ||
-        this.gameType === ProbableWaffleGameInstanceType.Skirmish) &&
-      sceneWidth > this.minimap_container.minimapHideBreakpoint;
 
     // position idle workers button below game speed modifier on left side
     this.idleWorkersButton.x = 10;
-    this.idleWorkersButton.y = this.gameSpeedModifier.y + 40;
-    // if game speed modifier is hidden, position idle workers button at same height as game speed modifier
-    if (!this.gameSpeedModifier.visible) {
-      this.idleWorkersButton.y = this.gameSpeedModifier.y;
-    }
+    this.idleWorkersButton.y = visibility?.layoutGameSpeedModifierVisible
+      ? this.gameSpeedModifier.y + 40
+      : this.gameSpeedModifier.y;
     this.idleWorkersButton.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    this.idleWorkersButton.visible = sceneWidth > this.minimap_container.minimapHideBreakpoint;
 
     // position chat button at the top on right side of minimap
-    // hide for Skirmish mode (single-player) and small screens
-    const nrOfRemainingHumanPlayers = getPlayers(this.probableWaffleScene!).filter(
-      (p) =>
-        p.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human &&
-        !p.playerController.data.leftOrKilled
-    ).length;
-
-    const isChatVisible =
-      (this.gameType === ProbableWaffleGameInstanceType.Matchmaking ||
-        this.gameType === ProbableWaffleGameInstanceType.SelfHosted) &&
-      nrOfRemainingHumanPlayers > 1 &&
-      sceneWidth > this.minimap_container.minimapHideBreakpoint;
     this.chatButton.x = minimapBounds.right - 60;
     this.chatButton.y = this.scale.height - minimapHeight + 10;
     this.chatButton.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    this.chatButton.visible = isChatVisible;
+
+    if (this.minimapSignalButton) {
+      this.minimapSignalButton.x = minimapBounds.right - 122;
+      this.minimapSignalButton.y = this.scale.height - minimapHeight + 10;
+      this.minimapSignalButton.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
+    }
 
     // position chat notification above chat button on left side
     this.chatNotification.x = 10;
@@ -446,12 +519,62 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     // position confirmation dialog in center of screen
     this.confirmationDialog.x = this.scale.width / 2;
     this.confirmationDialog.y = this.scale.height / 2;
-
-    if (this.probableWaffleScene?.isSpectator) this.enterObserverView();
   }
 
   private get gameType() {
     return this.probableWaffleScene?.baseGameData.gameInstance.gameInstanceMetadata.data.type;
+  }
+
+  private createMinimapSignalButton(): void {
+    const button = this.add.container(0, 0);
+    const background = this.add.nineslice(26, 15, "gui", "cryos_mini_gui/buttons/button_small.png", 25, 20, 3, 3, 3, 3);
+    background.scaleX = 2.0762647352357817;
+    background.scaleY = 1.5492262688240692;
+    const label = this.add.text(26, 14, "Signal", {
+      color: "#000000ff",
+      fontFamily: "disposabledroid",
+      fontSize: "16px",
+      resolution: 10
+    });
+    label.setOrigin(0.5, 0.5);
+    button.add([background, label]);
+    button.setInteractive(new Phaser.Geom.Rectangle(0, 0, 52, 30), Phaser.Geom.Rectangle.Contains);
+    button.on(
+      Phaser.Input.Events.POINTER_DOWN,
+      (_pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Phaser.Types.Input.EventData) => {
+        event.stopPropagation();
+      }
+    );
+    button.on(
+      Phaser.Input.Events.POINTER_UP,
+      (_pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Phaser.Types.Input.EventData) => {
+        event.stopPropagation();
+        getSceneService(this.probableWaffleScene!, MinimapSignalController)?.toggle();
+      }
+    );
+    button.on(Phaser.Input.Events.POINTER_OVER, () => {
+      this.minimapSignalTooltip?.destroy();
+      this.minimapSignalTooltip = this.add.text(
+        button.x,
+        button.y - 18,
+        "Minimap Signal (Alt+G)\nClick a location, or Alt+click directly.",
+        {
+          backgroundColor: "#101010e8",
+          color: "#ffffffff",
+          fontFamily: "disposabledroid",
+          fontSize: "13px",
+          padding: { x: 6, y: 4 },
+          resolution: 10
+        }
+      );
+      this.minimapSignalTooltip.setDepth(20_000).setOrigin(1, 1);
+    });
+    button.on(Phaser.Input.Events.POINTER_OUT, () => {
+      this.minimapSignalTooltip?.destroy();
+      this.minimapSignalTooltip = undefined;
+    });
+    this.minimapSignalButton = button;
+    this.minimapSignalButtonBg = background;
   }
 
   private subscribeToGameEvent(eventName: string, displayText: string) {
@@ -476,12 +599,16 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   }
 
   private subscribeToSaveGameEvent() {
+    this.saveGameSubscription?.unsubscribe();
     this.saveGameSubscription = this.subscribeToGameEvent("save-game", "Game saved");
   }
 
   override destroy() {
     this.saveGameSubscription?.unsubscribe();
+    this.shutdownSubscription?.unsubscribe();
     this.connectionRecovery?.destroy();
+    this.minimapSignalButton?.destroy();
+    this.minimapSignalTooltip?.destroy();
     super.destroy();
   }
 

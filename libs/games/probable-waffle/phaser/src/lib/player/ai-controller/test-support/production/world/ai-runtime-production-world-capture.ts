@@ -26,6 +26,9 @@ export class AiRuntimeProductionWorldCapture {
       readonly append: (fact: AiRuntimeProductionFact) => void;
       readonly watchQueue: (actor: Phaser.GameObjects.GameObject) => void;
       readonly unwatchActor: (actor: Phaser.GameObjects.GameObject) => void;
+      readonly lossBuildingsAfterDamage?: () => readonly {
+        readonly playerNumber: number; readonly actorIds: readonly string[]
+      }[] | null;
     },
     captureCombat = false
   ) {
@@ -118,7 +121,7 @@ export class AiRuntimeProductionWorldCapture {
 
   /** Victim ownership selects the existing ledger; cross-player initiators remain exact detached native identities. */
   private readonly observeDamage = (
-    target: Phaser.GameObjects.GameObject, amount: number, initiator?: Phaser.GameObjects.GameObject
+    target: Phaser.GameObjects.GameObject, amount: number, initiator?: Phaser.GameObjects.GameObject, appliedAmount?: number
   ): void => {
     if (target.scene !== this.scene) return;
     const playerNumber = getActorComponent(target, OwnerComponent)?.getOwner();
@@ -128,8 +131,11 @@ export class AiRuntimeProductionWorldCapture {
       ...this.callbacks.boundary(playerNumber), kind: "native_damage", damage: {
         target: captureAiRuntimeCreatedActor(target), initiator: initiator ? captureAiRuntimeCreatedActor(initiator) : null,
         targetInCaptureScene: true, initiatorInCaptureScene: initiator?.scene === this.scene,
-        amount, damageType: health?.latestDamage?.damageType ?? null,
+        amount, appliedAmount: appliedAmount ?? null, damageType: health?.latestDamage?.damageType ?? null,
         healthAfter: health?.healthComponentData.health ?? null, armourAfter: health?.healthComponentData.armour ?? null,
+        ...(health?.healthComponentData.health === 0 && typeof appliedAmount === "number" && appliedAmount > 0 &&
+          this.callbacks.lossBuildingsAfterDamage
+          ? { lossBuildingsAfter: this.callbacks.lossBuildingsAfterDamage() } : {}),
         damageTick: health?.latestDamage?.simulationTick ?? null,
         sceneActive: this.scene.sys?.isActive() ?? false, snapshotRestoreInProgress: isSnapshotApplyInProgress(this.scene)
       }

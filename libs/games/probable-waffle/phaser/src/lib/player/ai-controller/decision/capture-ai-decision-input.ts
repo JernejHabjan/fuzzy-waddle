@@ -23,6 +23,7 @@ export function captureAiDecisionInput(
   const bounded =
     observation.actors.length <= 256 &&
     observation.accessProducts.length <= 64 &&
+    (observation.childProgressEffects?.length ?? 0) <= 64 &&
     observation.actors.every(
       (actor) =>
         actor.capabilities.length <= 64 &&
@@ -57,6 +58,7 @@ export function captureAiDecisionInput(
           faction: observation.faction,
           actors: observation.actors,
           accessProducts: observation.accessProducts,
+          ...(observation.childProgressEffects ? { childProgressEffects: observation.childProgressEffects } : {}),
           threatSummary: observation.threatSummary
         }
       : null,

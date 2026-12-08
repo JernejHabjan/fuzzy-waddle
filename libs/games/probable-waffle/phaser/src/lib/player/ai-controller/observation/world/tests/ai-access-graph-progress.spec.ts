@@ -56,6 +56,32 @@ describe("bounded access graph progress", () => {
     expect(heightSnapshot.mock.calls.length).toBe(10000);
   });
 
+  it("H-20 discards an obsolete partial graph and publishes only the latest stable topology", () => {
+    const { adapter, heightSnapshot } = fixture(100);
+    const topology = (revision: number, blocked: string[]) => ({
+      revision, blockedTileKeys: new Set(blocked), navigableTileKeys: new Set<string>()
+    });
+    const initial = topology(900, []);
+    expect(adapter.advanceGraph(20, 0, initial)).toBeUndefined();
+    expect(adapter.advanceGraph(40, 0, initial)).toBeUndefined();
+    expect(adapter.advanceGraph(60, 0, initial)).toMatchObject({ status: "ready", dynamicRevision: 900 });
+    expect(adapter.resolveNodeId({ x: 10, y: 10 }, ["ground"])).toBeDefined();
+
+    // Revisions are content hashes and can decrease; freshness means matching the current input.
+    expect(adapter.advanceGraph(80, 0, topology(500, ["10,10"]))).toBeUndefined();
+    expect(adapter.resolveNodeId({ x: 10, y: 10 }, ["ground"])).toBeUndefined();
+    const final = topology(100, ["20,20"]);
+    expect(adapter.advanceGraph(100, 0, final)).toBeUndefined();
+    expect(adapter.advanceGraph(120, 0, final)).toBeUndefined();
+    const published = adapter.advanceGraph(140, 0, final);
+    expect(published).toMatchObject({ status: "ready", dynamicRevision: 100 });
+    expect(published?.nodes.reduce((total, node) => total + (node.domain === "ground" ? node.tileCount : 0), 0)).toBe(
+      9999
+    );
+    // Initial full graph, one abandoned quota, and one complete final graph.
+    expect(heightSnapshot.mock.calls.length).toBe(10000 + 4096 + 10000);
+  });
+
   it("does not connect same-height diagonal tiles through two blocked orthogonal corners", () => {
     const side = 2;
     jest.mocked(getSceneComponent).mockReturnValue({ tilemap: { width: side, height: side } } as never);
