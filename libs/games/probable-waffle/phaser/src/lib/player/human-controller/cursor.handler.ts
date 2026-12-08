@@ -15,6 +15,7 @@ import { canActorTraverseTile, getSelectableGameObject } from "../../data/game-o
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { PlayerActionsHandler } from "./player-actions-handler";
 import { BuildingCursor } from "./building-cursor";
+import { MinimapSignalController } from "./minimap-signal-controller";
 import { MULTI_SELECTING } from "./multi-selection.handler";
 import { OrderType } from "../../ai/order-type";
 import { GameSettings } from "../../core/gameSettings";
@@ -244,6 +245,16 @@ export class CursorHandler {
     // Don't change cursor if building is being placed
     const buildingCursor = getSceneComponent(this.mainScene, BuildingCursor);
     if (buildingCursor?.placingBuilding) {
+      return;
+    }
+
+    // Keep target reticle cursor while minimap signal targeting is armed
+    const minimapSignalController = getSceneService(this.mainScene, MinimapSignalController);
+    if (minimapSignalController?.isArmed()) {
+      if (this.currentCursor !== CursorType.TargetMoveB) {
+        this.lastHoveredCursor = CursorType.TargetMoveB;
+        this.setCursor(CursorType.TargetMoveB);
+      }
       return;
     }
 
