@@ -16,8 +16,9 @@ export function originalDefenseActorsMatch(
 
 export function evaluateRuntimePresetWorld(assertion: RuntimeAssertion, variant: RuntimeVariantResult): string[] {
   const failures: string[] = [];
-  if (assertion.requiredPresetFixtureId !== undefined) {
-    if (variant.presetFixtureId !== assertion.requiredPresetFixtureId)
+  const requiredPreset = assertion.requiredPresetFixtureIdByVariant?.[variant.variantId] ?? assertion.requiredPresetFixtureId;
+  if (requiredPreset !== undefined) {
+    if (variant.presetFixtureId !== requiredPreset)
       failures.push(`${variant.variantId}:preset_fixture`);
     if (
       variant.presetCreatedActorNames.length +
@@ -31,22 +32,33 @@ export function evaluateRuntimePresetWorld(assertion: RuntimeAssertion, variant:
   }
   if (assertion.requiredDefenseTargetName !== undefined || assertion.requiredDefenseActorName !== undefined) {
     const raid = variant.perturbations.find((event) => event.id === "home-raid" && event.dispatchedActors > 0);
-    if (assertion.maximumTick === undefined) return [...failures, "compatible_defense_horizon_missing"];
-    const context = nativeScenarioContext(variant, assertion.maximumTick, undefined, {
+    const horizon = assertion.maximumTickByVariant?.[variant.variantId] ?? assertion.maximumTick;
+    if (horizon === undefined) return [...failures, "compatible_defense_horizon_missing"];
+    const context = nativeScenarioContext(variant, horizon, undefined, {
       requireResourceCoverage: false
     });
+    const selectedRoles = assertion.requiredDefenseRolesByVariant?.[variant.variantId];
+    const attacker = variant.presetCreatedActorIds["human-flyer-1"];
+    const worker = variant.presetCreatedActorIds["ai-worker-1"];
+    const threat = variant.variantId === "domain-06-tivara-short" ? context.opponent?.facts.find((fact) =>
+      !!attacker && !!worker && fact.kind === "preset_control" && fact.control.id === "domain-06-threat" && fact.control.phase === "applied" &&
+      fact.control.actorId === attacker && fact.control.command?.type === "ACTOR_ACTION" &&
+      fact.control.command.orderType === "Attack" && fact.control.command.targetObjectIds?.includes(worker) &&
+      fact.control.outcomes.some((outcome) => outcome.kind === "applied" && outcome.actorIds.includes(attacker))
+    ) : undefined;
+    const threatTick = variant.variantId === "domain-06-tivara-short" ? threat?.tick : raid?.tick;
     const compatibleDefense =
-      raid &&
+      threatTick !== undefined &&
       !context.failures.length &&
-      nativeAppliedWeaponHits(context, undefined, raid.tick).some(
+      nativeAppliedWeaponHits(context, undefined, threatTick).some(
         ({ damage, tick }) =>
           (assertion.requiredDefenseTargetName === undefined ||
             damage.target.canonicalObjectName === assertion.requiredDefenseTargetName) &&
           (assertion.requiredDefenseActorName === undefined ||
             damage.initiator?.canonicalObjectName === assertion.requiredDefenseActorName) &&
-          ((assertion.requiredDefenseActorRoles === undefined && assertion.requiredDefenseTargetRoles === undefined) ||
-            originalDefenseActorsMatch(variant.presetCreatedActorIds, assertion.requiredDefenseActorRoles ?? [],
-              assertion.requiredDefenseTargetRoles ?? [], damage.initiator?.actorId, damage.target.actorId)) &&
+          ((assertion.requiredDefenseActorRoles === undefined && assertion.requiredDefenseTargetRoles === undefined && !selectedRoles) ||
+            originalDefenseActorsMatch(variant.presetCreatedActorIds, selectedRoles?.actorRoles ?? assertion.requiredDefenseActorRoles ?? [],
+              selectedRoles?.targetRoles ?? assertion.requiredDefenseTargetRoles ?? [], damage.initiator?.actorId, damage.target.actorId)) &&
           context.frames.some(
             (frame) =>
               frame.tick <= tick &&

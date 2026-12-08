@@ -95,18 +95,20 @@ export function runtimeFixtureReference(row) {
 /** Bind the retained air-defense case to declared original actors with the requested owners and types. */
 export function validOriginalDefenseRoles(recipe, assertion) {
   if (!Array.isArray(recipe?.variants) || !recipe.variants.length || !assertion) return false;
-  const defenders = assertion.requiredDefenseActorRoles, targets = assertion.requiredDefenseTargetRoles;
-  if (!Array.isArray(defenders) || !defenders.length || !Array.isArray(targets) || !targets.length ||
-    [...defenders, ...targets].some((role) => typeof role !== "string" || !role) ||
-    new Set([...defenders, ...targets]).size !== defenders.length + targets.length) return false;
-  return recipe.variants.every((variant) =>
-    Array.isArray(variant?.presetWorld?.actors) &&
-    defenders.every((role) => variant.presetWorld.actors.some((actor) =>
+  return recipe.variants.every((variant) => {
+    const binding = assertion.requiredDefenseRolesByVariant?.[variant?.id];
+    const defenders = binding?.actorRoles ?? assertion.requiredDefenseActorRoles;
+    const targets = binding?.targetRoles ?? assertion.requiredDefenseTargetRoles;
+    if (!Array.isArray(defenders) || !defenders.length || !Array.isArray(targets) || !targets.length ||
+      [...defenders, ...targets].some((role) => typeof role !== "string" || !role) ||
+      new Set([...defenders, ...targets]).size !== defenders.length + targets.length ||
+      !Array.isArray(variant?.presetWorld?.actors)) return false;
+    return defenders.every((role) => variant.presetWorld.actors.some((actor) =>
       actor?.fixtureActorId === role && actor.owner === 2 && actor.actorName === assertion.requiredDefenseActorName
     )) && targets.every((role) => variant.presetWorld.actors.some((actor) =>
       actor?.fixtureActorId === role && actor.owner === 1 && actor.actorName === assertion.requiredDefenseTargetName
-    ))
-  );
+    ));
+  });
 }
 
 function validateRuntimeFixture(fixture, scenarioId) {

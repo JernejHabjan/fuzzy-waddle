@@ -14,6 +14,8 @@ export interface RuntimeVariant {
     readonly decisionTick?: number;
     readonly stagedPaidNeighborTick?: number;
     readonly applicationTick?: number;
+    readonly weaponStartTick?: number;
+    readonly impactTick?: number;
     readonly readyTick?: number;
     readonly lossBoundaryTick?: number;
     readonly postLossTick?: number;

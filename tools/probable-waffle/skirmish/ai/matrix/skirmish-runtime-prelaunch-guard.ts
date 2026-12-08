@@ -29,7 +29,8 @@ export interface PreLaunchFixture {
     readonly checkpointTicks: readonly number[];
     readonly variants: readonly (NativeScenarioVariant & { readonly repetitions?: number })[];
   };
-  readonly assertions: Readonly<Record<string, { readonly maximumTick?: number } | undefined>>;
+  readonly assertions: Readonly<Record<string, { readonly maximumTick?: number;
+    readonly maximumTickByVariant?: Readonly<Record<string, number>> } | undefined>>;
 }
 
 export interface PreLaunchGuardInput {
@@ -280,7 +281,8 @@ function validateReviewedVariant(
       `prelaunch_tick_budget_exceeded:${scenarioId}:${variant.id}:${maxCheckpointTick}>${budget.approvedProofTick}+${budget.captureTickAllowance}`
     );
   }
-  const assertionMaxTick = fixture.assertions[scenarioId]?.maximumTick;
+  const assertionMaxTick = fixture.assertions[scenarioId]?.maximumTickByVariant?.[variant.id] ??
+    fixture.assertions[scenarioId]?.maximumTick;
   if (assertionMaxTick !== undefined && (!Number.isSafeInteger(assertionMaxTick) || assertionMaxTick <= 0)) {
     throw new Error(`prelaunch_invalid_final_tick:${scenarioId}:${variant.id}`);
   }

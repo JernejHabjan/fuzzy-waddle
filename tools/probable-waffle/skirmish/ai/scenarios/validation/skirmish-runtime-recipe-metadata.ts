@@ -27,7 +27,8 @@ export function variantMaximumTick(recipe, variant) {
 export function selectedRuntimeCheckpoints(fixture, variant, scenarioIds: readonly string[]): readonly number[] {
   const recipe = fixture.recipe;
   const ceiling = Math.max(
-    ...scenarioIds.map((id) => fixture.assertions?.[id]?.maximumTick ?? recipe.checkpointTicks?.at(-1) ?? 0)
+    ...scenarioIds.map((id) => fixture.assertions?.[id]?.maximumTickByVariant?.[variant.id] ??
+      fixture.assertions?.[id]?.maximumTick ?? recipe.checkpointTicks?.at(-1) ?? 0)
   );
   const checkpoints: readonly number[] = variant.checkpointTicks ?? recipe.checkpointTicks ?? [];
   return [...new Set(checkpoints)].filter((tick) => tick <= ceiling).sort((left, right) => left - right);

@@ -69,7 +69,7 @@ export async function runRegisteredRuntimeVariant(
       .find((binding) => binding !== undefined) ??
     (airDefense?.maximumTick === undefined || airDefense.requiredDefenseTargetName === undefined
       ? undefined
-      : { humanPlayerNumber: 1, latestTick: airDefense.maximumTick });
+      : { humanPlayerNumber: 1, latestTick: airDefense.maximumTickByVariant?.[variant.id] ?? airDefense.maximumTick });
   let opponentCapture: AiRuntimeProductionSnapshot | undefined;
   let otherOpponentCaptures: AiRuntimeProductionSnapshot[] | undefined;
   let nativeDisposal: NativeDisposalEvidence | undefined;

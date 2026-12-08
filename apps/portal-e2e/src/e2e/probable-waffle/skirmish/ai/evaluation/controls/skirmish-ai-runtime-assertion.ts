@@ -16,6 +16,7 @@ export interface RuntimeAssertion {
   /** Required per variant for causal PRO-03/06/07 proof; natural aggregate recipes remain insufficient. */
   readonly requiredProductionContracts?: Readonly<Record<string, RuntimeProductionContract>>;
   readonly maximumTick?: number;
+  readonly maximumTickByVariant?: Readonly<Record<string, number>>;
   readonly minimumDecisions: number;
   readonly minimumAppliedCommands: number;
   readonly requiredOpeningSteps?: readonly string[];
@@ -101,6 +102,10 @@ export interface RuntimeAssertion {
   readonly requiredDefenseActorName?: string;
   readonly requiredDefenseTargetRoles?: readonly string[];
   readonly requiredDefenseActorRoles?: readonly string[];
+  readonly requiredDefenseRolesByVariant?: Readonly<Record<string, {
+    readonly actorRoles: readonly string[]; readonly targetRoles: readonly string[]
+  }>>;
+  readonly requiredPresetFixtureIdByVariant?: Readonly<Record<string, string>>;
   readonly requireHiddenStateParity?: boolean;
   readonly requiredHiddenActorName?: string;
   readonly requireWaterTopology?: boolean;

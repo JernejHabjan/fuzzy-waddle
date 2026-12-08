@@ -195,7 +195,8 @@ export async function runVariant(
     let satisfiedSinceTick: number | null = null;
     const maximumTick = Math.max(
       ...applicableScenarioIds.map(
-        (scenarioId) => fixture.assertions[scenarioId]?.maximumTick ?? last(fixture.recipe.checkpointTicks)
+        (scenarioId) => fixture.assertions[scenarioId]?.maximumTickByVariant?.[variant.id] ??
+          fixture.assertions[scenarioId]?.maximumTick ?? last(fixture.recipe.checkpointTicks)
       )
     );
     const checkpointTicks = [...new Set(variant.checkpointTicks ?? fixture.recipe.checkpointTicks)]
