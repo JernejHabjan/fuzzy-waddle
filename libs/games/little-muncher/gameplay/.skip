@@ -1,4 +1,8 @@
 src/metadata
+src/index.ts
 src/**/*.spec.ts
+src/lib/communicators
+src/lib/const
+src/lib/*.ts
 project.json
 tsconfig.json

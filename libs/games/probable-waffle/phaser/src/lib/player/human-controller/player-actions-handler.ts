@@ -7,6 +7,7 @@ import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { canActorTraverseTile, getGameObjectCurrentTile } from "../../data/game-object-helper";
 import { getCurrentPlayerNumber, listenToSelectionEvents } from "../../data/scene-data";
 import { SingleSelectionHandler } from "./single-selection.handler";
+import { MinimapSignalController } from "./minimap-signal-controller";
 import { BehaviorSubject, Subscription } from "rxjs";
 import { getPrimarySelectedActor } from "../../data/selection-helpers";
 import { getActorComponent } from "../../data/actor-component";
@@ -28,8 +29,9 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { canUseStandingOrder, getPatrolStartTile } from "../../entity/systems/standing-order-target";
 import { NavigationService } from "../../world/services/navigation.service";
+import { dispatchGateControlCommand, dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
+import { GateComponent } from "../../entity/components/building/gate-component";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
-import { dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
 type GameObject = Phaser.GameObjects.GameObject;
 
 export class PlayerActionsHandler {
@@ -114,6 +116,7 @@ export class PlayerActionsHandler {
     // Don't process keyboard events if chat modal is open
     if (this.externalModalOpen) return;
     if (this.scene.isSpectator || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
+    if (e.altKey) return;
 
     const code = e.code;
     if (!code) return;
@@ -122,6 +125,10 @@ export class PlayerActionsHandler {
     const listIndex = this.HOTKEYS.findIndex((h) => this.mapKeyToCode(h) === code);
     if (listIndex !== -1) {
       if (this.buildingModeActive) {
+        const buildingCursor = getSceneComponent(this.scene, BuildingCursor);
+        if (code === "KeyR" && buildingCursor?.isPlacingRotatable()) {
+          return;
+        }
         // In build mode, don't handle here - let ActorActions handle it via button emission
         this.scene.events.emit(PlayerActionsHandler.BUILDING_MODE_SHORTCUT_PRESSED, listIndex);
         e.preventDefault();
@@ -168,8 +175,26 @@ export class PlayerActionsHandler {
         e.preventDefault();
         break;
       case "KeyG":
-        if (this.currentSelectedActors.length) this.startOrderCommand(OrderType.Gather, this.currentSelectedActors);
+        if (this.currentSelectedActors.length) {
+          const selectedGates = this.currentSelectedActors.filter((a) => !!getActorComponent(a, GateComponent));
+          const playerNumber = getCurrentPlayerNumber(this.scene);
+          if (selectedGates.length > 0 && playerNumber) {
+            dispatchGateControlCommand(this.scene, selectedGates, playerNumber, "toggle");
+          } else {
+            this.startOrderCommand(OrderType.Gather, this.currentSelectedActors);
+          }
+        }
         e.preventDefault();
+        break;
+      case "KeyT":
+        if (this.currentSelectedActors.length) {
+          const selectedGates = this.currentSelectedActors.filter((a) => !!getActorComponent(a, GateComponent));
+          const playerNumber = getCurrentPlayerNumber(this.scene);
+          if (selectedGates.length > 0 && playerNumber) {
+            dispatchGateControlCommand(this.scene, selectedGates, playerNumber, "auto");
+            e.preventDefault();
+          }
+        }
         break;
       case "KeyH":
         this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
@@ -254,6 +279,7 @@ export class PlayerActionsHandler {
   }
 
   private pointerHandler(pointer: Phaser.Input.Pointer, gameObjectsUnderCursor: GameObject[]) {
+    if (getSceneService(this.scene, MinimapSignalController)?.isPointerConsumed(pointer)) return;
     if (this.scene.isSpectator || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
     if (!this.handlingActions) return;
 
@@ -464,7 +490,9 @@ export class PlayerActionsHandler {
         ? getSceneService(this.scene, ActorIndexSystem)?.getActorById(targetGameObjectId)
         : undefined;
       const rallyTargetTile = (targetActor ? getGameObjectCurrentTile(targetActor) : undefined) ?? tileVec3;
-      const producerActors = this.currentSelectedActors.filter((actor) => getActorComponent(actor, ProductionComponent));
+      const producerActors = this.currentSelectedActors.filter((actor) =>
+        getActorComponent(actor, ProductionComponent)
+      );
       const compatibleProducers = navigationService
         ? producerActors.filter((actor) => {
             const production = getActorComponent(actor, ProductionComponent);

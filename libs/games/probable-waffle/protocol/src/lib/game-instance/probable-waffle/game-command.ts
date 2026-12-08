@@ -14,6 +14,7 @@ export type { ConstructCommand } from "./construct-command";
 export type { CastSpellCommand } from "./cast-spell-command";
 export type { UnloadCommand } from "./unload-command";
 export type { SetRallyPointCommand } from "./set-rally-point-command";
+export type { GateControlCommand } from "./gate-control-command";
 export type { ConcedeCommand } from "./concede-command";
 export type { GameCommand } from "./game-command-union";
 export type { GameCommandInput } from "./game-command-input";

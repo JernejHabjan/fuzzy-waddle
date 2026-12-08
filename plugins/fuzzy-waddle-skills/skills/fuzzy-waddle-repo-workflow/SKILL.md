@@ -36,3 +36,9 @@ description: Apply Fuzzy Waddle scope, verification, source-discovery and git ow
 - Commit/push/PR actions require explicit user authority or the applicable delivery lane. Verify local and remote SHAs; do not force-push, merge, deploy, or disable CI to finish.
 - A required failed check, unresolved contract conflict or unverified push remains a named blocker. Keep partial implementation, focused validation and release validation distinct.
 - Report outcome, evidence, outstanding limitations and the exact next action briefly. Present commit-message drafts/PR prose only when requested.
+
+## Pull request descriptions
+
+- Lead with the problem and resulting behavior. Scale the description to the actual change: a small fix may need only a short paragraph, while a broad PR should group its summary into named subsections by user-facing behavior or review area.
+- Explain the important behavior, constraints, and meaningful implementation or compatibility decisions in each area so a reviewer can follow the change without the chat history. Avoid file-by-file inventories, repeated points, and generic benefits.
+- Separate verification from the summary. Give concrete results and disclose untested paths, waived checks, and material limitations accurately. Follow the repository template and any explicit user preference.

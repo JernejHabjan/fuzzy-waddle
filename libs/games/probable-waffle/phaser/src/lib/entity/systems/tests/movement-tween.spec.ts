@@ -275,7 +275,7 @@ describe("movement interpolation/reservation extraction (unrun until final gate)
     expect(f.positions.at(-1)).toEqual({ x: 1, y: 0, z: 0 });
   });
 
-  it("cancels once, finishes the tile step, rejects the interrupted path and releases the step", async () => {
+  it("cancels once, rejects the interrupted path and releases the step", async () => {
     const f = fixture(),
       onComplete = jest.fn(),
       onStop = jest.fn();
@@ -289,40 +289,53 @@ describe("movement interpolation/reservation extraction (unrun until final gate)
     expect(f.occupancy.releaseStep).toHaveBeenCalledWith("actor:1");
   });
 
-  it.each([25, 75])("finishes a cancelled tile step at its validated destination at $progress%", async (progress) => {
+  it.each([
+    { interpolated: 40, simulation: 25, expected: 0.25 },
+    { interpolated: 85, simulation: 75, expected: 0.75 }
+  ])(
+    "settles a cancelled tile step at simulation progress ($simulation%) instead of teleporting to the destination",
+    async ({ interpolated, simulation, expected }) => {
+      const f = fixture();
+      const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 });
+      jest.mocked(getInterpolatedSimulationNow).mockReturnValue(interpolated);
+      jest.mocked(getSimulationNow).mockReturnValue(simulation);
+      update(f);
+
+      f.tween.cancelMovement();
+      await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
+
+      expect(f.positions.at(-1)).toEqual({ x: expected, y: 0, z: 0 });
+      expect(f.occupancy.releaseStep).toHaveBeenCalledWith("actor:1");
+    }
+  );
+
+  it("settles a cancelled direct flight at simulation progress instead of the render frame or destination", async () => {
     const f = fixture();
-    const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 1 });
-    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(progress);
+    const pending = f.tween.moveDirectlyToLocationWithoutPathfinding({ x: 4, y: 0, z: 2 });
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(300);
+    jest.mocked(getSimulationNow).mockReturnValue(100);
     update(f);
 
     f.tween.cancelMovement();
-    await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 1 }));
+    await expect(pending).resolves.toBeUndefined();
 
-    expect(f.positions.at(-1)).toEqual({ x: 1, y: 1, z: 0 });
+    expect(f.positions.at(-1)).toEqual({ x: 1, y: 0, z: 0.5 });
   });
 
-  it("stops a standing order at simulation progress instead of the destination or render position", async () => {
-    const f = fixture();
-    const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 });
-    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(75);
-    jest.mocked(getSimulationNow).mockReturnValue(25);
-    update(f);
-
-    f.tween.cancelMovement(true);
-    await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
-    expect(f.positions.at(-1)).toEqual({ x: 0.25, y: 0, z: 0 });
-    expect(f.occupancy.releaseStep).toHaveBeenCalledWith("actor:1");
-  });
-
-  it("resolves through the original shutdown cancellation callback and removes both listeners", async () => {
+  it("resolves through the original shutdown cancellation callback without jumping position and removes both listeners", async () => {
     const f = fixture(),
       onStop = jest.fn(),
       onComplete = jest.fn();
     const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 }, undefined, onComplete, onStop);
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(25);
+    jest.mocked(getSimulationNow).mockReturnValue(90);
+    update(f);
+    const positionCountBeforeShutdown = f.positions.length;
     const shutdown = f.events.once.mock.calls.find(([event]) => event === Phaser.Scenes.Events.SHUTDOWN);
     if (!shutdown || typeof shutdown[1] !== "function") throw new Error("movement_test_shutdown_missing");
     shutdown[1]();
     await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
+    expect(f.positions).toHaveLength(positionCountBeforeShutdown);
     expect(onStop).toHaveBeenCalledTimes(1);
     expect(onComplete).not.toHaveBeenCalled();
     expect(f.events.off).toHaveBeenCalledTimes(2);

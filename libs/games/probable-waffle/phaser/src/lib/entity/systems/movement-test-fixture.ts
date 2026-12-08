@@ -42,7 +42,8 @@ export function movementTestFixture() {
     ),
     isWithinGridBounds: jest.fn((_tile: Vector2Simple) => false),
     isTileNavigable: jest.fn((_tile: Vector2Simple) => true),
-    canTraverseBetweenTiles: jest.fn(() => true),
+    canTraverseBetweenTiles: jest.fn((_from: Vector2Simple, _to: Vector2Simple) => true),
+    getNavigationRevision: jest.fn(() => 0),
     getClosestUnoccupiedTile: jest.fn(async () => undefined),
     drawDebugPath: jest.fn()
   } satisfies Pick<
@@ -56,6 +57,7 @@ export function movementTestFixture() {
     | "isWithinGridBounds"
     | "isTileNavigable"
     | "canTraverseBetweenTiles"
+    | "getNavigationRevision"
     | "getClosestUnoccupiedTile"
     | "drawDebugPath"
   >;

@@ -36,10 +36,9 @@ import {
   emitStructureTopologyChanged,
   emitStructureTopologyChangedAtTile
 } from "../../prefabs/buildings/tivara/navigation-topology.events";
+import { GateComponent } from "../../entity/components/building/gate-component";
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
-import type {
-  ConstructionPlacementRule
-} from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
+import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
 import {
   createNavigationTerrainProbe,
   isConstructionFootprintValidForRule,
@@ -55,6 +54,7 @@ export class BuildingCursor {
   private attackRangeCircle?: GameObjects.Graphics;
   startPlacingBuilding = new EventEmitter<ObjectNames>();
   stopPlacingBuilding = new EventEmitter<void>();
+  placingStateChanged = new EventEmitter<boolean>();
 
   private readonly tileSize = TilemapComponent.tileWidth;
   private readonly startPlacingSubscription: Subscription;
@@ -66,6 +66,7 @@ export class BuildingCursor {
   private actorIndex!: ActorIndexSystem;
   private escKey: Phaser.Input.Keyboard.Key | undefined;
   private shiftKey: Phaser.Input.Keyboard.Key | undefined;
+  private rotateKey: Phaser.Input.Keyboard.Key | undefined;
   private downPointerLocation?: Vector2Simple;
   private spawnedCursorGameObjects: GameObjects.GameObject[] = [];
   private isDragging: boolean = false;
@@ -95,6 +96,7 @@ export class BuildingCursor {
     scene.onShutdown.subscribe(() => this.destroy());
     this.subscribeToCancelAction();
     this.subscribeToShiftKey();
+    this.subscribeToRotateKey();
   }
 
   private init() {
@@ -119,6 +121,22 @@ export class BuildingCursor {
 
   get placingBuilding() {
     return !!this.building;
+  }
+
+  public isPlacingRotatable(): boolean {
+    return !!this.building && !!getActorComponent(this.building, GateComponent);
+  }
+
+  public rotatePreview(): boolean {
+    if (!this.building) return false;
+    const gateComponent = getActorComponent(this.building, GateComponent);
+    if (!gateComponent) return false;
+    gateComponent.rotateOrientation();
+    this.updateObjectVisuals();
+    if (this.pointerLocation && !this.isDragging) {
+      this.drawPlacementGrid(this.pointerLocation);
+    }
+    return true;
   }
 
   /**
@@ -329,6 +347,7 @@ export class BuildingCursor {
 
     this.building = this.scene.add.existing(actor);
     this.pointerLocation = worldPosition;
+    this.placingStateChanged.emit(true);
     // Preview structures participate in the same topology refresh as placed
     // ones so wall/stairs cursors show their final neighbor-aware shape.
     this.notifyStructureTopologyChangedForPreview(this.building);
@@ -533,12 +552,21 @@ export class BuildingCursor {
 
     gridGraphics.clear();
 
+    const gateFootprintOffsets = getActorComponent(this.building, GateComponent)?.getFootprintTileOffsets();
+    const gateFootprintKeys = gateFootprintOffsets
+      ? new Set(gateFootprintOffsets.map((offset) => `${offset.x},${offset.y}`))
+      : undefined;
+
     const buildingWidth = Math.floor(bounds.width / tileSize);
     const buildingHeight = Math.floor(bounds.width / tileSize);
 
     // Determine the range for inner and outer grid
-    const innerRangeX = Math.floor(buildingWidth / 2);
-    const innerRangeY = Math.floor(buildingHeight / 2);
+    const innerRangeX = gateFootprintOffsets
+      ? Math.max(...gateFootprintOffsets.map((offset) => Math.abs(offset.x)))
+      : Math.floor(buildingWidth / 2);
+    const innerRangeY = gateFootprintOffsets
+      ? Math.max(...gateFootprintOffsets.map((offset) => Math.abs(offset.y)))
+      : Math.floor(buildingHeight / 2);
     const outerRangeX = innerRangeX + 2; // 2 tiles beyond
     const outerRangeY = innerRangeY + 2; // 2 tiles beyond
 
@@ -588,11 +616,14 @@ export class BuildingCursor {
         const isoX = xPos + (i - j) * (tileSize / 2);
         const isoY = yPos + (i + j) * (tileSize / 4);
         const occupied = isTileOccupied(isoX, isoY);
+        const isInner = gateFootprintKeys
+          ? gateFootprintKeys.has(`${i},${j}`)
+          : Math.abs(i) <= innerRangeX && Math.abs(j) <= innerRangeY;
         tilesToDraw.push({
           x: isoX,
           y: isoY,
           color: occupied ? 0xff0000 : 0x00ff00,
-          isInner: Math.abs(i) <= innerRangeX && Math.abs(j) <= innerRangeY,
+          isInner,
           occupied
         });
       }
@@ -899,6 +930,7 @@ export class BuildingCursor {
     // cannot keep mutating the placement while the commit is in progress.
     const buildingToPlace = this.building;
     this.building = undefined;
+    this.placingStateChanged.emit(false);
     this.clearGraphics();
 
     // Move actors out of the way before placing buildings, wait for them to complete
@@ -928,6 +960,7 @@ export class BuildingCursor {
     const tile = this.tileMapComponent
       ? getCenterTileCoordUnderObject(this.tileMapComponent.tilemap, gameObject)
       : undefined;
+    const gateOrientation = getActorComponent(gameObject, GateComponent)?.getOrientation();
     gameObject.destroy();
     if (currentPlayer === undefined || !tile) return;
     const selectedActorIds = (getPlayer(this.scene)?.getSelection() ?? []).filter((actorId) => {
@@ -941,6 +974,7 @@ export class BuildingCursor {
       playerNumber: currentPlayer,
       actorIds: selectedActorIds,
       actorName: objectName,
+      ...(gateOrientation ? { gateOrientation } : {}),
       tileVec3: { x: tile.x, y: tile.y, z: 0 },
       siteKey: `${currentPlayer}:${objectName}:${tile.x}:${tile.y}`
     });
@@ -950,9 +984,11 @@ export class BuildingCursor {
     scene: Phaser.Scene,
     name: ObjectNames,
     logicalWorldTransform: Vector3Simple,
-    playerNumber?: PlayerNumber
+    playerNumber?: PlayerNumber,
+    gateOrientation?: import("@fuzzy-waddle/probable-waffle-protocol").GateOrientation
   ) {
     const actorDefinition = {
+      ...(gateOrientation ? { gate: { orientation: gateOrientation } } : {}),
       ...(playerNumber && {
         owner: {
           ownerId: playerNumber
@@ -986,17 +1022,32 @@ export class BuildingCursor {
     this.shiftKey = this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
   }
 
+  private subscribeToRotateKey() {
+    this.rotateKey = this.scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.R);
+    if (!this.rotateKey) return;
+    this.rotateKey.on(Phaser.Input.Keyboard.Events.DOWN, this.onRotateKeyDown, this);
+  }
+
+  private onRotateKeyDown() {
+    if (this.externalModalOpen || !this.building) return;
+    this.rotatePreview();
+  }
+
   private handleGameOut() {
     if (isFullscreenTopEdgeExit(this.scene.input)) return;
     this.stop();
   }
 
   stop() {
+    const wasPlacing = !!this.building;
     if (this.building) {
       this.notifyStructureTopologyChangedForPreview(this.building);
     }
     this.building?.destroy();
     this.building = undefined;
+    if (wasPlacing) {
+      this.placingStateChanged.emit(false);
+    }
     this.pointerLocation = undefined;
     this.downPointerLocation = undefined;
     this.clearGraphics();
@@ -1017,7 +1068,9 @@ export class BuildingCursor {
     this.scene.input.off(Input.Events.POINTER_UP, this.onPointerUp, this);
     this.scene.input.off(Input.Events.GAME_OUT, this.handleGameOut, this);
     this.escKey?.off(Phaser.Input.Keyboard.Events.DOWN, this.onEscapeKeyDown, this);
+    this.rotateKey?.off(Phaser.Input.Keyboard.Events.DOWN, this.onRotateKeyDown, this);
     this.shiftKey?.destroy();
+    this.rotateKey?.destroy();
     this.externalModalSubscription?.unsubscribe();
     this.startPlacingSubscription.unsubscribe();
     this.stopPlacingSubscription.unsubscribe();

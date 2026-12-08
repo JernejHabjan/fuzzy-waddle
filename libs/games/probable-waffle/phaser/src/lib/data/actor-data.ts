@@ -50,6 +50,13 @@ import { TendableComponent } from "../entity/components/tendable/tendable-compon
 import { QueueCommandSystem } from "../entity/systems/queue-command.system";
 import { ScenarioActorReferenceComponent } from "../campaign/scenario/scenario-actor-reference.component";
 import { HealthRegenerationComponent } from "../entity/components/combat/components/health-regeneration-component";
+import { GateComponent } from "../entity/components/building/gate-component";
+/**
+ * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
+ * storage boundaries do not drift into an unconstrained primitive.
+ */
+type GameObject = Phaser.GameObjects.GameObject;
+
 import { ConvertibleComponent } from "../entity/components/convertible-component";
 import { fenceSceneResourceHistory } from "./scene-resource-observation";
 export const ActorDataKey = "actorData";
@@ -107,6 +114,7 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.builder) getActorComponent(actor, BuilderComponent)?.setData(actorDefinition.builder);
   if (actorDefinition.gatherer) getActorComponent(actor, GathererComponent)?.setData(actorDefinition.gatherer);
   if (actorDefinition.container) getActorComponent(actor, ContainerComponent)?.setData(actorDefinition.container);
+  if (actorDefinition.gate) getActorComponent(actor, GateComponent)?.setData(actorDefinition.gate);
   if (actorDefinition.resourceDrain)
     getActorComponent(actor, ResourceDrainComponent)?.setData(actorDefinition.resourceDrain);
   if (actorDefinition.resourceSource)
@@ -159,6 +167,7 @@ function gatherCoreActorData(actor: Phaser.GameObjects.GameObject): { components
       : []),
     ...(componentDefinitions?.housingCost ? [new HousingCostComponent(actor, componentDefinitions.housingCost)] : []),
     ...(componentDefinitions?.housing ? [new HousingComponent(actor, componentDefinitions.housing)] : []),
+    ...(componentDefinitions?.gate ? [new GateComponent(actor, componentDefinitions.gate)] : []),
     ...(componentDefinitions?.audio ? [new AudioActorComponent(actor, componentDefinitions.audio)] : [])
   ];
 
@@ -369,7 +378,9 @@ export function removeActorComponent(
 ) {
   fenceSceneResourceHistory(actor.scene, "resource_actor_components_change");
   const actorData = actor.getData(ActorDataKey) as ActorData;
-  actorData.components.delete(component.constructor);
+  // Callers may pass either a component class constructor (e.g. ColliderComponent) or an instance.
+  const componentKey = typeof component === "function" ? component : component.constructor;
+  actorData.components.delete(componentKey);
   applyActorDefinitionToActor(actor, actorDefinition);
   actor.emit(ActorDataChangedEvent, actorData);
 }
@@ -381,7 +392,8 @@ export function removeActorSystem(
 ) {
   fenceSceneResourceHistory(actor.scene, "resource_actor_components_change");
   const actorData = actor.getData(ActorDataKey) as ActorData;
-  actorData.systems.delete(system.constructor);
+  const systemKey = typeof system === "function" ? system : system.constructor;
+  actorData.systems.delete(systemKey);
   applyActorDefinitionToActor(actor, actorDefinition);
   actor.emit(ActorDataChangedEvent, actorData);
 }
