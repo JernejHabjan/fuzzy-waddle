@@ -149,7 +149,7 @@ describe("movement interpolation/reservation extraction (unrun until final gate)
           expect.objectContaining({ planId: work.planId, cause: "overdue_useful_progress", state: "backoff" })
         );
         const interrupted = expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
-        f.tween.cancelMovement(true);
+        f.tween.cancelMovement();
         await interrupted;
         expect(completions.some(({ event }) => event.phase === "arrived")).toBe(false);
       } else {
