@@ -1,6 +1,7 @@
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
 import { nativeAppliedWeaponHits, nativeRetainedActor, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
 import { nativeLandingEvidence, nativeUsefulMissionMembers } from "./skirmish-ai-native-mission-evidence";
+import { nativeLastBuildingFinish } from "./skirmish-ai-native-last-building";
 import { hasNativeSourceDeliveryToAnyDropOff } from "../../economy/service/skirmish-ai-source-delivery";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 
@@ -321,7 +322,7 @@ export function evaluateNativeFinish(branch: string, context: ReturnType<typeof 
     return ["finish_defended_core_opening_not_natively_exercised"];
   return win &&
     context.result.checkpoints.some((checkpoint) => checkpoint.tick < win.tick && checkpoint.gameResult !== "win") &&
-    damage.some((fact) => fact.tick <= win.tick) &&
+    nativeLastBuildingFinish(context, core, win.tick, damage) &&
     context.opponent?.frontiers?.intervals
       .at(0)
       ?.actors.some(({ identity }) => identity.actorId === core && identity.alive) &&

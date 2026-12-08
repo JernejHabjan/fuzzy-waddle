@@ -30,6 +30,8 @@ export interface AiRuntimeBrowserTestConfig {
   readonly captureTactics?: true;
   /** First native growth on newly placed fields, including actual assigned tender identity. */
   readonly captureFieldGrowth?: true;
+  /** Paused loss-check building set, used only by an explicitly scoped native victory proof. */
+  readonly captureLossBuildings?: true;
   readonly presetWorld?: AiRuntimePresetWorld;
 }
 

@@ -900,10 +900,17 @@ it.describe("native weapon hits against building footprints", () => {
   it("STRAT-08 requires an original live core, applied damage and a later win transition", () => {
     const make = (appliedAmount: number, winTick: number, originalCore = true) => ({
       ...contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
-        ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact), "FrostForge", 1),
+        ? { ...fact, sequence: fact.sequence * 10, damage: { ...fact.damage, appliedAmount, healthAfter: 0,
+          lossBuildingsAfter: [{ playerNumber: 1, actorIds: [] },
+            { playerNumber: 2, actorIds: ["friendly-home"] }] } }
+        : { ...fact, sequence: fact.sequence * 10 }), "FrostForge", 1),
       role: () => "target",
       result: { checkpoints: [{ tick: 1, gameResult: "quit" }, { tick: winTick, gameResult: "win" }] },
-      opponent: { frontiers: { intervals: [
+      opponent: { playerNumber: 1, setup: { afterSequence: 0,
+        lossCheck: { playerNumber: 1, allBuildingsMustBeEliminated: true },
+        lossBuildings: [{ playerNumber: 1, actorIds: ["target"] }] },
+        facts: [{ kind: "actor_unregistered", playerNumber: 1, tick: 20, sequence: 29,
+          actorId: "target", actor: { alive: false } }], frontiers: { intervals: [
         { actors: originalCore ? [{ identity: { actorId: "target", alive: true } }] : [] },
         { actors: [] }
       ] } }
@@ -917,6 +924,28 @@ it.describe("native weapon hits against building footprints", () => {
     expect(evaluateNativeFinish("unopposed", {
       ...onlyWin, result: { ...onlyWin.result, checkpoints: [onlyWin.result.checkpoints[1]!] }
     })).toContain(failure);
+    const valid = make(2, 21);
+    const opponent = valid.opponent!;
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
+      ...opponent.setup!, lossBuildings: [{ playerNumber: 1, actorIds: ["target", "other-building"] }]
+    } } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
+      ...opponent.setup!, lossBuildings: undefined
+    } } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
+      ...opponent.setup!, lossCheck: { playerNumber: 1, allBuildingsMustBeEliminated: false }
+    } } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, facts: [] } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, facts: valid.facts.map((fact) =>
+      fact.kind === "native_damage" ? { ...fact, damage: { ...fact.damage, healthAfter: 1 } } : fact
+    ) })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, facts: valid.facts.map((fact) =>
+      fact.kind === "native_damage" ? { ...fact, damage: { ...fact.damage,
+        lossBuildingsAfter: [{ playerNumber: 1, actorIds: ["late-building"] }] } } : fact
+    ) })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, facts: valid.facts.map((fact) =>
+      fact.kind === "native_damage" ? { ...fact, damage: { ...fact.damage, lossBuildingsAfter: null } } : fact
+    ) })).toContain(failure);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {

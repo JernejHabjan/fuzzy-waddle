@@ -69,7 +69,7 @@ describe("installAiRuntimeProductionCapture", () => {
     installAiRuntimeProductionCapture(scene);
     installAiRuntimeProductionCapture(scene);
     expect(AiRuntimeProductionCapture).toHaveBeenCalledTimes(1);
-    expect(AiRuntimeProductionCapture).toHaveBeenCalledWith(scene, [], undefined, false, false);
+    expect(AiRuntimeProductionCapture).toHaveBeenCalledWith(scene, [], undefined, false, false, false, false);
     window.__fuzzyWaddleAiRuntimeBrowserTest?.productionCapture?.capture(2);
     expect(capture).toHaveBeenCalledWith(2, undefined);
     window.__fuzzyWaddleAiRuntimeBrowserTest?.productionCapture?.capture(2, 400);
@@ -118,6 +118,18 @@ describe("installAiRuntimeProductionCapture", () => {
     jest.mocked(readAiRuntimeBrowserTestConfig).mockReturnValue(config);
     jest.mocked(AiRuntimeProductionCapture).mockImplementation(() => ({ capture: jest.fn() }) as never);
     installAiRuntimeProductionCapture(scene);
-    expect(AiRuntimeProductionCapture).toHaveBeenCalledWith(scene, [], undefined, combat, true);
+    expect(AiRuntimeProductionCapture).toHaveBeenCalledWith(scene, [], undefined, combat, true, false, false);
+  });
+
+  it("opts into loss-building capture only for the explicit victory marker", () => {
+    const game = {} as Phaser.Game;
+    const scene = { game, events: new Phaser.Events.EventEmitter() } as unknown as ProbableWaffleScene;
+    const config = { schemaVersion: 1 as const, enabled: true as const, seed: 1, startPaused: true as const,
+      captureProduction: true as const, captureCombat: true as const, captureLossBuildings: true as const };
+    window.__fuzzyWaddleAiRuntimeBrowserTest = { schemaVersion: 1, config, game, initialStateByPlayer: {} };
+    jest.mocked(readAiRuntimeBrowserTestConfig).mockReturnValue(config);
+    jest.mocked(AiRuntimeProductionCapture).mockImplementation(() => ({ capture: jest.fn() }) as never);
+    installAiRuntimeProductionCapture(scene);
+    expect(AiRuntimeProductionCapture).toHaveBeenCalledWith(scene, [], undefined, true, true, false, true);
   });
 });

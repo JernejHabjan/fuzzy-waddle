@@ -20,7 +20,8 @@ export function installAiRuntimeProductionCapture(scene: ProbableWaffleScene): v
         config.presetWorld?.protectedRoutes,
         config.captureCombat === true,
         config.captureCombat === true || config.captureTactics === true,
-        config.captureFieldGrowth === true
+        config.captureFieldGrowth === true,
+        config.captureLossBuildings === true
       );
   const handle = {
     capture: (playerNumber: number, latestTick?: number) => capture.capture(playerNumber, latestTick),

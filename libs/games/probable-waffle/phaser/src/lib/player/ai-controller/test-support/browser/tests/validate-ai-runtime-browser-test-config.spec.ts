@@ -35,6 +35,15 @@ describe("runtime preset neutral source validation", () => {
       expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureCombat })).toBe(false);
     }
   });
+  it("scopes loss-building evidence to a full combat authority capture", () => {
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureCombat: true,
+      captureLossBuildings: true })).toBe(true);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureLossBuildings: true })).toBe(false);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureCombat: true,
+      captureLossBuildings: true, captureMovementOnly: true })).toBe(false);
+    expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureCombat: true,
+      captureLossBuildings: false })).toBe(false);
+  });
   it("accepts decision evidence independently of combat callbacks", () => {
     expect(isAiRuntimeBrowserTestConfig({ ...config, captureProduction: true, captureTactics: true })).toBe(true);
     expect(isAiRuntimeBrowserTestConfig({ ...config, captureTactics: true })).toBe(false);

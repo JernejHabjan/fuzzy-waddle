@@ -78,6 +78,8 @@ export async function prepareRuntimeVariant(
       ...(captureTactics ? { captureTactics: true } : {}),
       ...(!movementOnly && captureProduction && scenarioIds.some((id) => ["PLACE-01", "PLACE-02"].includes(id))
         ? { captureFieldGrowth: true } : {}),
+      ...(!movementOnly && captureProduction && variant.captureCombat === true && scenarioIds.includes("STRAT-08")
+        ? { captureLossBuildings: true } : {}),
       ...(captureProduction ? { captureProduction: true } : {}),
       ...(movementOnly ? { captureMovementOnly: true } : {})
     },

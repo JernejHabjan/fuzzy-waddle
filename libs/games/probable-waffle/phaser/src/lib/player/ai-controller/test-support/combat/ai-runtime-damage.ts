@@ -15,6 +15,8 @@ export interface AiRuntimeDamage {
   readonly appliedAmount?: number | null;
   readonly healthAfter: number | null;
   readonly armourAfter: number | null;
+  /** Explicit victory capture only: the loss checker's live building sets immediately after a lethal hit. */
+  readonly lossBuildingsAfter?: readonly { readonly playerNumber: number; readonly actorIds: readonly string[] }[] | null;
   /** Native HealthComponent's damage clock must match the enclosing callback clock. */
   readonly damageTick: number | null;
   readonly sceneActive: boolean;
