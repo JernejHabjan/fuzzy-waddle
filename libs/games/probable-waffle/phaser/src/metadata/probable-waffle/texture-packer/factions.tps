@@ -870,6 +870,7 @@
                 <false/>
             </struct>
             <key type="filename">../sprites/factions/weapons/rock.png</key>
+            <key type="filename">../sprites/factions/weapons/sturmstrunfung/sturmstrunfung.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>

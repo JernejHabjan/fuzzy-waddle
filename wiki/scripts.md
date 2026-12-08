@@ -4,7 +4,6 @@ Reference for every entry in the root [package.json](../package.json). Scripts a
 
 Use Node 24 and the pnpm version pinned in package.json. Run a command from the repository root with `pnpm run <name>` or `npm run <name>`. For npm, forward extra arguments with `npm run <name> -- <arguments>`.
 
-The scripts object remains flat: prefixes and adjacent entries provide grouping. Existing non-AI names are retained for compatibility. The AI aliases `ai:skirmish-matrix` and `ai:regression` have been renamed to `ai:skirmish:matrix` and `ai:skirmish:regression`.
 
 This page describes command definitions; it is not evidence that every command has passed on the current machine. Legacy Nx aliases are retained as-is and may require migration for the installed Nx version. Consult `pnpm nx --help` before relying on those aliases.
 
@@ -43,8 +42,6 @@ This page describes command definitions; it is not evidence that every command h
 | `test`        | Run all Nx test targets.                                                                                                                                                                              |
 | `test:ci`     | Run all Nx test targets with their CI configuration.                                                                                                                                                  |
 | `e2e`         | Run ordinary portal Playwright E2E tests.                                                                                                                                                             |
-| `e2e:ai`      | Run ordinary E2E, then the AI unit-test preflight and seven-case core regression; stop if ordinary E2E fails.                                                                                         |
-| `e2e:ai-full` | Check the clean source tree and resolve candidate/pinned baseline before ordinary E2E, then run the full AI release matrix. Deferred content and baseline limitations remain explicit. |
 | `tools:test`  | Run Node tests for AI tooling, the custom ESLint plugin, skill tooling and E2E orchestration. Does not run browser matches.                                                                           |
 
 ## Linting, formatting and repository checks
@@ -73,12 +70,7 @@ This page describes command definitions; it is not evidence that every command h
 
 | Script                    | Purpose and requirements                                                                                                                                                |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ai:skirmish:matrix`      | Run selected pure/runtime scenarios, stage smoke checks or the release matrix. Requires selection arguments; running it alone is not a full-suite command.              |
-| `ai:skirmish:regression`  | Run the AI unit-test preflight and the bounded core regression by default. Use `--profile scout` for SCOUT-02 or `--list` to inspect selection without matches.         |
-| `ai:skirmish:catalog`     | List scenario descriptions; `--inventory` shows runtime recipe details. Does not run matches.                                                                           |
-| `ai:skirmish:report`      | Summarize saved matrix artifacts. Use `--report <path>` to select an artifact or `--failures-only --details` for failure inspection.                                    |
 | `ai:skirmish:multiplayer` | Run the separate multiplayer Playwright configuration against local Supabase on port 54321; uses supplied AI multiplayer keys or reads them from local Supabase status. |
-| `ai:tools:typecheck`      | Type-check the AI TypeScript tooling using its dedicated tsconfig without emitting files.                                                                               |
 
 ## Agent tooling
 
@@ -88,10 +80,7 @@ This page describes command definitions; it is not evidence that every command h
 | `agent:context`    | Create a bounded context packet for an issue; requires `--issue <number>` and an existing local issue plan.                                                             |
 | `agent:verify`     | Select project-aware checks with `--changed` or `--required`; add `--execute` to run them and retain logs.                                                              |
 | `agent:triage`     | Summarize a retained verification report using `--report <path>` without rerunning checks.                                                                              |
-| `agent:scenario`   | Select manifest-backed scenarios through an adapter, e.g. `--adapter skirmish-ai --scenario ECO-08 --mode runtime`; add `--execute` to run them with retained evidence. |
 | `agent:process`    | Start, inspect or stop an adapter-owned persistent process using `--adapter <id> --action start\|status\|stop`.                                                         |
-| `agent:measure`    | Measure configured repository workflows and write measurement reports; selected workloads may execute commands. Use `--help` for selection options.                     |
-| `agent:metrics`    | Compare compatible workflow measurement reports using `--before <path> --after <path>` and rank measured bottlenecks.                                                   |
 | `agent:tools:test` | Run the generic agent tooling Node tests.                                                                                                                               |
 
 ## Nx affected operations
@@ -135,8 +124,8 @@ This page describes command definitions; it is not evidence that every command h
 
 ## More detail
 
-- [E2E commands and full-matrix limitations](../tools/e2e/README.md)
-- [Skirmish AI tooling](../tools/probable-waffle/skirmish/ai/README.md)
+- [E2E commands](../tools/e2e/README.md)
+- [Skirmish AI testing and debugging](./probable-waffle-skirmish-ai.md)
 - [Agent tooling](../tools/agent/README.md)
 - [Supabase setup](./supabase.md)
 - [Desktop setup](./tauri-desktop.md)

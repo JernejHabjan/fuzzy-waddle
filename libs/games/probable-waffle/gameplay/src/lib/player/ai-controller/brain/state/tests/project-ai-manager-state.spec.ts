@@ -137,6 +137,37 @@ describe("projectAiManagerState", () => {
     expect(result.squads[0]?.state).toBe("completed");
   });
 
+  it("H-05 does not release a newer raid's claims from a stale tactical loss", () => {
+    const raid = createSquad({
+      squadId: "squad:attack:raid:1",
+      objectiveId: "old-target",
+      lifecycle: {
+        targetPlayerNumber: 2, targetRegionId: null, protectedBaseId: null, rallyNodeId: null, retreatNodeId: null,
+        createdTick: 0, assemblyDeadline: aiDeadline(40), effectDeadline: aiDeadline(200),
+        lastUsefulEffectTick: null, recoveryAttempt: 0, terminalReason: null
+      }
+    });
+    const planId = "plan:squad:attack:raid:1" as const;
+    const reservations: AiBrainState["reservations"] = [{
+      claimId: "claim:new-raid", ownerPlanId: planId, createdTick: 1, prerequisites: [],
+      state: { kind: "provisional", expiresAt: aiDeadline(500) }
+    }];
+    const lost = { ...raid, actorIds: [], state: "completed" as const,
+      lifecycle: { ...raid.lifecycle!, terminalReason: "raid_target_lost_or_destroyed" } };
+    for (const newer of [
+      { ...raid, objectiveId: "new-target", lifecycle: { ...raid.lifecycle!, createdTick: 10 } },
+      { ...raid, actorIds: ["guard-1", "new-guard"] }
+    ]) {
+      const state = { ...createState([raid]), reservations };
+      const projected = projectAiManagerState(state, [
+        createProposal({ squads: [newer] }),
+        createProposal({ squadUpdates: [lost], releasedOptionalPlanIds: [planId] })
+      ]);
+      expect(projected.squads[0]).toMatchObject({ state: "advance", objectiveId: newer.objectiveId });
+      expect(projected.reservations).toEqual(reservations);
+    }
+  });
+
   it("prevents an old domain child from reclaiming an actor reassigned to defense", () => {
     const parent = createSquad({ domain: "air", actorIds: ["flyer"] });
     const child = createSquad({ squadId: "squad:attack:primary:domain:ground", actorIds: ["guard"] });

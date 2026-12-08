@@ -50,4 +50,4 @@ Native location movement distinguishes EasyStar's empty same-tile route from an 
 - H-10: bounded pending overflow produces an explicit technical outcome while retaining the configured window.
 - Multi-actor reconciliation, applied-versus-completed timing, saved pending frontier continuation, canonical runtime-to-brain ordering, team/neutral relation, and simultaneous conversion ordering.
 
-Real-scene vertical slices are required for production, construction, movement/combat, cargo, spell impact/save continuation, concession, replay, reconnect and host replacement. Authored unit/contract fixtures do not substitute for those runtime scenarios.
+Use adjacent gameplay and Phaser specs for command application and reconciliation. Dedicated multiplayer checks cover reconnect and host replacement.

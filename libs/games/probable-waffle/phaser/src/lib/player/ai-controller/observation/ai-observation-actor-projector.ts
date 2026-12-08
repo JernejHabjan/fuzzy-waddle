@@ -204,7 +204,22 @@ export function projectAiObservedActor(
             )
           : unknownValue(owned ? "not_supported" : "not_observed"),
     ...(owned && constructionSite
-      ? { constructionProgress: knownValue(constructionSite.progressPercentage, tick) }
+      ? (() => {
+          const pendingEntries = Object.entries(constructionSite.pendingStartResources).filter(
+            (entry): entry is [ResourceType, number] =>
+              entry[1] !== undefined && Number.isFinite(entry[1]) && entry[1] > 0
+          );
+          return {
+            constructionProgress: knownValue(constructionSite.progressPercentage, tick),
+            ...(pendingEntries.length > 0
+              ? {
+                  pendingConstructionResources: Object.fromEntries(pendingEntries) as Readonly<
+                    Partial<Record<ResourceType, number>>
+                  >
+                }
+              : {})
+          };
+        })()
       : {}),
     activeEffectIds:
       statusEffects

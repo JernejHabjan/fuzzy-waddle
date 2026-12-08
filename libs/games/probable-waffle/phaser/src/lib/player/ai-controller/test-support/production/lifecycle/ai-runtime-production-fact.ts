@@ -1,7 +1,3 @@
-import type { AiRuntimeProposalOrder } from "../../authority/controls/ai-runtime-proposal-order";
-import type { AiRuntimeRecoverySetup } from "../../harness/controls/ai-runtime-recovery-setup";
-import type { AiRuntimeBrainFaultEvent } from "../../harness/controls/create-ai-runtime-brain-hooks";
-import type { AiRuntimePresetControlEvent } from "../../presets/controls/ai-runtime-preset-control-event";
 import type { AiRuntimeQueueCompletion } from "../queues/ai-runtime-queue-completion";
 import type { AiRuntimeCreatedActor } from "../../harness/capture/ai-runtime-created-actor";
 import type { AiRuntimeQueueMutation } from "../queues/ai-runtime-queue-mutation";
@@ -28,7 +24,8 @@ import type { AiRuntimeQueueCatalogEntry } from "../queues/ai-runtime-queue-cata
 import type { AiRuntimeDamage } from "../../combat/ai-runtime-damage";
 import type { AiRuntimeTacticalBoundary } from "../../combat/ai-runtime-tactical-boundary";
 import type { AiRuntimeCombatOperation } from "../../combat/ai-runtime-combat-operation";
-import type { AiRuntimeAuthorityDelivery } from "../../authority/controls/ai-runtime-authority-delivery";
+
+import type { AiRuntimeFieldGrowth } from "../field/ai-runtime-field-growth";
 
 /** Raw authority callbacks in observer order. No resource event is labelled a payment/refund without item provenance. */
 export type AiRuntimeProductionFact = {
@@ -51,11 +48,6 @@ export type AiRuntimeProductionFact = {
       /** Exact consumed read only at decision start; still closes every earlier selected generation. */
       readonly incomingRead?: AiResourceInputRead;
     }
-  | { readonly kind: "preset_control"; readonly control: AiRuntimePresetControlEvent }
-  | { readonly kind: "proposal_order"; readonly order: AiRuntimeProposalOrder }
-  | { readonly kind: "recovery_setup"; readonly recovery: AiRuntimeRecoverySetup }
-  | { readonly kind: "brain_fault"; readonly fault: AiRuntimeBrainFaultEvent }
-  | { readonly kind: "authority_delivery"; readonly delivery: AiRuntimeAuthorityDelivery }
   | { readonly kind: "native_damage"; readonly damage: AiRuntimeDamage }
   | { readonly kind: "native_combat"; readonly operation: AiRuntimeCombatOperation }
   | { readonly kind: "recipient_resources_installed"; readonly resources: Record<ResourceType, number> | null }
@@ -76,6 +68,7 @@ export type AiRuntimeProductionFact = {
       /** Detached ownership before this selection adds/retires claims; boundaryState carries the accepting frame. */
       readonly unspentClaimsBeforeSelection?: AiRuntimeUnspentClaimsSnapshot;
     }
+  | { readonly kind: "field_growth"; readonly growth: AiRuntimeFieldGrowth }
   | { readonly kind: "construction_authority"; readonly construction: AiRuntimeConstruction }
   | { readonly kind: "spatial_authority"; readonly spatial: AiRuntimeProductionSpatial }
   | {

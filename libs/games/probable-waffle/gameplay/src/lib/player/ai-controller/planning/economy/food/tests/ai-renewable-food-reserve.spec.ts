@@ -5,6 +5,8 @@ import { createAiProductionPolicyFixture } from "../../../../testing/fixtures/pr
 import { renewableFoodReserve } from "../ai-renewable-food-reserve";
 import { proposeAiFoodEconomy } from "../ai-food-economy-proposal";
 import { proposeAiWorkerRecovery } from "../../../recovery/ai-worker-recovery";
+import { proposeAiFoodPrerequisite } from "../ai-food-prerequisite-proposal";
+import { proposeAiFieldCapacity } from "../ai-field-capacity-proposal";
 
 function fixture() {
   const f = createAiProductionPolicyFixture(),
@@ -75,6 +77,66 @@ it("keeps the last complete chain budget instead of buying an extra worker, but 
   expect(
     proposeAiWorkerRecovery(bootstrap, f.state, f.catalog, workerName, 6, undefined, {}, reserve).intent?.kind
   ).toBe("produce");
+});
+
+it("H-11 protects the full food-chain vector when worker and prerequisite prices use different resources", () => {
+  const f = fixture();
+  const catalog = {
+    ...f.catalog,
+    entries: f.catalog.entries.map((entry) =>
+      entry.sourceObjectName === f.workerName && entry.constructionProfile
+        ? { ...entry, constructionProfile: { ...entry.constructionProfile, resourceCost: { food: 10 } } }
+        : entry
+    )
+  };
+  const reserve = renewableFoodReserve([f.worker], catalog);
+  expect(reserve).toEqual({ wood: 140 });
+  const bank = (wood: number) => ({
+    ...f.observation,
+    resources: f.observation.resources.map((resource) => ({
+      ...resource,
+      stockpile: resource.resourceType === ResourceType.Wood ? wood : resource.resourceType === ResourceType.Food ? 10 : 0
+    }))
+  });
+  expect(proposeAiWorkerRecovery(bank(139), f.state, catalog, f.workerName, 6, undefined, {}, reserve).intent).toBeNull();
+  expect(proposeAiWorkerRecovery(bank(140), f.state, catalog, f.workerName, 6, undefined, {}, null).intent).toBeNull();
+  expect(proposeAiWorkerRecovery(bank(140), f.state, catalog, f.workerName, 6, undefined, {}, reserve).intent?.kind)
+    .toBe("produce");
+});
+
+it("H-11 chooses the first eligible Granary and then the first eligible Field", () => {
+  const f = fixture();
+  const cells = Array.from({ length: 25 }, (_, index) => {
+    const x = 4 + index % 5, y = 5 + Math.floor(index / 5);
+    return { tileKey: `${x},${y}`, position: { x, y, z: 0 }, groundPassable: true,
+      waterPassable: false, elevation: 0, observedBlocked: false };
+  });
+  const observation = (wood: number, actors = [f.worker, f.producer]) => ({
+    ...f.observation, actors, resources: f.observation.resources.map((resource) => ({ ...resource,
+      stockpile: resource.resourceType === ResourceType.Wood ? wood : 0, reservedUnspent: 0, obligationsDue: 0 })),
+    map: { bounds: { status: "unknown" as const, reason: "not_observed" as const }, staticRevision: 1,
+      frontierAccessNodeIds: [], scoutCoverageAccessNodeIds: [], dynamicObstacleActorIds: [],
+      regionGeneration: { generation: 1, status: "not_ready" as const, continuationCursor: 0 }, constructionCells: cells }
+  });
+  const field = f.catalog.entries.find((entry) => entry.sourceObjectName === ObjectNames.Field);
+  const prerequisite = (wood: number) => proposeAiFoodPrerequisite(observation(wood), f.state, f.catalog,
+    [f.worker, f.producer], field, 1, new Set(), new Set(), [], 0);
+  expect(prerequisite(79).intent).toBeNull();
+  expect(prerequisite(80).intent).toMatchObject({ kind: "construct", objectName: ObjectNames.Granary,
+    builderIds: [f.worker.actorId] });
+  const granary = { ...createAiTestOwnedActor("completed-granary"), objectName: ObjectNames.Granary };
+  const fieldAttempt = (wood: number, ready: boolean) => {
+    const self = ready ? [f.worker, f.producer, granary] : [f.worker, f.producer];
+    return proposeAiFieldCapacity({ observation: observation(wood, self), state: f.state, catalog: f.catalog,
+      self, foodSourceEntry: field, desiredFoodSources: 1, readyFoodSources: [], constructingFoodSources: [],
+      acceptedFoodSourceEffectIds: [], pendingFoodLabor: false, hasUnstaffedReadyFoodSource: false,
+      foodPrerequisiteObject: ObjectNames.Granary, readyFoodPrerequisites: ready ? [granary] : [],
+      reservedActorIds: new Set(), selectedConstructionTileKeys: new Set(), priorIntents: [], ordinal: 0 });
+  };
+  expect(fieldAttempt(60, false).intent).toBeNull();
+  expect(fieldAttempt(59, true).intent).toBeNull();
+  expect(fieldAttempt(60, true).intent).toMatchObject({ kind: "construct", objectName: ObjectNames.Field,
+    builderIds: [f.worker.actorId] });
 });
 
 it("requests the first renewable source with one living worker before the opening finishes", () => {

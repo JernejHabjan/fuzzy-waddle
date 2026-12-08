@@ -462,6 +462,37 @@ describe("AI local defense sizing", () => {
   it("scales defense to visible multi-unit home pressure instead of recalling only a quarter of the army", () =>
     expect(defendersFor(3)).toBe(8));
 
+  it("STRAT-02/03 sizes a thirty-unit force for a minor raid and an escalated raid", () => {
+    const awayIds = Array.from({ length: 18 }, (_, index) => `guard-${index + 12}`);
+    const attack = {
+      squadId: "squad:attack:primary" as const, role: "attack" as const, domain: "ground" as const,
+      actorIds: awayIds, objectiveId: "enemy-objective", state: "moving" as const
+    };
+    const decide = (raiderCount: number) => {
+      const seed = defenseContextFor(raiderCount, false, false, 30);
+      const world = { ...seed.observation, actors: seed.observation.actors.map((actor) =>
+        awayIds.includes(actor.actorId) ? { ...actor, logicalPosition: {
+          status: "known" as const, value: { x: 20, y: 0, z: 0 }, observedTick: 20
+        } } : actor
+      ) };
+      const state = { ...seed.state, squads: [attack] };
+      const context = createAiSkirmishProposalContext(world, state, catalog);
+      advanceAiSkirmishDefense(context, profile);
+      return context;
+    };
+    const minor = decide(4);
+    const minorDefense = minor.nextSquads.find((entry) => entry.role === "defense");
+    expect(minorDefense?.actorIds).toHaveLength(12);
+    expect(minorDefense?.actorIds.some((id) => awayIds.includes(id))).toBe(false);
+    expect(minor.activeAttack).toMatchObject({ squadId: attack.squadId, objectiveId: attack.objectiveId, actorIds: awayIds });
+    const serious = decide(8);
+    const seriousDefense = serious.nextSquads.find((entry) => entry.role === "defense");
+    expect(seriousDefense?.actorIds).toHaveLength(24);
+    expect(new Set(seriousDefense?.actorIds).size).toBe(24);
+    expect(seriousDefense?.actorIds.filter((id) => awayIds.includes(id))).toHaveLength(12);
+    expect(awayIds.filter((id) => !serious.primaryOwnedActors.has(id))).toHaveLength(6);
+  });
+
   it("splits the recruited defense across simultaneous armed threats", () => {
     const context = defenseContextFor(3),
       attacks = context.intents.filter((intent) => intent.kind === "attack");
