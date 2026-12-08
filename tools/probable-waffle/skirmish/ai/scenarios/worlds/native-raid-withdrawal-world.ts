@@ -32,8 +32,9 @@ export function nativeRaidWithdrawalWorld(faction: string, branch: string): Nati
     const role = "raid-guard-" + index;
     // Keep the counterforce outside both factions' opening vision. The raid must first hit its
     // objective; only the tick-200 move should reveal the guards and create the withdrawal test.
-    const initialX = branch === "quiet" ? 6 : faction === "Tivara" ? 8 : 12;
-    const initialY = branch === "quiet" || faction === "Tivara" ? 42 : 38;
+    // Both branches start with the same counterforce; only the later move differs.
+    const initialX = faction === "Tivara" ? 8 : 12;
+    const initialY = faction === "Tivara" ? 42 : 38;
     world.actors.push(actor(role, melee(enemy), 1, initialX + (index % 3), initialY + Math.floor(index / 3)));
     if (branch === "reinforced") {
       world.controls.push(

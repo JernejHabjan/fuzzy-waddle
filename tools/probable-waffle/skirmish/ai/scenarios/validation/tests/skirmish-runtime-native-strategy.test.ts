@@ -224,6 +224,14 @@ test("RAID-02 reveals a minimal larger counterforce after the original raid has 
     const movements = variant.presetWorld.controls.filter((control) => control.id.startsWith("raid-guard-"));
     assert.equal(movements.length, 5);
     assert.ok(movements.every((control) => control.applicationTick === 200 && control.action.kind === "move"));
+    const quiet = fixture.recipe.variants.find((candidate) => candidate.id === `raid-02-${faction}-quiet`);
+    assert.ok(quiet);
+    assert.equal(quiet.seed, variant.seed);
+    assert.equal(quiet.pairId, variant.pairId);
+    assert.equal(quiet.presetWorld.fixtureId, variant.presetWorld.fixtureId);
+    assert.deepEqual(quiet.presetWorld.actors, variant.presetWorld.actors);
+    assert.deepEqual(quiet.presetWorld.initialOrders, variant.presetWorld.initialOrders);
+    assert.equal(quiet.presetWorld.controls.filter((control) => control.id.startsWith("raid-guard-")).length, 0);
   }
 });
 
