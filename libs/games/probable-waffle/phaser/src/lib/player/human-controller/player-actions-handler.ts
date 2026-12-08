@@ -4,7 +4,7 @@ import { OrderType } from "../../ai/order-type";
 import { CursorHandler, CursorType } from "./cursor.handler";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { canActorTraverseTile, getGameObjectCurrentTile } from "../../data/game-object-helper";
+import { canActorTraverseTile, getGameObjectCurrentTile, isWaterUnit } from "../../data/game-object-helper";
 import { getCurrentPlayerNumber, listenToSelectionEvents } from "../../data/scene-data";
 import { SingleSelectionHandler } from "./single-selection.handler";
 import { MinimapSignalController } from "./minimap-signal-controller";
@@ -22,6 +22,8 @@ import { ActorTranslateComponent } from "../../entity/components/movement/actor-
 import { GathererComponent } from "../../entity/components/resource/gatherer-component";
 import { HealingComponent } from "../../entity/components/combat/components/healing-component";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
+import { SpellComponent } from "../../entity/components/combat/components/spell-component";
+import { spellDefinitions } from "../../entity/components/combat/spell-definitions";
 import HudProbableWaffle from "../../world/scenes/hud-scenes/HudProbableWaffle";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { findProductionBuildingWithLeastRemainingTime } from "../../entity/components/production/production-helpers";
@@ -30,8 +32,11 @@ import { CommandBusService } from "../../world/services/multiplayer/command-bus.
 import { canUseStandingOrder, getPatrolStartTile } from "../../entity/systems/standing-order-target";
 import { NavigationService } from "../../world/services/navigation.service";
 import { dispatchGateControlCommand, dispatchProductionCommand } from "../../data/commands/queue-command-dispatch";
+import { ContainerComponent } from "../../entity/components/building/container-component";
 import { GateComponent } from "../../entity/components/building/gate-component";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { SelectionTabHandler } from "./selection-tab-handler";
+import { SpellCursor } from "./spell-cursor";
 type GameObject = Phaser.GameObjects.GameObject;
 
 export class PlayerActionsHandler {
@@ -41,13 +46,14 @@ export class PlayerActionsHandler {
   };
 
   private selectionChangedSubscription?: Subscription;
+  private tabHandlerSubscription?: Subscription;
   private currentSelectedActors: GameObject[] = [];
   private primarySelectedActor?: GameObject;
   buildingModeActive: boolean = false;
   private externalModalOpen = false;
   private shiftKey?: Phaser.Input.Keyboard.Key;
 
-  // Letter hotkeys for lists (production/buildings)
+  // Letter hotkeys for lists (production/buildings/spells)
   private readonly HOTKEYS: string[] = ["q", "w", "e", "r", "t", "y", "u", "i", "o"];
 
   // Broadcast build mode changes to HUD/UI
@@ -79,6 +85,16 @@ export class PlayerActionsHandler {
       }, 0);
     });
 
+    // Keep primary selection synced when player cycles unit subgroups with Tab
+    const tabHandler = getSceneComponent(this.scene, SelectionTabHandler);
+    this.tabHandlerSubscription = tabHandler?.currentTabIndex$.subscribe(() => {
+      setTimeout(() => {
+        const { selectedActors, primaryActor } = getPrimarySelectedActor(this.scene);
+        this.currentSelectedActors = selectedActors;
+        this.primarySelectedActor = primaryActor;
+      }, 0);
+    });
+
     // Listen to chat modal state changes
     this.externalModalSubscription = this.scene.communicator.allScenes.subscribe((event) => {
       if (event.name === "external-modal-opened") {
@@ -96,7 +112,12 @@ export class PlayerActionsHandler {
   public setBuildingMode(active: boolean) {
     this.buildingModeActive = active;
     this.buildingModeSubject.next(active);
-    if (!active) {
+    if (active) {
+      const spellCursor = getSceneService(this.scene, SpellCursor);
+      if (spellCursor?.isCasting) {
+        spellCursor.deactivate();
+      }
+    } else {
       const buildingCursor = getSceneComponent(this.scene, BuildingCursor);
       buildingCursor?.stopPlacingBuilding.emit();
     }
@@ -148,6 +169,12 @@ export class PlayerActionsHandler {
             return;
           }
         }
+
+        // Spell selection (Q..O mapped to SpellComponent.availableSpells)
+        if (this.tryStartSpellFromHotkey(listIndex)) {
+          e.preventDefault();
+          return;
+        }
       }
       // fall through if not handled
     }
@@ -196,6 +223,11 @@ export class PlayerActionsHandler {
           }
         }
         break;
+      case "KeyU":
+        if (this.tryUnloadSelectedContainers()) {
+          e.preventDefault();
+        }
+        break;
       case "KeyH":
         this.issueImmediateOrder(OrderType.HoldPosition, this.currentSelectedActors);
         e.preventDefault();
@@ -231,15 +263,87 @@ export class PlayerActionsHandler {
         this.deleteSelectedActors();
         e.preventDefault();
         break;
-      case "Escape":
-        // Cancel current cursor/orders and building placement
+      case "Escape": {
+        // Cancel current cursor/orders, active spell targeting, and building placement
         this.stopOrderCommand();
+        const spellCursor = getSceneService(this.scene, SpellCursor);
+        if (spellCursor?.isCasting) {
+          spellCursor.deactivate();
+        }
         this.setBuildingMode(false);
         e.preventDefault();
         break;
+      }
       default:
         break;
     }
+  }
+
+  private tryStartSpellFromHotkey(listIndex: number): boolean {
+    const actor = this.primarySelectedActor;
+    const spellComponent = actor ? getActorComponent(actor, SpellComponent) : undefined;
+    const spellType = spellComponent?.availableSpells[listIndex];
+    if (!actor || !spellType || !spellDefinitions[spellType]) return false;
+
+    const playerNumber = getCurrentPlayerNumber(this.scene);
+    if (playerNumber === undefined) return false;
+    if (getActorComponent(actor, OwnerComponent)?.getOwner() !== playerNumber) return false;
+
+    const candidateCasters = this.currentSelectedActors.includes(actor)
+      ? this.currentSelectedActors
+      : [actor, ...this.currentSelectedActors];
+    const hasReadyCaster = candidateCasters.some((candidate) => {
+      if (getActorComponent(candidate, OwnerComponent)?.getOwner() !== playerNumber) return false;
+      const candidateSpells = getActorComponent(candidate, SpellComponent);
+      return (
+        !!candidateSpells &&
+        candidateSpells.availableSpells.includes(spellType) &&
+        candidateSpells.isSpellResearched(spellType) &&
+        candidateSpells.canCastSpell(spellType)
+      );
+    });
+    if (!hasReadyCaster) return false;
+
+    const spellCursor = getSceneService(this.scene, SpellCursor);
+    if (!spellCursor) return false;
+
+    this.stopOrderCommand();
+    spellCursor.startCastingSpell.emit(spellType);
+    return true;
+  }
+
+  private tryUnloadSelectedContainers(): boolean {
+    if (!this.currentSelectedActors.length) return false;
+
+    const playerNumber = getCurrentPlayerNumber(this.scene);
+    if (playerNumber === undefined) return false;
+
+    const commandBus = getSceneService(this.scene, CommandBusService);
+    if (!commandBus) return false;
+
+    const navigationService = getSceneService(this.scene, NavigationService);
+    const unloadableActorIds = this.currentSelectedActors
+      .filter((actor) => {
+        if (getActorComponent(actor, OwnerComponent)?.getOwner() !== playerNumber) return false;
+        const container = getActorComponent(actor, ContainerComponent);
+        if (!container || container.getContainedGameObjects().length === 0) return false;
+        if (isWaterUnit(actor)) {
+          const tile = navigationService?.getCenterTileCoordUnderObject(actor);
+          if (!tile || !navigationService?.isShoreTile(tile)) return false;
+        }
+        return true;
+      })
+      .map((actor) => getActorComponent(actor, IdComponent)?.id)
+      .filter((id): id is string => !!id);
+
+    if (unloadableActorIds.length === 0) return false;
+
+    commandBus.dispatch({
+      type: "UNLOAD",
+      playerNumber,
+      actorIds: unloadableActorIds
+    });
+    return true;
   }
 
   private async deleteSelectedActors() {
@@ -311,6 +415,7 @@ export class PlayerActionsHandler {
     this.scene.input.off(Phaser.Input.Events.POINTER_UP, this.pointerHandler, this);
     this.hudScene.input.keyboard?.off("keydown", this.onKeyDown, this);
     this.selectionChangedSubscription?.unsubscribe();
+    this.tabHandlerSubscription?.unsubscribe();
     this.externalModalSubscription?.unsubscribe();
     this.shiftKey?.destroy();
   }
@@ -356,6 +461,11 @@ export class PlayerActionsHandler {
     if (!this.selectionSupportsOrder(orderType, actors)) {
       // silently ignore if no capable actor is selected
       return;
+    }
+
+    const spellCursor = getSceneService(this.scene, SpellCursor);
+    if (spellCursor?.isCasting) {
+      spellCursor.deactivate();
     }
 
     this.handlingActions = {
