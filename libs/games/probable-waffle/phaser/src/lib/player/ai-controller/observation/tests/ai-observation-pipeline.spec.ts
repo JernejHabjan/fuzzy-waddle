@@ -221,7 +221,7 @@ describe("observation generation guards", () => {
     expect(isRememberedContactExpired(0, 1201)).toBe(true);
   });
 
-  it("SCOUT-02 retains the last sighting at the memory boundary and expires it on the next tick", () => {
+  it("retains the last sighting at the memory boundary and expires it on the next tick", () => {
     const state = normalizeAiObservationMemoryState({
       schemaVersion: 1, generation: 1, committedTick: 10, knowledgeRevision: 1, queryInputRevision: 1,
       queryContinuationCursor: 0, invalidationDebt: 0,

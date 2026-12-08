@@ -9,10 +9,6 @@ import { ResearchComponent } from "../../../../../entity/components/research/res
 import { getPwActorDefinition } from "../../../../../prefabs/definitions/actor-definitions";
 import { getSceneService } from "../../../../../world/services/scene-component-helpers";
 import { millisecondsToSimulationTicks } from "../../../observation/ai-observation-values";
-import {
-  resolveAiRuntimeResearchTimeMs,
-  resolveAiRuntimeTrainingTimeMs
-} from "../../browser/ai-runtime-timing-overrides";
 import type { AiRuntimeQueueCatalogEntry } from "./ai-runtime-queue-catalog-entry";
 
 /** Enumerates only the real owned producer's advertised options; never the global faction/opponent graph. */
@@ -44,7 +40,7 @@ export function captureAiRuntimeQueueCatalog(
       gaps.push("production_world_product_definition_missing");
       continue;
     }
-    const durationMs = resolveAiRuntimeTrainingTimeMs(actor.scene?.game, objectName, cost.productionTime);
+    const durationMs = cost.productionTime;
     catalog.push({
       producerActorId: actorId,
       productKey: objectName,
@@ -65,7 +61,7 @@ export function captureAiRuntimeQueueCatalog(
       gaps.push("production_world_research_definition_missing");
       continue;
     }
-    const durationMs = resolveAiRuntimeResearchTimeMs(actor.scene?.game, researchType, data.researchTime);
+    const durationMs = data.researchTime;
     catalog.push({
       producerActorId: actorId,
       productKey: researchType,

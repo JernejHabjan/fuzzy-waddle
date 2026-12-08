@@ -11,7 +11,6 @@ import {
   replayAiDecisionBundle,
   runAiOfflineWhatIf
 } from "../ai-repro-runner";
-import { readFileSync } from "node:fs";
 import { parseAiReproBundle } from "../../../debug/parse-ai-repro-bundle";
 
 const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
@@ -164,20 +163,4 @@ describe("reproduction runner / DBG-01,03,04,05", () => {
     expect(JSON.stringify(original)).toBe(before);
   });
 
-  it("executes a CLI-requested pure artifact through the same validated replay boundary", () => {
-    const rawRequest = process.env.AI_SKIRMISH_MATRIX_REQUEST;
-    if (!rawRequest) return;
-    const request = JSON.parse(rawRequest) as { suite?: string; replayArtifactPath?: string | null };
-    if (request.suite !== "replay" || !request.replayArtifactPath) return;
-    const rawArtifact = JSON.parse(readFileSync(request.replayArtifactPath, "utf8")) as AiDecisionReproArtifact;
-    parseAiReproBundle(JSON.stringify(rawArtifact.manifest), { access: "developer" });
-    const replay = replayAiDecisionBundle(rawArtifact, brain, {
-      sourceRevision: rawArtifact.manifest.replayInputs.sourceRevision,
-      configVersion: rawArtifact.manifest.replayInputs.configVersion,
-      mapDigest: rawArtifact.manifest.replayInputs.mapDigest,
-      contentDigest: rawArtifact.manifest.replayInputs.contentDigest,
-      rulesVersion: rawArtifact.manifest.replayInputs.rulesVersion
-    });
-    expect(replay.status).toBe("reproduced");
-  });
 });

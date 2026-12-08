@@ -7,6 +7,4 @@ export type ProbableWaffleMapKey =
   | "MapRiverCrossing"
   | "MapEmberEnclave"
   | "MapAiOpenEconomy"
-  | "MapAiMultiplayer"
-  | "MapAiFocusedEconomy"
-  | "MapAiBridgeCrossing";
+  | "MapAiMultiplayer";

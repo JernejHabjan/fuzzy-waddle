@@ -29,7 +29,6 @@ import { GathererTargetSelection } from "./gatherer-target-selection";
 import { GathererResourceExecution } from "./gatherer-resource-execution";
 import { ResourceServiceObservation } from "./resource-service-observation";
 import type { ResourceCargoChange } from "./resource-cargo-change";
-import { resolveAiRuntimeGatherCooldownMs } from "../../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 
 export class GathererComponent {
   // when cooldown has expired
@@ -266,10 +265,7 @@ export class GathererComponent {
   }
 
   private getGatherDataForResourceType(carriedResourceType: ResourceType): GatherData | null {
-    const base = this.gatheredResources.find((gatherData) => gatherData.resourceType === carriedResourceType) ?? null;
-    if (!base) return null;
-    const cooldown = resolveAiRuntimeGatherCooldownMs(this.gameObject.scene?.game, carriedResourceType, base.cooldown);
-    return cooldown === base.cooldown ? base : { ...base, cooldown };
+    return this.gatheredResources.find((gatherData) => gatherData.resourceType === carriedResourceType) ?? null;
   }
 
   private getGatherDataForResourceSource(resourceSource: Phaser.GameObjects.GameObject): GatherData | null {

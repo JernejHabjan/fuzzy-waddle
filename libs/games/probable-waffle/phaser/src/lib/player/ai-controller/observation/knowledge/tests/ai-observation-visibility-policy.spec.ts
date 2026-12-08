@@ -95,7 +95,7 @@ describe("observation AI visibility policy", () => {
     expect(isActorVisible).not.toHaveBeenCalled();
   });
 
-  it("SCOUT-01/SCOUT-05 admit the original contact only after it crosses owned vision range", () => {
+  it("admit the original contact only after it crosses owned vision range", () => {
     const captureScene = scene("normal");
     const contact = actor(2, captureScene);
     let vision: VisionComponent;

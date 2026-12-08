@@ -70,10 +70,7 @@ This page describes command definitions; it is not evidence that every command h
 
 | Script                    | Purpose and requirements                                                                                                                                                |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ai:skirmish:matrix`      | Run selected non-browser AI scenarios.              |
-| `ai:skirmish:report`      | Summarize saved matrix artifacts. Use `--report <path>` to select an artifact or `--failures-only --details` for failure inspection.                                    |
 | `ai:skirmish:multiplayer` | Run the separate multiplayer Playwright configuration against local Supabase on port 54321; uses supplied AI multiplayer keys or reads them from local Supabase status. |
-| `ai:tools:typecheck`      | Type-check the AI TypeScript tooling using its dedicated tsconfig without emitting files.                                                                               |
 
 ## Agent tooling
 
@@ -83,7 +80,6 @@ This page describes command definitions; it is not evidence that every command h
 | `agent:context`    | Create a bounded context packet for an issue; requires `--issue <number>` and an existing local issue plan.                                                             |
 | `agent:verify`     | Select project-aware checks with `--changed` or `--required`; add `--execute` to run them and retain logs.                                                              |
 | `agent:triage`     | Summarize a retained verification report using `--report <path>` without rerunning checks.                                                                              |
-| `agent:scenario`   | Select manifest-backed scenarios through an adapter, e.g. `--adapter skirmish-ai --scenario ECO-08 --mode pure`; add `--execute` to run them with retained evidence. |
 | `agent:process`    | Start, inspect or stop an adapter-owned persistent process using `--adapter <id> --action start\|status\|stop`.                                                         |
 | `agent:measure`    | Measure configured repository workflows and write measurement reports; selected workloads may execute commands. Use `--help` for selection options.                     |
 | `agent:metrics`    | Compare compatible workflow measurement reports using `--before <path> --after <path>` and rank measured bottlenecks.                                                   |
@@ -131,7 +127,7 @@ This page describes command definitions; it is not evidence that every command h
 ## More detail
 
 - [E2E commands](../tools/e2e/README.md)
-- [Skirmish AI tooling](../tools/probable-waffle/skirmish/ai/README.md)
+- [Skirmish AI testing and debugging](./probable-waffle-skirmish-ai.md)
 - [Agent tooling](../tools/agent/README.md)
 - [Supabase setup](./supabase.md)
 - [Desktop setup](./tauri-desktop.md)

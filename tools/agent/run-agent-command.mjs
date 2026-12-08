@@ -6,7 +6,6 @@ import { compactOutput, validateCommandResult } from "./command-contracts.mjs";
 import { findIssuePlan, inspectRepository } from "./repository-inspection.mjs";
 import { executeVerification } from "./verification-execution.mjs";
 import { compareMeasurements } from "./metrics-report.mjs";
-import { selectSkirmishScenarios } from "../probable-waffle/skirmish/ai/integration/agent/skirmish-adapter.ts";
 import { selectVerification } from "./verification-selection.mjs";
 import { triageVerification } from "./verification-triage.mjs";
 
@@ -42,12 +41,6 @@ const commands = {
     id: "metrics",
     description: "Compare compatible measured workflow reports and rank evidence-backed bottlenecks.",
     selection: { requireConfiguredWork: true, required: ["reports"] }
-  },
-  scenario: {
-    schemaVersion: 1,
-    id: "scenario",
-    description: "Run manifest-backed skirmish evidence through the generic retained verification contract.",
-    selection: { requireConfiguredWork: true, required: ["manifest", "scenarios", "checks"] }
   }
 };
 
@@ -62,9 +55,6 @@ export function parseArguments(tokens) {
     issue: null,
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: null,
     verificationMode: null
   };
@@ -82,9 +72,6 @@ export function parseArguments(tokens) {
     else if (token === "--issue") options.issue = requiredValue(tokens[++index], "issue");
     else if (token === "--output") options.output = requiredValue(tokens[++index], "output");
     else if (token === "--report") options.report = requiredValue(tokens[++index], "report");
-    else if (token === "--scenario") options.scenarioIds.push(requiredValue(tokens[++index], "scenario"));
-    else if (token === "--mode") options.scenarioMode = requiredValue(tokens[++index], "mode");
-    else if (token === "--seed") options.seed = parseSeed(requiredValue(tokens[++index], "seed"));
     else if (token === "--required")
       options.verificationMode = selectVerificationMode(options.verificationMode, "required");
     else if (token === "--target-branch") options.targetBranch = requiredValue(tokens[++index], "target_branch");
@@ -100,23 +87,15 @@ export function parseArguments(tokens) {
     throw new Error("missing_metrics_report");
   if (options.command !== "metrics" && (options.before !== null || options.after !== null))
     throw new Error("unexpected_metrics_report");
-  if (options.command === "scenario" && (options.adapter !== "skirmish-ai" || options.scenarioIds.length === 0))
-    throw new Error("missing_skirmish_scenario");
-  if (options.command === "scenario" && options.scenarioMode === null) throw new Error("missing_skirmish_mode");
-  if (
-    options.command !== "scenario" &&
-    (options.scenarioIds.length > 0 || options.scenarioMode !== null || options.seed !== null)
-  )
-    throw new Error("unexpected_scenario_option");
   if (
     options.command !== "verify" &&
     (options.base !== null || options.targetBranch !== null || options.verificationMode !== null)
   )
     throw new Error("unexpected_verification_option");
   if (options.command === "verify" && !options.verificationMode) throw new Error("missing_verification_mode");
-  if (!["verify", "triage", "metrics", "scenario"].includes(options.command) && options.adapter !== "generic")
+  if (!["verify", "triage", "metrics"].includes(options.command) && options.adapter !== "generic")
     throw new Error("unexpected_adapter");
-  if (options.command !== "verify" && options.command !== "scenario" && options.execute)
+  if (options.command !== "verify" && options.execute)
     throw new Error("unexpected_execution_request");
   return options;
 }
@@ -130,8 +109,7 @@ export function runAgentCommand(
     select = selectVerification,
     executeSelection = executeVerification,
     triage = triageVerification,
-    metrics = compareMeasurements,
-    selectScenarios = selectSkirmishScenarios
+    metrics = compareMeasurements
   } = {}
 ) {
   const inspection = inspect(root);
@@ -139,19 +117,17 @@ export function runAgentCommand(
   const triageResult = options.command === "triage" ? triage(root, options.report) : null;
   const metricsResult = options.command === "metrics" ? metrics(root, options.before, options.after) : null;
   const selection =
-    options.command === "scenario"
-      ? selectScenarios(root, { mode: options.scenarioMode, scenarioIds: options.scenarioIds, seed: options.seed })
-      : options.command === "verify"
-        ? select(root, {
-            adapterId: options.adapter,
-            base: options.base,
-            inspection,
-            mode: options.verificationMode,
-            targetBranch: options.targetBranch
-          })
-        : (metricsResult ?? triageResult ?? standardSelection(inspection, plan, options));
+    options.command === "verify"
+      ? select(root, {
+          adapterId: options.adapter,
+          base: options.base,
+          inspection,
+          mode: options.verificationMode,
+          targetBranch: options.targetBranch
+        })
+      : (metricsResult ?? triageResult ?? standardSelection(inspection, plan, options));
   const execution =
-    (options.command === "verify" || options.command === "scenario") && options.execute
+    options.command === "verify" && options.execute
       ? executeSelection(root, selection, inspection.provenance)
       : null;
   const summary = summarize(options, inspection, plan, selection, execution);
@@ -200,11 +176,9 @@ function summarize(options, inspection, plan, selection, execution) {
     `RUNTIME node=${inspection.runtime.node} package=${inspection.runtime.packageManager} nxProjects=${inspection.runtime.nxProjectCount}`,
     `OWNERS projects=${inspection.projects.length} indexes=${inspection.indexes.length} adapters=${adapterSummary}`
   ];
-  if (command === "verify" || command === "scenario") {
+  if (command === "verify") {
     lines.push(
-      command === "scenario"
-        ? `SCENARIO ids=${selection.scenarios.join(",")} manifest=${selection.manifest[0]}`
-        : `VERIFY mode=${selection.mode} base=${selection.base} target=${selection.targetBranch} changedFiles=${selection.changedFiles.length}`
+      `VERIFY mode=${selection.mode} base=${selection.base} target=${selection.targetBranch} changedFiles=${selection.changedFiles.length}`
     );
     lines.push(
       `VERIFY projects=${selection.projects.length} checks=${selection.checks.map((check) => check.id).join(",")}`
@@ -216,11 +190,9 @@ function summarize(options, inspection, plan, selection, execution) {
       );
     else
       lines.push(
-        command === "scenario"
-          ? `NEXT pnpm agent:scenario -- --adapter skirmish-ai --scenario ${options.scenarioIds.join(" --scenario ")} --mode ${options.scenarioMode} --execute`
-          : selection.mode === "changed"
-            ? `NEXT pnpm agent:verify -- --required --base ${selection.base}`
-            : "NEXT pnpm agent:verify -- --required --execute [--base <branch>]"
+        selection.mode === "changed"
+          ? `NEXT pnpm agent:verify -- --required --base ${selection.base}`
+          : "NEXT pnpm agent:verify -- --required --execute [--base <branch>]"
       );
   } else if (command === "triage") {
     lines.push(
@@ -251,13 +223,6 @@ function selectVerificationMode(existing, next) {
   return next;
 }
 
-function parseSeed(value) {
-  if (!/^\d+$/u.test(value)) throw new Error("invalid_skirmish_seed");
-  const seed = Number(value);
-  if (!Number.isSafeInteger(seed)) throw new Error("invalid_skirmish_seed");
-  return seed;
-}
-
 function helpText() {
   return [
     "Run bounded repository doctor/context/verify commands.",
@@ -269,8 +234,6 @@ function helpText() {
     "    [--target-branch BRANCH] [--adapter ID] [--execute] [--output PATH]",
     "  node tools/agent/run-agent-command.mjs triage --report PATH [--adapter ID] [--output PATH]",
     "  node tools/agent/run-agent-command.mjs metrics --before PATH --after PATH [--adapter ID] [--output PATH]",
-    "  node tools/agent/run-agent-command.mjs scenario --adapter skirmish-ai --scenario ID --mode pure",
-    "    [--seed INTEGER] [--execute] [--output PATH]",
     ""
   ].join("\n");
 }

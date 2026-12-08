@@ -19,7 +19,6 @@ import { MovementStepInterruptedError } from "./movement-step-interrupted-error"
 import type { MovementRuntime } from "./movement-runtime";
 import type { MovementPresentation } from "./movement-presentation";
 import type { MovementCompletionObservation } from "./movement-completion-observation";
-import { resolveAiRuntimeTileMoveDurationMs } from "../../player/ai-controller/test-support/browser/ai-runtime-timing-overrides";
 
 /**
  * Owns the active per-actor movement callback and step reservation lifetime. UPDATE/SHUTDOWN subscriptions,
@@ -209,9 +208,8 @@ export class MovementTween {
       const representableComponent = getActorComponent(this.runtime.gameObject, RepresentableComponent);
       if (!representableComponent) return reject("No representable component");
       const logicalTransform = { ...representableComponent.logicalWorldTransform };
-      const rawDuration = actorTranslateComponent?.actorTranslateDefinition?.tileMoveDuration;
-      if (typeof rawDuration !== "number") return reject("No tile move duration defined");
-      const baseDuration = resolveAiRuntimeTileMoveDurationMs(scene?.game, this.runtime.gameObject.name, rawDuration);
+      const baseDuration = actorTranslateComponent?.actorTranslateDefinition?.tileMoveDuration;
+      if (typeof baseDuration !== "number") return reject("No tile move duration defined");
       const standardStepDistance = this.getStandardStepDistance();
       const duration = this.calculateDuration(
         baseDuration,

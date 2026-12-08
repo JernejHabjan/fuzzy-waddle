@@ -1,5 +1,3 @@
-import { createAiRuntimeBrainHooks } from "./test-support/harness/controls/create-ai-runtime-brain-hooks";
-import { applyAiRuntimeProfileTiming } from "./test-support/browser/ai-runtime-timing-overrides";
 import {
   type AiCommandReconciliationStateData,
   type AIBehaviorTreeStateData,
@@ -26,7 +24,6 @@ import { migrateAiBrainState } from "@fuzzy-waddle/probable-waffle-gameplay/play
 import { canonicalizeAiBrainState } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/persistence/canonical-ai-serialization";
 import { createAiProfileConfig } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/profiles/ai-profile-defaults";
 import type { PureAiBrain } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/ai-brain";
-import type { AiBrainBoundaryHooks } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/ai-brain-boundary-hooks";
 import type { AiDebugSnapshot, AiObservation, AiProfileConfig } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { selectAiOpeningArchetype } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/profiles/ai-opening-archetypes";
 import { eligibleAiOpeningPurposes } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/profiles/ai-opening-eligibility";
@@ -38,7 +35,6 @@ import { captureAiDecisionInput } from "./decision/capture-ai-decision-input";
 import { beginAiResourceDecision, fenceAiResourceNeed } from "./observation/economy/ai-resource-input-observation";
 import type { AiDecisionInput } from "./decision/ai-decision-input";
 import { createAiProductionBrain } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/state/create-ai-production-brain";
-import { publishAiRuntimeDecisionRepro } from "./test-support/reproduction/ai-runtime-decision-repro";
 import { AiChildIncomeObservation } from "./observation/economy/ai-child-income-observation";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { readAiResourceInputRead, rememberAiResourceInputRead } from
@@ -67,7 +63,6 @@ export class PlayerAiController {
   private readonly profile: AiProfileConfig;
   private readonly pureBrain: PureAiBrain;
   private readonly childIncome: AiChildIncomeObservation;
-  private readonly runtimeBoundaryHooks?: AiBrainBoundaryHooks;
   private latestBrainDebug?: AiDebugSnapshot;
   private readonly brainDebugHistory: AiDebugSnapshot[] = [];
   private completedDecisionSequence = 0;
@@ -83,11 +78,9 @@ export class PlayerAiController {
       (this.profile?.decisionIntervalTicks ??
         AI_CONFIG.controllerStepIntervalMs / SimulationTickService.TICK_INTERVAL_MS) *
       SimulationTickService.TICK_INTERVAL_MS;
-    this.runtimeBoundaryHooks = createAiRuntimeBrainHooks(scene, player.playerNumber);
     this.pureBrain = createAiProductionBrain(
       this.profile,
-      () => this.playerAiControllerAgent?.getCommittedCapabilityCatalog(),
-      this.runtimeBoundaryHooks
+      () => this.playerAiControllerAgent?.getCommittedCapabilityCatalog()
     );
     this.blackboard = new PlayerAiBlackboard(scene);
     const commandBus = getSceneService(scene, CommandBusService);
@@ -127,7 +120,6 @@ export class PlayerAiController {
 
   private async updateFrameNonDeterministicFallback(_: number, delta: number) {
     if (!isSceneActive(this.scene)) return;
-    if (this.runtimeBoundaryHooks?.deferDecision) throw new Error("runtime_paid_neighbor_requires_simulation_clock");
     const deltaWithTimeScale = delta * this.scene.time.timeScale;
 
     if (!PlayerAiController.AI_ENABLED || !this.enabled || !this.authorityActive) return;
@@ -140,11 +132,6 @@ export class PlayerAiController {
   private async updateOnSimulationTick(): Promise<void> {
     if (!isSceneActive(this.scene)) return;
     if (!PlayerAiController.AI_ENABLED || !this.enabled || !this.authorityActive) return;
-    if (this.runtimeBoundaryHooks?.deferDecision) {
-      const tick = getSceneService(this.scene, SimulationTickService)?.currentTick;
-      if (tick === undefined) throw new Error("runtime_paid_neighbor_requires_simulation_clock");
-      if (this.runtimeBoundaryHooks.deferDecision(tick)) return;
-    }
     this.elapsedTime += SimulationTickService.TICK_INTERVAL_MS;
     if (this.elapsedTime >= this.stepInterval) {
       await this.runScheduledStep();
@@ -446,15 +433,6 @@ export class PlayerAiController {
     }
     // Install new subscriptions before dispatch can synchronously start a child command.
     this.childIncome.sync(result.nextState);
-    publishAiRuntimeDecisionRepro(
-      this.scene,
-      this.profile,
-      this.getCommittedCapabilityCatalog(),
-      observation,
-      previous,
-      bridge?.outcomes ?? [],
-      result
-    );
     this.dispatchAcceptedIntents(result.acceptedIntents, {
       result,
       authority: bridge?.authority ?? result.nextState.authority,
@@ -518,10 +496,7 @@ export class PlayerAiController {
       throw new Error("ai_player_identity_unavailable");
     if (definition?.factionType !== FactionType.Tivara && definition?.factionType !== FactionType.Skaduwee)
       throw new Error("ai_player_faction_unavailable");
-    return applyAiRuntimeProfileTiming(
-      this.scene.game,
-      createAiProfileConfig(definition.difficulty ?? ProbableWaffleAiDifficulty.Medium)
-    );
+    return createAiProfileConfig(definition.difficulty ?? ProbableWaffleAiDifficulty.Medium);
   }
 
   private getBrainMigrationContext() {
@@ -531,10 +506,7 @@ export class PlayerAiController {
     if (playerNumber === undefined || faction === undefined) return undefined;
     const profile =
       this.profile ??
-      applyAiRuntimeProfileTiming(
-        this.scene.game,
-        createAiProfileConfig(definition?.difficulty ?? ProbableWaffleAiDifficulty.Medium)
-      );
+      createAiProfileConfig(definition?.difficulty ?? ProbableWaffleAiDifficulty.Medium);
     const archetype = selectAiOpeningArchetype({
       faction,
       playerNumber,

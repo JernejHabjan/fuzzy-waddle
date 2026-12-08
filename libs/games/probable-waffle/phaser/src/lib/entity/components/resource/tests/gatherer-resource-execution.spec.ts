@@ -144,8 +144,10 @@ describe("native gatherer execution ownership", () => {
       ...initial.economyProduction, adaptation: sighting.statePatch.adaptation } });
     expect(confirmed.intents).toContainEqual(expect.objectContaining({ kind: "produce", objectName: ObjectNames.VikingBoat }));
 
-    const scene = { events: { once: jest.fn() }, time: { delayedCall: (_delay: number, done: () => void) => done() } }
-      as unknown as Phaser.Scene;
+    const scene = {
+      events: { once: jest.fn() },
+      time: { delayedCall: (_delay: number, done: () => void) => done() }
+    } as unknown as Phaser.Scene;
     const actor = { once: jest.fn(), scene, active: true } as unknown as Phaser.GameObjects.GameObject;
     const forest = { scene, active: true } as Phaser.GameObjects.GameObject;
     jest.mocked(getActorComponent).mockReturnValue(undefined);

@@ -13,13 +13,16 @@ description: Implement, diagnose or validate the Probable Waffle skirmish AI, de
    certification remain deferred.
    Use descriptive unsuffixed AI filenames and symbols; do not add a generation suffix to a source name.
    Validate save/fixture/report shape at its existing boundary independently of source naming.
-2. Read only the named manifest rows/fixtures implicated by the task. Use the [RTS source index](../fuzzy-waddle-phaser/references/rts-source-index.md) once, then navigate exact symbols and adjacent specs.
+2. Start with the affected controller or planner and its adjacent Jest specs. Use the [RTS source index](../fuzzy-waddle-phaser/references/rts-source-index.md) once, then navigate exact symbols and adjacent specs.
    If a JetBrains semantic tool is available, probe it once with a known symbol and use it for bounded symbol/call
    lookup; otherwise use narrow `rg` in the indexed owner. Do not repeat repository-wide searches after ownership is known.
 3. Treat files already read in the current logical turn as cached knowledge. Reopen only changed or missing ranges; prefer `git diff` for edits.
 
-## Scenario selection
+## Investigate a decision
 
-Use the [testing guide](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/README.md) for pure scenario selection. Browser fixtures and their release matrix are retired. For live-game investigations use the existing read-only debug panel and decision history.
+Use **Show AI debugging** in a development match, select the affected AI player and find the first unexpected decision in its history.
+Inspect the relevant snapshots from `PlayerAiController.exportBrainDebugHistory()`. Follow the committed observation, planning, command and outcome owners.
+Use the nearest Jest spec to reproduce the behavior when a regression test is warranted. Keep the case inputs with that spec.
 
-Follow the affected observation, planning, command and outcome owners. Keep the scope of reported evidence tied to the checks actually run. Dedicated multiplayer checks cover real peers.
+See the [debugging workflow](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/debugging/incident-reproduction.md)
+and [test commands](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/README.md).

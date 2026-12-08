@@ -16,10 +16,6 @@ import {
 } from "./ai-observation-capabilities";
 import { knownValue } from "../ai-observation-values";
 import { projectAiProductionTiming } from "../economy/ai-production-timing";
-import {
-  resolveAiRuntimeConstructionTimeMs,
-  resolveAiRuntimeTrainingTimeMs
-} from "../../test-support/browser/ai-runtime-timing-overrides";
 
 type GameObject = Phaser.GameObjects.GameObject;
 
@@ -144,20 +140,7 @@ export function projectCatalogDefinition(
     ...(definition.components?.productionCost
       ? {
           productionTiming: projectAiProductionTiming(
-            {
-              ...definition.components.productionCost,
-              productionTime: definition.components.constructable
-                ? resolveAiRuntimeConstructionTimeMs(
-                    scene?.game,
-                    objectName,
-                    definition.components.productionCost.productionTime
-                  )
-                : resolveAiRuntimeTrainingTimeMs(
-                    scene?.game,
-                    objectName,
-                    definition.components.productionCost.productionTime
-                  )
-            },
+            definition.components.productionCost,
             definition.components.constructable,
             getPwActorDefinition(objectName, null)?.components?.queue?.queueCount ?? 1
           )

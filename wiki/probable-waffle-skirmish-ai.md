@@ -44,7 +44,7 @@ Persistent state holds goals, knowledge, squads, demand, bases, reservations, tr
 
 ## Tests
 
-Select a non-browser scenario with `pnpm ai:skirmish:matrix -- --scenario ECO-03 --mode pure`. The manifest registers 112 IDs. Their unit and component checks exercise decisions and game systems.
+Run the nearest gameplay or Phaser Jest spec. Use the in-game debug panel and decision history when investigating a live skirmish.
 
 ## Source layout
 
@@ -53,7 +53,6 @@ Select a non-browser scenario with `pnpm ai:skirmish:matrix -- --scenario ECO-03
 | Pure brain, planners and contracts            | [Gameplay AI](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller) |
 | Phaser adapter and game-side test support     | [Runtime AI](../libs/games/probable-waffle/phaser/src/lib/player/ai-controller)    |
 | Multiplayer checks and supporting code         | [Skirmish E2E](../apps/portal-e2e/src/e2e/probable-waffle/skirmish/ai)             |
-| TypeScript tools, manifests and JSON fixtures | [Game-specific tooling](../tools/probable-waffle/skirmish/ai/README.md)            |
 
 ## Detailed contracts
 
@@ -66,8 +65,6 @@ Select a non-browser scenario with `pnpm ai:skirmish:matrix -- --scenario ECO-03
 - [World access and defense](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/architecture/world-access-and-defense.md)
 - [Resilience and lifecycle](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/architecture/resilience-and-lifecycle.md)
 - [Testing commands](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/README.md)
-- [Scenario requirements and inventory](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/README.md#scenario-descriptions-and-inventory)
-- [Native E2E contract](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/runtime-e2e.md)
 - [Debugging workbench](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/debugging/README.md)
 - [Incident reproduction](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/debugging/incident-reproduction.md)
 - [Evidence and follow-ups](../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/coverage-status.md)
@@ -75,4 +72,4 @@ Select a non-browser scenario with `pnpm ai:skirmish:matrix -- --scenario ECO-03
 ## Remaining boundaries
 
 Real-peer reconnect, host transfer and stale-command certification belong to the independent
-[#819 multiplayer follow-up](https://github.com/JernejHabjan/fuzzy-waddle/issues/819). Extended active save/load continuation belongs to [#823](https://github.com/JernejHabjan/fuzzy-waddle/issues/823). Broader matrix execution and optional island content retain their own issues. Existing passes do not establish overall playing strength or complete multiplayer reliability. Durable docs and issues own future work; completed session handoffs are retired.
+[#819 multiplayer follow-up](https://github.com/JernejHabjan/fuzzy-waddle/issues/819). Extended active save/load continuation belongs to [#823](https://github.com/JernejHabjan/fuzzy-waddle/issues/823). Optional island content has its own follow-up. Existing passes do not establish overall playing strength or complete multiplayer reliability. Durable docs and issues own future work; completed session handoffs are retired.

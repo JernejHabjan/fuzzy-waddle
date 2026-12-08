@@ -31,9 +31,6 @@ test("parses only supported bounded commands", () => {
     issue: null,
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: null,
     verificationMode: null
   });
@@ -47,9 +44,6 @@ test("parses only supported bounded commands", () => {
     issue: "824",
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: null,
     verificationMode: null
   });
@@ -63,9 +57,6 @@ test("parses only supported bounded commands", () => {
     issue: null,
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: "main",
     verificationMode: "required"
   });

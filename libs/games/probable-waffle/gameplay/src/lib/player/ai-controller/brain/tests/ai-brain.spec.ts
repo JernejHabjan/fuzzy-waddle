@@ -164,7 +164,7 @@ describe("PureAiBrain", () => {
     expect(blocked.acceptedIntents).toHaveLength(0);
     expect(blocked.nextState.lanes.find((entry) => entry.lane === "essential_economy")?.lastServicedTick).toBe(0);
   });
-  it("SCOUT-05 commits identical exact intents from identical permitted inputs, then responds to a real sighting", () => {
+  it("commits identical exact intents from identical permitted inputs, then responds to a real sighting", () => {
     const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
     const state = createAiBrainState({
       playerNumber: 1,

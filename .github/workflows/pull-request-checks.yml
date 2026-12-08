@@ -98,9 +98,9 @@ jobs:
           NX_BRANCH: ${{ github.event.number }}
           NX_RUN_GROUP: ${{ github.run_id }}
 
-      - name: Run AI tooling tests and typecheck
+      - name: Run repository tooling tests
         if: github.base_ref == 'main'
-        run: pnpm tools:test && pnpm ai:tools:typecheck
+        run: pnpm tools:test
 
       - name: Install Playwright Chromium
         if: github.base_ref == 'main'

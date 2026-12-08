@@ -16,17 +16,17 @@ Read package.json (Node/pnpm/Phaser versions), the owning project.json and Jest/
 | ------------------------ | ------------------------------------------------ | --------------------------- |
 | probable-waffle-phaser   | libs/games/probable-waffle/phaser/project.json   | lint, test                  |
 | probable-waffle-server   | libs/games/probable-waffle/server/project.json   | lint, test                  |
-| probable-waffle-gameplay | libs/games/probable-waffle/gameplay/project.json | lint, test, skirmish-matrix |
+| probable-waffle-gameplay | libs/games/probable-waffle/gameplay/project.json | lint, test |
 | probable-waffle-protocol | libs/games/probable-waffle/protocol/project.json | lint, test                  |
 
 This snapshot is not an excuse to omit needed tests. Discover other project targets locally; do not assume every library has test/build.
 
 - Focus a supported Jest target with pnpm exec nx test followed by the owning project and its supported test filter. Verify the filter selected the intended spec and a nonzero test count.
-- This checkout uses flat ESLint configuration with shared root/library settings and project-scoped Nx lint. Use the owning target so project boundaries, extensions and local rules are included. A root-config ESLint pass over selected paths does not prove that a stricter project target passes. Probable Waffle AI TypeScript tooling has its own `skirmish-ai-tools:lint` and `typecheck` targets; unrelated standalone `.mjs` tools may still need explicitly scoped checks. Do not migrate repository lint configuration for an unrelated task.
+- This checkout uses flat ESLint configuration with shared root/library settings and project-scoped Nx lint. Use the owning target so project boundaries, extensions and local rules are included. A root-config ESLint pass over selected paths does not prove that a stricter project target passes. Unrelated standalone `.mjs` tools may still need explicitly scoped checks. Do not migrate repository lint configuration for an unrelated task.
 - Type-check actual source through the owning TypeScript config; a passing empty/include-excluded target proves nothing.
 - Use tools/testing/jest-node-preset.cjs or tools/testing/jest-angular-preset.cjs where appropriate; keep production imports and real consumer contracts represented.
 - Editor wiring: package script phaser-editor:check. Assets/LFS: assets:check. Broad production builds are not a substitute for focused regressions.
-- Select non-browser AI checks with `pnpm agent:scenario -- --adapter skirmish-ai --scenario ECO-03 --mode pure --execute`.
+- Select AI regressions with the owning gameplay or Phaser Jest target and a focused test-path filter.
 - Read full errors, fix task-caused failures and rerun affected checks. Record unrelated failures with evidence; unavailable required infrastructure remains blocked.
 
 ## Documentation/skill changes
