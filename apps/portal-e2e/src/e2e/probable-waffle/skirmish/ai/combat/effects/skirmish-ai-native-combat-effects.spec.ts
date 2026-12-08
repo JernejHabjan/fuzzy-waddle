@@ -2,11 +2,12 @@ import { expect, test as it } from "@playwright/test";
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
 import type { AiRuntimeProductionFact } from "@fuzzy-waddle/probable-waffle-phaser/player/ai-controller/test-support/production/lifecycle/ai-runtime-production-fact";
 import type { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
-import { StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { OrderType, StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { nativeAppliedWeaponHits, nativePhysicalDamageFromActor, nativeRetreats, nativeWeaponHits } from "./skirmish-ai-native-combat-effects";
 import { evaluateNativeSupport } from "./skirmish-ai-native-support-evaluation";
 import { evaluateNativeMissionRecovery } from "../missions/skirmish-ai-native-mission-recovery-evaluation";
 import { evaluateNativeFinish } from "../missions/skirmish-ai-native-raid-strategy-evaluation";
+import { finishCommandFixture } from "../missions/skirmish-ai-native-finish-command-fixture";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
@@ -899,13 +900,19 @@ it.describe("native weapon hits against building footprints", () => {
 
   it("STRAT-08 requires an original live core, applied damage and a later win transition", () => {
     const make = (appliedAmount: number, winTick: number, originalCore = true) => {
+      const command = finishCommandFixture();
       const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
         ? { ...fact, sequence: fact.sequence * 10, damage: { ...fact.damage, appliedAmount, healthAfter: 0,
           lossBuildingsAfter: [{ playerNumber: 1, actorIds: [] },
             { playerNumber: 2, actorIds: ["friendly-home"] }] } }
+        : fact.kind === "native_combat" && "operation" in fact && fact.operation?.kind === "attack_requested"
+          ? { ...fact, sequence: fact.sequence * 10, operation: { ...fact.operation,
+            currentOrder: { orderType: OrderType.Attack, targetsAttack: true, commandContext: command.commandContext } } }
         : { ...fact, sequence: fact.sequence * 10 }), "FrostForge", 1);
       return {
         ...base,
+        capture: command.capture,
+        facts: [...command.capture.facts, ...base.facts],
         roles: { "army-0": "attacker" },
         frames: base.frames.map((frame) => ({ ...frame, tick: 9, sequence: 5, decision: { ...frame.decision,
           missionState: { squads: [{ role: "attack", objectiveId: "target", actorIds: ["attacker"], state: "engage" }] }

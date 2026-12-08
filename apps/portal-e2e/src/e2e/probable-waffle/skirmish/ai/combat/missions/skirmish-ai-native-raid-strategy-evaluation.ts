@@ -2,6 +2,7 @@ import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-s
 import { nativeAppliedWeaponHits, nativeRetainedActor, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
 import { nativeLandingEvidence, nativeUsefulMissionMembers } from "./skirmish-ai-native-mission-evidence";
 import { nativeLastBuildingFinish } from "./skirmish-ai-native-last-building";
+import { nativeFinishAttackCommand } from "./skirmish-ai-native-finish-command";
 import { hasNativeSourceDeliveryToAnyDropOff } from "../../economy/service/skirmish-ai-source-delivery";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 
@@ -303,7 +304,8 @@ export function evaluateNativeFinish(branch: string, context: ReturnType<typeof 
   );
   const damage = nativeAppliedWeaponHits(context, core, 0, (tick, sequence, hit) => {
     const attacker = hit.damage.initiator?.actorId;
-    return !!attacker && originalArmy.has(attacker) && context.frames.some((frame) =>
+    return !!attacker && originalArmy.has(attacker) && nativeFinishAttackCommand(context, core, attacker, sequence) &&
+      context.frames.some((frame) =>
       (frame.tick < tick || (frame.tick === tick && frame.sequence < sequence)) &&
       frame.decision.missionState?.squads.some((squad) =>
         squad.role === "attack" && squad.objectiveId === core && squad.actorIds.includes(attacker) &&
