@@ -102,6 +102,10 @@ export class GateComponent {
     return this.isConstructed() && this.machine.isPassable();
   }
 
+  getTransitionProgress(): number {
+    return this.machine.getTransitionProgress();
+  }
+
   /**
    * Returns all 3x1 diagonal tiles occupied by the gate footprint (for
    * placement validation, grid rendering, occupancy, and selection).

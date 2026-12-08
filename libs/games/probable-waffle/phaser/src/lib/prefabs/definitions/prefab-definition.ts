@@ -34,6 +34,8 @@ import type { QueueDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/ent
 import type { LevelDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/level/level-definition";
 import type { TendableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/tendable/tendable-definition";
 import type { GateDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-definition";
+import type { DrawbridgeDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-definition";
+import type { MoatDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/moat-definition";
 
 // Extract components definition to reuse in both PrefabDefinition and LevelOverrides
 export type ComponentsDefinition = Partial<{
@@ -111,6 +113,10 @@ export type ComponentsDefinition = Partial<{
   tendable: TendableDefinition;
   /** Rotatable gate behavior with automatic enemy-proximity closing and manual toggle. */
   gate: GateDefinition;
+  /** Gate-coupled drawbridge bridging a moat or ground tile in sync with its attached gate. */
+  drawbridge: DrawbridgeDefinition;
+  /** Buildable moat dig site that fills with non-ship water and can be refilled by units. */
+  moat: MoatDefinition;
 }>;
 
 // Extract systems definition to reuse in both PrefabDefinition and LevelOverrides

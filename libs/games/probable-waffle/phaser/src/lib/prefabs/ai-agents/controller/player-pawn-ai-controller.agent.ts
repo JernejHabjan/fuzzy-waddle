@@ -373,4 +373,12 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
   CastAutocastSpell(): State {
     return this.spells.CastAutocastSpell();
   }
+
+  TargetIsDugMoat(): boolean {
+    return this.construction.TargetIsDugMoat();
+  }
+
+  RefillMoatTile(): State {
+    return this.construction.RefillMoatTile();
+  }
 }

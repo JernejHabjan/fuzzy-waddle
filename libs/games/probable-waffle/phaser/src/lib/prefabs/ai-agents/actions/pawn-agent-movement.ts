@@ -159,6 +159,8 @@ export class PawnAgentMovement {
           return getActorComponent(this.gameObject, HealingComponent)?.getHealRange();
         case "repair":
           return getActorComponent(this.gameObject, BuilderComponent)?.getRepairRange();
+        case "refillMoat":
+          return 1;
         default:
           throw new Error("Invalid range type");
       }

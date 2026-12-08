@@ -67,6 +67,7 @@ root [ExecuteCurrentOrder] {
         branch [Repair]
         branch [Heal]
         branch [EnterContainerOrder]
+        branch [RefillMoat]
     }
 }
 
@@ -121,6 +122,36 @@ root [AutoAssignNewOrder] {
         /*         wait [2000, 5000] */
         /*     } */
         /* } */
+    }
+}
+
+root [RefillMoat] {
+    sequence {
+        condition [PlayerOrderIs, "refillMoat"]
+        succeed {
+            selector {
+                sequence {
+                    flip { condition [TargetIsDugMoat] }
+                    action [Stop, "RefillMoat - Moat Refilled"]
+                }
+                fail {
+                    action [LeaveConstructionSiteOrCurrentContainer]
+                }
+                sequence {
+                    flip { action [InRange, "refillMoat"] }
+                    action [MoveToTarget, "refillMoat"]
+                }
+                sequence {
+                    flip { action [InRange, "refillMoat"] }
+                    action [Stop, "RefillMoat - Target Unreachable"]
+                }
+                sequence {
+                    flip { condition [SelfIsAlive] }
+                    action [Stop, "RefillMoat - Self Not Alive"]
+                }
+                action [RefillMoatTile]
+            }
+        }
     }
 }
 

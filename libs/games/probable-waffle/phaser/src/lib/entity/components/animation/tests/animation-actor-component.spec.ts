@@ -66,7 +66,13 @@ const animationsDefinition: ActorAnimationsDefinition = {
   }
 };
 
-function createFixture() {
+function createFixture(options?: {
+  definition?: ActorAnimationsDefinition;
+  attackComponent?: {
+    currentAttack?: { animationType?: string } | null;
+    getAttacks?: () => { animationType?: string }[];
+  };
+}) {
   const PhaserMock = jest.requireMock<typeof Phaser>("phaser");
   const sprite = new (PhaserMock.GameObjects.Sprite as unknown as new () => {
     anims: { isPlaying: boolean };
@@ -86,13 +92,14 @@ function createFixture() {
   jest.mocked(getActorComponent).mockImplementation((_actor, token) => {
     if (token === ActorTranslateComponent) return { onDirectionChanged } as never;
     if (token === HealthComponent) return { killed: false } as never;
-    if (token === AttackComponent || token === GathererComponent) return undefined;
+    if (token === AttackComponent) return options?.attackComponent as never;
+    if (token === GathererComponent) return undefined;
     return undefined;
   });
 
   const component = new AnimationActorComponent(
     sprite as unknown as Phaser.GameObjects.GameObject,
-    animationsDefinition
+    options?.definition ?? animationsDefinition
   );
   const ready = jest.mocked(onObjectReady).mock.calls.at(-1);
   if (!ready) throw new Error("missing onObjectReady callback");
@@ -160,5 +167,46 @@ describe("AnimationActorComponent", () => {
     component.playOrderAnimation(OrderType.Build, { repeat: -1 });
 
     expect(sprite.play).toHaveBeenCalledWith({ key: "mage_build_s", repeat: -1 });
+  });
+
+  it("prefers Dig animation in playDigOrAttackAnimation when defined", () => {
+    const { sprite, component } = createFixture({
+      definition: {
+        ...animationsDefinition,
+        animations: {
+          ...animationsDefinition.animations,
+          [AnimationType.Dig]: { south: { key: "worker_dig_s" } },
+          [AnimationType.Slash]: { south: { key: "worker_melee_s" } }
+        }
+      },
+      attackComponent: {
+        currentAttack: { animationType: AnimationType.Slash }
+      }
+    });
+    sprite.play.mockClear();
+
+    component.playDigOrAttackAnimation({ repeat: -1, returnToIdle: false });
+
+    expect(sprite.play).toHaveBeenCalledWith({ key: "worker_dig_s", repeat: -1 });
+  });
+
+  it("falls back to the actor's attack animation in playDigOrAttackAnimation when Dig is unavailable", () => {
+    const { sprite, component } = createFixture({
+      definition: {
+        ...animationsDefinition,
+        animations: {
+          ...animationsDefinition.animations,
+          [AnimationType.Slash]: { south: { key: "knight_melee_s" } }
+        }
+      },
+      attackComponent: {
+        currentAttack: { animationType: AnimationType.Slash }
+      }
+    });
+    sprite.play.mockClear();
+
+    component.playDigOrAttackAnimation({ repeat: -1, returnToIdle: false });
+
+    expect(sprite.play).toHaveBeenCalledWith({ key: "knight_melee_s", repeat: -1 });
   });
 });

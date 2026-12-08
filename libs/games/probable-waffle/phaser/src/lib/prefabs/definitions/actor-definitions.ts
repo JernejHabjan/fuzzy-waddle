@@ -14,6 +14,9 @@ import { woodenWallDefinition } from "../buildings/shared/wooden-wall/wooden-wal
 import { woodenTowerDefinition } from "../buildings/shared/wooden-tower/wooden-tower.definition";
 import { woodenStairsDefinition } from "../buildings/shared/wooden-stairs/wooden-stairs.definition";
 import { woodenGateDefinition } from "../buildings/shared/wooden-gate/wooden-gate.definition";
+import { stoneGateDefinition } from "../buildings/tivara/stone-gate/stone-gate.definition";
+import { drawbridgeDefinition } from "../buildings/tivara/drawbridge/drawbridge.definition";
+import { moatDefinition } from "../buildings/shared/moat/moat.definition";
 import { ankGuardDefinition } from "../buildings/tivara/AnkGuard/ank-guard.definition";
 import { olivalDefinition } from "../buildings/tivara/Olival/olival.definition";
 import { sandholdDefinition } from "../buildings/tivara/Sandhold/sandhold.definition";
@@ -260,6 +263,9 @@ export const pwActorDefinitions: {
   WoodenTower: woodenTowerDefinition,
   WoodenWall: woodenWallDefinition,
   WoodenGate: woodenGateDefinition,
+  StoneGate: stoneGateDefinition,
+  Drawbridge: drawbridgeDefinition,
+  Moat: moatDefinition,
   // Resources
   Minerals: mineralsDefinition,
   StonePile: stonePileDefinition,

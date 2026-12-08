@@ -62,6 +62,23 @@ export class GateStateMachine {
   }
 
   /**
+   * Returns a normalized value in [0, 1] representing how closed/raised the gate is:
+   * - `0` when fully open (lowered)
+   * - `1` when fully closed (raised)
+   * - interpolates smoothly from `0 -> 1` while `closing` and `1 -> 0` while `opening`.
+   */
+  getTransitionProgress(): number {
+    if (this.state === "open") return 0;
+    if (this.state === "closed") return 1;
+    const duration = this.definition.transitionDurationMs;
+    if (duration <= 0) {
+      return this.state === "closing" ? 1 : 0;
+    }
+    const fraction = Math.max(0, Math.min(1, this.transitionElapsedMs / duration));
+    return this.state === "closing" ? fraction : 1 - fraction;
+  }
+
+  /**
    * Applies a player-issued command (from CommandBusService).
    */
   applyCommand(action: GateControlAction): GateStepResult {

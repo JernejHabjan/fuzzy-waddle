@@ -97,3 +97,31 @@ it("ignores killed actors and non-actor rubble visuals while their death fadeout
 
   expect(projection).toEqual([[undefined, undefined]]);
 });
+
+it("applies navigable override only when NavigableComponent is active (lowered vs lifted drawbridge)", () => {
+  let active = true;
+  const drawbridge = { active: true, tile: { x: 1, y: 0 } } as Phaser.GameObjects.GameObject & {
+    tile: { x: number; y: number };
+  };
+  const scene = {
+    children: { each: (visit: (actor: Phaser.GameObjects.GameObject) => void) => visit(drawbridge) }
+  } as unknown as Phaser.Scene;
+  const tilemap = { getTileAt: (x: number, y: number) => ({ x, y }) } as unknown as Phaser.Tilemaps.Tilemap;
+  jest.mocked(getActorComponent).mockImplementation((_actor, component) => {
+    if (component === ColliderComponent) return { colliderDefinition: { enabled: true } } as never;
+    if (component === NavigableComponent) return { navigableDefinition: {}, isActive: () => active } as never;
+    return undefined;
+  });
+  jest
+    .mocked(getBlockingTileCoordsUnderObject)
+    .mockImplementation(() => (active ? [] : [{ x: 1, y: 0 }]));
+  jest.mocked(getTileCoordsUnderObject).mockReturnValue([{ x: 1, y: 0 }]);
+
+  // Lowered drawbridge overrides blocked moat/water tile to passable (0)
+  expect(new NavigationObjectGrid(scene, tilemap, false).build([[0, 1]])).toEqual([[undefined, 0]]);
+
+  // Lifted drawbridge leaves tile blocked (1)
+  active = false;
+  expect(new NavigationObjectGrid(scene, tilemap, false).build([[0, 1]])).toEqual([[undefined, 1]]);
+});
+

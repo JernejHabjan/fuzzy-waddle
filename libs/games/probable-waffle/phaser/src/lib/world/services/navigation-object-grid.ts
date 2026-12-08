@@ -82,7 +82,7 @@ export class NavigationObjectGrid {
     this.scene.children.each((child) => {
       if (getActorComponent(child, HealthComponent)?.killed) return;
       const navigableComponent = getActorComponent(child, NavigableComponent);
-      if (!navigableComponent) return;
+      if (!navigableComponent || navigableComponent.isActive?.() === false) return;
       const tilesUnderObject: Vector2Simple[] = getTileCoordsUnderObject(this.tilemap, child);
       if (tilesUnderObject.length === 0) return;
       const { shrinkX, shrinkY } = NavigableComponent.handleNavigable(child);

@@ -433,11 +433,17 @@ export class GameCommandValidatorService {
         if (!this.isKnownActorName(payload.actorName)) return `invalid actorName for CONSTRUCT`;
         if (
           payload.gateOrientation !== undefined &&
-          (payload.actorName !== ObjectNames.WoodenGate ||
+          ((payload.actorName !== ObjectNames.WoodenGate && payload.actorName !== ObjectNames.StoneGate) ||
             typeof payload.gateOrientation !== "string" ||
             !GATE_ORIENTATIONS.some((orientation) => orientation === payload.gateOrientation))
         ) {
           return `invalid gateOrientation for CONSTRUCT`;
+        }
+        if (
+          payload.attachedGateActorId !== undefined &&
+          (payload.actorName !== ObjectNames.Drawbridge || !this.isSafeIdentifier(payload.attachedGateActorId))
+        ) {
+          return `invalid attachedGateActorId for CONSTRUCT`;
         }
         if (!this.isValidTileVector3(payload.tileVec3)) return `invalid tileVec3 for CONSTRUCT`;
         if (!this.isSafeIdentifier(payload.siteKey)) return `invalid siteKey for CONSTRUCT`;
@@ -602,6 +608,7 @@ type RawGameCommand = {
   researchType?: unknown;
   action?: unknown;
   gateOrientation?: unknown;
+  attachedGateActorId?: unknown;
   execution?: unknown;
   siteKey?: unknown;
   spellType?: unknown;

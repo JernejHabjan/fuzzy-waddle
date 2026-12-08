@@ -1,7 +1,13 @@
 import Phaser from "phaser";
 import { GameObjects, Input } from "phaser";
 import { isFullscreenTopEdgeExit } from "./fullscreen-edge-guard";
-import { type ActorDefinition, ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type ActorDefinition,
+  type DrawbridgeComponentData,
+  type GateOrientation,
+  ObjectNames,
+  ResourceType
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { type PlayerNumber, type Vector2Simple, type Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { ActorManager } from "../../data/actor-manager";
 import { getGameObjectBounds, getGameObjectLogicalTransform, onSceneInitialized } from "../../data/game-object-helper";
@@ -37,6 +43,11 @@ import {
   emitStructureTopologyChangedAtTile
 } from "../../prefabs/buildings/tivara/navigation-topology.events";
 import { GateComponent } from "../../entity/components/building/gate-component";
+import { DrawbridgeComponent } from "../../entity/components/building/drawbridge-component";
+import {
+  findDrawbridgeSnapTargetInScene,
+  validateDrawbridgeCommandAttachment
+} from "../../entity/components/building/drawbridge-placement-helper";
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
 import {
@@ -346,6 +357,12 @@ export class BuildingCursor {
     } satisfies ActorDefinition);
 
     this.building = this.scene.add.existing(actor);
+    worldPosition = this.applyDrawbridgePreviewSnap(this.building, worldPosition);
+    const rep = getActorComponent(this.building, RepresentableComponent);
+    if (rep) {
+      rep.logicalWorldTransform = { x: worldPosition.x, y: worldPosition.y, z: 0 } satisfies Vector3Simple;
+      DepthHelper.setActorDepth(this.building);
+    }
     this.pointerLocation = worldPosition;
     this.placingStateChanged.emit(true);
     // Preview structures participate in the same topology refresh as placed
@@ -356,6 +373,43 @@ export class BuildingCursor {
       this.drawPlacementGrid(worldPosition);
       this.drawAttackRange(worldPosition);
     }
+    this.updateObjectVisuals();
+  }
+
+  private applyDrawbridgePreviewSnap(building: GameObjects.GameObject, worldPosition: Vector2): Vector2 {
+    const drawbridgeComponent = getActorComponent(building, DrawbridgeComponent);
+    if (!drawbridgeComponent || !this.tileMapComponent) return worldPosition;
+
+    const tilemap = this.tileMapComponent.tilemap;
+    const pointerTile = tilemap.getTileAtWorldXY(worldPosition.x, worldPosition.y + 32);
+    const currentPlayer = getCurrentPlayerNumber(this.scene);
+    const snapTarget = pointerTile
+      ? findDrawbridgeSnapTargetInScene(
+          this.scene,
+          tilemap,
+          { x: pointerTile.x, y: pointerTile.y },
+          currentPlayer,
+          drawbridgeComponent.drawbridgeDefinition,
+          building
+        )
+      : undefined;
+
+    if (snapTarget) {
+      drawbridgeComponent.setData({
+        gateActorId: snapTarget.gateActorId,
+        side: snapTarget.slot.side,
+        orientation: snapTarget.slot.orientation
+      });
+      const snappedWorld = IsoHelper.isometricTileToWorldXY(
+        this.scene,
+        snapTarget.slot.tile.x,
+        snapTarget.slot.tile.y
+      );
+      return new Vector2(snappedWorld.x, snappedWorld.y);
+    }
+
+    drawbridgeComponent.setData({ gateActorId: undefined });
+    return worldPosition;
   }
 
   private handlePointerMove(pointer: Input.Pointer) {
@@ -367,6 +421,7 @@ export class BuildingCursor {
 
     let worldPosition = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     worldPosition = this.snapToGrid(worldPosition);
+    worldPosition = this.applyDrawbridgePreviewSnap(this.building, worldPosition);
 
     if (
       this.pointerLocation &&
@@ -463,7 +518,8 @@ export class BuildingCursor {
     ignoreGameObjects: GameObjects.GameObject[] = [],
     trackActorsToMove: boolean = false,
     placementRule: ConstructionPlacementRule = "ground",
-    singleTilePreview: boolean = false
+    singleTilePreview: boolean = false,
+    placingObjectName?: ObjectNames
   ): boolean {
     if (!this.tileMapComponent || !this.navigationService || !this.fogOfWarComponent) return false;
 
@@ -474,7 +530,7 @@ export class BuildingCursor {
     });
     if (!allTilesVisible) return false;
 
-    // 2. Check Terrain Placement Rule (ground vs coastal)
+    // 2. Check Terrain Placement Rule (ground vs coastal vs groundOrWater)
     const terrainProbe = createNavigationTerrainProbe(this.navigationService, false);
     const terrainValid = singleTilePreview
       ? tiles.every((tile) => isConstructionTileEligibleForRule(tile, placementRule, terrainProbe))
@@ -486,6 +542,12 @@ export class BuildingCursor {
     const objectsToIgnore = new Set<GameObjects.GameObject>(ignoreGameObjects);
     const children = this.actorIndex.getAllIdActors().filter((c) => {
       if (objectsToIgnore.has(c)) return false;
+      if (
+        (placingObjectName === ObjectNames.Drawbridge && c.name === ObjectNames.Moat) ||
+        (placingObjectName === ObjectNames.Moat && c.name === ObjectNames.Drawbridge)
+      ) {
+        return false;
+      }
 
       const tilesUnderChild = getTileCoordsUnderObject(this.tileMapComponent!.tilemap, c);
       if (!tilesUnderChild.length) return false;
@@ -531,12 +593,34 @@ export class BuildingCursor {
     const tilesUnderBuilding = getTileCoordsUnderObject(this.tileMapComponent.tilemap, building);
     if (!tilesUnderBuilding.length) return false;
 
+    const drawbridgeComponent = getActorComponent(building, DrawbridgeComponent);
+    if (drawbridgeComponent) {
+      if (playerNumber === undefined) return false;
+      const attachment = validateDrawbridgeCommandAttachment(
+        this.scene,
+        this.tileMapComponent.tilemap,
+        tilesUnderBuilding[0]!,
+        playerNumber,
+        drawbridgeComponent.getGateActorId(),
+        drawbridgeComponent.drawbridgeDefinition,
+        building
+      );
+      if (!attachment) return false;
+    }
+
     // Create the list of objects to ignore (don't collide with self or with objects in the ignore list)
     const objectsToIgnore = [building, ...ignoreGameObjects];
     const placementRule =
       getPwActorDefinition(building.name as ObjectNames, null)?.components?.constructable?.placementRule ?? "ground";
 
-    return this._canPlaceAt(tilesUnderBuilding, objectsToIgnore, trackActorsToMove, placementRule, false);
+    return this._canPlaceAt(
+      tilesUnderBuilding,
+      objectsToIgnore,
+      trackActorsToMove,
+      placementRule,
+      false,
+      building.name as ObjectNames
+    );
   }
 
   private drawPlacementGrid(location: Vector2Simple) {
@@ -585,7 +669,14 @@ export class BuildingCursor {
       tileCoord.y = Math.ceil(tileCoord.y);
 
       const ignoreList = [this.building!, ...this.spawnedCursorGameObjects];
-      return !this._canPlaceAt([tileCoord], ignoreList, false, placementRule, true);
+      return !this._canPlaceAt(
+        [tileCoord],
+        ignoreList,
+        false,
+        placementRule,
+        true,
+        this.building!.name as ObjectNames
+      );
     };
 
     const drawDiamond = (isoX: number, isoY: number, color: number, fill: boolean, outline: boolean) => {
@@ -961,6 +1052,7 @@ export class BuildingCursor {
       ? getCenterTileCoordUnderObject(this.tileMapComponent.tilemap, gameObject)
       : undefined;
     const gateOrientation = getActorComponent(gameObject, GateComponent)?.getOrientation();
+    const attachedGateActorId = getActorComponent(gameObject, DrawbridgeComponent)?.getGateActorId();
     gameObject.destroy();
     if (currentPlayer === undefined || !tile) return;
     const selectedActorIds = (getPlayer(this.scene)?.getSelection() ?? []).filter((actorId) => {
@@ -975,6 +1067,7 @@ export class BuildingCursor {
       actorIds: selectedActorIds,
       actorName: objectName,
       ...(gateOrientation ? { gateOrientation } : {}),
+      ...(attachedGateActorId ? { attachedGateActorId } : {}),
       tileVec3: { x: tile.x, y: tile.y, z: 0 },
       siteKey: `${currentPlayer}:${objectName}:${tile.x}:${tile.y}`
     });
@@ -985,10 +1078,12 @@ export class BuildingCursor {
     name: ObjectNames,
     logicalWorldTransform: Vector3Simple,
     playerNumber?: PlayerNumber,
-    gateOrientation?: import("@fuzzy-waddle/probable-waffle-protocol").GateOrientation
+    gateOrientation?: GateOrientation,
+    drawbridgeData?: DrawbridgeComponentData
   ) {
     const actorDefinition = {
       ...(gateOrientation ? { gate: { orientation: gateOrientation } } : {}),
+      ...(drawbridgeData ? { drawbridge: drawbridgeData } : {}),
       ...(playerNumber && {
         owner: {
           ownerId: playerNumber

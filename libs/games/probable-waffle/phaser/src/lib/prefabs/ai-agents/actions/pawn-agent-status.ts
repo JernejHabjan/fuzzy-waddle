@@ -8,6 +8,7 @@ import { AttackComponent } from "../../../entity/components/combat/components/at
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
 import { BuilderComponent } from "../../../entity/components/construction/builder-component";
 import { HealingComponent } from "../../../entity/components/combat/components/healing-component";
+import { MoatComponent } from "../../../entity/components/building/moat-component";
 
 /** Reads live actor/order status and native component cooldowns; it owns no cached or saved state. */
 export class PawnAgentStatus {
@@ -22,7 +23,7 @@ export class PawnAgentStatus {
     const target = currentOrder.data.targetGameObject;
     if (!target) return false;
     const healthComponent = getActorComponent(target, HealthComponent);
-    if (!healthComponent) return false;
+    if (!healthComponent) return target.active && !!getActorComponent(target, MoatComponent);
     return healthComponent.alive;
   }
 

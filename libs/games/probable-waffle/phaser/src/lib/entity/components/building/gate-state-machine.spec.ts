@@ -134,6 +134,28 @@ describe("GateStateMachine", () => {
     restored.step(8000, false);
     expect(restored.getState()).toBe("opening");
   });
+
+  it("reports normalized transition progress from 0 (open) to 1 (closed)", () => {
+    const machine = new GateStateMachine(DEFAULT_GATE_DEF);
+    expect(machine.getTransitionProgress()).toBe(0);
+
+    machine.step(250, true);
+    expect(machine.getState()).toBe("closing");
+    expect(machine.getTransitionProgress()).toBeCloseTo(0.5);
+
+    machine.step(250, true);
+    expect(machine.getState()).toBe("closed");
+    expect(machine.getTransitionProgress()).toBe(1);
+
+    machine.applyCommand("open");
+    machine.step(250, false);
+    expect(machine.getState()).toBe("opening");
+    expect(machine.getTransitionProgress()).toBeCloseTo(0.5);
+
+    machine.step(250, false);
+    expect(machine.getState()).toBe("open");
+    expect(machine.getTransitionProgress()).toBe(0);
+  });
 });
 
 describe("gate-footprint helpers", () => {

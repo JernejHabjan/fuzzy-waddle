@@ -24,9 +24,28 @@ describe("probable-waffle protocol transport guards", () => {
       siteKey: "site"
     };
     expect(isProbableWaffleGameCommand({ ...command, gateOrientation: "topRight" })).toBe(true);
+    expect(
+      isProbableWaffleGameCommand({ ...command, actorName: ObjectNames.StoneGate, gateOrientation: "bottomLeft" })
+    ).toBe(true);
     expect(isProbableWaffleGameCommand({ ...command, gateOrientation: "sideways" })).toBe(false);
     expect(
       isProbableWaffleGameCommand({ ...command, actorName: ObjectNames.Olival, gateOrientation: "topRight" })
+    ).toBe(false);
+  });
+  it("validates drawbridge attachedGateActorId on construction commands", () => {
+    const command = {
+      type: ProbableWaffleGameCommandTypes.Construct,
+      tick: 1,
+      playerNumber: 1,
+      actorIds: ["builder"],
+      actorName: ObjectNames.Drawbridge,
+      tileVec3: { x: 2, y: 2, z: 0 },
+      siteKey: "drawbridge-site"
+    };
+    expect(isProbableWaffleGameCommand({ ...command, attachedGateActorId: "gate-1" })).toBe(true);
+    expect(isProbableWaffleGameCommand({ ...command, attachedGateActorId: "" })).toBe(false);
+    expect(
+      isProbableWaffleGameCommand({ ...command, actorName: ObjectNames.Wall, attachedGateActorId: "gate-1" })
     ).toBe(false);
   });
   it("selects valid shared command/save/replay envelopes", () => {

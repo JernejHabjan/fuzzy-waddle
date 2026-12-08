@@ -1,4 +1,4 @@
-import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorId, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 
 import type { ObjectNames } from "./object-names";
 
@@ -9,6 +9,8 @@ import type { GateOrientation } from "./gate-orientation";
 export interface ConstructCommand extends GameCommandBase {
   /** Orientation selected for a rotatable gate, before its footprint is validated. */
   readonly gateOrientation?: GateOrientation;
+  /** Target StoneGate actor id when constructing an attached Drawbridge. */
+  readonly attachedGateActorId?: ActorId;
   readonly type: typeof ProbableWaffleGameCommandTypes.Construct;
   readonly actorName: ObjectNames;
   readonly tileVec3: Vector3Simple;

@@ -19,6 +19,7 @@ import { canProductionBuildingRallyToTile } from "../../entity/components/produc
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
 import { AttackComponent } from "../../entity/components/combat/components/attack-component";
 import { ActorTranslateComponent } from "../../entity/components/movement/actor-translate-component";
+import { FlyingComponent } from "../../entity/components/movement/flying-component";
 import { GathererComponent } from "../../entity/components/resource/gatherer-component";
 import { HealingComponent } from "../../entity/components/combat/components/healing-component";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
@@ -436,6 +437,12 @@ export class PlayerActionsHandler {
           return !!getActorComponent(actor, ActorTranslateComponent) || !!getActorComponent(actor, ProductionComponent);
         case OrderType.EnterContainer:
           return !!getActorComponent(actor, ActorTranslateComponent);
+        case OrderType.RefillMoat:
+          return (
+            !!getActorComponent(actor, ActorTranslateComponent) &&
+            !getActorComponent(actor, FlyingComponent) &&
+            !isWaterUnit(actor)
+          );
         case OrderType.Gather:
         case OrderType.ReturnResources:
           return !!getActorComponent(actor, GathererComponent);
@@ -492,6 +499,7 @@ export class PlayerActionsHandler {
         cursorType = CursorType.ChopGreen;
         break;
       case OrderType.Repair:
+      case OrderType.RefillMoat:
         cursorType = CursorType.BuildGreen;
         break;
       case OrderType.Heal:

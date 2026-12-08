@@ -3,6 +3,7 @@ export enum TerrainType {
   Grass = "grass",
   Gravel = "gravel",
   Water = "water",
+  Moat = "moat",
   Sand = "sand",
   Snow = "snow",
   Stone = "stone"
