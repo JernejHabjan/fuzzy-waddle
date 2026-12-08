@@ -250,6 +250,23 @@ describe("economic site safety and defense share actual worker exposure", () => 
         actorIds: ["guard-a", "guard-b"]
       })
     );
+    for (const status of ["not_ready", "service_failed"] as const) {
+      const withOptionalRoute = {
+        ...world,
+        threatSummary: { ...world.threatSummary, visibleEnemyActorIds: ["enemy"], observedTick: 100 },
+        accessProducts: [{
+          queryId: "query:unrelated", revision: 1, status, fromNodeId: homeNode, toNodeId: enemyNode,
+          domains: ["ground" as const], updatedTick: 100
+        }]
+      };
+      const next = manager.propose(
+        withOptionalRoute,
+        createAiBrainState({ playerNumber: 1, faction: FactionType.Tivara, profile, tick: 0, archetypeId: "balanced" })
+      );
+      expect(next.statePatch?.squads).toContainEqual(
+        expect.objectContaining({ role: "defense", objectiveId: "enemy", actorIds: ["guard-a", "guard-b"] })
+      );
+    }
   });
 
   it("rejects weapon-exposed harvest contact cells but permits safe alternatives and stale/hidden contacts", () => {

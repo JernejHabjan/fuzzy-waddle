@@ -20,7 +20,7 @@ import { createAiTestOwnedActor } from "../../../fixtures/coordination/ai-test-f
 describe.each([FactionType.Tivara, FactionType.Skaduwee])("production policy %s", (faction) => {
   const fixture = () => createAiProductionPolicyFixture(faction);
 
-  it("commits normal idle-queue future demand, prebuilds once, and admits the dated product at the fixed start", () => {
+  it("PRO-03 commits normal idle-queue future demand, prebuilds once, and admits the dated product at the fixed start", () => {
     const run = () => {
       const { state, observation, catalog, profile, producer, producerName } = fixture();
       const brain = new PureAiBrain(profile, [new AiMacroManager(() => catalog)]);
@@ -216,11 +216,15 @@ describe.each([FactionType.Tivara, FactionType.Skaduwee])("production policy %s"
     ).toBeUndefined();
   });
 
-  it("records a missed deadline instead of sliding dates or repeatedly reviving the same objective", () => {
+  it(`${faction}: records a missed deadline instead of sliding dates or repeatedly reviving the same objective`, () => {
     const { state, observation, catalog } = fixture();
     const manager = new AiMacroManager(() => catalog);
     const committed = projectAiManagerState(state, [manager.propose(observation, state)]);
-    const late = manager.propose({ ...observation, tick: 800 }, committed);
+    for (const tick of [789, 790]) {
+      expect(manager.propose({ ...observation, tick }, committed).statePatch?.economyProduction?.transition)
+        .toMatchObject({ status: "committed", forceDeadlineTick: 790 });
+    }
+    const late = manager.propose({ ...observation, tick: 791 }, committed);
     expect(late.statePatch?.economyProduction?.transition).toMatchObject({
       status: "expired",
       beginsTick: 390,
@@ -232,7 +236,7 @@ describe.each([FactionType.Tivara, FactionType.Skaduwee])("production policy %s"
     expect(later.intents.some((intent) => intent.kind === "construct" || intent.kind === "produce")).toBe(false);
   });
 
-  it("funds one safe reachable critical survivor and declines safe-served, low-value, hidden and stale controls", () => {
+  it("PRO-06 funds one safe reachable critical survivor and declines safe-served, low-value, hidden and stale controls", () => {
     const { state, observation, catalog, producer, unitName } = fixture();
     const threat = createAiProducerThreat();
     const army = Array.from({ length: 10 }, (_, index) => ({

@@ -105,6 +105,17 @@ describe.each([FactionType.Tivara, FactionType.Skaduwee])("dated training queue 
     expect(proposeAiMilitaryUnits({ ...f.args, producers: [occupied] })).toEqual([]);
   });
 
+  it(`${faction}: C-03 counts one paid head before admitting the exact remaining unit`, () => {
+    const f = fixture();
+    const oneOutstanding = proposeAiMilitaryUnits({ ...f.args, targetMilitary: 2 });
+    expect(oneOutstanding).toHaveLength(1);
+    expect(oneOutstanding[0]).toMatchObject({ kind: "produce", producerId: f.producer.actorId });
+    expect(oneOutstanding[0]?.claims).toContainEqual(expect.objectContaining({
+      kind: "production_slot", producerId: f.producer.actorId, slot: 1
+    }));
+    expect(proposeAiMilitaryUnits({ ...f.args, targetMilitary: 1 })).toEqual([]);
+  });
+
   it("keeps research/unknown work, exhausted capacity, fulfilled demand and pre-start work out of the tail", () => {
     const f = fixture();
     for (const queue of [
@@ -170,7 +181,7 @@ describe.each([FactionType.Tivara, FactionType.Skaduwee])("dated training queue 
     expect(proposeAiMilitaryUnits({ ...args, transition: undefined })).toEqual([]);
   });
 
-  it("does not count an observed queue effect again as accepted-but-unobserved work", () => {
+  it(`${faction}: does not count an observed queue effect again as accepted-but-unobserved work`, () => {
     const f = fixture();
     const headLease = f.state.reservations[0];
     if (!headLease) throw new Error("queue_lease_missing");

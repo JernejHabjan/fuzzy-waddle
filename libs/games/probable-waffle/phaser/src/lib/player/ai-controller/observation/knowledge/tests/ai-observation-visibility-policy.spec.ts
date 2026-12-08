@@ -5,6 +5,7 @@ import { OwnerComponent } from "../../../../../entity/components/owner-component
 import { VisionComponent } from "../../../../../entity/components/vision-component";
 import { RepresentableComponent } from "../../../../../entity/components/representable-component";
 import { AiObservationVisibilityPolicy } from "../ai-observation-visibility-policy";
+import * as gameObjectHelper from "../../../../../data/game-object-helper";
 
 function actor(owner: number, scene?: Phaser.Scene): Phaser.GameObjects.GameObject {
   const ownerComponent = Object.assign(Object.create(OwnerComponent.prototype), { getOwner: () => owner });
@@ -92,6 +93,31 @@ describe("observation AI visibility policy", () => {
 
     expect(policy.mayObserve(actor(2, captureScene))).toBe(false);
     expect(isActorVisible).not.toHaveBeenCalled();
+  });
+
+  it("admit the original contact only after it crosses owned vision range", () => {
+    const captureScene = scene("normal");
+    const contact = actor(2, captureScene);
+    let vision: VisionComponent;
+    const source = {
+      active: true,
+      scene: captureScene,
+      getData: (key: string) =>
+        key === ActorDataKey ? new ActorData(new Map([[VisionComponent, vision]]), new Map()) : undefined
+    } as unknown as Phaser.GameObjects.GameObject;
+    vision = new VisionComponent(source, { range: 5 });
+    let contactX = 6;
+    const tiles = jest.spyOn(gameObjectHelper, "getGameObjectCurrentTile").mockImplementation((object) =>
+      object === source ? { x: 0, y: 0 } : object === contact ? { x: contactX, y: 0 } : undefined
+    );
+    try {
+      const policy = new AiObservationVisibilityPolicy(captureScene, 1, { getOwnedActors: () => [source] });
+      expect(policy.mayObserve(contact)).toBe(false);
+      contactX = 5;
+      expect(policy.mayObserve(contact)).toBe(true);
+    } finally {
+      tiles.mockRestore();
+    }
   });
 
   it("requires a ground location to be within the source's full three-dimensional vision range", () => {

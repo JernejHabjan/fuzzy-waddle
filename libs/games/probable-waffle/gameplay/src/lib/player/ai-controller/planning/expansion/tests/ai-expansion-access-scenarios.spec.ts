@@ -240,6 +240,40 @@ describe("expansion placement and worker ownership", () => {
     }
   );
 
+  it("EXP-01 assigns the free builder rather than the closer worker carrying a delivery", () => {
+    const f = fixture();
+    const busy: AiObservedActor = {
+      ...f.worker,
+      actorId: "a-busy",
+      logicalPosition: { status: "known", value: { x: 19, y: 3, z: 0 }, observedTick: 600 },
+      carriedResourceAmount: 3,
+      activeOrder: { status: "known", observedTick: 600, value: {
+        orderType: OrderType.ReturnResources, targetActorId: "main"
+      } }
+    };
+    const free: AiObservedActor = { ...f.worker, actorId: "z-free" };
+    const world: AiObservation = {
+      ...f.observation,
+      actors: f.observation.actors.flatMap((actor) => actor.actorId === "worker" ? [busy, free] : [actor])
+    };
+    const choose = (observation: AiObservation) => findAiExpansionBuilder({
+      observation, state: f.state, catalog: f.catalog, objectName: ObjectNames.Sandhold,
+      position: { x: 24, y: 3, z: 0 }, accessNodeId: null
+    });
+    expect(choose(world)?.actorId).toBe("z-free");
+    const expansion = f.manager.propose(world, f.state).intents.filter((intent) => intent.kind === "construct");
+    expect(expansion).toHaveLength(1);
+    expect(expansion[0]?.builderIds).toEqual(["z-free"]);
+    const withoutFree = { ...world, actors: world.actors.filter((actor) => actor.actorId !== "z-free") };
+    expect(choose(withoutFree)).toBeUndefined();
+    expect(f.manager.propose(withoutFree, f.state).intents.filter((intent) => intent.kind === "construct")).toEqual([]);
+    const released = { ...busy, carriedResourceAmount: 0, activeOrder: {
+      status: "known" as const, observedTick: 600, value: null
+    } };
+    const available = { ...world, actors: world.actors.map((actor) => actor.actorId === "a-busy" ? released : actor) };
+    expect(choose(available)?.actorId).toBe("a-busy");
+  });
+
   it("EXP-01 declines a known blocked route instead of repeatedly assigning its builder", () => {
     const f = fixture();
     const observation: AiObservation = {

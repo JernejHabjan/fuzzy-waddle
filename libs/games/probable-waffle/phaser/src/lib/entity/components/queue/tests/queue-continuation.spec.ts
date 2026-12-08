@@ -13,6 +13,10 @@ import type { ProductionComponent } from "../../production/production-component"
 import type { ResearchComponent } from "../../research/research-component";
 import { QueueComponent } from "../queue-component";
 import { serializeActorQueueState } from "../../../../world/services/recovery/serialize-actor-queue-state";
+import { AiRecoveryManager } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/planning/recovery/ai-recovery-manager";
+import { aiDeadline } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/contracts/ai-core-types";
+import { createAiProductionPolicyFixture } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/production/ai-production-policy-fixture";
+import { createAiTestObservation } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
 
 jest.mock("../../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
 jest.mock("../../../../data/actor-component", () => ({ getActorComponent: () => undefined }));
@@ -95,6 +99,52 @@ function setup(lanes = 1) {
 }
 
 describe("shared paid-work continuation", () => {
+  it("H-03 retains one original paid queue item across the watchdog boundary until its completion callback", () => {
+    const f = setup();
+    const ai = createAiProductionPolicyFixture();
+    const queued = production("original-paid", 10250);
+    if (!queued.productionData) throw new Error("production_data_missing");
+    const item = {
+      ...queued,
+      totalTime: 10250,
+      productionData: {
+        ...queued.productionData,
+        costData: { ...queued.productionData.costData, productionTime: 10250 }
+      }
+    };
+    const manager = new AiRecoveryManager(() => ai.catalog);
+    const work = {
+      planId: "plan:paid-training" as const,
+      expectedEvidenceKinds: ["production_ready" as const],
+      lastUsefulProgress: null,
+      milestoneDeadline: aiDeadline(205),
+      blockerId: null,
+      recoveryEpisodeIds: []
+    };
+    const state = { ...ai.state, lastCommittedTick: 0, progress: [work] };
+    const observed = createAiTestObservation();
+    try {
+      f.queue.addItem(item);
+      for (let tick = 1; tick <= 205; tick++) {
+        f.tick$.next(tick);
+        if ([199, 200, 201].includes(tick)) {
+          const proposal = manager.propose({ ...observed, tick }, state);
+          expect(f.queue.allItems[0]).toBe(item);
+          expect(item.remainingTime).toBe(10250 - 50 * tick);
+          expect(proposal.statePatch?.recovery?.records.some((record) => record.planId === work.planId)).toBe(false);
+          expect(proposal.intents.some((intent) => intent.kind === "stop" || intent.kind === "concede")).toBe(false);
+          expect(f.output).not.toHaveBeenCalled();
+        }
+      }
+      expect(f.output).toHaveBeenCalledTimes(1);
+      expect(f.output).toHaveBeenCalledWith(item.productionData, item);
+      expect(f.refund).not.toHaveBeenCalled();
+      expect(f.queue.length).toBe(0);
+    } finally {
+      f.actor.emit(Phaser.GameObjects.Events.DESTROY);
+    }
+  });
+
   it("finishes restored over-time work at zero without charging another installment", async () => {
     const f = setup();
     const item = production("paid", 0);

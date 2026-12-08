@@ -31,6 +31,16 @@ describe("typed deterministic economy forecast scenarios", () => {
     expect(aiResourceForecastDeficit(stalled, forecast)).toBeGreaterThan(0);
     expect(canAffordAiEconomyCost(optimistic, { [ResourceType.Wood]: 1 })).toBe(false);
     expect(canAffordAiEconomyCost(stalled, { [ResourceType.Wood]: 1 })).toBe(false);
+    // A one-off grant is cash, not evidence that recurring delivery has resumed.
+    const granted = {
+      ...stalled,
+      resources: stalled.resources.map((entry) =>
+        entry.resourceType === ResourceType.Wood ? { ...entry, stockpile: 100 } : entry
+      )
+    };
+    expect(canAffordAiEconomyCost(granted, { [ResourceType.Wood]: 100 })).toBe(true);
+    expect(canAffordAiEconomyCost(granted, { [ResourceType.Wood]: 101 })).toBe(false);
+    expect(aiResourceForecastDeficit(granted, forecast)).toBe(350);
     const restored = proposal(0, 1000, [demand], stalled);
     expect(restored.intents).toContainEqual(
       expect.objectContaining({
@@ -42,7 +52,9 @@ describe("typed deterministic economy forecast scenarios", () => {
   });
   it("ECO-05: leaves returning and loaded workers alone and retains the final food gatherer", () => {
     const baseline = world(0, 1000);
-    const workers = baseline.actors.map((actor) => {
+    const workers = baseline.actors.filter(
+      (actor) => !actor.actorId.startsWith("worker-") || ["worker-0", "worker-1", "worker-2"].includes(actor.actorId)
+    ).map((actor) => {
       if (actor.actorId === "worker-0")
         return {
           ...actor,
@@ -126,7 +138,9 @@ describe("typed deterministic economy forecast scenarios", () => {
   });
   it("H-16: moves a confirmed empty worker beyond source capacity without inventing donor surplus", () => {
     const base = world(0, 0);
-    const actors = base.actors.map((actor) =>
+    const actors = base.actors.filter(
+      (actor) => !actor.actorId.startsWith("worker-") || ["worker-0", "worker-1", "worker-2"].includes(actor.actorId)
+    ).map((actor) =>
       actor.actorId.startsWith("worker-")
         ? {
             ...actor,
