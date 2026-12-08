@@ -32,4 +32,41 @@ describe("TriggerComponent", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("ignores a second start while the first is in progress", async () => {
+    Object.defineProperties(component, {
+      isHost: { value: true },
+      mapSelected: { value: true },
+      atLeastTwoPlayersAndDifferentTeamsSelected: { value: true },
+      isSelfHosted: { value: false }
+    });
+    let finish!: () => void;
+    const start = jest.spyOn(component as any, "start").mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    const first = component["handleStartGame"]();
+    await component["handleStartGame"]();
+    expect(start).toHaveBeenCalledTimes(1);
+    finish();
+    await first;
+    start.mockRestore();
+  });
+
+  it("requires two joined slots on different effective teams", () => {
+    const makePlayer = (team: number | undefined, joined = true) => ({
+      playerController: { data: { playerDefinition: { team, player: { joined } } } }
+    });
+    const original = gameInstanceClientServiceStub.gameInstance;
+    try {
+      gameInstanceClientServiceStub.gameInstance = { players: [makePlayer(1), makePlayer(1)] } as never;
+      expect(component["atLeastTwoPlayersAndDifferentTeamsSelected"]).toBe(false);
+      gameInstanceClientServiceStub.gameInstance = { players: [makePlayer(1), makePlayer(undefined)] } as never;
+      expect(component["atLeastTwoPlayersAndDifferentTeamsSelected"]).toBe(true);
+      gameInstanceClientServiceStub.gameInstance = { players: [makePlayer(1), makePlayer(2, false)] } as never;
+      expect(component["atLeastTwoPlayersAndDifferentTeamsSelected"]).toBe(false);
+    } finally { gameInstanceClientServiceStub.gameInstance = original; }
+  });
 });

@@ -10,6 +10,10 @@ import { infantryInnDefinition } from "../buildings/skaduwee/InfantryInn/infantr
 import { wallDefinition } from "../buildings/tivara/wall/wall.definition";
 import { watchTowerDefinition } from "../buildings/tivara/WatchTower/watch-tower.definition";
 import { stairsDefinition } from "../buildings/tivara/stairs/stairs.definition";
+import { woodenWallDefinition } from "../buildings/shared/wooden-wall/wooden-wall.definition";
+import { woodenTowerDefinition } from "../buildings/shared/wooden-tower/wooden-tower.definition";
+import { woodenStairsDefinition } from "../buildings/shared/wooden-stairs/wooden-stairs.definition";
+import { woodenGateDefinition } from "../buildings/shared/wooden-gate/wooden-gate.definition";
 import { ankGuardDefinition } from "../buildings/tivara/AnkGuard/ank-guard.definition";
 import { olivalDefinition } from "../buildings/tivara/Olival/olival.definition";
 import { sandholdDefinition } from "../buildings/tivara/Sandhold/sandhold.definition";
@@ -252,6 +256,10 @@ export const pwActorDefinitions: {
   Stairs: stairsDefinition,
   WatchTower: watchTowerDefinition,
   Wall: wallDefinition,
+  WoodenStairs: woodenStairsDefinition,
+  WoodenTower: woodenTowerDefinition,
+  WoodenWall: woodenWallDefinition,
+  WoodenGate: woodenGateDefinition,
   // Resources
   Minerals: mineralsDefinition,
   StonePile: stonePileDefinition,

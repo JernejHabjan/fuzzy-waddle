@@ -23,15 +23,21 @@ import { NavigationService } from "../../../world/services/navigation.service";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { getActorComponent } from "../../../data/actor-component";
-import { getSceneService } from "../../../world/services/scene-component-helpers";
+import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { getGameObjectBounds } from "../../../data/game-object-helper";
 import { getPlayerRelation } from "../../../data/player-relation";
+import { FogOfWarComponent } from "../../../world/tilemap/fog-of-war.component";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
-jest.mock("../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
+jest.mock("../../../world/services/scene-component-helpers", () => ({
+  getSceneComponent: jest.fn(),
+  getSceneService: jest.fn()
+}));
 jest.mock("../../../data/game-object-helper", () => ({
   onObjectReady: jest.fn((_obj: unknown, cb: () => void, ctx: unknown) => cb.call(ctx)),
   getGameObjectBounds: jest.fn(),
+  getGameObjectCurrentTile: jest.fn(() => ({ x: 0, y: 0 })),
+  getGameObjectDepth: jest.fn(() => null),
   getGameObjectLogicalTransform: jest.fn(() => ({ x: 0, y: 0 })),
   isWaterUnit: jest.fn(() => false)
 }));
@@ -48,7 +54,7 @@ jest.mock("../../../combat/phaser-projectile-factory", () => ({
 jest.mock("../../../animations/effects", () => ({
   EffectsAnims: {
     ANIM_IMPACT_10: "impact_10",
-    createAndPlayEffectAnimation: jest.fn(() => ({ setTint: jest.fn() }))
+    createAndPlayEffectAnimation: jest.fn(() => ({ setDepth: jest.fn(), setTint: jest.fn() }))
   }
 }));
 
@@ -154,6 +160,12 @@ describe("SpellCastingSystem Surströmming execution", () => {
       if (token === SimulationTickService) return tickService;
       return undefined;
     });
+    (getSceneComponent as jest.Mock).mockImplementation((_scene: unknown, token: unknown) => {
+      if (token === FogOfWarComponent) {
+        return { getTileVisibility: jest.fn(() => "visible") };
+      }
+      return undefined;
+    });
 
     (getActorComponent as jest.Mock).mockImplementation((actor: unknown, token: unknown) => {
       if (actor === caster) {
@@ -214,7 +226,9 @@ describe("SpellCastingSystem Surströmming execution", () => {
 
     expect(h.animationActorComponent.playCustomAnimation).not.toHaveBeenCalled();
     expect(h.animationActorComponent.playOrderAnimation).toHaveBeenCalledWith(OrderType.Attack, {
-      forceRestart: true
+      forceRestart: true,
+      repeat: 0,
+      returnToIdle: true
     });
     expect(h.spellComponent.startCooldown).toHaveBeenCalledWith(SpellType.Surstromming);
     expect(h.createdTweens).toHaveLength(2); // flight + spin
@@ -255,7 +269,9 @@ describe("SpellCastingSystem Surströmming execution", () => {
     h.command$.next(makeCommand("caster-1", 2, 2));
 
     expect(h.animationActorComponent.playCustomAnimation).toHaveBeenCalledWith(AnimationType.Cast, {
-      forceRestart: true
+      forceRestart: true,
+      repeat: 0,
+      returnToIdle: true
     });
     expect(h.animationActorComponent.playOrderAnimation).not.toHaveBeenCalled();
 

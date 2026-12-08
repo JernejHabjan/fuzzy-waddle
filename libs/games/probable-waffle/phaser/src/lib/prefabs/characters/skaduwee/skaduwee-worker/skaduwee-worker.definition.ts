@@ -66,7 +66,15 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
             ])
           ]),
           new ConstructableCategory("gui", "action_icons/category_defensive_buildings.png", "Defensive Structures", [
-            new ConstructableDefinition([ObjectNames.WatchTower, ObjectNames.Wall, ObjectNames.Stairs])
+            new ConstructableDefinition([
+              ObjectNames.WatchTower,
+              ObjectNames.Wall,
+              ObjectNames.Stairs,
+              ObjectNames.WoodenTower,
+              ObjectNames.WoodenWall,
+              ObjectNames.WoodenStairs,
+              ObjectNames.WoodenGate
+            ])
           ])
         ]
       )

@@ -22,8 +22,6 @@ import WallTopLeftBottomRightBottomLeft from "./WallTopLeftBottomRightBottomLeft
 import WallTopLeftTopRightBottomRight from "./WallTopLeftTopRightBottomRight";
 import WallBottomLeftBottomRightTopRight from "./WallBottomLeftBottomRightTopRight";
 import WallBottomLeftTopLeftTopRight from "./WallBottomLeftTopLeftTopRight";
-import WatchTower from "./WatchTower";
-import Stairs from "../stairs/Stairs";
 import {
   getIsometricNeighbourDirectionsByTypes,
   getNeighbourDirectionsByTypes
@@ -37,6 +35,7 @@ import type { NavigablePath } from "@fuzzy-waddle/probable-waffle-gameplay/entit
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
 import { StructureTopologyService } from "../navigation-topology.events";
+import { getStructureNeighbourTypes, registerStructureNeighbourType } from "../structure-neighbour-types";
 import {
   buildWallAccessDirections,
   buildWallOpenVisualCorners,
@@ -216,13 +215,13 @@ export default class Wall extends Phaser.GameObjects.Container {
 
   private get visualNeighborDirections(): StructureNeighborDirections {
     return toStructureNeighborDirections(
-      getIsometricNeighbourDirectionsByTypes(this, [Wall, WatchTower, Stairs], TilemapComponent.tileWidth)
+      getIsometricNeighbourDirectionsByTypes(this, getStructureNeighbourTypes(), TilemapComponent.tileWidth)
     );
   }
 
   private get elevatedNeighborDirections(): StructureNeighborDirections {
     return toStructureNeighborDirections(
-      getNeighbourDirectionsByTypes(this, [Wall, WatchTower, Stairs], TilemapComponent.tileWidth)
+      getNeighbourDirectionsByTypes(this, getStructureNeighbourTypes(), TilemapComponent.tileWidth)
     );
   }
 
@@ -439,3 +438,6 @@ const WALL_PREFAB_BY_OPEN_CORNERS: Record<WallOpenCornerSignature, WallPrefabKey
 function toOpenCornerSignature(openCorners: Record<StructureCornerKey, boolean>): WallOpenCornerSignature {
   return `${openCorners.topLeft ? 1 : 0}${openCorners.topRight ? 1 : 0}${openCorners.bottomLeft ? 1 : 0}${openCorners.bottomRight ? 1 : 0}`;
 }
+
+registerStructureNeighbourType(Wall);
+
