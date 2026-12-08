@@ -556,12 +556,12 @@ describe("AiAdaptationManager", () => {
           researches: [],
           gathers: [],
           housingCapacity: null,
-          housingCost: 1,
+          housingCost: 2,
           cargoCapacity: null,
           constructionProfile: {
             resourceCost: { [ResourceType.Wood]: 120, [ResourceType.Stone]: 80, [ResourceType.Minerals]: 60 },
             footprintRadiusTiles: 0,
-            visionRange: 8,
+            visionRange: 12,
             navigableHeight: null,
             enterHeight: null,
             exitHeight: null

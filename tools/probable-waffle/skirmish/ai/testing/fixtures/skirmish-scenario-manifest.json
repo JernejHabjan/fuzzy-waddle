@@ -328,7 +328,7 @@
       "group": "access",
       "fixture": "native/access/domain-01-no-naval-demand-solely-from-water-existence-runtime.json",
       "authoredFixture": "pure/access/coastal-demand-controls.json",
-      "drivers": ["pure", "runtime"]
+      "drivers": ["pure"]
     },
     {
       "id": "DOMAIN-02",

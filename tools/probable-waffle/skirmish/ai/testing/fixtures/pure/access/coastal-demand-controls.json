@@ -10,13 +10,17 @@
     {
       "scenarioId": "DOMAIN-01",
       "coverage": "owner_contract",
-      "setup": "Known shoreline and synthetic catalog with an owned Tivara dock and the definition-priced VikingBoat with no observed objective; matched visible coastal objective",
-      "expected": "No water-control demand or boat production solely from water; confirmed coastal evidence admits a boat",
+      "setup": "Known shoreline, real Tivara dock/boat definitions and an existing land gathering order; matched visible coastal objective",
+      "expected": "No fleet demand from water alone while real gathering extracts wood; confirmed coastal evidence admits a boat",
       "remaining": [
-        "Independent useful land work while water is irrelevant",
-        "Reconcile design naval faction/producer assumptions with both faction dock definitions and native projection before enabling a world"
+        "Historical native land-combat outcome is not shown equivalent to component gathering and remains retained for review",
+        "The component uses controlled topology and an immediate test-local resource-source callback; it does not prove a native route or delivery"
       ],
       "tests": [
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/entity/components/resource/tests/gatherer-resource-execution.spec.ts",
+          "title": "DOMAIN-01 keeps an existing land gathering duty active while irrelevant water produces no fleet"
+        },
         {
           "file": "libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/planning/adaptation/tests/ai-adaptation-manager.spec.ts",
           "title": "DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control"

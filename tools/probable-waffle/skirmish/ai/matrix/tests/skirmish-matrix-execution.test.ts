@@ -20,6 +20,17 @@ test("pure-only DBG-02 creates no browser worlds alone or alongside runtime case
   assert.deepEqual(selectedRuntimeRows([unitOnly, runtime], "pure"), []);
 });
 
+test("DOMAIN-01 selects only component work even when its historical native fixture is retained", () => {
+  const fixtureDirectory = join(workspaceRoot, "tools/probable-waffle/skirmish/ai/testing/fixtures");
+  const manifest = JSON.parse(readFileSync(join(fixtureDirectory, "skirmish-scenario-manifest.json"), "utf8"));
+  const component = manifest.rows.find((row) => row.id === "DOMAIN-01");
+  const runtime = manifest.rows.find((row) => row.id === "PRO-07");
+  assert.ok(component && runtime && component.fixture);
+  assert.deepEqual(component.drivers, ["pure"]);
+  assert.deepEqual(selectedRuntimeRows([component], "both"), []);
+  assert.deepEqual(selectedRuntimeRows([component, runtime], "both"), [runtime]);
+});
+
 test("focused runtime selection can override a mixed fixture's peer requirement", () => {
   const fixture = { recipe: { requiresMultiplayer: true } };
   assert.equal(requiresMultiplayerForRuntime([fixture], { requiresMultiplayer: false }), false);
