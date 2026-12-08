@@ -1,5 +1,5 @@
 import type { nativeScenarioContext } from "../../contracts/skirmish-ai-native-scenario-context";
-import { nativeRetainedActor, nativeWeaponHits } from "../effects/skirmish-ai-native-combat-effects";
+import { nativeAppliedWeaponHits, nativeRetainedActor } from "../effects/skirmish-ai-native-combat-effects";
 import { nativeLandingFailures, nativePaidMissionOutputs } from "../missions/skirmish-ai-native-mission-evidence";
 
 /** A useful domain effect must hit a fair, observed objective selected by the squad containing the paid unit. */
@@ -31,12 +31,12 @@ export function nativeDomainMissionTargetsActor(
   );
 }
 
-function paidMissionEffect(
+export function paidMissionEffect(
   context: ReturnType<typeof nativeScenarioContext>,
   outputs: ReturnType<typeof nativePaidMissionOutputs>,
   domain: "air" | "water"
 ): boolean {
-  const hits = nativeWeaponHits(context);
+  const hits = nativeAppliedWeaponHits(context);
   return outputs.some(({ actor, fact }) => {
     const actorId = actor.actorId;
     if (!actorId) return false;
@@ -96,7 +96,7 @@ export function evaluateNativeDomain(id: string, branch: string, context: Return
         paid.some(({ objectName }) => ships.has(objectName))
       )
         failures.push("domain_unjustified_water_purchase");
-      if (!nativeWeaponHits(context).length) failures.push("domain_negative_control_has_no_useful_land_effect");
+      if (!nativeAppliedWeaponHits(context).length) failures.push("domain_negative_control_has_no_useful_land_effect");
     } else {
       const outputs = paid.filter(({ objectName }) => ships.has(objectName));
       if (!ships.size || !outputs.length) failures.push("domain_useful_fleet_has_no_native_paid_faction_output");

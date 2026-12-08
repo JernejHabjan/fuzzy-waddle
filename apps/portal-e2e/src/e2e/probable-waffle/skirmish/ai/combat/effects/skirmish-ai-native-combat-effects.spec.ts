@@ -8,6 +8,7 @@ import { evaluateNativeSupport } from "./skirmish-ai-native-support-evaluation";
 import { evaluateNativeMissionRecovery } from "../missions/skirmish-ai-native-mission-recovery-evaluation";
 import { evaluateNativeFinish } from "../missions/skirmish-ai-native-raid-strategy-evaluation";
 import { finishCommandFixture } from "../missions/skirmish-ai-native-finish-command-fixture";
+import { paidMissionEffect } from "../access/skirmish-ai-native-domain-evaluation";
 import {
   evaluateNativeCombat,
   nativeRaidTargetRole,
@@ -759,6 +760,29 @@ it.describe("native weapon hits against building footprints", () => {
     expect(nativeAppliedWeaponHits(withApplied(2), "target")).toHaveLength(1);
     expect(nativeAppliedWeaponHits(withApplied(2), "target", 0, (tick, sequence) => tick === 10 && sequence === 1)).toHaveLength(1);
     expect(nativeAppliedWeaponHits(withApplied(2), "target", 0, (tick) => tick !== 10)).toHaveLength(0);
+  });
+
+  it("DOMAIN-02/05 requires a paid mission actor's applied domain impact", () => {
+    for (const domain of ["air", "water"] as const) {
+      const make = (appliedAmount: number, actorId = "attacker") => {
+        const base = contextFor(hitFacts("FrostForge", 1).map((fact) =>
+          fact.kind === "native_damage" && "damage" in fact
+            ? { ...fact, damage: { ...fact.damage, appliedAmount } } : fact
+        ), "FrostForge", 1);
+        return { ...base, frames: base.frames.map((frame) => ({ ...frame, tick: 10, decision: {
+          ...frame.decision, input: { ...frame.decision.input, observation: { actors: [
+            { actorId: "target", evidenceId: "target-evidence", relation: "enemy", visibility: "visible" }
+          ] } }, missionState: { squads: [
+            { role: "attack", domain, actorIds: [actorId], objectiveId: "target" }
+          ] }
+        } })) } as unknown as ReturnType<typeof nativeScenarioContext>;
+      };
+      const outputs = [{ actor: { actorId: "attacker" }, fact: { tick: 9 } }] as unknown as
+        Parameters<typeof paidMissionEffect>[1];
+      expect(paidMissionEffect(make(2), outputs, domain)).toBe(true);
+      expect(paidMissionEffect(make(0), outputs, domain)).toBe(false);
+      expect(paidMissionEffect(make(2, "unrelated"), outputs, domain)).toBe(false);
+    }
   });
 
   it("FIGHT-04 requires applied weapon damage to each distinct original overkill target", () => {
