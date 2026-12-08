@@ -1,4 +1,4 @@
-import type { ActorActionSetup } from "./ActorAction";
+import type { ActorActionSetup } from "./actor-action-setup";
 
 export interface PaginatedActorActionsResult {
   page: number;

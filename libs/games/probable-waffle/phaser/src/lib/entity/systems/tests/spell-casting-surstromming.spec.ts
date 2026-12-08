@@ -62,6 +62,7 @@ function makeCommand(actorId: string, tileX: number, tileY: number): CastSpellCo
   return {
     type: ProbableWaffleGameCommandTypes.CastSpell,
     playerNumber: 1,
+    tick: 10,
     actorIds: [actorId],
     spellType: SpellType.Surstromming,
     tileVec3: { x: tileX, y: tileY, z: 0 },

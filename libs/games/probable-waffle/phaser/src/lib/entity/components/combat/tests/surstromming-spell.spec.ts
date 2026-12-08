@@ -35,10 +35,7 @@ describe("Surströmming spell and Skaduwee unit wiring", () => {
   });
 
   it("packs the sturmstrunfung frame in the factions atlas", () => {
-    const atlasPath = path.resolve(
-      __dirname,
-      "../../../../../../assets/probable-waffle/atlas/factions.json"
-    );
+    const atlasPath = path.resolve(__dirname, "../../../../../assets/probable-waffle/atlas/factions.json");
     const atlas = JSON.parse(fs.readFileSync(atlasPath, "utf8")) as {
       textures: Array<{ frames: Array<{ filename: string }> }>;
     };

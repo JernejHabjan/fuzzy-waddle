@@ -1,10 +1,16 @@
-import type { ActorActionSetup } from "../ActorAction";
+import type { ActorActionSetup } from "../actor-action-setup";
 import { createActionSetupCollector, paginateActorActions } from "../actor-action-pagination";
 
 function makeAction(title: string): ActorActionSetup {
   return {
     visible: true,
-    tooltipInfo: { title, description: title }
+    tooltipInfo: {
+      title,
+      description: title,
+      iconKey: "gui",
+      iconFrame: "action_icons/hand.png",
+      iconOrigin: { x: 0.5, y: 0.5 }
+    }
   };
 }
 
