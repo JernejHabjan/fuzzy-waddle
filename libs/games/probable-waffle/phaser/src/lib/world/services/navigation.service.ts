@@ -62,17 +62,30 @@ export class NavigationService {
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.heightGraph = new NavigationHeightGraph(scene, tilemap, this.DEBUG_CLICK_INFO);
     this.groundPaths = new GroundNavigationPathfinder(
-      this.heightGraph, this.DEBUG, (path) => this.drawDebugPath(path), this.provenance
+      this.heightGraph,
+      this.DEBUG,
+      (path) => this.drawDebugPath(path),
+      this.provenance
     );
     this.objectGrid = new NavigationObjectGrid(scene, tilemap, this.DEBUG);
     this.selection = new NavigationTileSelection(
-      tilemap, this, () => this.easyStarNavigationGrid, this.waterNavHelper,
-      () => this.randomService, () => this.actorIndex,
+      tilemap,
+      this,
+      () => this.easyStarNavigationGrid,
+      this.waterNavHelper,
+      () => this.randomService,
+      () => this.actorIndex,
       (from, to, terrain) => this.findPathForTerrain(from, to, terrain)
     );
     this.objectRoutes = new NavigationObjectRoutes(
-      scene, tilemap, this, this.selection, this.heightGraph, (actor) => this.getUnitTerrainType(actor),
-      (from, to, terrain) => this.findPathForTerrain(from, to, terrain), this.DEBUG_OBJECT_TARGET_PATHS
+      scene,
+      tilemap,
+      this,
+      this.selection,
+      this.heightGraph,
+      (actor) => this.getUnitTerrainType(actor),
+      (from, to, terrain) => this.findPathForTerrain(from, to, terrain),
+      this.DEBUG_OBJECT_TARGET_PATHS
     );
     onSceneInitialized(scene, this.initNavigationService, this);
   }
@@ -299,7 +312,11 @@ export class NavigationService {
     destinationGameObject: Phaser.GameObjects.GameObject,
     radiusTiles?: number
   ): Vector2Simple | undefined {
-    return this.objectRoutes.closestNavigableTileBetweenGameObjectsInRadius(gameObject, destinationGameObject, radiusTiles);
+    return this.objectRoutes.closestNavigableTileBetweenGameObjectsInRadius(
+      gameObject,
+      destinationGameObject,
+      radiusTiles
+    );
   }
 
   /** Reads the MovementTerrainType from a gameObject's ActorTranslateComponent definition. */
@@ -364,7 +381,11 @@ export class NavigationService {
     targetGameObject: Phaser.GameObjects.GameObject,
     radiusTiles?: number
   ): Promise<Vector2Simple[] | null> {
-    return this.objectRoutes.findAndUseNavigablePathBetweenGameObjectsWithRadius(gameObject, targetGameObject, radiusTiles);
+    return this.objectRoutes.findAndUseNavigablePathBetweenGameObjectsWithRadius(
+      gameObject,
+      targetGameObject,
+      radiusTiles
+    );
   }
 
   isWithinGridBounds(tile: Vector2Simple, terrainType: MovementTerrainType = MovementTerrainType.Ground): boolean {
