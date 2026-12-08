@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { compactOutput, validateCommandResult } from "./command-contracts.mjs";
 import { findIssuePlan, inspectRepository } from "./repository-inspection.mjs";
 import { executeVerification } from "./verification-execution.mjs";
-import { compareMeasurements } from "./metrics-report.mjs";
 import { selectVerification } from "./verification-selection.mjs";
 import { triageVerification } from "./verification-triage.mjs";
 
@@ -35,21 +34,13 @@ const commands = {
     id: "triage",
     description: "Summarize a retained verification report without replaying it.",
     selection: { requireConfiguredWork: true, required: ["reports"] }
-  },
-  metrics: {
-    schemaVersion: 1,
-    id: "metrics",
-    description: "Compare compatible measured workflow reports and rank evidence-backed bottlenecks.",
-    selection: { requireConfiguredWork: true, required: ["reports"] }
   }
 };
 
 export function parseArguments(tokens) {
   const options = {
     adapter: "generic",
-    after: null,
     base: null,
-    before: null,
     command: null,
     execute: false,
     issue: null,
@@ -62,10 +53,8 @@ export function parseArguments(tokens) {
     const token = tokens[index];
     if (token === "--") continue;
     if (token === "--help") options.help = true;
-    else if (token === "--after") options.after = requiredValue(tokens[++index], "after");
     else if (token === "--adapter") options.adapter = requiredValue(tokens[++index], "adapter");
     else if (token === "--base") options.base = requiredValue(tokens[++index], "base");
-    else if (token === "--before") options.before = requiredValue(tokens[++index], "before");
     else if (token === "--execute") options.execute = true;
     else if (token === "--changed")
       options.verificationMode = selectVerificationMode(options.verificationMode, "changed");
@@ -83,17 +72,13 @@ export function parseArguments(tokens) {
   if (options.command !== "context" && options.issue !== null) throw new Error("unexpected_issue");
   if (options.command === "triage" && options.report === null) throw new Error("missing_triage_report");
   if (options.command !== "triage" && options.report !== null) throw new Error("unexpected_triage_report");
-  if (options.command === "metrics" && (options.before === null || options.after === null))
-    throw new Error("missing_metrics_report");
-  if (options.command !== "metrics" && (options.before !== null || options.after !== null))
-    throw new Error("unexpected_metrics_report");
   if (
     options.command !== "verify" &&
     (options.base !== null || options.targetBranch !== null || options.verificationMode !== null)
   )
     throw new Error("unexpected_verification_option");
   if (options.command === "verify" && !options.verificationMode) throw new Error("missing_verification_mode");
-  if (!["verify", "triage", "metrics"].includes(options.command) && options.adapter !== "generic")
+  if (!["verify", "triage"].includes(options.command) && options.adapter !== "generic")
     throw new Error("unexpected_adapter");
   if (options.command !== "verify" && options.execute)
     throw new Error("unexpected_execution_request");
@@ -108,14 +93,12 @@ export function runAgentCommand(
     resolvePlan = findIssuePlan,
     select = selectVerification,
     executeSelection = executeVerification,
-    triage = triageVerification,
-    metrics = compareMeasurements
+    triage = triageVerification
   } = {}
 ) {
   const inspection = inspect(root);
   const plan = options.command === "context" ? resolvePlan(root, Number(options.issue)) : null;
   const triageResult = options.command === "triage" ? triage(root, options.report) : null;
-  const metricsResult = options.command === "metrics" ? metrics(root, options.before, options.after) : null;
   const selection =
     options.command === "verify"
       ? select(root, {
@@ -125,7 +108,7 @@ export function runAgentCommand(
           mode: options.verificationMode,
           targetBranch: options.targetBranch
         })
-      : (metricsResult ?? triageResult ?? standardSelection(inspection, plan, options));
+      : (triageResult ?? standardSelection(inspection, plan, options));
   const execution =
     options.command === "verify" && options.execute
       ? executeSelection(root, selection, inspection.provenance)
@@ -136,7 +119,7 @@ export function runAgentCommand(
     schemaVersion: 1,
     commandId: options.command,
     adapterId: options.adapter,
-    status: execution?.status ?? metricsResult?.status ?? "passed",
+    status: execution?.status ?? "passed",
     provenance: inspection.provenance,
     selection,
     output: { summary: output.text, truncated: output.truncated }
@@ -201,12 +184,6 @@ function summarize(options, inspection, plan, selection, execution) {
     if (selection.failedCheck)
       lines.push(`CAUSE check=${selection.failedCheck} exit=${selection.exitCode} replay=${selection.replay}`);
     else lines.push("CAUSE none; retained execution passed");
-  } else if (command === "metrics") {
-    lines.push(
-      `METRICS quality=${selection.quality.status} wallDelta=${selection.comparison.wallMilliseconds.delta}`,
-      `CACHE hits=${selection.cache.after.hitCount} misses=${selection.cache.after.missCount} observed=${selection.cache.after.observedCommands}`,
-      `NEXT inspect owner=${selection.bottlenecks[0]?.owner ?? "none"} before changing tools`
-    );
   } else if (plan)
     lines.push(`ISSUE plan=${plan}`, `NEXT pnpm agent:doctor && pnpm agent:context -- --issue ${options.issue}`);
   else lines.push("NEXT pnpm agent:context -- --issue <number>");
@@ -233,7 +210,6 @@ function helpText() {
     "  node tools/agent/run-agent-command.mjs verify --changed|--required [--base BRANCH]",
     "    [--target-branch BRANCH] [--adapter ID] [--execute] [--output PATH]",
     "  node tools/agent/run-agent-command.mjs triage --report PATH [--adapter ID] [--output PATH]",
-    "  node tools/agent/run-agent-command.mjs metrics --before PATH --after PATH [--adapter ID] [--output PATH]",
     ""
   ].join("\n");
 }

@@ -14,7 +14,7 @@ const inspection = {
     {
       id: "generic",
       schemaVersion: 1,
-      commands: ["doctor", "context", "verify", "triage", "metrics"],
+      commands: ["doctor", "context", "verify", "triage"],
       metadata: {}
     }
   ]

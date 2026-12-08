@@ -12,8 +12,7 @@
         "doctor",
         "context",
         "verify",
-        "triage",
-        "metrics"
+        "triage"
       ],
       "metadata": {
         "sourcePaths": [
@@ -29,8 +28,7 @@
         "doctor",
         "context",
         "verify",
-        "triage",
-        "metrics"
+        "triage"
       ],
       "metadata": {
         "project": "portal-e2e",

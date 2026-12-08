@@ -38,8 +38,6 @@
     "agent:verify": "node tools/agent/run-agent-command.mjs verify",
     "agent:triage": "node tools/agent/run-agent-command.mjs triage",
     "agent:process": "node tools/agent/run-agent-process.mjs",
-    "agent:measure": "node tools/agent/measure-workflows.mjs",
-    "agent:metrics": "node tools/agent/run-agent-command.mjs metrics",
     "agent:tools:test": "node --test tools/agent/*.test.mjs",
     "affected": "nx affected",
     "affected:apps": "nx affected:apps",

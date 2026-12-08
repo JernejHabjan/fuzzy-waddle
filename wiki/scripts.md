@@ -81,8 +81,6 @@ This page describes command definitions; it is not evidence that every command h
 | `agent:verify`     | Select project-aware checks with `--changed` or `--required`; add `--execute` to run them and retain logs.                                                              |
 | `agent:triage`     | Summarize a retained verification report using `--report <path>` without rerunning checks.                                                                              |
 | `agent:process`    | Start, inspect or stop an adapter-owned persistent process using `--adapter <id> --action start\|status\|stop`.                                                         |
-| `agent:measure`    | Measure configured repository workflows and write measurement reports; selected workloads may execute commands. Use `--help` for selection options.                     |
-| `agent:metrics`    | Compare compatible workflow measurement reports using `--before <path> --after <path>` and rank measured bottlenecks.                                                   |
 | `agent:tools:test` | Run the generic agent tooling Node tests.                                                                                                                               |
 
 ## Nx affected operations
