@@ -110,6 +110,43 @@ function world(tick: number, queuedItemCount: number): AiObservation {
 }
 
 describe("adaptation queue commitments", () => {
+  it("C-01 retains an older queued unit while both factions propose a compatible air counter", () => {
+    for (const [faction, producer, oldUnit, counter] of [
+      [FactionType.Tivara, ObjectNames.AnkGuard, ObjectNames.TivaraMacemanMale, ObjectNames.TivaraSlingshotFemale],
+      [FactionType.Skaduwee, ObjectNames.InfantryInn, ObjectNames.SkaduweeWarriorMale, ObjectNames.SkaduweeRangedFemale]
+    ] as const) {
+      const localCatalog: AiCapabilityCatalog = { ...catalog, entries: catalog.entries.map((entry) =>
+        entry.capabilityId === "producer"
+          ? { ...entry, sourceObjectName: producer, produces: [counter] }
+          : { ...entry, sourceObjectName: counter }
+      ) };
+      const localWorld = (tick: number): AiObservation => {
+        const base = world(tick, 1);
+        return { ...base, faction, actors: base.actors.map((member) => member.actorId !== "main" ? member : {
+          ...member, objectName: producer, queue: { status: "known" as const, observedTick: tick, value: {
+            capacity: 4, occupied: 1, itemIds: ["old-paid"], items: [{
+              itemId: "old-paid", kind: "production" as const, objectName: oldUnit, researchType: null
+            }]
+          } }
+        }) };
+      };
+      const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+      const initial = createAiBrainState({ playerNumber: 1, faction, profile, tick: 0, archetypeId: "opening:1:balanced" });
+      const manager = new AiAdaptationManager(profile, () => localCatalog);
+      const first = manager.propose(localWorld(100), initial);
+      if (!first.statePatch?.adaptation) throw new Error("adaptation_patch_missing");
+      const selectedWorld = localWorld(140);
+      const result = manager.propose(selectedWorld, {
+        ...initial, economyProduction: { ...initial.economyProduction, adaptation: first.statePatch.adaptation }
+      });
+      expect(result.intents).toContainEqual(expect.objectContaining({ kind: "produce", objectName: counter }));
+      expect(result.intents.some((intent) => intent.kind === "cancel")).toBe(false);
+      expect(selectedWorld.actors.find((member) => member.actorId === "main")?.queue).toMatchObject({
+        status: "known", value: { itemIds: ["old-paid"] }
+      });
+    }
+  });
+
   it.each(["gone", "last_seen"] as const)(
     "stops requesting counters when a confirmed air threat is %s without cancelling paid units",
     (visibility) => {

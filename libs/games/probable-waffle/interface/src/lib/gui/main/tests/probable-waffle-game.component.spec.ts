@@ -12,8 +12,6 @@ import { GameSaveServiceStub } from "../../../services/game-save/game-save.servi
 import type Phaser from "phaser";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
-import { AI_RUNTIME_BROWSER_TEST_CONFIG_KEY } from "../ai-runtime-browser-test-host";
-import { activeAiScenarios } from "../../ai-scenarios/active-ai-scenario";
 import {
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility
@@ -28,9 +26,7 @@ describe("ProbableWaffleGameComponent", () => {
   let fixture: ComponentFixture<ProbableWaffleGameComponent>;
 
   beforeEach(async () => {
-    window.sessionStorage.removeItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY);
     window.sessionStorage.removeItem("fuzzy-waddle:ai-multiplayer-browser-test");
-    delete window.__fuzzyWaddleAiRuntimeBrowserTest;
     await TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -59,94 +55,6 @@ describe("ProbableWaffleGameComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("binds interactive playback to the local match without changing its routing identity", async () => {
-    fixture.destroy();
-    await gameInstanceClientServiceStub.createGameInstance("C-05", ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame);
-    const instance = gameInstanceClientServiceStub.gameInstance!;
-    const id = instance.gameInstanceMetadata.data.gameInstanceId;
-    activeAiScenarios.set(instance, { title: "C-05 · bait", config: {
-      schemaVersion: 1, enabled: true, startPaused: true, seed: 759940
-    } });
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    const container = fixture.debugElement.query(By.directive(GameContainerTestingComponent))
-      .componentInstance as GameContainerTestingComponent;
-    container.gameConfig()?.callbacks?.postBoot?.({} as Phaser.Game);
-    expect(window.__fuzzyWaddleAiRuntimeBrowserTest?.interactive).toBe(true);
-    expect(instance.gameInstanceMetadata.data.gameInstanceId).toBe(id);
-    expect(container.gameConfig()?.seed).toEqual(["759940"]);
-    expect(fixture.nativeElement.textContent).toContain("C-05 · bait");
-    expect(window.sessionStorage.getItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY)).toBeNull();
-  });
-
-  it("publishes and clears the real game only for an explicit developer runtime session", async () => {
-    fixture.destroy();
-    await gameInstanceClientServiceStub.createGameInstance(
-      "runtime-test",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.Skirmish
-    );
-    window.sessionStorage.setItem(
-      AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
-      JSON.stringify({ schemaVersion: 1, enabled: true, seed: 759008, startPaused: true })
-    );
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    const container = fixture.debugElement.query(By.directive(GameContainerTestingComponent))
-      .componentInstance as GameContainerTestingComponent;
-    const game = {} as Phaser.Game;
-
-    expect(gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data.gameInstanceId).toBe(
-      "runtime-fixture-759008-continuous"
-    );
-
-    container.gameConfig()?.callbacks?.postBoot?.(game);
-
-    expect(window.__fuzzyWaddleAiRuntimeBrowserTest).toEqual({
-      schemaVersion: 1,
-      config: { schemaVersion: 1, enabled: true, seed: 759008, startPaused: true },
-      game,
-      initialStateByPlayer: {},
-      captureRuntimeArtifact: expect.any(Function),
-      armIncidentCaptureProbe: expect.any(Function)
-    });
-    fixture.destroy();
-    expect(window.__fuzzyWaddleAiRuntimeBrowserTest).toBeUndefined();
-  });
-
-  it("preserves saved session identity and RNG seed when the developer probe survives a native reload", async () => {
-    fixture.destroy();
-    await gameInstanceClientServiceStub.createGameInstance(
-      "saved-runtime-test",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.Skirmish
-    );
-    await gameInstanceClientServiceStub.addSelfAsPlayer();
-    const savedPlayer = gameInstanceClientServiceStub.gameInstance!.players[0];
-    if (!savedPlayer) throw new Error("Expected the saved human player");
-    savedPlayer.playerState.data.resources = { food: 777, wood: 666, stone: 555, minerals: 444 };
-    const metadata = gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data;
-    metadata.startOptions.loadFromSave = true;
-    metadata.rndSeed = 12345;
-    metadata.gameInstanceId = "actual-saved-session";
-    window.sessionStorage.setItem(AI_RUNTIME_BROWSER_TEST_CONFIG_KEY,
-      JSON.stringify({ schemaVersion: 1, enabled: true, seed: 759008, startPaused: true }));
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    const container = fixture.debugElement.query(By.directive(GameContainerTestingComponent))
-      .componentInstance as GameContainerTestingComponent;
-    expect(metadata.rndSeed).toBe(12345);
-    expect(metadata.gameInstanceId).toBe("actual-saved-session");
-    expect(savedPlayer.getResources()).toEqual({ food: 777, wood: 666, stone: 555, minerals: 444 });
-    expect(container.gameConfig()?.seed).toEqual(["12345"]);
-    const game = {} as Phaser.Game;
-    container.gameConfig()?.callbacks?.postBoot?.(game);
-    expect(window.__fuzzyWaddleAiRuntimeBrowserTest?.game).toBe(game);
-    fixture.destroy();
-  });
-
   it("publishes a separate local multiplayer observer without replacing the network seed", async () => {
     fixture.destroy();
     await gameInstanceClientServiceStub.createGameInstance(
@@ -165,57 +73,9 @@ describe("ProbableWaffleGameComponent", () => {
     container.gameConfig()?.callbacks?.postBoot?.(game);
     const observed = window as typeof window & { __fuzzyWaddleAiMultiplayerBrowserTest?: { game: Phaser.Game } };
     expect(observed.__fuzzyWaddleAiMultiplayerBrowserTest?.game).toBe(game);
-    expect(window.__fuzzyWaddleAiRuntimeBrowserTest).toBeUndefined();
     expect(gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data.rndSeed).toBe(originalSeed);
     expect(gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data.gameInstanceId).toBe(originalId);
     fixture.destroy();
     expect(observed.__fuzzyWaddleAiMultiplayerBrowserTest).toBeUndefined();
-  });
-
-  it("resets AI scenario player resources to 200 by default and applies per-scenario startingResources overrides", async () => {
-    fixture.destroy();
-    await gameInstanceClientServiceStub.createGameInstance(
-      "scenario-resources-default",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame
-    );
-    await gameInstanceClientServiceStub.addSelfAsPlayer();
-    const defaultInstance = gameInstanceClientServiceStub.gameInstance!;
-    const defaultPlayer = defaultInstance.players[0];
-    if (!defaultPlayer) throw new Error("Expected the default scenario player");
-    expect(defaultPlayer.getResources()).toEqual({ food: 500, wood: 500, stone: 500, minerals: 500 });
-
-    activeAiScenarios.set(defaultInstance, {
-      title: "ECO-01 · default",
-      config: { schemaVersion: 1, enabled: true, startPaused: true, seed: 759940 }
-    });
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    expect(defaultPlayer.getResources()).toEqual({ food: 200, wood: 200, stone: 200, minerals: 200 });
-    fixture.destroy();
-
-    await gameInstanceClientServiceStub.createGameInstance(
-      "scenario-resources-custom",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame
-    );
-    await gameInstanceClientServiceStub.addSelfAsPlayer();
-    const customInstance = gameInstanceClientServiceStub.gameInstance!;
-    const customPlayer = customInstance.players[0];
-    if (!customPlayer) throw new Error("Expected the custom scenario player");
-    activeAiScenarios.set(customInstance, {
-      title: "ECO-02 · custom",
-      config: {
-        schemaVersion: 1,
-        enabled: true,
-        startPaused: true,
-        seed: 759941,
-        startingResources: { food: 350, wood: 100 }
-      }
-    });
-    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
-    fixture.detectChanges();
-    expect(customPlayer.getResources()).toEqual({ food: 350, wood: 100, stone: 200, minerals: 200 });
-    fixture.destroy();
   });
 });

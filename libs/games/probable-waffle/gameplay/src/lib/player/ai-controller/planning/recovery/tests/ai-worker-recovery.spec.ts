@@ -110,6 +110,15 @@ function result(
 }
 
 describe("worker economy replacement", () => {
+  it("ECO-08: proposes funded workforce growth beyond six and counts queued growth once", () => {
+    const growth = result(6, 200, [], 8);
+    expect(growth.demand).toMatchObject({ desired: 8, satisfiedActorIds: expect.arrayContaining(["worker-0"]) });
+    expect(growth.intent).toMatchObject({ kind: "produce", producerId: "home", objectName: ObjectNames.TivaraWorker });
+    expect(growth.intent?.claims).toContainEqual(
+      expect.objectContaining({ kind: "resource", resourceType: ResourceType.Food, amount: 50 })
+    );
+    expect(result(6, 200, ["queued-1", "queued-2"], 8).intent).toBeNull();
+  });
   it("saves one reinforcement cost before optional growth, while keeping the survival floor and funded growth", () => {
     expect(result(8, 100, [], 10, { [ResourceType.Food]: 100 }).intent).toBeNull();
     expect(result(6, 50, [], 10, { [ResourceType.Food]: 100 }).intent?.kind).toBe("produce");

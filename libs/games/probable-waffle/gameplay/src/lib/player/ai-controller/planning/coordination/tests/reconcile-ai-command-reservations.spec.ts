@@ -53,4 +53,52 @@ describe("reconcileAiCommandReservations", () => {
 
     expect(reconcileAiCommandReservations(stillOwned, [outcome("failed", 88)])).toEqual([]);
   });
+
+  it("transitions and releases stage14 adaptation bundles whose claimId starts with claim:", () => {
+    const stage14Reservations: AiReservation[] = [
+      {
+        claimId: "claim:stage14:research:1:0" as AiReservation["claimId"],
+        subjectKey: "production:sim-b077bc1e:0",
+        ownerPlanId: "plan:opening" as AiReservation["ownerPlanId"],
+        state: { kind: "provisional", expiresAt: aiDeadline(204) },
+        prerequisites: [],
+        createdTick: 4
+      },
+      {
+        claimId: "claim:stage14:research:1:0:food" as AiReservation["claimId"],
+        subjectKey: "resource:food",
+        ownerPlanId: "plan:opening" as AiReservation["ownerPlanId"],
+        state: { kind: "provisional", expiresAt: aiDeadline(204) },
+        prerequisites: [],
+        createdTick: 4
+      },
+      {
+        claimId: "claim:stage14:research:1:0:effect" as AiReservation["claimId"],
+        subjectKey: "effect:effect:stage14:research:1:0",
+        ownerPlanId: "plan:opening" as AiReservation["ownerPlanId"],
+        state: { kind: "provisional", expiresAt: aiDeadline(204) },
+        prerequisites: [],
+        createdTick: 4
+      }
+    ];
+    const stage14Outcome = (kind: AiCommandOutcome["kind"], tick: number): AiCommandOutcome =>
+      ({
+        ...outcome(kind, tick),
+        identity: {
+          ...outcome(kind, tick).identity,
+          commandId: "command:research-1" as AiCommandOutcome["identity"]["commandId"],
+          effectId: "stage14:research:1:0" as AiCommandOutcome["identity"]["effectId"],
+          intentId: "stage14:research:1:0" as AiCommandOutcome["identity"]["intentId"]
+        }
+      }) as AiCommandOutcome;
+
+    const dispatched = reconcileAiCommandReservations(stage14Reservations, [stage14Outcome("dispatched", 4)]);
+    expect(dispatched.map((reservation) => reservation.state)).toEqual([
+      { kind: "dispatched", commandId: "command:research-1" },
+      { kind: "dispatched", commandId: "command:research-1" },
+      { kind: "dispatched", commandId: "command:research-1" }
+    ]);
+
+    expect(reconcileAiCommandReservations(dispatched, [stage14Outcome("completed", 23)])).toEqual([]);
+  });
 });

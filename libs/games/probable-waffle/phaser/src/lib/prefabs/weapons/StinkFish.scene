@@ -1,0 +1,36 @@
+{
+    "id": "e8d47b52-6b3f-4b2c-9a61-4d58f3d29c71",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 16,
+        "borderHeight": 16
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "b42c9c87-1d7e-4821-8f3e-50c3f7a42b19",
+            "label": "weapons_sturmstrunfung_png",
+            "texture": {
+                "key": "factions",
+                "frame": "weapons/sturmstrunfung/sturmstrunfung.png"
+            },
+            "x": 8,
+            "y": 8
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}
