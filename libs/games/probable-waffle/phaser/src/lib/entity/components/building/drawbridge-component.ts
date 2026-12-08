@@ -5,10 +5,15 @@ import type {
   DrawbridgeComponentData,
   DrawbridgeSide,
   GateOrientation,
-  GateState
+  GateState,
+  ObjectNames
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { DrawbridgeDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-definition";
-import { resolveDrawbridgeFrameIndex } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-attachment";
+import {
+  findDrawbridgeSlotAtTile,
+  resolveDrawbridgeFrameIndex
+} from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-attachment";
+import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { getActorSystem } from "../../../data/actor-system";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
@@ -27,6 +32,7 @@ import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
 import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
+import { OwnerComponent } from "../owner-component";
 import { NavigableComponent } from "../movement/navigable-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
@@ -149,8 +155,11 @@ export class DrawbridgeComponent {
   private onSimulationTick(): void {
     if (this.destroyed || !isGameObjectActiveInActiveScene(this.gameObject)) return;
 
-    if (this.gateActorId && !this.attachedGate) {
+    if (!this.attachedGate && (this.gateActorId || !!getActorComponent(this.gameObject, ConstructionSiteComponent))) {
       this.tryBindToGate();
+      if (this.attachedGate) {
+        this.syncFromGateState(true);
+      }
     }
 
     const gateComponent = this.getAttachedGateComponent();
@@ -163,7 +172,11 @@ export class DrawbridgeComponent {
   }
 
   private tryBindToGate(): void {
-    if (!this.gateActorId || this.attachedGate || !this.gameObject.scene) return;
+    if (this.attachedGate || !this.gameObject.scene) return;
+    if (!this.gateActorId) {
+      this.tryAutoDiscoverAdjacentGate();
+    }
+    if (!this.gateActorId) return;
     const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
     const gate = actorIndex?.getActorById(this.gateActorId);
     if (!gate || !gate.active) return;
@@ -177,6 +190,51 @@ export class DrawbridgeComponent {
     gate.on(GateComponent.StateChangedEvent, this.handleGateStateChanged, this);
     gate.once(HealthComponent.KilledEvent, this.handleAttachedGateDestroyed, this);
     gate.once(Phaser.GameObjects.Events.DESTROY, this.handleAttachedGateDestroyed, this);
+  }
+
+  /**
+   * Resolves the adjacent StoneGate automatically for pre-placed scene drawbridges
+   * that were authored in Phaser Editor without an explicit CONSTRUCT command.
+   * Skips unplaced BuildingCursor previews (which lack ConstructionSiteComponent).
+   */
+  private tryAutoDiscoverAdjacentGate(): void {
+    if (!this.gameObject.scene) return;
+    if (!getActorComponent(this.gameObject, ConstructionSiteComponent)) return;
+
+    const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+    const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
+    if (!tilemap || !actorIndex || typeof actorIndex.getAllIdActors !== "function") return;
+
+    const bridgeTile = getCenterTileCoordUnderObject(tilemap, this.gameObject);
+    if (!bridgeTile) return;
+
+    const selfOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    const allowedGateNames = this.drawbridgeDefinition.allowedGateNames;
+
+    for (const actor of actorIndex.getAllIdActors()) {
+      if (actor === this.gameObject || !actor.active) continue;
+      if (getActorComponent(actor, HealthComponent)?.killed) continue;
+      if (allowedGateNames.length > 0 && !allowedGateNames.includes(actor.name as ObjectNames)) continue;
+      if (selfOwner !== undefined) {
+        const gateOwner = getActorComponent(actor, OwnerComponent)?.getOwner();
+        if (gateOwner !== undefined && gateOwner !== selfOwner) continue;
+      }
+
+      const gateComponent = getActorComponent(actor, GateComponent);
+      const gateId = getActorComponent(actor, IdComponent)?.id;
+      if (!gateComponent || !gateId) continue;
+
+      const gateTile = getCenterTileCoordUnderObject(tilemap, actor);
+      if (!gateTile) continue;
+
+      const slot = findDrawbridgeSlotAtTile(gateTile, gateComponent.getOrientation(), bridgeTile);
+      if (!slot) continue;
+
+      this.gateActorId = gateId;
+      this.side = slot.side;
+      this.orientation = slot.orientation;
+      return;
+    }
   }
 
   private unbindFromGate(): void {

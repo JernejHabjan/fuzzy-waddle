@@ -1,15 +1,19 @@
 import Phaser from "phaser";
 import { Subject } from "rxjs";
-import type { GateState } from "@fuzzy-waddle/probable-waffle-protocol";
+import { type GateState, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { DrawbridgeComponent } from "./drawbridge-component";
 import { GateComponent } from "./gate-component";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
+import { OwnerComponent } from "../owner-component";
 import { NavigableComponent } from "../movement/navigable-component";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { NavigationService } from "../../../world/services/navigation.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
+import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
+import * as tileUnderObject from "../../../library/tile-under-object";
 import * as gameObjectHelper from "../../../data/game-object-helper";
 import * as services from "../../../world/services/scene-component-helpers";
 
@@ -165,5 +169,72 @@ describe("DrawbridgeComponent", () => {
 
     gateActor.emit(HealthComponent.KilledEvent);
     expect(killActor).toHaveBeenCalledTimes(1);
+  });
+
+  it("auto-discovers an adjacent StoneGate when pre-placed in a map scene without gateActorId", () => {
+    const sceneEvents = new Phaser.Events.EventEmitter();
+    const scene = {
+      events: sceneEvents,
+      sys: { isActive: () => true },
+      scene: { scene: {}, isActive: () => true }
+    } as unknown as Phaser.Scene;
+
+    const gateActor = createEventActor(
+      scene,
+      new Map<unknown, unknown>([
+        [IdComponent, { id: "stone-gate-1" }],
+        [OwnerComponent, { getOwner: () => 1 }],
+        [
+          GateComponent,
+          {
+            getOrientation: () => "bottomRight",
+            getState: () => "open",
+            getTransitionProgress: () => 0,
+            isPassable: () => true
+          }
+        ],
+        [HealthComponent, { killed: false }]
+      ])
+    );
+    gateActor.name = ObjectNames.StoneGate;
+
+    const setActive = jest.fn();
+    const bridgeActor = createEventActor(
+      scene,
+      new Map<unknown, unknown>([
+        [OwnerComponent, { getOwner: () => 1 }],
+        [ConstructionSiteComponent, { isFinished: true }],
+        [NavigableComponent, { setActive }],
+        [HealthComponent, { killed: false, killActor: jest.fn() }]
+      ])
+    );
+
+    jest.spyOn(services, "getSceneComponent").mockImplementation((_s, comp) =>
+      comp === TilemapComponent ? ({ tilemap: {} } as never) : undefined
+    );
+    jest.spyOn(services, "getSceneService").mockImplementation((_s, svc) => {
+      if (svc === ActorIndexSystem) {
+        return {
+          getAllIdActors: () => [gateActor, bridgeActor],
+          getActorById: (id: string) => (id === "stone-gate-1" ? gateActor : undefined)
+        } as never;
+      }
+      return undefined;
+    });
+    jest
+      .spyOn(tileUnderObject, "getCenterTileCoordUnderObject")
+      .mockImplementation((_tm, actor) => (actor === gateActor ? { x: 16, y: 18 } : { x: 17, y: 18 }));
+
+    const drawbridge = new DrawbridgeComponent(bridgeActor, {
+      allowedGateNames: [ObjectNames.StoneGate],
+      snapRadiusTiles: 2
+    });
+    sceneEvents.emit("scene-awake");
+
+    expect(drawbridge.getGateActorId()).toBe("stone-gate-1");
+    expect(drawbridge.getSide()).toBe("front");
+    expect(drawbridge.getOrientation()).toBe("bottomRight");
+    expect(drawbridge.isLoweredPassable()).toBe(true);
+    expect(setActive).toHaveBeenLastCalledWith(true);
   });
 });

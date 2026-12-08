@@ -83,7 +83,7 @@ export class NavigationService {
 
     this.extractTilemapGrid();
 
-    this.updateNavigation();
+    this.updateNavigation(false);
 
     // DEBUG: Bind click listener to print conditional directions and heightMapGrid info
     if (this.DEBUG_CLICK_INFO && !environment.production) {
@@ -266,12 +266,14 @@ export class NavigationService {
     this.waterNavHelper.setup(data);
   }
 
-  private throttleUpdateNavigation = throttleWithTrailing(this.updateNavigation.bind(this), 100);
+  private throttleUpdateNavigation = throttleWithTrailing(() => this.updateNavigation(true), 100);
 
-  private updateNavigation() {
+  private updateNavigation(refreshTilemap = true) {
     this.provenance.beginRebuild();
     try {
-      this.refreshTilemapGridIfAvailable();
+      if (refreshTilemap) {
+        this.refreshTilemapGridIfAvailable();
+      }
       this.setup();
       // Clear both the distance cache and path cache when navigation grid changes
       DistanceHelper.clearNavigationCache();
