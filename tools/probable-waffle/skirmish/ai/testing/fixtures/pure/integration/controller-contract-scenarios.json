@@ -88,11 +88,15 @@
       "coverage": "owner_contract",
       "setup": "Repeated and remembered enemy observations",
       "expected": "Decay memory and avoid treating a remembered contact as a fresh sighting",
-      "remaining": ["Native long-absence composition search and forbidden hidden-field perturbations"],
+      "remaining": ["Native long-absence composition search and hidden-field perturbations through full production topology and catalog"],
       "tests": [
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pipeline.spec.ts",
           "title": "SCOUT-02 retains the last sighting at the memory boundary and expires it on the next tick"
+        },
+        {
+          "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-scout-hidden-decision.spec.ts",
+          "title": "SCOUT-02 keeps the remembered decision unchanged when unseen position, health and queue change"
         },
         {
           "file": "libs/games/probable-waffle/phaser/src/lib/player/ai-controller/observation/tests/ai-observation-pipeline.spec.ts",

@@ -18,6 +18,8 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { getActorComponent } from "../../../../data/actor-component";
 import { OwnerComponent } from "../../../../entity/components/owner-component";
 import { VisionComponent } from "../../../../entity/components/vision-component";
+import { HealthComponent } from "../../../../entity/components/combat/components/health-component";
+import { QueueComponent } from "../../../../entity/components/queue/queue-component";
 import { tivaraMacemanMaleDefinition } from "../../../../prefabs/characters/tivara/tivara-maceman-male/tivara-maceman-male.definition";
 import { ActorIndexSystem } from "../../../../world/services/ActorIndexSystem";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
@@ -156,4 +158,95 @@ it("SCOUT-05 captures identical permitted observations and decisions for hidden 
   expect(visibleBanshee.actors).toContainEqual(expect.objectContaining({
     actorId: "enemy", objectName: ObjectNames.Banshee, visibility: "visible"
   }));
+});
+
+it("SCOUT-02 keeps the remembered decision unchanged when unseen position, health and queue change", () => {
+  const scene = {
+    events: { on: jest.fn(), once: jest.fn() },
+    baseGameData: { gameInstance: { players: [
+      { playerNumber: 1, playerController: { data: { playerDefinition: { team: 1 } } } },
+      { playerNumber: 2, playerController: { data: { playerDefinition: { team: 2 } } } }
+    ] } }
+  } as unknown as Phaser.Scene;
+  const actor = (actorId: string, owner: number, x: number): FixtureActor => ({
+    active: true, scene, name: ObjectNames.TivaraMacemanMale, actorId, owner, tile: { x, y: 0 }
+  }) as FixtureActor;
+  const scout = actor("scout", 1, 0), reserve = actor("z-reserve", 1, 0), enemy = actor("enemy", 2, 1);
+  scout.vision = new VisionComponent(scout, tivaraMacemanMaleDefinition.components.vision);
+  reserve.vision = new VisionComponent(reserve, tivaraMacemanMaleDefinition.components.vision);
+  const health = { killed: false, healthDefinition: { maxHealth: 100 }, healthComponentData: { health: 100 } };
+  const queue = { queueDefinition: { queueCount: 1, capacityPerQueue: 5 }, allItems: [] as unknown[] };
+  const index = { getAllIdActors: () => [scout, reserve, enemy],
+    getOwnedActors: (owner: number) => [scout, reserve].filter((entry) => entry.owner === owner),
+    getEnemyCandidates: () => [enemy] };
+  jest.mocked(getSceneService).mockImplementation((_scene, service) =>
+    service === ActorIndexSystem ? index as never : undefined);
+  jest.mocked(getActorComponent).mockImplementation((object, component) => {
+    const entry = object as FixtureActor;
+    if (component === IdComponent) return { id: entry.actorId } as never;
+    if (component === OwnerComponent) return { getOwner: () => entry.owner } as never;
+    if (component === VisionComponent) return entry.vision as never;
+    if (entry === enemy && component === HealthComponent) return health as never;
+    if (entry === enemy && component === QueueComponent) return queue as never;
+    return undefined;
+  });
+  jest.mocked(projectAiObservationMap).mockReturnValue({ ...scoutObservation(20, []).map,
+    bounds: { status: "known", value: { width: 48, height: 1 }, observedTick: 20 } });
+  const player = { playerNumber: 1, factionType: FactionType.Tivara, getResources: () => ({}) };
+  const capture = (hiddenX: number, hiddenHealth: number, hiddenQueue: unknown[]) => {
+    scout.tile.x = reserve.tile.x = 0;
+    enemy.tile.x = 1;
+    health.healthComponentData.health = 100;
+    queue.allItems = [];
+    const pipeline = new AiObservationPipeline(scene, player as never);
+    Object.assign(pipeline, { accessGraphAdapter: {
+      advanceGraph: () => scoutObservation(20, []).map.accessGraph,
+      resolveNodeId: (tile?: { x: number }) => tile && (tile.x === 0 || tile.x === 40 ? homeNode : enemyNode),
+      getScoutSearchPoints: () => []
+    } });
+    const sight = pipeline.refreshNow(20);
+    expect(sight?.actors).toContainEqual(expect.objectContaining({ actorId: "enemy", visibility: "visible" }));
+    scout.tile.x = reserve.tile.x = 40;
+    enemy.tile.x = hiddenX;
+    health.healthComponentData.health = hiddenHealth;
+    queue.allItems = hiddenQueue;
+    const remembered = pipeline.refreshNow(21);
+    expect(pipeline.getLastCommitErrorStage()).toBeNull();
+    expect(remembered).toBeDefined();
+    return { pipeline, remembered: remembered! };
+  };
+  const first = capture(11, 100, []);
+  const controls = [
+    capture(12, 100, []),
+    capture(11, 10, []),
+    capture(11, 100, [{ productionData: { actorName: "hidden-queue-item" } }])
+  ];
+  expect(first.remembered.actors).toContainEqual(expect.objectContaining({
+    actorId: "enemy", visibility: "last_seen", observedTick: 20,
+    logicalPosition: { status: "known", value: { x: 1, y: 0, z: 0 }, observedTick: 20 }
+  }));
+  expect(first.remembered.actors.find((entry) => entry.actorId === "enemy")).not.toHaveProperty("healthPermille");
+  expect(first.remembered.actors.find((entry) => entry.actorId === "enemy")?.queue)
+    .toEqual({ status: "unknown", reason: "not_observed" });
+  const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+  const state = createAiBrainState({ playerNumber: 1, faction: FactionType.Tivara, profile, tick: 20, archetypeId: "balanced" });
+  const manager = new AiSkirmishManager(profile, () => catalog);
+  const propose = jest.spyOn(manager, "propose");
+  const brain = new PureAiBrain(profile, [manager]);
+  const a = brain.step(first.remembered, structuredClone(state), []);
+  for (const control of controls) {
+    expect(digestCanonicalAiValue(canonicalizeAiObservation(control.remembered))).toBe(
+      digestCanonicalAiValue(canonicalizeAiObservation(first.remembered))
+    );
+    const b = brain.step(control.remembered, structuredClone(state), []);
+    expect(b.acceptedIntents).toEqual(a.acceptedIntents);
+    expect(b.decisions).toEqual(a.decisions);
+    expect(b.nextState).toEqual(a.nextState);
+  }
+  expect(propose).toHaveBeenCalledTimes(4);
+  enemy.tile.x = 39;
+  health.healthComponentData.health = 90;
+  const revealed = controls[0]!.pipeline.refreshNow(22);
+  expect(revealed?.actors).toContainEqual(expect.objectContaining({ actorId: "enemy", visibility: "visible",
+    healthPermille: { status: "known", value: 900, observedTick: 22 } }));
 });
