@@ -9,6 +9,7 @@ import { searchCampaignDialogueLog } from "@fuzzy-waddle/probable-waffle-campaig
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import type { CampaignCinematicViewState } from "../../../campaign/presentation/campaign-cinematic-presentation.service";
 import type HudProbableWaffle from "../../../world/scenes/hud-scenes/HudProbableWaffle";
+import { computeCampaignCinematicHudLayout } from "./campaign-cinematic-hud-layout";
 /* END-USER-IMPORTS */
 
 export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
@@ -261,6 +262,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
     this.logButton.setVisible(view.dialogueLog.length > 0 && !view.uiSuppressed);
+    if (view.uiSuppressed) this.hideLog();
     this.renderLog();
     (this.scene as HudProbableWaffle).setCampaignUiSuppressed(view.uiSuppressed);
   }
@@ -347,15 +349,20 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
   }
 
   private handleResize(gameSize: { width: number; height: number }): void {
-    const scale = Math.max(0.5, Math.min(gameSize.width / 1280, gameSize.height / 720));
-    this.setScale(scale);
-    this.x = (gameSize.width - 1280 * scale) / 2;
-    this.y = (gameSize.height - 720 * scale) / 2;
+    const layout = computeCampaignCinematicHudLayout(gameSize.width, gameSize.height);
+    this.setScale(layout.scale);
+    this.x = layout.containerX;
+    this.y = layout.containerY;
+    this.topBar.setPosition(layout.topBar.x, layout.topBar.y).setSize(layout.topBar.width, layout.topBar.height);
+    this.bottomBar
+      .setPosition(layout.bottomBar.x, layout.bottomBar.y)
+      .setSize(layout.bottomBar.width, layout.bottomBar.height);
+    this.logOverlay.setSize(layout.logOverlay.width, layout.logOverlay.height);
   }
 
   override destroy(fromScene?: boolean): void {
     this.subscriptions.unsubscribe();
-    (this.scene as HudProbableWaffle).setCampaignUiSuppressed(false);
+    if (!fromScene) (this.scene as HudProbableWaffle | undefined)?.setCampaignUiSuppressed(false);
     this.scene.input.keyboard?.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, this.handleKeyDown, this);
     this.scene.input.keyboard?.off(Phaser.Input.Keyboard.Events.ANY_KEY_UP, this.handleKeyUp, this);
     this.scene.scale.off("resize", this.handleResize, this);

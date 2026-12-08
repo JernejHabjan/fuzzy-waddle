@@ -44,7 +44,7 @@ export class SaveGame {
    */
   private async onSaveGame(request: Pick<SaveGamePayload, "kind" | "checkpointId"> = { kind: "manual" }) {
     const kind = request.kind ?? "manual";
-    if (this.disposed || this.saveInProgress) return;
+    if (this.disposed || this.saveInProgress || this.scene.isSpectator) return;
     if (kind === "autosave" && !request.checkpointId && !this.canAutosave()) return;
     const tickService = getSceneService(this.scene, SimulationTickService);
     const eligibility = evaluateCampaignSaveEligibility({

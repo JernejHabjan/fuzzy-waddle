@@ -2,6 +2,9 @@ import { Injectable, Logger } from "@nestjs/common";
 import {
   type ActorDefinition,
   AllOrderTypes,
+  GATE_CONTROL_ACTIONS,
+  GATE_ORIENTATIONS,
+  type GateControlAction,
   type GameCommand,
   ObjectNames,
   OrderType,
@@ -50,6 +53,7 @@ export class GameCommandValidatorService {
   private static readonly KNOWN_ORDER_TYPES = new Set(AllOrderTypes);
   private static readonly KNOWN_ACTOR_NAMES = new Set(Object.values(ObjectNames));
   private static readonly KNOWN_RESEARCH_TYPES = new Set(Object.values(ResearchType));
+  private static readonly KNOWN_GATE_CONTROL_ACTIONS = new Set<GateControlAction>(GATE_CONTROL_ACTIONS);
   private static readonly KNOWN_COMMAND_TYPES = new Set<ProbableWaffleGameCommandType>(
     Object.values(ProbableWaffleGameCommandTypes)
   );
@@ -419,8 +423,22 @@ export class GameCommandValidatorService {
         return null;
       case ProbableWaffleGameCommandTypes.CancelResearch:
         return null;
+      case ProbableWaffleGameCommandTypes.GateControl:
+        if (!this.isKnownGateControlAction(payload.action)) {
+          this.logger.warn(`[GameCommand] Invalid action for GATE_CONTROL in ${gameInstanceId}`);
+          return `invalid action for GATE_CONTROL`;
+        }
+        return null;
       case ProbableWaffleGameCommandTypes.Construct:
         if (!this.isKnownActorName(payload.actorName)) return `invalid actorName for CONSTRUCT`;
+        if (
+          payload.gateOrientation !== undefined &&
+          (payload.actorName !== ObjectNames.WoodenGate ||
+            typeof payload.gateOrientation !== "string" ||
+            !GATE_ORIENTATIONS.some((orientation) => orientation === payload.gateOrientation))
+        ) {
+          return `invalid gateOrientation for CONSTRUCT`;
+        }
         if (!this.isValidTileVector3(payload.tileVec3)) return `invalid tileVec3 for CONSTRUCT`;
         if (!this.isSafeIdentifier(payload.siteKey)) return `invalid siteKey for CONSTRUCT`;
         return null;
@@ -524,6 +542,13 @@ export class GameCommandValidatorService {
     return typeof value === "string" && GameCommandValidatorService.KNOWN_RESEARCH_TYPES.has(value as ResearchType);
   }
 
+  private isKnownGateControlAction(value: unknown): value is GateControlAction {
+    return (
+      typeof value === "string" &&
+      GameCommandValidatorService.KNOWN_GATE_CONTROL_ACTIONS.has(value as GateControlAction)
+    );
+  }
+
   private isValidTileVector3(value: unknown): boolean {
     if (!value || typeof value !== "object") {
       return false;
@@ -575,6 +600,8 @@ type RawGameCommand = {
   actorName?: unknown;
   queueIndex?: unknown;
   researchType?: unknown;
+  action?: unknown;
+  gateOrientation?: unknown;
   execution?: unknown;
   siteKey?: unknown;
   spellType?: unknown;

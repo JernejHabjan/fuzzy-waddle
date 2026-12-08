@@ -1,4 +1,13 @@
 src/metadata
+src/index.ts
 src/**/*.spec.ts
+src/lib/anims
+src/lib/characters
+src/lib/enemies
+src/lib/events
+src/lib/scenes/Dungeon.ts
+src/lib/scenes/DungeonPreloader.ts
+src/lib/scenes/DungeonUi.ts
+src/lib/*.ts
 project.json
 tsconfig.json

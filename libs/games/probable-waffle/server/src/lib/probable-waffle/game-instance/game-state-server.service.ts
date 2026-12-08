@@ -24,6 +24,7 @@ import {
 } from "./multiplayer/game-command-validator.service";
 import { PlayerStateValidatorService } from "./multiplayer/player-state-validator.service";
 import { PauseStateValidatorService } from "./multiplayer/pause-state-validator.service";
+import { MinimapSignalValidatorService } from "./multiplayer/minimap-signal-validator.service";
 
 /**
  * Result of a game-state update.
@@ -62,7 +63,8 @@ export class GameStateServerService {
     private readonly gameInstanceService: GameInstanceService,
     private readonly commandValidator: GameCommandValidatorService,
     private readonly playerStateValidator: PlayerStateValidatorService,
-    private readonly pauseStateValidator: PauseStateValidatorService
+    private readonly pauseStateValidator: PauseStateValidatorService,
+    private readonly minimapSignalValidator: MinimapSignalValidatorService
   ) {}
 
   ensureAuthorizedMutation(body: ProbableWaffleCommunicatorEventUnion, user: User): void {
@@ -176,6 +178,14 @@ export class GameStateServerService {
         }
         // Response is routed by gateway to target user only.
         const snapshotResponse = body.payload as ProbableWaffleSnapshotResponseEvent;
+        if (
+          snapshotResponse.gameInstanceId !== gameInstanceId ||
+          snapshotResponse.emitterUserId !== user.id ||
+          (!gameInstance.isPlayer(snapshotResponse.targetUserId) &&
+            !gameInstance.isSpectator(snapshotResponse.targetUserId))
+        ) {
+          return { success: false, relayEmpty: false };
+        }
         snapshotResponse.commandTail = this.getCommandTail(gameInstanceId, snapshotResponse.snapshot.tick);
         break;
       case ProbableWaffleCommunicators.DesyncAlert:
@@ -206,6 +216,7 @@ export class GameStateServerService {
     this.commandValidator.cleanup(gameInstanceId);
     this.playerStateValidator.cleanup(gameInstanceId);
     this.pauseStateValidator.cleanup(gameInstanceId);
+    this.minimapSignalValidator.cleanup(gameInstanceId);
     this.recentCommandHistory.delete(gameInstanceId);
     this.warnedCommandHistoryOverflow.delete(gameInstanceId);
   }

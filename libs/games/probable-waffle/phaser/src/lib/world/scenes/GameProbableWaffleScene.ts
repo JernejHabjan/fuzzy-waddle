@@ -61,6 +61,7 @@ import { IndexedScenarioReferenceRegistry } from "../../campaign/scenario/scenar
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { CampaignParticipantSceneAdapter } from "../../campaign/participants/campaign-participant-scene-adapter";
 import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coordinator";
+import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
 import {
   recordAiRuntimeBrowserInitialState
 } from "../../player/ai-controller/test-support/browser/ai-runtime-browser-test-config";
@@ -102,6 +103,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
+    const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
     new GameObjectActionAssigner(this);
@@ -119,6 +121,8 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const simTickService = new SimulationTickService(this, savedTick);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
+    // Bind signal targeting before selection handlers so consumed clicks never become commands.
+    const minimapSignalController = new MinimapSignalController(this, hud);
 
     this.sceneGameData.components.push(
       this.getCameraMovementHandler(),
@@ -138,6 +142,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new MovementOccupancyService(this),
       new NavigationDebugService(this, this.tilemap),
       new AudioService(this),
+      minimapSignalController,
       new PlayerActionsHandler(this, hud),
       lightingService,
       creator,
@@ -177,11 +182,11 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    // Interactive local-player previews keep their fog bypass; spectators use combined faction vision.
+    // Interactive local-player previews keep their fog bypass; spectators use observer presentation.
     const runtimeHost = environment.production ? undefined : window.__fuzzyWaddleAiRuntimeBrowserTest;
     const preview = runtimeHost?.interactive && runtimeHost.game === this.game;
     if (this.isSpectator || !preview) {
-      this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap));
+      this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
     }
 
     creator.initInitialActors();
