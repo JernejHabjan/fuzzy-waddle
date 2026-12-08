@@ -42,6 +42,7 @@ import {
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { projectMinimapTileToScreen } from "../../prefabs/gui/minimap-signal-projection";
 import { MinimapSignalController } from "./minimap-signal-controller";
+import { CursorHandler, CursorType } from "./cursor.handler";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { AudioService } from "../../world/services/audio.service";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
@@ -215,26 +216,33 @@ function createHarness(
 
   let scheduledCooldownCallback: (() => void) | undefined;
   const cooldownTimer = { remove: jest.fn() };
-  const hud = {
-    input: {
-      keyboard: hudKeyboard,
-      hitTestPointer: jest.fn(() => [])
+  const cursorHandler = Object.assign(Object.create(CursorHandler.prototype), {
+    setCursor: jest.fn()
+  });
+  const hud = createMockScene(
+    {
+      input: {
+        keyboard: hudKeyboard,
+        hitTestPointer: jest.fn(() => [])
+      },
+      time: {
+        delayedCall: jest.fn((_ms: number, cb: () => void) => {
+          scheduledCooldownCallback = cb;
+          return cooldownTimer;
+        })
+      },
+      displayMinimapSignal: jest.fn(),
+      refreshMinimapSignalButton: jest.fn()
     },
-    time: {
-      delayedCall: jest.fn((_ms: number, cb: () => void) => {
-        scheduledCooldownCallback = cb;
-        return cooldownTimer;
-      })
-    },
-    displayMinimapSignal: jest.fn(),
-    refreshMinimapSignalButton: jest.fn()
-  };
+    { components: [cursorHandler], services: [] }
+  );
 
   const controller = new MinimapSignalController(scene as never, hud as never);
   return {
     controller,
     scene,
     hud,
+    cursorHandler,
     sceneInput,
     sceneEvents,
     hudKeyboard,
@@ -294,22 +302,26 @@ describe("MinimapSignalController", () => {
     jest.useRealTimers();
   });
 
-  it("arms with Alt+G, cancels on Escape/right-click, and ignores non-Alt G", () => {
-    const { controller, hudKeyboard, sceneInput } = createHarness();
+  it("arms with Alt+G, switches target cursor, cancels on Escape/right-click, and ignores non-Alt G", () => {
+    const { controller, hudKeyboard, sceneInput, cursorHandler } = createHarness();
     const preventDefault = jest.fn();
 
     hudKeyboard.emit("keydown-G", { altKey: false, preventDefault });
     expect(controller.isArmed()).toBe(false);
     expect(preventDefault).not.toHaveBeenCalled();
+    expect(cursorHandler.setCursor).not.toHaveBeenCalled();
 
     hudKeyboard.emit("keydown-G", { altKey: true, preventDefault });
     expect(controller.isArmed()).toBe(true);
     expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(cursorHandler.setCursor).toHaveBeenLastCalledWith(CursorType.TargetMoveB);
 
     hudKeyboard.emit("keydown-ESC");
     expect(controller.isArmed()).toBe(false);
+    expect(cursorHandler.setCursor).toHaveBeenLastCalledWith(CursorType.Default);
 
     controller.arm();
+    expect(cursorHandler.setCursor).toHaveBeenLastCalledWith(CursorType.TargetMoveB);
     const rightClickPointer = {
       id: 7,
       rightButtonDown: () => true,
@@ -318,11 +330,25 @@ describe("MinimapSignalController", () => {
     };
     sceneInput.emit("pointerdown", rightClickPointer);
     expect(controller.isArmed()).toBe(false);
+    expect(cursorHandler.setCursor).toHaveBeenLastCalledWith(CursorType.Default);
     expect(controller.isPointerConsumed(rightClickPointer as never)).toBe(true);
     sceneInput.emit("pointerup", rightClickPointer);
     expect(controller.isPointerConsumed(rightClickPointer as never)).toBe(true);
     jest.runOnlyPendingTimers();
     expect(controller.isPointerConsumed(rightClickPointer as never)).toBe(false);
+
+    // Sending while armed restores default cursor immediately.
+    controller.arm();
+    expect(cursorHandler.setCursor).toHaveBeenLastCalledWith(CursorType.TargetMoveB);
+    sceneInput.emit("pointerup", {
+      id: 8,
+      x: 5,
+      y: 6,
+      leftButtonReleased: () => true,
+      event: { altKey: false }
+    });
+    expect(controller.isArmed()).toBe(false);
+    expect(cursorHandler.setCursor).toHaveBeenLastCalledWith(CursorType.Default);
   });
 
   it("sends a world Alt+click via sendToServer, consumes only that click frame, and rejects out-of-bounds clicks", () => {

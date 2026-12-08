@@ -8,6 +8,7 @@ import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { AudioService } from "../../world/services/audio.service";
 import { AudioSprites } from "../../sfx/audio-sprites";
 import { UiFeedbackSfx } from "../../hud/UiFeedbackSfx";
+import { CursorHandler, CursorType } from "./cursor.handler";
 import type HudProbableWaffle from "../../world/scenes/hud-scenes/HudProbableWaffle";
 import type { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import type { Subscription } from "rxjs";
@@ -98,12 +99,14 @@ export class MinimapSignalController {
   arm(): void {
     if (!this.canSignal()) return;
     this.armed = true;
+    this.setCursor(CursorType.TargetMoveB);
     this.hud.refreshMinimapSignalButton();
   }
 
   cancel(): void {
     if (!this.armed) return;
     this.armed = false;
+    this.setCursor(CursorType.Default);
     this.hud.refreshMinimapSignalButton();
   }
 
@@ -135,6 +138,10 @@ export class MinimapSignalController {
   private consumePointerForCurrentEvent(pointerId: number): void {
     this.consumedPointerIds.add(pointerId);
     setTimeout(() => this.consumedPointerIds.delete(pointerId));
+  }
+
+  private setCursor(cursorType: CursorType): void {
+    getSceneComponent(this.hud, CursorHandler)?.setCursor(cursorType);
   }
 
   private handleSignalShortcut(event: KeyboardEvent): void {
@@ -182,8 +189,10 @@ export class MinimapSignalController {
     const currentPlayerNumber = getCurrentPlayerNumber(this.scene);
     if (currentPlayerNumber === undefined) return false;
 
+    const wasArmed = this.armed;
     this.nextSignalAt = Date.now() + MinimapSignalController.LOCAL_COOLDOWN_MS;
     this.armed = false;
+    if (wasArmed) this.setCursor(CursorType.Default);
     this.scene.communicator.minimapSignal!.sendToServer({
       gameInstanceId: this.scene.gameInstanceId,
       emitterUserId: null,
@@ -255,6 +264,7 @@ export class MinimapSignalController {
     for (const graphics of this.activeWorldGraphics) graphics.destroy();
     this.activeWorldGraphics.clear();
     this.consumedPointerIds.clear();
+    if (this.armed) this.setCursor(CursorType.Default);
     this.armed = false;
   }
 }

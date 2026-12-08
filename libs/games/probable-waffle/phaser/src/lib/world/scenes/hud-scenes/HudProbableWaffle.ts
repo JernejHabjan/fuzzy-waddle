@@ -494,7 +494,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.chatButton.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
 
     if (this.minimapSignalButton) {
-      this.minimapSignalButton.x = minimapBounds.right - 118;
+      this.minimapSignalButton.x = minimapBounds.right - 122;
       this.minimapSignalButton.y = this.scale.height - minimapHeight + 10;
       this.minimapSignalButton.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
     }
@@ -527,16 +527,18 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
   private createMinimapSignalButton(): void {
     const button = this.add.container(0, 0);
-    const background = this.add.nineslice(24, 15, "gui", "cryos_mini_gui/buttons/button_small.png", 42, 24, 3, 3, 3, 3);
-    const label = this.add.text(24, 14, "Signal", {
+    const background = this.add.nineslice(26, 15, "gui", "cryos_mini_gui/buttons/button_small.png", 25, 20, 3, 3, 3, 3);
+    background.scaleX = 2.0762647352357817;
+    background.scaleY = 1.5492262688240692;
+    const label = this.add.text(26, 14, "Signal", {
       color: "#000000ff",
       fontFamily: "disposabledroid",
-      fontSize: "14px",
+      fontSize: "16px",
       resolution: 10
     });
-    label.setOrigin(0.5);
+    label.setOrigin(0.5, 0.5);
     button.add([background, label]);
-    button.setInteractive(new Phaser.Geom.Rectangle(3, 3, 42, 24), Phaser.Geom.Rectangle.Contains);
+    button.setInteractive(new Phaser.Geom.Rectangle(0, 0, 52, 30), Phaser.Geom.Rectangle.Contains);
     button.on(
       Phaser.Input.Events.POINTER_DOWN,
       (_pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Phaser.Types.Input.EventData) => {
