@@ -2,6 +2,7 @@ import type { ProbableWaffleScene } from "../../../../../core/probable-waffle.sc
 import { getActorComponent } from "../../../../../data/actor-component";
 import { ScenePlayerHelpers } from "../../../../../data/scene-player-helpers";
 import { ConstructionSiteComponent } from "../../../../../entity/components/construction/construction-site-component";
+import { HealthComponent } from "../../../../../entity/components/combat/components/health-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import type { ActorIndexSystem } from "../../../../../world/services/ActorIndexSystem";
 
@@ -34,4 +35,26 @@ export function captureAiRuntimeLossBuildings(
     // Missing legacy or unindexed objects cannot establish the victory premise.
     return null;
   }
+}
+
+/** Read the real paused durability of the same indexed buildings; a missing component cannot certify a start. */
+export function captureAiRuntimeLossDurability(
+  scene: ProbableWaffleScene,
+  index: Pick<ActorIndexSystem, "getActorById">,
+  buildings: NonNullable<ReturnType<typeof captureAiRuntimeLossBuildings>>
+): readonly { readonly actorId: string; readonly health: number; readonly armour: number; readonly maxHealth: number }[] | null {
+  try {
+    const ids = buildings.flatMap((entry) => entry.actorIds);
+    if (new Set(ids).size !== ids.length) return null;
+    return ids.map((actorId) => {
+      const actor = index.getActorById(actorId);
+      const component = actor && getActorComponent(actor, HealthComponent);
+      if (!actor || actor.scene !== scene || !component?.alive) throw new Error("loss_durability_actor_missing");
+      const health = component.healthComponentData.health, armour = component.healthComponentData.armour;
+      const maxHealth = component.healthDefinition.maxHealth;
+      if (![health, armour, maxHealth].every(Number.isFinite) || health <= 0 || armour < 0 || maxHealth <= 0)
+        throw new Error("loss_durability_invalid");
+      return { actorId, health, armour, maxHealth };
+    });
+  } catch { return null; }
 }

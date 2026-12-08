@@ -13,7 +13,7 @@ import { getSceneComponent, getSceneService } from "../../../../../world/service
 import type { AiRuntimeProductionSetup } from "./ai-runtime-production-setup";
 import { getPwActorDefinition } from "../../../../../prefabs/definitions/actor-definitions";
 import { getTileCoordsUnderObject } from "../../../../../library/tile-under-object";
-import { captureAiRuntimeLossBuildings } from "./capture-ai-runtime-loss-buildings";
+import { captureAiRuntimeLossBuildings, captureAiRuntimeLossDurability } from "./capture-ai-runtime-loss-buildings";
 
 /** One bounded native read at the first paused tick-zero poll, after preset applications and before any decision. */
 export function captureAiRuntimeProductionSetup(
@@ -79,18 +79,20 @@ export function captureAiRuntimeProductionSetup(
     try {
       const sequenceBefore = afterSequence();
       const buildingSample = captureAiRuntimeLossBuildings(scene, index);
+      const durability = buildingSample ? captureAiRuntimeLossDurability(scene, index, buildingSample) : null;
       const sequenceAfter = afterSequence();
       const playerNumber = getCurrentPlayerNumber(scene);
       const loseConditions = scene.baseGameData.gameInstance.data.gameModeData?.loseConditions;
       return {
         afterSequence: sequenceAfter,
         lossBuildings: sequenceBefore === sequenceAfter ? buildingSample : null,
+        lossBuildingDurability: sequenceBefore === sequenceAfter ? durability : null,
         lossCheck: playerNumber === undefined || !loseConditions ? null : {
           playerNumber, allBuildingsMustBeEliminated: loseConditions.allBuildingsMustBeEliminated === true
         }
       };
     } catch {
-      return { lossBuildings: null, lossCheck: null };
+      return { lossBuildings: null, lossBuildingDurability: null, lossCheck: null };
     }
   })();
   return structuredClone({

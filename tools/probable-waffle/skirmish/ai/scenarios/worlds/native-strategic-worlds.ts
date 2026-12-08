@@ -115,6 +115,9 @@ export function nativeStrategicWorld(id, faction, branch): NativeScenarioWorld {
     // Keep the map's real initial roster and the defended branch's authored guard wave.
     removeSharedOpponentEconomy(world);
     world.actors = world.actors.filter((entry) => entry.fixtureActorId !== "main-target");
+    // Seed a living finishing opportunity, not a damage or victory event. The real weapon still
+    // has to remove the remaining health and the ordinary mode checker must award the result.
+    world.healthStarts = [{ fixtureActorId: "enemy-home", healthPermille: 10, armourPermille: 0 }];
     if (branch === "defended") {
       for (let i = 0; i < 8; i++) {
         world.actors.push(actor(`core-guard-${i}`, melee(enemy), 1, 15 + (i % 4), 21 + Math.floor(i / 4)));

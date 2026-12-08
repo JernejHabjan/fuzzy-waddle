@@ -945,6 +945,7 @@ it.describe("native weapon hits against building footprints", () => {
         result: { checkpoints: [{ tick: 1, gameResult: "quit" }, { tick: winTick, gameResult: "win" }] },
         opponent: { playerNumber: 1, setup: { afterSequence: 0,
           lossCheck: { playerNumber: 1, allBuildingsMustBeEliminated: true },
+          lossBuildingDurability: [{ actorId: "target", health: 5, armour: 0, maxHealth: 500 }],
           lossBuildings: [{ playerNumber: 1, actorIds: ["target"] }] },
           facts: [{ kind: "actor_unregistered", playerNumber: 1, tick: 20, sequence: 29,
             actorId: "target", actor: { alive: false } }], frontiers: { intervals: [
@@ -969,6 +970,15 @@ it.describe("native weapon hits against building footprints", () => {
     } } })).toContain(failure);
     expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
       ...opponent.setup!, lossBuildings: undefined
+    } } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
+      ...opponent.setup!, lossBuildingDurability: undefined
+    } } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
+      ...opponent.setup!, lossBuildingDurability: [{ actorId: "target", health: 6, armour: 0, maxHealth: 500 }]
+    } } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
+      ...opponent.setup!, lossBuildingDurability: [{ actorId: "target", health: 5, armour: 1, maxHealth: 500 }]
     } } })).toContain(failure);
     expect(evaluateNativeFinish("unopposed", { ...valid, opponent: { ...opponent, setup: {
       ...opponent.setup!, lossCheck: { playerNumber: 1, allBuildingsMustBeEliminated: false }

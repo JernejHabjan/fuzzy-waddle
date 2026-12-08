@@ -12,6 +12,7 @@ test("STRAT-08 retains the original enemy core without adding competing enemy bu
     const core = world.existingActorBindings.find((entry) => entry.fixtureActorId === "enemy-home");
     assert.equal(core?.owner, 1, variant.id);
     assert.equal(core?.actorName, variant.aiFaction === "Tivara" ? "FrostForge" : "Sandhold", variant.id);
+    assert.deepEqual(world.healthStarts, [{ fixtureActorId: "enemy-home", healthPermille: 10, armourPermille: 0 }]);
     for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker", "main-target"])
       assert.equal(world.actors.some((entry) => entry.fixtureActorId === role), false, `${variant.id}: ${role}`);
     const enemyActors = world.actors.filter((entry) => entry.owner === 1);

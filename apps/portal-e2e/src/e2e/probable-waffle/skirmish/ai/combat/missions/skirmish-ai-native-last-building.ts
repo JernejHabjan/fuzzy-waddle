@@ -20,6 +20,10 @@ export function nativeLastBuildingFinish(
   const ownerSets = setup.lossBuildings?.filter((entry) => entry.playerNumber === opponent.playerNumber) ?? [];
   const owner = ownerSets[0];
   if (ownerSets.length !== 1 || !owner || owner.actorIds.length !== 1 || owner.actorIds[0] !== core) return false;
+  const durability = setup.lossBuildingDurability?.filter((entry) => entry.actorId === core) ?? [];
+  const initial = durability[0];
+  if (durability.length !== 1 || !initial || !Number.isFinite(initial.maxHealth) || initial.maxHealth <= 0 ||
+    initial.health !== Math.max(1, Math.floor(initial.maxHealth * 0.01)) || initial.armour !== 0) return false;
   const later = opponent.facts.filter((fact) => fact.sequence > sequence && fact.tick <= winTick);
   return hits.some((hit) => {
     const remaining = hit.damage.lossBuildingsAfter?.filter((entry) => entry.playerNumber === opponent.playerNumber) ?? [];
