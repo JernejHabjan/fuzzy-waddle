@@ -50,6 +50,10 @@ export class AnimationActorComponent {
     this.playAnimation(animationType, animationOptions);
   }
 
+  hasAnimation(key: AnimationType | string): boolean {
+    return !!this.animationsDefinition?.animations[key];
+  }
+
   playCustomAnimation(key: AnimationType | string, animationOptions?: AnimationOptions) {
     this.playAnimation(key, animationOptions);
   }

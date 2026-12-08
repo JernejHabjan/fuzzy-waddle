@@ -10,6 +10,7 @@ export enum SpellType {
 
   // Control spells
   FrostNova = "frostNova", // AOE slow (no stun)
+  Surstromming = "surstromming", // AOE stun + poison damage + poison DoT
 
   // Healing spells
   HealingLight = "healingLight", // Single target instant heal

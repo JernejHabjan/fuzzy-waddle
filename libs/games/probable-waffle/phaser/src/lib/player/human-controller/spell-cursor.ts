@@ -92,6 +92,12 @@ export class SpellCursor {
     if (spellData.range > 0) {
       this.createRangeCircle(spellData.range, spellData.tintColor ?? 0x6666ff);
     }
+
+    // Sync reticle immediately so hotkey activation displays targeting feedback before the mouse moves
+    const activePointer = this.scene.input?.activePointer;
+    if (activePointer && this.scene.cameras?.main) {
+      this.handlePointerMove(activePointer);
+    }
   }
 
   private handleGameOut(): void {
@@ -174,19 +180,16 @@ export class SpellCursor {
   private handlePointerMove(pointer: Phaser.Input.Pointer): void {
     if (!this.isCasting || !this.aoeCircle) return;
 
-    // Get world position from pointer
-    const worldX = pointer.worldX;
-    const worldY = pointer.worldY;
-
     const worldPosition = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const clickedTileXY = IsoHelper.isometricWorldToTileXY(this.scene, worldPosition.x, worldPosition.y, false);
+    if (!clickedTileXY) return;
     const clickedTileXYZ = {
       ...clickedTileXY,
       z: 0
     } satisfies Vector3Simple;
 
     // Update AOE circle position
-    this.aoeCircle.setPosition(worldX, worldY);
+    this.aoeCircle.setPosition(worldPosition.x, worldPosition.y);
     this.aoeCircle.setVisible(true);
 
     // Update range circle position to nearest caster

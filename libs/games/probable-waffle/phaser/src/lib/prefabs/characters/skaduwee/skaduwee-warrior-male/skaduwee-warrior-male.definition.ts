@@ -19,6 +19,7 @@ import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compone
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 
 export const skaduweeWarriorMaleDefinition = {
   components: {
@@ -62,6 +63,9 @@ export const skaduweeWarriorMaleDefinition = {
     attack: {
       attacks: [weaponDefinitions.SkaduweeAxe]
     },
+    spell: {
+      availableSpells: [SpellType.Surstromming]
+    },
     productionCost: {
       resources: {
         [ResourceType.Food]: 60
@@ -100,7 +104,8 @@ export const skaduweeWarriorMaleDefinition = {
   },
   systems: {
     movement: { enabled: true },
-    action: { enabled: true }
+    action: { enabled: true },
+    spellCasting: { enabled: true }
   },
   meta: {
     maxLevel: 3,

@@ -67,6 +67,7 @@ import { CommandBusService } from "../../../world/services/multiplayer/command-b
 import { canUseStandingOrder } from "../../../entity/systems/standing-order-target";
 import { standingOrderAction } from "./standing-order-action";
 import { PatrolRouteOverlay } from "../world/patrol-route-overlay";
+import { createActionSetupCollector, paginateActorActions } from "./actor-action-pagination";
 /* END-USER-IMPORTS */
 
 /**
@@ -225,6 +226,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private buildingMode: boolean = false;
   /** Documents the category navigation stack member and its declared contract at this boundary. */
   private categoryNavigationStack: ConstructableCategory[] = [];
+  private actionPage = 0;
 
   private get HOTKEYS(): readonly string[] {
     return this.playerActionsHandler.getListHotkeys();
@@ -262,8 +264,9 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         const actor = primaryActor!;
         // local fallback; will be overridden by handler stream
         this.buildingMode = false;
-        // Reset category navigation when selection changes
+        // Reset category navigation and action pagination when selection changes
         this.categoryNavigationStack = [];
+        this.actionPage = 0;
         this.showActorActions(actor, actorsByPriority);
         this.subscribeToActorKillEvent(actor);
         this.subscribeToActorConstructionEvent(actor, actorsByPriority);
@@ -277,6 +280,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     // sync HUD with handler build mode toggles (e.g. keyboard 'B' / 'Esc')
     this.buildingModeSubscription = this.playerActionsHandler.buildingModeObservable?.subscribe((active) => {
       this.buildingMode = active;
+      this.actionPage = 0;
       // Reset category navigation when exiting building mode
       if (!active) {
         this.categoryNavigationStack = [];
@@ -290,6 +294,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       this.tabHandlerSubscription = tabHandler.currentTabIndex$.subscribe(() => {
         // Make sure this triggers after the other events
         setTimeout(() => {
+          this.actionPage = 0;
           this.refreshForCurrentSelection();
         }, 50);
       });
@@ -660,17 +665,34 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     } else {
       // Reset category navigation when not in building mode
       this.categoryNavigationStack = [];
-      index = this.showAttackIcons(actor, allActors, index);
-      index = this.showMoveIcons(actor, allActors, index, controllable);
-      index = this.showRallyPointIcon(actor, allActors, index);
-      index = this.showHealIcons(actor, allActors, index);
-      index = this.showSpellIcons(actor, allActors, index);
-      index = this.showGatherIcons(actor, allActors, index);
-      index = this.showContainerIcons(actor, allActors, index);
-      index = this.showGateIcons(actor, allActors, index);
-      index = this.showProductionIcons(actor, allActors, index);
-      index = this.showResearchIcons(actor, allActors, index);
-      index = this.showBuilderIcons(actor, allActors, index);
+      const collected: ActorActionSetup[] = [];
+      const realActions = this.actor_actions;
+      this.actor_actions = createActionSetupCollector(collected, realActions.length) as unknown as ActorAction[];
+      try {
+        index = this.showAttackIcons(actor, allActors, index);
+        index = this.showMoveIcons(actor, allActors, index, controllable);
+        index = this.showRallyPointIcon(actor, allActors, index);
+        index = this.showHealIcons(actor, allActors, index);
+        index = this.showSpellIcons(actor, allActors, index);
+        index = this.showGatherIcons(actor, allActors, index);
+        index = this.showContainerIcons(actor, allActors, index);
+        index = this.showGateIcons(actor, allActors, index);
+        index = this.showProductionIcons(actor, allActors, index);
+        index = this.showResearchIcons(actor, allActors, index);
+        index = this.showBuilderIcons(actor, allActors, index);
+      } finally {
+        this.actor_actions = realActions;
+      }
+      const paginated = paginateActorActions(collected, this.actionPage, this.actor_actions.length - 1, (nextPage) => {
+        this.actionPage = nextPage;
+        this.refreshForCurrentSelection();
+      });
+      this.actionPage = paginated.page;
+      paginated.slots.forEach((setup, slotIndex) => {
+        if (setup) {
+          this.actor_actions[slotIndex]?.setup(setup);
+        }
+      });
       // Always show delete button at the bottom-right position
       this.showDeleteIcon(actor, allActors, index);
     }
@@ -817,11 +839,9 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         },
         onRightClick: () => {
           if (availability === "locked") return;
-          // Toggle autocast on right-click
+          // Toggle autocast on right-click and refresh rendered button state
           spellComponent.toggleAutocast(spellType);
-          // Update autocast indicator immediately
-          const newAutocastState = spellComponent.isAutocastEnabled(spellType);
-          action.setAutocastIndicator(newAutocastState);
+          this.refreshForCurrentSelection();
         },
         tooltipInfo: {
           title: spellData.name,
