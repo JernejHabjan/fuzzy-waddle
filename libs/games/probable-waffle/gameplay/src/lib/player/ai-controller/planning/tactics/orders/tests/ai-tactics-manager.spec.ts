@@ -1,8 +1,11 @@
 import { ObjectNames, OrderType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 
 import { AiTacticsManager } from "../ai-tactics-manager";
+import { PureAiBrain } from "../../../../brain/ai-brain";
+import { aiDeadline } from "../../../../contracts/ai-core-types";
 import type { AiBrainState } from "../../../../contracts/state/ai-state-contracts";
 import type { AiCapabilityCatalog } from "../../../../contracts/observation/ai-capability-catalog";
+import type { AiCommandOutcome } from "../../../../contracts/commands/ai-command-contracts";
 
 import {
   combatActor,
@@ -39,6 +42,53 @@ describe("AiTacticsManager", () => {
       lifecycle: { terminalReason: "raid_target_lost_or_destroyed" },
       tactics: { stateReason: "raid_target_lost_or_destroyed" }
     });
+  });
+
+  it("H-05 releases a lost raid's reversible bundle while retaining paid and uncertain claims", () => {
+    const raider = combatActor("raider", "self", 12);
+    const target = combatActor("lost-target", "enemy", 14);
+    const raid = {
+      ...squad("squad:attack:raid:lost-target", "attack", [raider.actorId]),
+      objectiveId: target.actorId,
+      state: "moving" as const
+    };
+    const planId = `plan:${raid.squadId}` as const;
+    const reservations: AiBrainState["reservations"] = [
+      { claimId: "claim:raid:forecast", ownerPlanId: planId, state: { kind: "forecast" }, prerequisites: [], createdTick: 0 },
+      { claimId: "claim:raid:lease", ownerPlanId: planId, state: { kind: "provisional", expiresAt: aiDeadline(500) }, prerequisites: [], createdTick: 0 },
+      { claimId: "claim:raid:uncertain", ownerPlanId: planId, subjectKey: "effect:effect:raid:uncertain",
+        state: { kind: "dispatched", commandId: "command:held" }, prerequisites: [], createdTick: 0 },
+      { claimId: "claim:raid:paid", ownerPlanId: planId, state: { kind: "applied_spending", appliedTick: 1 }, prerequisites: [], createdTick: 0 },
+      { claimId: "claim:other", ownerPlanId: "plan:other", state: { kind: "forecast" }, prerequisites: [], createdTick: 0 }
+    ];
+    const base = fixtureState([raid]);
+    const prior = {
+      ...base, reservations,
+      authority: { ...base.authority, pendingCommandIds: ["command:held" as const] }
+    };
+    const brain = new PureAiBrain(profile, [new AiTacticsManager(profile)]);
+    const retained = brain.step(observation([raider, target], 100), prior, []);
+    expect(retained.nextState.reservations.map((claim) => claim.claimId)).toEqual(
+      expect.arrayContaining(reservations.map((claim) => claim.claimId))
+    );
+    const outcome: AiCommandOutcome = {
+      kind: "completed", tick: 100, resultingActorIds: [],
+      identity: { matchId: "match-1", authorityEpoch: 0, playerNumber: prior.playerNumber, sequence: 5,
+        commandId: "command:earlier-attempt", effectId: "effect:raid:uncertain", intentId: "intent:raid:uncertain" }
+    };
+    const lost = brain.step(observation([raider], 100), prior, [outcome]);
+    expect(lost.nextState.squads.find((entry) => entry.squadId === raid.squadId)).toMatchObject({
+      state: "completed", lifecycle: { terminalReason: "raid_target_lost_or_destroyed" }
+    });
+    expect(lost.nextState.reservations.map((claim) => claim.claimId)).toEqual([
+      "claim:other", "claim:raid:paid", "claim:raid:uncertain"
+    ]);
+    expect(lost.nextState.authority.pendingCommandIds).toContain("command:held");
+    expect(lost.acceptedIntents.some((intent) => "targetActorId" in intent && intent.targetActorId === target.actorId)).toBe(false);
+    const settled = brain.step(observation([raider], 101), lost.nextState, [{
+      ...outcome, tick: 101, identity: { ...outcome.identity, commandId: "command:held", sequence: 6 }
+    }]);
+    expect(settled.nextState.reservations.map((claim) => claim.claimId)).toEqual(["claim:other", "claim:raid:paid"]);
   });
 
   it("moves a countered raid to safety, then closes it once its survivors arrive", () => {

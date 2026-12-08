@@ -25,6 +25,7 @@ import {
   type ProductionSpatialAuthorityEvent
 } from "../production-spatial-authority-event";
 import { applySharedConstructionCommand } from "../apply-shared-construction-command";
+import * as drawbridgePlacementHelper from "../../../../entity/components/building/drawbridge-placement-helper";
 
 jest.mock("../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../../data/actor-system", () => ({ getActorSystem: jest.fn() }));
@@ -218,5 +219,95 @@ describe("native construction placement seam", () => {
     expect(f.bus.reportOutcome).toHaveBeenCalledTimes(outcomeCountAtCompletion);
     applySharedConstructionCommand(f.scene, f.command, sites, []);
     expect(f.execute).toHaveBeenCalledTimes(2);
+  });
+  it("rejects a Drawbridge command when attached gate validation fails", () => {
+    const f = fixture();
+    jest.mocked(getActorComponent).mockImplementation((actor, component) => {
+      if (component === OwnerComponent) return { getOwner: () => 1 } as never;
+      if (component === IdComponent) return { id: actor === f.site ? "site" : "builder" } as never;
+      if (component === BuilderComponent) return { constructableBuildings: [ObjectNames.Drawbridge] } as never;
+      return undefined;
+    });
+    jest.spyOn(drawbridgePlacementHelper, "validateDrawbridgeCommandAttachment").mockReturnValue(undefined);
+
+    const drawbridgeCommand: ConstructCommand = {
+      ...f.command,
+      actorName: ObjectNames.Drawbridge,
+      attachedGateActorId: "missing-gate"
+    };
+    applySharedConstructionCommand(f.scene, drawbridgeCommand, new Map(), []);
+
+    expect(BuildingCursor.spawnBuildingForPlayer).not.toHaveBeenCalled();
+    expect(f.bus.reportOutcome).toHaveBeenCalledWith(
+      drawbridgeCommand,
+      "rejected",
+      "illegal_site",
+      ["builder"],
+      [],
+      "invalid_drawbridge_attachment"
+    );
+  });
+  it("allows placing a Drawbridge on a dug Moat tile and forwards attachment data to spawn", () => {
+    const f = fixture();
+    const moatActor = {
+      scene: f.scene,
+      active: true,
+      name: ObjectNames.Moat
+    } as unknown as Phaser.GameObjects.GameObject;
+    jest.mocked(getSceneService).mockImplementation((_scene, service) => {
+      if (service === CommandBusService) return f.bus as never;
+      if (service === NavigationService) {
+        return {
+          isTileGridWithoutBlockingObjectsNavigable: () => false,
+          isTileNavigable: () => false,
+          isMoatTile: (tile: { x: number; y: number }) => tile.x === 7 && tile.y === 9
+        } as never;
+      }
+      if (service === ActorIndexSystem) {
+        return { getActorById: () => f.builder, getAllIdActors: () => [f.builder, moatActor, f.site] } as never;
+      }
+      return undefined;
+    });
+    jest.mocked(getActorComponent).mockImplementation((actor, component) => {
+      if (component === OwnerComponent) return { getOwner: () => 1 } as never;
+      if (component === IdComponent) return { id: actor === f.site ? "site" : "builder" } as never;
+      if (component === BuilderComponent) return { constructableBuildings: [ObjectNames.Drawbridge] } as never;
+      if (component === ConstructionSiteComponent) {
+        return {
+          buildsWithoutAssignedWorkers: false,
+          constructionStateChanged: f.changes
+        } as never;
+      }
+      return undefined;
+    });
+    jest
+      .mocked(getTileCoordsUnderObject)
+      .mockImplementation((_map, actor) =>
+        actor === f.site || actor === moatActor ? [{ x: 7, y: 9 }] : [{ x: 6, y: 9 }]
+      );
+    const drawbridgeData = {
+      gateActorId: "gate-1",
+      side: "front" as const,
+      orientation: "bottomRight" as const
+    };
+    jest.spyOn(drawbridgePlacementHelper, "validateDrawbridgeCommandAttachment").mockReturnValue(drawbridgeData);
+
+    const drawbridgeCommand: ConstructCommand = {
+      ...f.command,
+      actorName: ObjectNames.Drawbridge,
+      attachedGateActorId: "gate-1"
+    };
+    applySharedConstructionCommand(f.scene, drawbridgeCommand, new Map(), []);
+
+    expect(BuildingCursor.spawnBuildingForPlayer).toHaveBeenCalledWith(
+      f.scene,
+      ObjectNames.Drawbridge,
+      { x: 100, y: 200, z: 0 },
+      1,
+      undefined,
+      drawbridgeData
+    );
+    expect(f.execute).toHaveBeenCalledTimes(1);
+    expect(f.site.destroy).not.toHaveBeenCalled();
   });
 });

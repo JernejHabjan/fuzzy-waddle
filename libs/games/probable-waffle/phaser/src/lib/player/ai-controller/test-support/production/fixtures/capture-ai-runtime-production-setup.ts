@@ -2,7 +2,7 @@ import type { ProbableWaffleScene } from "../../../../../core/probable-waffle.sc
 import { getActorComponent } from "../../../../../data/actor-component";
 import { ActorManager } from "../../../../../data/actor-manager";
 import { getGameObjectLogicalTransform } from "../../../../../data/game-object-helper";
-import { isSnapshotApplyInProgress } from "../../../../../data/scene-data";
+import { getCurrentPlayerNumber, isSnapshotApplyInProgress } from "../../../../../data/scene-data";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { TechTreeService } from "../../../../../data/tech-tree/tech-tree.service";
 import { ActorIndexSystem } from "../../../../../world/services/ActorIndexSystem";
@@ -13,9 +13,12 @@ import { getSceneComponent, getSceneService } from "../../../../../world/service
 import type { AiRuntimeProductionSetup } from "./ai-runtime-production-setup";
 import { getPwActorDefinition } from "../../../../../prefabs/definitions/actor-definitions";
 import { getTileCoordsUnderObject } from "../../../../../library/tile-under-object";
+import { captureAiRuntimeLossBuildings, captureAiRuntimeLossDurability } from "./capture-ai-runtime-loss-buildings";
 
 /** One bounded native read at the first paused tick-zero poll, after preset applications and before any decision. */
-export function captureAiRuntimeProductionSetup(scene: ProbableWaffleScene): AiRuntimeProductionSetup {
+export function captureAiRuntimeProductionSetup(
+  scene: ProbableWaffleScene, afterSequence: () => number, captureLossBuildings: boolean
+): AiRuntimeProductionSetup {
   const clock = getSceneService(scene, SimulationTickService);
   const index = getSceneService(scene, ActorIndexSystem);
   const tech = getSceneService(scene, TechTreeService);
@@ -71,8 +74,30 @@ export function captureAiRuntimeProductionSetup(scene: ProbableWaffleScene): AiR
     if (!definition) throw new Error("production_setup_content_missing");
     return { objectName, definition };
   });
+  const lossEvidence = (() => {
+    if (!captureLossBuildings) return {};
+    try {
+      const sequenceBefore = afterSequence();
+      const buildingSample = captureAiRuntimeLossBuildings(scene, index);
+      const durability = buildingSample ? captureAiRuntimeLossDurability(scene, index, buildingSample) : null;
+      const sequenceAfter = afterSequence();
+      const playerNumber = getCurrentPlayerNumber(scene);
+      const loseConditions = scene.baseGameData.gameInstance.data.gameModeData?.loseConditions;
+      return {
+        afterSequence: sequenceAfter,
+        lossBuildings: sequenceBefore === sequenceAfter ? buildingSample : null,
+        lossBuildingDurability: sequenceBefore === sequenceAfter ? durability : null,
+        lossCheck: playerNumber === undefined || !loseConditions ? null : {
+          playerNumber, allBuildingsMustBeEliminated: loseConditions.allBuildingsMustBeEliminated === true
+        }
+      };
+    } catch {
+      return { lossBuildings: null, lossBuildingDurability: null, lossCheck: null };
+    }
+  })();
   return structuredClone({
     tick: 0,
+    ...lossEvidence,
     seed,
     map,
     content,

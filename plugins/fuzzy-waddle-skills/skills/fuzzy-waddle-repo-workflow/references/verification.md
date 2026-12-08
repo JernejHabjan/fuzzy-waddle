@@ -16,26 +16,17 @@ Read package.json (Node/pnpm/Phaser versions), the owning project.json and Jest/
 | ------------------------ | ------------------------------------------------ | --------------------------- |
 | probable-waffle-phaser   | libs/games/probable-waffle/phaser/project.json   | lint, test                  |
 | probable-waffle-server   | libs/games/probable-waffle/server/project.json   | lint, test                  |
-| probable-waffle-gameplay | libs/games/probable-waffle/gameplay/project.json | lint, test, skirmish-matrix |
+| probable-waffle-gameplay | libs/games/probable-waffle/gameplay/project.json | lint, test |
 | probable-waffle-protocol | libs/games/probable-waffle/protocol/project.json | lint, test                  |
 
 This snapshot is not an excuse to omit needed tests. Discover other project targets locally; do not assume every library has test/build.
 
 - Focus a supported Jest target with pnpm exec nx test followed by the owning project and its supported test filter. Verify the filter selected the intended spec and a nonzero test count.
-- This checkout uses flat ESLint configuration with shared root/library settings and project-scoped Nx lint. Use the owning target so project boundaries, extensions and local rules are included. A root-config ESLint pass over selected paths does not prove that a stricter project target passes. Probable Waffle AI TypeScript tooling has its own `skirmish-ai-tools:lint` and `typecheck` targets; unrelated standalone `.mjs` tools may still need explicitly scoped checks. Do not migrate repository lint configuration for an unrelated task.
+- This checkout uses flat ESLint configuration with shared root/library settings and project-scoped Nx lint. Use the owning target so project boundaries, extensions and local rules are included. A root-config ESLint pass over selected paths does not prove that a stricter project target passes. Unrelated standalone `.mjs` tools may still need explicitly scoped checks. Do not migrate repository lint configuration for an unrelated task.
 - Type-check actual source through the owning TypeScript config; a passing empty/include-excluded target proves nothing.
 - Use tools/testing/jest-node-preset.cjs or tools/testing/jest-angular-preset.cjs where appropriate; keep production imports and real consumer contracts represented.
 - Editor wiring: package script phaser-editor:check. Assets/LFS: assets:check. Broad production builds are not a substitute for focused regressions.
-- For skirmish AI release evidence, distinguish pure authored scenarios, runtime-backed scenarios and browser matches. Count only scenarios that actually execute the claimed layer; a non-null name or metadata row is not runtime coverage. The release runner must fail closed on missing mandatory fixtures, zero selected tests, an unavailable baseline adapter, non-finite metrics or a candidate/baseline revision mismatch.
-- Skirmish AI runtime entry points are `pnpm ai:skirmish:matrix -- --scenario ECO-08 --mode runtime` (opening),
-  `pnpm ai:skirmish:matrix -- --scenarios PRO-01,PRO-02,PRO-03,PRO-04,PRO-05,PRO-06,PRO-07 --mode runtime` (production),
-  and `pnpm ai:skirmish:matrix -- --scenarios SEQ-01,SEQ-02 --mode runtime` (land sequences). Summarize the newest artifact with `pnpm ai:skirmish:report -- --failures-only --details`, or use `--report <path> --scenario <ID>` for a named artifact; do not dump full JSON before narrowing. See the AI runtime E2E guide for batching details; optional IDE launch profiles are not test authority.
-- For retained tool evidence, use `pnpm agent:scenario -- --adapter skirmish-ai --scenario <ID> --mode <pure|runtime|both> --execute`.
-  It delegates to the existing matrix runner, retains its streams, and can be reduced with `agent:triage`; it does not make an
-  unmapped manifest row runtime-covered. `agent:metrics` compares two compatible `agent:measure` reports and treats cache
-  reuse as unknown unless explicit hit/miss diagnostics were emitted. Start a reusable local adapter process only with
-  `agent:process -- --adapter <ID> --action start`, then always finish with `--action stop`; the tool refuses unowned PIDs.
-- Accelerated browser smoke should verify simulation ticks continue, planner/build-order state advances, commands are accepted, and no AI-step error is logged. This catches lifecycle and data-projection faults that isolated planner tests cannot represent.
+- Select AI regressions with the owning gameplay or Phaser Jest target and a focused test-path filter.
 - Read full errors, fix task-caused failures and rerun affected checks. Record unrelated failures with evidence; unavailable required infrastructure remains blocked.
 
 ## Documentation/skill changes

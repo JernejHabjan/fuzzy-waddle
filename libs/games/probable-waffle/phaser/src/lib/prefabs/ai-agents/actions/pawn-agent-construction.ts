@@ -9,6 +9,7 @@ import { ContainableComponent } from "../../../entity/components/building/contai
 import { BuilderComponent } from "../../../entity/components/construction/builder-component";
 import { OrderData } from "../../../ai/OrderData";
 import { ConstructionSiteComponent } from "../../../entity/components/construction/construction-site-component";
+import { MoatComponent } from "../../../entity/components/building/moat-component";
 
 /** Owns building/repair actions and their native component admission checks.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -189,5 +190,22 @@ export class PawnAgentConstruction {
     const constructionSiteComponent = getActorComponent(target, ConstructionSiteComponent);
     if (!constructionSiteComponent) return false;
     return constructionSiteComponent.canAssignRepairer();
+  }
+
+  TargetIsDugMoat(): boolean {
+    const currentOrder = this.blackboard.getCurrentOrder();
+    const target = currentOrder?.data.targetGameObject;
+    if (!target || !target.active) return false;
+    return getActorComponent(target, MoatComponent)?.isDug() === true;
+  }
+
+  RefillMoatTile(): State {
+    if (!this.agent.SelfIsAlive()) return State.FAILED;
+    const currentOrder = this.blackboard.getCurrentOrder();
+    const target = currentOrder?.data.targetGameObject;
+    if (!target || !target.active) return State.FAILED;
+    const moatComponent = getActorComponent(target, MoatComponent);
+    if (!moatComponent?.isDug()) return State.FAILED;
+    return moatComponent.assignRefiller(this.gameObject) ? State.SUCCEEDED : State.FAILED;
   }
 }

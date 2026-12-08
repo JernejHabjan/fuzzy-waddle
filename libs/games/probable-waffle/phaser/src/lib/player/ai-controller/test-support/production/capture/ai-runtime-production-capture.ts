@@ -42,9 +42,12 @@ import {
   type ConstructionAuthorityEvent
 } from "../../../../../entity/components/construction/construction-authority-event";
 import { AiRuntimeProductionProofCapture } from "./ai-runtime-production-proof-capture";
+import { captureAiRuntimeLossBuildings } from "../fixtures/capture-ai-runtime-loss-buildings";
 
 import { AiRuntimeProductionQueueCapture } from "../queues/ai-runtime-production-queue-capture";
 import type { AiRuntimeProtectedRoute } from "../../navigation/controls/ai-runtime-protected-route";
+
+import { AiRuntimeFieldGrowthCapture } from "../field/ai-runtime-field-growth-capture";
 
 const MAX_SNAPSHOTS = 256;
 
@@ -73,13 +76,16 @@ export class AiRuntimeProductionCapture {
   private queueAuthority?: AiRuntimeProductionQueueCapture;
   private worldAuthority?: AiRuntimeProductionWorldCapture;
   private combatAuthority?: AiRuntimeCombatCapture;
+  private fieldGrowth?: AiRuntimeFieldGrowthCapture;
 
   constructor(
     private readonly scene: ProbableWaffleScene,
     intervals: readonly AiRuntimeResourceServiceInterval[] = [],
     protectedRoutes: readonly AiRuntimeProtectedRoute[] = [],
     captureCombat = false,
-    captureTactics = captureCombat
+    captureTactics = captureCombat,
+    captureFieldGrowth = false,
+    captureLossBuildings = false
   ) {
     const ticks = getSceneService(scene, SimulationTickService);
     const bus = getSceneService(scene, CommandBusService);
@@ -88,7 +94,9 @@ export class AiRuntimeProductionCapture {
     const playerChanged = scene.communicator.playerChanged;
     if (!ticks || !bus || !index || !tech || !playerChanged) throw new Error("production_capture_authority_missing");
     this.startedTick = ticks.currentTick;
-    this.proof = new AiRuntimeProductionProofCapture(scene, this.identify, () => this.nextSequence - 1, captureTactics);
+    this.proof = new AiRuntimeProductionProofCapture(
+      scene, this.identify, () => this.nextSequence - 1, captureTactics, captureLossBuildings
+    );
     this.resourceIntervalDeclaration = structuredClone({
       boundary: { tick: this.startedTick, captureSequence: 0 },
       overflow: intervals.length > 256,
@@ -117,8 +125,14 @@ export class AiRuntimeProductionCapture {
         (fact) => this.append(fact),
         (playerNumber) => this.unspentClaims.snapshot(playerNumber)
       );
+      // The focused last-building proof also needs the live order at the fatal weapon start.
       if (captureCombat) this.combatAuthority = new AiRuntimeCombatCapture(scene, (player, operation) =>
-        this.append({ ...this.boundary(player), kind: "native_combat", operation }), this.resourceCoverage.lose);
+        this.append({ ...this.boundary(player), kind: "native_combat", operation }), this.resourceCoverage.lose,
+        captureLossBuildings);
+      if (captureFieldGrowth) this.fieldGrowth = new AiRuntimeFieldGrowthCapture(
+        scene, (player, growth) => this.append({ ...this.boundary(player), kind: "field_growth", growth }),
+        this.resourceCoverage.lose
+      );
       this.initialConstruction = captureAiRuntimeInitialConstruction(scene, initialActors, this.startedTick);
       this.spatialCapture = new AiRuntimeProductionSpatialCapture(
         scene,
@@ -126,6 +140,11 @@ export class AiRuntimeProductionCapture {
         (playerNumber, spatial) => {
           if (spatial.kind === "placement" && spatial.site.actorId && spatial.legal) {
             this.unspentClaims.observePlacement(spatial.command, spatial.site.actorId);
+            if (this.fieldGrowth && spatial.site.canonicalObjectName === "Field") {
+              const actor = index.getActorById(spatial.site.actorId);
+              if (actor) this.fieldGrowth.track(actor);
+              else this.resourceCoverage.lose("field_growth_placed_actor_missing");
+            }
           }
           this.append({ ...this.boundary(playerNumber), kind: "spatial_authority", spatial });
         },
@@ -173,8 +192,14 @@ export class AiRuntimeProductionCapture {
         boundary: (player) => this.boundary(player),
         append: (fact) => this.append(fact),
         watchQueue: (actor) => this.watchQueue(actor),
+        ...(captureLossBuildings ? { lossBuildingsAfterDamage: () => {
+          const before = this.nextSequence;
+          const buildings = captureAiRuntimeLossBuildings(scene, index);
+          return before === this.nextSequence ? buildings : null;
+        } } : {}),
         unwatchActor: (actor) => {
           this.combatAuthority?.unwatch(actor);
+          this.fieldGrowth?.unwatch(actor);
           this.queueSubscriptions.get(actor)?.unsubscribe();
           this.queueSubscriptions.delete(actor);
           this.spatialCapture.unwatchActor(actor);
@@ -342,6 +367,7 @@ export class AiRuntimeProductionCapture {
     this.queueAuthority?.dispose();
     this.worldAuthority?.dispose();
     this.combatAuthority?.dispose();
+    this.fieldGrowth?.dispose();
     this.recipientResources?.dispose();
     this.resourceInputs?.dispose();
     this.spatialCapture?.dispose();
