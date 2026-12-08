@@ -898,23 +898,30 @@ it.describe("native weapon hits against building footprints", () => {
   });
 
   it("STRAT-08 requires an original live core, applied damage and a later win transition", () => {
-    const make = (appliedAmount: number, winTick: number, originalCore = true) => ({
-      ...contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
+    const make = (appliedAmount: number, winTick: number, originalCore = true) => {
+      const base = contextFor(hitFacts("FrostForge", 1).map((fact) => fact.kind === "native_damage"
         ? { ...fact, sequence: fact.sequence * 10, damage: { ...fact.damage, appliedAmount, healthAfter: 0,
           lossBuildingsAfter: [{ playerNumber: 1, actorIds: [] },
             { playerNumber: 2, actorIds: ["friendly-home"] }] } }
-        : { ...fact, sequence: fact.sequence * 10 }), "FrostForge", 1),
-      role: () => "target",
-      result: { checkpoints: [{ tick: 1, gameResult: "quit" }, { tick: winTick, gameResult: "win" }] },
-      opponent: { playerNumber: 1, setup: { afterSequence: 0,
-        lossCheck: { playerNumber: 1, allBuildingsMustBeEliminated: true },
-        lossBuildings: [{ playerNumber: 1, actorIds: ["target"] }] },
-        facts: [{ kind: "actor_unregistered", playerNumber: 1, tick: 20, sequence: 29,
-          actorId: "target", actor: { alive: false } }], frontiers: { intervals: [
-        { actors: originalCore ? [{ identity: { actorId: "target", alive: true } }] : [] },
-        { actors: [] }
-      ] } }
-    } as unknown as ReturnType<typeof nativeScenarioContext>);
+        : { ...fact, sequence: fact.sequence * 10 }), "FrostForge", 1);
+      return {
+        ...base,
+        roles: { "army-0": "attacker" },
+        frames: base.frames.map((frame) => ({ ...frame, tick: 9, sequence: 5, decision: { ...frame.decision,
+          missionState: { squads: [{ role: "attack", objectiveId: "target", actorIds: ["attacker"], state: "engage" }] }
+        } })),
+        role: () => "target",
+        result: { checkpoints: [{ tick: 1, gameResult: "quit" }, { tick: winTick, gameResult: "win" }] },
+        opponent: { playerNumber: 1, setup: { afterSequence: 0,
+          lossCheck: { playerNumber: 1, allBuildingsMustBeEliminated: true },
+          lossBuildings: [{ playerNumber: 1, actorIds: ["target"] }] },
+          facts: [{ kind: "actor_unregistered", playerNumber: 1, tick: 20, sequence: 29,
+            actorId: "target", actor: { alive: false } }], frontiers: { intervals: [
+          { actors: originalCore ? [{ identity: { actorId: "target", alive: true } }] : [] },
+          { actors: [] }
+        ] } }
+      } as unknown as ReturnType<typeof nativeScenarioContext>;
+    };
     const failure = "finish_native_core_defeat_and_authoritative_win_missing";
     expect(evaluateNativeFinish("unopposed", make(2, 21))).not.toContain(failure);
     expect(evaluateNativeFinish("unopposed", make(0, 21))).toContain(failure);
@@ -946,6 +953,10 @@ it.describe("native weapon hits against building footprints", () => {
     expect(evaluateNativeFinish("unopposed", { ...valid, facts: valid.facts.map((fact) =>
       fact.kind === "native_damage" ? { ...fact, damage: { ...fact.damage, lossBuildingsAfter: null } } : fact
     ) })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, roles: { "army-0": "other-attacker" } })).toContain(failure);
+    expect(evaluateNativeFinish("unopposed", { ...valid, frames: valid.frames.map((frame) => ({
+      ...frame, tick: 10, sequence: 11
+    })) })).toContain(failure);
   });
 
   it("accepts a committed hit resolving one simulation tick after cooldown, before the next shot", () => {

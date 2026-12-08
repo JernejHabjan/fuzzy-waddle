@@ -298,7 +298,19 @@ export function evaluateNativeComeback(branch: string, context: ReturnType<typeo
 export function evaluateNativeFinish(branch: string, context: ReturnType<typeof nativeScenarioContext>) {
   const win = context.result.checkpoints.find((checkpoint) => checkpoint.gameResult === "win");
   const core = context.role("enemy-home");
-  const damage = nativeAppliedWeaponHits(context, core);
+  const originalArmy = new Set(
+    Object.entries(context.roles).filter(([role]) => /^army-\d+$/.test(role)).map(([, actorId]) => actorId)
+  );
+  const damage = nativeAppliedWeaponHits(context, core, 0, (tick, sequence, hit) => {
+    const attacker = hit.damage.initiator?.actorId;
+    return !!attacker && originalArmy.has(attacker) && context.frames.some((frame) =>
+      (frame.tick < tick || (frame.tick === tick && frame.sequence < sequence)) &&
+      frame.decision.missionState?.squads.some((squad) =>
+        squad.role === "attack" && squad.objectiveId === core && squad.actorIds.includes(attacker) &&
+        !["completed", "cancelled"].includes(squad.state)
+      )
+    );
+  });
   if (
     branch === "defended" &&
     (!context.frames.some(
