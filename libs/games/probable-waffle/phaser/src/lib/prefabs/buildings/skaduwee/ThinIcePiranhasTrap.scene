@@ -1,0 +1,70 @@
+{
+    "id": "e489d3f2-7c90-4f1b-a8c3-91b7f2d05380",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 32
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "b7a1f310-1b2c-4d3e-9f4a-556677889900",
+            "label": "container_1",
+            "hitArea.shape": "POLYGON",
+            "hitArea.points": "0 -16 32 0 0 16 -32 0",
+            "x": 32,
+            "y": 16,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "b7a1f310-1b2c-4d3e-9f4a-556677889901",
+                    "label": "trapCursor",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/skaduwee/thin_ice_piranhas_trap/ice_broken.png"
+                    },
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "b7a1f310-1b2c-4d3e-9f4a-556677889902",
+                    "label": "trapFoundation",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/skaduwee/thin_ice_piranhas_trap/ice_broken.png"
+                    },
+                    "alpha": 0.55,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "b7a1f310-1b2c-4d3e-9f4a-556677889903",
+                    "label": "trapArmed",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/skaduwee/thin_ice_piranhas_trap/ice_broken.png"
+                    },
+                    "alpha": 0.45
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

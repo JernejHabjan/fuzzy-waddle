@@ -388,13 +388,21 @@ export class NavigationService {
     this.groundPaths.clearCache();
   }
 
+  getTerrainTypeAtTile(tile: Vector2Simple): TerrainType | undefined {
+    const tileData = this.tilemap.getTileAt(tile.x, tile.y);
+    const terrainType = tileData?.properties?.terrainType;
+    if (terrainType && this.terrainTypes.includes(terrainType)) {
+      return terrainType as TerrainType;
+    }
+    return undefined;
+  }
+
   getTerrainUnderActor(gameObject: Phaser.GameObjects.GameObject): TerrainType | undefined {
     const tilesUnderActor = getTileCoordsUnderObject(this.tilemap, gameObject);
     for (const tile of tilesUnderActor) {
-      const tileData = this.tilemap.getTileAt(tile.x, tile.y);
-      const terrainType = tileData?.properties.terrainType;
-      if (terrainType && this.terrainTypes.includes(terrainType)) {
-        return terrainType as TerrainType;
+      const terrainType = this.getTerrainTypeAtTile(tile);
+      if (terrainType) {
+        return terrainType;
       }
     }
 

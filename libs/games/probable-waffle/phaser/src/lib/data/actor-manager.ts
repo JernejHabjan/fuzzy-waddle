@@ -16,6 +16,7 @@ import { BuilderComponent } from "../entity/components/construction/builder-comp
 import { GathererComponent } from "../entity/components/resource/gatherer-component";
 import { ContainerComponent } from "../entity/components/building/container-component";
 import { GateComponent } from "../entity/components/building/gate-component";
+import { TrapComponent } from "../entity/components/building/trap-component";
 import { ResourceDrainComponent } from "../entity/components/resource/resource-drain-component";
 import { ResourceSourceComponent } from "../entity/components/resource/resource-source-component";
 import { ProductionComponent } from "../entity/components/production/production-component";
@@ -65,6 +66,7 @@ export class ActorManager {
       gatherer: getActorComponent(actor, GathererComponent)?.getData(),
       container: getActorComponent(actor, ContainerComponent)?.getData(),
       gate: getActorComponent(actor, GateComponent)?.getData(),
+      trap: getActorComponent(actor, TrapComponent)?.getData(),
       resourceDrain: getActorComponent(actor, ResourceDrainComponent)?.getData(),
       resourceSource: getActorComponent(actor, ResourceSourceComponent)?.getData(),
       production: getActorComponent(actor, ProductionComponent)?.getData(),

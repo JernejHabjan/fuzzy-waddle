@@ -25,6 +25,7 @@ import { OrderType } from "../../ai/order-type";
 import { getCurrentPlayerNumber } from "../../data/scene-data";
 import { getBuildingCountsByPlayer, isLastEnemyBuilding } from "../../library/building-helpers";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { TrapComponent } from "../../entity/components/building/trap-component";
 /* END-USER-IMPORTS */
 
 export default class Minimap extends Phaser.GameObjects.Container {
@@ -357,6 +358,13 @@ export default class Minimap extends Phaser.GameObjects.Container {
   }
 
   private shouldShowActorOnMinimap(actor: Phaser.GameObjects.GameObject): boolean {
+    if (this.probableWaffleScene && !this.probableWaffleScene.isSpectator) {
+      const trapComponent = getActorComponent(actor, TrapComponent);
+      if (trapComponent?.isHiddenFromPlayer(getCurrentPlayerNumber(this.probableWaffleScene))) {
+        return false;
+      }
+    }
+
     if (!this.fogOfWarComponent) return true;
 
     // If fog-of-war is set to ALL_VISIBLE, always show actors

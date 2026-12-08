@@ -23,6 +23,7 @@ import { ScenePlayerHelpers } from "../../data/scene-player-helpers";
 import { emitEventSelection, getCurrentPlayerNumber } from "../../data/scene-data";
 import { getActorComponent } from "../../data/actor-component";
 import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
+import { TrapComponent } from "../../entity/components/building/trap-component";
 import { filter, type Subscription } from "rxjs";
 import type { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import type EndGameDialog from "../scenes/hud-scenes/EndGameDialog";
@@ -164,7 +165,9 @@ export class GameModeConditionChecker {
       if (
         (this.loseConditions.allActorsMustBeEliminated && actors.length === 0) ||
         (this.loseConditions.allBuildingsMustBeEliminated &&
-          !actors.some((actor) => getActorComponent(actor, ConstructionSiteComponent)))
+          !actors.some(
+            (actor) => getActorComponent(actor, ConstructionSiteComponent) && !getActorComponent(actor, TrapComponent)
+          ))
       ) {
         this.markPlayerLeftOrKilled(player);
       }
@@ -265,7 +268,9 @@ export class GameModeConditionChecker {
         if (
           actors.length === 0 ||
           (this.loseConditions.allBuildingsMustBeEliminated &&
-            !actors.some((actor) => getActorComponent(actor, ConstructionSiteComponent)))
+            !actors.some(
+              (actor) => getActorComponent(actor, ConstructionSiteComponent) && !getActorComponent(actor, TrapComponent)
+            ))
         ) {
           this.markPlayerLeftOrKilled(player);
           console.log(`Player ${player.playerNumber} met an elimination condition.`);
@@ -507,8 +512,10 @@ export class GameModeConditionChecker {
     }
     if (this.loseConditions.allBuildingsMustBeEliminated) {
       const actors = this.actorsByPlayer?.get(currentPlayerNumber) || [];
-      // Check if current player has no owning buildings left (actors with constructionSite component)
-      const buildings = actors.filter((actor) => getActorComponent(actor, ConstructionSiteComponent));
+      // Check if current player has no owning buildings left (actors with constructionSite component, excluding traps)
+      const buildings = actors.filter(
+        (actor) => getActorComponent(actor, ConstructionSiteComponent) && !getActorComponent(actor, TrapComponent)
+      );
       if (buildings.length === 0) {
         console.log("All buildings eliminated, lose condition met.");
         this.markPlayerLeftOrKilled(this.currentPlayer);

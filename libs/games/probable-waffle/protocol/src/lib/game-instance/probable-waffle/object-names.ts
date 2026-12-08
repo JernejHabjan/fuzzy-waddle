@@ -88,6 +88,7 @@ export enum ObjectNames {
   SkaduweeGranary = "SkaduweeGranary",
   SkaduweeDock = "SkaduweeDock",
   SkaduweeSiegeWorkshop = "SkaduweeSiegeWorkshop",
+  ThinIcePiranhasTrap = "ThinIcePiranhasTrap",
   // Skaduwee units
   SkaduweeOwl = "SkaduweeOwl",
   SkaduweeRangedFemale = "SkaduweeRangedFemale",

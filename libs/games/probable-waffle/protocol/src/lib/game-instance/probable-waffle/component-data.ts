@@ -924,3 +924,10 @@ export interface GateComponentData {
   transitionElapsedMs?: number;
   reopenElapsedMs?: number;
 }
+
+/**
+ * Serializable trap state persisted across save/load and host snapshots.
+ */
+export interface TrapComponentData {
+  triggered?: boolean;
+}
