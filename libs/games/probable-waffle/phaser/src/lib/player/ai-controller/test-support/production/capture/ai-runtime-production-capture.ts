@@ -125,8 +125,10 @@ export class AiRuntimeProductionCapture {
         (fact) => this.append(fact),
         (playerNumber) => this.unspentClaims.snapshot(playerNumber)
       );
+      // The focused last-building proof also needs the live order at the fatal weapon start.
       if (captureCombat) this.combatAuthority = new AiRuntimeCombatCapture(scene, (player, operation) =>
-        this.append({ ...this.boundary(player), kind: "native_combat", operation }), this.resourceCoverage.lose);
+        this.append({ ...this.boundary(player), kind: "native_combat", operation }), this.resourceCoverage.lose,
+        captureLossBuildings);
       if (captureFieldGrowth) this.fieldGrowth = new AiRuntimeFieldGrowthCapture(
         scene, (player, growth) => this.append({ ...this.boundary(player), kind: "field_growth", growth }),
         this.resourceCoverage.lose
