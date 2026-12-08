@@ -99,6 +99,8 @@ export interface RuntimeAssertion {
   };
   readonly requiredDefenseTargetName?: string;
   readonly requiredDefenseActorName?: string;
+  readonly requiredDefenseTargetRoles?: readonly string[];
+  readonly requiredDefenseActorRoles?: readonly string[];
   readonly requireHiddenStateParity?: boolean;
   readonly requiredHiddenActorName?: string;
   readonly requireWaterTopology?: boolean;

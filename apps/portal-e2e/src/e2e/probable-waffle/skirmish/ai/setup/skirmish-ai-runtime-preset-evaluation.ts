@@ -3,6 +3,17 @@ import { nativeAppliedWeaponHits } from "../combat/effects/skirmish-ai-native-co
 import type { RuntimeAssertion } from "../evaluation/controls/skirmish-ai-runtime-assertion";
 import type { RuntimeVariantResult } from "../runner/skirmish-ai-runtime-variant-result";
 
+/** A same-type replacement cannot stand in for the actors bound by the authored scenario. */
+export function originalDefenseActorsMatch(
+  roles: Readonly<Record<string, string>>, actorRoles: readonly string[], targetRoles: readonly string[],
+  actorId: string | null | undefined, targetId: string | null | undefined
+): boolean {
+  return !!actorId && !!targetId && actorRoles.length > 0 && targetRoles.length > 0 &&
+    actorRoles.every((role) => !!roles[role]) && targetRoles.every((role) => !!roles[role]) &&
+    new Set([...actorRoles, ...targetRoles].map((role) => roles[role])).size === actorRoles.length + targetRoles.length &&
+    actorRoles.some((role) => roles[role] === actorId) && targetRoles.some((role) => roles[role] === targetId);
+}
+
 export function evaluateRuntimePresetWorld(assertion: RuntimeAssertion, variant: RuntimeVariantResult): string[] {
   const failures: string[] = [];
   if (assertion.requiredPresetFixtureId !== undefined) {
@@ -33,6 +44,9 @@ export function evaluateRuntimePresetWorld(assertion: RuntimeAssertion, variant:
             damage.target.canonicalObjectName === assertion.requiredDefenseTargetName) &&
           (assertion.requiredDefenseActorName === undefined ||
             damage.initiator?.canonicalObjectName === assertion.requiredDefenseActorName) &&
+          ((assertion.requiredDefenseActorRoles === undefined && assertion.requiredDefenseTargetRoles === undefined) ||
+            originalDefenseActorsMatch(variant.presetCreatedActorIds, assertion.requiredDefenseActorRoles ?? [],
+              assertion.requiredDefenseTargetRoles ?? [], damage.initiator?.actorId, damage.target.actorId)) &&
           context.frames.some(
             (frame) =>
               frame.tick <= tick &&

@@ -92,6 +92,23 @@ export function runtimeFixtureReference(row) {
   return row.fixture;
 }
 
+/** Bind the retained air-defense case to declared original actors with the requested owners and types. */
+export function validOriginalDefenseRoles(recipe, assertion) {
+  if (!Array.isArray(recipe?.variants) || !recipe.variants.length || !assertion) return false;
+  const defenders = assertion.requiredDefenseActorRoles, targets = assertion.requiredDefenseTargetRoles;
+  if (!Array.isArray(defenders) || !defenders.length || !Array.isArray(targets) || !targets.length ||
+    [...defenders, ...targets].some((role) => typeof role !== "string" || !role) ||
+    new Set([...defenders, ...targets]).size !== defenders.length + targets.length) return false;
+  return recipe.variants.every((variant) =>
+    Array.isArray(variant?.presetWorld?.actors) &&
+    defenders.every((role) => variant.presetWorld.actors.some((actor) =>
+      actor?.fixtureActorId === role && actor.owner === 2 && actor.actorName === assertion.requiredDefenseActorName
+    )) && targets.every((role) => variant.presetWorld.actors.some((actor) =>
+      actor?.fixtureActorId === role && actor.owner === 1 && actor.actorName === assertion.requiredDefenseTargetName
+    ))
+  );
+}
+
 function validateRuntimeFixture(fixture, scenarioId) {
   if (!validNativeScenarioFixture(fixture, scenarioId))
     throw new Error(`invalid_native_scenario_binding:${scenarioId}`);
@@ -188,6 +205,7 @@ function validateRuntimeFixture(fixture, scenarioId) {
     (scenarioId === "DOMAIN-06" &&
       (!assertion.requiredDefenseActorName ||
         !assertion.requiredDefenseTargetName ||
+        !validOriginalDefenseRoles(recipe, assertion) ||
         !Number.isSafeInteger(assertion.maximumTick) ||
         assertion.maximumTick <= 0 ||
         !recipe.fixedStepFrames ||

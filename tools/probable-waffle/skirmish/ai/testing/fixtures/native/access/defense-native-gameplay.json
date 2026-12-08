@@ -127,7 +127,9 @@
       "requiredAiFactions": ["Tivara"],
       "requiredPresetFixtureId": "air-defense-recovery",
       "requiredDefenseTargetName": "SkaduweeOwl",
-      "requiredDefenseActorName": "TivaraSlingshotFemale"
+      "requiredDefenseActorName": "TivaraSlingshotFemale",
+      "requiredDefenseTargetRoles": ["human-flyer-1", "human-flyer-2", "human-flyer-3"],
+      "requiredDefenseActorRoles": ["ai-slinger-1", "ai-slinger-2", "ai-slinger-3", "ai-slinger-4"]
     }
   },
   "deliberatelyBrokenOracle": "accept_fixture_presence_or_ai_debug_text_without real commands, compatible defenders, or recovery"
