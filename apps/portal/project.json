@@ -154,11 +154,6 @@
               "glob": "**/*",
               "input": "libs/games/trump-defense/interface/src/assets",
               "output": "assets"
-            },
-            {
-              "glob": "*.json",
-              "input": "tmp/ai-scenario-browser",
-              "output": "dev/ai-scenarios"
             }
           ]
         }
@@ -166,7 +161,7 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
-      "dependsOn": ["assets-check", "prepare-ai-scenario-browser"],
+      "dependsOn": ["assets-check"],
       "defaultConfiguration": "development",
       "continuous": true,
       "options": {
@@ -179,12 +174,6 @@
         "development": {
           "buildTarget": "portal:build:development"
         }
-      }
-    },
-    "prepare-ai-scenario-browser": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "node tools/probable-waffle/skirmish/ai/cli/prepare-scenario-browser.ts"
       }
     },
     "assets-check": {

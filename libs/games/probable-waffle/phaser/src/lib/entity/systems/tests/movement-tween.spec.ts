@@ -1,16 +1,22 @@
 import Phaser from "phaser";
 import { getActorComponent } from "../../../data/actor-component";
+import { getGameObjectCurrentTile, getGameObjectLogicalTransform } from "../../../data/game-object-helper";
 import { getInterpolatedSimulationNow, getSimulationNow } from "../../../world/services/simulation-time";
 import { ActorTranslateComponent } from "../../components/movement/actor-translate-component";
 import { RepresentableComponent } from "../../components/representable-component";
 import { MovementPresentation } from "../movement-presentation";
 import { MovementTween } from "../movement-tween";
+import { MovementPathExecution } from "../movement-path-execution";
 import { MovementStepBlockedError } from "../movement-step-blocked-error";
 import { MovementStepInterruptedError } from "../movement-step-interrupted-error";
 import { MovementCompletionObservation } from "../movement-completion-observation";
 import type { MovementCompletionEvent } from "../movement-completion-event";
 import { PawnAiBlackboard } from "../../../prefabs/ai-agents/controller/pawn-ai-blackboard";
 import { movementTestFixture } from "../movement-test-fixture";
+import { AiRecoveryManager } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/planning/recovery/ai-recovery-manager";
+import { aiDeadline } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/contracts/ai-core-types";
+import { createAiProductionPolicyFixture } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/production/ai-production-policy-fixture";
+import { createAiTestObservation } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
 
 // Local arithmetic/event double avoids changing the shared Phaser mock during the no-validation sweep.
 jest.mock("phaser", () => {
@@ -34,8 +40,10 @@ jest.mock("../../../world/services/scene-component-helpers", () => ({
 }));
 jest.mock("../../../data/game-object-helper", () => ({
   getGameObjectCurrentTile: jest.fn(),
+  getGameObjectLogicalTransform: jest.fn(),
   isGameObjectActiveInActiveScene: jest.fn(),
-  isSceneActive: jest.fn()
+  isSceneActive: jest.fn(),
+  onObjectReady: jest.fn()
 }));
 jest.mock("../../../world/services/simulation-time", () => ({
   getInterpolatedSimulationNow: jest.fn(),
@@ -43,15 +51,17 @@ jest.mock("../../../world/services/simulation-time", () => ({
 }));
 jest.mock("../../../campaign/campaign-progression-modifier", () => ({ applyCampaignProgressionModifiers: () => 1 }));
 
-function fixture() {
+function fixture(tileMoveDuration?: number) {
   const f = movementTestFixture(),
     positions: { x: number; y: number; z: number }[] = [];
-  const translate = {
+  const representable = tileMoveDuration === undefined ? undefined :
+    new RepresentableComponent(f.actor, { width: 1, height: 1, origin: { x: 0, y: 0 } });
+  const translate = tileMoveDuration === undefined ? {
     actorTranslateDefinition: { tileMoveDuration: 100 },
     moveActorToLogicalPosition: jest.fn((value: { x: number; y: number; z: number }) => {
       positions.push({ ...value });
     })
-  };
+  } : new ActorTranslateComponent(f.actor, { tileMoveDuration });
   const lookup = jest.mocked(getActorComponent).getMockImplementation();
   jest
     .mocked(getActorComponent)
@@ -59,17 +69,26 @@ function fixture() {
       component === ActorTranslateComponent
         ? (translate as never)
         : component === RepresentableComponent
-          ? ({ logicalWorldTransform: { x: 0, y: 0, z: 0 } } as never)
+          ? ((representable ?? { logicalWorldTransform: { x: 0, y: 0, z: 0 } }) as never)
           : lookup?.(actor, component)
     );
+  if (representable && translate instanceof ActorTranslateComponent) {
+    Object.assign(f.actor, { hasTransformComponent: true, x: 0, y: 0, z: 0 });
+    jest.mocked(getGameObjectLogicalTransform).mockImplementation((actor) =>
+      actor === f.actor ? representable.logicalWorldTransform : null
+    );
+    translate.init();
+    representable.logicalWorldTransform = { x: 0, y: 0, z: 0 };
+  }
   f.runtime.init();
   const presentation = new MovementPresentation(f.runtime);
   jest.spyOn(presentation, "onMovementStart").mockImplementation(() => undefined);
   const animation = jest.spyOn(presentation, "playMovementAnimation").mockImplementation(() => undefined);
   const tween = new MovementTween(f.runtime, presentation);
+  const execution = new MovementPathExecution(f.runtime, tween, presentation);
   jest.mocked(getInterpolatedSimulationNow).mockReturnValue(0);
   jest.mocked(getSimulationNow).mockReturnValue(0);
-  return { ...f, tween, presentation, positions, animation };
+  return { ...f, tween, execution, presentation, positions, animation, representable };
 }
 
 function update(f: ReturnType<typeof fixture>) {
@@ -81,6 +100,75 @@ function update(f: ReturnType<typeof fixture>) {
 describe("movement interpolation/reservation extraction (unrun until final gate)", () => {
   beforeEach(() => jest.clearAllMocks());
   afterEach(() => jest.restoreAllMocks());
+
+  it("H-03 preserves a long native movement step and recovers the matched stalled step", async () => {
+    for (const stalled of [false, true]) {
+      const f = fixture(10500);
+      if (!f.representable) throw new Error("movement_transform_fixture_missing");
+      const transform = f.representable;
+      const ai = createAiProductionPolicyFixture();
+      const manager = new AiRecoveryManager(() => ai.catalog);
+      const work = {
+        planId: "plan:original-journey" as const,
+        expectedEvidenceKinds: ["route_advanced" as const],
+        lastUsefulProgress: null,
+        milestoneDeadline: aiDeadline(210),
+        blockerId: null,
+        recoveryEpisodeIds: []
+      };
+      const state = { ...ai.state, lastCommittedTick: 0, progress: [work] };
+      const observation = createAiTestObservation();
+      const board = new PawnAiBlackboard();
+      let currentTick = 0;
+      const completions: { tick: number; event: MovementCompletionEvent }[] = [];
+      const unsubscribe = MovementCompletionObservation.subscribe(board, (event) => completions.push({ tick: currentTick, event }));
+      jest.mocked(getGameObjectCurrentTile).mockImplementation(() => {
+        const { x, y } = transform.logicalWorldTransform;
+        return { x: Math.round(x), y: Math.round(y) };
+      });
+      const destination = { x: 1, y: 0 };
+      const query = { actor: f.actor, board, order: null, caller: "location_movement" as const };
+      const completion = MovementCompletionObservation.begin(query, "path", destination);
+      completion?.destination(destination);
+      const pending = f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([destination], undefined, undefined, query, completion);
+      for (const tick of [199, 200, 201]) {
+        currentTick = tick;
+        jest.mocked(getInterpolatedSimulationNow).mockReturnValue(stalled ? 0 : tick * 50);
+        update(f);
+        const proposal = manager.propose({ ...observation, tick }, state);
+        expect(proposal.statePatch?.recovery?.records.some((entry) => entry.planId === work.planId)).toBe(false);
+        expect(transform.logicalWorldTransform.x).toBeLessThan(1);
+      }
+      currentTick = 210;
+      jest.mocked(getInterpolatedSimulationNow).mockReturnValue(stalled ? 0 : 210 * 50);
+      update(f);
+      if (stalled) {
+        const due = manager.propose({ ...observation, tick: 210 }, state);
+        expect(transform.logicalWorldTransform).toEqual({ x: 0, y: 0, z: 0 });
+        expect(due.statePatch?.recovery?.records).toContainEqual(
+          expect.objectContaining({ planId: work.planId, cause: "overdue_useful_progress", state: "backoff" })
+        );
+        const interrupted = expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
+        f.tween.cancelMovement();
+        await interrupted;
+        expect(completions.some(({ event }) => event.phase === "arrived")).toBe(false);
+      } else {
+        await pending;
+        expect(transform.logicalWorldTransform).toEqual({ x: 1, y: 0, z: 0 });
+        expect(f.actor).toHaveProperty("x", 1);
+        const arrival = completions.find(({ event }) => event.phase === "arrived" && event.actualTile?.x === 1 &&
+          event.actualTile.y === 0 && !event.fallback);
+        if (!arrival) throw new Error("original_destination_arrival_missing");
+        const arrived = {
+          ...work,
+          lastUsefulProgress: { kind: "route_advanced" as const, tick: arrival.tick, sourceId: "actor:1", amount: 1 }
+        };
+        const due = manager.propose({ ...observation, tick: 210 }, { ...state, progress: [arrived] });
+        expect(due.statePatch?.recovery?.records.some((entry) => entry.planId === work.planId)).toBe(false);
+      }
+      unsubscribe();
+    }
+  });
 
   it("resolves spawn dependencies before a scheduled ready callback and updates the live transform", async () => {
     const f = fixture();

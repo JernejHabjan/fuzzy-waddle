@@ -128,6 +128,46 @@ describe("AiFortificationManager", () => {
     expect(first.intents.find((intent) => intent.kind === "construct")?.urgencyClass).toBe(0);
   });
 
+  it("WALL-01 uses less artificial frontage between closer terrain boundaries while restricting crossing lanes", () => {
+    const source = observation();
+    if (!source.map?.constructionCells) throw new Error("fortification_test_map_missing");
+    const corridor = (low: number, high: number) => ({
+      ...source,
+      map: { ...source.map!, constructionCells: source.map!.constructionCells!.map((cell) => {
+        const terrain = cell.position.x === 9 && (cell.position.y <= low || cell.position.y >= high);
+        return { ...cell, groundPassable: !terrain, observedBlocked: terrain, staticBlocked: terrain };
+      }) }
+    });
+    const terrain = corridor(7, 13);
+    const wider = corridor(6, 14);
+    const state = threatenedState();
+    const terrainGraph = manager.propose(terrain, state).statePatch?.fortifications?.[0]?.graph;
+    const widerGraph = manager.propose(wider, state).statePatch?.fortifications?.[0]?.graph;
+    if (!terrainGraph || !widerGraph) throw new Error("fortification_comparison_graph_missing");
+    const frontage = (graph: typeof terrainGraph) => graph.nodes.filter((node) =>
+      node.kind === "wall" || node.kind === "tower"
+    );
+    const shortFront = frontage(terrainGraph);
+    const longFront = frontage(widerGraph);
+    expect(shortFront.length).toBeGreaterThan(0);
+    expect(shortFront.length).toBeLessThan(longFront.length);
+    for (const [world, nodes] of [[terrain, shortFront], [wider, longFront]] as const) {
+      const blockedTileKeys = nodes.flatMap((node) => node.footprintTileKeys);
+      for (const node of nodes) {
+        const openingPosition = node.position;
+        const route = {
+          cells: world.map.constructionCells,
+          protectedPosition: { x: openingPosition.x - 3, y: openingPosition.y, z: 0 },
+          openingPosition,
+          exteriorPosition: { x: openingPosition.x + 3, y: openingPosition.y, z: 0 },
+          requiredPositions: [], exactRoutePositions: true
+        };
+        expect(fortificationPreservesConnectivity({ ...route, blockedTileKeys: [] })).toBe(true);
+        expect(fortificationPreservesConnectivity({ ...route, blockedTileKeys })).toBe(false);
+      }
+    }
+  });
+
   it("moves the fortification opening when a nearby obstacle blocks the wide approach", () => {
     const source = observation();
     const sourceMap = source.map;

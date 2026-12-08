@@ -8,17 +8,37 @@
     {
       "id": "generic",
       "schemaVersion": 1,
-      "commands": ["doctor", "context", "verify", "triage", "metrics"],
-      "metadata": { "sourcePaths": ["package.json", "nx.json"] }
+      "commands": [
+        "doctor",
+        "context",
+        "verify",
+        "triage"
+      ],
+      "metadata": {
+        "sourcePaths": [
+          "package.json",
+          "nx.json"
+        ]
+      }
     },
     {
-      "id": "skirmish-ai",
+      "id": "portal",
       "schemaVersion": 1,
-      "commands": ["doctor", "context", "verify", "triage", "metrics", "scenario"],
+      "commands": [
+        "doctor",
+        "context",
+        "verify",
+        "triage"
+      ],
       "metadata": {
         "project": "portal-e2e",
-        "ports": [4200],
-        "sourcePaths": ["tools/probable-waffle/skirmish/ai/testing/fixtures/skirmish-scenario-manifest.json", "tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts"],
+        "ports": [
+          4200
+        ],
+        "sourcePaths": [
+          "apps/portal-e2e/project.json",
+          "apps/portal-e2e/playwright.config.ts"
+        ],
         "persistentProcess": {
           "id": "portal-runtime",
           "executable": "node",

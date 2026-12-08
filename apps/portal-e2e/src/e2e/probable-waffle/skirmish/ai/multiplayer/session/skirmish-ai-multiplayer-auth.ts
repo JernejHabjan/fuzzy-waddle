@@ -66,7 +66,6 @@ export async function installMultiplayerIdentity(
           publicAnonKey: key
         })
       );
-      window.sessionStorage.setItem("fuzzy-waddle:ai-runtime-browser-test", "map-only");
       window.sessionStorage.setItem("fuzzy-waddle:ai-multiplayer-browser-test", "1");
       window.localStorage.setItem("sb-127-auth-token", JSON.stringify(session));
     },

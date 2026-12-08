@@ -46,8 +46,23 @@ export function proposeAiGeneralGathering(
         actor.resourceState.value.available.value > 0
     )
     .sort(compareAiActorsByVisibleGeometry);
+  const activeGatherersBySource = new Map<string, number>();
+  for (const actor of self) {
+    const order = actor.activeOrder?.status === "known" ? actor.activeOrder.value : null;
+    if (order?.orderType !== OrderType.Gather || !order.targetActorId) continue;
+    activeGatherersBySource.set(order.targetActorId, (activeGatherersBySource.get(order.targetActorId) ?? 0) + 1);
+  }
+  const availableSources = gatherSources
+    .map((actor) => {
+      const capacity =
+        actor.resourceState.status === "known" && actor.resourceState.value.serviceCapacity.status === "known"
+          ? actor.resourceState.value.serviceCapacity.value
+          : 1;
+      return { actor, availableCapacity: capacity - (activeGatherersBySource.get(actor.actorId) ?? 0) };
+    })
+    .filter((candidate) => candidate.availableCapacity > 0);
   const sourceResourceTypes = new Set(
-    gatherSources.map((actor) =>
+    availableSources.map(({ actor }) =>
       actor.resourceState.status === "known" ? actor.resourceState.value.resourceType : ResourceType.Wood
     )
   );
@@ -65,25 +80,10 @@ export function proposeAiGeneralGathering(
       .filter((resource) => sourceResourceTypes.has(resource.resourceType))
       .sort((left, right) => left.stockpile - right.stockpile || left.resourceType.localeCompare(right.resourceType))[0]
       ?.resourceType;
-  const activeGatherersBySource = new Map<string, number>();
-  for (const actor of self) {
-    const order = actor.activeOrder?.status === "known" ? actor.activeOrder.value : null;
-    if (order?.orderType !== OrderType.Gather || !order.targetActorId) continue;
-    activeGatherersBySource.set(order.targetActorId, (activeGatherersBySource.get(order.targetActorId) ?? 0) + 1);
-  }
-  const gatherCandidate = gatherSources
-    .filter(
-      (actor) =>
-        actor.resourceState.status === "known" && actor.resourceState.value.resourceType === constrainedResource
-    )
-    .map((actor) => {
-      const capacity =
-        actor.resourceState.status === "known" && actor.resourceState.value.serviceCapacity.status === "known"
-          ? actor.resourceState.value.serviceCapacity.value
-          : 1;
-      return { actor, availableCapacity: capacity - (activeGatherersBySource.get(actor.actorId) ?? 0) };
-    })
-    .find((candidate) => candidate.availableCapacity > 0);
+  const gatherCandidate = availableSources.find(
+    ({ actor }) =>
+      actor.resourceState.status === "known" && actor.resourceState.value.resourceType === constrainedResource
+  );
   const gatherSource = gatherCandidate?.actor;
   if (gatherSource?.resourceState.status !== "known" || !constrainedResource) return null;
   const compatibleIdleWorkers = idleWorkers.filter((actor) =>

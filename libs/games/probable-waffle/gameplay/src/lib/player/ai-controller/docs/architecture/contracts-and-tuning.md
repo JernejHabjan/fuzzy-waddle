@@ -67,9 +67,9 @@ Failure retry defaults: 40, 80, 160, then 320 ticks for equivalent failed candid
 
 ## Initial profiles and budgets
 
-The [difficulty specification](../testing/classic-rts-and-difficulty-scenarios.md#d--difficulty-already-exists-make-it-real-and-testable) owns exact behavioral differences, offensive mission caps and composition cooldowns. Keep its profile connected to lobby, host, save/replay and results. Intentional errors stay off in initial delivery; a future opt-in policy is separate. Contact memory remains identical across profiles.
+Difficulty profiles govern decision cadence, work budgets and tactical behavior. Keep the profile connected to lobby configuration, host authority, save and replay. Contact memory remains identical across profiles.
 
-The macro manager derives total army demand and dated economic obligations using [C1/C2](../testing/classic-rts-and-difficulty-scenarios.md#c2--desired-army-size-and-spending-have-a-source) before assigning role shares. Reproduction manifests and diagnostic completeness are typed contracts; they cannot be retrofitted as untyped live-world debug queries.
+The macro manager derives total army demand and dated economic obligations using observed needs and committed plans before assigning role shares. Reproduction manifests and diagnostic completeness are typed contracts; they cannot be retrofitted as untyped live-world debug queries.
 
 | Setting                                | Easy | Normal | Hard |
 |----------------------------------------|------|--------|------|

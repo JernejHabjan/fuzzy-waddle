@@ -1,5 +1,6 @@
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { TechTreeService } from "../tech-tree.service";
+import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
 
 describe("TechTree OR-prerequisites", () => {
   it("unlocks Field when either TivaraGranary or SkaduweeGranary is unlocked", () => {
@@ -30,6 +31,17 @@ describe("TechTree OR-prerequisites", () => {
     skaduweeTree.registerActorUnlock(2, ObjectNames.SkaduweeDock);
     expect(skaduweeTree.getPrerequisites(2, ObjectNames.CommonBoat).prereqs.objectNames).toEqual([]);
     expect(skaduweeTree.getPrerequisites(2, ObjectNames.VikingBoat).prereqs.objectNames).toEqual([]);
+  });
+
+  it("DOMAIN-02 reads ship production from each faction dock rather than its main building", () => {
+    for (const dock of [ObjectNames.TivaraDock, ObjectNames.SkaduweeDock]) {
+      expect(getPwActorDefinition(dock, 1)?.components.production?.availableProduceActors).toEqual(
+        expect.arrayContaining([ObjectNames.CommonBoat, ObjectNames.VikingBoat])
+      );
+    }
+    for (const main of [ObjectNames.Sandhold, ObjectNames.FrostForge]) {
+      expect(getPwActorDefinition(main, 1)?.components.production?.availableProduceActors).not.toContain(ObjectNames.VikingBoat);
+    }
   });
 
   it("unlocks siege units when either TivaraSiegeWorkshop or SkaduweeSiegeWorkshop is unlocked", () => {

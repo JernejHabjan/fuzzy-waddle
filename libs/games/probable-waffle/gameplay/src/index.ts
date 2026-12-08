@@ -41,8 +41,6 @@ export * from "./lib/player/ai-controller/debug/project-ai-debug-snapshot";
 export * from "./lib/player/ai-controller/debug/project-ai-strategic-intent-summary";
 export * from "./lib/player/ai-controller/debug/parse-ai-repro-bundle";
 export * from "./lib/player/ai-controller/debug/ai-incident-capture-store";
-export * from "./lib/player/ai-controller/testing/coverage/ai-capability-coverage-manifest";
-export * from "./lib/player/ai-controller/testing/coverage/ai-hardening-coverage";
 export * from "./lib/player/ai-controller/testing/harness/ai-scenario";
 export * from "./lib/player/ai-controller/testing/harness/ai-scenario-builder";
 export * from "./lib/player/ai-controller/testing/harness/ai-scenario-oracle";
