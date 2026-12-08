@@ -44,6 +44,8 @@ import { SummonExpiryService } from "./summon-expiry.service";
 import { getPlayerRelation } from "../../data/player-relation";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { FlyingComponent } from "../components/movement/flying-component";
+import { OrderType } from "../../ai/order-type";
+import { EffectsAnims } from "../../animations/effects";
 
 export class SpellCastingSystem {
   private spellComponent?: SpellComponent;
@@ -55,6 +57,7 @@ export class SpellCastingSystem {
   private navigationService?: NavigationService;
   private projectileSprite?: Phaser.GameObjects.Image;
   private projectileTween?: Phaser.Tweens.Tween;
+  private projectileRotationTween?: Phaser.Tweens.Tween;
   private commandSubscription?: Subscription;
   private impactTickSubscription?: Subscription;
 
@@ -152,11 +155,17 @@ export class SpellCastingSystem {
       this.actorTranslateComponent.turnTowardsPosition(worldXY);
     }
 
-    // Play cast animation
+    // Play cast animation (fall back to the actor's attack animation for non-caster units like warriors/workers)
     if (this.animationActorComponent && spellData.castAnimation) {
-      this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
-        forceRestart: true
-      });
+      if (this.animationActorComponent.hasAnimation(spellData.castAnimation)) {
+        this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
+          forceRestart: true
+        });
+      } else {
+        this.animationActorComponent.playOrderAnimation(OrderType.Attack, {
+          forceRestart: true
+        });
+      }
     }
 
     // Play cast sound
@@ -281,6 +290,7 @@ export class SpellCastingSystem {
 
     if (!projectileSprite) return null;
 
+    this.stopProjectile();
     this.projectileSprite = projectileSprite;
     this.gameObject.scene.add.existing(projectileSprite);
     projectileSprite.setOrigin(0.5, 0.5);
@@ -341,6 +351,15 @@ export class SpellCastingSystem {
           this.stopProjectile();
         }
       });
+
+      if (projectile.orientation.randomizeOrientation && projectile.orientation.rotationSpeed) {
+        this.projectileRotationTween = this.gameObject.scene.tweens.add({
+          targets: projectileSprite,
+          angle: 360,
+          duration: projectile.orientation.rotationSpeed,
+          repeat: -1
+        });
+      }
       return duration;
     }
   }
@@ -352,9 +371,19 @@ export class SpellCastingSystem {
     targetObjectId?: string
   ): boolean {
     if (!Number.isFinite(targetWorldPosition.x) || !Number.isFinite(targetWorldPosition.y)) return false;
-    // Play impact animation
-    if (spellData.projectile?.impactAnimation) {
-      // TODO #648: Create impact animation at target position
+    // Play impact animation when a registered effect animation exists
+    const impactAnimation = spellData.projectile?.impactAnimation;
+    const animationKey = impactAnimation?.anims[0];
+    if (animationKey && this.gameObject.scene.anims?.exists(animationKey)) {
+      const impactSprite = EffectsAnims.createAndPlayEffectAnimation(
+        this.gameObject.scene,
+        animationKey,
+        targetWorldPosition.x,
+        targetWorldPosition.y
+      );
+      if (impactAnimation.tint !== undefined) {
+        impactSprite.setTint(impactAnimation.tint);
+      }
     }
 
     // Play impact sound
@@ -676,6 +705,10 @@ export class SpellCastingSystem {
     if (this.projectileTween) {
       this.projectileTween.stop();
       this.projectileTween = undefined;
+    }
+    if (this.projectileRotationTween) {
+      this.projectileRotationTween.stop();
+      this.projectileRotationTween = undefined;
     }
     if (this.projectileSprite) {
       this.projectileSprite.destroy();

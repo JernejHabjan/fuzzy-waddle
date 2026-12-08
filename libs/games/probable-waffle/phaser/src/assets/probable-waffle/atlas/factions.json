@@ -3260,6 +3260,31 @@
 					}
 				},
 				{
+					"filename": "weapons/sturmstrunfung/sturmstrunfung.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 16,
+						"h": 16
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 0,
+						"w": 11,
+						"h": 15
+					},
+					"frame": {
+						"x": 635,
+						"y": 1007,
+						"w": 11,
+						"h": 15
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
 					"filename": "buildings/tivara/ankguard/ankguard-flag/flag-1.png",
 					"rotated": false,
 					"trimmed": false,
@@ -3490,6 +3515,6 @@
 	"meta": {
 		"app": "https://www.codeandweb.com/texturepacker",
 		"version": "3.0",
-		"smartupdate": "$TexturePacker:SmartUpdate:bbd66cee11d35c3e875e7f6c9b773e12:a94c2259bbca21398a2cd99362c3a2e5:a9758daa4601cfd09e71f5a21b84c376$"
+		"smartupdate": "$TexturePacker:SmartUpdate:13f53d6347c85a39b0a718c2a446fcde:d299d4c1be3f736c036e41e6ab365905:a9758daa4601cfd09e71f5a21b84c376$"
 	}
 }

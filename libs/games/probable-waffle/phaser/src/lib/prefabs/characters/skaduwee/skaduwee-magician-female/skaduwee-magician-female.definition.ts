@@ -59,7 +59,7 @@ export const skaduweeMagicianFemaleDefinition = {
       attacks: [weaponDefinitions.FrostSpell, weaponDefinitions.SkaduweeMagicianStaff]
     },
     spell: {
-      availableSpells: [SpellType.Snowstorm, SpellType.HealingTotem, SpellType.HealingLight]
+      availableSpells: [SpellType.Surstromming, SpellType.Snowstorm, SpellType.HealingTotem, SpellType.HealingLight]
     },
     productionCost: {
       resources: {

@@ -5,6 +5,7 @@ import {
   ConstructableCategory,
   ConstructableDefinition
 } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/constructable-category";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 
 export const skaduweeWorkerDefinition: PrefabDefinition = {
   ...generalWorkerDefinitions,
@@ -39,6 +40,9 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
     requirements: {
       actors: [ObjectNames.FrostForge]
     },
+    spell: {
+      availableSpells: [SpellType.Surstromming]
+    },
     builder: {
       constructionSiteOffset: 2,
       enterConstructionSite: false,
@@ -67,6 +71,10 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
         ]
       )
     }
+  },
+  systems: {
+    ...generalWorkerDefinitions.systems,
+    spellCasting: { enabled: true }
   },
   meta: {
     randomOfType: [ObjectNames.SkaduweeWorkerFemale, ObjectNames.SkaduweeWorkerMale]
