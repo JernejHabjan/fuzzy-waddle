@@ -3,6 +3,27 @@ import { test } from "node:test";
 import { nativeScenarioBindings, nativeScenarioFixture } from "../../registration/native-scenario-registration.ts";
 import { tile } from "../../worlds/native-world-geometry.ts";
 
+test("STRAT-08 retains the original enemy core without adding competing enemy buildings", () => {
+  const fixture = nativeScenarioFixture("STRAT-08");
+  const branches = fixture.assertions["STRAT-08"].requiredNativeScenario.branchByVariant;
+  assert.equal(fixture.recipe.variants.length, 4);
+  for (const variant of fixture.recipe.variants) {
+    const world = variant.presetWorld;
+    const core = world.existingActorBindings.find((entry) => entry.fixtureActorId === "enemy-home");
+    assert.equal(core?.owner, 1, variant.id);
+    assert.equal(core?.actorName, variant.aiFaction === "Tivara" ? "FrostForge" : "Sandhold", variant.id);
+    for (const role of ["enemy-producer", "enemy-deposit", "enemy-source", "enemy-worker", "main-target"])
+      assert.equal(world.actors.some((entry) => entry.fixtureActorId === role), false, `${variant.id}: ${role}`);
+    const enemyActors = world.actors.filter((entry) => entry.owner === 1);
+    assert.ok(enemyActors.every((entry) => entry.fixtureActorId === "raid-bait" ||
+      entry.fixtureActorId.startsWith("core-guard-")), variant.id);
+    const guards = enemyActors.filter((entry) => entry.fixtureActorId.startsWith("core-guard-"));
+    assert.equal(guards.length, branches[variant.id] === "defended" ? 8 : 0, variant.id);
+    assert.equal(world.controls.filter((entry) => entry.id.startsWith("core-guard-withdraw-")).length,
+      branches[variant.id] === "defended" ? 8 : 0, variant.id);
+  }
+});
+
 test("STRAT-12 bounds the own-service raid to the decision and recovery window", () => {
   const fixture = nativeScenarioFixture("STRAT-12"),
     binding = nativeScenarioBindings.cases["STRAT-12"];

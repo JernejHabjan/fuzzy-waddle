@@ -111,6 +111,10 @@ export function nativeStrategicWorld(id, faction, branch): NativeScenarioWorld {
     }
   }
   if (id === "STRAT-08") {
+    // The ordinary loss condition needs the existing enemy core to be the last building.
+    // Keep the map's real initial roster and the defended branch's authored guard wave.
+    removeSharedOpponentEconomy(world);
+    world.actors = world.actors.filter((entry) => entry.fixtureActorId !== "main-target");
     if (branch === "defended") {
       for (let i = 0; i < 8; i++) {
         world.actors.push(actor(`core-guard-${i}`, melee(enemy), 1, 15 + (i % 4), 21 + Math.floor(i / 4)));
