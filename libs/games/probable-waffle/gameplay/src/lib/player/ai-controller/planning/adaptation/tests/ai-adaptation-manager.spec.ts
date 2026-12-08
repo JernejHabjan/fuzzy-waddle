@@ -607,8 +607,17 @@ describe("AiAdaptationManager", () => {
 
     // The identical known shoreline without an enemy objective must not create fleet demand.
     const waterOnly = navalManager.propose({ ...makeObservation(100), actors: [main, dock] }, initial);
-    expect(waterOnly.intents.some((intent) => intent.kind === "produce" && intent.objectName === ObjectNames.VikingBoat))
-      .toBe(false);
+    expect(waterOnly.evaluated).toBe(true);
+    expect(
+      new AiAdaptationManager(profile, () => undefined).propose(
+        { ...makeObservation(100), actors: [main, dock] },
+        initial
+      ).evaluated
+    ).toBe(false);
+    expect(waterOnly.intents.some((intent) =>
+      intent.kind === "produce" &&
+      (intent.objectName === ObjectNames.CommonBoat || intent.objectName === ObjectNames.VikingBoat)
+    )).toBe(false);
     expect(waterOnly.statePatch?.adaptationDemands ?? []).not.toContainEqual(
       expect.objectContaining({ demandId: "demand:adapt:water_control" })
     );
@@ -625,6 +634,7 @@ describe("AiAdaptationManager", () => {
     expect(noObjectiveAfterOpening.statePatch?.openingArchetypeId).toBe(`opening:${FactionType.Tivara}:balanced`);
 
     const first = navalManager.propose(makeObservation(100), initial);
+    expect(first.evaluated).toBe(true);
     expect(
       first.intents.some((intent) => intent.kind === "produce" && intent.objectName === ObjectNames.VikingBoat)
     ).toBe(false);
