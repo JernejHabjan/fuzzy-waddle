@@ -31,6 +31,11 @@ export function nativeDomainMissionTargetsActor(
   );
 }
 
+/** Immediate payment is emitted before the item is enqueued and its actor can be created. */
+export function nativeDomainPaidOutputOrdered(output: Pick<ReturnType<typeof nativePaidMissionOutputs>[number], "fact" | "charge">) {
+  return output.charge.sequence < output.fact.sequence && output.charge.tick <= output.fact.tick;
+}
+
 export function paidMissionEffect(
   context: ReturnType<typeof nativeScenarioContext>,
   outputs: ReturnType<typeof nativePaidMissionOutputs>,
@@ -79,6 +84,8 @@ export function evaluateNativeDomain(id: string, branch: string, context: Return
       .map((entry) => entry.sourceObjectName)
   );
   const paid = nativePaidMissionOutputs(context);
+  if (paid.some((output) => !nativeDomainPaidOutputOrdered(output)))
+    failures.push("domain_paid_output_precedes_recorded_charge");
   const selected = context.frames.flatMap((frame) =>
     frame.decision.acceptedIntents.flatMap((intent) => (intent.kind === "produce" ? [{ frame, intent }] : []))
   );
@@ -98,7 +105,7 @@ export function evaluateNativeDomain(id: string, branch: string, context: Return
         failures.push("domain_unjustified_water_purchase");
       if (!nativeAppliedWeaponHits(context).length) failures.push("domain_negative_control_has_no_useful_land_effect");
     } else {
-      const outputs = paid.filter(({ objectName }) => ships.has(objectName));
+      const outputs = paid.filter((output) => ships.has(output.objectName) && nativeDomainPaidOutputOrdered(output));
       if (!ships.size || !outputs.length) failures.push("domain_useful_fleet_has_no_native_paid_faction_output");
       if (!paidMissionEffect(context, outputs, "water"))
         failures.push("domain_paid_ship_has_no_compatible_native_objective_hit");
@@ -136,7 +143,7 @@ export function evaluateNativeDomain(id: string, branch: string, context: Return
       failures.push("domain_unsupported_faction_invented_foreign_ship_intent");
   } else {
     if (!air.size) failures.push("domain_legal_air_capability_unavailable");
-    const outputs = paid.filter(({ objectName }) => air.has(objectName));
+    const outputs = paid.filter((output) => air.has(output.objectName) && nativeDomainPaidOutputOrdered(output));
     if (branch === "backline" && !paidMissionEffect(context, outputs, "air"))
       failures.push("domain_paid_air_output_has_no_physical_backline_effect");
     if (branch === "anti_air") {
