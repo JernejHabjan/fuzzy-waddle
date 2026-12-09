@@ -184,7 +184,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
         this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
       } else if (
         body.communicator === ProbableWaffleCommunicators.PlayerDataChange &&
-        (body.payload as ProbableWafflePlayerDataChangeEvent).property === "joinedFromNetwork"
+        body.payload.property === "joinedFromNetwork"
       ) {
         const gameInstanceId = body.gameInstanceId;
         const gameInstance = gameInstanceId ? this.gameInstanceService.findGameInstance(gameInstanceId) : undefined;
@@ -193,13 +193,18 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
           gameInstance?.gameInstanceMetadata.data.allowObservers === false &&
           gameInstance.isPlayer(user.id)
         ) {
-          // Membership is confirmed before this socket can receive match traffic or the join echo.
-          await socket.join(roomId);
+          // Send the baseline in the same socket stream as subsequent lobby updates.
+          socket.join(roomId);
           this.disconnectTracker.registerSocket(socket.id, user.id, gameInstanceId);
+          socket.emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, {
+            ...body,
+            payload: { ...body.payload, joinSnapshot: gameInstance.data }
+          } satisfies ProbableWaffleCommunicatorEventUnion);
+          socket.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+        } else {
+          // The joining client needs the authoritative echo to open the lobby.
+          this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
         }
-        // The joining client starts with a Network Open slot and needs the authoritative echo
-        // to become Human locally and learn its player number for lobby controls.
-        this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
       } else {
         // https://socket.io/docs/v3/emit-cheatsheet/
         socket.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
@@ -340,12 +345,12 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     @MessageBody() body: ProbableWaffleWebsocketRoomEvent,
     @ConnectedSocket() socket: Socket
   ) {
-    this.gameStateServerService.ensureCanAccessGameRoom(body.gameInstanceId, user);
-
+    const roomId = `${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`;
     switch (body.type) {
       case "join":
         {
-          const roomId = `${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`;
+          if (this.gameInstanceService.shouldDeferGameRoomJoin(body.gameInstanceId, user)) return;
+          this.gameStateServerService.ensureCanAccessGameRoom(body.gameInstanceId, user);
           if (socket.rooms.has(roomId)) {
             this.debugLog(`user=${user.id} socket=${socket.id} already joined room ${roomId}`);
             break;
@@ -372,6 +377,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
         }
         break;
       case "leave":
+        if (!socket.rooms.has(roomId)) return;
         // Explicit leave — cancel any grace-period timer.
         {
           const leavingPlayer = this.disconnectTracker.markExplicitQuit(socket.id);
@@ -385,7 +391,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
             this.emitHostMigration(leavingPlayer.gameInstanceId, leavingPlayer.userId);
           }
         }
-        socket.leave(`${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`);
+        socket.leave(roomId);
         this.debugLog(
           `user=${user.id} socket=${socket.id} left room ${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`
         );

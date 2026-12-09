@@ -132,6 +132,8 @@ describe("GameInstanceService", () => {
       const game = holder.findGameInstance("players-only")!;
       expect(game.gameInstanceMetadata.data.allowObservers).toBe(false);
       expect(() => service.ensureCanJoinGameRoom("players-only", host)).not.toThrow();
+      expect(service.shouldDeferGameRoomJoin("players-only", host)).toBe(false);
+      expect(service.shouldDeferGameRoomJoin("players-only", guest)).toBe(sessionState === GameSessionState.NotStarted);
       expect(() => service.ensureCanJoinGameRoom("players-only", guest)).toThrow("Game instance access denied");
       expect(() =>
         service.ensureCanMutateGameInstance(
@@ -148,7 +150,7 @@ describe("GameInstanceService", () => {
           guest
         )
       ).toThrow("Observers are disabled");
-      const joinPlayer = () =>
+      const joinPlayer = (joinSnapshot?: typeof game.data) =>
         service.ensureCanMutateGameInstance(
           {
             gameInstanceId: "players-only",
@@ -157,6 +159,7 @@ describe("GameInstanceService", () => {
               gameInstanceId: "players-only",
               emitterUserId: guest.id,
               property: "joinedFromNetwork",
+              joinSnapshot,
               data: { playerControllerData: { userId: guest.id } }
             }
           },
@@ -164,10 +167,11 @@ describe("GameInstanceService", () => {
         );
       if (sessionState === GameSessionState.NotStarted) {
         expect(() => service.ensureCanAccessGameInstance(game, guest)).not.toThrow();
-        expect(joinPlayer).not.toThrow();
+        expect(() => joinPlayer()).not.toThrow();
+        expect(() => joinPlayer(game.data)).toThrow("Player join snapshots are server-authored");
       } else {
         expect(() => service.ensureCanAccessGameInstance(game, guest)).toThrow("Game instance access denied");
-        expect(joinPlayer).toThrow("Player join denied");
+        expect(() => joinPlayer()).toThrow("Player join denied");
       }
     }
   );

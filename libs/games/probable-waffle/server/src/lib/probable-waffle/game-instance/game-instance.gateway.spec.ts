@@ -23,18 +23,20 @@ it("binds a newly admitted player to a players-only room before sending the join
     return { success: true };
   });
   const registerSocket = jest.fn();
-  const emit = jest.fn(() => steps.push("send join echo"));
+  const emit = jest.fn(() => steps.push("send join snapshot"));
+  const relay = jest.fn(() => steps.push("relay player join"));
   const join = jest.fn(() => steps.push("join room"));
+  const snapshot = { gameInstanceMetadataData: { gameInstanceId: "gi-1" } };
   Object.assign(gateway, {
     gameStateServerService: { ensureAuthorizedMutation: jest.fn(), updateGameState },
     gameInstanceService: {
       findGameInstance: jest.fn(() => ({
         gameInstanceMetadata: { data: { allowObservers: false } },
-        isPlayer: () => true
+        isPlayer: () => true,
+        data: snapshot
       }))
     },
     disconnectTracker: { registerSocket },
-    server: { to: () => ({ emit }) },
     roomServerService: { emitCertainGameInstanceEventsToAllUsers: jest.fn() }
   });
   const body = {
@@ -50,11 +52,40 @@ it("binds a newly admitted player to a players-only room before sending the join
   await gateway.broadcastProbableWaffleAction(
     { id: "player" } as Parameters<GameInstanceGateway["broadcastProbableWaffleAction"]>[0],
     body,
-    { id: "socket", join } as unknown as Parameters<GameInstanceGateway["broadcastProbableWaffleAction"]>[2]
+    { id: "socket", join, emit, to: () => ({ emit: relay }) } as unknown as Parameters<
+      GameInstanceGateway["broadcastProbableWaffleAction"]
+    >[2]
   );
-  expect(steps).toEqual(["admit player", "join room", "send join echo"]);
+  expect(steps).toEqual(["admit player", "join room", "send join snapshot", "relay player join"]);
   expect(registerSocket).toHaveBeenCalledWith("socket", "player", "gi-1");
-  expect(emit).toHaveBeenCalledWith(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+  expect(emit).toHaveBeenCalledWith(ProbableWaffleGatewayEvent.ProbableWaffleAction, {
+    ...body,
+    payload: { ...body.payload, joinSnapshot: snapshot }
+  });
+  expect(relay).toHaveBeenCalledWith(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+});
+
+it("defers a players-only lobby subscription and ignores cleanup before admission", async () => {
+  const gateway = Object.create(GameInstanceGateway.prototype) as GameInstanceGateway;
+  const ensureCanAccessGameRoom = jest.fn();
+  const markExplicitQuit = jest.fn();
+  const join = jest.fn();
+  const leave = jest.fn();
+  Object.assign(gateway, {
+    gameStateServerService: { ensureCanAccessGameRoom },
+    gameInstanceService: { shouldDeferGameRoomJoin: () => true },
+    disconnectTracker: { markExplicitQuit }
+  });
+  const user = { id: "guest" } as Parameters<GameInstanceGateway["broadcastProbableWaffleWebsocketRoom"]>[0];
+  const socket = { id: "socket", rooms: new Set<string>(), join, leave } as unknown as Parameters<
+    GameInstanceGateway["broadcastProbableWaffleWebsocketRoom"]
+  >[2];
+  await gateway.broadcastProbableWaffleWebsocketRoom(user, { type: "join", gameInstanceId: "gi-1" }, socket);
+  await gateway.broadcastProbableWaffleWebsocketRoom(user, { type: "leave", gameInstanceId: "gi-1" }, socket);
+  expect(ensureCanAccessGameRoom).not.toHaveBeenCalled();
+  expect(join).not.toHaveBeenCalled();
+  expect(leave).not.toHaveBeenCalled();
+  expect(markExplicitQuit).not.toHaveBeenCalled();
 });
 
 describe("GameInstanceGateway.relayMinimapSignal", () => {

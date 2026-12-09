@@ -208,6 +208,19 @@ export class GameInstanceService implements GameInstanceServiceInterface {
     this.ensureCanAccessGameInstance(gameInstance, user);
   }
 
+  /** A prospective player in a players-only lobby subscribes when the server assigns their slot. */
+  shouldDeferGameRoomJoin(gameInstanceId: GameInstanceId, user: User): boolean {
+    const gameInstance = this.requireGameInstance(gameInstanceId);
+    const metadata = gameInstance.gameInstanceMetadata.data;
+    return (
+      metadata.allowObservers === false &&
+      metadata.visibility === ProbableWaffleGameInstanceVisibility.Public &&
+      (metadata.sessionState ?? GameSessionState.NotStarted) === GameSessionState.NotStarted &&
+      !gameInstance.isHost(user.id) &&
+      !gameInstance.isPlayer(user.id)
+    );
+  }
+
   /**
    * Mutations are intentionally narrower than reads:
    * hosts manage lobby metadata, players manage active state, and join/leave
@@ -255,6 +268,9 @@ export class GameInstanceService implements GameInstanceServiceInterface {
           return;
         throw new ForbiddenException("Snapshot request denied");
       case "playerDataChange":
+        if (body.payload.joinSnapshot !== undefined) {
+          throw new ForbiddenException("Player join snapshots are server-authored");
+        }
         this.ensureCanMutatePlayerData(gameInstance, body.payload, user);
         return;
       case "spectatorDataChange":

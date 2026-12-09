@@ -263,6 +263,18 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         // A late echo can arrive after the HTTP snapshot has already recorded this join.
         if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId))
           return;
+        if (
+          payload.property === "joinedFromNetwork" &&
+          payload.joinSnapshot &&
+          joiningUserId === this.authService.userId &&
+          this.gameInstance
+        ) {
+          // Keep the pending join bound to this instance while adopting the ordered server baseline.
+          Object.assign(this.gameInstance, new ProbableWaffleGameInstance(payload.joinSnapshot));
+          this.syncCurrentPlayerNumberFromGameInstance();
+          this.lobbyStateChange.next();
+          return;
+        }
         ProbableWaffleListeners.playerChanged(this.gameInstance, payload);
         let currentUserHasJoined = false;
         switch (payload.property) {
