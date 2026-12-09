@@ -6,6 +6,14 @@
   "implicitDependencies": ["api"],
   "targets": {
     "e2e": {
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "externalDependencies": ["jest", "@nx/jest", "ts-jest"]
+        }
+      ],
       "dependsOn": ["api:build"],
       "options": {
         "passWithNoTests": true
