@@ -243,6 +243,10 @@ export class DrawbridgeComponent {
 
   private handleAttachedGateDestroyed(): void {
     if (this.destroyed) return;
+    if (!getActorComponent(this.gameObject, ConstructionSiteComponent)) {
+      this.setData({ targetActorId: undefined });
+      return;
+    }
     this.unbindFromGate();
     const healthComponent = getActorComponent(this.gameObject, HealthComponent);
     if (healthComponent && !healthComponent.killed) {
@@ -297,8 +301,8 @@ export class DrawbridgeComponent {
   }
 
   private isConstructed(): boolean {
-    const site = getActorComponent(this.gameObject, ConstructionSiteComponent);
-    return !site || site.isFinished;
+    // Core-only placement previews can follow a gate visually without affecting navigation.
+    return getActorComponent(this.gameObject, ConstructionSiteComponent)?.isFinished === true;
   }
 
   private pushUnitsOffDrawbridge(): void {
@@ -320,7 +324,7 @@ export class DrawbridgeComponent {
     if (wasPassable) {
       this.pushUnitsOffDrawbridge();
     }
-    if (this.gameObject.scene?.sys?.isActive?.()) {
+    if (getActorComponent(this.gameObject, ConstructionSiteComponent) && this.gameObject.scene?.sys?.isActive?.()) {
       this.gameObject.scene.events.emit(NavigationService.UpdateNavigationEvent);
     }
   }

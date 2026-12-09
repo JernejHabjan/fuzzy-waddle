@@ -119,15 +119,7 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.gatherer) getActorComponent(actor, GathererComponent)?.setData(actorDefinition.gatherer);
   if (actorDefinition.container) getActorComponent(actor, ContainerComponent)?.setData(actorDefinition.container);
   if (actorDefinition.gate) getActorComponent(actor, GateComponent)?.setData(actorDefinition.gate);
-  const legacyAttachment = actorDefinition.drawbridge;
-  const attachment =
-    actorDefinition.snappable ??
-    (legacyAttachment && {
-      targetActorId: legacyAttachment.gateActorId,
-      side: legacyAttachment.side,
-      orientation: legacyAttachment.orientation
-    });
-  if (attachment) getActorComponent(actor, SnappableComponent)?.setData(attachment);
+  if (actorDefinition.snappable) getActorComponent(actor, SnappableComponent)?.setData(actorDefinition.snappable);
   if (actorDefinition.moat) getActorComponent(actor, MoatComponent)?.setData(actorDefinition.moat);
   if (actorDefinition.resourceDrain)
     getActorComponent(actor, ResourceDrainComponent)?.setData(actorDefinition.resourceDrain);

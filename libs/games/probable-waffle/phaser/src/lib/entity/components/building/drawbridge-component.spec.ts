@@ -183,6 +183,47 @@ describe("DrawbridgeComponent", () => {
     expect(killActor).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps a placement preview visual and clears its snap if the target gate dies", () => {
+    const events = new Phaser.Events.EventEmitter();
+    const scene = { events, sys: { isActive: () => true } } as unknown as Phaser.Scene;
+    const gate = createEventActor(
+      scene,
+      new Map([
+        [
+          GateComponent,
+          {
+            getOrientation: () => "topRight",
+            getState: () => "open",
+            getTransitionProgress: () => 0,
+            isPassable: () => true
+          }
+        ]
+      ])
+    );
+    const preview = createEventActor(scene, new Map());
+    const navUpdates = jest.fn();
+    events.on(NavigationService.UpdateNavigationEvent, navUpdates);
+    jest
+      .spyOn(services, "getSceneService")
+      .mockImplementation((_scene, service) =>
+        service === ActorIndexSystem ? ({ getActorById: () => gate } as never) : undefined
+      );
+    const drawbridge = new DrawbridgeComponent(preview, { allowedGateNames: [], snapRadiusTiles: 2 });
+    drawbridge.setData({ targetActorId: "gate-1" });
+    events.emit("scene-awake");
+
+    expect(drawbridge.getOrientation()).toBe("topRight");
+    expect(drawbridge.getFrameIndex()).toBe(1);
+    expect(drawbridge.isLoweredPassable()).toBe(false);
+
+    gate.emit(HealthComponent.KilledEvent);
+    expect(drawbridge.getGateActorId()).toBeUndefined();
+    expect(preview.destroy).not.toHaveBeenCalled();
+
+    preview.emit(Phaser.GameObjects.Events.DESTROY);
+    expect(navUpdates).not.toHaveBeenCalled();
+  });
+
   it("auto-discovers an adjacent StoneGate when pre-placed in a map scene without gateActorId", () => {
     const sceneEvents = new Phaser.Events.EventEmitter();
     const scene = {
