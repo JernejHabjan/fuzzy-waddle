@@ -5,14 +5,20 @@
   "projectType": "library",
   "tags": ["scope:platform", "type:platform"],
   "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "externalDependencies": ["jest", "@nx/jest", "lodash", "jest-preset-angular"]
+        }
+      ],
       "options": {
-        "jestConfig": "libs/platform/chat/jest.config.cts"
+        "env": {
+          "...": true,
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     }
   }

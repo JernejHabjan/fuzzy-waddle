@@ -5,14 +5,20 @@
   "projectType": "library",
   "tags": ["scope:fly-squasher", "type:server"],
   "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    },
     "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js",
+        {
+          "externalDependencies": ["jest", "@nx/jest", "@swc/jest"]
+        }
+      ],
       "options": {
-        "jestConfig": "libs/games/fly-squasher/server/jest.config.cts"
+        "env": {
+          "...": true,
+          "NODE_OPTIONS": "--experimental-vm-modules"
+        }
       }
     }
   }
