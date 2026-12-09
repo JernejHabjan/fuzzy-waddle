@@ -200,7 +200,9 @@ export class MovementSystem {
     if (!path || !path.length) {
       try {
         if (allowClosestReachable) {
-          path = navigation.findClosestReachablePathFromGameObject(this.gameObject, tileVec3);
+          path = await MovementQueryObservation.invoke(this.gameObject, queryContext, "fallback", () =>
+            navigation.findClosestReachablePathFromGameObject(this.gameObject, tileVec3)
+          );
         } else if (!this.isLocationNavigable(tileVec3)) {
           path = await this.findReachableApproachPath(tileVec3, queryContext);
         }

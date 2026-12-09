@@ -18,14 +18,8 @@ export function findClosestReachablePath(
   for (const node of queue) {
     const current = node.tile;
     const distance = (current.x - destination.x) ** 2 + (current.y - destination.y) ** 2;
-    // Break equal-distance ties by row, then column, independent of discovery order.
-    if (
-      (node.parent || isNavigable(start)) &&
-      (!best ||
-        distance < bestDistance ||
-        (distance === bestDistance &&
-          (current.y < best.tile.y || (current.y === best.tile.y && current.x < best.tile.x))))
-    ) {
+    // Breadth-first discovery breaks distance ties by fewest steps, including staying on the start tile.
+    if ((node.parent || isNavigable(start)) && distance < bestDistance) {
       best = node;
       bestDistance = distance;
       if (distance === 0) break;

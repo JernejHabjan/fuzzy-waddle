@@ -1009,7 +1009,7 @@ describe("movement facade boundaries", () => {
     } satisfies MoveCommand;
     f.navigation.isWithinGridBounds.mockReturnValue(true);
     f.navigation.findPathFromGameObjectToTile.mockResolvedValue(null);
-    f.navigation.findClosestReachablePathFromGameObject.mockReturnValue([{ x: 0, y: 0 }, approach]);
+    f.navigation.findClosestReachablePathFromGameObject.mockResolvedValue([{ x: 0, y: 0 }, approach]);
 
     await f.deliver(command);
     expect(f.navigation.findPathFromGameObjectToTile).toHaveBeenCalledWith(f.actor, requested);
@@ -1030,6 +1030,29 @@ describe("movement facade boundaries", () => {
     expect(await f.system.moveToLocationByFollowingStaticPath(destination, undefined, undefined, true)).toBe(true);
     expect(f.navigation.findClosestReachablePathFromGameObject).not.toHaveBeenCalled();
     expect(execute.mock.calls[0]?.[0]).toEqual([{ x: 1, y: 0 }, destination]);
+  });
+
+  it("discards a fallback route resolved after the move is cancelled", async () => {
+    const f = fixture();
+    const destination = { x: 8, y: 0, z: 0 };
+    const execute = jest.spyOn(MovementPathExecution.prototype, "moveAlongPathByFollowingPreCalculatedStaticPath");
+    let resolveFallback: ((path: Vector2Simple[]) => void) | undefined;
+    f.navigation.isWithinGridBounds.mockReturnValue(true);
+    f.navigation.findClosestReachablePathFromGameObject.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFallback = resolve;
+        })
+    );
+
+    const pending = f.system.moveToLocationByFollowingStaticPath(destination, undefined, undefined, true);
+    await Promise.resolve();
+    if (!resolveFallback) throw new Error("fallback_path_not_pending");
+    f.system.cancelMovement();
+    resolveFallback([{ x: 0, y: 0 }, { x: 1, y: 0 }]);
+
+    await expect(pending).resolves.toBe(false);
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it("does not search nearby tiles for an unreachable navigable destination by default", async () => {

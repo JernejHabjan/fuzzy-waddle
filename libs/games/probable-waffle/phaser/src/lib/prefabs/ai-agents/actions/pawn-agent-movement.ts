@@ -469,7 +469,7 @@ export class PawnAgentMovement {
   async AssignMoveRandomlyInRange(range: number) {
     const movementSystem = getActorSystem(this.gameObject, MovementSystem);
     if (!movementSystem) return State.FAILED;
-    let randomTile: Vector2Simple | null = null;
+    let randomTile: Vector2Simple | null;
     try {
       randomTile = await getRandomTileInNavigableRadius(this.gameObject, range);
       if (!randomTile) return State.FAILED;

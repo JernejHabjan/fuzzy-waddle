@@ -342,20 +342,23 @@ export class NavigationService {
     return this.findPathForActorBetweenTiles(gameObject, currentTile, toTile);
   }
 
-  /** Partial move route from the actor's live tile, using static terrain and directed ground height edges. */
-  findClosestReachablePathFromGameObject(
+  /** Partial move route from the live tile, preserving ground height edges and water route costs. */
+  async findClosestReachablePathFromGameObject(
     gameObject: GameObjects.GameObject,
     destination: Vector2Simple
-  ): Vector2Simple[] | null {
+  ): Promise<Vector2Simple[] | null> {
     const start = getCenterTileCoordUnderObject(this.tilemap, gameObject);
     const terrain = this.getUnitTerrainType(gameObject);
     if (!start || !this.isWithinGridBounds(start, terrain)) return null;
-    return findClosestReachablePath(
+    const path = findClosestReachablePath(
       start,
       destination,
       (tile) => this.isTileNavigable(tile, terrain),
       (from, to) => terrain === MovementTerrainType.Water || this.canTraverseBetweenTiles(from, to)
     );
+    const endpoint = path?.at(-1);
+    if (terrain !== MovementTerrainType.Water || !endpoint || path?.length === 1) return path;
+    return this.waterNavHelper.findPath(start, endpoint);
   }
 
   /** Use the same terrain grid for an actor’s fixed route as for its live movement. */
