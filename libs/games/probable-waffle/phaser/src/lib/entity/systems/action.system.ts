@@ -39,6 +39,7 @@ import { VisionComponent } from "../components/vision-component";
 import { MovementSystem } from "./movement.system";
 import { canUseStandingOrder, getPatrolStartTile } from "./standing-order-target";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { MoatComponent } from "../components/building/moat-component";
 
 export class ActionSystem {
   private commandBusSubscription?: Subscription;
@@ -131,11 +132,22 @@ export class ActionSystem {
       case OrderType.Attack: {
         if (!getActorComponent(this.gameObject, AttackComponent)) return "unsupported_action";
         if (!target) return cmd.tileVec3 ? null : "invalid_target";
+        if (getActorComponent(target, MoatComponent)) {
+          return "invalid_target";
+        }
         if (relation !== "enemy") {
           return "invalid_target";
         }
         const vision = getActorComponent(this.gameObject, VisionComponent);
         return vision && !vision.getVisibleEnemies().includes(target) ? "hidden_target" : null;
+      }
+      case OrderType.RefillMoat: {
+        if (!target) return "invalid_target";
+        const targetMoat = getActorComponent(target, MoatComponent);
+        if (!targetMoat?.canAssignRefiller(this.gameObject)) {
+          return "invalid_target";
+        }
+        return null;
       }
       case OrderType.Build:
         return !target ||
@@ -298,6 +310,13 @@ export class ActionSystem {
       const relation = getPlayerRelation(this.gameObject.scene, selfPlayerNumber, targetPlayerNumber);
       if (relation === "self" || relation === "ally") {
         // ally
+        const targetMoat = getActorComponent(targetGameObject, MoatComponent);
+        if (targetMoat?.isDug()) {
+          if (targetMoat.canAssignRefiller(this.gameObject)) {
+            return new OrderData(OrderType.RefillMoat, { targetGameObject });
+          }
+          return null;
+        }
 
         const targetIsNavigable = getActorComponent(targetGameObject, NavigableComponent);
         const selfHasFlying = getActorComponent(this.gameObject, FlyingComponent);
@@ -383,6 +402,13 @@ export class ActionSystem {
         }
       } else if (relation === "enemy") {
         // enemy
+        const targetMoat = getActorComponent(targetGameObject, MoatComponent);
+        if (targetMoat) {
+          if (targetMoat.isDug() && targetMoat.canAssignRefiller(this.gameObject)) {
+            return new OrderData(OrderType.RefillMoat, { targetGameObject });
+          }
+          return null;
+        }
 
         const selfAttackComponent = getActorComponent(this.gameObject, AttackComponent);
         if (selfAttackComponent) {

@@ -14,7 +14,9 @@ export class TerrainGridBuilder {
     return tileData.map((row) =>
       row.map((tile) => {
         if (tile.properties.navigationRestriction) return 1;
-        if (tile.properties.terrainType === TerrainType.Water) return 1;
+        if (tile.properties.terrainType === TerrainType.Water || tile.properties.terrainType === TerrainType.Moat) {
+          return 1;
+        }
         return 0;
       })
     );

@@ -150,7 +150,7 @@ export class PawnAgentSpells {
         playerNumber: ownerId,
         actorIds: [actorId],
         spellType,
-        targetObjectId,
+        ...(spellData.targetType !== SpellTargetType.Ground && targetObjectId ? { targetObjectId } : {}),
         tileVec3: targetPosition
       });
       if (receipt.status === "dispatched") {
