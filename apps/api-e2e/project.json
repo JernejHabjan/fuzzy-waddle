@@ -6,8 +6,6 @@
   "implicitDependencies": ["api"],
   "targets": {
     "e2e": {
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-      "outputs": ["{workspaceRoot}/coverage/{e2eProjectRoot}", "{workspaceRoot}/coverage/api-e2e"],
       "dependsOn": ["api:build"],
       "options": {
         "passWithNoTests": true

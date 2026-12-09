@@ -4,16 +4,5 @@
   "sourceRoot": "libs/platform/game-host/src",
   "projectType": "library",
   "tags": ["scope:platform", "type:platform"],
-  "targets": {
-    "test": {
-      "inputs": [
-        "default",
-        "^production",
-        "{workspaceRoot}/jest.preset.js",
-        {
-          "externalDependencies": ["jest", "@nx/jest", "lodash", "jest-preset-angular"]
-        }
-      ]
-    }
-  }
+  "targets": {}
 }

@@ -4,16 +4,5 @@
   "sourceRoot": "libs/games/probable-waffle/gameplay/src",
   "projectType": "library",
   "tags": ["scope:probable-waffle", "type:gameplay"],
-  "targets": {
-    "test": {
-      "inputs": [
-        "default",
-        "^production",
-        "{workspaceRoot}/jest.preset.js",
-        {
-          "externalDependencies": ["jest", "@nx/jest", "@swc/jest"]
-        }
-      ]
-    }
-  }
+  "targets": {}
 }

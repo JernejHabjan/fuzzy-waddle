@@ -4,16 +4,5 @@
   "sourceRoot": "libs/games/probable-waffle/phaser/src",
   "projectType": "library",
   "tags": ["scope:probable-waffle", "type:phaser"],
-  "targets": {
-    "test": {
-      "inputs": [
-        "default",
-        "^production",
-        "{workspaceRoot}/jest.preset.js",
-        {
-          "externalDependencies": ["jest", "@nx/jest", "lodash", "jest-preset-angular"]
-        }
-      ]
-    }
-  }
+  "targets": {}
 }

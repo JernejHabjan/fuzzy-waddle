@@ -4,16 +4,5 @@
   "sourceRoot": "libs/games/trump-defense/gameplay/src",
   "projectType": "library",
   "tags": ["scope:trump-defense", "type:gameplay"],
-  "targets": {
-    "test": {
-      "inputs": [
-        "default",
-        "^production",
-        "{workspaceRoot}/jest.preset.js",
-        {
-          "externalDependencies": ["jest", "@nx/jest", "lodash", "jest-preset-angular"]
-        }
-      ]
-    }
-  }
+  "targets": {}
 }

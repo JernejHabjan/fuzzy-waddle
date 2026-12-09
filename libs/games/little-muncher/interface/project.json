@@ -4,16 +4,5 @@
   "sourceRoot": "libs/games/little-muncher/interface/src",
   "projectType": "library",
   "tags": ["scope:little-muncher", "type:interface"],
-  "targets": {
-    "test": {
-      "inputs": [
-        "default",
-        "^production",
-        "{workspaceRoot}/jest.preset.js",
-        {
-          "externalDependencies": ["jest", "@nx/jest", "lodash", "jest-preset-angular"]
-        }
-      ]
-    }
-  }
+  "targets": {}
 }

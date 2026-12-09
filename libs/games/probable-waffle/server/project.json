@@ -6,14 +6,6 @@
   "tags": ["scope:probable-waffle", "type:server"],
   "targets": {
     "test": {
-      "inputs": [
-        "default",
-        "^production",
-        "{workspaceRoot}/jest.preset.js",
-        {
-          "externalDependencies": ["jest", "@nx/jest", "@swc/jest"]
-        }
-      ],
       "options": {
         "env": {
           "...": true,

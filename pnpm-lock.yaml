@@ -250,8 +250,6 @@ overrides:
   uuid@<11.1.1: ^11.1.1
   webpack-dev-middleware@>=8.0.0 <8.3.0: ^8.3.0
 
-packageExtensionsChecksum: sha256-EfeiiG2TCKnJ5ggYdsHqU2nWi2SFMFOQaA+YZZP7iRs=
-
 importers:
 
   .:
@@ -4922,7 +4920,6 @@ packages:
 
   ansi-html-community@0.0.8:
     resolution: {integrity: sha512-1APHAyr3+PCamwNw3bXCPp4HFLONZt/yIH0sZp0/469KWNTEy+qN5jQ3GVX6DMZ1UXAi34yVwtTeaG/HpBuuzw==}
-    engines: {'0': node >= 0.8.0}
     hasBin: true
 
   ansi-regex@5.0.1:

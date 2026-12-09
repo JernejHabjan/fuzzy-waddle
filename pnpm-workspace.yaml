@@ -3,7 +3,6 @@ packages:
   - 'libs/**'
 strictDepBuilds: true
 allowBuilds:
-  '@nestjs/core@11.1.18': true
   '@ffmpeg-installer/linux-x64@4.1.0': true
   '@parcel/watcher@2.5.1': true
   '@parcel/watcher@2.6.0': true
@@ -15,12 +14,10 @@ allowBuilds:
   'esbuild@0.27.3': true
   'lmdb@3.5.1': true
   'msgpackr-extract@3.0.3': true
-  'nx@23.0.1': true
   'supabase@2.109.1': true
   'unrs-resolver@1.10.1': true
   'esbuild@0.28.2': true
   'lmdb@3.5.6': true
-  'nx@23.2.1': true
   'nx@24.1.1': true
 allowedDeprecatedVersions:
   '@angular/platform-browser-dynamic': 21.2.18
@@ -32,10 +29,6 @@ allowedDeprecatedVersions:
   subscriptions-transport-ws: 0.11.0
   uuid: 8.3.2
   whatwg-encoding: 2.0.0 || 3.1.1
-packageExtensions:
-  '@nestjs/schematics@11.1.0':
-    dependencies:
-      chokidar: 4.0.3
 overrides:
   '@tauri-apps/api': 2.11.0
   '@tauri-apps/cli': 2.11.2
