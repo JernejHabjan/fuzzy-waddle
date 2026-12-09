@@ -4,6 +4,7 @@ import { ProbableWaffleScene } from "../../../../../core/probable-waffle.scene";
 import { OwnerComponent } from "../../../../../entity/components/owner-component";
 import { VisionComponent } from "../../../../../entity/components/vision-component";
 import { RepresentableComponent } from "../../../../../entity/components/representable-component";
+import { TrapComponent } from "../../../../../entity/components/building/trap-component";
 import { AiObservationVisibilityPolicy } from "../ai-observation-visibility-policy";
 
 function actor(owner: number, scene?: Phaser.Scene): Phaser.GameObjects.GameObject {
@@ -128,5 +129,42 @@ describe("observation AI visibility policy", () => {
     const policy = new AiObservationVisibilityPolicy(scene("normal"), 1);
     expect(policy.relationTo(actor(2))).toBe("enemy");
     expect(policy.relationTo(actor(3))).toBe("ally");
+  });
+
+  it("never observes concealed armed enemy traps even under revealed or omniscient policies", () => {
+    const revealedScene = scene("revealed");
+    const omniscientScene = scene("omniscient-ai");
+    const makeTrapActor = (owner: number, targetScene: Phaser.Scene, concealed: boolean) => {
+      const ownerComponent = Object.assign(Object.create(OwnerComponent.prototype), { getOwner: () => owner });
+      const trapComponent = Object.assign(Object.create(TrapComponent.prototype), {
+        isConstructed: () => true,
+        isConcealedFromEnemies: () => concealed,
+        getState: () => (concealed ? "armed" : "triggered")
+      });
+      return {
+        active: true,
+        scene: targetScene,
+        getData: (key: string) =>
+          key === ActorDataKey
+            ? new ActorData(
+                new Map<new (...args: any[]) => any, any>([
+                  [OwnerComponent, ownerComponent],
+                  [TrapComponent, trapComponent]
+                ]),
+                new Map()
+              )
+            : undefined
+      } as unknown as Phaser.GameObjects.GameObject;
+    };
+
+    const armedEnemyTrap = makeTrapActor(2, revealedScene, true);
+    const armedEnemyTrapOmniscient = makeTrapActor(2, omniscientScene, true);
+    const triggeredEnemyTrap = makeTrapActor(2, revealedScene, false);
+    const ownArmedTrap = makeTrapActor(1, revealedScene, true);
+
+    expect(new AiObservationVisibilityPolicy(revealedScene, 1).mayObserve(armedEnemyTrap)).toBe(false);
+    expect(new AiObservationVisibilityPolicy(omniscientScene, 1).mayObserve(armedEnemyTrapOmniscient)).toBe(false);
+    expect(new AiObservationVisibilityPolicy(revealedScene, 1).mayObserve(triggeredEnemyTrap)).toBe(true);
+    expect(new AiObservationVisibilityPolicy(revealedScene, 1).mayObserve(ownArmedTrap)).toBe(true);
   });
 });

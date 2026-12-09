@@ -34,6 +34,7 @@ import type { QueueDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/ent
 import type { LevelDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/level/level-definition";
 import type { TendableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/tendable/tendable-definition";
 import type { GateDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-definition";
+import type { TrapDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/trap-definition";
 
 // Extract components definition to reuse in both PrefabDefinition and LevelOverrides
 export type ComponentsDefinition = Partial<{
@@ -111,6 +112,8 @@ export type ComponentsDefinition = Partial<{
   tendable: TendableDefinition;
   /** Rotatable gate behavior with automatic enemy-proximity closing and manual toggle. */
   gate: GateDefinition;
+  /** Concealed single-use ground trap behavior triggered by enemy ground units. */
+  trap: TrapDefinition;
 }>;
 
 // Extract systems definition to reuse in both PrefabDefinition and LevelOverrides

@@ -8,6 +8,9 @@ import { AttackComponent } from "../../../entity/components/combat/components/at
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
 import { BuilderComponent } from "../../../entity/components/construction/builder-component";
 import { HealingComponent } from "../../../entity/components/combat/components/healing-component";
+import { OwnerComponent } from "../../../entity/components/owner-component";
+import { isActorUntargetableByEnemy } from "../../../entity/components/building/trap-visibility.helper";
+import { OrderType } from "../../../ai/order-type";
 
 /** Reads live actor/order status and native component cooldowns; it owns no cached or saved state. */
 export class PawnAgentStatus {
@@ -21,6 +24,12 @@ export class PawnAgentStatus {
     if (!currentOrder) return false;
     const target = currentOrder.data.targetGameObject;
     if (!target) return false;
+    if (
+      currentOrder.orderType === OrderType.Attack &&
+      isActorUntargetableByEnemy(target, getActorComponent(this.gameObject, OwnerComponent)?.getOwner())
+    ) {
+      return false;
+    }
     const healthComponent = getActorComponent(target, HealthComponent);
     if (!healthComponent) return false;
     return healthComponent.alive;

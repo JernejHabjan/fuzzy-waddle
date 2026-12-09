@@ -27,6 +27,7 @@ import { ConstructionSiteComponent } from "../../entity/components/construction/
 import { shouldConsiderActorUnlocked } from "../../data/tech-tree/actor-unlock-utils";
 import { ActorDataChangedEvent } from "../../data/actor-data";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
+import { isActorUntargetableByEnemy } from "../../entity/components/building/trap-visibility.helper";
 
 export class ActorIndexSystem {
   readonly actorRegistered = new EventEmitter<GameObject>();
@@ -304,6 +305,7 @@ export class ActorIndexSystem {
   getEnemyCandidates(reference: GameObject): GameObject[] {
     const refOwnerComp = getActorComponent(reference, OwnerComponent);
     if (!refOwnerComp) return [];
+    const refOwner = refOwnerComp.getOwner();
 
     const result: GameObject[] = [];
     this.idActors.forEach((obj) => {
@@ -322,6 +324,9 @@ export class ActorIndexSystem {
 
       // Skip same team
       if (ownerComp.isSameTeamAsGameObject(reference)) return;
+
+      // Constructed enemy traps are concealed/untargetable; traps still under construction remain targetable.
+      if (isActorUntargetableByEnemy(obj, refOwner)) return;
 
       result.push(obj);
     });

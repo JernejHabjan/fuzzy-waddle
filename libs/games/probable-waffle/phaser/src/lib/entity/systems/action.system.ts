@@ -33,6 +33,10 @@ import { FlyingComponent } from "../components/movement/flying-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import type { ActorActionCommand } from "../../data/commands/game-command";
 import type { GameCommandExecution, GameCommandOutcomeReason } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  isActorConcealedFromPlayer,
+  isActorUntargetableByEnemy
+} from "../components/building/trap-visibility.helper";
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { getPlayerRelation } from "../../data/player-relation";
 import { VisionComponent } from "../components/vision-component";
@@ -122,8 +126,11 @@ export class ActionSystem {
     if (targetId && (!target || !target.active)) return "invalid_target";
     const targetHealth = target ? getActorComponent(target, HealthComponent) : undefined;
     if (targetHealth?.killed) return "invalid_target";
-    if (!cmd.orderType) return null;
     const sourceOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    if (target && isActorConcealedFromPlayer(target, sourceOwner)) {
+      return "hidden_target";
+    }
+    if (!cmd.orderType) return null;
     const targetOwner = target ? getActorComponent(target, OwnerComponent)?.getOwner() : undefined;
     const relation = getPlayerRelation(this.gameObject.scene, sourceOwner, targetOwner);
     const allied = relation === "self" || relation === "ally";
@@ -131,7 +138,7 @@ export class ActionSystem {
       case OrderType.Attack: {
         if (!getActorComponent(this.gameObject, AttackComponent)) return "unsupported_action";
         if (!target) return cmd.tileVec3 ? null : "invalid_target";
-        if (relation !== "enemy") {
+        if (relation !== "enemy" || isActorUntargetableByEnemy(target, sourceOwner)) {
           return "invalid_target";
         }
         const vision = getActorComponent(this.gameObject, VisionComponent);
@@ -385,7 +392,7 @@ export class ActionSystem {
         // enemy
 
         const selfAttackComponent = getActorComponent(this.gameObject, AttackComponent);
-        if (selfAttackComponent) {
+        if (selfAttackComponent && !isActorUntargetableByEnemy(targetGameObject, selfPlayerNumber)) {
           // self is attacker
 
           return new OrderData(OrderType.Attack, { targetGameObject });

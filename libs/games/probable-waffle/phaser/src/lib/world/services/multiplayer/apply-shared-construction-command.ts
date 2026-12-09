@@ -29,6 +29,7 @@ import {
   createNavigationTerrainProbe,
   isConstructionFootprintValidForRule
 } from "../../../entity/components/construction/construction-placement-validator";
+import { isActorConcealedFromPlayer } from "../../../entity/components/building/trap-visibility.helper";
 
 /** Applies the shared native construction checks and lifecycle; placement observation adds no route query. */
 export function applySharedConstructionCommand(
@@ -126,16 +127,13 @@ export function applySharedConstructionCommand(
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const navigation = getSceneService(scene, NavigationService);
   const footprint = tilemap ? getTileCoordsUnderObject(tilemap, site) : [];
-  const hasCollision = actorIndex
-    ?.getAllIdActors()
-    .some(
-      (actor) =>
-        actor !== site &&
-        tilemap !== undefined &&
-        getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
-          footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
-        )
+  const hasCollision = actorIndex?.getAllIdActors().some((actor) => {
+    if (actor === site || tilemap === undefined) return false;
+    if (isActorConcealedFromPlayer(actor, command.playerNumber)) return false;
+    return getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
+      footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
     );
+  });
   const placementRule =
     getPwActorDefinition(command.actorName, null)?.components?.constructable?.placementRule ?? "ground";
   const illegal =

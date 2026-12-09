@@ -29,6 +29,7 @@ import type {
   SpellComponentData,
   StatusEffectComponentData,
   TendableComponentData,
+  TrapComponentData,
   VisionComponentData,
   NavigableComponentData
 } from "./component-data";
@@ -41,6 +42,8 @@ import type {
 export interface ActorDefinition {
   /** Persisted gate orientation, mode and transition state. */
   gate?: Partial<GateComponentData>;
+  /** Persisted ground trap lifecycle and triggered timer state. */
+  trap?: Partial<TrapComponentData>;
   [key: string]: unknown;
   /** Reserved air destination in tile coordinates; null means no reservation in this snapshot. */
   airDestination?: Vector3Simple | null;
