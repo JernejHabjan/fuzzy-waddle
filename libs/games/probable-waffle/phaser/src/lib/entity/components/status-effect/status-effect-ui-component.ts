@@ -3,12 +3,13 @@ import { GameObjects } from "phaser";
 import { StatusEffectComponent } from "./status-effect-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { Subscription } from "rxjs";
-import { getGameObjectBounds, getGameObjectDepth, onObjectReady } from "../../../data/game-object-helper";
+import { getGameObjectDepth, getGameObjectVisualBounds, onObjectReady } from "../../../data/game-object-helper";
 import { OwnerComponent } from "../owner-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { type StatusEffectData, StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { HealthComponent } from "../combat/components/health-component";
 import { HealthUiComponent } from "../combat/components/health-ui-component";
+import { getFlatViewAdapter } from "../../../world/services/flat-view/flat-view-owner";
 
 interface EffectBar {
   effectType: StatusEffectType;
@@ -27,6 +28,7 @@ export class StatusEffectUiComponent {
   private barSpacing = 2;
 
   private actorMovedSubscription?: Subscription;
+  private flatViewSubscription?: Subscription;
   private effectAppliedSubscription?: Subscription;
   private effectRemovedSubscription?: Subscription;
   private effectTickSubscription?: Subscription;
@@ -63,9 +65,12 @@ export class StatusEffectUiComponent {
     );
 
     this.subscribeActorMove();
+    this.flatViewSubscription = getFlatViewAdapter(this.gameObject.scene)?.isFlattened$.subscribe(() => {
+      this.updateAllBarPositions();
+    });
 
     // Calculate the bar width based on the parent object's bounds
-    const bounds = getGameObjectBounds(this.gameObject);
+    const bounds = getGameObjectVisualBounds(this.gameObject);
     if (bounds) {
       this.barWidth = Math.max(Math.round(bounds.width / 3), 25);
     }
@@ -157,7 +162,7 @@ export class StatusEffectUiComponent {
   }
 
   private updateAllBarPositions(): void {
-    const bounds = getGameObjectBounds(this.gameObject);
+    const bounds = getGameObjectVisualBounds(this.gameObject);
     if (!bounds) return;
 
     this.barWidth = Math.max(Math.round(bounds.width / 3), 25);
@@ -191,6 +196,7 @@ export class StatusEffectUiComponent {
     this.effectBars.forEach((effectBar) => effectBar.bar.destroy());
     this.effectBars = [];
     this.actorMovedSubscription?.unsubscribe();
+    this.flatViewSubscription?.unsubscribe();
     this.effectAppliedSubscription?.unsubscribe();
     this.effectRemovedSubscription?.unsubscribe();
     this.effectTickSubscription?.unsubscribe();
