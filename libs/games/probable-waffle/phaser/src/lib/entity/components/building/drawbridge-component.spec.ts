@@ -66,7 +66,14 @@ describe("DrawbridgeComponent", () => {
     let isFinished = true;
     const bridgeHealth = { killed: false, killActor: jest.fn() };
     const bridgeComponents = new Map<unknown, unknown>([
-      [ConstructionSiteComponent, { get isFinished() { return isFinished; } }],
+      [
+        ConstructionSiteComponent,
+        {
+          get isFinished() {
+            return isFinished;
+          }
+        }
+      ],
       [NavigableComponent, { setActive }],
       [HealthComponent, bridgeHealth]
     ]);
@@ -74,7 +81,8 @@ describe("DrawbridgeComponent", () => {
 
     jest.spyOn(services, "getSceneService").mockImplementation((_s, svc) => {
       if (svc === SimulationTickService) return { tick$ } as never;
-      if (svc === ActorIndexSystem) return { getActorById: (id: string) => (id === "gate-1" ? gateActor : undefined) } as never;
+      if (svc === ActorIndexSystem)
+        return { getActorById: (id: string) => (id === "gate-1" ? gateActor : undefined) } as never;
       return undefined;
     });
     jest.spyOn(services, "getSceneComponent").mockReturnValue(undefined);
@@ -84,7 +92,7 @@ describe("DrawbridgeComponent", () => {
       snapRadiusTiles: 2
     });
     bridgeComponents.set(DrawbridgeComponent, drawbridge);
-    drawbridge.setData({ gateActorId: "gate-1", side: "front", orientation: "bottomRight" });
+    drawbridge.setData({ targetActorId: "gate-1", side: "front", orientation: "bottomRight" });
     sceneEvents.emit("scene-awake");
 
     expect(drawbridge.getOrientation()).toBe("topRight");
@@ -118,6 +126,10 @@ describe("DrawbridgeComponent", () => {
     gateProgress = 0;
     bridgeActor.emit(ActorDataChangedEvent);
     expect(drawbridge.isLoweredPassable()).toBe(false);
+
+    drawbridge.setData({ targetActorId: undefined });
+    expect(drawbridge.getGateActorId()).toBeUndefined();
+    expect(drawbridge.getFrameIndex()).toBe(1);
     expect(setActive).toHaveBeenLastCalledWith(false);
   });
 
@@ -164,7 +176,7 @@ describe("DrawbridgeComponent", () => {
       allowedGateNames: [],
       snapRadiusTiles: 2
     });
-    drawbridge.setData({ gateActorId: "gate-1", side: "front", orientation: "bottomRight" });
+    drawbridge.setData({ targetActorId: "gate-1", side: "front", orientation: "bottomRight" });
     sceneEvents.emit("scene-awake");
 
     gateActor.emit(HealthComponent.KilledEvent);
@@ -209,9 +221,9 @@ describe("DrawbridgeComponent", () => {
       ])
     );
 
-    jest.spyOn(services, "getSceneComponent").mockImplementation((_s, comp) =>
-      comp === TilemapComponent ? ({ tilemap: {} } as never) : undefined
-    );
+    jest
+      .spyOn(services, "getSceneComponent")
+      .mockImplementation((_s, comp) => (comp === TilemapComponent ? ({ tilemap: {} } as never) : undefined));
     jest.spyOn(services, "getSceneService").mockImplementation((_s, svc) => {
       if (svc === ActorIndexSystem) {
         return {

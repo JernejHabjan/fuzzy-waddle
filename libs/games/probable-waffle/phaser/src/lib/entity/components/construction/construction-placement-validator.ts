@@ -1,3 +1,4 @@
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
@@ -75,4 +76,15 @@ export function createNavigationTerrainProbe(
     isWaterNavigable: (tile) => navigation.isTileNavigable(tile, MovementTerrainType.Water),
     isMoatTile: (tile) => navigation.isMoatTile?.(tile) ?? false
   };
+}
+
+/** Moats and drawbridges intentionally occupy separate layers of the same tile. */
+export function canActorsCoexistOnConstructionTile(
+  placingName: ObjectNames | undefined,
+  existingName: string
+): boolean {
+  return (
+    (placingName === ObjectNames.Drawbridge && existingName === ObjectNames.Moat) ||
+    (placingName === ObjectNames.Moat && existingName === ObjectNames.Drawbridge)
+  );
 }

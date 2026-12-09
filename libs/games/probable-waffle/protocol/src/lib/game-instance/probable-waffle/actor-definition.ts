@@ -12,7 +12,7 @@ import type {
   BuilderComponentData,
   ContainerComponentData,
   ConvertibleComponentData,
-  DrawbridgeComponentData,
+  SnappableComponentData,
   GathererComponentData,
   GateComponentData,
   HealingComponentData,
@@ -43,8 +43,11 @@ import type {
 export interface ActorDefinition {
   /** Persisted gate orientation, mode and transition state. */
   gate?: Partial<GateComponentData>;
-  /** Persisted drawbridge gate attachment and side orientation. */
-  drawbridge?: Partial<DrawbridgeComponentData>;
+  snappable?: SnappableComponentData;
+  /** Legacy drawbridge attachment in saves and snapshots written before snappable state. */
+  drawbridge?: Omit<SnappableComponentData, "targetActorId"> & {
+    gateActorId?: SnappableComponentData["targetActorId"];
+  };
   /** Persisted moat dig state and original terrain tile index. */
   moat?: Partial<MoatComponentData>;
   [key: string]: unknown;
