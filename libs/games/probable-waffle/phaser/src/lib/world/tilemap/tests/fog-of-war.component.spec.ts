@@ -6,7 +6,10 @@ import { OwnerComponent } from "../../../entity/components/owner-component";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { VisionComponent } from "../../../entity/components/vision-component";
 import Phaser from "phaser";
+import { GameEventEmitter } from "@fuzzy-waddle/platform-game-host";
 import * as gameObjectHelper from "../../../data/game-object-helper";
+import type { FogActorVisibilityChangedEvent } from "../fog-of-war/fog-actor-visibility-changed-event";
+import type { FogTilesVisibilityChangedEvent } from "../fog-of-war/fog-tiles-visibility-changed-event";
 
 /** Render-only boundary: the real fog loop retains its complete logical visibility sets. */
 function fixture() {
@@ -216,4 +219,57 @@ it("reveals the spectator map without changing logical vision sets", () => {
   expect(f.fog.getTileVisibility(0, 0)).toBe("visible");
   expect([...f.visible]).toEqual([42]);
   expect([...f.explored]).toEqual([42, 43]);
+});
+
+it("emits tilesVisibilityChanged with only in-bounds dirty tiles and fullRefresh on mode change", () => {
+  const f = fixture();
+  const tilesChanged = new GameEventEmitter<FogTilesVisibilityChangedEvent>();
+  const emitted: FogTilesVisibilityChangedEvent[] = [];
+  tilesChanged.subscribe((event) => emitted.push(event));
+
+  Reflect.set(f.fog, "tilesVisibilityChanged", tilesChanged);
+  Reflect.set(f.fog, "tilemap", { width: 10, height: 10 });
+  // Include an out-of-bounds margin tile (-1, 0), an in-bounds tile (2, 3), and an out-of-bounds tile (12, 0)
+  const key = (x: number, y: number) => (y + 40) * 144 + (x + 40);
+  Reflect.set(f.fog, "dirtyTiles", new Set([key(-1, 0), key(2, 3), key(12, 0)]));
+
+  const collected = Reflect.get(f.fog, "collectDirtyMapTiles").call(f.fog);
+  expect(collected).toEqual([{ x: 2, y: 3 }]);
+
+  Reflect.set(f.fog, "updateFogOfWar", jest.fn());
+  f.fog.setMode(FogOfWarMode.PRE_EXPLORED);
+  expect(emitted).toEqual([]);
+
+  f.fog.setMode(FogOfWarMode.FULL_EXPLORATION);
+  expect(emitted).toEqual([{ fullRefresh: true, tiles: [] }]);
+});
+
+it("emits actorVisibilityChanged only when an actor's effective fog visibility flips", () => {
+  const f = fixture();
+  const actorChanged = new GameEventEmitter<FogActorVisibilityChangedEvent>();
+  const emitted: FogActorVisibilityChangedEvent[] = [];
+  actorChanged.subscribe((event) => emitted.push(event));
+
+  Reflect.set(f.fog, "actorVisibilityChanged", actorChanged);
+  Reflect.set(f.fog, "actorFowVisibility", new WeakMap());
+
+  const actor = { visible: true, setVisible: jest.fn() };
+  const vision = { visibilityByCurrentPlayer: true };
+  const lookup = jest
+    .spyOn(actorComponents, "getActorComponent")
+    .mockImplementation((_actor, token) => (token === VisionComponent ? (vision as never) : undefined));
+
+  try {
+    const applyVisibility = Reflect.get(f.fog, "setActorVisibleByFow");
+    applyVisibility.call(f.fog, actor, false);
+    applyVisibility.call(f.fog, actor, false);
+    applyVisibility.call(f.fog, actor, true);
+    applyVisibility.call(f.fog, actor, true);
+    expect(emitted).toEqual([
+      { actor, visible: false },
+      { actor, visible: true }
+    ]);
+  } finally {
+    lookup.mockRestore();
+  }
 });

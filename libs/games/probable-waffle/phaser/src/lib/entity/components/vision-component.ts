@@ -10,8 +10,10 @@ import type { VisionDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/en
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 
 export class VisionComponent {
+  /** Emitted on the owning GameObject whenever {@link visibilityByCurrentPlayer} changes. */
+  static readonly VisibilityByCurrentPlayerChangedEvent = "vision-visibility-by-current-player-changed";
   private visibleEnemies?: GameObject[];
-  public visibilityByCurrentPlayer = false;
+  private _visibilityByCurrentPlayer = false;
   public visionDefinition: VisionDefinition;
 
   constructor(
@@ -21,6 +23,18 @@ export class VisionComponent {
     this.visionDefinition = {
       ...initialVisionDefinition
     };
+  }
+
+  get visibilityByCurrentPlayer(): boolean {
+    return this._visibilityByCurrentPlayer;
+  }
+
+  set visibilityByCurrentPlayer(visible: boolean) {
+    if (this._visibilityByCurrentPlayer === visible) return;
+    this._visibilityByCurrentPlayer = visible;
+    if (typeof this.gameObject?.emit === "function") {
+      this.gameObject.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, visible);
+    }
   }
 
   get range() {
