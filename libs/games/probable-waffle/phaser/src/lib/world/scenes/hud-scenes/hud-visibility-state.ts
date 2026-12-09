@@ -46,6 +46,7 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
     readonly groupContainer: boolean;
     readonly idleWorkersButton: boolean;
     readonly chatButton: boolean;
+    readonly flatViewButton: boolean;
     readonly campaignObjectives: boolean;
   };
   /** Whether self-updating overlays (day/night clock, chat toasts) must stay hidden. */
@@ -71,6 +72,7 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
         groupContainer: false,
         idleWorkersButton: false,
         chatButton: false,
+        flatViewButton: false,
         campaignObjectives: false
       },
       suppressDynamicOverlays: true
@@ -92,6 +94,7 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
       groupContainer: !context.isObserverView && showDesktopActorPanels,
       idleWorkersButton: !context.isObserverView && showMinimapColumn,
       chatButton: context.isChatSupported && showMinimapColumn,
+      flatViewButton: showMinimapColumn,
       campaignObjectives: context.hasCampaignObjectives
     },
     suppressDynamicOverlays: false

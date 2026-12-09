@@ -10,6 +10,7 @@ import type { RepresentableDefinition } from "@fuzzy-waddle/probable-waffle-game
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { getResearchedLevelForActor } from "../../data/actor-level-utils";
+import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
 
 export class RepresentableComponent {
   /**
@@ -63,6 +64,17 @@ export class RepresentableComponent {
     return logicalZ + this.flyingHeightOffset;
   }
 
+  /**
+   * Visual Z offset applied when projecting rendered Y; drops non-flying elevated actors to z = 0 in flat view
+   * while leaving authoritative logical elevation untouched.
+   */
+  private getRenderedZOffset(logicalWorldTransform: Vector3Simple): number {
+    const effectiveZ =
+      getFlatViewAdapter(this.gameObject?.scene)?.getEffectiveRenderedZ(this.gameObject, logicalWorldTransform.z) ??
+      logicalWorldTransform.z;
+    return effectiveZ + this.flyingHeightOffset;
+  }
+
   private get flyingHeightOffset() {
     const flightDefinition = getActorComponent(this.gameObject, FlyingComponent)?.flightDefinition;
     if (!flightDefinition) return 0;
@@ -88,9 +100,19 @@ export class RepresentableComponent {
     this._logicalWorldTransform = worldPosition;
     this.renderedWorldTransform = {
       x: worldPosition.x,
-      y: worldPosition.y - this.getActualLogicalZ(worldPosition) // adjust y by z offset
+      y: worldPosition.y - this.getRenderedZOffset(worldPosition) // adjust y by visual z offset
     } satisfies Vector2Simple;
 
+    this.drawDebugBounds();
+  }
+
+  /** Re-applies the visual rendered position from the unchanged logicalWorldTransform (e.g. on flat-view toggle). */
+  refreshRenderedTransform(): void {
+    if (!this._logicalWorldTransform) return;
+    this.renderedWorldTransform = {
+      x: this._logicalWorldTransform.x,
+      y: this._logicalWorldTransform.y - this.getRenderedZOffset(this._logicalWorldTransform)
+    } satisfies Vector2Simple;
     this.drawDebugBounds();
   }
 
@@ -105,10 +127,10 @@ export class RepresentableComponent {
 
   get renderedWorldTransform(): Vector2Simple {
     const transform = this.logicalWorldTransform;
-    // adjust the y by z offset
+    // adjust the y by visual z offset
     return {
       x: transform.x,
-      y: transform.y - this.getActualLogicalZ(transform)
+      y: transform.y - this.getRenderedZOffset(transform)
       // z does not affect rendering in Phaser 3
     };
   }
