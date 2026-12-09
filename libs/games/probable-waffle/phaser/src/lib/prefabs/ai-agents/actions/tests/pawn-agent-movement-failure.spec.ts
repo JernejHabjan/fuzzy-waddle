@@ -161,7 +161,7 @@ describe("native Move refusal settles its command", () => {
     expect(f.order.data.targetGameObject).toBeUndefined();
     expect(f.order.data.targetGameObjectId).toBeUndefined();
     expect(f.order.data.targetTileLocation).toEqual(destination);
-    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined);
+    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined, true);
     expect(f.canMoveTo).not.toHaveBeenCalled();
     jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(0);
     expect(await f.move.InRange("move")).toBe(State.SUCCEEDED);
