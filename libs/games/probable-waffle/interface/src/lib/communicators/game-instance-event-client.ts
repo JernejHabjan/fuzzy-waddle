@@ -30,7 +30,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
     type: ProbableWaffleGameInstanceType,
-    options?: { localOnly: true }
+    options?: { localOnly?: true; allowObservers?: boolean }
   ): Promise<ProbableWaffleGameInstance> {
     const instance = new ProbableWaffleGameInstance({
       gameInstanceMetadataData: {
@@ -39,6 +39,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         currentHostUserId: this.authService.userId,
         type,
         visibility,
+        allowObservers: options?.allowObservers,
         startOptions: {},
         rndSeed: Math.floor(Math.random() * 1000000)
       } satisfies ProbableWaffleGameInstanceMetadataData,

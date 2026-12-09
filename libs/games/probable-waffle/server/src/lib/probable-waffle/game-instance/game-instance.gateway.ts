@@ -186,6 +186,17 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
         body.communicator === ProbableWaffleCommunicators.PlayerDataChange &&
         (body.payload as ProbableWafflePlayerDataChangeEvent).property === "joinedFromNetwork"
       ) {
+        const gameInstanceId = body.gameInstanceId;
+        const gameInstance = gameInstanceId ? this.gameInstanceService.findGameInstance(gameInstanceId) : undefined;
+        if (
+          gameInstanceId &&
+          gameInstance?.gameInstanceMetadata.data.allowObservers === false &&
+          gameInstance.isPlayer(user.id)
+        ) {
+          // Membership is confirmed before this socket can receive match traffic or the join echo.
+          await socket.join(roomId);
+          this.disconnectTracker.registerSocket(socket.id, user.id, gameInstanceId);
+        }
         // The joining client starts with a Network Open slot and needs the authoritative echo
         // to become Human locally and learn its player number for lobby controls.
         this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
@@ -491,6 +502,17 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
       gameInstance.gameInstanceMetadata.data.currentHostUserId ?? gameInstance.gameInstanceMetadata.data.createdBy;
     if (removedPlayerUserId && currentHostUserId === removedPlayerUserId) {
       this.emitHostMigration(gameInstanceId, removedPlayerUserId);
+    }
+    if (
+      removedPlayerUserId &&
+      gameInstance.gameInstanceMetadata.data.allowObservers === false &&
+      !gameInstance.isHost(removedPlayerUserId) &&
+      !gameInstance.isPlayer(removedPlayerUserId)
+    ) {
+      for (const socketId of this.disconnectTracker.getActiveSocketIdsForPlayer(removedPlayerUserId, gameInstanceId)) {
+        this.server.in(socketId).socketsLeave(roomId);
+        this.disconnectTracker.markExplicitQuit(socketId);
+      }
     }
 
     const remainingHumanPlayers = gameInstance.players.filter(

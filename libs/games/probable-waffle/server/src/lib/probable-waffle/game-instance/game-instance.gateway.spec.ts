@@ -15,6 +15,48 @@ it("does not run match termination or host migration for a spectator departure",
   expect(isLeaving({ communicator: ProbableWaffleCommunicators.PlayerDataChange, payload: { property: "left" } })).toBe(true);
 });
 
+it("binds a newly admitted player to a players-only room before sending the join echo", async () => {
+  const gateway = Object.create(GameInstanceGateway.prototype) as GameInstanceGateway;
+  const steps: string[] = [];
+  const updateGameState = jest.fn(() => {
+    steps.push("admit player");
+    return { success: true };
+  });
+  const registerSocket = jest.fn();
+  const emit = jest.fn(() => steps.push("send join echo"));
+  const join = jest.fn(() => steps.push("join room"));
+  Object.assign(gateway, {
+    gameStateServerService: { ensureAuthorizedMutation: jest.fn(), updateGameState },
+    gameInstanceService: {
+      findGameInstance: jest.fn(() => ({
+        gameInstanceMetadata: { data: { allowObservers: false } },
+        isPlayer: () => true
+      }))
+    },
+    disconnectTracker: { registerSocket },
+    server: { to: () => ({ emit }) },
+    roomServerService: { emitCertainGameInstanceEventsToAllUsers: jest.fn() }
+  });
+  const body = {
+    gameInstanceId: "gi-1",
+    communicator: ProbableWaffleCommunicators.PlayerDataChange,
+    payload: {
+      gameInstanceId: "gi-1",
+      emitterUserId: "player",
+      property: "joinedFromNetwork",
+      data: { playerControllerData: { userId: "player" } }
+    }
+  } as const;
+  await gateway.broadcastProbableWaffleAction(
+    { id: "player" } as Parameters<GameInstanceGateway["broadcastProbableWaffleAction"]>[0],
+    body,
+    { id: "socket", join } as unknown as Parameters<GameInstanceGateway["broadcastProbableWaffleAction"]>[2]
+  );
+  expect(steps).toEqual(["admit player", "join room", "send join echo"]);
+  expect(registerSocket).toHaveBeenCalledWith("socket", "player", "gi-1");
+  expect(emit).toHaveBeenCalledWith(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+});
+
 describe("GameInstanceGateway.relayMinimapSignal", () => {
   function createPlayer(
     playerNumber: number,

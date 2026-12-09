@@ -281,6 +281,32 @@ describe("GameInstanceClientService", () => {
     }
   });
 
+  it("sends the observer policy with the hosted lobby creation request", async () => {
+    const authentication = jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValue(true);
+    const availability = jest
+      .spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get")
+      .mockReturnValue(true);
+    const listen = jest
+      .spyOn(service, "startListeningToGameInstanceEvents" as never)
+      .mockResolvedValue(undefined as never);
+    try {
+      const creating = service.createGameInstance(
+        "Players only",
+        ProbableWaffleGameInstanceVisibility.Public,
+        ProbableWaffleGameInstanceType.SelfHosted,
+        { allowObservers: false }
+      );
+      const request = TestBed.inject(HttpTestingController).expectOne((req) => req.url.endsWith("/start-game"));
+      expect(request.request.body.allowObservers).toBe(false);
+      request.flush(null);
+      expect((await creating).gameInstanceMetadata.data.allowObservers).toBe(false);
+    } finally {
+      listen.mockRestore();
+      authentication.mockRestore();
+      availability.mockRestore();
+    }
+  });
+
   it("does not replace a newer match when a spectator lookup finishes late", async () => {
     const auth = jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValue(true);
     const health = jest.spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get").mockReturnValue(true);
