@@ -25,7 +25,7 @@ jest.mock("../scene-component-helpers", () => ({ getSceneComponent: jest.fn(), g
 
 function fixture() {
   const events = { on: jest.fn(), once: jest.fn(), off: jest.fn() };
-  const scene = { events } as unknown as Phaser.Scene;
+  const scene = { events, children: { each: jest.fn() } } as unknown as Phaser.Scene;
   const service = new NavigationService(scene, {} as Phaser.Tilemaps.Tilemap);
   const actor = { scene } as Phaser.GameObjects.GameObject;
   return { service, scene, actor, events };
@@ -68,6 +68,37 @@ describe("navigation facade extraction boundaries", () => {
     expect(ground).toHaveBeenCalledTimes(1);
     expect(water).toHaveBeenCalledTimes(1);
   });
+
+  it.each([MovementTerrainType.Ground, MovementTerrainType.Water])(
+    "routes a %s actor to the closest tile on its side of a disconnected area",
+    async (terrain) => {
+      const { service, actor } = fixture();
+      const start = { x: 0, y: 0 };
+      const destination = { x: 7, y: 0 };
+      const actorTilesAreWater = terrain === MovementTerrainType.Water;
+      const data = [[true, true, true, false, false, false, false, true].map((actorCanEnter) => ({
+        properties: { terrainType: actorCanEnter === actorTilesAreWater ? TerrainType.Water : undefined }
+      }))];
+      jest.mocked(getSceneComponent).mockReturnValue({ data } as never);
+      jest.mocked(getCenterTileCoordUnderObject).mockReturnValue(start);
+      jest.mocked(getActorComponent).mockImplementation((_actor, component) =>
+        component === ActorTranslateComponent
+          ? { actorTranslateDefinition: { movementTerrainType: terrain } } as never
+          : undefined
+      );
+      const init = jest.mocked(onSceneInitialized).mock.calls[0];
+      if (!init) throw new Error("navigation_test_init_missing");
+      init[1].call(service);
+
+      expect(service.isTileNavigable(destination, terrain)).toBe(true);
+      await expect(service.findPathFromGameObjectToTile(actor, destination)).resolves.toBeNull();
+      expect(service.findClosestReachablePathFromGameObject(actor, destination)).toEqual([
+        start,
+        { x: 1, y: 0 },
+        { x: 2, y: 0 }
+      ]);
+    }
+  );
 
   it("preserves initialization/rebuild/cache-clear order and the existing shutdown listener ownership", () => {
     const f = fixture(), order: string[] = [];

@@ -409,7 +409,8 @@ export class PawnAgentMovement {
         success = await movementSystem.moveToLocationByFollowingStaticPath(
           location,
           undefined,
-          MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "location_movement")
+          MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "location_movement"),
+          currentOrder.orderType === OrderType.Move
         );
       }
       if (!success) this.stopFailedMove(currentOrder);

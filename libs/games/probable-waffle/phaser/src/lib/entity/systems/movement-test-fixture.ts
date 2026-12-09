@@ -26,6 +26,9 @@ export function movementTestFixture() {
     findPathFromGameObjectToTile: jest.fn(
       async (_actor: Phaser.GameObjects.GameObject, _tile: Vector2Simple): Promise<Vector2Simple[] | null> => null
     ),
+    findClosestReachablePathFromGameObject: jest.fn(
+      (_actor: Phaser.GameObjects.GameObject, _tile: Vector2Simple): Vector2Simple[] | null => null
+    ),
     findAndUseNavigablePathBetweenGameObjectsWithRadius: jest.fn(async (): Promise<Vector2Simple[] | null> => null),
     findPathFromGameObjectToTileAvoidingDynamicBlockers: jest.fn(
       async (
@@ -51,6 +54,7 @@ export function movementTestFixture() {
     | "getTileWorldCenter"
     | "getNavigableHeightAtTile"
     | "findPathFromGameObjectToTile"
+    | "findClosestReachablePathFromGameObject"
     | "findAndUseNavigablePathBetweenGameObjectsWithRadius"
     | "findPathFromGameObjectToTileAvoidingDynamicBlockers"
     | "getConnectedNavigableTiles"

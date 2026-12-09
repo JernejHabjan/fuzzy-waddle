@@ -122,7 +122,7 @@ export class MovementSystem {
           this.presentation.playOrderSound(blackboard.peekNextPlayerOrder()!);
           commandBus.reportOutcome(cmd, "applied", "applied", [actorId]);
         } else {
-          const accepted = await this.moveToLocationByFollowingStaticPath(newWorldVec3);
+          const accepted = await this.moveToLocationByFollowingStaticPath(newWorldVec3, undefined, undefined, true);
           commandBus.reportOutcome(
             cmd,
             accepted ? "completed" : "failed",
@@ -140,11 +140,12 @@ export class MovementSystem {
     this.tween.tweenUpdate(logicalWorldTransform);
   }
 
+  /** Move orders can settle at the closest reachable tile when the exact destination has no route. */
   async moveToLocationByFollowingStaticPath(
     tileVec3: Vector3Simple,
     pathMoveConfig?: PathMoveConfig,
     queryContext?: MovementQueryContext,
-    allowReachableApproach = false
+    allowClosestReachable = false
   ): Promise<boolean> {
     const request = ++this.movementRequest;
     if (!isGameObjectActiveInActiveScene(this.gameObject)) {
@@ -166,16 +167,22 @@ export class MovementSystem {
       return this.moveDirectlyToAirDestination(tileVec3, pathMoveConfig, completion);
     }
 
-    if (!this.runtime.navigationService) {
+    const navigation = this.runtime.navigationService;
+    if (!navigation) {
       completion?.returned(false);
       return false;
     }
 
     let path: Vector2Simple[] | null;
     try {
-      path = await MovementQueryObservation.invoke(this.gameObject, queryContext, "initial", () =>
-        this.runtime.navigationService!.findPathFromGameObjectToTile(this.gameObject, tileVec3)
-      );
+      const terrain =
+        this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ?? MovementTerrainType.Ground;
+      path =
+        allowClosestReachable && !navigation.isWithinGridBounds(tileVec3, terrain)
+          ? null
+          : await MovementQueryObservation.invoke(this.gameObject, queryContext, "initial", () =>
+              navigation.findPathFromGameObjectToTile(this.gameObject, tileVec3)
+            );
     } catch (error) {
       completion?.threw();
       throw error;
@@ -191,12 +198,12 @@ export class MovementSystem {
       if (currentTile?.x === tileVec3.x && currentTile.y === tileVec3.y) path = [{ ...currentTile }];
     }
     if (!path || !path.length) {
-      if (!allowReachableApproach && this.isLocationNavigable(tileVec3)) {
-        completion?.returned(false);
-        return false;
-      }
       try {
-        path = await this.findReachableApproachPath(tileVec3, queryContext);
+        if (allowClosestReachable) {
+          path = navigation.findClosestReachablePathFromGameObject(this.gameObject, tileVec3);
+        } else if (!this.isLocationNavigable(tileVec3)) {
+          path = await this.findReachableApproachPath(tileVec3, queryContext);
+        }
       } catch (error) {
         completion?.threw();
         throw error;
@@ -213,7 +220,6 @@ export class MovementSystem {
 
     const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
     const occupancy = this.runtime.movementOccupancyService;
-    const navigation = this.runtime.navigationService;
     const endpoint = path[path.length - 1];
     const allBlockers =
       actorId && occupancy

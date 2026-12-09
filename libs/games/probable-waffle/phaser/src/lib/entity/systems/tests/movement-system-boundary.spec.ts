@@ -991,22 +991,45 @@ describe("movement facade boundaries", () => {
     expect(execute.mock.calls[0]?.[0]).toEqual([approach]);
   });
 
-  it("searches nearby reachable approach tiles when a caller explicitly permits it", async () => {
+  it("follows the closest reachable route and completes a Move command to a disconnected tile", async () => {
     const f = fixture(),
-      requested = { x: 3, y: 3, z: 0 },
-      approach = { x: 3, y: 2 },
+      requested = { x: 8, y: 0, z: 0 },
+      approach = { x: 1, y: 0 },
       execute = jest
         .spyOn(MovementPathExecution.prototype, "moveAlongPathByFollowingPreCalculatedStaticPath")
         .mockResolvedValue(undefined);
+    const command = {
+      type: "MOVE",
+      tick: 10,
+      playerNumber: 1,
+      actorIds: ["actor:1"],
+      queue: false,
+      tileVec3: requested,
+      worldVec3: requested
+    } satisfies MoveCommand;
     f.navigation.isWithinGridBounds.mockReturnValue(true);
-    f.navigation.isTileNavigable.mockReturnValue(true);
-    f.navigation.findPathFromGameObjectToTile
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce([{ x: 0, y: 0 }, approach]);
+    f.navigation.findPathFromGameObjectToTile.mockResolvedValue(null);
+    f.navigation.findClosestReachablePathFromGameObject.mockReturnValue([{ x: 0, y: 0 }, approach]);
 
-    expect(await f.system.moveToLocationByFollowingStaticPath(requested, undefined, undefined, true)).toBe(true);
-    expect(f.navigation.findPathFromGameObjectToTile.mock.calls.map((call) => call[1])).toEqual([requested, approach]);
+    await f.deliver(command);
+    expect(f.navigation.findPathFromGameObjectToTile).toHaveBeenCalledWith(f.actor, requested);
+    expect(f.navigation.findClosestReachablePathFromGameObject).toHaveBeenCalledWith(f.actor, requested);
     expect(execute.mock.calls[0]?.[0]).toEqual([approach]);
+    expect(f.commandBus.reportOutcome).toHaveBeenLastCalledWith(command, "completed", "applied", ["actor:1"]);
+  });
+
+  it("keeps the exact route for reachable Move destinations", async () => {
+    const f = fixture();
+    const destination = { x: 2, y: 0, z: 0 };
+    const execute = jest
+      .spyOn(MovementPathExecution.prototype, "moveAlongPathByFollowingPreCalculatedStaticPath")
+      .mockResolvedValue(undefined);
+    f.navigation.isWithinGridBounds.mockReturnValue(true);
+    f.navigation.findPathFromGameObjectToTile.mockResolvedValue([{ x: 0, y: 0 }, { x: 1, y: 0 }, destination]);
+
+    expect(await f.system.moveToLocationByFollowingStaticPath(destination, undefined, undefined, true)).toBe(true);
+    expect(f.navigation.findClosestReachablePathFromGameObject).not.toHaveBeenCalled();
+    expect(execute.mock.calls[0]?.[0]).toEqual([{ x: 1, y: 0 }, destination]);
   });
 
   it("does not search nearby tiles for an unreachable navigable destination by default", async () => {
@@ -1015,6 +1038,7 @@ describe("movement facade boundaries", () => {
 
     expect(await f.system.moveToLocationByFollowingStaticPath({ x: 3, y: 3, z: 0 })).toBe(false);
     expect(f.navigation.findPathFromGameObjectToTile).toHaveBeenCalledTimes(1);
+    expect(f.navigation.findClosestReachablePathFromGameObject).not.toHaveBeenCalled();
   });
 
   it("keeps query rejection identity while recording no physical arrival", async () => {
