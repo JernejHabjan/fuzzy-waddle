@@ -7,6 +7,7 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import { provideRouter } from "@angular/router";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
+import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
 import { provideHttpClient } from "@angular/common/http";
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { SceneCommunicatorClientService } from "../scene-communicator-client.service";
@@ -38,7 +39,8 @@ describe("GameInstanceClientService", () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: AuthService, useValue: authServiceStub },
-        { provide: GameSaveService, useValue: gameSaveService }
+        { provide: GameSaveService, useValue: gameSaveService },
+        { provide: ServerHealthService, useValue: serverHealthServiceStub }
       ]
     });
     service = TestBed.inject(GameInstanceClientService);
