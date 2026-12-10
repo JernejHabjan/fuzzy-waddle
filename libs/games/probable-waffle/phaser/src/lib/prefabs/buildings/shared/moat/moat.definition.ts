@@ -35,8 +35,8 @@ export const moatDefinition = {
         "Ground units can right-click dug moat tiles to dig and refill them back to land"
       ],
       smallImage: {
-        key: "environment_1",
-        frame: "goblin/tall tiles/water_1.png",
+        key: "tiles_1",
+        frame: "47",
         origin: { x: 0.5, y: 0.5 }
       }
     },
