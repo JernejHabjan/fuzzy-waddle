@@ -58,10 +58,6 @@ export class AnimationActorComponent {
     this.playAnimation(key, animationOptions);
   }
 
-  hasAnimation(type: AnimationType | string): boolean {
-    return !!this.animationsDefinition?.animations[type];
-  }
-
   /** Plays the actor's Dig animation if defined, otherwise falls back to its primary attack animation. */
   playDigOrAttackAnimation(animationOptions?: AnimationOptions): void {
     const type = this.getDigOrAttackAnimationType();
