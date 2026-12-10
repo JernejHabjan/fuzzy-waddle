@@ -30,6 +30,7 @@ import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-ho
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { FogTilesVisibilityChangedEvent } from "./fog-of-war/fog-tiles-visibility-changed-event";
 import type { FogActorVisibilityChangedEvent } from "./fog-of-war/fog-actor-visibility-changed-event";
+import { getFlatViewAdapter } from "../services/flat-view/flat-view-owner";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
  * storage boundaries do not drift into an unconstrained primitive.
@@ -628,6 +629,7 @@ export class FogOfWarComponent {
         }
       }
       this.sceneryFog.apply(object, shade);
+      getFlatViewAdapter(this.scene)?.syncSceneryFog(object, shade);
     }
   }
 

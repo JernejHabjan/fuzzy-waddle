@@ -53,9 +53,11 @@ export const isProbableWaffleGameCommand = (value: unknown): value is GameComman
         isVector3(value.tileVec3) &&
         isSafeId(value.siteKey) &&
         (value.gateOrientation === undefined ||
-          (value.actorName === ObjectNames.WoodenGate &&
+          ((value.actorName === ObjectNames.WoodenGate || value.actorName === ObjectNames.StoneGate) &&
             typeof value.gateOrientation === "string" &&
-            GATE_ORIENTATIONS.includes(value.gateOrientation as GateOrientation)))
+            GATE_ORIENTATIONS.includes(value.gateOrientation as GateOrientation))) &&
+        (value.attachedGateActorId === undefined ||
+          (value.actorName === ObjectNames.Drawbridge && isSafeId(value.attachedGateActorId)))
       );
     case ProbableWaffleGameCommandTypes.CastSpell:
       return (

@@ -1,0 +1,80 @@
+{
+    "id": "d8b3f110-7c45-4e92-a316-500000000001",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 64
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "d8b3f110-7c45-4e92-a316-500000000002",
+            "label": "container_1",
+            "x": 32,
+            "y": 48,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "d8b3f110-7c45-4e92-a316-500000000003",
+                    "label": "foundation",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 16 16 0 32 16 16 32",
+                    "texture": {
+                        "key": "environment_1",
+                        "frame": "goblin/tall tiles/soil_1.png"
+                    },
+                    "scaleX": 2,
+                    "scaleY": 1.25,
+                    "originY": 0.75,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "d8b3f110-7c45-4e92-a316-500000000004",
+                    "label": "cursor",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "environment_1",
+                        "frame": "goblin/tall tiles/water_1.png"
+                    },
+                    "scaleX": 2,
+                    "scaleY": 1.25,
+                    "originY": 0.75,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "d8b3f110-7c45-4e92-a316-500000000005",
+                    "label": "moatSurface",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 16 16 0 32 16 16 32",
+                    "texture": {
+                        "key": "environment_1",
+                        "frame": "goblin/tall tiles/water_1.png"
+                    },
+                    "scaleX": 2,
+                    "scaleY": 1.25,
+                    "originY": 0.75,
+                    "alpha": 0.1
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

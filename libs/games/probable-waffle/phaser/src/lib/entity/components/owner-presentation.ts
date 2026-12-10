@@ -17,6 +17,7 @@ import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import type { OwnerDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/owner-definition";
 import { markGameObjectAmbientResponsive } from "../../world/services/lighting/lighting-game-object-meta";
 import { SceneLightingService } from "../../world/services/lighting/scene-lighting.service";
+import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
 
 /** Owns owner visuals and their subscriptions; ownership is always read from the component facade. */
 export class OwnerPresentation {
@@ -26,6 +27,7 @@ export class OwnerPresentation {
   private colorPipelineInstances: any[] = [];
   private ownerUiElement?: Phaser.GameObjects.Graphics;
   private actorMovedSubscription?: Subscription;
+  private flatViewSubscription?: Subscription;
   private ready = false;
   private healthUiVisibilitySubscription?: Subscription;
   private constructionProgressSubscription?: Subscription;
@@ -69,6 +71,9 @@ export class OwnerPresentation {
   private init() {
     this.ready = true;
     this.subscribeActorMove();
+    this.flatViewSubscription = getFlatViewAdapter(this.gameObject.scene)?.isFlattened$.subscribe(() => {
+      this.refreshOwnerUiElementForFlatView();
+    });
     this.tryToSetComponents();
   }
 
@@ -247,6 +252,23 @@ export class OwnerPresentation {
     });
   }
 
+  private refreshOwnerUiElementForFlatView() {
+    if (!this.ownerUiElement || !this.ownerColor) return;
+    const healthComponent = getActorComponent(this.gameObject, HealthComponent);
+    const healthBounds = healthComponent?.getHealthUiComponentBounds();
+    const constructionSiteComponent = getActorComponent(this.gameObject, ConstructionSiteComponent);
+    const constructionBounds =
+      constructionSiteComponent && !constructionSiteComponent.isFinished
+        ? constructionSiteComponent.constructionProgressUiComponent?.getBounds()
+        : undefined;
+    const width = Math.max(healthBounds?.width ?? 0, constructionBounds?.width ?? 0, 25);
+    const height = Math.max(healthBounds?.height ?? 0, constructionBounds?.height ?? 0, 0);
+    this.ownerUiElement.clear();
+    this.ownerUiElement.fillStyle(this.ownerColor.color);
+    this.ownerUiElement.fillRect(0, 0, width + this.borderSize * 2, height + this.borderSize * 2);
+    this.updateOwnerUiElementPosition();
+  }
+
   private updateOwnerUiElementPosition() {
     if (!this.ownerUiElement) return;
     const healthComponent = getActorComponent(this.gameObject, HealthComponent);
@@ -261,6 +283,7 @@ export class OwnerPresentation {
     this.removeAllColorPipelines();
     this.removeOwnerUiElement();
     this.actorMovedSubscription?.unsubscribe();
+    this.flatViewSubscription?.unsubscribe();
     this.healthUiVisibilitySubscription?.unsubscribe();
     this.constructionProgressSubscription?.unsubscribe();
     this.gameObject.off(ContainerComponent.GameObjectVisibilityChanged, this.gameObjectVisibilityChanged, this);
