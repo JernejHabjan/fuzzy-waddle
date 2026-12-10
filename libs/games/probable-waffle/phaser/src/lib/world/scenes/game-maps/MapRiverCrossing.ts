@@ -38,7 +38,18 @@ import BlockStone2 from "../../../prefabs/outside/nature/block_stone/BlockStone2
 import BlockStone1 from "../../../prefabs/outside/nature/block_stone/BlockStone1";
 import BlockStoneTopRightBottomRight from "../../../prefabs/outside/nature/block_stone_grass/BlockStoneTopRightBottomRight";
 import TreeTrunk from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunk";
-import TerrainScenery from "../../../prefabs/outside/TerrainScenery";
+import Tree8Scenery from "../../../prefabs/outside/scenery/Tree8Scenery";
+import LeaflessTreeScenery from "../../../prefabs/outside/scenery/LeaflessTreeScenery";
+import TreeStumpScenery from "../../../prefabs/outside/scenery/TreeStumpScenery";
+import FallenTreeScenery from "../../../prefabs/outside/scenery/FallenTreeScenery";
+import RockPile6Scenery from "../../../prefabs/outside/scenery/RockPile6Scenery";
+import SnowCoveredRockPile1Scenery from "../../../prefabs/outside/scenery/SnowCoveredRockPile1Scenery";
+import RockPile1Scenery from "../../../prefabs/outside/scenery/RockPile1Scenery";
+import RockPile2Scenery from "../../../prefabs/outside/scenery/RockPile2Scenery";
+import RockPile3Scenery from "../../../prefabs/outside/scenery/RockPile3Scenery";
+import RockPile5Scenery from "../../../prefabs/outside/scenery/RockPile5Scenery";
+import SnowCoveredRockPile6Scenery from "../../../prefabs/outside/scenery/SnowCoveredRockPile6Scenery";
+import Tree7Scenery from "../../../prefabs/outside/scenery/Tree7Scenery";
 import RampStoneTopRight from "../../../prefabs/outside/nature/ramp/stone/RampStoneTopRight";
 import RockPiles5 from "../../../prefabs/outside/nature/rock_piles/RockPiles5";
 import RockPiles2 from "../../../prefabs/outside/nature/rock_piles/RockPiles2";
@@ -813,57 +824,57 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceLeft_1 = new FenceLeftCorner(this, -296, 1248);
     this.add.existing(fenceLeft_1);
 
-    // terrainScenery
-    const terrainScenery = new TerrainScenery(this, 1120, 968, "outside", "foliage/trees/resources/tree8.png");
-    this.add.existing(terrainScenery);
+    // tree8Scenery
+    const tree8Scenery = new Tree8Scenery(this, 1120, 968);
+    this.add.existing(tree8Scenery);
 
-    // terrainScenery_1
-    const terrainScenery_1 = new TerrainScenery(this, 1296, 904, "outside", "foliage/trees/large/no_leaves.png");
-    this.add.existing(terrainScenery_1);
+    // leaflessTreeScenery
+    const leaflessTreeScenery = new LeaflessTreeScenery(this, 1296, 904);
+    this.add.existing(leaflessTreeScenery);
 
-    // terrainScenery_2
-    const terrainScenery_2 = new TerrainScenery(this, 1072, 992, "outside", "foliage/tree_trunks/tree_trunk.png");
-    this.add.existing(terrainScenery_2);
+    // treeStumpScenery
+    const treeStumpScenery = new TreeStumpScenery(this, 1072, 992);
+    this.add.existing(treeStumpScenery);
 
-    // terrainScenery_3
-    const terrainScenery_3 = new TerrainScenery(this, 1208, 936, "outside", "foliage/tree_trunks/tree_fallen.png");
-    this.add.existing(terrainScenery_3);
+    // fallenTreeScenery
+    const fallenTreeScenery = new FallenTreeScenery(this, 1208, 936);
+    this.add.existing(fallenTreeScenery);
 
-    // terrainScenery_4
-    const terrainScenery_4 = new TerrainScenery(this, 1088, 1040, "outside", "nature/rock_piles/6.png");
-    this.add.existing(terrainScenery_4);
+    // rockPile6Scenery
+    const rockPile6Scenery = new RockPile6Scenery(this, 1088, 1040);
+    this.add.existing(rockPile6Scenery);
 
-    // terrainScenery_5
-    const terrainScenery_5 = new TerrainScenery(this, 1176, 992, "outside", "nature/rock_piles/1.png");
-    this.add.existing(terrainScenery_5);
+    // snowCoveredRockPile1Scenery
+    const snowCoveredRockPile1Scenery = new SnowCoveredRockPile1Scenery(this, 1176, 992);
+    this.add.existing(snowCoveredRockPile1Scenery);
 
-    // terrainScenery_6
-    const terrainScenery_6 = new TerrainScenery(this, 1128, 1016, "outside", "nature/rock_piles/1.png");
-    this.add.existing(terrainScenery_6);
+    // rockPile1Scenery
+    const rockPile1Scenery = new RockPile1Scenery(this, 1128, 1016);
+    this.add.existing(rockPile1Scenery);
 
-    // terrainScenery_7
-    const terrainScenery_7 = new TerrainScenery(this, 1064, 1024, "outside", "nature/rock_piles/2.png");
-    this.add.existing(terrainScenery_7);
+    // rockPile2Scenery
+    const rockPile2Scenery = new RockPile2Scenery(this, 1064, 1024);
+    this.add.existing(rockPile2Scenery);
 
-    // terrainScenery_8
-    const terrainScenery_8 = new TerrainScenery(this, 1144, 976, "outside", "nature/rock_piles/3.png");
-    this.add.existing(terrainScenery_8);
+    // rockPile3Scenery
+    const rockPile3Scenery = new RockPile3Scenery(this, 1144, 976);
+    this.add.existing(rockPile3Scenery);
 
-    // terrainScenery_9
-    const terrainScenery_9 = new TerrainScenery(this, 1208, 976, "outside", "nature/rock_piles/5.png");
-    this.add.existing(terrainScenery_9);
+    // rockPile5Scenery
+    const rockPile5Scenery = new RockPile5Scenery(this, 1208, 976);
+    this.add.existing(rockPile5Scenery);
 
-    // terrainScenery_10
-    const terrainScenery_10 = new TerrainScenery(this, 1184, 960, "outside", "nature/rock_piles/6.png");
-    this.add.existing(terrainScenery_10);
+    // snowCoveredRockPile6Scenery
+    const snowCoveredRockPile6Scenery = new SnowCoveredRockPile6Scenery(this, 1184, 960);
+    this.add.existing(snowCoveredRockPile6Scenery);
 
-    // terrainScenery_11
-    const terrainScenery_11 = new TerrainScenery(this, 1096, 968, "outside", "nature/rock_piles/1.png");
-    this.add.existing(terrainScenery_11);
+    // snowCoveredRockPile1Scenery_1
+    const snowCoveredRockPile1Scenery_1 = new SnowCoveredRockPile1Scenery(this, 1096, 968);
+    this.add.existing(snowCoveredRockPile1Scenery_1);
 
-    // terrainScenery_12
-    const terrainScenery_12 = new TerrainScenery(this, 1256, 928, "outside", "foliage/trees/resources/tree7.png");
-    this.add.existing(terrainScenery_12);
+    // tree7Scenery
+    const tree7Scenery = new Tree7Scenery(this, 1256, 928);
+    this.add.existing(tree7Scenery);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");

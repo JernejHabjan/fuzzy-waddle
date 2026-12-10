@@ -1,0 +1,35 @@
+{
+    "id": "20237ba2-6421-4de2-ae87-b2f2d8a9a99e",
+    "sceneType": "PREFAB",
+    "settings": {
+        "snapEnabled": true,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 128
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "01369fdc-e724-4b8f-967a-c4a746d8fbf3",
+            "label": "tree7Scenery",
+            "texture": {
+                "key": "outside",
+                "frame": "foliage/trees/resources/tree7.png"
+            },
+            "x": 32,
+            "y": 64
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor 2D - Scene Editor",
+        "url": "https://phasereditor2d.com",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

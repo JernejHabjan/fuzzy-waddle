@@ -1,0 +1,35 @@
+{
+    "id": "d7d2ad6a-4d33-4aaf-ac90-d0bc4f5a5e27",
+    "sceneType": "PREFAB",
+    "settings": {
+        "snapEnabled": true,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 64
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "4bb48496-a5c9-4d59-b6d6-6d7de4c18fb8",
+            "label": "rockPile3Scenery",
+            "texture": {
+                "key": "outside",
+                "frame": "nature/rock_piles/3.png"
+            },
+            "x": 32,
+            "y": 32
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor 2D - Scene Editor",
+        "url": "https://phasereditor2d.com",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

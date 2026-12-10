@@ -1943,98 +1943,68 @@
             "y": 1248
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "56b6a401-42a6-414d-96cc-879ffdccc06a",
             "id": "7956c426-bb17-42d7-ab6d-8c3bf30f89f5",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/trees/resources/tree8.png"
-            },
+            "label": "tree8Scenery",
             "x": 1120,
             "y": 968
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "68974a08-8970-45f6-8bf8-b0b8a8c93b5c",
             "id": "8ba9a4cb-1c2b-42e7-9c3a-f25bf7076eed",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_1",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/trees/large/no_leaves.png"
-            },
+            "label": "leaflessTreeScenery",
             "x": 1296,
             "y": 904
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "0d6a5c83-92f4-4d2d-add3-bc3b6ec2b7f4",
             "id": "8d5e4175-287a-46f7-a55a-54c149232749",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_2",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/tree_trunks/tree_trunk.png"
-            },
+            "label": "treeStumpScenery",
             "x": 1072,
             "y": 992
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "e9db48da-c35a-4fca-b285-a01bd94af9cc",
             "id": "b5a808e2-bee9-4dbb-8e14-0da156a80827",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_3",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/tree_trunks/tree_fallen.png"
-            },
+            "label": "fallenTreeScenery",
             "x": 1208,
             "y": 936
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "d97e72df-41e0-4091-bcb3-e6de17ff64f1",
             "id": "be1ab8d6-a3b5-4e18-add4-38062dd2c89d",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_4",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/6.png"
-            },
+            "label": "rockPile6Scenery",
             "x": 1088,
             "y": 1040
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "9c59603d-3408-429a-930e-9520d728a3c4",
             "id": "3e435e34-715a-46ae-aa7e-39605d7ab7cb",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_5",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1.png"
-            },
+            "label": "snowCoveredRockPile1Scenery",
             "x": 1176,
             "y": 992
         },
@@ -2043,110 +2013,75 @@
             "id": "7de62e04-debf-4a8b-a8df-06d56a9ce111",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_6",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1.png"
-            },
+            "label": "rockPile1Scenery",
             "x": 1128,
             "y": 1016
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "19e7c1e8-254b-443c-a57b-95973794cd8e",
             "id": "5d77abc6-2a19-4fd7-bbe8-71e28fa9a860",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_7",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/2.png"
-            },
+            "label": "rockPile2Scenery",
             "x": 1064,
             "y": 1024
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "d7d2ad6a-4d33-4aaf-ac90-d0bc4f5a5e27",
             "id": "24d211ea-762d-4b46-8e67-fd8ac857c470",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_8",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/3.png"
-            },
+            "label": "rockPile3Scenery",
             "x": 1144,
             "y": 976
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "041c50c9-d620-4e55-9d01-89b2d45886cc",
             "id": "9b6135ad-e0b8-40b4-8638-2eec42a5da92",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_9",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/5.png"
-            },
+            "label": "rockPile5Scenery",
             "x": 1208,
             "y": 976
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "eaf1b3ec-f2df-4a55-86cc-564b578ce797",
             "id": "a21c28d1-639d-48e4-bc67-5a3517db4cea",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_10",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/6.png"
-            },
+            "label": "snowCoveredRockPile6Scenery",
             "x": 1184,
             "y": 960
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "9c59603d-3408-429a-930e-9520d728a3c4",
             "id": "f8aed425-ff9a-40f5-928d-88d1891f180b",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_11",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1.png"
-            },
+            "label": "snowCoveredRockPile1Scenery_1",
             "x": 1096,
             "y": 968
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "20237ba2-6421-4de2-ae87-b2f2d8a9a99e",
             "id": "7ccd386a-a62f-453c-9af7-9082290efbfd",
             "unlock": [
                 "x",
-                "y",
-                "texture"
+                "y"
             ],
-            "label": "terrainScenery_12",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/trees/resources/tree7.png"
-            },
+            "label": "tree7Scenery",
             "x": 1256,
             "y": 928
         },

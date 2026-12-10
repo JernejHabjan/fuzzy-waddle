@@ -4,7 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
-import { applyTerrainSceneryOnPlacement } from "../../terrain-scenery-variant";
+import { applyTerrainSceneryOnPlacement } from "../../terrain-scenery-placement";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
@@ -15,7 +15,11 @@ export default class TreeTrunk extends Phaser.GameObjects.Image {
     this.setInteractive(new Phaser.Geom.Rectangle(24, 6, 16, 16), Phaser.Geom.Rectangle.Contains);
 
     /* START-USER-CTR-CODE */
-    applyTerrainSceneryOnPlacement(this);
+    applyTerrainSceneryOnPlacement(
+      this,
+      "foliage/tree_trunks/tree_trunk.png",
+      "foliage/tree_trunks/tree_trunk_snow.png"
+    );
     /* END-USER-CTR-CODE */
   }
 
