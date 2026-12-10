@@ -161,7 +161,7 @@ describe("native Move refusal settles its command", () => {
     expect(f.order.data.targetGameObject).toBeUndefined();
     expect(f.order.data.targetGameObjectId).toBeUndefined();
     expect(f.order.data.targetTileLocation).toEqual(destination);
-    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined);
+    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined, true);
     expect(f.canMoveTo).not.toHaveBeenCalled();
     jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(0);
     expect(await f.move.InRange("move")).toBe(State.SUCCEEDED);
@@ -370,11 +370,13 @@ describe("native Move refusal settles its command", () => {
   it("retains attack-move recovery and successful Move completion ownership", async () => {
     const attack = fixture(OrderType.Attack);
     expect(await attack.move.MoveToLocation()).toBe(State.FAILED);
+    expect(attack.nativeMove).toHaveBeenCalledWith(attack.order.data.targetTileLocation, expect.any(Object), undefined);
     expect(attack.report).not.toHaveBeenCalled();
     expect(attack.board.getCurrentOrder()).toBe(attack.order);
     const success = fixture();
     success.nativeMove.mockResolvedValue(true);
     expect(await success.move.MoveToLocation()).toBe(State.SUCCEEDED);
+    expect(success.nativeMove).toHaveBeenCalledWith(success.order.data.targetTileLocation, undefined, undefined, true);
     expect(success.report).not.toHaveBeenCalled();
     expect(success.board.getCurrentOrder()).toBe(success.order);
   });
