@@ -52,6 +52,8 @@ import { ScenarioActorReferenceComponent } from "../campaign/scenario/scenario-a
 import { HealthRegenerationComponent } from "../entity/components/combat/components/health-regeneration-component";
 import { GateComponent } from "../entity/components/building/gate-component";
 import { TrapComponent } from "../entity/components/building/trap-component";
+import { DrawbridgeComponent } from "../entity/components/building/drawbridge-component";
+import { MoatComponent } from "../entity/components/building/moat-component";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
  * storage boundaries do not drift into an unconstrained primitive.
@@ -117,6 +119,8 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.container) getActorComponent(actor, ContainerComponent)?.setData(actorDefinition.container);
   if (actorDefinition.gate) getActorComponent(actor, GateComponent)?.setData(actorDefinition.gate);
   if (actorDefinition.trap) getActorComponent(actor, TrapComponent)?.setData(actorDefinition.trap);
+  if (actorDefinition.drawbridge) getActorComponent(actor, DrawbridgeComponent)?.setData(actorDefinition.drawbridge);
+  if (actorDefinition.moat) getActorComponent(actor, MoatComponent)?.setData(actorDefinition.moat);
   if (actorDefinition.resourceDrain)
     getActorComponent(actor, ResourceDrainComponent)?.setData(actorDefinition.resourceDrain);
   if (actorDefinition.resourceSource)
@@ -170,6 +174,8 @@ function gatherCoreActorData(actor: Phaser.GameObjects.GameObject): { components
     ...(componentDefinitions?.housingCost ? [new HousingCostComponent(actor, componentDefinitions.housingCost)] : []),
     ...(componentDefinitions?.housing ? [new HousingComponent(actor, componentDefinitions.housing)] : []),
     ...(componentDefinitions?.gate ? [new GateComponent(actor, componentDefinitions.gate)] : []),
+    ...(componentDefinitions?.drawbridge ? [new DrawbridgeComponent(actor, componentDefinitions.drawbridge)] : []),
+    ...(componentDefinitions?.moat ? [new MoatComponent(actor, componentDefinitions.moat)] : []),
     ...(componentDefinitions?.audio ? [new AudioActorComponent(actor, componentDefinitions.audio)] : [])
   ];
 

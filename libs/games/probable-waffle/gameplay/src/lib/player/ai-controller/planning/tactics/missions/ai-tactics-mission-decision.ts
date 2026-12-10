@@ -137,8 +137,22 @@ export function decideAiTacticalSquad(input: NonNullable<ReturnType<typeof prepa
     awaitingLaunch && (squad.lifecycle?.assemblyDeadline.dueTick ?? observation.tick) <= observation.tick;
   const usefulEffectTick = state.pendingOutcomes
     .filter((outcome) => outcome.identity.effectId.startsWith(`effect:stage13:${squad.squadId}:`))
+    .filter((outcome) =>
+      outcome.identity.playerNumber === observation.playerNumber &&
+      outcome.tick <= observation.tick &&
+      outcome.tick >= (squad.lifecycle?.createdTick ?? 0)
+    )
     .filter((outcome) => {
       const effectId = outcome.identity.effectId;
+      if (squad.role === "attack" && squad.objectiveId && !squad.objectiveId.startsWith("hypothesis:")) {
+        // The damage reservation's effect identity carries the actual assigned fighter and target.
+        // A completed side fight, a fighter outside this squad, or a gathering receipt cannot refresh
+        // this objective's independent deadline. A forecast or applied order is not completion.
+        return outcome.kind === "completed" && squad.actorIds.some((actorId) => {
+          const prefix = `effect:stage13:${squad.squadId}:damage:${actorId}:${squad.objectiveId}:`;
+          return effectId.startsWith(prefix) && /^\d+$/.test(effectId.slice(prefix.length));
+        });
+      }
       if (effectId.includes(":spell:")) return outcome.kind === "applied" || outcome.kind === "completed";
       return (effectId.includes(":damage:") || effectId.includes(":heal:")) && outcome.kind === "completed";
     })
@@ -279,7 +293,13 @@ export function decideAiTacticalSquad(input: NonNullable<ReturnType<typeof prepa
     !missionExpired &&
     !topologyLost &&
     (localEnemies.length > 0 ? holdCombatRetreat : holdQuietRetreat);
-  const nextState: AiSquadState["state"] = holdRetreat ? "retreat" : proposedState;
+  // A hold-front response owns its original reconsideration window; otherwise the next
+  // decision can immediately undo the anti-oscillation state without any new evidence.
+  const holdOscillation = squad.state === "regroup" && squad.tactics?.script === "hold_front" &&
+    proposedState === "engage" && observation.tick < squad.tactics.nextReconsiderTick &&
+    !urgentHomeDefense && !endangeredMemberThreat && !committedPressure && !missionProgressed &&
+    !missionExpired && !raidAbortRequested && !topologyLost;
+  const nextState: AiSquadState["state"] = holdRetreat ? "retreat" : holdOscillation ? "regroup" : proposedState;
   const nowRetreat = nextState === "retreat";
   const stateReason =
     nextState === "retreat"
@@ -319,8 +339,9 @@ export function decideAiTacticalSquad(input: NonNullable<ReturnType<typeof prepa
                   ? "raid_disengagement_complete"
                   : "mission_completed_or_exhausted"
               : "continue_committed_mission";
-  const oscillationCount =
-    previousRetreat !== nowRetreat && squad.tactics && observation.tick <= squad.tactics.nextReconsiderTick
+  const oscillationCount = holdOscillation
+    ? squad.tactics!.oscillationCount
+    : previousRetreat !== nowRetreat && squad.tactics && observation.tick <= squad.tactics.nextReconsiderTick
       ? squad.tactics.oscillationCount + 1
       : Math.max(0, (squad.tactics?.oscillationCount ?? 0) - 1);
   const script: NonNullable<AiSquadState["tactics"]>["script"] =

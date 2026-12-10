@@ -1,5 +1,10 @@
 import Phaser from "phaser";
-import { type ConstructCommand, ConstructionStateEnum } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type ConstructCommand,
+  ConstructionStateEnum,
+  type DrawbridgeComponentData,
+  ObjectNames
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Subscription } from "rxjs";
 import { emitConstructionPlacement } from "./emit-construction-placement";
 import { PRODUCTION_SPATIAL_AUTHORITY_EVENT } from "./production-spatial-authority-event";
@@ -30,6 +35,14 @@ import {
   isConstructionFootprintValidForRule
 } from "../../../entity/components/construction/construction-placement-validator";
 import { isActorConcealedFromPlayer } from "../../../entity/components/building/trap-visibility.helper";
+import { validateDrawbridgeCommandAttachment } from "../../../entity/components/building/drawbridge-placement-helper";
+
+function canActorsCoexistOnConstructionTile(placingName: ObjectNames, existingName: string): boolean {
+  return (
+    (placingName === ObjectNames.Drawbridge && existingName === ObjectNames.Moat) ||
+    (placingName === ObjectNames.Moat && existingName === ObjectNames.Drawbridge)
+  );
+}
 
 /** Applies the shared native construction checks and lifecycle; placement observation adds no route query. */
 export function applySharedConstructionCommand(
@@ -88,18 +101,54 @@ export function applySharedConstructionCommand(
     return;
   }
 
+  const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
+  const actorDef = getPwActorDefinition(command.actorName, null);
+  let drawbridgeData: DrawbridgeComponentData | undefined;
+  if (actorDef?.components?.drawbridge) {
+    drawbridgeData = tilemap
+      ? validateDrawbridgeCommandAttachment(
+          scene,
+          tilemap,
+          command.tileVec3,
+          command.playerNumber,
+          command.attachedGateActorId,
+          actorDef.components.drawbridge
+        )
+      : undefined;
+    if (!drawbridgeData) {
+      commandBus.reportOutcome(
+        command,
+        "rejected",
+        "illegal_site",
+        command.actorIds,
+        [],
+        "invalid_drawbridge_attachment"
+      );
+      return;
+    }
+  }
+
   // Preserve the checked vector before site construction can run callbacks; unobserved gameplay keeps its native references.
   const observedAdmissionCost = scene.events.listenerCount(PRODUCTION_SPATIAL_AUTHORITY_EVENT) ? { ...costs } : costs;
   const world = IsoHelper.isometricTileToWorldXY(scene, command.tileVec3.x, command.tileVec3.y);
   let site: Phaser.GameObjects.GameObject;
   try {
-    site = BuildingCursor.spawnBuildingForPlayer(
-      scene,
-      command.actorName,
-      { x: world.x, y: world.y, z: command.tileVec3.z },
-      command.playerNumber,
-      command.gateOrientation
-    );
+    site = drawbridgeData
+      ? BuildingCursor.spawnBuildingForPlayer(
+          scene,
+          command.actorName,
+          { x: world.x, y: world.y, z: command.tileVec3.z },
+          command.playerNumber,
+          command.gateOrientation,
+          drawbridgeData
+        )
+      : BuildingCursor.spawnBuildingForPlayer(
+          scene,
+          command.actorName,
+          { x: world.x, y: world.y, z: command.tileVec3.z },
+          command.playerNumber,
+          command.gateOrientation
+        );
   } catch {
     commandBus.reportOutcome(command, "failed", "application_failed", command.actorIds, [], "site_spawn_failed");
     return;
@@ -124,18 +173,18 @@ export function applySharedConstructionCommand(
     );
     return;
   }
-  const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const navigation = getSceneService(scene, NavigationService);
   const footprint = tilemap ? getTileCoordsUnderObject(tilemap, site) : [];
   const hasCollision = actorIndex?.getAllIdActors().some((actor) => {
     if (actor === site || tilemap === undefined) return false;
+    if (getActorComponent(actor, HealthComponent)?.killed) return false;
     if (isActorConcealedFromPlayer(actor, command.playerNumber)) return false;
+    if (canActorsCoexistOnConstructionTile(command.actorName, actor.name)) return false;
     return getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
       footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
     );
   });
-  const placementRule =
-    getPwActorDefinition(command.actorName, null)?.components?.constructable?.placementRule ?? "ground";
+  const placementRule = actorDef?.components?.constructable?.placementRule ?? "ground";
   const illegal =
     footprint.length === 0 ||
     !navigation ||

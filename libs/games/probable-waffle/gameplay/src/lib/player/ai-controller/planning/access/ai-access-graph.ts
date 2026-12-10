@@ -273,7 +273,7 @@ function findDomainRoute(
           link.clearance >= requiredClearance &&
           (link.fromNodeId === current || (!link.directional && link.toNodeId === current))
       )
-      .map((link) => link.toNodeId)
+      .map((link) => link.fromNodeId === current ? link.toNodeId : link.fromNodeId)
       .sort();
     for (const neighbor of neighbors) {
       if (visited.has(neighbor)) continue;

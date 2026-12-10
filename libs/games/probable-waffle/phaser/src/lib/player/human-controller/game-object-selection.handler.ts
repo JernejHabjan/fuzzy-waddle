@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { filter, Subscription } from "rxjs";
 import { getActorComponent } from "../../data/actor-component";
-import { getGameObjectBounds } from "../../data/game-object-helper";
+import { getGameObjectVisualBounds } from "../../data/game-object-helper";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import {
   emitEventSelection,
@@ -185,7 +185,7 @@ export class GameObjectSelectionHandler {
       if (getActorComponent(selectableChild, ContainableComponent)?.isContained()) return false;
       if (isActorConcealedFromPlayer(selectableChild, currentPlayerNumber)) return false;
 
-      const bounds = getGameObjectBounds(selectableChild);
+      const bounds = getGameObjectVisualBounds(selectableChild);
       if (!bounds) return false;
       const actorBounds = new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);
 
@@ -344,7 +344,7 @@ export class GameObjectSelectionHandler {
       if (thisActorType !== actorType) return false;
 
       // Check if actor is within viewport
-      const bounds = getGameObjectBounds(actor);
+      const bounds = getGameObjectVisualBounds(actor);
       if (!bounds) return false;
 
       const actorBounds = new Phaser.Geom.Rectangle(bounds.x, bounds.y, bounds.width, bounds.height);

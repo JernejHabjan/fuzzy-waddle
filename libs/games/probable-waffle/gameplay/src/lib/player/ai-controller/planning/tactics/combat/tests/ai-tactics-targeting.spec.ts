@@ -1,4 +1,5 @@
 import type { AiBrainState } from "../../../../contracts/state/ai-state-contracts";
+import { STALE_MOBILE_OBJECTIVE_TICKS } from "../ai-tactics-rules";
 
 import {
   combatActor,
@@ -242,6 +243,32 @@ describe("AiTacticsManager", () => {
       })
     );
     expect(proposal.intents).toEqual([]);
+  });
+
+  it("FIGHT-05 releases a stale mobile target at the first tick beyond its original pursuit boundary", () => {
+    const friend = combatActor("guard", "self", 1, "ground", 1000, { damage: 10 });
+    const enemy = {
+      ...combatActor("enemy", "enemy", 8, "ground", 1000, { damage: 10 }),
+      visibility: "last_seen" as const,
+      logicalPosition: { status: "known" as const, value: { x: 8, y: 0, z: 0 }, observedTick: 100 }
+    };
+    const attack = { ...squad("squad:attack", "attack", [friend.actorId]), objectiveId: enemy.actorId };
+    const initial = fixtureState([attack]);
+    const boundary = 100 + STALE_MOBILE_OBJECTIVE_TICKS;
+    const stillCurrent = manager.propose(observation([friend, { ...enemy, observedTick: boundary }], boundary), initial);
+    const continued = stillCurrent.statePatch?.squadUpdates?.[0];
+    if (!continued) throw new Error("continued_pursuit_missing");
+    expect(continued.state).not.toBe("completed");
+    expect(continued.objectiveId).toBe(enemy.actorId);
+    expect(stillCurrent.intents.some((intent) => intent.kind === "attack" && intent.targetActorId === enemy.actorId)).toBe(false);
+    const expired = manager.propose(
+      observation([friend, { ...enemy, observedTick: boundary + 1 }], boundary + 1),
+      { ...initial, squads: [continued] }
+    );
+    expect(expired.statePatch?.squadUpdates?.[0]).toMatchObject({
+      actorIds: [], state: "completed", lifecycle: { terminalReason: "stale_contact_released" }
+    });
+    expect(expired.intents).toEqual([]);
   });
 
   it("releases a mission after its concrete objective disappears from permitted observation", () => {

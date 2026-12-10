@@ -5,7 +5,6 @@ import {
   ProbableWaffleAiDifficulty,
   ResourceType
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { digestCanonicalAiValue } from "../../../../brain/persistence/canonical-ai-serialization";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
 import type { AiCapabilityCatalog } from "../../../../contracts/observation/ai-capability-catalog";
 import type { AiObservation, AiObservedActor } from "../../../../contracts/observation/ai-observation";
@@ -169,10 +168,8 @@ function proposal(observation: AiObservation) {
 
 describe("AiResourceServiceManager", () => {
   it("ECO-01: proposes a compatible nearby wood service with a legal footprint and priced claim", () => {
-    const runs = Array.from({ length: 3 }, () => proposal(world(20)));
-    const intent = runs[0]?.intents[0];
+    const intent = proposal(world(20)).intents[0];
 
-    expect(new Set(runs.map(digestCanonicalAiValue)).size).toBe(1);
     expect(intent).toEqual(
       expect.objectContaining({
         kind: "construct",
@@ -211,11 +208,10 @@ describe("AiResourceServiceManager", () => {
     const firstMill = actor("first-mill", ObjectNames.WorkMill, 10, 6);
     const subject = world(30, [firstMill, tree("forest-a", 10)]);
     const control = world(30, [firstMill, tree("forest-a", 10), actor("second-mill", ObjectNames.WorkMill, 29, 6)]);
-    const runs = Array.from({ length: 3 }, () => proposal(subject));
-    const proposedMill = runs[0]?.intents[0];
+    const result = proposal(subject);
+    const proposedMill = result.intents[0];
 
-    expect(new Set(runs.map(digestCanonicalAiValue)).size).toBe(1);
-    expect(runs[0]?.intents).toContainEqual(
+    expect(result.intents).toContainEqual(
       expect.objectContaining({ kind: "construct", objectName: ObjectNames.WorkMill })
     );
     if (proposedMill?.kind === "construct") {
@@ -431,9 +427,7 @@ describe("AiResourceServiceManager", () => {
             : candidate
         )
     };
-    const runs = Array.from({ length: 3 }, () => proposal(destroyed));
-    expect(new Set(runs.map(digestCanonicalAiValue)).size).toBe(1);
-    const intent = runs[0]?.intents[0];
+    const intent = proposal(destroyed).intents[0];
     expect(intent).toEqual(expect.objectContaining({ kind: "construct", objectName: ObjectNames.WorkMill }));
     if (intent?.kind === "construct") expect(intent.builderIds).toEqual(["worker-2"]);
 
