@@ -103,14 +103,14 @@ export class StateHashProjection {
           orderState,
           scenarioState,
           ...(actor.gate ? [this.stableSerialize(actor.gate)] : []),
-          ...(actor.drawbridge ? [this.stableSerialize(actor.drawbridge)] : []),
+          ...(actor.snappable ? [this.stableSerialize({ ...actor.snappable })] : []),
           ...(actor.moat ? [this.stableSerialize(actor.moat)] : [])
         ].join(":");
         const aiState = {
           gatherer: actor.gatherer ?? null,
           container: actor.container ?? null,
           gate: actor.gate ?? null,
-          drawbridge: actor.drawbridge ?? null,
+          snappable: actor.snappable ?? null,
           moat: actor.moat ?? null,
           production: actor.production ?? null,
           research: actor.research ?? null,

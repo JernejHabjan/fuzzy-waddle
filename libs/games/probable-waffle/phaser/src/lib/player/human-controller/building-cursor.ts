@@ -3,7 +3,7 @@ import { GameObjects, Input } from "phaser";
 import { isFullscreenTopEdgeExit } from "./fullscreen-edge-guard";
 import {
   type ActorDefinition,
-  type DrawbridgeComponentData,
+  type SnappableComponentData,
   type GateOrientation,
   ObjectNames,
   ResourceType
@@ -43,14 +43,11 @@ import {
   emitStructureTopologyChangedAtTile
 } from "../../prefabs/buildings/tivara/navigation-topology.events";
 import { GateComponent } from "../../entity/components/building/gate-component";
-import { DrawbridgeComponent } from "../../entity/components/building/drawbridge-component";
-import {
-  findDrawbridgeSnapTargetInScene,
-  validateDrawbridgeCommandAttachment
-} from "../../entity/components/building/drawbridge-placement-helper";
+import { SnappableComponent } from "../../entity/components/building/snappable-component";
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
 import {
+  canActorsCoexistOnConstructionTile,
   createNavigationTerrainProbe,
   isConstructionFootprintValidForRule,
   isConstructionTileEligibleForRule
@@ -348,7 +345,7 @@ export class BuildingCursor {
     } satisfies ActorDefinition);
 
     this.building = this.scene.add.existing(actor);
-    worldPosition = this.applyDrawbridgePreviewSnap(this.building, worldPosition);
+    worldPosition = this.applyPreviewSnap(this.building, worldPosition);
     const rep = getActorComponent(this.building, RepresentableComponent);
     if (rep) {
       rep.logicalWorldTransform = { x: worldPosition.x, y: worldPosition.y, z: 0 } satisfies Vector3Simple;
@@ -367,40 +364,17 @@ export class BuildingCursor {
     this.updateObjectVisuals();
   }
 
-  private applyDrawbridgePreviewSnap(building: GameObjects.GameObject, worldPosition: Vector2): Vector2 {
-    const drawbridgeComponent = getActorComponent(building, DrawbridgeComponent);
-    if (!drawbridgeComponent || !this.tileMapComponent) return worldPosition;
+  private applyPreviewSnap(building: GameObjects.GameObject, worldPosition: Vector2): Vector2 {
+    const snappable = getActorComponent(building, SnappableComponent);
+    if (!snappable || !this.tileMapComponent) return worldPosition;
 
     const tilemap = this.tileMapComponent.tilemap;
     const pointerTile = tilemap.getTileAtWorldXY(worldPosition.x, worldPosition.y + 32);
-    const currentPlayer = getCurrentPlayerNumber(this.scene);
-    const snapTarget = pointerTile
-      ? findDrawbridgeSnapTargetInScene(
-          this.scene,
-          tilemap,
-          { x: pointerTile.x, y: pointerTile.y },
-          currentPlayer,
-          drawbridgeComponent.drawbridgeDefinition,
-          building
-        )
-      : undefined;
+    const snappedTile = snappable.snapPreview(tilemap, pointerTile ?? undefined, getCurrentPlayerNumber(this.scene));
+    if (!snappedTile) return worldPosition;
 
-    if (snapTarget) {
-      drawbridgeComponent.setData({
-        gateActorId: snapTarget.gateActorId,
-        side: snapTarget.slot.side,
-        orientation: snapTarget.slot.orientation
-      });
-      const snappedWorld = IsoHelper.isometricTileToWorldXY(
-        this.scene,
-        snapTarget.slot.tile.x,
-        snapTarget.slot.tile.y
-      );
-      return new Vector2(snappedWorld.x, snappedWorld.y);
-    }
-
-    drawbridgeComponent.setData({ gateActorId: undefined });
-    return worldPosition;
+    const snappedWorld = IsoHelper.isometricTileToWorldXY(this.scene, snappedTile.x, snappedTile.y);
+    return new Vector2(snappedWorld.x, snappedWorld.y);
   }
 
   private handlePointerMove(pointer: Input.Pointer) {
@@ -408,7 +382,7 @@ export class BuildingCursor {
 
     let worldPosition = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     worldPosition = this.snapToGrid(worldPosition);
-    worldPosition = this.applyDrawbridgePreviewSnap(this.building, worldPosition);
+    worldPosition = this.applyPreviewSnap(this.building, worldPosition);
 
     if (
       this.pointerLocation &&
@@ -501,7 +475,8 @@ export class BuildingCursor {
     if (!allTilesVisible) return false;
 
     // 2. Check Terrain Placement Rule (ground vs coastal vs groundOrWater)
-    const terrainProbe = createNavigationTerrainProbe(this.navigationService, false);
+    // A raised deck blocks movement, but a moat can still be dug in the ground beneath it.
+    const terrainProbe = createNavigationTerrainProbe(this.navigationService, placingObjectName === ObjectNames.Moat);
     const terrainValid = singleTilePreview
       ? tiles.every((tile) => isConstructionTileEligibleForRule(tile, placementRule, terrainProbe))
       : isConstructionFootprintValidForRule(tiles, placementRule, terrainProbe);
@@ -512,12 +487,7 @@ export class BuildingCursor {
     const objectsToIgnore = new Set<GameObjects.GameObject>(ignoreGameObjects);
     const children = this.actorIndex.getAllIdActors().filter((c) => {
       if (objectsToIgnore.has(c)) return false;
-      if (
-        (placingObjectName === ObjectNames.Drawbridge && c.name === ObjectNames.Moat) ||
-        (placingObjectName === ObjectNames.Moat && c.name === ObjectNames.Drawbridge)
-      ) {
-        return false;
-      }
+      if (canActorsCoexistOnConstructionTile(placingObjectName, c.name)) return false;
 
       const tilesUnderChild = getTileCoordsUnderObject(this.tileMapComponent!.tilemap, c);
       if (!tilesUnderChild.length) return false;
@@ -563,19 +533,9 @@ export class BuildingCursor {
     const tilesUnderBuilding = getTileCoordsUnderObject(this.tileMapComponent.tilemap, building);
     if (!tilesUnderBuilding.length) return false;
 
-    const drawbridgeComponent = getActorComponent(building, DrawbridgeComponent);
-    if (drawbridgeComponent) {
-      if (playerNumber === undefined) return false;
-      const attachment = validateDrawbridgeCommandAttachment(
-        this.scene,
-        this.tileMapComponent.tilemap,
-        tilesUnderBuilding[0]!,
-        playerNumber,
-        drawbridgeComponent.getGateActorId(),
-        drawbridgeComponent.drawbridgeDefinition,
-        building
-      );
-      if (!attachment) return false;
+    const snappable = getActorComponent(building, SnappableComponent);
+    if (snappable && !snappable.canPlaceAt(this.tileMapComponent.tilemap, tilesUnderBuilding[0]!, playerNumber)) {
+      return false;
     }
 
     // Create the list of objects to ignore (don't collide with self or with objects in the ignore list)
@@ -639,14 +599,7 @@ export class BuildingCursor {
       tileCoord.y = Math.ceil(tileCoord.y);
 
       const ignoreList = [this.building!, ...this.spawnedCursorGameObjects];
-      return !this._canPlaceAt(
-        [tileCoord],
-        ignoreList,
-        false,
-        placementRule,
-        true,
-        this.building!.name as ObjectNames
-      );
+      return !this._canPlaceAt([tileCoord], ignoreList, false, placementRule, true, this.building!.name as ObjectNames);
     };
 
     const drawDiamond = (isoX: number, isoY: number, color: number, fill: boolean, outline: boolean) => {
@@ -972,7 +925,7 @@ export class BuildingCursor {
       ? getCenterTileCoordUnderObject(this.tileMapComponent.tilemap, gameObject)
       : undefined;
     const gateOrientation = getActorComponent(gameObject, GateComponent)?.getOrientation();
-    const attachedGateActorId = getActorComponent(gameObject, DrawbridgeComponent)?.getGateActorId();
+    const attachedGateActorId = getActorComponent(gameObject, SnappableComponent)?.getData().targetActorId;
     gameObject.destroy();
     if (currentPlayer === undefined || !tile) return;
     const selectedActorIds = (getPlayer(this.scene)?.getSelection() ?? []).filter((actorId) => {
@@ -999,11 +952,11 @@ export class BuildingCursor {
     logicalWorldTransform: Vector3Simple,
     playerNumber?: PlayerNumber,
     gateOrientation?: GateOrientation,
-    drawbridgeData?: DrawbridgeComponentData
+    snappableData?: SnappableComponentData
   ) {
     const actorDefinition = {
       ...(gateOrientation ? { gate: { orientation: gateOrientation } } : {}),
-      ...(drawbridgeData ? { drawbridge: drawbridgeData } : {}),
+      ...(snappableData ? { snappable: snappableData } : {}),
       ...(playerNumber && {
         owner: {
           ownerId: playerNumber
