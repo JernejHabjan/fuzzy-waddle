@@ -25,10 +25,28 @@ jest.mock("../scene-component-helpers", () => ({ getSceneComponent: jest.fn(), g
 
 function fixture() {
   const events = { on: jest.fn(), once: jest.fn(), off: jest.fn() };
-  const scene = { events } as unknown as Phaser.Scene;
+  const scene = { events, children: { each: jest.fn() } } as unknown as Phaser.Scene;
   const service = new NavigationService(scene, {} as Phaser.Tilemaps.Tilemap);
   const actor = { scene } as Phaser.GameObjects.GameObject;
   return { service, scene, actor, events };
+}
+
+function initializeTerrain(terrain: MovementTerrainType, start: Vector2Simple, waterTiles: boolean[][]) {
+  const f = fixture();
+  const data = waterTiles.map((row) =>
+    row.map((water) => ({ properties: { terrainType: water ? TerrainType.Water : undefined } }))
+  );
+  jest.mocked(getSceneComponent).mockReturnValue({ data } as never);
+  jest.mocked(getCenterTileCoordUnderObject).mockReturnValue(start);
+  jest.mocked(getActorComponent).mockImplementation((_actor, component) =>
+    component === ActorTranslateComponent
+      ? ({ actorTranslateDefinition: { movementTerrainType: terrain } } as never)
+      : undefined
+  );
+  const init = jest.mocked(onSceneInitialized).mock.calls[0];
+  if (!init) throw new Error("navigation_test_init_missing");
+  init[1].call(f.service);
+  return f;
 }
 
 describe("navigation facade extraction boundaries", () => {
@@ -67,6 +85,51 @@ describe("navigation facade extraction boundaries", () => {
     expect(await f.service.findPathFromGameObjectToTileAvoidingDynamicBlockers(f.actor, tile, [])).toEqual([]);
     expect(ground).toHaveBeenCalledTimes(1);
     expect(water).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([MovementTerrainType.Ground, MovementTerrainType.Water])(
+    "routes a %s actor to the closest tile on its side of a disconnected area",
+    async (terrain) => {
+      const start = { x: 0, y: 0 };
+      const destination = { x: 7, y: 0 };
+      const actorTilesAreWater = terrain === MovementTerrainType.Water;
+      const { service, actor } = initializeTerrain(terrain, start, [
+        [true, true, true, false, false, false, false, true].map((actorCanEnter) => actorCanEnter === actorTilesAreWater)
+      ]);
+
+      expect(service.isTileNavigable(destination, terrain)).toBe(true);
+      await expect(service.findPathFromGameObjectToTile(actor, destination)).resolves.toBeNull();
+      await expect(service.findClosestReachablePathFromGameObject(actor, destination)).resolves.toEqual([
+        start,
+        { x: 1, y: 0 },
+        { x: 2, y: 0 }
+      ]);
+    }
+  );
+
+  it("stays on the current tile when moving would get no closer", async () => {
+    const start = { x: 0, y: 1 };
+    const { service, actor } = initializeTerrain(MovementTerrainType.Ground, start, [
+      [true, false],
+      [false, false]
+    ]);
+
+    await expect(service.findClosestReachablePathFromGameObject(actor, { x: 0, y: 0 })).resolves.toEqual([start]);
+  });
+
+  it("keeps the water pathfinder's open-water preference on an approach route", async () => {
+    const start = { x: 0, y: 1 };
+    const endpoint = { x: 7, y: 1 };
+    const destination = { x: 10, y: 1 };
+    const waterTiles = Array.from({ length: 5 }, (_, y) =>
+      Array.from({ length: 11 }, (_, x) => y > 0 && x !== 8)
+    );
+    const { service, actor } = initializeTerrain(MovementTerrainType.Water, start, waterTiles);
+
+    const route = await service.findClosestReachablePathFromGameObject(actor, destination);
+    expect(route?.at(-1)).toEqual(endpoint);
+    expect(route?.some((tile) => tile.y > 1)).toBe(true);
+    expect(route).toEqual(await service.findPathFromGameObjectToTile(actor, endpoint));
   });
 
   it("preserves initialization/rebuild/cache-clear order and the existing shutdown listener ownership", () => {
