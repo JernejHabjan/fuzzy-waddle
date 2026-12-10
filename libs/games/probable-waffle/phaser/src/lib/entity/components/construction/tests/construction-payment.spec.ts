@@ -31,7 +31,10 @@ jest.mock("../../../../data/game-object-helper", () => ({
 jest.mock("../../../../data/actor-data", () => ({ upgradeFromConstructingToFullActorData: jest.fn() }));
 jest.mock("../../../../data/actor-level-utils", () => ({ getResearchedLevelForActor: () => null }));
 jest.mock("../../../../prefabs/definitions/actor-definitions", () => ({ getPwActorDefinition: jest.fn() }));
-jest.mock("../../../../world/services/scene-component-helpers", () => ({ getSceneService: () => undefined }));
+jest.mock("../../../../world/services/scene-component-helpers", () => ({
+  getSceneComponent: () => undefined,
+  getSceneService: () => undefined
+}));
 jest.mock("../construction-progress-ui-component", () => ({ ConstructionProgressUiComponent: class {} }));
 
 function fixture(observe = true) {

@@ -4,6 +4,7 @@ import { ScenePlayerHelpers } from "../../../data/scene-player-helpers";
 import * as actorComponents from "../../../data/actor-component";
 import * as sceneHelpers from "../../services/scene-component-helpers";
 import * as sceneData from "../../../data/scene-data";
+import { ConstructionSiteComponent } from "../../../entity/components/construction/construction-site-component";
 import { GameModeConditionChecker } from "../GameModeConditionChecker";
 
 describe("observer match outcomes", () => {
@@ -26,7 +27,9 @@ describe("observer match outcomes", () => {
     scene.communicator = scene.baseGameData.communicator;
     const actors = new Map(living.map((number) => [number, [{}]]));
     jest.spyOn(ScenePlayerHelpers, "getActorsByPlayer").mockReturnValue({ actorsByPlayer: actors } as never);
-    jest.spyOn(actorComponents, "getActorComponent").mockReturnValue({} as never);
+    jest
+      .spyOn(actorComponents, "getActorComponent")
+      .mockImplementation((_actor, type) => (type === ConstructionSiteComponent ? ({} as never) : undefined));
     const tracker = { setPlayerResult: jest.fn(), finalizeScores: jest.fn(), stop: jest.fn() };
     jest.spyOn(sceneHelpers, "getSceneSystem").mockReturnValue(tracker as never);
     const checker = Object.create(GameModeConditionChecker.prototype);
