@@ -931,3 +931,24 @@ export interface GateComponentData {
 export interface TrapComponentData {
   triggered?: boolean;
 }
+
+/** Which side of a StoneGate doorway a Drawbridge is attached to. */
+export type DrawbridgeSide = "front" | "back";
+
+/**
+ * Serializable drawbridge attachment state persisted across save/load and host snapshots.
+ */
+export interface DrawbridgeComponentData {
+  gateActorId?: ActorId;
+  side?: DrawbridgeSide;
+  orientation?: GateOrientation;
+}
+
+/**
+ * Serializable moat tile state persisted across save/load and host snapshots.
+ */
+export interface MoatComponentData {
+  dug?: boolean;
+  originalTileIndex?: number;
+  refillProgressMs?: number;
+}

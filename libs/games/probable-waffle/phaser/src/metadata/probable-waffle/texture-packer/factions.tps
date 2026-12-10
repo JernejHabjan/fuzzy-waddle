@@ -414,6 +414,22 @@
             <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_closed.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_top_left_open.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_gate/wooden_gate_top_left_opening_closing.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front1.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front2.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front3.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front4.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front5.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back1.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back2.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back3.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back4.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back5.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate1.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate2.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back1.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back2.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back3.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.818</point_f>

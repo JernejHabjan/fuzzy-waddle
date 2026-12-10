@@ -62,6 +62,7 @@ import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-c
 import { CampaignParticipantSceneAdapter } from "../../campaign/participants/campaign-participant-scene-adapter";
 import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coordinator";
 import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
+import { FlatViewService } from "../services/flat-view/flat-view.service";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
@@ -141,6 +142,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new DebuggingService(),
       new CrossSceneCommunicationService(),
       actorIndex,
+      new FlatViewService(this, this.tilemap, actorIndex),
       scenarioReferenceRegistry,
       campaignContentAllowances,
       new TechTreeService(campaignContentAllowances),

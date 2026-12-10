@@ -27,6 +27,7 @@ import {
   type ProjectileFiredSceneEventPayload
 } from "../../entity/components/combat/projectile-fired.scene-event";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { getFlatViewAdapter } from "../services/flat-view/flat-view-owner";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
  * storage boundaries do not drift into an unconstrained primitive.
@@ -592,6 +593,7 @@ export class FogOfWarComponent {
         }
       }
       this.sceneryFog.apply(object, shade);
+      getFlatViewAdapter(this.scene)?.syncSceneryFog(object, shade);
     }
   }
 

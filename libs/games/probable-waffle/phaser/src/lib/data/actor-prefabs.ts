@@ -36,6 +36,9 @@ import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
 import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
 import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
+import StoneGate from "../prefabs/buildings/tivara/stone-gate/StoneGate";
+import Drawbridge from "../prefabs/buildings/tivara/drawbridge/Drawbridge";
+import Moat from "../prefabs/buildings/shared/moat/Moat";
 import StonePile from "../prefabs/outside/resources/stone-pile/StonePile";
 import { SkaduweeWorker } from "../prefabs/characters/skaduwee/skaduwee-worker/SkaduweeWorker";
 import { TivaraWorker } from "../prefabs/characters/tivara/tivara-worker/TivaraWorker";
@@ -243,6 +246,9 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.WoodenTower]: WoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.StoneGate]: StoneGate,
+  [ObjectNames.Drawbridge]: Drawbridge,
+  [ObjectNames.Moat]: Moat,
   [ObjectNames.WatchTower]: WatchTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.WorkMill]: WorkMill,
@@ -281,6 +287,9 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.WoodenTower]: WoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.StoneGate]: StoneGate,
+  [ObjectNames.Drawbridge]: Drawbridge,
+  [ObjectNames.Moat]: Moat,
   [ObjectNames.MiningCamp]: MiningCamp,
   [ObjectNames.Granary]: Granary,
   [ObjectNames.Field]: Field
