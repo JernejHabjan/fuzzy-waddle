@@ -925,6 +925,13 @@ export interface GateComponentData {
   reopenElapsedMs?: number;
 }
 
+/**
+ * Serializable trap state persisted across save/load and host snapshots.
+ */
+export interface TrapComponentData {
+  triggered?: boolean;
+}
+
 /** Which side of a StoneGate doorway a Drawbridge is attached to. */
 export type DrawbridgeSide = "front" | "back";
 

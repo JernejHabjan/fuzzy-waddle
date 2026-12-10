@@ -173,16 +173,16 @@
         </struct>
         <key>individualSpriteSettings</key>
         <map type="IndividualSpriteSettingsMap">
-            <key type="filename">../../little-muncher/bird/0.png</key>
-            <key type="filename">../../little-muncher/bird/1.png</key>
-            <key type="filename">../../little-muncher/bird/2.png</key>
-            <key type="filename">../../little-muncher/bird/3.png</key>
-            <key type="filename">../../little-muncher/bird/4.png</key>
-            <key type="filename">../../little-muncher/bird/5.png</key>
-            <key type="filename">../../little-muncher/bird/6.png</key>
-            <key type="filename">../../little-muncher/bird/7.png</key>
-            <key type="filename">../../little-muncher/bird/8.png</key>
-            <key type="filename">../../little-muncher/bird/9.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/0.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/1.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/2.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/3.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/4.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/5.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/6.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/7.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/8.png</key>
+            <key type="filename">../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird/9.png</key>
             <key type="filename">../sprites/animals/hedgehog/0.png</key>
             <key type="filename">../sprites/animals/hedgehog/1.png</key>
             <key type="filename">../sprites/animals/hedgehog/10.png</key>
@@ -451,6 +451,26 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">../sprites/animals/piranhas/piranha_blue1.png</key>
+            <key type="filename">../sprites/animals/piranhas/piranha_blue2.png</key>
+            <key type="filename">../sprites/animals/piranhas/piranha_green1.png</key>
+            <key type="filename">../sprites/animals/piranhas/piranha_green2.png</key>
+            <key type="filename">../sprites/animals/piranhas/piranha_red1.png</key>
+            <key type="filename">../sprites/animals/piranhas/piranha_red2.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.5</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>4,4,8,8</rect>
+                <key>scale9Paddings</key>
+                <rect>4,4,8,8</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
         </map>
         <key>fileLists</key>
         <map type="SpriteSheetMap">
@@ -459,7 +479,7 @@
                 <key>files</key>
                 <array>
                     <filename>../sprites/animals</filename>
-                    <filename>../../little-muncher/bird</filename>
+                    <filename>../../../../../../little-muncher/gameplay/src/metadata/little-muncher/bird</filename>
                 </array>
             </struct>
         </map>

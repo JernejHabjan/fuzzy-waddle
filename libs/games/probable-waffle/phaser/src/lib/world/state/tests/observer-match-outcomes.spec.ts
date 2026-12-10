@@ -4,12 +4,20 @@ import { ScenePlayerHelpers } from "../../../data/scene-player-helpers";
 import * as actorComponents from "../../../data/actor-component";
 import * as sceneHelpers from "../../services/scene-component-helpers";
 import * as sceneData from "../../../data/scene-data";
+import { ConstructionSiteComponent } from "../../../entity/components/construction/construction-site-component";
+import { TrapComponent } from "../../../entity/components/building/trap-component";
 import { GameModeConditionChecker } from "../GameModeConditionChecker";
 
 describe("observer match outcomes", () => {
   afterEach(() => jest.restoreAllMocks());
 
-  function run(living: number[], observerAfterDefeat = false, teams = [1, 2, 3], timedOut = false) {
+  function run(
+    living: number[],
+    observerAfterDefeat = false,
+    teams = [1, 2, 3],
+    timedOut = false,
+    trapOnlyPlayers: number[] = []
+  ) {
     const players = [1, 2, 3].map((playerNumber) => ({
       playerNumber,
       playerController: {
@@ -24,9 +32,16 @@ describe("observer match outcomes", () => {
       communicator: { playerChanged: { send: jest.fn() } }
     };
     scene.communicator = scene.baseGameData.communicator;
-    const actors = new Map(living.map((number) => [number, [{}]]));
+    const actors = new Map(living.map((number) => [number, [{ isTrap: trapOnlyPlayers.includes(number) }]]));
     jest.spyOn(ScenePlayerHelpers, "getActorsByPlayer").mockReturnValue({ actorsByPlayer: actors } as never);
-    jest.spyOn(actorComponents, "getActorComponent").mockReturnValue({} as never);
+    jest.spyOn(actorComponents, "getActorComponent").mockImplementation(((
+      actor: { isTrap?: boolean },
+      componentType: unknown
+    ) => {
+      if (componentType === ConstructionSiteComponent) return {};
+      if (componentType === TrapComponent && actor?.isTrap) return {};
+      return undefined;
+    }) as never);
     const tracker = { setPlayerResult: jest.fn(), finalizeScores: jest.fn(), stop: jest.fn() };
     jest.spyOn(sceneHelpers, "getSceneSystem").mockReturnValue(tracker as never);
     const checker = Object.create(GameModeConditionChecker.prototype);
@@ -47,6 +62,17 @@ describe("observer match outcomes", () => {
     const { tracker, checker } = run([2, 3]);
     expect(tracker.finalizeScores).not.toHaveBeenCalled();
     expect(checker.broadcastScoreScreenTransition).not.toHaveBeenCalled();
+  });
+
+  it("treats players with only traps as eliminated under allBuildingsMustBeEliminated", () => {
+    const { tracker, checker } = run([2, 3], false, [1, 2, 3], false, [2]);
+    expect(tracker.setPlayerResult.mock.calls).toEqual([
+      [1, GameResultStatus.Loss],
+      [2, GameResultStatus.Loss],
+      [3, GameResultStatus.Win]
+    ]);
+    expect(tracker.finalizeScores).toHaveBeenCalledTimes(1);
+    expect(checker.broadcastScoreScreenTransition).toHaveBeenCalledTimes(1);
   });
 
   it("records the surviving team and eliminated players once", () => {

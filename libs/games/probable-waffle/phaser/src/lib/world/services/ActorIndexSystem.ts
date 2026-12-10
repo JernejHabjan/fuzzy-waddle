@@ -26,6 +26,7 @@ import { getCanonicalActorNameCached } from "../../data/tech-tree/canonical-acto
 import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
 import { shouldConsiderActorUnlocked } from "../../data/tech-tree/actor-unlock-utils";
 import { ActorDataChangedEvent } from "../../data/actor-data";
+import { TrapComponent } from "../../entity/components/building/trap-component";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
 
 export class ActorIndexSystem {
@@ -322,6 +323,9 @@ export class ActorIndexSystem {
 
       // Skip same team
       if (ownerComp.isSameTeamAsGameObject(reference)) return;
+
+      // Skip armed traps hidden from the referencing player so units don't auto-target concealed traps
+      if (getActorComponent(obj, TrapComponent)?.isHiddenFromPlayer(refOwnerComp.getOwner())) return;
 
       result.push(obj);
     });

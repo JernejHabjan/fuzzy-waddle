@@ -20,6 +20,7 @@ import { HealthComponent } from "../../entity/components/combat/components/healt
 import { getSceneService } from "../services/scene-component-helpers";
 import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { ContainableComponent } from "../../entity/components/building/containable-component";
+import { TrapComponent } from "../../entity/components/building/trap-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import {
   ProjectileFiredSceneEvent,
@@ -562,6 +563,11 @@ export class FogOfWarComponent {
     // Keep units hidden when they are inside a container (e.g. loaded onto a ship)
     const containableComponent = getActorComponent(actor, ContainableComponent);
     if (containableComponent && containableComponent.isContained()) {
+      visible = false;
+    }
+    // Keep armed traps hidden from enemy players even when the tile is visible
+    const trapComponent = getActorComponent(actor, TrapComponent);
+    if (!this.isSpectator && trapComponent?.isHiddenFromPlayer(getCurrentPlayerNumber(this.scene))) {
       visible = false;
     }
     if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;

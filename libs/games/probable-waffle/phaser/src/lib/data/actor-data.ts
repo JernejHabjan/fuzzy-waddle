@@ -51,6 +51,7 @@ import { QueueCommandSystem } from "../entity/systems/queue-command.system";
 import { ScenarioActorReferenceComponent } from "../campaign/scenario/scenario-actor-reference.component";
 import { HealthRegenerationComponent } from "../entity/components/combat/components/health-regeneration-component";
 import { GateComponent } from "../entity/components/building/gate-component";
+import { TrapComponent } from "../entity/components/building/trap-component";
 import { DrawbridgeComponent } from "../entity/components/building/drawbridge-component";
 import { MoatComponent } from "../entity/components/building/moat-component";
 /**
@@ -117,6 +118,7 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.gatherer) getActorComponent(actor, GathererComponent)?.setData(actorDefinition.gatherer);
   if (actorDefinition.container) getActorComponent(actor, ContainerComponent)?.setData(actorDefinition.container);
   if (actorDefinition.gate) getActorComponent(actor, GateComponent)?.setData(actorDefinition.gate);
+  if (actorDefinition.trap) getActorComponent(actor, TrapComponent)?.setData(actorDefinition.trap);
   if (actorDefinition.drawbridge) getActorComponent(actor, DrawbridgeComponent)?.setData(actorDefinition.drawbridge);
   if (actorDefinition.moat) getActorComponent(actor, MoatComponent)?.setData(actorDefinition.moat);
   if (actorDefinition.resourceDrain)
@@ -242,7 +244,8 @@ function gatherCompletedActorData(actor: Phaser.GameObjects.GameObject): { compo
       : []),
     ...(componentDefinitions?.aiControlled ? [new PawnAiController(actor, componentDefinitions.aiControlled)] : []),
     ...(componentDefinitions?.level ? [new LevelComponent(actor, componentDefinitions.level)] : []),
-    ...(componentDefinitions?.tendable ? [new TendableComponent(actor, componentDefinitions.tendable)] : [])
+    ...(componentDefinitions?.tendable ? [new TendableComponent(actor, componentDefinitions.tendable)] : []),
+    ...(componentDefinitions?.trap ? [new TrapComponent(actor, componentDefinitions.trap)] : [])
   ];
 
   const systemDefinitions = definition.systems;

@@ -112,6 +112,7 @@ import TivaraSiegeWorkshop from "../prefabs/buildings/tivara/TivaraSiegeWorkshop
 import SkaduweeGranary from "../prefabs/buildings/skaduwee/SkaduweeGranary";
 import SkaduweeDock from "../prefabs/buildings/skaduwee/SkaduweeDock";
 import SkaduweeSiegeWorkshop from "../prefabs/buildings/skaduwee/SkaduweeSiegeWorkshop";
+import ThinIcePiranhasTrap from "../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
 import CropsCabbage from "../prefabs/outside/crops/cabbage/CropsCabbage";
 import CropsPeppers from "../prefabs/outside/crops/peppers/CropsPeppers";
 import CropsBeans from "../prefabs/outside/crops/beans/CropsBeans";
@@ -277,6 +278,7 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.SkaduweeGranary]: SkaduweeGranary,
   [ObjectNames.SkaduweeDock]: SkaduweeDock,
   [ObjectNames.SkaduweeSiegeWorkshop]: SkaduweeSiegeWorkshop,
+  [ObjectNames.ThinIcePiranhasTrap]: ThinIcePiranhasTrap,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.WatchTower]: WatchTower,
   [ObjectNames.Wall]: Wall,

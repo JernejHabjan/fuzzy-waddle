@@ -131,6 +131,7 @@ import { tivaraSiegeWorkshopDefinition } from "../buildings/tivara/TivaraSiegeWo
 import { skaduweeGranaryDefinition } from "../buildings/skaduwee/SkaduweeGranary/skaduwee-granary.definition";
 import { skaduweeDockDefinition } from "../buildings/skaduwee/SkaduweeDock/skaduwee-dock.definition";
 import { skaduweeSiegeWorkshopDefinition } from "../buildings/skaduwee/SkaduweeSiegeWorkshop/skaduwee-siege-workshop.definition";
+import { thinIcePiranhasTrapDefinition } from "../buildings/skaduwee/ThinIcePiranhasTrap/thin-ice-piranhas-trap.definition";
 import { corpyDefinition } from "../characters/mobs/corpy/corpy.definition";
 
 /** Creates the minimal persisted definition shared by simple environment actors. */
@@ -243,6 +244,7 @@ export const pwActorDefinitions: {
   SkaduweeGranary: skaduweeGranaryDefinition,
   SkaduweeDock: skaduweeDockDefinition,
   SkaduweeSiegeWorkshop: skaduweeSiegeWorkshopDefinition,
+  ThinIcePiranhasTrap: thinIcePiranhasTrapDefinition,
   // Skaduwee units
   SkaduweeOwl: skaduweeOwlDefinition,
   SkaduweeRangedFemale: skaduweeRangedFemaleDefinition,

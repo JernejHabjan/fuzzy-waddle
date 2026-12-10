@@ -31,6 +31,7 @@ import type {
   SpellComponentData,
   StatusEffectComponentData,
   TendableComponentData,
+  TrapComponentData,
   VisionComponentData,
   NavigableComponentData
 } from "./component-data";
@@ -43,6 +44,8 @@ import type {
 export interface ActorDefinition {
   /** Persisted gate orientation, mode and transition state. */
   gate?: Partial<GateComponentData>;
+  /** Persisted trap armed/triggered state. */
+  trap?: Partial<TrapComponentData>;
   /** Persisted drawbridge gate attachment and side orientation. */
   drawbridge?: Partial<DrawbridgeComponentData>;
   /** Persisted moat dig state and original terrain tile index. */

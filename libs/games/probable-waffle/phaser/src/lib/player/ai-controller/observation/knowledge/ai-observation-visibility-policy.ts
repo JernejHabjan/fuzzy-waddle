@@ -6,6 +6,7 @@ import type { PlayerNumber, Vector2Simple } from "@fuzzy-waddle/platform-game-se
 import { getActorComponent } from "../../../../data/actor-component";
 import { getPlayerRelation, type PlayerRelation } from "../../../../data/player-relation";
 import { OwnerComponent } from "../../../../entity/components/owner-component";
+import { TrapComponent } from "../../../../entity/components/building/trap-component";
 import { VisionComponent } from "../../../../entity/components/vision-component";
 import { ActorIndexSystem } from "../../../../world/services/ActorIndexSystem";
 import type { ActorIndexSystem as ActorIndexSystemType } from "../../../../world/services/ActorIndexSystem";
@@ -49,6 +50,7 @@ export class AiObservationVisibilityPolicy {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
     if (owner === this.playerNumber) return true;
     if (this.informationPolicy !== "skirmish") return true;
+    if (getActorComponent(actor, TrapComponent)?.isHiddenFromPlayer(this.playerNumber)) return false;
 
     const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
     if (!index) return false;

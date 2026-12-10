@@ -185,6 +185,7 @@
             <key type="filename">../sprites/tiles/0016_ice.png</key>
             <key type="filename">../sprites/tiles/0017_ice_snow.png</key>
             <key type="filename">../sprites/tiles/0018_ice_water.png</key>
+            <key type="filename">../sprites/tiles/0019_ice_broken.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
