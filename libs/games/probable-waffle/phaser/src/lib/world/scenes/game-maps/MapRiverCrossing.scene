@@ -1943,144 +1943,209 @@
             "y": 1248
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "7956c426-bb17-42d7-ab6d-8c3bf30f89f5",
-            "label": "foliage_trees_resources_tree8_snow_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery",
             "texture": {
                 "key": "outside",
-                "frame": "foliage/trees/resources/tree8_snow.png"
+                "frame": "foliage/trees/resources/tree8.png"
             },
             "x": 1120,
             "y": 968
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "8ba9a4cb-1c2b-42e7-9c3a-f25bf7076eed",
-            "label": "foliage_trees_large_no_leaves_snow_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_1",
             "texture": {
                 "key": "outside",
-                "frame": "foliage/trees/large/no_leaves_snow.png"
+                "frame": "foliage/trees/large/no_leaves.png"
             },
             "x": 1296,
             "y": 904
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "8d5e4175-287a-46f7-a55a-54c149232749",
-            "label": "foliage_tree_trunks_tree_trunk_snow_png_1",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_2",
             "texture": {
                 "key": "outside",
-                "frame": "foliage/tree_trunks/tree_trunk_snow.png"
+                "frame": "foliage/tree_trunks/tree_trunk.png"
             },
             "x": 1072,
             "y": 992
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "b5a808e2-bee9-4dbb-8e14-0da156a80827",
-            "label": "foliage_tree_trunks_tree_fallen_snow_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_3",
             "texture": {
                 "key": "outside",
-                "frame": "foliage/tree_trunks/tree_fallen_snow.png"
+                "frame": "foliage/tree_trunks/tree_fallen.png"
             },
             "x": 1208,
             "y": 936
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "be1ab8d6-a3b5-4e18-add4-38062dd2c89d",
-            "label": "nature_rock_piles_6_snow_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_4",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/6_snow.png"
+                "frame": "nature/rock_piles/6.png"
             },
             "x": 1088,
             "y": 1040
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "3e435e34-715a-46ae-aa7e-39605d7ab7cb",
-            "label": "nature_rock_piles_1_snow_covered_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_5",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/1_snow_covered.png"
+                "frame": "nature/rock_piles/1.png"
             },
             "x": 1176,
             "y": 992
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "7de62e04-debf-4a8b-a8df-06d56a9ce111",
-            "label": "nature_rock_piles_1_snow_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_6",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/1_snow.png"
+                "frame": "nature/rock_piles/1.png"
             },
             "x": 1128,
             "y": 1016
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "5d77abc6-2a19-4fd7-bbe8-71e28fa9a860",
-            "label": "nature_rock_piles_2_snow_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_7",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/2_snow.png"
+                "frame": "nature/rock_piles/2.png"
             },
             "x": 1064,
             "y": 1024
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "24d211ea-762d-4b46-8e67-fd8ac857c470",
-            "label": "nature_rock_piles_3_snow_covered_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_8",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/3_snow_covered.png"
+                "frame": "nature/rock_piles/3.png"
             },
             "x": 1144,
             "y": 976
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "9b6135ad-e0b8-40b4-8638-2eec42a5da92",
-            "label": "nature_rock_piles_5_snow_covered_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_9",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/5_snow_covered.png"
+                "frame": "nature/rock_piles/5.png"
             },
             "x": 1208,
             "y": 976
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "a21c28d1-639d-48e4-bc67-5a3517db4cea",
-            "label": "nature_rock_piles_6_snow_covered_png",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_10",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/6_snow_covered.png"
+                "frame": "nature/rock_piles/6.png"
             },
             "x": 1184,
             "y": 960
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "f8aed425-ff9a-40f5-928d-88d1891f180b",
-            "label": "nature_rock_piles_1_snow_covered_png_1",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_11",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/1_snow_covered.png"
+                "frame": "nature/rock_piles/1.png"
             },
             "x": 1096,
             "y": 968
         },
         {
-            "type": "Image",
+            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
             "id": "7ccd386a-a62f-453c-9af7-9082290efbfd",
-            "label": "foliage_trees_resources_tree7_snow_png_1",
+            "unlock": [
+                "x",
+                "y",
+                "texture"
+            ],
+            "label": "terrainScenery_12",
             "texture": {
                 "key": "outside",
-                "frame": "foliage/trees/resources/tree7_snow.png"
+                "frame": "foliage/trees/resources/tree7.png"
             },
             "x": 1256,
             "y": 928

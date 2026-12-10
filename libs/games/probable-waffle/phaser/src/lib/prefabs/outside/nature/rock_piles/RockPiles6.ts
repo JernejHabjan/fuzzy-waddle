@@ -4,6 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { applyTerrainSceneryOnPlacement } from "../../terrain-scenery-variant";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
@@ -14,6 +15,7 @@ export default class RockPiles6 extends Phaser.GameObjects.Image {
     this.setOrigin(0.5, 0.75);
 
     /* START-USER-CTR-CODE */
+    applyTerrainSceneryOnPlacement(this);
     /* END-USER-CTR-CODE */
   }
 
