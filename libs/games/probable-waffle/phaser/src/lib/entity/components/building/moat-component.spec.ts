@@ -46,8 +46,9 @@ function createMoatFixture() {
     })
   }) as unknown as Phaser.GameObjects.GameObject;
 
-  const tile: { index: number; properties?: Record<string, unknown> } = {
+  const tile: { index: number; tint: number; properties?: Record<string, unknown> } = {
     index: 12,
+    tint: 0xf0f0f0,
     properties: { terrainType: TerrainType.Grass }
   };
   const tilemap = {
@@ -62,12 +63,12 @@ function createMoatFixture() {
     })
   } as unknown as Phaser.Tilemaps.Tilemap;
 
-  jest.spyOn(services, "getSceneComponent").mockImplementation((_s, comp) =>
-    comp === TilemapComponent ? ({ tilemap } as never) : undefined
-  );
-  jest.spyOn(services, "getSceneService").mockImplementation((_s, svc) =>
-    svc === SimulationTickService ? ({ tick$ } as never) : undefined
-  );
+  jest
+    .spyOn(services, "getSceneComponent")
+    .mockImplementation((_s, comp) => (comp === TilemapComponent ? ({ tilemap } as never) : undefined));
+  jest
+    .spyOn(services, "getSceneService")
+    .mockImplementation((_s, svc) => (svc === SimulationTickService ? ({ tick$ } as never) : undefined));
   jest.spyOn(tileUnderObject, "getCenterTileCoordUnderObject").mockReturnValue({ x: 0, y: 0 });
 
   return {
@@ -83,10 +84,7 @@ function createMoatFixture() {
   };
 }
 
-function createUnitActor(options: {
-  flying?: boolean;
-  water?: boolean;
-}): {
+function createUnitActor(options: { flying?: boolean; water?: boolean }): {
   actor: Phaser.GameObjects.GameObject;
   turnTowardsGameObject: jest.Mock;
   playDigOrAttackAnimation: jest.Mock;
@@ -151,6 +149,7 @@ describe("MoatComponent and moat terrain rules", () => {
 
     expect(moat.isDug()).toBe(true);
     expect(f.tile.index).toBe(48);
+    expect(f.tile.tint).not.toBe(0xf0f0f0);
     expect(f.tile.properties?.terrainType).toBe(TerrainType.Moat);
     expect(moat.getData()).toEqual({ dug: true, originalTileIndex: 12 });
     expect(navUpdates).toHaveBeenCalledTimes(1);
@@ -182,6 +181,7 @@ describe("MoatComponent and moat terrain rules", () => {
     f.tick$.next(2);
     expect(moat.isDug()).toBe(false);
     expect(f.tile.index).toBe(12);
+    expect(f.tile.tint).toBe(0xf0f0f0);
     expect(f.tile.properties?.terrainType).toBe(TerrainType.Grass);
     expect(navUpdates).toHaveBeenCalledTimes(2);
     expect(f.moatActor.destroy).toHaveBeenCalledTimes(1);

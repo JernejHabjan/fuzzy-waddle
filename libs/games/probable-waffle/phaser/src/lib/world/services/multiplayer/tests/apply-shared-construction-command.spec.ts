@@ -29,7 +29,7 @@ import * as drawbridgePlacementHelper from "../../../../entity/components/buildi
 
 jest.mock("../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../../data/actor-system", () => ({ getActorSystem: jest.fn() }));
-jest.mock("../../../../data/scene-data", () => ({ getPlayer: jest.fn() }));
+jest.mock("../../../../data/scene-data", () => ({ getPlayer: jest.fn(), getCurrentPlayerNumber: jest.fn() }));
 jest.mock("../../../../entity/components/production/cost-utils", () => ({ getCostForObjectName: jest.fn() }));
 jest.mock("../../../../library/tile-under-object", () => ({ getTileCoordsUnderObject: jest.fn() }));
 jest.mock("../../scene-component-helpers", () => ({ getSceneService: jest.fn(), getSceneComponent: jest.fn() }));
@@ -220,6 +220,29 @@ describe("native construction placement seam", () => {
     applySharedConstructionCommand(f.scene, f.command, sites, []);
     expect(f.execute).toHaveBeenCalledTimes(2);
   });
+  it("previews a moat under a raised drawbridge, but rejects another moat on the same tile", () => {
+    const cursor = Object.create(BuildingCursor.prototype) as BuildingCursor;
+    const bridge = { name: ObjectNames.Drawbridge } as Phaser.GameObjects.GameObject;
+    const moat = { name: ObjectNames.Moat } as Phaser.GameObjects.GameObject;
+    const tile = { x: 7, y: 9 };
+    const actors = [bridge];
+    Object.assign(cursor, {
+      tileMapComponent: { tilemap: {} },
+      navigationService: {
+        isTileNavigable: () => false,
+        isTileGridWithoutBlockingObjectsNavigable: () => true
+      },
+      fogOfWarComponent: { getTileVisibility: () => "visible" },
+      actorIndex: { getAllIdActors: () => actors }
+    });
+    jest.mocked(getTileCoordsUnderObject).mockReturnValue([tile]);
+
+    expect(cursor["_canPlaceAt"]([tile], [], false, "ground", true, ObjectNames.Moat)).toBe(true);
+    expect(cursor["_canPlaceAt"]([tile], [], false, "ground", false, ObjectNames.Moat)).toBe(true);
+    actors.push(moat);
+    expect(cursor["_canPlaceAt"]([tile], [], false, "ground", false, ObjectNames.Moat)).toBe(false);
+  });
+
   it("rejects a Drawbridge command when attached gate validation fails", () => {
     const f = fixture();
     jest.mocked(getActorComponent).mockImplementation((actor, component) => {
@@ -286,7 +309,7 @@ describe("native construction placement seam", () => {
         actor === f.site || actor === moatActor ? [{ x: 7, y: 9 }] : [{ x: 6, y: 9 }]
       );
     const drawbridgeData = {
-      gateActorId: "gate-1",
+      targetActorId: "gate-1",
       side: "front" as const,
       orientation: "bottomRight" as const
     };

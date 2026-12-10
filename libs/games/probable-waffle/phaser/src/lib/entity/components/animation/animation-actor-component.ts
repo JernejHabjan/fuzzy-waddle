@@ -301,7 +301,9 @@ export class AnimationActorComponent {
       return currentAttackAnim;
     }
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
-    const configuredAttackAnim = attackComponent?.getAttacks?.().find((attack) => !!attack.animationType)?.animationType;
+    const configuredAttackAnim = attackComponent
+      ?.getAttacks?.()
+      .find((attack) => !!attack.animationType)?.animationType;
     if (configuredAttackAnim && this.hasAnimation(configuredAttackAnim)) {
       return configuredAttackAnim;
     }
