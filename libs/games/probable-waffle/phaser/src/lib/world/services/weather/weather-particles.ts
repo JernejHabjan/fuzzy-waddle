@@ -38,7 +38,8 @@ const depths: Record<WeatherBand, number> = {
 /** Recycles a capped set of images so regional effects can interleave and share one texture. */
 export class WeatherParticles {
   private readonly active: Record<WeatherBand, Particle[]> = { air: [], surface: [], haze: [] };
-  private readonly free: Particle[] = [];
+  private readonly free: Record<WeatherBand, Particle[]> = { air: [], surface: [], haze: [] };
+  private readonly layers: Partial<Record<WeatherBand, Phaser.GameObjects.Layer>> = {};
   private readonly bands = ["air", "surface", "haze"] as const;
   private limits: Record<WeatherBand, number> = { air: 0, surface: 0, haze: 0 };
 
@@ -48,26 +49,27 @@ export class WeatherParticles {
     this.limits = full ? { air: 300, surface: 64, haze: 24 } : { air: 110, surface: 22, haze: 6 };
     for (const band of this.bands) {
       const active = this.active[band];
-      while (active.length > this.limits[band]) this.release(active, active.length - 1);
+      const free = this.free[band];
+      while (active.length > this.limits[band]) this.release(band, active.length - 1);
+      while (active.length + free.length > this.limits[band]) free.pop()!.image.destroy();
     }
   }
 
   spawn(band: WeatherBand, spawn: ParticleSpawn): void {
     const active = this.active[band];
     if (active.length >= this.limits[band]) return;
-    let particle = this.free.pop();
+    let particle = this.free[band].pop();
     if (!particle) {
       prepareWeatherTexture(this.scene.textures);
       const image = new Phaser.GameObjects.Image(this.scene, 0, 0, weatherTexture);
       markGameObjectIgnoreSceneLighting(image);
-      this.scene.add.existing(image);
+      this.getLayer(band).add(image);
       particle = { image, spawn, age: 0 };
     }
     particle.spawn = spawn;
     particle.age = 0;
     particle.image
       .setFrame(spawn.frame)
-      .setDepth(depths[band])
       .setPosition(spawn.x, spawn.y)
       .setScale(spawn.scale)
       .setAlpha(spawn.alpha)
@@ -95,9 +97,9 @@ export class WeatherParticles {
           y > view.bottom + margin ||
           spawn.isVisible?.() === false
         ) {
-          this.release(active, index);
+          this.release(band, index);
         } else if (progress === 1) {
-          this.release(active, index);
+          this.release(band, index);
           spawn.onLand?.(x, y);
         } else {
           active[index]!.age = age;
@@ -115,23 +117,39 @@ export class WeatherParticles {
   }
 
   clear(): void {
-    for (const particles of Object.values(this.active)) {
-      while (particles.length) this.release(particles, particles.length - 1);
+    for (const band of this.bands) {
+      const active = this.active[band];
+      while (active.length) this.release(band, active.length - 1);
     }
   }
 
   destroy(): void {
-    this.clear();
-    for (const particle of this.free) particle.image.destroy();
-    this.free.length = 0;
+    for (const band of this.bands) {
+      this.layers[band]?.destroy();
+      delete this.layers[band];
+      this.active[band].length = 0;
+      this.free[band].length = 0;
+    }
   }
 
-  private release(active: Particle[], index: number): void {
+  private release(band: WeatherBand, index: number): void {
+    const active = this.active[band];
     const particle = active[index]!;
     particle.image.setVisible(false);
     particle.spawn.isVisible = undefined;
     active[index] = active[active.length - 1]!;
     active.pop();
-    this.free.push(particle);
+    this.free[band].push(particle);
+  }
+
+  /** Layers preserve map occlusion while keeping the pooled images out of world scene scans and depth sorts. */
+  private getLayer(band: WeatherBand): Phaser.GameObjects.Layer {
+    const existing = this.layers[band];
+    if (existing) return existing;
+    const layer = new Phaser.GameObjects.Layer(this.scene).setDepth(depths[band]);
+    markGameObjectIgnoreSceneLighting(layer);
+    this.scene.add.existing(layer);
+    this.layers[band] = layer;
+    return layer;
   }
 }
