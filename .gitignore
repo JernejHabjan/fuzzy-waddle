@@ -69,6 +69,7 @@ supabase/.temp
 
 .nx/polygraph
 .nx/self-healing
+.nx/migrate-runs
 .ai/
 CLAUDE.md
 .junie/mcp/
