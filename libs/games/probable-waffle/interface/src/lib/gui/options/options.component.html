@@ -113,6 +113,19 @@
           Enable dynamic lighting and day/night cycle
         </label>
       </div>
+      <div class="mb-3">
+        <label class="form-label form-label--select" for="weatherQuality">Weather effects</label>
+        <select
+          id="weatherQuality"
+          class="form-select"
+          [(ngModel)]="optionsService.gameSettings.weatherQuality"
+          (change)="saveToLocalStorage('game')"
+        >
+          <option value="full">Full</option>
+          <option value="reduced">Reduced</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
       <div class="mb-0">
         <label class="form-label form-label--select" for="homeScreenBackground">Home screen background</label>
         <select

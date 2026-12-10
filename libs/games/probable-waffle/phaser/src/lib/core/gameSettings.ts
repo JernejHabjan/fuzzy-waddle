@@ -2,12 +2,14 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 
 export type HomeScreenBackground = "ashfall" | "constellation";
+export type WeatherQuality = "off" | "reduced" | "full";
 
 export class GameSettings {
   lockToScreen: boolean;
   enabledMouseCornerMovement: boolean;
   enableSceneLightingEffects: boolean;
   homeScreenBackground: HomeScreenBackground;
+  weatherQuality: WeatherQuality = "full";
 
   constructor() {
     // lockToScreen is disabled by default as it may be annoying for players in a browser environment
@@ -25,6 +27,7 @@ export class GameSettings {
     this.enabledMouseCornerMovement = fromLocalStorage.enabledMouseCornerMovement;
     this.enableSceneLightingEffects = fromLocalStorage.enableSceneLightingEffects;
     this.homeScreenBackground = fromLocalStorage.homeScreenBackground;
+    this.weatherQuality = fromLocalStorage.weatherQuality;
   }
 
   saveToLocalStorage() {
@@ -45,6 +48,10 @@ export class GameSettings {
         parsedSettings.enableSceneLightingEffects ?? defaults.enableSceneLightingEffects;
       settings.homeScreenBackground =
         parsedSettings.homeScreenBackground === "constellation" ? "constellation" : defaults.homeScreenBackground;
+      settings.weatherQuality =
+        parsedSettings.weatherQuality === "off" || parsedSettings.weatherQuality === "reduced"
+          ? parsedSettings.weatherQuality
+          : defaults.weatherQuality;
       return settings;
     }
     return defaults;

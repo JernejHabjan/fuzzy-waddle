@@ -54,6 +54,7 @@ import { HostMigrationService } from "../services/recovery/host-migration.servic
 import { PauseSyncService } from "../services/multiplayer/pause-sync.service";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
+import { WeatherService } from "../services/weather/weather.service";
 import { MovementOccupancyService } from "../services/movement-occupancy.service";
 import { NavigationDebugService } from "../services/navigation-debug.service";
 import { CampaignMissionDirector } from "../../campaign/campaign-mission-director";
@@ -174,7 +175,9 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
+    const fog = new FogOfWarComponent(this, this.tilemap, mapObjects);
+    this.sceneGameData.components.push(fog);
+    WeatherService.attach(this, simTickService, fog, mapObjects);
 
     creator.initInitialActors();
     // Populate the index after initial actors are in place
