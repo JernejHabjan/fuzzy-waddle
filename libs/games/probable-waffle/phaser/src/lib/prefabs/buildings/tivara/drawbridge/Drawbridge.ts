@@ -4,7 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
-import { type DrawbridgeSide, type GateOrientation, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { type SnappableSide, type GateOrientation, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { isGateOrientationMirrored } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-footprint";
 import { ConstructionGameObjectInterfaceComponent } from "../../../../entity/components/construction/construction-game-object-interface-component";
 import { DrawbridgeComponent } from "../../../../entity/components/building/drawbridge-component";
@@ -79,7 +79,7 @@ export default class Drawbridge extends Phaser.GameObjects.Container {
 
   private syncVisualsFromDrawbridgeComponent() {
     const drawbridge = getActorComponent(this, DrawbridgeComponent);
-    const side: DrawbridgeSide = drawbridge?.getSide() ?? "front";
+    const side: SnappableSide = drawbridge?.getSide() ?? "front";
     const orientation: GateOrientation = drawbridge?.getOrientation() ?? "bottomRight";
     const frameIndex: 1 | 2 | 3 | 4 | 5 = drawbridge?.getFrameIndex() ?? 1;
     const mirrored = isGateOrientationMirrored(orientation);
@@ -97,7 +97,7 @@ export default class Drawbridge extends Phaser.GameObjects.Container {
     this.cursor.setTexture("factions", this.resolveFrame(side, 1));
   }
 
-  private resolveFrame(side: DrawbridgeSide, frameIndex: 1 | 2 | 3 | 4 | 5): string {
+  private resolveFrame(side: SnappableSide, frameIndex: 1 | 2 | 3 | 4 | 5): string {
     return side === "back"
       ? `buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back${frameIndex}.png`
       : `buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front${frameIndex}.png`;

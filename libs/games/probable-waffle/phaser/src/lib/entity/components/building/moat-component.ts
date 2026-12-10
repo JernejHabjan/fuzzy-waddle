@@ -1,37 +1,31 @@
 import Phaser from "phaser";
 import type { Subscription } from "rxjs";
-import type { Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { MoatComponentData } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { MoatDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/moat-definition";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import type { AnimationOptions } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/animation/animation-options";
 import { getActorComponent } from "../../../data/actor-component";
-import { getActorSystem } from "../../../data/actor-system";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
-import {
-  getGameObjectBounds,
-  getGameObjectDepth,
-  getGameObjectLogicalTransform,
-  onObjectReady
-} from "../../../data/game-object-helper";
+import { getGameObjectBounds, getGameObjectDepth, onObjectReady } from "../../../data/game-object-helper";
 import { getCenterTileCoordUnderObject } from "../../../library/tile-under-object";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { NavigationService, TerrainType } from "../../../world/services/navigation.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
-import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
 import { OwnerComponent } from "../owner-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
-import { ColliderComponent } from "../movement/collider-component";
 import { AnimationActorComponent } from "../animation/animation-actor-component";
-import { MovementSystem } from "../../systems/movement.system";
 import { DrawbridgeComponent } from "./drawbridge-component";
+import { pushUnitsOutOfTiles } from "./displace-units";
 
 const DEFAULT_WATER_TILE_GID = 48;
+const MOAT_WATER_TINT = 0x7394a6;
+const DEFAULT_TILE_TINT = 0xffffff;
 const DEFAULT_REFILL_DURATION_MS = 6000;
 const REFILL_BAR_HEIGHT = 8;
 const REFILL_BAR_BORDER = 2;
@@ -52,6 +46,7 @@ export class MoatComponent {
   private dug = false;
   private originalTileIndex?: number;
   private originalTerrainType?: unknown;
+  private originalTileTint?: number;
   private refillProgressMs = 0;
   private initialized = false;
   private tileApplied = false;
@@ -258,12 +253,7 @@ export class MoatComponent {
 
     this.refillBar.fillStyle(0x8b6343);
     const filledWidth = Math.floor((width - 2 * REFILL_BAR_BORDER) * this.getRefillProgressFraction());
-    this.refillBar.fillRect(
-      REFILL_BAR_BORDER,
-      REFILL_BAR_BORDER,
-      filledWidth,
-      height - 2 * REFILL_BAR_BORDER
-    );
+    this.refillBar.fillRect(REFILL_BAR_BORDER, REFILL_BAR_BORDER, filledWidth, height - 2 * REFILL_BAR_BORDER);
 
     this.refillBar.x = x;
     this.refillBar.y = y;
@@ -293,12 +283,14 @@ export class MoatComponent {
       this.originalTerrainType = currentTile.properties?.terrainType;
     }
 
+    this.originalTileTint ??= currentTile.tint ?? DEFAULT_TILE_TINT;
     const waterGid = this.resolveWaterTileGid(tilemap);
     const updatedTile = this.replaceTileIndex(tilemap, currentTile, tileCoord, waterGid);
     updatedTile.properties = {
       ...(updatedTile.properties ?? {}),
       terrainType: TerrainType.Moat
     };
+    updatedTile.tint = MOAT_WATER_TINT;
     this.tileApplied = true;
     this.tileRestored = false;
 
@@ -329,6 +321,7 @@ export class MoatComponent {
       delete nextProperties.terrainType;
     }
     restoredTile.properties = nextProperties;
+    restoredTile.tint = this.originalTileTint ?? DEFAULT_TILE_TINT;
     this.tileRestored = true;
     this.dug = false;
     this.refillProgressMs = 0;
@@ -377,8 +370,7 @@ export class MoatComponent {
   private pushUnitsOutOfMoatTile(tileCoord: Vector2Simple): void {
     const scene = this.gameObject.scene;
     const actorIndex = getSceneService(scene, ActorIndexSystem);
-    const navigationService = getSceneService(scene, NavigationService);
-    if (!actorIndex || !navigationService) return;
+    if (!actorIndex) return;
 
     const actorsAtTile = actorIndex.getActorsAtTile(tileCoord);
     const hasLoweredDrawbridge = actorsAtTile.some(
@@ -386,54 +378,6 @@ export class MoatComponent {
     );
     if (hasLoweredDrawbridge) return;
 
-    const excludedKey = `${tileCoord.x},${tileCoord.y}`;
-    for (const actor of actorsAtTile) {
-      if (actor === this.gameObject || !actor.active) continue;
-      if (getActorComponent(actor, HealthComponent)?.killed) continue;
-      if (!getActorComponent(actor, ActorTranslateComponent)) continue;
-      if (getActorComponent(actor, FlyingComponent)) continue;
-
-      const escapeTile = this.findNearestFreeTile(tileCoord, excludedKey, navigationService, actorIndex, actor);
-      if (!escapeTile) continue;
-
-      const worldPos = IsoHelper.isometricTileToWorldXY(scene, escapeTile.x, escapeTile.y);
-      const currentZ = getGameObjectLogicalTransform(actor)?.z ?? 0;
-      const targetWorld: Vector3Simple = { x: worldPos.x, y: worldPos.y, z: currentZ };
-      const movementSystem = getActorSystem(actor, MovementSystem);
-      movementSystem?.cancelMovement();
-      movementSystem?.instantlyMoveToWorldCoordinates(targetWorld);
-    }
-  }
-
-  private findNearestFreeTile(
-    origin: Vector2Simple,
-    excludedKey: string,
-    navigationService: NavigationService,
-    actorIndex: ActorIndexSystem,
-    movingUnit: Phaser.GameObjects.GameObject
-  ): Vector2Simple | undefined {
-    const maxRadius = 6;
-    for (let distance = 1; distance <= maxRadius; distance++) {
-      for (let dx = -distance; dx <= distance; dx++) {
-        for (let dy = -distance; dy <= distance; dy++) {
-          if (Math.abs(dx) !== distance && Math.abs(dy) !== distance) continue;
-          const candidate = { x: origin.x + dx, y: origin.y + dy };
-          if (`${candidate.x},${candidate.y}` === excludedKey) continue;
-          if (!navigationService.isTileNavigable(candidate)) continue;
-          const blockingActor = actorIndex
-            .getActorsAtTile(candidate)
-            .some(
-              (other) =>
-                other !== movingUnit &&
-                other !== this.gameObject &&
-                getActorComponent(other, ColliderComponent)?.colliderDefinition?.enabled
-            );
-          if (!blockingActor) {
-            return candidate;
-          }
-        }
-      }
-    }
-    return undefined;
+    pushUnitsOutOfTiles(this.gameObject, [tileCoord]);
   }
 }

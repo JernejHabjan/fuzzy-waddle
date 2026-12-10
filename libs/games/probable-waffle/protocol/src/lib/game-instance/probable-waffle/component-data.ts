@@ -925,15 +925,15 @@ export interface GateComponentData {
   reopenElapsedMs?: number;
 }
 
-/** Which side of a StoneGate doorway a Drawbridge is attached to. */
-export type DrawbridgeSide = "front" | "back";
+/** Side of a target occupied by a snapped actor. */
+export type SnappableSide = "front" | "back";
 
 /**
- * Serializable drawbridge attachment state persisted across save/load and host snapshots.
+ * Serializable snapped attachment state persisted across save/load and host snapshots.
  */
-export interface DrawbridgeComponentData {
-  gateActorId?: ActorId;
-  side?: DrawbridgeSide;
+export interface SnappableComponentData {
+  targetActorId?: ActorId;
+  side?: SnappableSide;
   orientation?: GateOrientation;
 }
 
