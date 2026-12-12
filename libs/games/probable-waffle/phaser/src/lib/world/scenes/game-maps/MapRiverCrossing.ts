@@ -38,6 +38,12 @@ import BlockStone2 from "../../../prefabs/outside/nature/block_stone/BlockStone2
 import BlockStone1 from "../../../prefabs/outside/nature/block_stone/BlockStone1";
 import BlockStoneTopRightBottomRight from "../../../prefabs/outside/nature/block_stone_grass/BlockStoneTopRightBottomRight";
 import TreeTrunk from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunk";
+import Tree8 from "../../../prefabs/outside/foliage/trees/resources/Tree8";
+import LeaflessTree from "../../../prefabs/outside/foliage/trees/large/LeaflessTree";
+import FallenTree from "../../../prefabs/outside/foliage/tree_trunks/FallenTree";
+import RockPiles6 from "../../../prefabs/outside/nature/rock_piles/RockPiles6";
+import RockPiles1 from "../../../prefabs/outside/nature/rock_piles/RockPiles1";
+import EditorDecoration from "../editor-components/EditorDecoration";
 import RampStoneTopRight from "../../../prefabs/outside/nature/ramp/stone/RampStoneTopRight";
 import RockPiles5 from "../../../prefabs/outside/nature/rock_piles/RockPiles5";
 import RockPiles2 from "../../../prefabs/outside/nature/rock_piles/RockPiles2";
@@ -813,44 +819,68 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceLeft_1 = new FenceLeftCorner(this, -296, 1248);
     this.add.existing(fenceLeft_1);
 
-    // foliage_trees_resources_tree8_snow_png
-    this.add.image(1120, 968, "outside", "foliage/trees/resources/tree8_snow.png");
+    // tree8
+    const tree8 = new Tree8(this, 1120, 968);
+    this.add.existing(tree8);
 
-    // foliage_trees_large_no_leaves_snow_png
-    this.add.image(1296, 904, "outside", "foliage/trees/large/no_leaves_snow.png");
+    // leaflessTree
+    const leaflessTree = new LeaflessTree(this, 1296, 904);
+    this.add.existing(leaflessTree);
 
-    // foliage_tree_trunks_tree_trunk_snow_png_1
-    this.add.image(1072, 992, "outside", "foliage/tree_trunks/tree_trunk_snow.png");
+    // treeTrunk_2
+    const treeTrunk_2 = new TreeTrunk(this, 1072, 992);
+    this.add.existing(treeTrunk_2);
 
-    // foliage_tree_trunks_tree_fallen_snow_png
-    this.add.image(1208, 936, "outside", "foliage/tree_trunks/tree_fallen_snow.png");
+    // fallenTree
+    const fallenTree = new FallenTree(this, 1208, 936);
+    this.add.existing(fallenTree);
 
-    // nature_rock_piles_6_snow_png
-    this.add.image(1088, 1040, "outside", "nature/rock_piles/6_snow.png");
+    // rockPiles6
+    const rockPiles6 = new RockPiles6(this, 1088, 1040);
+    this.add.existing(rockPiles6);
+    rockPiles6.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_1_snow_covered_png
-    this.add.image(1176, 992, "outside", "nature/rock_piles/1_snow_covered.png");
+    // rockPiles1
+    const rockPiles1 = new RockPiles1(this, 1176, 992, "outside", "nature/rock_piles/1_snow_covered.png");
+    this.add.existing(rockPiles1);
+    rockPiles1.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_1_snow_png
-    this.add.image(1128, 1016, "outside", "nature/rock_piles/1_snow.png");
+    // rockPiles1_1
+    const rockPiles1_1 = new RockPiles1(this, 1128, 1016);
+    this.add.existing(rockPiles1_1);
+    rockPiles1_1.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_2_snow_png
-    this.add.image(1064, 1024, "outside", "nature/rock_piles/2_snow.png");
+    // rockPiles2_1
+    const rockPiles2_1 = new RockPiles2(this, 1064, 1024);
+    this.add.existing(rockPiles2_1);
+    rockPiles2_1.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_3_snow_covered_png
-    this.add.image(1144, 976, "outside", "nature/rock_piles/3_snow_covered.png");
+    // rockPiles3_1
+    const rockPiles3_1 = new RockPiles3(this, 1144, 976);
+    this.add.existing(rockPiles3_1);
+    rockPiles3_1.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_5_snow_covered_png
-    this.add.image(1208, 976, "outside", "nature/rock_piles/5_snow_covered.png");
+    // rockPiles5_1
+    const rockPiles5_1 = new RockPiles5(this, 1208, 976);
+    this.add.existing(rockPiles5_1);
+    rockPiles5_1.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_6_snow_covered_png
-    this.add.image(1184, 960, "outside", "nature/rock_piles/6_snow_covered.png");
+    // rockPiles6_1
+    const rockPiles6_1 = new RockPiles6(this, 1184, 960, "outside", "nature/rock_piles/6_snow_covered.png");
+    this.add.existing(rockPiles6_1);
+    rockPiles6_1.setOrigin(0.5, 0.5);
 
-    // nature_rock_piles_1_snow_covered_png_1
-    this.add.image(1096, 968, "outside", "nature/rock_piles/1_snow_covered.png");
+    // rockPiles1_2
+    const rockPiles1_2 = new RockPiles1(this, 1096, 968, "outside", "nature/rock_piles/1_snow_covered.png");
+    this.add.existing(rockPiles1_2);
+    rockPiles1_2.setOrigin(0.5, 0.5);
 
-    // foliage_trees_resources_tree7_snow_png_1
-    this.add.image(1256, 928, "outside", "foliage/trees/resources/tree7_snow.png");
+    // tree7_1
+    const tree7_1 = new Tree7(this, 1256, 928);
+    this.add.existing(tree7_1);
+    tree7_1.scaleX = 1;
+    tree7_1.scaleY = 1;
+    tree7_1.setOrigin(0.5, 0.5);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");
@@ -2336,6 +2366,36 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // spikeTrap_6 (components)
     const spikeTrap_6EditorOwner = new EditorOwner(spikeTrap_6);
     spikeTrap_6EditorOwner.owner_id = "2";
+
+    // treeTrunk_2 (components)
+    new EditorDecoration(treeTrunk_2);
+
+    // rockPiles6 (components)
+    new EditorDecoration(rockPiles6);
+
+    // rockPiles1 (components)
+    new EditorDecoration(rockPiles1);
+
+    // rockPiles1_1 (components)
+    new EditorDecoration(rockPiles1_1);
+
+    // rockPiles2_1 (components)
+    new EditorDecoration(rockPiles2_1);
+
+    // rockPiles3_1 (components)
+    new EditorDecoration(rockPiles3_1);
+
+    // rockPiles5_1 (components)
+    new EditorDecoration(rockPiles5_1);
+
+    // rockPiles6_1 (components)
+    new EditorDecoration(rockPiles6_1);
+
+    // rockPiles1_2 (components)
+    new EditorDecoration(rockPiles1_2);
+
+    // tree7_1 (components)
+    new EditorDecoration(tree7_1);
 
     this.tilemap = tilemap;
 
