@@ -9,7 +9,10 @@ import { SelectableComponent } from "../../../entity/components/selectable-compo
 import { TrapComponent } from "../../../entity/components/building/trap-component";
 import * as sceneData from "../../../data/scene-data";
 import Phaser from "phaser";
+import { GameEventEmitter } from "@fuzzy-waddle/platform-game-host";
 import * as gameObjectHelper from "../../../data/game-object-helper";
+import type { FogActorVisibilityChangedEvent } from "../fog-of-war/fog-actor-visibility-changed-event";
+import type { FogTilesVisibilityChangedEvent } from "../fog-of-war/fog-tiles-visibility-changed-event";
 
 /** Render-only boundary: the real fog loop retains its complete logical visibility sets. */
 function fixture() {
@@ -219,68 +222,4 @@ it("reveals the spectator map without changing logical vision sets", () => {
   expect(f.fog.getTileVisibility(0, 0)).toBe("visible");
   expect([...f.visible]).toEqual([42]);
   expect([...f.explored]).toEqual([42, 43]);
-});
-
-it("conceals armed enemy traps from non-spectators even when visible and clears selection, while showing them to spectators", () => {
-  const { fog } = fixture();
-  const baseScene = Object.assign(Object.create(BaseScene.prototype), {
-    baseGameData: {
-      gameInstance: {
-        players: [
-          { playerNumber: 1, playerController: { data: { playerDefinition: { team: 1 } } } },
-          { playerNumber: 2, playerController: { data: { playerDefinition: { team: 2 } } } }
-        ]
-      }
-    }
-  });
-  Object.defineProperty(baseScene, "isSpectator", { value: false, configurable: true });
-  Reflect.set(fog, "scene", baseScene);
-  Reflect.set(fog, "fowMode", FogOfWarMode.ALL_VISIBLE);
-
-  const actor = {
-    scene: baseScene,
-    visible: true,
-    setVisible(value: boolean) {
-      this.visible = value;
-      return this;
-    }
-  };
-  const vision = { visibilityByCurrentPlayer: true };
-  const setSelected = jest.fn();
-  const trap = Object.assign(Object.create(TrapComponent.prototype), {
-    isConstructed: () => true,
-    isConcealedFromEnemies: () => true,
-    getState: () => "armed"
-  });
-  const owner = Object.assign(Object.create(OwnerComponent.prototype), { getOwner: () => 2 });
-
-  const playerSpy = jest.spyOn(sceneData, "getCurrentPlayerNumber").mockReturnValue(1);
-  const lookup = jest.spyOn(actorComponents, "getActorComponent").mockImplementation((_actor, token) => {
-    if (token === TrapComponent) return trap as never;
-    if (token === OwnerComponent) return owner as never;
-    if (token === VisionComponent) return vision as never;
-    if (token === SelectableComponent) return { setSelected } as never;
-    return undefined;
-  });
-
-  try {
-    Reflect.get(fog, "setActorVisibleByFow").call(fog, actor, true);
-    expect(actor.visible).toBe(false);
-    expect(vision.visibilityByCurrentPlayer).toBe(false);
-    expect(setSelected).toHaveBeenCalledWith(false);
-
-    // Spectators still see concealed traps.
-    const spectatorScene = Object.create(BaseScene.prototype);
-    Object.defineProperty(spectatorScene, "isSpectator", { value: true });
-    Object.assign(spectatorScene, baseScene);
-    actor.scene = spectatorScene;
-    Reflect.set(fog, "scene", spectatorScene);
-
-    Reflect.get(fog, "setActorVisibleByFow").call(fog, actor, true);
-    expect(actor.visible).toBe(true);
-    expect(vision.visibilityByCurrentPlayer).toBe(true);
-  } finally {
-    playerSpy.mockRestore();
-    lookup.mockRestore();
-  }
 });

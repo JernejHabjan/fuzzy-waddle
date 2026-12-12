@@ -32,6 +32,10 @@ import {
   type ProjectileFiredSceneEventPayload
 } from "../../entity/components/combat/projectile-fired.scene-event";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
+import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { FogTilesVisibilityChangedEvent } from "./fog-of-war/fog-tiles-visibility-changed-event";
+import type { FogActorVisibilityChangedEvent } from "./fog-of-war/fog-actor-visibility-changed-event";
 import { getFlatViewAdapter } from "../services/flat-view/flat-view-owner";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
@@ -76,6 +80,11 @@ export const temporaryActorVisibilityPolicy = {
 } as const;
 
 export class FogOfWarComponent {
+  /** Emitted when in-bounds map tile visibility changes or fog mode/reset requires a full tile refresh. */
+  readonly tilesVisibilityChanged = new EventEmitter<FogTilesVisibilityChangedEvent>();
+  /** Emitted when an actor's effective local fog-of-war visibility flips. */
+  readonly actorVisibilityChanged = new EventEmitter<FogActorVisibilityChangedEvent>();
+
   private fowMode: FogOfWarMode = FogOfWarMode.PRE_EXPLORED;
   private readonly fowLayer: Phaser.GameObjects.Graphics;
   private readonly renderViewport: FogOfWarViewport;
@@ -92,6 +101,7 @@ export class FogOfWarComponent {
 
   // Track actors with ID components for visibility management
   private playerActors: Map<string, GameObject> = new Map();
+  private readonly actorFowVisibility = new WeakMap<GameObject, boolean>();
 
   // Cache for tile world positions to avoid repeated coordinate transformations
   private tileWorldPosCache: Map<number, { x: number; y: number }> = new Map();
@@ -295,9 +305,13 @@ export class FogOfWarComponent {
   }
 
   public setMode(mode: FogOfWarMode): void {
+    const modeChanged = this.fowMode !== mode;
     this.fowMode = mode;
     this.updateFogOfWar();
     this.redrawFogOfWar(true);
+    if (modeChanged) {
+      this.tilesVisibilityChanged?.emit({ fullRefresh: true, tiles: [] });
+    }
   }
 
   public getMode(): FogOfWarMode {
@@ -449,6 +463,7 @@ export class FogOfWarComponent {
 
     // Calculate dirty tiles (tiles that changed state)
     this.calculateDirtyTiles();
+    const changedMapTiles = this.collectDirtyMapTiles();
 
     // Update actor visibility based on fog of war
     this.updateActorsVisibility();
@@ -456,6 +471,28 @@ export class FogOfWarComponent {
 
     // Redraw only changed fog-of-war tiles
     this.redrawFogOfWar();
+
+    if (changedMapTiles.length > 0) {
+      this.tilesVisibilityChanged?.emit({ fullRefresh: false, tiles: changedMapTiles });
+    }
+  }
+
+  /** Decodes dirty fog tile keys into in-bounds tile coordinates for reactive HUD/minimap consumers. */
+  private collectDirtyMapTiles(): Vector2Simple[] {
+    if (!this.dirtyTiles || this.dirtyTiles.size === 0 || !this.tilemap) return [];
+    const tiles: Vector2Simple[] = [];
+    const mapWidth = this.tilemap.width;
+    const mapHeight = this.tilemap.height;
+    this.dirtyTiles.forEach((tileKey) => {
+      const normalizedY = Math.floor(tileKey / this.gridWidth);
+      const normalizedX = tileKey - normalizedY * this.gridWidth;
+      const x = normalizedX + this.startX;
+      const y = normalizedY + this.startY;
+      if (x >= 0 && y >= 0 && x < mapWidth && y < mapHeight) {
+        tiles.push({ x, y });
+      }
+    });
+    return tiles;
   }
 
   /**
@@ -595,6 +632,11 @@ export class FogOfWarComponent {
       getActorComponent(actor, SelectableComponent)?.setSelected(false);
     }
     getGameObjectVisibility(actor)?.setVisible(visible);
+    const previousVisibility = this.actorFowVisibility?.get(actor);
+    if (previousVisibility !== visible) {
+      this.actorFowVisibility?.set(actor, visible);
+      this.actorVisibilityChanged?.emit({ actor, visible });
+    }
   }
 
   /** Scenery takes the same shade as its base tile while owned units and buildings use actor visibility. */
@@ -740,6 +782,7 @@ export class FogOfWarComponent {
     this.dirtyActors.clear();
     this.needsFullActorScan = true;
     this.drawInitialFog();
+    this.tilesVisibilityChanged?.emit({ fullRefresh: true, tiles: [] });
   }
 
   public revealEntireMap(): void {
@@ -771,6 +814,8 @@ export class FogOfWarComponent {
     this.actorPositionCache.clear();
     this.dirtyActors.clear();
     this.temporaryVisibilityTimers.forEach((_, actorId) => this.clearTemporaryActorVisibility(actorId));
+    this.tilesVisibilityChanged?.complete();
+    this.actorVisibilityChanged?.complete();
 
     if (this.fowLayer) {
       this.fowLayer.destroy();

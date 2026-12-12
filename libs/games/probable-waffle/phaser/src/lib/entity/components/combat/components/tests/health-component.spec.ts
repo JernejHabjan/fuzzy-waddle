@@ -69,7 +69,11 @@ jest.mock("../../../building/container-component", () => ({
   }
 }));
 jest.mock("../../../construction/construction-site-component", () => ({ ConstructionSiteComponent: class {} }));
-jest.mock("../../../vision-component", () => ({ VisionComponent: class {} }));
+jest.mock("../../../vision-component", () => ({
+  VisionComponent: class {
+    static VisibilityByCurrentPlayerChangedEvent = "vision-visibility-by-current-player-changed";
+  }
+}));
 jest.mock("../../../building/fade-out-component", () => ({ FadeOutComponent: jest.fn() }));
 jest.mock("../../../building/building-destruction-effect", () => ({
   BuildingDestructionEffect: { spawnDestructionEffects: jest.fn() }
@@ -137,8 +141,9 @@ describe("health facade and presentation", () => {
     const f = fixture({ maxHealth: 100, maxArmour: 2 });
     ready(f);
     const applied: number[] = [];
-    f.scene.events.on(ProbableWaffleSceneEventName.ScoreDamage,
-      (_target, _requested, _initiator, amount: number) => applied.push(amount));
+    f.scene.events.on(ProbableWaffleSceneEventName.ScoreDamage, (_target, _requested, _initiator, amount: number) =>
+      applied.push(amount)
+    );
     f.health.takeDamage(5, DamageType.Physical);
     f.health.takeDamage(5, DamageType.Physical);
     f.health.setData({ health: 0, armour: 0 });
@@ -198,10 +203,12 @@ describe("health facade and presentation", () => {
     const f = fixture({ maxHealth: 100 });
     expect(f.health.getData()).toEqual({ health: 120, armour: 5 });
     expect(bars()).toHaveLength(2);
-    expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(1);
+    expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
+    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(1);
     expect(f.health.getHealthUiComponentBounds()).toMatchObject({ width: 30, height: 14 });
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
     expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
+    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(0);
   });
 
   it("preserves saved health and armor applied before deferred scene initialization", () => {
@@ -212,7 +219,7 @@ describe("health facade and presentation", () => {
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
   });
 
-  it("keeps construction, vision, frame and container visibility gates and cleans up subscriptions/timers", () => {
+  it("keeps construction, vision, event and container visibility gates with zero UPDATE frame work and cleans up", () => {
     const construction = { isFinished: false, constructionStateChanged: new Subject<void>() };
     const vision = { visibilityByCurrentPlayer: true };
     jest.mocked(getActorComponent).mockImplementation((_actor, token) => {
@@ -225,15 +232,31 @@ describe("health facade and presentation", () => {
     f.health.uiComponentsVisibilityChanged.subscribe(visible);
     ready(f);
     expect(construction.constructionStateChanged.observed).toBe(true);
+    expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
     f.health.takeDamage(1, DamageType.Physical);
     expect(f.health.getHealthUiComponentBounds().width).toBe(0);
     construction.isFinished = true;
     construction.constructionStateChanged.next();
     expect(visible).toHaveBeenLastCalledWith(true);
+
+    // Emitting UPDATE frames performs zero visibility refreshes
+    const barSetVisibility = bars()[0]!.setVisibility;
+    barSetVisibility.mockClear();
+    for (let frame = 0; frame < 60; frame++) {
+      f.scene.events.emit(Phaser.Scenes.Events.UPDATE);
+    }
+    expect(barSetVisibility).not.toHaveBeenCalled();
+
+    // Vision visibility flip event immediately updates presentation visibility
     vision.visibilityByCurrentPlayer = false;
-    f.scene.events.emit(Phaser.Scenes.Events.UPDATE);
+    f.actor.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, false);
     expect(visible).toHaveBeenLastCalledWith(false);
     vision.visibilityByCurrentPlayer = true;
+    f.actor.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, true);
+    expect(visible).toHaveBeenLastCalledWith(true);
+
+    f.actor.emit(ContainerComponent.GameObjectVisibilityChanged, false);
+    expect(visible).toHaveBeenLastCalledWith(false);
     f.actor.emit(ContainerComponent.GameObjectVisibilityChanged, true);
     expect(visible).toHaveBeenLastCalledWith(true);
     f.timers.find((timer) => timer.ms === 3000)?.callback();
@@ -242,6 +265,7 @@ describe("health facade and presentation", () => {
     expect(construction.constructionStateChanged.observed).toBe(false);
     expect(f.timers.find((timer) => timer.ms === 3000)?.remove).toHaveBeenCalled();
     expect(f.actor.listenerCount(ContainerComponent.GameObjectVisibilityChanged)).toBe(0);
+    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(0);
   });
 
   it("keeps armor-first damage, poison suppression, blood/heal coordinates and delayed visual tint cleanup", () => {
