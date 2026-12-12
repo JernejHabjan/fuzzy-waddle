@@ -1,0 +1,43 @@
+{
+    "id": "adcec502-2c75-4bba-a7b0-13e062e86133",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "a12e7718-4466-4c4f-977e-4dde01379301",
+            "label": "BurnedTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 33.29963528566454,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Burned_tree1.png"
+            },
+            "x": 64,
+            "y": 87.60195757576501,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.6868902935606641
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

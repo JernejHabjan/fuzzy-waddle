@@ -28,6 +28,8 @@ export enum ResearchType {
   SkaduweeRangedUpgradeLevel3 = "skaduweeRangedUpgradeLevel3",
 
   // Unit upgrades - Shared boats
+  CatapultUpgradeLevel2 = "catapultUpgradeLevel2",
+  BallistaUpgradeLevel2 = "ballistaUpgradeLevel2",
   CommonBoatUpgradeLevel2 = "commonBoatUpgradeLevel2",
   VikingBoatUpgradeLevel2 = "vikingBoatUpgradeLevel2"
 }

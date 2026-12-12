@@ -26,6 +26,8 @@ export interface AttackData {
     preparing: SoundDefinition[] | null;
     fire: SoundDefinition[] | null;
     hit: SoundDefinition[] | null;
+    hitStructural?: SoundDefinition[];
+    hitArmored?: SoundDefinition[];
   };
   weaponType: WeaponType;
   // in milliseconds from attack start

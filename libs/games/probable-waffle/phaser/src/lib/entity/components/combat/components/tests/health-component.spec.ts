@@ -1,3 +1,4 @@
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
 import { requireAiTestEntry } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
 import Phaser from "phaser";
 import { Subject } from "rxjs";
@@ -13,6 +14,7 @@ import { ActorTranslateComponent } from "../../../movement/actor-translate-compo
 import { AudioActorComponent } from "../../../actor-audio/audio-actor-component";
 import { getActorComponent } from "../../../../../data/actor-component";
 import { onObjectReady, isGameObjectActiveInActiveScene } from "../../../../../data/game-object-helper";
+import { AudioService } from "../../../../../world/services/audio.service";
 import { getSceneService } from "../../../../../world/services/scene-component-helpers";
 import { applyCampaignProgressionModifiers } from "../../../../../campaign/campaign-progression-modifier";
 import { EffectsAnims } from "../../../../../animations/effects";
@@ -300,6 +302,34 @@ describe("health facade and presentation", () => {
     expect(tintTimer?.remove).not.toHaveBeenCalled();
     tintTimer?.callback();
     expect(f.actor.clearTint).toHaveBeenCalled();
+  });
+
+  it("uses configured spatial damage and destruction sounds for structural actors", () => {
+    const playSpatialCustomSound = jest.fn();
+    const playSpatialAudioSprite = jest.fn();
+    const damage = { key: "siege-engines", spriteName: "gate-splinter" };
+    const death = { key: "siege-engines", spriteName: "gate-destroyed" };
+    jest
+      .mocked(getSceneService)
+      .mockImplementation((_scene, token) =>
+        token === AudioService ? ({ playSpatialAudioSprite } as never) : undefined
+      );
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((_actor, token) =>
+        token === AudioActorComponent
+          ? ({
+              playSpatialCustomSound,
+              audioDefinition: { sounds: { [SoundType.Damage]: [damage], [SoundType.Death]: [death] } }
+            } as never)
+          : undefined
+      );
+    const f = fixture({ maxHealth: 100, physicalState: ActorPhysicalType.Structural });
+    ready(f);
+    f.health.takeDamage(1, DamageType.Physical);
+    expect(playSpatialCustomSound).toHaveBeenCalledWith(SoundType.Damage);
+    f.health.killActor();
+    expect(playSpatialAudioSprite).toHaveBeenCalledWith(f.actor, death.key, death.spriteName);
   });
 
   it("retains native death order, hidden fallback and simulation destruction delay separate from presentation", () => {

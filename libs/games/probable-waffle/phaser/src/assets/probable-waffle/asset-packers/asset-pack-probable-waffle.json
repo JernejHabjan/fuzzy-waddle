@@ -3222,6 +3222,25 @@
         "key": "zombie3_walk"
       },
       {
+                "type": "multiatlas",
+                "url": "assets/probable-waffle/atlas/siege_weapons_heavy_catapult.json",
+                "path": "assets/probable-waffle/atlas/",
+                "key": "siege_weapons_heavy_catapult"
+            },
+            {
+                "type": "animation",
+                "url": "assets/probable-waffle/atlas/anims/siege_weapons_heavy_catapult.json",
+                "key": "siege_weapons_heavy_catapult_anims"
+            },
+            {
+                "type": "audioSprite",
+                "jsonURL": "assets/probable-waffle/sfx/siege-engines/siege-engines.json",
+                "audioURL": [
+                    "assets/probable-waffle/sfx/siege-engines/siege-engines.mp3"
+                ],
+                "key": "siege-engines"
+            },
+            {
         "type": "multiatlas",
         "url": "assets/probable-waffle/atlas/siege_weapons_catapult.json",
         "path": "assets/probable-waffle/atlas",
