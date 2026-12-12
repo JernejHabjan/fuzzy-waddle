@@ -12,7 +12,7 @@ import type {
   BuilderComponentData,
   ContainerComponentData,
   ConvertibleComponentData,
-  DrawbridgeComponentData,
+  SnappableComponentData,
   GathererComponentData,
   GateComponentData,
   HealingComponentData,
@@ -31,6 +31,7 @@ import type {
   SpellComponentData,
   StatusEffectComponentData,
   TendableComponentData,
+  TrapComponentData,
   VisionComponentData,
   NavigableComponentData
 } from "./component-data";
@@ -43,8 +44,9 @@ import type {
 export interface ActorDefinition {
   /** Persisted gate orientation, mode and transition state. */
   gate?: Partial<GateComponentData>;
-  /** Persisted drawbridge gate attachment and side orientation. */
-  drawbridge?: Partial<DrawbridgeComponentData>;
+  /** Persisted ground trap lifecycle and triggered timer state. */
+  trap?: Partial<TrapComponentData>;
+  snappable?: SnappableComponentData;
   /** Persisted moat dig state and original terrain tile index. */
   moat?: Partial<MoatComponentData>;
   [key: string]: unknown;

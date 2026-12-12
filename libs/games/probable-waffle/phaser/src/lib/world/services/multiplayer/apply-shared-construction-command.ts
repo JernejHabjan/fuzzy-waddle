@@ -2,8 +2,7 @@ import Phaser from "phaser";
 import {
   type ConstructCommand,
   ConstructionStateEnum,
-  type DrawbridgeComponentData,
-  ObjectNames
+  type SnappableComponentData
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Subscription } from "rxjs";
 import { emitConstructionPlacement } from "./emit-construction-placement";
@@ -31,17 +30,12 @@ import { TilemapComponent } from "../../tilemap/tilemap.component";
 import { getTileCoordsUnderObject } from "../../../library/tile-under-object";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
 import {
+  canActorsCoexistOnConstructionTile,
   createNavigationTerrainProbe,
   isConstructionFootprintValidForRule
 } from "../../../entity/components/construction/construction-placement-validator";
+import { isActorConcealedFromPlayer } from "../../../entity/components/building/trap-visibility.helper";
 import { validateDrawbridgeCommandAttachment } from "../../../entity/components/building/drawbridge-placement-helper";
-
-function canActorsCoexistOnConstructionTile(placingName: ObjectNames, existingName: string): boolean {
-  return (
-    (placingName === ObjectNames.Drawbridge && existingName === ObjectNames.Moat) ||
-    (placingName === ObjectNames.Moat && existingName === ObjectNames.Drawbridge)
-  );
-}
 
 /** Applies the shared native construction checks and lifecycle; placement observation adds no route query. */
 export function applySharedConstructionCommand(
@@ -102,9 +96,9 @@ export function applySharedConstructionCommand(
 
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const actorDef = getPwActorDefinition(command.actorName, null);
-  let drawbridgeData: DrawbridgeComponentData | undefined;
+  let snappableData: SnappableComponentData | undefined;
   if (actorDef?.components?.drawbridge) {
-    drawbridgeData = tilemap
+    snappableData = tilemap
       ? validateDrawbridgeCommandAttachment(
           scene,
           tilemap,
@@ -114,7 +108,7 @@ export function applySharedConstructionCommand(
           actorDef.components.drawbridge
         )
       : undefined;
-    if (!drawbridgeData) {
+    if (!snappableData) {
       commandBus.reportOutcome(
         command,
         "rejected",
@@ -132,22 +126,14 @@ export function applySharedConstructionCommand(
   const world = IsoHelper.isometricTileToWorldXY(scene, command.tileVec3.x, command.tileVec3.y);
   let site: Phaser.GameObjects.GameObject;
   try {
-    site = drawbridgeData
-      ? BuildingCursor.spawnBuildingForPlayer(
-          scene,
-          command.actorName,
-          { x: world.x, y: world.y, z: command.tileVec3.z },
-          command.playerNumber,
-          command.gateOrientation,
-          drawbridgeData
-        )
-      : BuildingCursor.spawnBuildingForPlayer(
-          scene,
-          command.actorName,
-          { x: world.x, y: world.y, z: command.tileVec3.z },
-          command.playerNumber,
-          command.gateOrientation
-        );
+    site = BuildingCursor.spawnBuildingForPlayer(
+      scene,
+      command.actorName,
+      { x: world.x, y: world.y, z: command.tileVec3.z },
+      command.playerNumber,
+      command.gateOrientation,
+      ...(snappableData ? [snappableData] : [])
+    );
   } catch {
     commandBus.reportOutcome(command, "failed", "application_failed", command.actorIds, [], "site_spawn_failed");
     return;
@@ -174,18 +160,15 @@ export function applySharedConstructionCommand(
   }
   const navigation = getSceneService(scene, NavigationService);
   const footprint = tilemap ? getTileCoordsUnderObject(tilemap, site) : [];
-  const hasCollision = actorIndex
-    ?.getAllIdActors()
-    .some(
-      (actor) =>
-        actor !== site &&
-        !getActorComponent(actor, HealthComponent)?.killed &&
-        !canActorsCoexistOnConstructionTile(command.actorName, actor.name) &&
-        tilemap !== undefined &&
-        getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
-          footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
-        )
+  const hasCollision = actorIndex?.getAllIdActors().some((actor) => {
+    if (actor === site || tilemap === undefined) return false;
+    if (getActorComponent(actor, HealthComponent)?.killed) return false;
+    if (isActorConcealedFromPlayer(actor, command.playerNumber)) return false;
+    if (canActorsCoexistOnConstructionTile(command.actorName, actor.name)) return false;
+    return getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
+      footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
     );
+  });
   const placementRule = actorDef?.components?.constructable?.placementRule ?? "ground";
   const illegal =
     footprint.length === 0 ||

@@ -28,6 +28,7 @@ import { NavigationProvenance } from "./navigation-provenance";
 import type { NavigationNativeBoundary } from "./navigation-native-boundary";
 import type { NavigationNativeQuery } from "./navigation-native-query";
 import { TerrainType } from "./navigation-terrain-type";
+import { findClosestReachablePath } from "./closest-reachable-path";
 
 // Keep the existing public import path and the same enum identity for movement callers.
 export { TerrainType } from "./navigation-terrain-type";
@@ -339,6 +340,25 @@ export class NavigationService {
     const currentTile = getCenterTileCoordUnderObject(this.tilemap, gameObject);
     if (!currentTile) return Promise.resolve([]);
     return this.findPathForActorBetweenTiles(gameObject, currentTile, toTile);
+  }
+
+  /** Partial move route from the live tile, preserving ground height edges and water route costs. */
+  async findClosestReachablePathFromGameObject(
+    gameObject: GameObjects.GameObject,
+    destination: Vector2Simple
+  ): Promise<Vector2Simple[] | null> {
+    const start = getCenterTileCoordUnderObject(this.tilemap, gameObject);
+    const terrain = this.getUnitTerrainType(gameObject);
+    if (!start || !this.isWithinGridBounds(start, terrain)) return null;
+    const path = findClosestReachablePath(
+      start,
+      destination,
+      (tile) => this.isTileNavigable(tile, terrain),
+      (from, to) => terrain === MovementTerrainType.Water || this.canTraverseBetweenTiles(from, to)
+    );
+    const endpoint = path?.at(-1);
+    if (terrain !== MovementTerrainType.Water || !endpoint || path?.length === 1) return path;
+    return this.waterNavHelper.findPath(start, endpoint);
   }
 
   /** Use the same terrain grid for an actor’s fixed route as for its live movement. */

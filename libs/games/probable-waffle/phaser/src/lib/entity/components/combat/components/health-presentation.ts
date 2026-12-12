@@ -9,7 +9,11 @@ import { ConstructionSiteComponent } from "../../construction/construction-site-
 import { ActorTranslateComponent } from "../../movement/actor-translate-component";
 import { VisionComponent } from "../../vision-component";
 import { getActorComponent } from "../../../../data/actor-component";
-import { getGameObjectBounds, getGameObjectDepth, isGameObjectActiveInActiveScene } from "../../../../data/game-object-helper";
+import {
+  getGameObjectBounds,
+  getGameObjectDepth,
+  isGameObjectActiveInActiveScene
+} from "../../../../data/game-object-helper";
 import { EffectsAnims } from "../../../../animations/effects";
 
 /** Render-only health feedback; mutable health and definitions remain owned by the public facade. */
@@ -38,6 +42,7 @@ export class HealthPresentation {
   /** Attach only after the facade stores this helper; ready initialization may run synchronously. */
   attach() {
     this.gameObject.on(ContainerComponent.GameObjectVisibilityChanged, this.gameObjectVisibilityChanged, this);
+    this.gameObject.on(VisionComponent.VisibilityByCurrentPlayerChangedEvent, this.refreshVisibility, this);
   }
 
   /** Preserve the initial armor creation before native dependency lookups. */
@@ -55,12 +60,9 @@ export class HealthPresentation {
       this.setVisibilityUiComponent(false);
       this.shouldUiElementsBeVisible = shouldBeVisible;
       this.constructionProgressSubscription = constructionSiteComponent.constructionStateChanged.subscribe(() =>
-        this.refreshVisibilityFrameNonDeterministic()
+        this.refreshVisibility()
       );
     }
-    // Todo - now calling refreshVisibility on tick to update visibility due to FOW changes
-    // Intentional frame update: health/armor bars are UI visibility, not simulation-authoritative state.
-    this.gameObject.scene.events.on(Phaser.Scenes.Events.UPDATE, this.refreshVisibilityFrameNonDeterministic, this);
 
     if (!this.readDefinition().healthDisplayBehavior || this.readDefinition().healthDisplayBehavior === "always") {
       this.setVisibilityUiComponent(true);
@@ -123,7 +125,7 @@ export class HealthPresentation {
     }
   }
 
-  private refreshVisibilityFrameNonDeterministic() {
+  private refreshVisibility() {
     this.setVisibilityUiComponent(this.shouldUiElementsBeVisible);
   }
 
@@ -213,6 +215,6 @@ export class HealthPresentation {
 
   detach() {
     this.gameObject.off(ContainerComponent.GameObjectVisibilityChanged, this.gameObjectVisibilityChanged, this);
-    this.gameObject.scene?.events.off(Phaser.Scenes.Events.UPDATE, this.refreshVisibilityFrameNonDeterministic, this);
+    this.gameObject.off(VisionComponent.VisibilityByCurrentPlayerChangedEvent, this.refreshVisibility, this);
   }
 }

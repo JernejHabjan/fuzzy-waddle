@@ -11,6 +11,7 @@ import { VisionComponent } from "../vision-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { onObjectReady, getGameObjectDepth } from "../../../data/game-object-helper";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../data/game-object-helper", () => ({ onObjectReady: jest.fn(), getGameObjectDepth: jest.fn() }));
@@ -34,7 +35,11 @@ jest.mock("../building/container-component", () => ({
   }
 }));
 jest.mock("../construction/construction-site-component", () => ({ ConstructionSiteComponent: class {} }));
-jest.mock("../vision-component", () => ({ VisionComponent: class {} }));
+jest.mock("../vision-component", () => ({
+  VisionComponent: class {
+    static VisibilityByCurrentPlayerChangedEvent = "vision-visibility-by-current-player-changed";
+  }
+}));
 
 function fixture() {
   const events = new Phaser.Events.EventEmitter(),
@@ -140,13 +145,23 @@ describe("owner facade and visual lifecycle", () => {
     jest.mocked(onObjectReady).mockReset();
   });
 
-  it("owns ring/frame/movement/health/construction subscriptions and keeps delayed color callbacks", () => {
+  it("owns ring/vision/movement/health/construction subscriptions with zero UPDATE listeners and keeps delayed color callbacks", () => {
     jest.useFakeTimers();
     const movement = new Subject<void>(),
       health = new Subject<boolean>(),
-      construction = new Subject<void>();
+      construction = new Subject<void>(),
+      vision = { visibilityByCurrentPlayer: false },
+      notifyActorAppearanceChanged = jest.fn();
     jest.mocked(onObjectReady).mockImplementation((_actor, callback, context) => callback.call(context));
     jest.mocked(getGameObjectDepth).mockReturnValue(7);
+    jest.mocked(getSceneService).mockImplementation((_scene, token) =>
+      token === ActorIndexSystem
+        ? ({
+            updateActorOwnership: jest.fn(),
+            notifyActorAppearanceChanged
+          } as never)
+        : undefined
+    );
     jest.mocked(getActorComponent).mockImplementation((_actor, token) => {
       if (token === ActorTranslateComponent) return { actorMovedLogicalPosition: movement } as never;
       if (token === HealthComponent)
@@ -160,7 +175,7 @@ describe("owner facade and visual lifecycle", () => {
           constructionStateChanged: construction,
           constructionProgressUiComponent: { getBounds: () => ({ width: 40, height: 5 }) }
         } as never;
-      if (token === VisionComponent) return { visibilityByCurrentPlayer: true } as never;
+      if (token === VisionComponent) return vision as never;
       return undefined;
     });
     const f = fixture(),
@@ -168,18 +183,36 @@ describe("owner facade and visual lifecycle", () => {
     f.actor.on(OwnerComponent.OwnerColorAppliedEvent, applied);
     f.owner.ownerColor = new Phaser.Display.Color(1, 2, 3);
     f.owner.setOwner(2);
+    expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
+    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(1);
+    expect(notifyActorAppearanceChanged).toHaveBeenCalledWith(f.actor);
     expect(requireAiTestEntry(f.rings, 0).fillRect).toHaveBeenCalledWith(0, 0, 44, 9);
     expect(requireAiTestEntry(f.rings, 0).setDepth).toHaveBeenCalledWith(8);
+    // Initial visibility is synchronized on ring creation while actor is hidden by FOW
+    expect(requireAiTestEntry(f.rings, 0).setVisible).toHaveBeenLastCalledWith(false);
     movement.next();
     health.next(true);
     construction.next();
-    f.scene.events.emit(Phaser.Scenes.Events.UPDATE);
-    expect(f.rings.at(-1)?.setVisible).toHaveBeenCalledWith(true);
+
+    // Emitting UPDATE frames performs zero visibility work
+    const latestRing = f.rings.at(-1)!;
+    latestRing.setVisible.mockClear();
+    for (let frame = 0; frame < 60; frame++) {
+      f.scene.events.emit(Phaser.Scenes.Events.UPDATE);
+    }
+    expect(latestRing.setVisible).not.toHaveBeenCalled();
+
+    // Vision visibility flip event updates ring visibility reactively
+    vision.visibilityByCurrentPlayer = true;
+    f.actor.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, true);
+    expect(latestRing.setVisible).toHaveBeenLastCalledWith(true);
+
     f.actor.emit(ContainerComponent.GameObjectVisibilityChanged, false);
-    expect(f.rings.at(-1)?.setVisible).toHaveBeenCalledWith(false);
+    expect(latestRing.setVisible).toHaveBeenLastCalledWith(false);
     f.actor.emit(HealthComponent.KilledEvent);
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
     expect(movement.observed || health.observed || construction.observed).toBe(false);
+    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(0);
     expect(f.rings.every((value) => value.destroy.mock.calls.length === 1)).toBe(true);
     jest.runOnlyPendingTimers();
     expect(applied).toHaveBeenCalledWith(f.owner.ownerColor);

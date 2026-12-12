@@ -1,9 +1,9 @@
 import Phaser from "phaser";
 import { Subscription } from "rxjs";
-import type { ActorId, Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type {
-  DrawbridgeComponentData,
-  DrawbridgeSide,
+  SnappableComponentData,
+  SnappableSide,
   GateOrientation,
   GateState,
   ObjectNames
@@ -15,13 +15,8 @@ import {
 } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-attachment";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../data/actor-component";
-import { getActorSystem } from "../../../data/actor-system";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
-import {
-  getGameObjectLogicalTransform,
-  isGameObjectActiveInActiveScene,
-  onObjectReady
-} from "../../../data/game-object-helper";
+import { isGameObjectActiveInActiveScene, onObjectReady } from "../../../data/game-object-helper";
 import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../../library/tile-under-object";
 import { registerDynamicFootprintComponent } from "../../../library/dynamic-footprint-registry";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
@@ -29,16 +24,12 @@ import { SimulationTickService } from "../../../world/services/simulation-tick.s
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { NavigationService } from "../../../world/services/navigation.service";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
-import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
 import { OwnerComponent } from "../owner-component";
 import { NavigableComponent } from "../movement/navigable-component";
-import { ActorTranslateComponent } from "../movement/actor-translate-component";
-import { FlyingComponent } from "../movement/flying-component";
-import { ColliderComponent } from "../movement/collider-component";
-import { MovementSystem } from "../../systems/movement.system";
 import { GateComponent } from "./gate-component";
+import { pushUnitsOutOfTiles } from "./displace-units";
 
 const FOOTPRINT_OFFSETS: readonly Vector2Simple[] = [{ x: 0, y: 0 }];
 const EMPTY_OFFSETS: readonly Vector2Simple[] = [];
@@ -55,7 +46,7 @@ export class DrawbridgeComponent {
   static readonly StateChangedEvent = "drawbridge-state-changed";
 
   private gateActorId?: ActorId;
-  private side: DrawbridgeSide = "front";
+  private side: SnappableSide = "front";
   private orientation: GateOrientation = "bottomRight";
   private frameIndex: 1 | 2 | 3 | 4 | 5 = 1;
   private attachedGate?: Phaser.GameObjects.GameObject;
@@ -78,7 +69,7 @@ export class DrawbridgeComponent {
     return this.gateActorId;
   }
 
-  getSide(): DrawbridgeSide {
+  getSide(): SnappableSide {
     return this.side;
   }
 
@@ -108,17 +99,17 @@ export class DrawbridgeComponent {
     return this.isLoweredPassable() ? EMPTY_OFFSETS : FOOTPRINT_OFFSETS;
   }
 
-  getData(): DrawbridgeComponentData {
+  getData(): SnappableComponentData {
     return {
-      ...(this.gateActorId ? { gateActorId: this.gateActorId } : {}),
+      ...(this.gateActorId ? { targetActorId: this.gateActorId } : {}),
       side: this.side,
       orientation: this.orientation
     };
   }
 
-  setData(data: Partial<DrawbridgeComponentData>): void {
+  setData(data: Partial<SnappableComponentData>): void {
     const previousGateId = this.gateActorId;
-    if (data.gateActorId !== undefined) this.gateActorId = data.gateActorId;
+    if ("targetActorId" in data) this.gateActorId = data.targetActorId;
     if (data.side) this.side = data.side;
     if (data.orientation) this.orientation = data.orientation;
 
@@ -252,6 +243,10 @@ export class DrawbridgeComponent {
 
   private handleAttachedGateDestroyed(): void {
     if (this.destroyed) return;
+    if (!getActorComponent(this.gameObject, ConstructionSiteComponent)) {
+      this.setData({ targetActorId: undefined });
+      return;
+    }
     this.unbindFromGate();
     const healthComponent = getActorComponent(this.gameObject, HealthComponent);
     if (healthComponent && !healthComponent.killed) {
@@ -267,10 +262,7 @@ export class DrawbridgeComponent {
     const gateComponent = this.getAttachedGateComponent();
     if (gateComponent) {
       this.orientation = gateComponent.getOrientation();
-      this.frameIndex = resolveDrawbridgeFrameIndex(
-        gateComponent.getState(),
-        gateComponent.getTransitionProgress()
-      );
+      this.frameIndex = resolveDrawbridgeFrameIndex(gateComponent.getState(), gateComponent.getTransitionProgress());
     } else {
       // Unbound preview cursor stays lowered so the player sees the deck layout.
       this.frameIndex = this.gateActorId ? 5 : 1;
@@ -309,76 +301,13 @@ export class DrawbridgeComponent {
   }
 
   private isConstructed(): boolean {
-    const site = getActorComponent(this.gameObject, ConstructionSiteComponent);
-    return !site || site.isFinished;
+    // Core-only placement previews can follow a gate visually without affecting navigation.
+    return getActorComponent(this.gameObject, ConstructionSiteComponent)?.isFinished === true;
   }
 
   private pushUnitsOffDrawbridge(): void {
-    const scene = this.gameObject.scene;
-    const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
-    const actorIndex = getSceneService(scene, ActorIndexSystem);
-    const navigationService = getSceneService(scene, NavigationService);
-    if (!tilemap || !actorIndex || !navigationService) return;
-
-    const bridgeTiles = getTileCoordsUnderObject(tilemap, this.gameObject);
-    const excludedKeys = new Set(bridgeTiles.map((tile) => `${tile.x},${tile.y}`));
-    const unitsToPush = new Set<Phaser.GameObjects.GameObject>();
-
-    for (const tile of bridgeTiles) {
-      for (const actor of actorIndex.getActorsAtTile(tile)) {
-        if (actor === this.gameObject || !actor.active) continue;
-        if (getActorComponent(actor, HealthComponent)?.killed) continue;
-        if (!getActorComponent(actor, ActorTranslateComponent)) continue;
-        if (getActorComponent(actor, FlyingComponent)) continue;
-        unitsToPush.add(actor);
-      }
-    }
-
-    for (const unit of unitsToPush) {
-      const unitTile = getCenterTileCoordUnderObject(tilemap, unit);
-      if (!unitTile) continue;
-      const escapeTile = this.findNearestFreeTile(unitTile, excludedKeys, navigationService, actorIndex, unit);
-      if (!escapeTile) continue;
-
-      const worldPos = IsoHelper.isometricTileToWorldXY(scene, escapeTile.x, escapeTile.y);
-      const currentZ = getGameObjectLogicalTransform(unit)?.z ?? 0;
-      const targetWorld: Vector3Simple = { x: worldPos.x, y: worldPos.y, z: currentZ };
-      const movementSystem = getActorSystem(unit, MovementSystem);
-      movementSystem?.cancelMovement();
-      movementSystem?.instantlyMoveToWorldCoordinates(targetWorld);
-    }
-  }
-
-  private findNearestFreeTile(
-    origin: Vector2Simple,
-    excludedTileKeys: Set<string>,
-    navigationService: NavigationService,
-    actorIndex: ActorIndexSystem,
-    movingUnit: Phaser.GameObjects.GameObject
-  ): Vector2Simple | undefined {
-    const maxRadius = 6;
-    for (let distance = 1; distance <= maxRadius; distance++) {
-      for (let dx = -distance; dx <= distance; dx++) {
-        for (let dy = -distance; dy <= distance; dy++) {
-          if (Math.abs(dx) !== distance && Math.abs(dy) !== distance) continue;
-          const candidate = { x: origin.x + dx, y: origin.y + dy };
-          if (excludedTileKeys.has(`${candidate.x},${candidate.y}`)) continue;
-          if (!navigationService.isTileNavigable(candidate)) continue;
-          const blockingActor = actorIndex
-            .getActorsAtTile(candidate)
-            .some(
-              (other) =>
-                other !== movingUnit &&
-                other !== this.gameObject &&
-                getActorComponent(other, ColliderComponent)?.colliderDefinition?.enabled
-            );
-          if (!blockingActor) {
-            return candidate;
-          }
-        }
-      }
-    }
-    return undefined;
+    const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+    if (tilemap) pushUnitsOutOfTiles(this.gameObject, getTileCoordsUnderObject(tilemap, this.gameObject));
   }
 
   private handleSelfDestroyed(): void {
@@ -395,7 +324,7 @@ export class DrawbridgeComponent {
     if (wasPassable) {
       this.pushUnitsOffDrawbridge();
     }
-    if (this.gameObject.scene?.sys?.isActive?.()) {
+    if (getActorComponent(this.gameObject, ConstructionSiteComponent) && this.gameObject.scene?.sys?.isActive?.()) {
       this.gameObject.scene.events.emit(NavigationService.UpdateNavigationEvent);
     }
   }
