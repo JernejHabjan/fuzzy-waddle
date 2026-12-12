@@ -1,6 +1,7 @@
 import type { CampaignMissionRuntimeState } from "@fuzzy-waddle/probable-waffle-protocol";
 import { asCampaignContentId, type CampaignQuestLogSection } from "@fuzzy-waddle/probable-waffle-campaign";
-import { formatCampaignEncounterDiagnostics, selectQuestLogEntry } from "./CampaignObjectivesHud";
+import { formatCampaignEncounterDiagnostics } from "./CampaignObjectivesHud";
+import { selectQuestLogEntry } from "./CampaignQuestLog";
 
 describe("formatCampaignEncounterDiagnostics", () => {
   it("projects deterministic encounter state for the developer HUD", () => {
@@ -35,16 +36,26 @@ describe("selectQuestLogEntry", () => {
         type: "objective",
         presentationKey: "objective:completed",
         objective: {
-          id: asCampaignContentId("completed"), kind: "primary", status: "completed", statusText: "Completed",
-          title: "Completed", earlyCompleted: false, checklist: []
+          id: asCampaignContentId("completed"),
+          kind: "primary",
+          status: "completed",
+          statusText: "Completed",
+          title: "Completed",
+          earlyCompleted: false,
+          checklist: []
         }
       },
       {
         type: "objective",
         presentationKey: "objective:active",
         objective: {
-          id: asCampaignContentId("active"), kind: "primary", status: "active", statusText: "Active",
-          title: "Active", earlyCompleted: false, checklist: []
+          id: asCampaignContentId("active"),
+          kind: "primary",
+          status: "active",
+          statusText: "Active",
+          title: "Active",
+          earlyCompleted: false,
+          checklist: []
         }
       }
     ] satisfies CampaignQuestLogSection["entries"];
