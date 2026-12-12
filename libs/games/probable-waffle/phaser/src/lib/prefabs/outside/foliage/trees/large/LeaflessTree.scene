@@ -1,5 +1,5 @@
 {
-    "id": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+    "id": "68974a08-8970-45f6-8bf8-b0b8a8c93b5c",
     "sceneType": "PREFAB",
     "settings": {
         "snapEnabled": true,
@@ -9,20 +9,20 @@
         "preloadPackFiles": [],
         "createMethodName": "",
         "compilerOutputLanguage": "TYPE_SCRIPT",
-        "borderWidth": 64,
-        "borderHeight": 64
+        "borderWidth": 192,
+        "borderHeight": 128
     },
     "displayList": [
         {
             "type": "Image",
-            "id": "a81dad47-510f-43d6-ab62-7bd5e42de2f4",
-            "label": "rockPile1Scenery",
+            "id": "10f05a06-12ed-47b0-a5c5-07f87a14b016",
+            "label": "leaflessTree",
             "texture": {
                 "key": "outside",
-                "frame": "nature/rock_piles/1.png"
+                "frame": "foliage/trees/large/no_leaves.png"
             },
-            "x": 32,
-            "y": 32
+            "x": 96,
+            "y": 64
         }
     ],
     "plainObjects": [],

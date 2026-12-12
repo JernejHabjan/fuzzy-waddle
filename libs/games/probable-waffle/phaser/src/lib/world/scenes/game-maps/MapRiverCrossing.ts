@@ -38,18 +38,12 @@ import BlockStone2 from "../../../prefabs/outside/nature/block_stone/BlockStone2
 import BlockStone1 from "../../../prefabs/outside/nature/block_stone/BlockStone1";
 import BlockStoneTopRightBottomRight from "../../../prefabs/outside/nature/block_stone_grass/BlockStoneTopRightBottomRight";
 import TreeTrunk from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunk";
-import Tree8Scenery from "../../../prefabs/outside/scenery/Tree8Scenery";
-import LeaflessTreeScenery from "../../../prefabs/outside/scenery/LeaflessTreeScenery";
-import TreeStumpScenery from "../../../prefabs/outside/scenery/TreeStumpScenery";
-import FallenTreeScenery from "../../../prefabs/outside/scenery/FallenTreeScenery";
-import RockPile6Scenery from "../../../prefabs/outside/scenery/RockPile6Scenery";
-import SnowCoveredRockPile1Scenery from "../../../prefabs/outside/scenery/SnowCoveredRockPile1Scenery";
-import RockPile1Scenery from "../../../prefabs/outside/scenery/RockPile1Scenery";
-import RockPile2Scenery from "../../../prefabs/outside/scenery/RockPile2Scenery";
-import RockPile3Scenery from "../../../prefabs/outside/scenery/RockPile3Scenery";
-import RockPile5Scenery from "../../../prefabs/outside/scenery/RockPile5Scenery";
-import SnowCoveredRockPile6Scenery from "../../../prefabs/outside/scenery/SnowCoveredRockPile6Scenery";
-import Tree7Scenery from "../../../prefabs/outside/scenery/Tree7Scenery";
+import Tree8 from "../../../prefabs/outside/foliage/trees/resources/Tree8";
+import LeaflessTree from "../../../prefabs/outside/foliage/trees/large/LeaflessTree";
+import FallenTree from "../../../prefabs/outside/foliage/tree_trunks/FallenTree";
+import RockPiles6 from "../../../prefabs/outside/nature/rock_piles/RockPiles6";
+import RockPiles1 from "../../../prefabs/outside/nature/rock_piles/RockPiles1";
+import EditorDecoration from "../editor-components/EditorDecoration";
 import RampStoneTopRight from "../../../prefabs/outside/nature/ramp/stone/RampStoneTopRight";
 import RockPiles5 from "../../../prefabs/outside/nature/rock_piles/RockPiles5";
 import RockPiles2 from "../../../prefabs/outside/nature/rock_piles/RockPiles2";
@@ -824,57 +818,68 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceLeft_1 = new FenceLeftCorner(this, -296, 1248);
     this.add.existing(fenceLeft_1);
 
-    // tree8Scenery
-    const tree8Scenery = new Tree8Scenery(this, 1120, 968);
-    this.add.existing(tree8Scenery);
+    // tree8
+    const tree8 = new Tree8(this, 1120, 968);
+    this.add.existing(tree8);
 
-    // leaflessTreeScenery
-    const leaflessTreeScenery = new LeaflessTreeScenery(this, 1296, 904);
-    this.add.existing(leaflessTreeScenery);
+    // leaflessTree
+    const leaflessTree = new LeaflessTree(this, 1296, 904);
+    this.add.existing(leaflessTree);
 
-    // treeStumpScenery
-    const treeStumpScenery = new TreeStumpScenery(this, 1072, 992);
-    this.add.existing(treeStumpScenery);
+    // treeTrunk_2
+    const treeTrunk_2 = new TreeTrunk(this, 1072, 992);
+    this.add.existing(treeTrunk_2);
 
-    // fallenTreeScenery
-    const fallenTreeScenery = new FallenTreeScenery(this, 1208, 936);
-    this.add.existing(fallenTreeScenery);
+    // fallenTree
+    const fallenTree = new FallenTree(this, 1208, 936);
+    this.add.existing(fallenTree);
 
-    // rockPile6Scenery
-    const rockPile6Scenery = new RockPile6Scenery(this, 1088, 1040);
-    this.add.existing(rockPile6Scenery);
+    // rockPiles6
+    const rockPiles6 = new RockPiles6(this, 1088, 1040);
+    this.add.existing(rockPiles6);
+    rockPiles6.setOrigin(0.5, 0.5);
 
-    // snowCoveredRockPile1Scenery
-    const snowCoveredRockPile1Scenery = new SnowCoveredRockPile1Scenery(this, 1176, 992);
-    this.add.existing(snowCoveredRockPile1Scenery);
+    // rockPiles1
+    const rockPiles1 = new RockPiles1(this, 1176, 992, "outside", "nature/rock_piles/1_snow_covered.png");
+    this.add.existing(rockPiles1);
+    rockPiles1.setOrigin(0.5, 0.5);
 
-    // rockPile1Scenery
-    const rockPile1Scenery = new RockPile1Scenery(this, 1128, 1016);
-    this.add.existing(rockPile1Scenery);
+    // rockPiles1_1
+    const rockPiles1_1 = new RockPiles1(this, 1128, 1016);
+    this.add.existing(rockPiles1_1);
+    rockPiles1_1.setOrigin(0.5, 0.5);
 
-    // rockPile2Scenery
-    const rockPile2Scenery = new RockPile2Scenery(this, 1064, 1024);
-    this.add.existing(rockPile2Scenery);
+    // rockPiles2_1
+    const rockPiles2_1 = new RockPiles2(this, 1064, 1024);
+    this.add.existing(rockPiles2_1);
+    rockPiles2_1.setOrigin(0.5, 0.5);
 
-    // rockPile3Scenery
-    const rockPile3Scenery = new RockPile3Scenery(this, 1144, 976);
-    this.add.existing(rockPile3Scenery);
+    // rockPiles3_1
+    const rockPiles3_1 = new RockPiles3(this, 1144, 976);
+    this.add.existing(rockPiles3_1);
+    rockPiles3_1.setOrigin(0.5, 0.5);
 
-    // rockPile5Scenery
-    const rockPile5Scenery = new RockPile5Scenery(this, 1208, 976);
-    this.add.existing(rockPile5Scenery);
+    // rockPiles5_1
+    const rockPiles5_1 = new RockPiles5(this, 1208, 976);
+    this.add.existing(rockPiles5_1);
+    rockPiles5_1.setOrigin(0.5, 0.5);
 
-    // snowCoveredRockPile6Scenery
-    const snowCoveredRockPile6Scenery = new SnowCoveredRockPile6Scenery(this, 1184, 960);
-    this.add.existing(snowCoveredRockPile6Scenery);
+    // rockPiles6_1
+    const rockPiles6_1 = new RockPiles6(this, 1184, 960, "outside", "nature/rock_piles/6_snow_covered.png");
+    this.add.existing(rockPiles6_1);
+    rockPiles6_1.setOrigin(0.5, 0.5);
 
-    // snowCoveredRockPile1Scenery_1
-    const snowCoveredRockPile1Scenery_1 = new SnowCoveredRockPile1Scenery(this, 1096, 968);
-    this.add.existing(snowCoveredRockPile1Scenery_1);
+    // rockPiles1_2
+    const rockPiles1_2 = new RockPiles1(this, 1096, 968, "outside", "nature/rock_piles/1_snow_covered.png");
+    this.add.existing(rockPiles1_2);
+    rockPiles1_2.setOrigin(0.5, 0.5);
 
-    // tree7Scenery
-    const tree7Scenery = new Tree7Scenery(this, 1256, 928);
-    this.add.existing(tree7Scenery);
+    // tree7_1
+    const tree7_1 = new Tree7(this, 1256, 928);
+    this.add.existing(tree7_1);
+    tree7_1.scaleX = 1;
+    tree7_1.scaleY = 1;
+    tree7_1.setOrigin(0.5, 0.5);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");
@@ -2312,6 +2317,36 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // drawbridge_1 (components)
     const drawbridge_1EditorOwner = new EditorOwner(drawbridge_1);
     drawbridge_1EditorOwner.owner_id = "1";
+
+    // treeTrunk_2 (components)
+    new EditorDecoration(treeTrunk_2);
+
+    // rockPiles6 (components)
+    new EditorDecoration(rockPiles6);
+
+    // rockPiles1 (components)
+    new EditorDecoration(rockPiles1);
+
+    // rockPiles1_1 (components)
+    new EditorDecoration(rockPiles1_1);
+
+    // rockPiles2_1 (components)
+    new EditorDecoration(rockPiles2_1);
+
+    // rockPiles3_1 (components)
+    new EditorDecoration(rockPiles3_1);
+
+    // rockPiles5_1 (components)
+    new EditorDecoration(rockPiles5_1);
+
+    // rockPiles6_1 (components)
+    new EditorDecoration(rockPiles6_1);
+
+    // rockPiles1_2 (components)
+    new EditorDecoration(rockPiles1_2);
+
+    // tree7_1 (components)
+    new EditorDecoration(tree7_1);
 
     this.tilemap = tilemap;
 

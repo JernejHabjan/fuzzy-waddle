@@ -3,10 +3,10 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
-import { applyTerrainSceneryOnPlacement } from "../terrain-scenery-placement";
+import { applyTerrainSceneryOnPlacement } from "../../../terrain-scenery-placement";
 /* END-USER-IMPORTS */
 
-export default class Tree8Scenery extends Phaser.GameObjects.Image {
+export default class Tree8 extends Phaser.GameObjects.Image {
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
     super(scene, x ?? 32, y ?? 64, texture || "outside", frame ?? "foliage/trees/resources/tree8.png");
 

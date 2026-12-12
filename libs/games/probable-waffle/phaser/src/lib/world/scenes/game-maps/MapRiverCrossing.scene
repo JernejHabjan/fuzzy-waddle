@@ -1949,7 +1949,7 @@
                 "x",
                 "y"
             ],
-            "label": "tree8Scenery",
+            "label": "tree8",
             "x": 1120,
             "y": 968
         },
@@ -1960,18 +1960,21 @@
                 "x",
                 "y"
             ],
-            "label": "leaflessTreeScenery",
+            "label": "leaflessTree",
             "x": 1296,
             "y": 904
         },
         {
-            "prefabId": "0d6a5c83-92f4-4d2d-add3-bc3b6ec2b7f4",
+            "prefabId": "ec58b20e-e04f-4bd4-8401-851ffe433f31",
             "id": "8d5e4175-287a-46f7-a55a-54c149232749",
             "unlock": [
                 "x",
                 "y"
             ],
-            "label": "treeStumpScenery",
+            "label": "treeTrunk_2",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1072,
             "y": 992
         },
@@ -1982,108 +1985,172 @@
                 "x",
                 "y"
             ],
-            "label": "fallenTreeScenery",
+            "label": "fallenTree",
             "x": 1208,
             "y": 936
         },
         {
-            "prefabId": "d97e72df-41e0-4091-bcb3-e6de17ff64f1",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f35",
             "id": "be1ab8d6-a3b5-4e18-add4-38062dd2c89d",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY"
             ],
-            "label": "rockPile6Scenery",
+            "label": "rockPiles6",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1088,
-            "y": 1040
+            "y": 1040,
+            "originY": 0.5
         },
         {
-            "prefabId": "9c59603d-3408-429a-930e-9520d728a3c4",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "3e435e34-715a-46ae-aa7e-39605d7ab7cb",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY",
+                "texture"
             ],
-            "label": "snowCoveredRockPile1Scenery",
+            "label": "rockPiles1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1176,
-            "y": 992
+            "y": 992,
+            "originY": 0.5,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/rock_piles/1_snow_covered.png"
+            }
         },
         {
-            "prefabId": "2df9dec0-8035-4a6e-b914-5d215a00f82b",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "7de62e04-debf-4a8b-a8df-06d56a9ce111",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY"
             ],
-            "label": "rockPile1Scenery",
+            "label": "rockPiles1_1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1128,
-            "y": 1016
+            "y": 1016,
+            "originY": 0.5
         },
         {
-            "prefabId": "19e7c1e8-254b-443c-a57b-95973794cd8e",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f31",
             "id": "5d77abc6-2a19-4fd7-bbe8-71e28fa9a860",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY"
             ],
-            "label": "rockPile2Scenery",
+            "label": "rockPiles2_1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1064,
-            "y": 1024
+            "y": 1024,
+            "originY": 0.5
         },
         {
-            "prefabId": "d7d2ad6a-4d33-4aaf-ac90-d0bc4f5a5e27",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f32",
             "id": "24d211ea-762d-4b46-8e67-fd8ac857c470",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY"
             ],
-            "label": "rockPile3Scenery",
+            "label": "rockPiles3_1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1144,
-            "y": 976
+            "y": 976,
+            "originY": 0.5
         },
         {
-            "prefabId": "041c50c9-d620-4e55-9d01-89b2d45886cc",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f34",
             "id": "9b6135ad-e0b8-40b4-8638-2eec42a5da92",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY"
             ],
-            "label": "rockPile5Scenery",
+            "label": "rockPiles5_1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1208,
-            "y": 976
+            "y": 976,
+            "originY": 0.5
         },
         {
-            "prefabId": "eaf1b3ec-f2df-4a55-86cc-564b578ce797",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f35",
             "id": "a21c28d1-639d-48e4-bc67-5a3517db4cea",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY",
+                "texture"
             ],
-            "label": "snowCoveredRockPile6Scenery",
+            "label": "rockPiles6_1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1184,
-            "y": 960
+            "y": 960,
+            "originY": 0.5,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/rock_piles/6_snow_covered.png"
+            }
         },
         {
-            "prefabId": "9c59603d-3408-429a-930e-9520d728a3c4",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "f8aed425-ff9a-40f5-928d-88d1891f180b",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "originY",
+                "texture"
             ],
-            "label": "snowCoveredRockPile1Scenery_1",
+            "label": "rockPiles1_2",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1096,
-            "y": 968
+            "y": 968,
+            "originY": 0.5,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/rock_piles/1_snow_covered.png"
+            }
         },
         {
-            "prefabId": "20237ba2-6421-4de2-ae87-b2f2d8a9a99e",
+            "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f47",
             "id": "7ccd386a-a62f-453c-9af7-9082290efbfd",
             "unlock": [
                 "x",
-                "y"
+                "y",
+                "scaleX",
+                "scaleY",
+                "originY"
             ],
-            "label": "tree7Scenery",
+            "label": "tree7_1",
+            "components": [
+                "EditorDecoration"
+            ],
             "x": 1256,
-            "y": 928
+            "y": 928,
+            "scaleX": 1,
+            "scaleY": 1,
+            "originY": 0.5
         },
         {
             "type": "Image",
