@@ -34,4 +34,15 @@ describe("OptionsComponent", () => {
     expect(options.gameSettings.weatherQuality).toBe("reduced");
     expect(save).toHaveBeenCalledWith("game");
   });
+
+  it("saves the development weather preview mode", async () => {
+    const options = TestBed.inject(OptionsService);
+    const save = jest.spyOn(options, "saveChanges").mockImplementation(() => undefined);
+    await fixture.whenStable();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector("#weatherPreview");
+    select.value = "peak-and-zones";
+    select.dispatchEvent(new Event("change"));
+    expect(options.gameSettings.weatherPreview).toBe("peak-and-zones");
+    expect(save).toHaveBeenCalledWith("game");
+  });
 });

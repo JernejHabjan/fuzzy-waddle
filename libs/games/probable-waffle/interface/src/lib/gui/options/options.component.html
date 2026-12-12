@@ -126,6 +126,22 @@
           <option value="off">Off</option>
         </select>
       </div>
+      @if (showWeatherPreview) {
+        <div class="mb-3">
+          <label class="form-label form-label--select" for="weatherPreview">Weather preview (development)</label>
+          <select
+            id="weatherPreview"
+            class="form-select"
+            [(ngModel)]="optionsService.gameSettings.weatherPreview"
+            (change)="saveToLocalStorage('game')"
+          >
+            <option value="scheduled">Normal schedule</option>
+            <option value="zones">Show area outlines</option>
+            <option value="peak">Force peak weather</option>
+            <option value="peak-and-zones">Force peak weather and show outlines</option>
+          </select>
+        </div>
+      }
       <div class="mb-0">
         <label class="form-label form-label--select" for="homeScreenBackground">Home screen background</label>
         <select

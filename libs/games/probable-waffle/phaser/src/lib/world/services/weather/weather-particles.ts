@@ -35,6 +35,12 @@ const depths: Record<WeatherBand, number> = {
   surface: (MAP_RENDER_DEPTH.terrain + MAP_RENDER_DEPTH.fog) / 2
 };
 
+export function weatherParticleOpacity(band: WeatherBand, progress: number): number {
+  if (band === "haze") return Math.sin(progress * Math.PI);
+  if (band === "surface") return 1 - progress;
+  return Math.min(1, progress * 10, (1 - progress) * 10);
+}
+
 /** Recycles a capped set of images so regional effects can interleave and share one texture. */
 export class WeatherParticles {
   private readonly active: Record<WeatherBand, Particle[]> = { air: [], surface: [], haze: [] };
@@ -72,7 +78,8 @@ export class WeatherParticles {
       .setFrame(spawn.frame)
       .setPosition(spawn.x, spawn.y)
       .setScale(spawn.scale)
-      .setAlpha(spawn.alpha)
+      // Falling particles and haze start at the same zero opacity as their age-zero envelope.
+      .setAlpha(spawn.alpha * weatherParticleOpacity(band, 0))
       .setRotation(spawn.rotation ?? 0)
       .setTint(spawn.tint ?? 0xffffff)
       .setVisible(true);
@@ -103,12 +110,7 @@ export class WeatherParticles {
           spawn.onLand?.(x, y);
         } else {
           active[index]!.age = age;
-          const brightness =
-            band === "haze"
-              ? Math.sin(progress * Math.PI)
-              : band === "surface"
-                ? 1 - progress
-                : Math.min(1, progress * 10, (1 - progress) * 10);
+          const brightness = weatherParticleOpacity(band, progress);
           image.setPosition(x, y).setAlpha(spawn.alpha * brightness * (spawn.zoneOpacity?.(x, y) ?? 1));
           if (spawn.endScale !== undefined) image.setScale(spawn.scale + (spawn.endScale - spawn.scale) * progress);
         }

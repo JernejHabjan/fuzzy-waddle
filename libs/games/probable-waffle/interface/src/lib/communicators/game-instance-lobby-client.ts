@@ -28,7 +28,6 @@ import { type GameInstanceId, GameSessionState, type PlayerNumber } from "@fuzzy
 import { map } from "rxjs/operators";
 import type { MatchmakingOptions } from "../gui/online/matchmaking/matchmaking-options";
 import { GameInstanceEventClient } from "./game-instance-event-client";
-import { navigateWithWeatherPreview } from "./weather-preview-navigation";
 /** Owns lobby membership, matchmaking and navigation over the same subscribed client instance. */
 @Injectable()
 export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
@@ -410,28 +409,28 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     switch (this.getNormalizedGameInstanceType()) {
       case ProbableWaffleGameInstanceType.SelfHosted:
         if (isSpectator && sessionState !== GameSessionState.NotStarted) {
-          await this.navigateDirectlyToGame();
+          await this.router.navigate(["aota/game"]);
           break;
         }
         // join lobby
-        await navigateWithWeatherPreview(this.router, ["aota/lobby"]);
+        await this.router.navigate(["aota/lobby"]);
         break;
       case ProbableWaffleGameInstanceType.Skirmish:
         // replaceUrl: true - we don't want to go back to skirmish page
-        await navigateWithWeatherPreview(this.router, ["aota/lobby"], undefined, { replaceUrl: true });
+        await this.router.navigate(["aota/lobby"], { replaceUrl: true });
         break;
       case ProbableWaffleGameInstanceType.Matchmaking:
       case ProbableWaffleGameInstanceType.InstantGame:
       case ProbableWaffleGameInstanceType.Replay:
         // directly to game
-        await this.navigateDirectlyToGame();
+        await this.router.navigate(["aota/game"]);
         break;
       default:
         console.warn(
           "[GameInstanceClientService] Unknown game instance type, defaulting to direct game navigation:",
           this.gameInstance.gameInstanceMetadata!.data.type
         );
-        await this.navigateDirectlyToGame();
+        await this.router.navigate(["aota/game"]);
         break;
     }
   }
@@ -439,7 +438,7 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
   async navigateDirectlyToGame(): Promise<void> {
     if (!this.gameInstance)
       throw new Error("Game instance not found in navigateDirectlyToGame in GameInstanceClientService");
-    await navigateWithWeatherPreview(this.router, ["aota/game"]);
+    await this.router.navigate(["aota/game"]);
   }
 
   async playerSlotOpened(playerDefinition?: PositionPlayerDefinition): Promise<void> {

@@ -18,6 +18,30 @@
   },
   "displayList": [
     {
+      "type": "Polygon",
+      "id": "02d67624-f1dd-4636-bd47-419fd2190350",
+      "label": "volcanoWeatherArea",
+      "x": -1888,
+      "y": -144,
+      "originX": 0,
+      "originY": 0,
+      "points": "1920 0 3840 960 1920 1920 0 960",
+      "isFilled": true,
+      "fillColor": 15505498,
+      "fillAlpha": 0.2,
+      "components": [
+        "EditorWeatherArea"
+      ],
+      "EditorWeatherArea.areaId": "volcano",
+      "EditorWeatherArea.weather": "ash",
+      "EditorWeatherArea.windowSeconds": 240,
+      "EditorWeatherArea.minimumDurationSeconds": 25,
+      "EditorWeatherArea.maximumDurationSeconds": 45,
+      "EditorWeatherArea.baselineWeather": "ash",
+      "EditorWeatherArea.baselineIntensity": 0.28,
+      "EditorWeatherArea.priority": 10
+    },
+    {
       "type": "TilemapLayer",
       "id": "9cdf4f18-3323-43bf-b105-00fddbdbc7e6",
       "label": "tilemap_level_1",

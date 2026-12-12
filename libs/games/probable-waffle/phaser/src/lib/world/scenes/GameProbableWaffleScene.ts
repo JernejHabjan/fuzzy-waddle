@@ -177,9 +177,8 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    const fog = new FogOfWarComponent(this, this.tilemap, mapObjects);
-    this.sceneGameData.components.push(fog);
-    WeatherService.attach(this, simTickService, fog, mapObjects);
+    this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
+    this.sceneGameData.services.push(new WeatherService(this));
 
     creator.initInitialActors();
     // Populate the index after initial actors are in place

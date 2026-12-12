@@ -1,14 +1,73 @@
-/** Foliage frames have different stiffness. Terrain tiles and fallen trunks stay static. */
-export function foliageFlex(texture: string, frame: string): number {
-  if (texture === "outside") {
-    if (frame.startsWith("foliage/trees/") || frame.startsWith("nature/trees_and_bushes/")) return 2;
-    if (frame.startsWith("foliage/tall_grass/") || frame.startsWith("nature/grass/")) return 1.65;
-    if (frame.startsWith("foliage/bushes/")) return 1;
-  }
-  if (texture === "environment_1") {
-    if (/^(?:desert\/palm\/|goblin\/tree\.png$|(?:undead_land|rocky)\/[^/]*tree[^/]*\.png$)/i.test(frame)) return 1.5;
-    if (/^goblin\/grass[^/]*\.png$/i.test(frame)) return 1.65;
-  }
+import type Phaser from "phaser";
+import EditorWindSway from "../../scenes/editor-components/EditorWindSway";
+import Tree1 from "../../../prefabs/outside/foliage/trees/resources/Tree1";
+import Tree4 from "../../../prefabs/outside/foliage/trees/resources/Tree4";
+import Tree5 from "../../../prefabs/outside/foliage/trees/resources/Tree5";
+import Tree6 from "../../../prefabs/outside/foliage/trees/resources/Tree6";
+import Tree7 from "../../../prefabs/outside/foliage/trees/resources/Tree7";
+import Tree9 from "../../../prefabs/outside/foliage/trees/resources/Tree9";
+import Tree10 from "../../../prefabs/outside/foliage/trees/resources/Tree10";
+import Tree11 from "../../../prefabs/outside/foliage/trees/resources/Tree11";
+import ChristmasTree from "../../../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
+import DesertPalm from "../../../prefabs/outside/environment/desert/DesertPalm";
+import GoblinTree from "../../../prefabs/outside/environment/goblin/GoblinTree";
+import RockyOvalLeafTree3 from "../../../prefabs/outside/environment/rocky/RockyOvalLeafTree3";
+import UndeadLandTree1 from "../../../prefabs/outside/environment/undead_land/UndeadLandTree1";
+import UndeadLandDeadTree1 from "../../../prefabs/outside/environment/undead_land/UndeadLandDeadTree1";
+import UndeadLandBrokenTree1 from "../../../prefabs/outside/environment/undead_land/UndeadLandBrokenTree1";
+import TallGrass0 from "../../../prefabs/outside/foliage/tall_grass/TallGrass0";
+import TallGrass1 from "../../../prefabs/outside/foliage/tall_grass/TallGrass1";
+import TallGrass2 from "../../../prefabs/outside/foliage/tall_grass/TallGrass2";
+import TallGrass3 from "../../../prefabs/outside/foliage/tall_grass/TallGrass3";
+import TallGrass4 from "../../../prefabs/outside/foliage/tall_grass/TallGrass4";
+import TallGrass5 from "../../../prefabs/outside/foliage/tall_grass/TallGrass5";
+import TallGrass6 from "../../../prefabs/outside/foliage/tall_grass/TallGrass6";
+import TallGrass7 from "../../../prefabs/outside/foliage/tall_grass/TallGrass7";
+import Reeds1 from "../../../prefabs/outside/nature/grass/Reeds1";
+import GoblinGrass1 from "../../../prefabs/outside/environment/goblin/GoblinGrass1";
+import GoblinGrass2 from "../../../prefabs/outside/environment/goblin/GoblinGrass2";
+import GoblinGrass3 from "../../../prefabs/outside/environment/goblin/GoblinGrass3";
+import GoblinGrass4 from "../../../prefabs/outside/environment/goblin/GoblinGrass4";
+import BushDownwardsLarge from "../../../prefabs/outside/foliage/bushes/BushDownwardsLarge";
+import BushDownwardsSmall from "../../../prefabs/outside/foliage/bushes/BushDownwardsSmall";
+import BushDry from "../../../prefabs/outside/foliage/bushes/BushDry";
+import BushUpwardsLarge from "../../../prefabs/outside/foliage/bushes/BushUpwardsLarge";
+import BushUpwardsSmall from "../../../prefabs/outside/foliage/bushes/BushUpwardsSmall";
+
+const trees = [Tree1, Tree4, Tree5, Tree6, Tree7, Tree9, Tree10, Tree11, ChristmasTree];
+const ornamentalTrees = [
+  DesertPalm,
+  GoblinTree,
+  RockyOvalLeafTree3,
+  UndeadLandTree1,
+  UndeadLandDeadTree1,
+  UndeadLandBrokenTree1
+];
+const grass = [
+  TallGrass0,
+  TallGrass1,
+  TallGrass2,
+  TallGrass3,
+  TallGrass4,
+  TallGrass5,
+  TallGrass6,
+  TallGrass7,
+  Reeds1,
+  GoblinGrass1,
+  GoblinGrass2,
+  GoblinGrass3,
+  GoblinGrass4
+];
+const bushes = [BushDownwardsLarge, BushDownwardsSmall, BushDry, BushUpwardsLarge, BushUpwardsSmall];
+
+/** Prefabs opt in by type. The editor component covers individual scenery images. */
+export function foliageFlex(object: Phaser.GameObjects.Image): number {
+  const editor = EditorWindSway.getComponent(object);
+  if (editor) return Number.isFinite(editor.flexibility) ? Math.min(3, Math.max(0, editor.flexibility)) : 0;
+  if (trees.some((Prefab) => object instanceof Prefab)) return 2;
+  if (ornamentalTrees.some((Prefab) => object instanceof Prefab)) return 1.5;
+  if (grass.some((Prefab) => object instanceof Prefab)) return 1.65;
+  if (bushes.some((Prefab) => object instanceof Prefab)) return 1;
   return 0;
 }
 

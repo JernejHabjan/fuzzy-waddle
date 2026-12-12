@@ -1,21 +1,22 @@
+import type Phaser from "phaser";
+import Tree1 from "../../../prefabs/outside/foliage/trees/resources/Tree1";
+import TallGrass1 from "../../../prefabs/outside/foliage/tall_grass/TallGrass1";
+import TreeTrunk from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunk";
+import EditorWindSway from "../../scenes/editor-components/EditorWindSway";
 import { foliageAnchorRow, foliageFlex, foliageRowShift } from "./weather-foliage";
 
 describe("weather foliage", () => {
-  it.each([
-    ["outside", "foliage/trees/resources/tree1.png"],
-    ["outside", "foliage/trees/resources/tree7_snow.png"],
-    ["outside", "foliage/trees/large/no_leaves_snow.png"],
-    ["outside", "foliage/trees/resources/special/tree_christmas.png"],
-    ["outside", "foliage/tall_grass/tall_grass_1.png"],
-    ["outside", "nature/grass/reeds_1.png"],
-    ["environment_1", "desert/palm/0.png"]
-  ])("enables sway for %s / %s", (texture, frame) => {
-    expect(foliageFlex(texture, frame)).toBeGreaterThan(0);
+  it("enables sway by prefab type without reading a texture or frame name", () => {
+    expect(foliageFlex(Object.create(Tree1.prototype))).toBeGreaterThan(0);
+    expect(foliageFlex(Object.create(TallGrass1.prototype))).toBeGreaterThan(0);
+    expect(foliageFlex(Object.create(TreeTrunk.prototype))).toBe(0);
   });
 
-  it("leaves structural grass tiles and fallen trunks alone", () => {
-    expect(foliageFlex("outside", "foliage/tree_trunks/tree_fallen.png")).toBe(0);
-    expect(foliageFlex("outside", "nature/block_stone_grass/top_left.png")).toBe(0);
+  it("supports an explicit editor opt-in for a standalone image", () => {
+    const image = {} as Phaser.GameObjects.Image;
+    const sway = new EditorWindSway(image);
+    sway.flexibility = 1.5;
+    expect(foliageFlex(image)).toBe(1.5);
   });
 
   it("moves the crown in either direction and pins every row of the base", () => {

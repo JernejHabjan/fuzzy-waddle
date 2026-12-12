@@ -23,12 +23,20 @@ export class WeatherVegetation {
     if (!(object instanceof Phaser.GameObjects.Image) || this.targets.has(object)) return;
     const original = object.frame;
     if (typeof original.name !== "string" || original.rotated) return;
-    const flex = foliageFlex(object.texture.key, original.name);
+    const flex = foliageFlex(object);
     if (!flex) return;
     const anchorRow = foliageAnchorRow(original.cutHeight, object.displayOriginY - original.y);
     const texture = `weather-wind/${object.texture.key}/${original.name}/${anchorRow}`;
     const bucket = this.bucket(Math.floor(object.x / bucketSize), Math.floor(object.y / bucketSize));
-    const vegetation = { image: object, original, texture, flex, anchorRow, bucket, phase: object.x * 0.008 + object.y * 0.006 };
+    const vegetation = {
+      image: object,
+      original,
+      texture,
+      flex,
+      anchorRow,
+      bucket,
+      phase: object.x * 0.008 + object.y * 0.006
+    };
     const targets = this.buckets.get(bucket) ?? [];
     targets.push(vegetation);
     this.buckets.set(bucket, targets);

@@ -20,8 +20,9 @@ export function prepareWeatherTexture(textures: Phaser.Textures.TextureManager):
 
   atlas.add("grit", 0, 14, 0, 8, 4);
   ctx.fillStyle = "#e2b875";
-  ctx.fillRect(15, 1, 6, 1);
-  ctx.fillRect(17, 2, 3, 1);
+  ctx.fillRect(15, 1, 6, 2);
+  ctx.fillStyle = "#bf8d58";
+  ctx.fillRect(17, 3, 4, 1);
 
   atlas.add("ash", 0, 24, 0, 4, 4);
   ctx.fillStyle = "#c2b9ad";

@@ -54,4 +54,12 @@ describe("GameSettings", () => {
     settings.init();
     expect(settings.weatherQuality).toBe("off");
   });
+
+  it("loads the saved development preview and falls back for older settings", () => {
+    const settings = GameSettings.loadFromLocalStorage();
+    expect(settings.weatherPreview).toBe("scheduled");
+    settings.weatherPreview = "peak-and-zones";
+    settings.saveToLocalStorage();
+    expect(GameSettings.loadFromLocalStorage().weatherPreview).toBe("peak-and-zones");
+  });
 });

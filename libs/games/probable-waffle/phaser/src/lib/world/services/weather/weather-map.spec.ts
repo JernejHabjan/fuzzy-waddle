@@ -1,7 +1,6 @@
 import type Phaser from "phaser";
 import { TerrainType } from "../navigation-terrain-type";
 import { WeatherMap } from "./weather-map";
-import { weatherProfiles } from "./weather-profile";
 
 describe("weather map projection", () => {
   const data = Array.from({ length: 5 }, (_, y) =>
@@ -17,7 +16,20 @@ describe("weather map projection", () => {
       tileToWorldXY: () => ({ x: 100, y: 80 }),
       layers: [{ data }]
     } as unknown as Phaser.Tilemaps.Tilemap,
-    weatherProfiles["MapEmberEnclave"]!
+    [
+      {
+        id: "ash",
+        polygon: [
+          [-500, -500],
+          [500, -500],
+          [500, 500],
+          [-500, 500]
+        ],
+        blendPixels: 64,
+        outlineColor: 0xffffff,
+        event: { kind: "ash", intensity: 1, windowSeconds: 240, durationSeconds: [25, 45] }
+      }
+    ]
   );
 
   it("round-trips an isometric center through an offset layer origin", () => {
@@ -32,5 +44,11 @@ describe("weather map projection", () => {
     expect(map.cellAt(map.worldX(1, 1), map.worldY(1, 1))?.surface).toBe("water");
     expect(map.cellAt(map.worldX(2, 1), map.worldY(2, 1))?.surface).toBeUndefined();
     expect(map.cellAt(map.worldX(5, 1), map.worldY(5, 1))).toBeUndefined();
+  });
+
+  it("interpolates opacity across the outer cells", () => {
+    expect(map.regionWeightAt(map.worldX(4, 2), map.worldY(4, 2), 0)).toBe(1);
+    expect(map.regionWeightAt(map.worldX(4.5, 2), map.worldY(4.5, 2), 0)).toBeCloseTo(0.5);
+    expect(map.regionWeightAt(map.worldX(5, 2), map.worldY(5, 2), 0)).toBe(0);
   });
 });

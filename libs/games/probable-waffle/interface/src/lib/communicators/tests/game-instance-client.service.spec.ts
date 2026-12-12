@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from "@angular/common
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/auth.service.stub";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
-import { provideRouter, Router } from "@angular/router";
+import { provideRouter } from "@angular/router";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
 import { provideHttpClient } from "@angular/common/http";
@@ -48,25 +48,6 @@ describe("GameInstanceClientService", () => {
 
   it("should be created", () => {
     expect(service).toBeTruthy();
-  });
-
-  it("keeps weather preview options when returning from instant game setup to the match", async () => {
-    await service.createGameInstance(
-      "Instant weather preview",
-      ProbableWaffleGameInstanceVisibility.Private,
-      ProbableWaffleGameInstanceType.InstantGame,
-      { localOnly: true }
-    );
-    const router = TestBed.inject(Router);
-    jest.spyOn(router, "url", "get").mockReturnValue("/aota/instant-game?weatherPreview=all&weatherZones=1");
-    const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
-
-    await service.navigateToLobbyOrDirectlyToGame();
-
-    expect(navigate).toHaveBeenCalledWith(
-      ["aota/game"],
-      { queryParams: { weatherPreview: "all", weatherZones: "1" } }
-    );
   });
 
   it("does not register explicit local previews with the server and keeps their selected AI difficulty", async () => {

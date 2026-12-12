@@ -1,10 +1,20 @@
-import { weatherEventStrength, weatherProfiles, weatherRegionWeight } from "./weather-profile";
+import { type WeatherRegion, weatherEventStrength, weatherRegionWeight } from "./weather-profile";
 
 describe("regional weather", () => {
-  const [snow, west, south, dunes] = weatherProfiles["MapRiverCrossing"]!;
+  const region: WeatherRegion = {
+    id: "weather-test",
+    polygon: [
+      [0, 0],
+      [200, 0],
+      [200, 200],
+      [0, 200]
+    ],
+    blendPixels: 40,
+    outlineColor: 0xffffff,
+    event: { kind: "blizzard", intensity: 1, windowSeconds: 360, durationSeconds: [30, 55] }
+  };
 
   it("places the event inside its window and reconstructs its intensity directly", () => {
-    const region = snow!;
     const strength = (second: number) => weatherEventStrength(region, "river-52", second);
     const values = Array.from({ length: 360 }, (_, second) => strength(second));
     const first = values.findIndex((value) => value > 0);
@@ -19,18 +29,22 @@ describe("regional weather", () => {
     expect(strength(360)).toBe(0);
   });
 
-  it("offsets schedules for green pockets within the same match", () => {
-    const values = (region: typeof west) =>
-      Array.from({ length: 300 }, (_, second) => weatherEventStrength(region!, "river-52", second));
-    expect(values(west)).not.toEqual(values(south));
+  it("supports short authored events", () => {
+    const short = { ...region, event: { ...region.event, windowSeconds: 8, durationSeconds: [6, 6] as const } };
+    expect(weatherEventStrength(short, "test", 0)).toBe(0);
+    expect(weatherEventStrength(short, "test", 4)).toBe(1);
+    expect(weatherEventStrength(short, "test", 8)).toBe(0);
   });
 
-  it("places baseline climates in their map regions and fades across an edge", () => {
-    expect(weatherRegionWeight(snow!, 45, 7)).toBe(1);
-    expect(weatherRegionWeight(west!, 4, 25)).toBe(1);
-    expect(weatherRegionWeight(south!, 41, 40)).toBe(1);
-    expect(weatherRegionWeight(dunes!, 22, 23)).toBe(1);
-    expect(weatherRegionWeight(west!, 45, 7)).toBe(0);
-    expect(weatherRegionWeight(snow!, 45, -4)).toBe(0.5);
+  it("offsets schedules for different areas within the same match", () => {
+    const values = (area: WeatherRegion) =>
+      Array.from({ length: 360 }, (_, second) => weatherEventStrength(area, "river-52", second));
+    expect(values(region)).not.toEqual(values({ ...region, id: "other-area" }));
+  });
+
+  it("fades across the edge of the authored polygon", () => {
+    expect(weatherRegionWeight(region, 100, 100)).toBe(1);
+    expect(weatherRegionWeight(region, 100, -20)).toBe(0);
+    expect(weatherRegionWeight(region, 100, 0)).toBe(0.5);
   });
 });

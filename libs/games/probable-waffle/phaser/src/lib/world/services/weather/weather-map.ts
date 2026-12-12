@@ -26,7 +26,7 @@ export class WeatherMap {
       row.map((tile, x) => {
         let remaining = 1;
         const weights = regions.map((region) => {
-          const weight = weatherRegionWeight(region, x, y) * remaining;
+          const weight = weatherRegionWeight(region, this.worldX(x, y), this.worldY(x, y)) * remaining;
           remaining -= weight;
           return weight;
         });
@@ -45,11 +45,11 @@ export class WeatherMap {
   }
 
   tileX(x: number, y: number): number {
-    return Math.round(((x - this.originX) / this.halfWidth + (y - this.originY) / this.halfHeight) / 2);
+    return Math.round(this.fractionalTileX(x, y));
   }
 
   tileY(x: number, y: number): number {
-    return Math.round(((y - this.originY) / this.halfHeight - (x - this.originX) / this.halfWidth) / 2);
+    return Math.round(this.fractionalTileY(x, y));
   }
 
   worldX(x: number, y: number): number {
@@ -62,5 +62,28 @@ export class WeatherMap {
 
   cellAt(x: number, y: number): WeatherCell | undefined {
     return this.cells[this.tileY(x, y)]?.[this.tileX(x, y)];
+  }
+
+  /** Moving particles interpolate neighboring cells so crossing a tile edge cannot flash their opacity. */
+  regionWeightAt(x: number, y: number, region: number): number {
+    const tx = this.fractionalTileX(x, y);
+    const ty = this.fractionalTileY(x, y);
+    const column = Math.floor(tx);
+    const row = Math.floor(ty);
+    const u = tx - column;
+    const v = ty - row;
+    const top = this.cells[row];
+    const bottom = this.cells[row + 1];
+    const a = (top?.[column]?.weights[region] ?? 0) * (1 - u) + (top?.[column + 1]?.weights[region] ?? 0) * u;
+    const b = (bottom?.[column]?.weights[region] ?? 0) * (1 - u) + (bottom?.[column + 1]?.weights[region] ?? 0) * u;
+    return a * (1 - v) + b * v;
+  }
+
+  private fractionalTileX(x: number, y: number): number {
+    return ((x - this.originX) / this.halfWidth + (y - this.originY) / this.halfHeight) / 2;
+  }
+
+  private fractionalTileY(x: number, y: number): number {
+    return ((y - this.originY) / this.halfHeight - (x - this.originX) / this.halfWidth) / 2;
   }
 }

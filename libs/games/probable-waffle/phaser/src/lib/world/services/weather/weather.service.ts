@@ -1,38 +1,37 @@
 import Phaser from "phaser";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { GameOptionsService } from "../../../core/game-options.service";
-import { GameSettings, type WeatherQuality } from "../../../core/gameSettings";
+import { GameSettings, type WeatherPreview, type WeatherQuality } from "../../../core/gameSettings";
 import InfantryInn from "../../../prefabs/buildings/skaduwee/InfantryInn";
 import type GameProbableWaffleScene from "../../scenes/GameProbableWaffleScene";
-import type { FogOfWarComponent } from "../../tilemap/fog-of-war.component";
-import { getSceneExternalComponent } from "../scene-component-helpers";
-import type { SimulationTickService } from "../simulation-tick.service";
+import { FogOfWarComponent } from "../../tilemap/fog-of-war.component";
+import { getSceneComponent, getSceneExternalComponent, getSceneService } from "../scene-component-helpers";
+import { SimulationTickService } from "../simulation-tick.service";
 import { WeatherMap } from "./weather-map";
 import { WeatherParticles } from "./weather-particles";
-import { type WeatherKind, type WeatherRegion, weatherEventStrength, weatherProfiles } from "./weather-profile";
+import { type WeatherRegion, weatherEventStrength } from "./weather-profile";
+import { TilemapComponent } from "../../tilemap/tilemap.component";
+import { emitWeatherAir } from "./weather-air";
+import { readWeatherAreas } from "./weather-areas";
+import { emitWeatherHaze } from "./weather-haze";
+import { emitWeatherImpact } from "./weather-impact";
+import { emitWeatherRoofDrip } from "./weather-roof-drip";
+import type { WeatherSample } from "./weather-sample";
 import { WeatherVegetation } from "./weather-vegetation";
 
-type WeatherSample = { kind: WeatherKind; intensity: number; zoneOpacity: (x: number, y: number) => number };
 type RegionWeather = { baseline?: WeatherSample; event: WeatherSample; runoffStrength: number };
 
 /** Samples regional weather from the match clock. Only the local scene owns the particles. */
 export class WeatherService {
-  static attach(
-    scene: GameProbableWaffleScene,
-    clock: SimulationTickService,
-    fog: FogOfWarComponent,
-    mapObjects: readonly Phaser.GameObjects.GameObject[]
-  ): void {
-    const regions = weatherProfiles[scene.sys.settings.key];
-    if (regions) new WeatherService(scene, regions, clock, fog, mapObjects);
-  }
-
   private readonly map: WeatherMap;
+  private readonly regions: readonly WeatherRegion[];
+  private readonly clock: SimulationTickService;
+  private readonly fog: FogOfWarComponent;
   private readonly particles: WeatherParticles;
   private readonly vegetation: WeatherVegetation;
   private readonly states: RegionWeather[];
   private readonly seed: string;
-  private readonly preview: string | null;
+  private preview: WeatherPreview = "scheduled";
   private readonly roofObjects: InfantryInn[] = [];
   private readonly optionsSubscription;
   private debug?: Phaser.GameObjects.Graphics;
@@ -44,38 +43,45 @@ export class WeatherService {
   private hazeCredit = 0;
   private startBudget = true;
 
-  private constructor(
-    private readonly scene: GameProbableWaffleScene,
-    private readonly regions: readonly WeatherRegion[],
-    private readonly clock: SimulationTickService,
-    private readonly fog: FogOfWarComponent,
-    mapObjects: readonly Phaser.GameObjects.GameObject[]
-  ) {
+  constructor(private readonly scene: GameProbableWaffleScene) {
+    this.clock = getSceneService(scene, SimulationTickService)!;
+    this.fog = getSceneComponent(scene, FogOfWarComponent)!;
+    const tilemap = getSceneComponent(scene, TilemapComponent)!.tilemap;
+    const mapObjects = scene.children.getChildren();
     this.seed = `${scene.sys.settings.key}/${scene.sys.game.config.seed?.[0] ?? "weather"}`;
-    const debugParams = environment.production ? undefined : new URLSearchParams(location.search);
-    this.preview = debugParams?.get("weatherPreview") ?? null;
-    this.map = new WeatherMap(scene.tilemap, regions);
+    this.regions = readWeatherAreas(mapObjects);
+    this.map = new WeatherMap(tilemap, this.regions);
     this.particles = new WeatherParticles(scene);
     this.vegetation = new WeatherVegetation();
-    this.states = regions.map((region, index) => {
-      const zoneOpacity = (x: number, y: number) => Math.min(1, (this.map.cellAt(x, y)?.weights[index] ?? 0) * 2);
+    this.states = this.regions.map((region, index) => {
+      const zoneOpacity = (x: number, y: number) => this.map.regionWeightAt(x, y, index);
       return {
         baseline: region.baseline && { ...region.baseline, zoneOpacity },
         event: { kind: region.event.kind, intensity: 0, zoneOpacity },
         runoffStrength: 0
       };
     });
-    this.setQuality(GameSettings.loadFromLocalStorage().weatherQuality);
+    this.applyOptions(GameSettings.loadFromLocalStorage());
     const options = getSceneExternalComponent(scene, GameOptionsService);
     this.optionsSubscription = options?.optionsChanged().subscribe((change) => {
-      if (change.type === "game") this.setQuality((change.payload as GameSettings).weatherQuality);
+      if (change.type === "game") this.applyOptions(change.payload as GameSettings);
     });
     for (const object of mapObjects) this.onAdded(object);
-    if (debugParams?.has("weatherZones")) this.drawRegions();
     scene.events.on(Phaser.Scenes.Events.ADDED_TO_SCENE, this.onAdded, this);
     scene.events.on(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.onRemoved, this);
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+  }
+
+  private applyOptions(settings: GameSettings): void {
+    this.setQuality(settings.weatherQuality);
+    const preview = environment.production ? "scheduled" : settings.weatherPreview;
+    if (this.preview === preview) return;
+    this.preview = preview;
+    this.nextClimateUpdate = 0;
+    this.debug?.destroy();
+    this.debug = undefined;
+    if (preview === "zones" || preview === "peak-and-zones") this.drawRegions();
   }
 
   private setQuality(quality: WeatherQuality): void {
@@ -108,7 +114,7 @@ export class WeatherService {
       this.refreshWeather(time);
       this.vegetation.update(view, time, (x, y) => this.wind(time, x, y));
     }
-    if (delta <= 0 && !this.startBudget) return;
+    if (!this.regions.length || (delta <= 0 && !this.startBudget)) return;
     this.particles.advance(delta, view);
     this.emitWeather(view, time, delta);
   }
@@ -116,16 +122,14 @@ export class WeatherService {
   private refreshWeather(time: number): void {
     this.regions.forEach((region, index) => {
       const state = this.states[index]!;
-      const forced = this.preview === region.id || this.preview === "all";
+      const forced = this.preview === "peak" || this.preview === "peak-and-zones";
       const strength = forced ? 1 : weatherEventStrength(region, this.seed, time);
-      state.event.intensity = strength;
+      state.event.intensity = strength * region.event.intensity;
       if (state.baseline) state.baseline.intensity = region.baseline!.intensity * (1 - strength);
       // The ramp itself is derived from match time, so runoff also reconstructs after a seek.
       state.runoffStrength =
         region.event.kind === "rain"
-          ? forced
-            ? 1
-            : weatherEventStrength(region, this.seed, Math.max(0, time - 8))
+          ? (forced ? 1 : weatherEventStrength(region, this.seed, Math.max(0, time - 8))) * region.event.intensity
           : 0;
     });
   }
@@ -144,17 +148,20 @@ export class WeatherService {
       const x = view.left - 24 + Math.random() * (view.width + 48);
       const y = view.top - 24 + Math.random() * (view.height + 168);
       const sample = this.sample(x, y);
-      if (sample) this.emitAir(sample, x, y, this.wind(time, x, y), full);
+      if (sample) emitWeatherAir(this.particles, sample, x, y, this.wind(time, x, y), full, this.onImpact);
     }
     this.hazeCredit += delta * (full ? 14 : 4);
     if (this.hazeCredit >= 1) {
       this.hazeCredit %= 1;
-      this.emitHaze(view, time);
+      const x = view.left + Math.random() * view.width;
+      const y = view.top + Math.random() * view.height;
+      const sample = this.sample(x, y);
+      if (sample) emitWeatherHaze(this.particles, sample, x, y, this.wind(time, x, y));
     }
     this.roofCredit += delta * (full ? 7 : 3);
     if (this.roofCredit >= 1) {
       this.roofCredit %= 1;
-      this.emitRoofDrip(view);
+      this.sampleRoofDrip(view);
     }
   }
 
@@ -189,100 +196,16 @@ export class WeatherService {
     return (0.65 + gust * 1.65) * Math.sin(time * 0.7 - x * 0.002 - y * 0.001) + 0.45 + gust * 0.7;
   }
 
-  private emitAir(sample: WeatherSample, x: number, y: number, wind: number, full: boolean): void {
-    if (sample.kind === "rain") {
-      const near = full && Math.random() < 0.3;
-      const lifespan = (near ? 0.18 : 0.26) + Math.random() * 0.12;
-      const vx = wind * 72;
-      const vy = near ? 580 : 410;
-      this.particles.spawn("air", {
-        frame: "rain",
-        x: x - vx * lifespan,
-        y: y - vy * lifespan,
-        vx,
-        vy,
-        lifespan,
-        rotation: -Math.atan2(vx, vy),
-        scale: near ? 1.08 : 0.68,
-        alpha: near ? 0.53 : 0.32,
-        onLand: Math.random() < (full ? 0.32 : 0.18) ? this.emitImpact : undefined
-      });
-      return;
-    }
-    const blizzard = sample.kind === "blizzard";
-    const dust = sample.kind === "sandstorm";
-    const ash = sample.kind === "ash";
-    const lifespan = 0.9 + Math.random() * 1.45;
-    const vx = wind * (blizzard || dust ? 37 : 12) + (dust ? 44 : 0);
-    const vy = ash ? -12 : dust ? 4 : blizzard ? 36 : 22;
-    this.particles.spawn("air", {
-      frame: ash ? (Math.random() < 0.09 ? "ember" : "ash") : dust ? "grit" : "flake",
-      x: x - vx * lifespan * 0.5,
-      y: y - vy * lifespan * 0.5,
-      vx,
-      vy,
-      lifespan,
-      alpha: dust ? 0.4 : 0.57,
-      scale: 0.42 + Math.random() * (full ? 0.68 : 0.38),
-      sway: dust ? 1 : 5 + Math.random() * 6,
-      zoneOpacity: sample.zoneOpacity
-    });
-  }
-
-  private emitImpact = (x: number, y: number): void => {
-    const surface = this.map.cellAt(x, y)?.surface;
-    if (!surface || !this.isRevealed(x, y)) return;
-    const water = surface === "water";
-    this.particles.spawn("surface", {
-      frame: water ? "ring" : "splash",
-      x,
-      y,
-      lifespan: water ? 0.43 + Math.random() * 0.22 : 0.16,
-      alpha: water ? 0.59 : 0.46,
-      scale: water ? 0.27 : 0.6,
-      endScale: water ? 0.72 : 0.84,
-      isVisible: () => this.isRevealed(x, y)
-    });
+  private onImpact = (x: number, y: number): void => {
+    emitWeatherImpact(this.particles, x, y, this.map.cellAt(x, y)?.surface, () => this.isRevealed(x, y));
   };
 
-  private emitHaze(view: Phaser.Geom.Rectangle, time: number): void {
-    const x = view.left + Math.random() * view.width;
-    const y = view.top + Math.random() * view.height;
-    const sample = this.sample(x, y);
-    if (!sample || (sample.kind !== "blizzard" && sample.kind !== "sandstorm") || sample.intensity < 0.3) return;
-    const dust = sample.kind === "sandstorm";
-    this.particles.spawn("haze", {
-      frame: "haze",
-      x,
-      y,
-      vx: (dust ? 24 : 12) + this.wind(time, x, y) * 9,
-      vy: -4,
-      lifespan: 1.5 + Math.random() * 0.8,
-      alpha: dust ? 0.34 : 0.2,
-      scale: 5 + Math.random() * 3,
-      tint: dust ? 0xb77b44 : 0xc5d7e3,
-      zoneOpacity: sample.zoneOpacity
-    });
-  }
-
-  private emitRoofDrip(view: Phaser.Geom.Rectangle): void {
+  private sampleRoofDrip(view: Phaser.Geom.Rectangle): void {
     const building = this.roofObjects[Math.floor(Math.random() * this.roofObjects.length)];
     if (!building || !view.contains(building.x, building.y) || !this.roofVisible(building)) return;
     const weights = this.map.cellAt(building.x, building.y)?.weights;
     if (!weights || !weights.some((weight, index) => weight * this.states[index]!.runoffStrength > 0.4)) return;
-    // Eave positions are authored for the Infantry Inn silhouette, relative to its prefab origin.
-    const x = building.x + (Math.random() < 0.5 ? -35 : 22) * building.scaleX;
-    const y = building.y - 47 * building.scaleY;
-    this.particles.spawn("air", {
-      frame: "rain",
-      x,
-      y,
-      vy: 115,
-      lifespan: 0.28,
-      scale: 0.47,
-      alpha: 0.7,
-      isVisible: () => this.roofVisible(building)
-    });
+    emitWeatherRoofDrip(this.particles, building, () => this.roofVisible(building));
   }
 
   private roofVisible(building: InfantryInn): boolean {
@@ -311,14 +234,10 @@ export class WeatherService {
 
   private drawRegions(): void {
     this.debug = this.scene.add.graphics().setDepth(1_000_002);
-    const colors = [0x9de8ff, 0x31aaff, 0xb066ff, 0xffc75c];
-    this.regions.forEach((region, index) => {
-      if (!region.polygon) return;
-      const points = region.polygon.map(
-        ([x, y]) => new Phaser.Math.Vector2(this.map.worldX(x, y), this.map.worldY(x, y))
-      );
-      this.debug!.lineStyle(3, colors[index % colors.length]!, 0.8).strokePoints(points, true);
-    });
+    for (const region of this.regions) {
+      const points = region.polygon.map(([x, y]) => new Phaser.Math.Vector2(x, y));
+      this.debug.lineStyle(3, region.outlineColor, 0.8).strokePoints(points, true);
+    }
   }
 
   private destroy(): void {
