@@ -30,6 +30,56 @@ import { MedusaAnimationTypes } from "../../../prefabs/characters/mobs/medusa/an
 import { FlowerMonsterAnimationTypes } from "../../../prefabs/characters/mobs/flower_monster/anims-flower_monster";
 import { SandWormAnimationTypes } from "../../../prefabs/characters/mobs/sand_worm/anims-sand_worm";
 
+import {
+  ballistaFireSounds,
+  ballistaLoadSounds,
+  cannonFireSounds,
+  cannonReloadSounds,
+  catapultFireSounds,
+  catapultReloadSounds,
+  impactFleshSounds,
+  impactMetalSounds,
+  impactStoneSounds,
+  impactWoodSounds
+} from "../../../sfx/siege-engine-sfx";
+import type { AttackData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/attack-data";
+
+const catapultRock = {
+  weaponType: WeaponType.CatapultRock,
+  canTargetAir: false,
+  projectile: {
+    type: ProjectileType.CatapultRockProjectile,
+    speed: 420,
+    orientation: {
+      randomizeOrientation: true,
+      pointingOrientation: 0
+    },
+    impactAnimation: {
+      anims: EffectsAnims.debrisAnimations
+    },
+    trajectoryType: "parabolic" as const,
+    parabolicPeakHeight: 160
+  },
+  damage: 45,
+  damageType: DamageType.Physical,
+  cooldown: 4000,
+  range: 9,
+  minRange: 3,
+  highGroundRangeBonus: 2,
+  animationType: AnimationType.Shoot,
+  sounds: {
+    preparing: catapultReloadSounds,
+    fire: catapultFireSounds,
+    hit: impactFleshSounds,
+    hitStructural: impactStoneSounds,
+    hitArmored: impactMetalSounds
+  },
+  delays: {
+    fire: 450,
+    hit: 0
+  }
+} satisfies AttackData;
+
 export const weaponDefinitions = {
   [WeaponType.TivaraSlingshot]: {
     weaponType: WeaponType.TivaraSlingshot,
@@ -1037,39 +1087,16 @@ export const weaponDefinitions = {
       hit: 0
     }
   },
-  [WeaponType.CatapultRock]: {
-    weaponType: WeaponType.CatapultRock,
-    canTargetAir: false,
-    projectile: {
-      type: ProjectileType.CatapultRockProjectile,
-      speed: 420,
-      orientation: {
-        randomizeOrientation: true,
-        pointingOrientation: 0
-      },
-      impactAnimation: {
-        anims: EffectsAnims.debrisAnimations
-      },
-      trajectoryType: "parabolic" as const,
-      parabolicPeakHeight: 160
-    },
-    damage: 45,
-    damageType: DamageType.Physical,
-    cooldown: 4000,
-    range: 9,
-    minRange: 3,
-    highGroundRangeBonus: 2,
-    animationType: AnimationType.Shoot,
-    sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
-    },
-    delays: {
-      fire: 450,
-      hit: 0
-    }
-  },
+  [WeaponType.CatapultRock]: catapultRock,
+  [WeaponType.HeavyCatapultRock]: {
+    ...catapultRock,
+    weaponType: WeaponType.HeavyCatapultRock,
+    projectile: { ...catapultRock.projectile, type: ProjectileType.HeavyCatapultRockProjectile },
+    damage: 75,
+    cooldown: 6000,
+    range: 12,
+    minRange: 4
+  } satisfies AttackData,
   [WeaponType.BallistaBolt]: {
     weaponType: WeaponType.BallistaBolt,
     canTargetAir: true,
@@ -1092,9 +1119,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: ballistaLoadSounds,
+      fire: ballistaFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactWoodSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 300,
@@ -1130,9 +1159,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: cannonReloadSounds,
+      fire: cannonFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactStoneSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 400,

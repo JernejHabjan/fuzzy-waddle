@@ -1,0 +1,43 @@
+{
+    "id": "4a86e4f4-b189-4ff4-8e6e-6970110ab664",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "203b3fa7-9030-4f0e-8197-a6bcf203c942",
+            "label": "AutumnTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 33.164849362052124,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Autumn_tree1.png"
+            },
+            "x": 63,
+            "y": 91.68690973269904,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7188039822867112
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}
