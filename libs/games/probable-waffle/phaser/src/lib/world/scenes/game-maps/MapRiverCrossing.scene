@@ -1994,151 +1994,88 @@
             "id": "be1ab8d6-a3b5-4e18-add4-38062dd2c89d",
             "unlock": [
                 "x",
-                "y",
-                "originY"
+                "y"
             ],
             "label": "rockPiles6",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1088,
-            "y": 1040,
-            "originY": 0.5
+            "y": 1040
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "3e435e34-715a-46ae-aa7e-39605d7ab7cb",
             "unlock": [
                 "x",
-                "y",
-                "originY",
-                "texture"
+                "y"
             ],
             "label": "rockPiles1",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1176,
-            "y": 992,
-            "originY": 0.5,
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1_snow_covered.png"
-            }
+            "y": 992
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "7de62e04-debf-4a8b-a8df-06d56a9ce111",
             "unlock": [
                 "x",
-                "y",
-                "originY"
+                "y"
             ],
             "label": "rockPiles1_1",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1128,
-            "y": 1016,
-            "originY": 0.5
+            "y": 1016
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f31",
             "id": "5d77abc6-2a19-4fd7-bbe8-71e28fa9a860",
             "unlock": [
                 "x",
-                "y",
-                "originY"
+                "y"
             ],
             "label": "rockPiles2_1",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1064,
-            "y": 1024,
-            "originY": 0.5
+            "y": 1024
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f32",
             "id": "24d211ea-762d-4b46-8e67-fd8ac857c470",
             "unlock": [
                 "x",
-                "y",
-                "originY"
+                "y"
             ],
             "label": "rockPiles3_1",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1144,
-            "y": 976,
-            "originY": 0.5
+            "y": 976
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f34",
             "id": "9b6135ad-e0b8-40b4-8638-2eec42a5da92",
             "unlock": [
                 "x",
-                "y",
-                "originY"
+                "y"
             ],
             "label": "rockPiles5_1",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1208,
-            "y": 976,
-            "originY": 0.5
+            "y": 976
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f35",
             "id": "a21c28d1-639d-48e4-bc67-5a3517db4cea",
             "unlock": [
                 "x",
-                "y",
-                "originY",
-                "texture"
+                "y"
             ],
             "label": "rockPiles6_1",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1184,
-            "y": 960,
-            "originY": 0.5,
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/6_snow_covered.png"
-            }
+            "y": 960
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "f8aed425-ff9a-40f5-928d-88d1891f180b",
             "unlock": [
                 "x",
-                "y",
-                "originY",
-                "texture"
+                "y"
             ],
             "label": "rockPiles1_2",
-            "components": [
-                "EditorDecoration"
-            ],
-            "EditorDecoration.keepCollider": true,
             "x": 1096,
-            "y": 968,
-            "originY": 0.5,
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1_snow_covered.png"
-            }
+            "y": 968
         },
         {
             "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f47",

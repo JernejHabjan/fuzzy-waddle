@@ -838,42 +838,34 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // rockPiles6
     const rockPiles6 = new RockPiles6(this, 1088, 1040);
     this.add.existing(rockPiles6);
-    rockPiles6.setOrigin(0.5, 0.5);
 
     // rockPiles1
-    const rockPiles1 = new RockPiles1(this, 1176, 992, "outside", "nature/rock_piles/1_snow_covered.png");
+    const rockPiles1 = new RockPiles1(this, 1176, 992);
     this.add.existing(rockPiles1);
-    rockPiles1.setOrigin(0.5, 0.5);
 
     // rockPiles1_1
     const rockPiles1_1 = new RockPiles1(this, 1128, 1016);
     this.add.existing(rockPiles1_1);
-    rockPiles1_1.setOrigin(0.5, 0.5);
 
     // rockPiles2_1
     const rockPiles2_1 = new RockPiles2(this, 1064, 1024);
     this.add.existing(rockPiles2_1);
-    rockPiles2_1.setOrigin(0.5, 0.5);
 
     // rockPiles3_1
     const rockPiles3_1 = new RockPiles3(this, 1144, 976);
     this.add.existing(rockPiles3_1);
-    rockPiles3_1.setOrigin(0.5, 0.5);
 
     // rockPiles5_1
     const rockPiles5_1 = new RockPiles5(this, 1208, 976);
     this.add.existing(rockPiles5_1);
-    rockPiles5_1.setOrigin(0.5, 0.5);
 
     // rockPiles6_1
-    const rockPiles6_1 = new RockPiles6(this, 1184, 960, "outside", "nature/rock_piles/6_snow_covered.png");
+    const rockPiles6_1 = new RockPiles6(this, 1184, 960);
     this.add.existing(rockPiles6_1);
-    rockPiles6_1.setOrigin(0.5, 0.5);
 
     // rockPiles1_2
-    const rockPiles1_2 = new RockPiles1(this, 1096, 968, "outside", "nature/rock_piles/1_snow_covered.png");
+    const rockPiles1_2 = new RockPiles1(this, 1096, 968);
     this.add.existing(rockPiles1_2);
-    rockPiles1_2.setOrigin(0.5, 0.5);
 
     // tree7_1
     const tree7_1 = new Tree7(this, 1256, 928);
@@ -2369,38 +2361,6 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
 
     // treeTrunk_2 (components)
     new EditorDecoration(treeTrunk_2);
-
-    // rockPiles6 (components)
-    const rockPiles6EditorDecoration = new EditorDecoration(rockPiles6);
-    rockPiles6EditorDecoration.keepCollider = true;
-
-    // rockPiles1 (components)
-    const rockPiles1EditorDecoration = new EditorDecoration(rockPiles1);
-    rockPiles1EditorDecoration.keepCollider = true;
-
-    // rockPiles1_1 (components)
-    const rockPiles1_1EditorDecoration = new EditorDecoration(rockPiles1_1);
-    rockPiles1_1EditorDecoration.keepCollider = true;
-
-    // rockPiles2_1 (components)
-    const rockPiles2_1EditorDecoration = new EditorDecoration(rockPiles2_1);
-    rockPiles2_1EditorDecoration.keepCollider = true;
-
-    // rockPiles3_1 (components)
-    const rockPiles3_1EditorDecoration = new EditorDecoration(rockPiles3_1);
-    rockPiles3_1EditorDecoration.keepCollider = true;
-
-    // rockPiles5_1 (components)
-    const rockPiles5_1EditorDecoration = new EditorDecoration(rockPiles5_1);
-    rockPiles5_1EditorDecoration.keepCollider = true;
-
-    // rockPiles6_1 (components)
-    const rockPiles6_1EditorDecoration = new EditorDecoration(rockPiles6_1);
-    rockPiles6_1EditorDecoration.keepCollider = true;
-
-    // rockPiles1_2 (components)
-    const rockPiles1_2EditorDecoration = new EditorDecoration(rockPiles1_2);
-    rockPiles1_2EditorDecoration.keepCollider = true;
 
     // tree7_1 (components)
     new EditorDecoration(tree7_1);

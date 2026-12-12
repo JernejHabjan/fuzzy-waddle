@@ -144,21 +144,7 @@
             "baseClass": "",
             "gameObjectType": "Phaser.GameObjects.GameObject",
             "generateGameObjectField": false,
-            "properties": [
-                {
-                    "name": "keepCollider",
-                    "label": "Keep Collider",
-                    "tooltip": "Keep the prefab's collider for ground navigation",
-                    "defValue": false,
-                    "customDefinition": false,
-                    "editorOnly": false,
-                    "deprecated": false,
-                    "type": {
-                        "id": "boolean",
-                        "isArray": false
-                    }
-                }
-            ],
+            "properties": [],
             "constraints": [],
             "constraintsCondition": "all"
         }
