@@ -104,6 +104,7 @@ import ForestWendigo from "../prefabs/characters/mobs/forest_wendigo/ForestWendi
 import SnowWendigo from "../prefabs/characters/mobs/snow_wendigo/SnowWendigo";
 import VikingBoat from "../prefabs/characters/shared/VikingBoat/VikingBoat";
 import CommonBoat from "../prefabs/characters/shared/CommonBoat/CommonBoat";
+import RemosCatapult from "../prefabs/characters/shared/RemosCatapult/RemosCatapult";
 import Catapult from "../prefabs/characters/shared/Catapult/Catapult";
 import Ballista from "../prefabs/characters/shared/Ballista/Ballista";
 import Cannon from "../prefabs/characters/shared/Cannon/Cannon";
@@ -179,6 +180,7 @@ const general: ActorMap = {
   [ObjectNames.VikingBoat]: VikingBoat,
   [ObjectNames.CommonBoat]: CommonBoat,
   [ObjectNames.Catapult]: Catapult,
+  [ObjectNames.RemosCatapult]: RemosCatapult,
   [ObjectNames.Ballista]: Ballista,
   [ObjectNames.Cannon]: Cannon
 };

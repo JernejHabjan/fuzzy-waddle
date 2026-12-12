@@ -1,0 +1,37 @@
+{
+    "id": "2fcefdb0-9cbf-48fe-9cf6-1882d5a0fb55",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "99edf5e8-fe10-4749-8159-505cd2bf828f",
+            "label": "LemonTree",
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/lemon_tree/0.png"
+            },
+            "x": 48,
+            "y": 80,
+            "originY": 0.94
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

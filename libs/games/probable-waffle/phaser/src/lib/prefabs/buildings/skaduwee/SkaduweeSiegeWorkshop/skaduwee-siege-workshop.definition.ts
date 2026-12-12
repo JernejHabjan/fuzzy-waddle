@@ -1,4 +1,4 @@
-import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResearchType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
@@ -28,7 +28,11 @@ export const skaduweeSiegeWorkshopDefinition = {
     info: {
       name: "Ironfrost Siegeworks",
       description: "A timber-and-slate foundry where Skaduwee artificers forge heavy siege machinery.",
-      tooltipDescription: ["Builds heavy siege engines","Produces Catapults, Ballistae, and Cannons","Requires Infantry Inn"],
+      tooltipDescription: [
+        "Builds heavy siege engines",
+        "Produces Catapults, Ballistae, and Cannons",
+        "Requires Infantry Inn"
+      ],
       smallImage: {
         key: "factions",
         frame: "buildings/skaduwee/workshop/skaduwee-siege-workshop3.png",
@@ -52,8 +56,16 @@ export const skaduweeSiegeWorkshopDefinition = {
     buildingPrerequisites: {
       requiresAnyOf: [ObjectNames.InfantryInn]
     },
+    research: {
+      availableResearch: [ResearchType.CatapultUpgradeLevel2, ResearchType.BallistaUpgradeLevel2]
+    },
     production: {
-      availableProduceActors: [ObjectNames.Catapult, ObjectNames.Ballista, ObjectNames.Cannon]
+      availableProduceActors: [
+        ObjectNames.Catapult,
+        ObjectNames.Ballista,
+        ObjectNames.Cannon,
+        ObjectNames.RemosCatapult
+      ]
     },
     queue: {
       queueCount: 1,

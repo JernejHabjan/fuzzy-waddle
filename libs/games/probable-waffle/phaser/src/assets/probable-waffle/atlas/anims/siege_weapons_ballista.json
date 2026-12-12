@@ -863,6 +863,350 @@
             "skipMissedFrames": true,
             "repeat": -1,
             "randomFrame": false
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/e",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/e/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/e/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/e/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/e/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/e/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/e/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/n",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/n/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/n/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/n/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/n/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/n/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/n/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/ne",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/ne/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/ne/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/ne/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/ne/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/ne/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/ne/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/nw",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/nw/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/nw/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/nw/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/nw/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/nw/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/nw/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/s",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/s/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/s/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/s/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/s/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/s/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/s/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/se",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/se/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/se/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/se/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/se/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/se/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/se/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/sw",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/sw/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/sw/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/sw/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/sw/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/sw/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/sw/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/attack/w",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/w/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/w/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/w/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/w/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/w/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/attack/w/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/e",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/e",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/e/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/n",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/n",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/n/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/ne",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/ne",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/ne/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/nw",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/nw",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/nw/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/s",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/s",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/s/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/se",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/se",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/se/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/sw",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/sw",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/sw/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/idle/w",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/ballista/level2/move/w",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/0.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/1.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/2.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/3.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/4.png"},
+                {"key": "siege_weapons_ballista", "frame": "level2/move/w/5.png"}
+            ]
         }
     ],
     "meta": {

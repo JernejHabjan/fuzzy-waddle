@@ -1,0 +1,37 @@
+{
+    "id": "4d1e7b31-2bcd-489c-a63d-e1249f1bc45e",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "4fe5bd3e-9bfd-41fe-aaf6-798449f2ee00",
+            "label": "FloweringTree",
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Flower_tree1.png"
+            },
+            "x": 48,
+            "y": 80,
+            "originY": 0.94
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

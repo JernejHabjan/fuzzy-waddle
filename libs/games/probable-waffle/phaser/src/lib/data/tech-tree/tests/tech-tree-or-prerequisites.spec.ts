@@ -1,4 +1,4 @@
-import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { TechTreeService } from "../tech-tree.service";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
 
@@ -35,12 +35,14 @@ describe("TechTree OR-prerequisites", () => {
 
   it("DOMAIN-02 reads ship production from each faction dock rather than its main building", () => {
     for (const dock of [ObjectNames.TivaraDock, ObjectNames.SkaduweeDock]) {
-      expect(getPwActorDefinition(dock, 1)?.components.production?.availableProduceActors).toEqual(
+      expect(getPwActorDefinition(dock, 1)?.components?.production?.availableProduceActors).toEqual(
         expect.arrayContaining([ObjectNames.CommonBoat, ObjectNames.VikingBoat])
       );
     }
     for (const main of [ObjectNames.Sandhold, ObjectNames.FrostForge]) {
-      expect(getPwActorDefinition(main, 1)?.components.production?.availableProduceActors).not.toContain(ObjectNames.VikingBoat);
+      expect(getPwActorDefinition(main, 1)?.components?.production?.availableProduceActors).not.toContain(
+        ObjectNames.VikingBoat
+      );
     }
   });
 
@@ -51,4 +53,29 @@ describe("TechTree OR-prerequisites", () => {
     expect(service.getPrerequisites(1, ObjectNames.Ballista).prereqs.objectNames).toEqual([]);
     expect(service.getPrerequisites(1, ObjectNames.Cannon).prereqs.objectNames).toEqual([]);
   });
+
+  it.each([ObjectNames.TivaraSiegeWorkshop, ObjectNames.SkaduweeSiegeWorkshop])(
+    "%s can produce the Remos Catapult and research both LPC siege upgrades",
+    (workshop) => {
+      const service = new TechTreeService();
+      const upgrades = [ResearchType.CatapultUpgradeLevel2, ResearchType.BallistaUpgradeLevel2];
+      service.registerActorUnlock(1, workshop);
+      expect(service.getPrerequisites(1, ObjectNames.RemosCatapult).prereqs.objectNames).toEqual([]);
+
+      const definition = getPwActorDefinition(workshop, 1);
+      expect(definition?.components?.production?.availableProduceActors).toContain(ObjectNames.RemosCatapult);
+      expect(definition?.components?.research?.availableResearch).toEqual(expect.arrayContaining(upgrades));
+      for (const research of upgrades) service.registerResearchComplete(1, research);
+
+      expect(service.getResearchedLevelForUnit(1, ObjectNames.Catapult)).toBe(2);
+      expect(service.getResearchedLevelForUnit(1, ObjectNames.Ballista)).toBe(2);
+      expect(service.getResearchedLevelForUnit(1, ObjectNames.RemosCatapult)).toBe(1);
+      expect(getPwActorDefinition(ObjectNames.Catapult, 2)?.components?.animatable?.animations).not.toEqual(
+        getPwActorDefinition(ObjectNames.Catapult, 1)?.components?.animatable?.animations
+      );
+      expect(getPwActorDefinition(ObjectNames.Ballista, 2)?.components?.animatable?.animations).not.toEqual(
+        getPwActorDefinition(ObjectNames.Ballista, 1)?.components?.animatable?.animations
+      );
+    }
+  );
 });

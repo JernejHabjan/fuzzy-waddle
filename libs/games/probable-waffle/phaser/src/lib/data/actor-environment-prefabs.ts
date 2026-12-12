@@ -42,6 +42,22 @@ import CursedLandTentaclePlant1 from "../prefabs/outside/environment/cursed_land
 import CursedLandTubularPlant1 from "../prefabs/outside/environment/cursed_land/CursedLandTubularPlant1";
 import CursedLandVeins1 from "../prefabs/outside/environment/cursed_land/CursedLandVeins1";
 import DesertCactus from "../prefabs/outside/environment/desert/DesertCactus";
+import CraftpixTree from "../prefabs/outside/foliage/trees/craftpix/CraftpixTree";
+import AutumnTree from "../prefabs/outside/foliage/trees/craftpix/AutumnTree";
+import BrokenTree from "../prefabs/outside/foliage/trees/craftpix/BrokenTree";
+import BurnedTree from "../prefabs/outside/foliage/trees/craftpix/BurnedTree";
+import CraftpixChristmasTree from "../prefabs/outside/foliage/trees/craftpix/CraftpixChristmasTree";
+import FloweringTree from "../prefabs/outside/foliage/trees/craftpix/FloweringTree";
+import CraftpixFruitTree from "../prefabs/outside/foliage/trees/craftpix/CraftpixFruitTree";
+import MossyTree from "../prefabs/outside/foliage/trees/craftpix/MossyTree";
+import CraftpixPalmTree from "../prefabs/outside/foliage/trees/craftpix/CraftpixPalmTree";
+import SnowyTree from "../prefabs/outside/foliage/trees/craftpix/SnowyTree";
+import SnowyChristmasTree from "../prefabs/outside/foliage/trees/craftpix/SnowyChristmasTree";
+import BananaTree from "../prefabs/outside/foliage/trees/craftpix/BananaTree";
+import CoconutTree from "../prefabs/outside/foliage/trees/craftpix/CoconutTree";
+import LemonTree from "../prefabs/outside/foliage/trees/craftpix/LemonTree";
+import PlumTree from "../prefabs/outside/foliage/trees/craftpix/PlumTree";
+import RedAppleTree from "../prefabs/outside/foliage/trees/craftpix/RedAppleTree";
 import DesertPalm from "../prefabs/outside/environment/desert/DesertPalm";
 import DesertSandstone from "../prefabs/outside/environment/desert/DesertSandstone";
 import DoorsLeft from "../prefabs/outside/architecture/blocks/DoorsLeft";
@@ -187,6 +203,22 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.CursedLandTubularPlant1]: CursedLandTubularPlant1,
   [ObjectNames.CursedLandVeins1]: CursedLandVeins1,
   [ObjectNames.DesertCactus]: DesertCactus,
+  [ObjectNames.CraftpixTree]: CraftpixTree,
+  [ObjectNames.AutumnTree]: AutumnTree,
+  [ObjectNames.BrokenTree]: BrokenTree,
+  [ObjectNames.BurnedTree]: BurnedTree,
+  [ObjectNames.CraftpixChristmasTree]: CraftpixChristmasTree,
+  [ObjectNames.FloweringTree]: FloweringTree,
+  [ObjectNames.CraftpixFruitTree]: CraftpixFruitTree,
+  [ObjectNames.MossyTree]: MossyTree,
+  [ObjectNames.CraftpixPalmTree]: CraftpixPalmTree,
+  [ObjectNames.SnowyTree]: SnowyTree,
+  [ObjectNames.SnowyChristmasTree]: SnowyChristmasTree,
+  [ObjectNames.BananaTree]: BananaTree,
+  [ObjectNames.CoconutTree]: CoconutTree,
+  [ObjectNames.LemonTree]: LemonTree,
+  [ObjectNames.PlumTree]: PlumTree,
+  [ObjectNames.RedAppleTree]: RedAppleTree,
   [ObjectNames.DesertPalm]: DesertPalm,
   [ObjectNames.DesertSandstone]: DesertSandstone,
   [ObjectNames.DoorsLeft]: DoorsLeft,

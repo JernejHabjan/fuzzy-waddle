@@ -1,0 +1,43 @@
+{
+    "id": "33a3639e-2782-4610-9d09-144266de5c1b",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "32b9415b-b19c-4b3d-916c-826e8a07bc5d",
+            "label": "remosCatapult",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 77,
+            "hitArea.y": 100,
+            "hitArea.radius": 36,
+            "texture": {
+                "key": "siege_weapons_remos_catapult",
+                "frame": "move/s/catapult_move_00000.png"
+            },
+            "x": 48,
+            "y": 48,
+            "scaleX": 0.55,
+            "scaleY": 0.55,
+            "originY": 0.75
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

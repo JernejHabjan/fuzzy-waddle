@@ -30,6 +30,20 @@ import { MedusaAnimationTypes } from "../../../prefabs/characters/mobs/medusa/an
 import { FlowerMonsterAnimationTypes } from "../../../prefabs/characters/mobs/flower_monster/anims-flower_monster";
 import { SandWormAnimationTypes } from "../../../prefabs/characters/mobs/sand_worm/anims-sand_worm";
 
+import {
+  ballistaFireSounds,
+  ballistaLoadSounds,
+  cannonFireSounds,
+  cannonReloadSounds,
+  catapultFireSounds,
+  catapultReloadSounds,
+  impactFleshSounds,
+  impactMetalSounds,
+  impactStoneSounds,
+  impactWoodSounds
+} from "../../../sfx/siege-engine-sfx";
+import type { AttackData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/attack-data";
+
 export const weaponDefinitions = {
   [WeaponType.TivaraSlingshot]: {
     weaponType: WeaponType.TivaraSlingshot,
@@ -1061,9 +1075,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 2,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: catapultReloadSounds,
+      fire: catapultFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactStoneSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 450,
@@ -1092,9 +1108,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: ballistaLoadSounds,
+      fire: ballistaFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactWoodSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 300,
@@ -1130,9 +1148,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: cannonReloadSounds,
+      fire: cannonFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactStoneSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 400,
@@ -1140,3 +1160,9 @@ export const weaponDefinitions = {
     }
   }
 };
+
+// The Remos engine shares catapult combat rules and supplies its own projectile art.
+export const remosCatapultWeapon = {
+  ...weaponDefinitions.CatapultRock,
+  projectile: { ...weaponDefinitions.CatapultRock.projectile, type: ProjectileType.RemosCatapultRockProjectile }
+} satisfies AttackData;
