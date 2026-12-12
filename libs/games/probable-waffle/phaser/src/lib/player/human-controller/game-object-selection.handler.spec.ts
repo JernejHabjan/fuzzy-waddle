@@ -30,7 +30,7 @@ describe("GameObjectSelectionHandler - Multi-select filtering", () => {
     it("should filter out enemy units when friendly units are present in selection", () => {
       const { getActorComponent } = require("../../data/actor-component");
       const { getSelectableSceneChildren, getCurrentPlayerNumber } = require("../../data/scene-data");
-      const { getGameObjectBounds } = require("../../data/game-object-helper");
+      const { getGameObjectVisualBounds } = require("../../data/game-object-helper");
 
       const currentPlayerNr = 1;
 
@@ -48,8 +48,8 @@ describe("GameObjectSelectionHandler - Multi-select filtering", () => {
       // Mock getSelectableSceneChildren to return both friendly and enemy units
       (getSelectableSceneChildren as jest.Mock).mockReturnValue([friendlyUnit1, friendlyUnit2, enemyUnit1, enemyUnit2]);
 
-      // Mock getGameObjectBounds to return bounds for all units
-      (getGameObjectBounds as jest.Mock).mockReturnValue({
+      // Mock getGameObjectVisualBounds to return bounds for all units
+      (getGameObjectVisualBounds as jest.Mock).mockReturnValue({
         x: 0,
         y: 0,
         width: 50,
@@ -89,7 +89,7 @@ describe("GameObjectSelectionHandler - Multi-select filtering", () => {
     it("should return all units when no friendly units are in selection", () => {
       const { getActorComponent } = require("../../data/actor-component");
       const { getSelectableSceneChildren, getCurrentPlayerNumber } = require("../../data/scene-data");
-      const { getGameObjectBounds } = require("../../data/game-object-helper");
+      const { getGameObjectVisualBounds } = require("../../data/game-object-helper");
 
       const currentPlayerNr = 1;
 
@@ -103,8 +103,8 @@ describe("GameObjectSelectionHandler - Multi-select filtering", () => {
       // Mock getSelectableSceneChildren to return only enemy units
       (getSelectableSceneChildren as jest.Mock).mockReturnValue([enemyUnit1, enemyUnit2]);
 
-      // Mock getGameObjectBounds to return bounds for all units
-      (getGameObjectBounds as jest.Mock).mockReturnValue({
+      // Mock getGameObjectVisualBounds to return bounds for all units
+      (getGameObjectVisualBounds as jest.Mock).mockReturnValue({
         x: 0,
         y: 0,
         width: 50,
@@ -137,7 +137,7 @@ describe("GameObjectSelectionHandler - Multi-select filtering", () => {
 
     it("should return empty array when no units overlap selection area", () => {
       const { getSelectableSceneChildren, getCurrentPlayerNumber } = require("../../data/scene-data");
-      const { getGameObjectBounds } = require("../../data/game-object-helper");
+      const { getGameObjectVisualBounds } = require("../../data/game-object-helper");
 
       // Mock getCurrentPlayerNumber
       (getCurrentPlayerNumber as jest.Mock).mockReturnValue(1);
@@ -145,8 +145,8 @@ describe("GameObjectSelectionHandler - Multi-select filtering", () => {
       // Mock getSelectableSceneChildren to return some units
       (getSelectableSceneChildren as jest.Mock).mockReturnValue([{ name: "Warrior", scene: mockScene }]);
 
-      // Mock getGameObjectBounds to return bounds that don't overlap
-      (getGameObjectBounds as jest.Mock).mockReturnValue({
+      // Mock getGameObjectVisualBounds to return bounds that don't overlap
+      (getGameObjectVisualBounds as jest.Mock).mockReturnValue({
         x: 1000,
         y: 1000,
         width: 50,

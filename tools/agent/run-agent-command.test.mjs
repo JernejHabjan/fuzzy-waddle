@@ -7,14 +7,14 @@ import { parseArguments, runAgentCommand, writePacket } from "./run-agent-comman
 
 const inspection = {
   provenance: { revision: "a".repeat(40), worktreeStatus: [] },
-  runtime: { node: "v24.0.0", packageManager: "pnpm@11.14.0", nxProjectCount: 1 },
+  runtime: { node: "v26.14.0", packageManager: "pnpm@12.26.0", nxProjectCount: 1 },
   projects: [{ name: "portal", path: "apps/portal/project.json", targets: ["lint"] }],
   indexes: ["source-index.md"],
   adapters: [
     {
       id: "generic",
       schemaVersion: 1,
-      commands: ["doctor", "context", "verify", "triage", "metrics"],
+      commands: ["doctor", "context", "verify", "triage"],
       metadata: {}
     }
   ]
@@ -23,49 +23,34 @@ const inspection = {
 test("parses only supported bounded commands", () => {
   assert.deepEqual(parseArguments(["doctor"]), {
     adapter: "generic",
-    after: null,
     base: null,
-    before: null,
     command: "doctor",
     execute: false,
     issue: null,
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: null,
     verificationMode: null
   });
   assert.deepEqual(parseArguments(["context", "--issue", "824"]), {
     adapter: "generic",
-    after: null,
     base: null,
-    before: null,
     command: "context",
     execute: false,
     issue: "824",
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: null,
     verificationMode: null
   });
   assert.deepEqual(parseArguments(["verify", "--required", "--base", "develop", "--target-branch", "main"]), {
     adapter: "generic",
-    after: null,
     base: "develop",
-    before: null,
     command: "verify",
     execute: false,
     issue: null,
     output: null,
     report: null,
-    scenarioIds: [],
-    scenarioMode: null,
-    seed: null,
     targetBranch: "main",
     verificationMode: "required"
   });

@@ -1,4 +1,5 @@
 import type { AiBlockerId, AiDeadline, AiPlanId, AiRecoveryEpisodeId, AiSimulationTick } from "../ai-core-types";
+import type { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 
 /** Independent evidence that a plan changed the world in a useful way. */
 export interface AiProgressEvidence {
@@ -12,6 +13,11 @@ export interface AiProgressEvidence {
   readonly tick: AiSimulationTick;
   readonly sourceId: string;
   readonly amount: number | null;
+  /** Native attribution, when supplied by the authoritative child-effect reader. */
+  readonly actorId?: string;
+  readonly resourceType?: ResourceType;
+  readonly targetId?: string;
+  readonly receiptId?: string;
 }
 
 /** Causal blocker with an absolute simulation deadline and explicit owner. */
@@ -53,4 +59,16 @@ export interface AiProgressContract {
   readonly milestoneDeadline: AiDeadline;
   readonly blockerId: AiBlockerId | null;
   readonly recoveryEpisodeIds: readonly AiRecoveryEpisodeId[];
+  /** Optional for legacy contracts; every specified field must match the same child effect. */
+  readonly evidenceBinding?: {
+    /** Child contract whose authoritative effect may advance this parent. */
+    readonly childPlanId?: AiPlanId;
+    readonly sourceId?: string;
+    readonly actorId?: string;
+    readonly resourceType?: ResourceType;
+    readonly targetId?: string;
+    readonly receiptId?: string;
+    /** Command identity allocated to the original child, before observing its effect. */
+    readonly commandId?: string;
+  };
 }

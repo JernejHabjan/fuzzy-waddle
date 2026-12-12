@@ -4,7 +4,7 @@ import { selectVerification } from "./verification-selection.mjs";
 
 const inspection = {
   projects: [{ name: "portal" }, { name: "portal-e2e" }, { name: "probable-waffle-gameplay" }],
-  adapters: [{ id: "generic", commands: ["doctor", "context", "verify", "triage", "metrics"] }]
+  adapters: [{ id: "generic", commands: ["doctor", "context", "verify", "triage"] }]
 };
 
 test("selects focused Nx targets and local tool checks from changed ownership", () => {

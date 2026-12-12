@@ -333,11 +333,47 @@ describe("GameCommandValidatorService", () => {
     });
     expect(
       service.validate(
-        { ...createQueueEvent({ ...command, tick: 1, gateOrientation: "sideways" } as never), tick: 1 },
+        {
+          ...createQueueEvent({ ...command, tick: 1, actorName: ObjectNames.StoneGate, gateOrientation: "bottomLeft" }),
+          tick: 1
+        },
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: true });
+    expect(
+      service.validate(
+        { ...createQueueEvent({ ...command, tick: 2, gateOrientation: "sideways" } as never), tick: 2 },
         createGameInstance(),
         { id: "user-1" } as never
       )
     ).toEqual({ valid: false, relayEmpty: true, reason: "invalid gateOrientation for CONSTRUCT" });
+  });
+
+  it("validates attachedGateActorId on drawbridge construction commands", () => {
+    const command = {
+      type: "CONSTRUCT",
+      tick: 0,
+      playerNumber: 1,
+      actorIds: ["actor-1"],
+      actorName: ObjectNames.Drawbridge,
+      tileVec3: { x: 2, y: 2, z: 0 },
+      siteKey: "drawbridge-site",
+      attachedGateActorId: "gate-1"
+    } as const;
+    expect(service.validate(createQueueEvent(command), createGameInstance(), { id: "user-1" } as never)).toEqual({
+      valid: true
+    });
+    expect(
+      service.validate(
+        {
+          ...createQueueEvent({ ...command, tick: 1, actorName: ObjectNames.Wall } as never),
+          tick: 1
+        },
+        createGameInstance(),
+        { id: "user-1" } as never
+      )
+    ).toEqual({ valid: false, relayEmpty: true, reason: "invalid attachedGateActorId for CONSTRUCT" });
   });
 
   it("accepts a host-delegated AI command with deterministic execution identity", () => {

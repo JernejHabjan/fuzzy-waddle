@@ -7,6 +7,7 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import { provideRouter } from "@angular/router";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
+import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
 import { provideHttpClient } from "@angular/common/http";
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { SceneCommunicatorClientService } from "../scene-communicator-client.service";
@@ -38,7 +39,8 @@ describe("GameInstanceClientService", () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: AuthService, useValue: authServiceStub },
-        { provide: GameSaveService, useValue: gameSaveService }
+        { provide: GameSaveService, useValue: gameSaveService },
+        { provide: ServerHealthService, useValue: serverHealthServiceStub }
       ]
     });
     service = TestBed.inject(GameInstanceClientService);
@@ -126,7 +128,7 @@ describe("GameInstanceClientService", () => {
     }
   });
 
-  it.each(["socket", "snapshot", "rejected"] as const)(
+  it.each(["socket", "socket baseline", "snapshot", "rejected"] as const)(
     "confirms lobby membership via %s before opening it",
     async (route) => {
       jest.useFakeTimers();
@@ -176,6 +178,25 @@ describe("GameInstanceClientService", () => {
           data: { playerControllerData: { userId: "guest" }, playerName: "Guest" }
         } satisfies ProbableWafflePlayerDataChangeEvent;
         if (route === "socket") players.next(echo);
+        if (route === "socket baseline") {
+          const admitted = new ProbableWaffleGameInstance(structuredClone(lobby.data));
+          const firstSlot = admitted.getPlayerByNumber(2)?.playerController.data;
+          if (!firstSlot?.playerDefinition) throw new Error("Expected first player slot");
+          firstSlot.userId = "other-guest";
+          firstSlot.playerDefinition.playerType = ProbableWafflePlayerType.Human;
+          admitted.addPlayer(
+            admitted.initPlayer({
+              userId: "guest",
+              playerDefinition: {
+                player: { playerNumber: 3, joined: true },
+                playerType: ProbableWafflePlayerType.Human
+              }
+            })
+          );
+          players.next({ ...echo, joinSnapshot: admitted.data });
+          expect(service.currentPlayerNumber).toBe(3);
+          expect(service.gameInstance?.getPlayerByNumber(2)?.playerController.data.userId).toBe("other-guest");
+        }
         if (route === "snapshot") {
           const slot = lobby.getPlayerByNumber(2)?.playerController.data;
           if (!slot?.playerDefinition) throw new Error("Expected open player slot");
@@ -189,14 +210,15 @@ describe("GameInstanceClientService", () => {
           expect(service.gameInstance).toBeUndefined();
         } else {
           expect(await outcome).toBe("joined");
-          expect(service.currentPlayerNumber).toBe(2);
-          expect(service.gameInstance?.getPlayerByNumber(2)?.playerController.data.playerDefinition?.playerType).toBe(
-            ProbableWafflePlayerType.Human
-          );
+          const expectedPlayerNumber = route === "socket baseline" ? 3 : 2;
+          expect(service.currentPlayerNumber).toBe(expectedPlayerNumber);
+          expect(
+            service.gameInstance?.getPlayerByNumber(expectedPlayerNumber)?.playerController.data.playerDefinition?.playerType
+          ).toBe(ProbableWafflePlayerType.Human);
           // A delayed echo must not consume another slot or throw after snapshot recovery.
           if (route === "snapshot") players.next(echo);
         }
-        expect(snapshot).toHaveBeenCalledTimes(route === "socket" ? 1 : 2);
+        expect(snapshot).toHaveBeenCalledTimes(route === "socket" || route === "socket baseline" ? 1 : 2);
       } finally {
         players.complete();
         for (const mock of [auth, user, health, profile, connect, disconnect, snapshot, sent]) mock.mockRestore();
@@ -278,6 +300,32 @@ describe("GameInstanceClientService", () => {
       expect(service.gameInstance?.gameInstanceMetadata.data.sessionState).toBe(GameSessionState.InProgress);
     } finally {
       for (const mock of [auth, user, health, connect, disconnect, fetch, add]) mock.mockRestore();
+    }
+  });
+
+  it("sends the observer policy with the hosted lobby creation request", async () => {
+    const authentication = jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValue(true);
+    const availability = jest
+      .spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get")
+      .mockReturnValue(true);
+    const listen = jest
+      .spyOn(service, "startListeningToGameInstanceEvents" as never)
+      .mockResolvedValue(undefined as never);
+    try {
+      const creating = service.createGameInstance(
+        "Players only",
+        ProbableWaffleGameInstanceVisibility.Public,
+        ProbableWaffleGameInstanceType.SelfHosted,
+        { allowObservers: false }
+      );
+      const request = TestBed.inject(HttpTestingController).expectOne((req) => req.url.endsWith("/start-game"));
+      expect(request.request.body.allowObservers).toBe(false);
+      request.flush(null);
+      expect((await creating).gameInstanceMetadata.data.allowObservers).toBe(false);
+    } finally {
+      listen.mockRestore();
+      authentication.mockRestore();
+      availability.mockRestore();
     }
   });
 

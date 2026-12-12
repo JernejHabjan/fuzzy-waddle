@@ -163,6 +163,10 @@ import ScenarioSpawnSet from "../../../prefabs/scenario/ScenarioSpawnSet";
 import WoodenGate from "../../../prefabs/buildings/shared/wooden-gate/WoodenGate";
 import WoodenTower from "../../../prefabs/buildings/shared/wooden-tower/WoodenTower";
 import WoodenWall from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall";
+import StoneGate from "../../../prefabs/buildings/tivara/stone-gate/StoneGate";
+import Moat from "../../../prefabs/buildings/shared/moat/Moat";
+import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge";
+import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 /* START-USER-IMPORTS */
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
@@ -1463,6 +1467,58 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const woodenGate_2 = new WoodenGate(this, 704, 1032);
     this.add.existing(woodenGate_2);
 
+    // stoneGate_1
+    const stoneGate_1 = new StoneGate(this, -32, 560);
+    this.add.existing(stoneGate_1);
+
+    // moat_1
+    const moat_1 = new Moat(this, 64, 544);
+    this.add.existing(moat_1);
+
+    // moat_2
+    const moat_2 = new Moat(this, 32, 560);
+    this.add.existing(moat_2);
+
+    // moat_3
+    const moat_3 = new Moat(this, 0, 576);
+    this.add.existing(moat_3);
+
+    // moat_4
+    const moat_4 = new Moat(this, -32, 592);
+    this.add.existing(moat_4);
+
+    // moat_5
+    const moat_5 = new Moat(this, -64, 608);
+    this.add.existing(moat_5);
+
+    // drawbridge_1
+    const drawbridge_1 = new Drawbridge(this, 0, 576);
+    this.add.existing(drawbridge_1);
+
+    // spikeTrap_1
+    const spikeTrap_1 = new SpikeTrap(this, 32, 592);
+    this.add.existing(spikeTrap_1);
+
+    // spikeTrap_2
+    const spikeTrap_2 = new SpikeTrap(this, 0, 608);
+    this.add.existing(spikeTrap_2);
+
+    // spikeTrap_3
+    const spikeTrap_3 = new SpikeTrap(this, -32, 624);
+    this.add.existing(spikeTrap_3);
+
+    // spikeTrap_4
+    const spikeTrap_4 = new SpikeTrap(this, 672, 1008);
+    this.add.existing(spikeTrap_4);
+
+    // spikeTrap_5
+    const spikeTrap_5 = new SpikeTrap(this, 640, 1024);
+    this.add.existing(spikeTrap_5);
+
+    // spikeTrap_6
+    const spikeTrap_6 = new SpikeTrap(this, 608, 1040);
+    this.add.existing(spikeTrap_6);
+
     // spawn (components)
     const spawnEditorOwner = new EditorOwner(spawn);
     spawnEditorOwner.owner_id = "1";
@@ -2228,6 +2284,58 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // woodenGate_2 (components)
     const woodenGate_2EditorOwner = new EditorOwner(woodenGate_2);
     woodenGate_2EditorOwner.owner_id = "2";
+
+    // stoneGate_1 (components)
+    const stoneGate_1EditorOwner = new EditorOwner(stoneGate_1);
+    stoneGate_1EditorOwner.owner_id = "1";
+
+    // moat_1 (components)
+    const moat_1EditorOwner = new EditorOwner(moat_1);
+    moat_1EditorOwner.owner_id = "1";
+
+    // moat_2 (components)
+    const moat_2EditorOwner = new EditorOwner(moat_2);
+    moat_2EditorOwner.owner_id = "1";
+
+    // moat_3 (components)
+    const moat_3EditorOwner = new EditorOwner(moat_3);
+    moat_3EditorOwner.owner_id = "1";
+
+    // moat_4 (components)
+    const moat_4EditorOwner = new EditorOwner(moat_4);
+    moat_4EditorOwner.owner_id = "1";
+
+    // moat_5 (components)
+    const moat_5EditorOwner = new EditorOwner(moat_5);
+    moat_5EditorOwner.owner_id = "1";
+
+    // drawbridge_1 (components)
+    const drawbridge_1EditorOwner = new EditorOwner(drawbridge_1);
+    drawbridge_1EditorOwner.owner_id = "1";
+
+    // spikeTrap_1 (components)
+    const spikeTrap_1EditorOwner = new EditorOwner(spikeTrap_1);
+    spikeTrap_1EditorOwner.owner_id = "1";
+
+    // spikeTrap_2 (components)
+    const spikeTrap_2EditorOwner = new EditorOwner(spikeTrap_2);
+    spikeTrap_2EditorOwner.owner_id = "1";
+
+    // spikeTrap_3 (components)
+    const spikeTrap_3EditorOwner = new EditorOwner(spikeTrap_3);
+    spikeTrap_3EditorOwner.owner_id = "1";
+
+    // spikeTrap_4 (components)
+    const spikeTrap_4EditorOwner = new EditorOwner(spikeTrap_4);
+    spikeTrap_4EditorOwner.owner_id = "2";
+
+    // spikeTrap_5 (components)
+    const spikeTrap_5EditorOwner = new EditorOwner(spikeTrap_5);
+    spikeTrap_5EditorOwner.owner_id = "2";
+
+    // spikeTrap_6 (components)
+    const spikeTrap_6EditorOwner = new EditorOwner(spikeTrap_6);
+    spikeTrap_6EditorOwner.owner_id = "2";
 
     this.tilemap = tilemap;
 

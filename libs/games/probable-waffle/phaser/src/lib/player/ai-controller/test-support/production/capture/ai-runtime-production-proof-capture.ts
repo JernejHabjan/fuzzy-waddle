@@ -33,7 +33,8 @@ export class AiRuntimeProductionProofCapture {
     private readonly identify: (actorId: string, item: UnifiedQueueItem) => string,
     private readonly afterSequence: () => number,
     /** Explicit combat fixtures also need initial passive assets and unarmed carriers in lifetime proof. */
-    private readonly trackPassiveActors = false
+    private readonly trackPassiveActors = false,
+    private readonly captureLossBuildings = false
   ) {}
 
   arm(playerNumber: number, latestTick: number): void {
@@ -77,7 +78,7 @@ export class AiRuntimeProductionProofCapture {
       );
     if (!this.setup && !this.setupGaps.length) {
       try {
-        this.setup = captureAiRuntimeProductionSetup(this.scene);
+        this.setup = captureAiRuntimeProductionSetup(this.scene, this.afterSequence, this.captureLossBuildings);
       } catch {
         this.setupGaps.push("production_setup_authority_unavailable");
       }

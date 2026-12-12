@@ -4,7 +4,7 @@
 
 | Tool    | Requirement                                         |
 |---------|-----------------------------------------------------|
-| Node.js | `>=24.13.0`                                         |
+| Node.js | `>=26.14.0`                                         |
 | pnpm    | `>=10.0`; npm/yarn are not supported for installs   |
 | Git     | Latest stable                                       |
 | Git LFS | Required for playable audio assets                  |

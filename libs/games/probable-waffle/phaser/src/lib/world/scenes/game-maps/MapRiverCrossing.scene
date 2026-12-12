@@ -4503,6 +4503,201 @@
             "EditorOwner.owner_id": "2",
             "x": 704,
             "y": 1032
+        },
+        {
+            "prefabId": "b7f4c920-6e31-4a85-8b12-300000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000001",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "stoneGate_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -32,
+            "y": 560
+        },
+        {
+            "prefabId": "d8b3f110-7c45-4e92-a316-500000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000002",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "moat_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 64,
+            "y": 544
+        },
+        {
+            "prefabId": "d8b3f110-7c45-4e92-a316-500000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000003",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "moat_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 32,
+            "y": 560
+        },
+        {
+            "prefabId": "d8b3f110-7c45-4e92-a316-500000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000004",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "moat_3",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 0,
+            "y": 576
+        },
+        {
+            "prefabId": "d8b3f110-7c45-4e92-a316-500000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000005",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "moat_4",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -32,
+            "y": 592
+        },
+        {
+            "prefabId": "d8b3f110-7c45-4e92-a316-500000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000006",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "moat_5",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -64,
+            "y": 608
+        },
+        {
+            "prefabId": "c4a2e810-9f32-4c71-8d24-400000000001",
+            "id": "e4a9b120-5c31-4f82-9a14-600000000007",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "drawbridge_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 0,
+            "y": 576
+        },
+        {
+            "prefabId": "b2d9f320-5c22-4a81-8d03-300000000001",
+            "id": "f5b8c230-6d42-4e93-8b25-700000000001",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "spikeTrap_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 32,
+            "y": 592
+        },
+        {
+            "prefabId": "b2d9f320-5c22-4a81-8d03-300000000001",
+            "id": "f5b8c230-6d42-4e93-8b25-700000000002",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "spikeTrap_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 0,
+            "y": 608
+        },
+        {
+            "prefabId": "b2d9f320-5c22-4a81-8d03-300000000001",
+            "id": "f5b8c230-6d42-4e93-8b25-700000000003",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "spikeTrap_3",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -32,
+            "y": 624
+        },
+        {
+            "prefabId": "b2d9f320-5c22-4a81-8d03-300000000001",
+            "id": "f5b8c230-6d42-4e93-8b25-700000000004",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "spikeTrap_4",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 672,
+            "y": 1008
+        },
+        {
+            "prefabId": "b2d9f320-5c22-4a81-8d03-300000000001",
+            "id": "f5b8c230-6d42-4e93-8b25-700000000005",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "spikeTrap_5",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 640,
+            "y": 1024
+        },
+        {
+            "prefabId": "b2d9f320-5c22-4a81-8d03-300000000001",
+            "id": "f5b8c230-6d42-4e93-8b25-700000000006",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "spikeTrap_6",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 608,
+            "y": 1040
         }
     ],
     "plainObjects": [

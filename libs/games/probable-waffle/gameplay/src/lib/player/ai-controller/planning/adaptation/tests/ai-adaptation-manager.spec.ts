@@ -472,7 +472,7 @@ describe("AiAdaptationManager", () => {
     expect(second.statePatch?.adaptation?.lastTransitionTick).toBe(100);
   });
 
-  it("DOMAIN-02 treats a visible valuable shoreline objective as evidence for bounded naval control", () => {
+  it("DOMAIN-01/DOMAIN-02 require a valuable shoreline objective for evidence-backed naval control", () => {
     const base = createAiTestObservation();
     const access = buildAiAccessGraph({
       generation: 1,
@@ -528,11 +528,22 @@ describe("AiAdaptationManager", () => {
     const navalCatalog: AiCapabilityCatalog = {
       ...catalog,
       entries: [
-        ...catalog.entries.map((entry) =>
-          entry.sourceObjectName === ObjectNames.Sandhold
-            ? { ...entry, produces: [...entry.produces, ObjectNames.VikingBoat] }
-            : entry
-        ),
+        ...catalog.entries.filter((entry) => entry.sourceObjectName !== ObjectNames.VikingBoat),
+        {
+          capabilityId: "tivara-dock",
+          family: "producer",
+          sourceObjectName: ObjectNames.TivaraDock,
+          effectiveLevel: 1,
+          movementDomains: [],
+          targetDomains: [],
+          produces: [ObjectNames.CommonBoat, ObjectNames.VikingBoat],
+          constructs: [],
+          researches: [],
+          gathers: [],
+          housingCapacity: null,
+          housingCost: null,
+          cargoCapacity: null
+        },
         {
           capabilityId: "viking-boat",
           family: "naval",
@@ -545,12 +556,12 @@ describe("AiAdaptationManager", () => {
           researches: [],
           gathers: [],
           housingCapacity: null,
-          housingCost: 1,
+          housingCost: 2,
           cargoCapacity: null,
           constructionProfile: {
-            resourceCost: { [ResourceType.Wood]: 40 },
+            resourceCost: { [ResourceType.Wood]: 120, [ResourceType.Stone]: 80, [ResourceType.Minerals]: 60 },
             footprintRadiusTiles: 0,
-            visionRange: 8,
+            visionRange: 12,
             navigableHeight: null,
             enterHeight: null,
             exitHeight: null
@@ -560,10 +571,18 @@ describe("AiAdaptationManager", () => {
     };
     const navalManager = new AiAdaptationManager(profile, () => navalCatalog);
     const main = { ...createAiTestOwnedActor("main"), objectName: ObjectNames.Sandhold };
+    const dock = { ...createAiTestOwnedActor("dock"), objectName: ObjectNames.TivaraDock };
     const makeObservation = (tick: number) => ({
       ...base,
       tick,
-      actors: [main, shoreline],
+      actors: [main, dock, shoreline],
+      resources: [ResourceType.Wood, ResourceType.Stone, ResourceType.Minerals].map((resourceType) => ({
+        resourceType,
+        stockpile: 200,
+        reservedUnspent: 0,
+        obligationsDue: 0,
+        deliveredIncomePerMinute: { status: "known" as const, value: 0, observedTick: tick }
+      })),
       map: {
         bounds: { status: "known" as const, value: { width: 2, height: 1 }, observedTick: tick },
         staticRevision: 1,
@@ -586,10 +605,27 @@ describe("AiAdaptationManager", () => {
       opening: { ...initial.opening, archetypeId: "opening:1:naval" }
     };
 
-    const noObjective = navalManager.propose({ ...makeObservation(100), actors: [main] }, navalOpening);
+    // The identical known shoreline without an enemy objective must not create fleet demand.
+    const waterOnly = navalManager.propose({ ...makeObservation(100), actors: [main, dock] }, initial);
+    expect(waterOnly.evaluated).toBe(true);
+    expect(
+      new AiAdaptationManager(profile, () => undefined).propose(
+        { ...makeObservation(100), actors: [main, dock] },
+        initial
+      ).evaluated
+    ).toBe(false);
+    expect(waterOnly.intents.some((intent) =>
+      intent.kind === "produce" &&
+      (intent.objectName === ObjectNames.CommonBoat || intent.objectName === ObjectNames.VikingBoat)
+    )).toBe(false);
+    expect(waterOnly.statePatch?.adaptationDemands ?? []).not.toContainEqual(
+      expect.objectContaining({ demandId: "demand:adapt:water_control" })
+    );
+
+    const noObjective = navalManager.propose({ ...makeObservation(100), actors: [main, dock] }, navalOpening);
     expect(noObjective.statePatch?.openingArchetypeId).toBeUndefined();
     const noObjectiveAfterOpening = navalManager.propose(
-      { ...makeObservation(100), actors: [main] },
+      { ...makeObservation(100), actors: [main, dock] },
       {
         ...navalOpening,
         opening: { ...navalOpening.opening, plan: { ...navalOpening.opening.plan, lifecycle: "completed" } }
@@ -598,6 +634,7 @@ describe("AiAdaptationManager", () => {
     expect(noObjectiveAfterOpening.statePatch?.openingArchetypeId).toBe(`opening:${FactionType.Tivara}:balanced`);
 
     const first = navalManager.propose(makeObservation(100), initial);
+    expect(first.evaluated).toBe(true);
     expect(
       first.intents.some((intent) => intent.kind === "produce" && intent.objectName === ObjectNames.VikingBoat)
     ).toBe(false);
@@ -618,6 +655,17 @@ describe("AiAdaptationManager", () => {
     expect(second.statePatch?.adaptationDemands).toContainEqual(
       expect.objectContaining({ demandId: "demand:adapt:water_control", desired: 1 })
     );
+    const unsupported = new AiAdaptationManager(profile, () => ({
+      ...navalCatalog,
+      entries: navalCatalog.entries.filter((entry) => entry.sourceObjectName !== ObjectNames.VikingBoat)
+    })).propose(makeObservation(140), {
+      ...initial,
+      economyProduction: { ...initial.economyProduction, adaptation: firstAdaptation }
+    });
+    expect(unsupported.intents.some((intent) =>
+      intent.kind === "produce" &&
+      (intent.objectName === ObjectNames.CommonBoat || intent.objectName === ObjectNames.VikingBoat)
+    )).toBe(false);
     const supportedNavalOpening = navalManager.propose(makeObservation(140), {
       ...navalOpening,
       economyProduction: { ...navalOpening.economyProduction, adaptation: firstAdaptation }

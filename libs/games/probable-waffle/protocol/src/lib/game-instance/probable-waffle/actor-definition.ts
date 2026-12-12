@@ -12,12 +12,14 @@ import type {
   BuilderComponentData,
   ContainerComponentData,
   ConvertibleComponentData,
+  SnappableComponentData,
   GathererComponentData,
   GateComponentData,
   HealingComponentData,
   HousingComponentData,
   IdComponentData,
   LevelComponentData,
+  MoatComponentData,
   OwnerComponentData,
   ProductionComponentData,
   RepresentableComponentData,
@@ -29,6 +31,7 @@ import type {
   SpellComponentData,
   StatusEffectComponentData,
   TendableComponentData,
+  TrapComponentData,
   VisionComponentData,
   NavigableComponentData
 } from "./component-data";
@@ -41,6 +44,11 @@ import type {
 export interface ActorDefinition {
   /** Persisted gate orientation, mode and transition state. */
   gate?: Partial<GateComponentData>;
+  /** Persisted ground trap lifecycle and triggered timer state. */
+  trap?: Partial<TrapComponentData>;
+  snappable?: SnappableComponentData;
+  /** Persisted moat dig state and original terrain tile index. */
+  moat?: Partial<MoatComponentData>;
   [key: string]: unknown;
   /** Reserved air destination in tile coordinates; null means no reservation in this snapshot. */
   airDestination?: Vector3Simple | null;

@@ -7,8 +7,11 @@ import {
   getGameObjectRenderedTransform,
   onObjectReady
 } from "../../../data/game-object-helper";
-import { getSceneService } from "../../../world/services/scene-component-helpers";
+import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { NavigationService } from "../../../world/services/navigation.service";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
+import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getActorComponent } from "../../../data/actor-component";
 import { RepresentableComponent } from "../representable-component";
 import type { IsoDirection } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/iso-directions";
@@ -21,6 +24,10 @@ export class ActorTranslateComponent {
   currentDirection?: IsoDirection;
   onDirectionChanged: Subject<IsoDirection> = new Subject<IsoDirection>();
   private representableComponent?: RepresentableComponent;
+  private actorIndexSystem?: ActorIndexSystem;
+  private tilemapComponent?: TilemapComponent;
+  private lastReportedTileX?: number;
+  private lastReportedTileY?: number;
   constructor(
     private readonly gameObject: Phaser.GameObjects.GameObject,
     public readonly actorTranslateDefinition: ActorTranslateDefinition
@@ -90,5 +97,31 @@ export class ActorTranslateComponent {
       this.representableComponent.logicalWorldTransform = logicalPosition;
     }
     this._actorMovedLogicalPosition.next(logicalPosition);
+    this.notifyTileCrossingIfChanged(logicalPosition);
+  }
+
+  /**
+   * Reports logical tile crossings to {@link ActorIndexSystem} using the same origin formula as
+   * `getTileCoordsUnderObject` without allocating per-frame objects while staying inside the same tile.
+   */
+  private notifyTileCrossingIfChanged(logicalPosition: Vector3Simple): void {
+    const scene = this.gameObject.scene;
+    if (!(scene instanceof ProbableWaffleScene)) return;
+    this.actorIndexSystem ??= getSceneService(scene, ActorIndexSystem);
+    this.tilemapComponent ??= getSceneComponent(scene, TilemapComponent);
+    if (!this.actorIndexSystem || !this.tilemapComponent) return;
+
+    const representableDef = this.representableComponent?.representableDefinition;
+    const originOffsetX = representableDef ? representableDef.width * (0.5 - representableDef.origin.x) : 0;
+    const tile = this.tilemapComponent.tilemap.getTileAtWorldXY(
+      logicalPosition.x + originOffsetX,
+      logicalPosition.y + 32
+    );
+    if (!tile) return;
+    if (tile.x === this.lastReportedTileX && tile.y === this.lastReportedTileY) return;
+
+    this.lastReportedTileX = tile.x;
+    this.lastReportedTileY = tile.y;
+    this.actorIndexSystem.notifyActorMoved(this.gameObject, { x: tile.x, y: tile.y });
   }
 }

@@ -8,6 +8,7 @@ import type { PreRequirement } from "./pre-requirement";
 import type { ResearchType } from "./research-type";
 import type { GateOrientation } from "./gate-orientation";
 import type { GateControlMode, GateState } from "./gate-state";
+import type { TrapState } from "./trap-state";
 import type { GameCommandOutcome } from "./game-command";
 
 /**
@@ -923,4 +924,35 @@ export interface GateComponentData {
   controlMode?: GateControlMode;
   transitionElapsedMs?: number;
   reopenElapsedMs?: number;
+}
+
+/**
+ * Serializable ground trap state persisted across save/load and host snapshots.
+ */
+export interface TrapComponentData {
+  /** Current lifecycle state once constructed. */
+  state?: TrapState;
+  /** Accumulated simulation milliseconds spent in the `"triggered"` extended state. */
+  triggeredElapsedMs?: number;
+}
+
+/** Side of a target occupied by a snapped actor. */
+export type SnappableSide = "front" | "back";
+
+/**
+ * Serializable snapped attachment state persisted across save/load and host snapshots.
+ */
+export interface SnappableComponentData {
+  targetActorId?: ActorId;
+  side?: SnappableSide;
+  orientation?: GateOrientation;
+}
+
+/**
+ * Serializable moat tile state persisted across save/load and host snapshots.
+ */
+export interface MoatComponentData {
+  dug?: boolean;
+  originalTileIndex?: number;
+  refillProgressMs?: number;
 }

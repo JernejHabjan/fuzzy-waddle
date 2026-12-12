@@ -6,6 +6,7 @@ import { DamageType, ObjectNames, ResearchType, SpellTargetType } from "@fuzzy-w
 import { BansheeAnimationTypes } from "../../../prefabs/characters/mobs/banshee/anims-banshee";
 import { MedusaAnimationTypes } from "../../../prefabs/characters/mobs/medusa/anims-medusa";
 import { WendigoAnimationTypes } from "../../../prefabs/characters/mobs/forest_wendigo/anims-forest_wendigo";
+import { EffectsAnims } from "../../../animations/effects";
 import {
   SharedActorActionsSfxFireSpellSounds,
   SharedActorActionsSfxFrostFireSounds,
@@ -111,6 +112,40 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     icon: { key: "factions", frame: "spell_icons/frost_nova.png" },
     autocastDefault: true,
     requiresResearch: ResearchType.FrostNovaSpell
+  },
+
+  // ========== SURSTRÖMMING - AOE Stink Fish Stun + Poison ==========
+  [SpellType.Surstromming]: {
+    type: SpellType.Surstromming,
+    name: "Surströmming",
+    description: "Hurls a notoriously foul fermented fish, stunning enemies and poisoning them in a small area",
+    cooldown: 30000,
+    range: 6,
+    aoeRadius: 2,
+    targetType: SpellTargetType.Ground,
+    targetAllies: false,
+    targetEnemies: true,
+    targetSelf: false,
+    damageType: DamageType.Poison,
+    instantDamage: 6,
+    dotDamage: 2,
+    dotTickInterval: 1000,
+    dotDuration: 4000,
+    stunDuration: 3000,
+    tintColor: 0x66cc33,
+    projectile: {
+      type: ProjectileType.StinkFishProjectile,
+      speed: 380,
+      orientation: {
+        randomizeOrientation: true,
+        pointingOrientation: 270,
+        rotationSpeed: 300
+      },
+      impactAnimation: { anims: [EffectsAnims.ANIM_IMPACT_10], tint: 0x66cc33 }
+    },
+    castAnimation: AnimationType.Cast,
+    icon: { key: "factions", frame: "weapons/sturmstrunfung/sturmstrunfung.png" },
+    autocastDefault: false
   },
 
   // ========== HEALING LIGHT - Single Target Instant Heal ==========

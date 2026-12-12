@@ -43,12 +43,14 @@ import type { SoundDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/ent
 import { EffectsAnims } from "../../animations/effects";
 import type { Subscription } from "rxjs";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
+import { isActorUntargetableByEnemy } from "../components/building/trap-visibility.helper";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../world/services/simulation-tick.service";
 import { SummonExpiryService } from "./summon-expiry.service";
 import { getPlayerRelation } from "../../data/player-relation";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { FlyingComponent } from "../components/movement/flying-component";
+import { OrderType } from "../../ai/order-type";
 
 export class SpellCastingSystem {
   private spellComponent?: SpellComponent;
@@ -61,6 +63,7 @@ export class SpellCastingSystem {
   private navigationService?: NavigationService;
   private projectileSprite?: Phaser.GameObjects.Image;
   private projectileTween?: Phaser.Tweens.Tween;
+  private projectileRotationTween?: Phaser.Tweens.Tween;
   private commandSubscription?: Subscription;
   private impactTickSubscription?: Subscription;
 
@@ -159,13 +162,21 @@ export class SpellCastingSystem {
       this.actorTranslateComponent.turnTowardsPosition(worldXY);
     }
 
-    // Play cast animation
+    // Play cast animation (fall back to the actor's attack animation for non-caster units like warriors/workers)
     if (this.animationActorComponent && spellData.castAnimation) {
-      this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
-        forceRestart: true,
-        repeat: 0,
-        returnToIdle: true
-      });
+      if (this.animationActorComponent.hasAnimation(spellData.castAnimation)) {
+        this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
+          forceRestart: true,
+          repeat: 0,
+          returnToIdle: true
+        });
+      } else {
+        this.animationActorComponent.playOrderAnimation(OrderType.Attack, {
+          forceRestart: true,
+          repeat: 0,
+          returnToIdle: true
+        });
+      }
     }
 
     this.playCastSound(spellData.sounds?.cast);
@@ -288,6 +299,7 @@ export class SpellCastingSystem {
 
     if (!projectileSprite) return null;
 
+    this.stopProjectile();
     this.projectileSprite = projectileSprite;
     this.gameObject.scene.add.existing(projectileSprite);
     projectileSprite.setOrigin(0.5, 0.5);
@@ -348,6 +360,15 @@ export class SpellCastingSystem {
           this.stopProjectile();
         }
       });
+
+      if (projectile.orientation.randomizeOrientation && projectile.orientation.rotationSpeed) {
+        this.projectileRotationTween = this.gameObject.scene.tweens.add({
+          targets: projectileSprite,
+          angle: 360,
+          duration: projectile.orientation.rotationSpeed,
+          repeat: -1
+        });
+      }
       return duration;
     }
   }
@@ -468,6 +489,7 @@ export class SpellCastingSystem {
     if (targetObjectId) {
       const target = getSceneService(this.gameObject.scene, ActorIndexSystem)?.getActorById(targetObjectId);
       if (!target) return actors;
+      if (isActorUntargetableByEnemy(target, casterPlayerId)) return actors;
       if (!this.isActorInSupportedDomain(target, spellData)) return actors;
       const targetOwner = getActorComponent(target, OwnerComponent)?.getOwner();
       const relation = getPlayerRelation(this.gameObject.scene, casterPlayerId, targetOwner);
@@ -491,6 +513,7 @@ export class SpellCastingSystem {
     for (const gameObject of this.gameObject.scene.children.list) {
       const healthComponent = getActorComponent(gameObject, HealthComponent);
       if (!healthComponent || !healthComponent.alive) continue;
+      if (isActorUntargetableByEnemy(gameObject, casterPlayerId)) continue;
       if (!this.isActorInSupportedDomain(gameObject, spellData)) continue;
 
       // Get actor position
@@ -604,6 +627,7 @@ export class SpellCastingSystem {
     const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
     const target = actorIndex?.getActorById(targetId);
     if (!target || !target.active || !getActorComponent(target, HealthComponent)?.alive) return false;
+    if (isActorUntargetableByEnemy(target, this.ownerComponent?.getOwner())) return false;
     if (!this.isActorInSupportedDomain(target, spellData)) return false;
     if (!actorIndex?.getActorsAtTile(command.tileVec3).includes(target)) return false;
     const relation = getPlayerRelation(
@@ -739,6 +763,10 @@ export class SpellCastingSystem {
     if (this.projectileTween) {
       this.projectileTween.stop();
       this.projectileTween = undefined;
+    }
+    if (this.projectileRotationTween) {
+      this.projectileRotationTween.stop();
+      this.projectileRotationTween = undefined;
     }
     if (this.projectileSprite) {
       this.projectileSprite.destroy();

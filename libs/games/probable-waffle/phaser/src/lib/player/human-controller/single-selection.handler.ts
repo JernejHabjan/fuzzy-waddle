@@ -16,12 +16,15 @@ import { BuildingCursor } from "./building-cursor";
 type Pointer = Phaser.Input.Pointer;
 type GameObject = Phaser.GameObjects.GameObject;
 import { PlayerActionsHandler } from "./player-actions-handler";
+import { MinimapSignalController } from "./minimap-signal-controller";
 import { GateComponent } from "../../entity/components/building/gate-component";
 import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { getCurrentPlayerNumber, getPlayer } from "../../data/scene-data";
 import { dispatchGateControlCommand } from "../../data/commands/queue-command-dispatch";
+import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
 
 export class SingleSelectionHandler {
   private readonly debug = false;
@@ -59,6 +62,7 @@ export class SingleSelectionHandler {
     this.scene.input.on(
       Phaser.Input.Events.POINTER_UP,
       (pointer: Input.Pointer, gameObjectsUnderCursor: GameObjects.GameObject[]) => {
+        if (getSceneService(this.scene, MinimapSignalController)?.isPointerConsumed(pointer)) return;
         if (this.multiSelecting || this.playerActionsHandler.isHandlingActions()) return;
 
         const buildingCursor = getSceneComponent(this.scene, BuildingCursor);
@@ -153,9 +157,10 @@ export class SingleSelectionHandler {
     const worldPosition = scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const clickedTileXY = IsoHelper.isometricWorldToTileXY(scene, worldPosition.x, worldPosition.y, false);
 
+    const currentPlayerNumber = scene instanceof BaseScene ? getCurrentPlayerNumber(scene) : undefined;
     const interactiveObjectIds = gameObjectsUnderCursor
       .map((go) => getSelectableGameObject(go))
-      .filter((go) => !!go)
+      .filter((go): go is NonNullable<typeof go> => !!go && !isActorConcealedFromPlayer(go, currentPlayerNumber))
       .map((go) => getActorComponent(go, IdComponent)!.id);
     return { worldPosition, clickedTileXY, interactiveObjectIds };
   }

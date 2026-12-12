@@ -14,6 +14,7 @@ import type { AiAdaptationRole } from "./ai-adaptation-role";
 import { matchesAdaptationRole } from "./ai-adaptation-role-match";
 import { queuedAdaptationRoleItemIds } from "./ai-adaptation-queued-role";
 import { isFinishedActor } from "../production/macro/ai-macro-observation";
+import { pendingAiConstructionCost } from "../economy/service/ai-economy-policy";
 
 function owned(observation: AiObservation) {
   return observation.actors.filter((actor) => actor.relation === "self" && actor.visibility === "owned");
@@ -215,7 +216,13 @@ export class AiAdaptationManager implements AiProposalManager {
     const remainingResources = new Map(
       observation.resources.map(
         (resource) =>
-          [resource.resourceType, resource.stockpile - resource.reservedUnspent - resource.obligationsDue] as const
+          [
+            resource.resourceType,
+            resource.stockpile -
+              resource.reservedUnspent -
+              resource.obligationsDue -
+              pendingAiConstructionCost(observation, resource.resourceType)
+          ] as const
       )
     );
     let ordinal = 0;

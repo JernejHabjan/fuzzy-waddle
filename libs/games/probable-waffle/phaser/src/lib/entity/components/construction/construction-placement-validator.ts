@@ -1,12 +1,12 @@
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import type {
-  ConstructionPlacementRule
-} from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
+import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 
 export interface ConstructionTerrainProbe {
   isGroundNavigable(tile: Vector2Simple): boolean;
   isWaterNavigable(tile: Vector2Simple): boolean;
+  isMoatTile?(tile: Vector2Simple): boolean;
 }
 
 /**
@@ -21,13 +21,17 @@ export function isConstructionTileEligibleForRule(
   if (rule === "coastal") {
     return probe.isGroundNavigable(tile) || probe.isWaterNavigable(tile);
   }
+  if (rule === "groundOrWater") {
+    return probe.isGroundNavigable(tile) || probe.isWaterNavigable(tile) || (probe.isMoatTile?.(tile) ?? false);
+  }
   return probe.isGroundNavigable(tile);
 }
 
 /**
  * Validates an entire building footprint against its terrain placement rule.
  * - "ground": every tile must be ground-navigable.
- * - "coastal": every tile must be ground- or water-navigable, with at least one land tile and at least one water tile.
+ * - "coastal": every tile must be ground- or water-navigable, with at least one land tile and one water tile.
+ * - "groundOrWater": every tile may be ground-navigable, natural water, or a dug moat tile.
  */
 export function isConstructionFootprintValidForRule(
   tiles: readonly Vector2Simple[],
@@ -35,6 +39,11 @@ export function isConstructionFootprintValidForRule(
   probe: ConstructionTerrainProbe
 ): boolean {
   if (tiles.length === 0) return false;
+  if (rule === "groundOrWater") {
+    return tiles.every(
+      (tile) => probe.isGroundNavigable(tile) || probe.isWaterNavigable(tile) || (probe.isMoatTile?.(tile) ?? false)
+    );
+  }
   if (rule !== "coastal") {
     return tiles.every((tile) => probe.isGroundNavigable(tile));
   }
@@ -55,6 +64,7 @@ export function createNavigationTerrainProbe(
   navigation: {
     isTileNavigable(tile: Vector2Simple, terrainType?: MovementTerrainType): boolean;
     isTileGridWithoutBlockingObjectsNavigable?(tile: Vector2Simple): boolean;
+    isMoatTile?(tile: Vector2Simple): boolean;
   },
   ignoreBlockingObjects = false
 ): ConstructionTerrainProbe {
@@ -63,6 +73,18 @@ export function createNavigationTerrainProbe(
       ignoreBlockingObjects && navigation.isTileGridWithoutBlockingObjectsNavigable
         ? navigation.isTileGridWithoutBlockingObjectsNavigable(tile)
         : navigation.isTileNavigable(tile, MovementTerrainType.Ground),
-    isWaterNavigable: (tile) => navigation.isTileNavigable(tile, MovementTerrainType.Water)
+    isWaterNavigable: (tile) => navigation.isTileNavigable(tile, MovementTerrainType.Water),
+    isMoatTile: (tile) => navigation.isMoatTile?.(tile) ?? false
   };
+}
+
+/** Moats and drawbridges intentionally occupy separate layers of the same tile. */
+export function canActorsCoexistOnConstructionTile(
+  placingName: ObjectNames | undefined,
+  existingName: string
+): boolean {
+  return (
+    (placingName === ObjectNames.Drawbridge && existingName === ObjectNames.Moat) ||
+    (placingName === ObjectNames.Moat && existingName === ObjectNames.Drawbridge)
+  );
 }

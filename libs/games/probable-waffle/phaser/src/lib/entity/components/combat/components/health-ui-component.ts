@@ -3,12 +3,13 @@ import { GameObjects } from "phaser";
 import { HealthComponent } from "./health-component";
 import { getActorComponent } from "../../../../data/actor-component";
 import { Subscription } from "rxjs";
-import { getGameObjectBounds, getGameObjectDepth, onObjectReady } from "../../../../data/game-object-helper";
+import { getGameObjectDepth, getGameObjectVisualBounds, onObjectReady } from "../../../../data/game-object-helper";
 import { OwnerComponent } from "../../owner-component";
 import { ActorTranslateComponent } from "../../movement/actor-translate-component";
 import { markGameObjectAmbientResponsive } from "../../../../world/services/lighting/lighting-game-object-meta";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
+import { getFlatViewAdapter } from "../../../../world/services/flat-view/flat-view-owner";
 
 export class HealthUiComponent {
   static readonly ZIndex = 1;
@@ -24,6 +25,7 @@ export class HealthUiComponent {
   private yellowThreshold = 0.7;
   private changedSubscription?: Subscription;
   private actorMovedSubscription?: Subscription;
+  private flatViewSubscription?: Subscription;
 
   private readonly healthColors = {
     red: 0xff0000,
@@ -64,9 +66,12 @@ export class HealthUiComponent {
         break;
     }
     this.subscribeActorMove();
+    this.flatViewSubscription = getFlatViewAdapter(this.gameObject.scene)?.isFlattened$.subscribe(() => {
+      this.refresh();
+    });
 
     // Calculate the bar width based on the parent object's bounds
-    const bounds = getGameObjectBounds(this.gameObject);
+    const bounds = getGameObjectVisualBounds(this.gameObject);
     if (bounds) {
       this.barWidth = Math.max(Math.round(bounds.width / 3), 25);
     }
@@ -105,7 +110,7 @@ export class HealthUiComponent {
    * Ensure that barWidth is set from the parent object's width.
    */
   getBounds(): Phaser.Geom.Rectangle {
-    const bounds = getGameObjectBounds(this.gameObject);
+    const bounds = getGameObjectVisualBounds(this.gameObject);
     if (!bounds) return new Phaser.Geom.Rectangle(0, 0, this.barWidth, this.barHeight);
 
     // Ensure the bar width is calculated from the parent object's width
@@ -128,6 +133,7 @@ export class HealthUiComponent {
     this.bar.destroy();
     this.changedSubscription?.unsubscribe();
     this.actorMovedSubscription?.unsubscribe();
+    this.flatViewSubscription?.unsubscribe();
     this.gameObject.off(OwnerComponent.OwnerColorAppliedEvent, this.draw, this);
   }
 

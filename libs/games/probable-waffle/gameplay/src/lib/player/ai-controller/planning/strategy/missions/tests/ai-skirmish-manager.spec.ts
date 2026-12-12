@@ -95,7 +95,7 @@ describe("AiSkirmishManager", () => {
     expect(proposal.statePatch?.strategy).toMatchObject({ stance: "stabilize", objectiveId: null, goalId: null });
     expect(proposal.intents.some((intent) => intent.kind === "scout")).toBe(true);
   });
-  it("SCOUT-02/H-22 does not send scouts back to an answered frontier after its units leave", () => {
+  it("does not send scouts back to an answered frontier after its units leave", () => {
     const input = observation(2000, [unit("guard", homeNode, 0)], [enemyNode], []);
     const knowledge = {
       revision: 1,

@@ -50,8 +50,19 @@ export class AnimationActorComponent {
     this.playAnimation(animationType, animationOptions);
   }
 
+  hasAnimation(key: AnimationType | string): boolean {
+    return !!this.animationsDefinition?.animations[key];
+  }
+
   playCustomAnimation(key: AnimationType | string, animationOptions?: AnimationOptions) {
     this.playAnimation(key, animationOptions);
+  }
+
+  /** Plays the actor's Dig animation if defined, otherwise falls back to its primary attack animation. */
+  playDigOrAttackAnimation(animationOptions?: AnimationOptions): void {
+    const type = this.getDigOrAttackAnimationType();
+    if (!type) return;
+    this.playAnimation(type, animationOptions);
   }
 
   swapAnimationSet(newAnimations: AnimationDefinitionMap, defaultDirection?: IsoDirection) {
@@ -274,16 +285,48 @@ export class AnimationActorComponent {
         return AnimationType.Heal;
       case OrderType.EnterContainer:
         return AnimationType.Walk;
+      case OrderType.RefillMoat:
+        return this.getDigOrAttackAnimationType();
       default:
         return AnimationType.Idle;
     }
+  }
+
+  private getDigOrAttackAnimationType(): AnimationType | string | null {
+    if (this.hasAnimation(AnimationType.Dig)) {
+      return AnimationType.Dig;
+    }
+    const currentAttackAnim = this.getAttackAnimationType();
+    if (currentAttackAnim && this.hasAnimation(currentAttackAnim)) {
+      return currentAttackAnim;
+    }
+    const attackComponent = getActorComponent(this.gameObject, AttackComponent);
+    const configuredAttackAnim = attackComponent
+      ?.getAttacks?.()
+      .find((attack) => !!attack.animationType)?.animationType;
+    if (configuredAttackAnim && this.hasAnimation(configuredAttackAnim)) {
+      return configuredAttackAnim;
+    }
+    for (const fallback of [
+      AnimationType.Slash,
+      AnimationType.Smash,
+      AnimationType.Thrust,
+      AnimationType.Shoot,
+      AnimationType.Build,
+      AnimationType.Cast
+    ]) {
+      if (this.hasAnimation(fallback)) {
+        return fallback;
+      }
+    }
+    return null;
   }
 
   private getAttackAnimationType(): AnimationType | string | null {
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
     if (!attackComponent) return null;
     const currentAttack = attackComponent.currentAttack;
-    if (currentAttack === null) return null;
+    if (!currentAttack) return null;
     const attackAnimation = currentAttack.animationType;
     return attackAnimation || null;
   }

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { Subscription } from "rxjs";
-import type { Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import {
   type GateComponentData,
   type GateControlAction,
@@ -20,13 +20,8 @@ import {
 import { GateStateMachine } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-state-machine";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../data/actor-component";
-import { getActorSystem } from "../../../data/actor-system";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
-import {
-  getGameObjectLogicalTransform,
-  isGameObjectActiveInActiveScene,
-  onObjectReady
-} from "../../../data/game-object-helper";
+import { isGameObjectActiveInActiveScene, onObjectReady } from "../../../data/game-object-helper";
 import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../../library/tile-under-object";
 import { registerDynamicFootprintComponent } from "../../../library/dynamic-footprint-registry";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
@@ -35,14 +30,11 @@ import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { NavigationService } from "../../../world/services/navigation.service";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
-import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
 import { OwnerComponent } from "../owner-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
-import { FlyingComponent } from "../movement/flying-component";
-import { ColliderComponent } from "../movement/collider-component";
-import { MovementSystem } from "../../systems/movement.system";
+import { pushUnitsOutOfTiles } from "./displace-units";
 
 /**
  * Runtime Phaser component for rotatable gates.
@@ -100,6 +92,10 @@ export class GateComponent {
 
   isPassable(): boolean {
     return this.isConstructed() && this.machine.isPassable();
+  }
+
+  getTransitionProgress(): number {
+    return this.machine.getTransitionProgress();
   }
 
   /**
@@ -264,71 +260,8 @@ export class GateComponent {
    * out to the nearest free navigable tile when the gate closes.
    */
   private pushUnitsOutOfDoorway(): void {
-    const scene = this.gameObject.scene;
-    const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
-    const actorIndex = getSceneService(scene, ActorIndexSystem);
-    const navigationService = getSceneService(scene, NavigationService);
-    if (!tilemap || !actorIndex || !navigationService) return;
-
-    const gateTiles = getTileCoordsUnderObject(tilemap, this.gameObject);
-    const gateTileKeys = new Set(gateTiles.map((tile) => `${tile.x},${tile.y}`));
-    const unitsToPush = new Set<Phaser.GameObjects.GameObject>();
-
-    for (const tile of gateTiles) {
-      for (const actor of actorIndex.getActorsAtTile(tile)) {
-        if (actor === this.gameObject || !actor.active) continue;
-        if (getActorComponent(actor, HealthComponent)?.killed) continue;
-        if (!getActorComponent(actor, ActorTranslateComponent)) continue;
-        if (getActorComponent(actor, FlyingComponent)) continue;
-        unitsToPush.add(actor);
-      }
-    }
-
-    for (const unit of unitsToPush) {
-      const unitTile = getCenterTileCoordUnderObject(tilemap, unit);
-      if (!unitTile) continue;
-      const escapeTile = this.findNearestFreeTile(unitTile, gateTileKeys, navigationService, actorIndex, unit);
-      if (!escapeTile) continue;
-
-      const worldPos = IsoHelper.isometricTileToWorldXY(scene, escapeTile.x, escapeTile.y);
-      const currentZ = getGameObjectLogicalTransform(unit)?.z ?? 0;
-      const targetWorld: Vector3Simple = { x: worldPos.x, y: worldPos.y, z: currentZ };
-      const movementSystem = getActorSystem(unit, MovementSystem);
-      movementSystem?.cancelMovement();
-      movementSystem?.instantlyMoveToWorldCoordinates(targetWorld);
-    }
-  }
-
-  private findNearestFreeTile(
-    origin: Vector2Simple,
-    excludedTileKeys: Set<string>,
-    navigationService: NavigationService,
-    actorIndex: ActorIndexSystem,
-    movingUnit: Phaser.GameObjects.GameObject
-  ): Vector2Simple | undefined {
-    const maxRadius = 6;
-    for (let distance = 1; distance <= maxRadius; distance++) {
-      for (let dx = -distance; dx <= distance; dx++) {
-        for (let dy = -distance; dy <= distance; dy++) {
-          if (Math.abs(dx) !== distance && Math.abs(dy) !== distance) continue;
-          const candidate = { x: origin.x + dx, y: origin.y + dy };
-          if (excludedTileKeys.has(`${candidate.x},${candidate.y}`)) continue;
-          if (!navigationService.isTileNavigable(candidate)) continue;
-          const blockingActor = actorIndex
-            .getActorsAtTile(candidate)
-            .some(
-              (other) =>
-                other !== movingUnit &&
-                other !== this.gameObject &&
-                getActorComponent(other, ColliderComponent)?.colliderDefinition?.enabled
-            );
-          if (!blockingActor) {
-            return candidate;
-          }
-        }
-      }
-    }
-    return undefined;
+    const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+    if (tilemap) pushUnitsOutOfTiles(this.gameObject, getTileCoordsUnderObject(tilemap, this.gameObject));
   }
 
   private emitNavigationUpdate(): void {

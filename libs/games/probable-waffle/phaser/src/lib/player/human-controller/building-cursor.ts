@@ -1,7 +1,13 @@
 import Phaser from "phaser";
 import { GameObjects, Input } from "phaser";
 import { isFullscreenTopEdgeExit } from "./fullscreen-edge-guard";
-import { type ActorDefinition, ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type ActorDefinition,
+  type SnappableComponentData,
+  type GateOrientation,
+  ObjectNames,
+  ResourceType
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { type PlayerNumber, type Vector2Simple, type Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { ActorManager } from "../../data/actor-manager";
 import { getGameObjectBounds, getGameObjectLogicalTransform, onSceneInitialized } from "../../data/game-object-helper";
@@ -37,13 +43,17 @@ import {
   emitStructureTopologyChangedAtTile
 } from "../../prefabs/buildings/tivara/navigation-topology.events";
 import { GateComponent } from "../../entity/components/building/gate-component";
+import { SnappableComponent } from "../../entity/components/building/snappable-component";
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
 import {
+  canActorsCoexistOnConstructionTile,
   createNavigationTerrainProbe,
   isConstructionFootprintValidForRule,
   isConstructionTileEligibleForRule
 } from "../../entity/components/construction/construction-placement-validator";
+import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
 const Vector2 = Phaser.Math.Vector2;
 type Vector2 = Phaser.Math.Vector2;
 
@@ -71,19 +81,9 @@ export class BuildingCursor {
   private spawnedCursorGameObjects: GameObjects.GameObject[] = [];
   private isDragging: boolean = false;
   private canBeDragPlaced: boolean = false;
-  private canConstructBuildingAt: boolean = false;
-  private invalidCursorPositions: Set<string> = new Set(); // Track positions where buildings can't be placed
   private actorsToMove: Set<GameObjects.GameObject> = new Set(); // Track actors that need to be moved when placing buildings
   private externalModalOpen: boolean = false;
   private externalModalSubscription?: Subscription;
-
-  // Helper: stable key based on snapped logical position (avoids z-offset and float drift)
-  private getSnappedLogicalKey(go: GameObjects.GameObject): string | undefined {
-    const t = getGameObjectLogicalTransform(go);
-    if (!t) return undefined;
-    const snapped = this.snapToGrid(new Vector2(t.x, t.y));
-    return `${snapped.x},${snapped.y}`;
-  }
 
   constructor(private scene: GameProbableWaffleScene) {
     this.startPlacingSubscription = this.startPlacingBuilding.subscribe((name) => this.spawn(name));
@@ -169,10 +169,14 @@ export class BuildingCursor {
    * Issue move orders to actors that need to be moved out of the way.
    * Finds a safe tile near the building and orders the actor to move there.
    * @param buildingsBeingPlaced - Array of building game objects that are being placed (to exclude their tiles)
+   * @param actorsToMove - Actors overlapping the accepted previews at release
    * @returns Promise that resolves once all actors have completed their movement
    */
-  private async moveActorsOutOfTheWay(buildingsBeingPlaced: GameObjects.GameObject[]): Promise<void> {
-    if (!this.navigationService || !this.tileMapComponent || this.actorsToMove.size === 0) return;
+  private async moveActorsOutOfTheWay(
+    buildingsBeingPlaced: GameObjects.GameObject[],
+    actorsToMove: ReadonlySet<GameObjects.GameObject>
+  ): Promise<void> {
+    if (!this.navigationService || !this.tileMapComponent || actorsToMove.size === 0) return;
 
     try {
       // Collect all tiles that will be occupied by buildings being placed
@@ -186,7 +190,7 @@ export class BuildingCursor {
 
       const movementPromises: Promise<void>[] = [];
 
-      this.actorsToMove.forEach((actor) => {
+      actorsToMove.forEach((actor) => {
         const pawnAiController = getActorComponent(actor, PawnAiController);
         if (!pawnAiController) return;
 
@@ -255,9 +259,6 @@ export class BuildingCursor {
     } catch (error) {
       console.error("Error in moveActorsOutOfTheWay:", error);
       // Don't let actor movement errors break building placement
-    } finally {
-      // Clear the set of actors to move
-      this.actorsToMove.clear();
     }
   }
 
@@ -346,6 +347,12 @@ export class BuildingCursor {
     } satisfies ActorDefinition);
 
     this.building = this.scene.add.existing(actor);
+    worldPosition = this.applyPreviewSnap(this.building, worldPosition);
+    const rep = getActorComponent(this.building, RepresentableComponent);
+    if (rep) {
+      rep.logicalWorldTransform = { x: worldPosition.x, y: worldPosition.y, z: 0 } satisfies Vector3Simple;
+      DepthHelper.setActorDepth(this.building);
+    }
     this.pointerLocation = worldPosition;
     this.placingStateChanged.emit(true);
     // Preview structures participate in the same topology refresh as placed
@@ -356,17 +363,28 @@ export class BuildingCursor {
       this.drawPlacementGrid(worldPosition);
       this.drawAttackRange(worldPosition);
     }
+    this.updateObjectVisuals();
+  }
+
+  private applyPreviewSnap(building: GameObjects.GameObject, worldPosition: Vector2): Vector2 {
+    const snappable = getActorComponent(building, SnappableComponent);
+    if (!snappable || !this.tileMapComponent) return worldPosition;
+
+    const tilemap = this.tileMapComponent.tilemap;
+    const pointerTile = tilemap.getTileAtWorldXY(worldPosition.x, worldPosition.y + 32);
+    const snappedTile = snappable.snapPreview(tilemap, pointerTile ?? undefined, getCurrentPlayerNumber(this.scene));
+    if (!snappedTile) return worldPosition;
+
+    const snappedWorld = IsoHelper.isometricTileToWorldXY(this.scene, snappedTile.x, snappedTile.y);
+    return new Vector2(snappedWorld.x, snappedWorld.y);
   }
 
   private handlePointerMove(pointer: Input.Pointer) {
-    if (this.downPointerLocation && this.canBeDragPlaced) {
-      this.isDragging = true;
-    }
-
     if (!this.building) return;
 
     let worldPosition = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     worldPosition = this.snapToGrid(worldPosition);
+    worldPosition = this.applyPreviewSnap(this.building, worldPosition);
 
     if (
       this.pointerLocation &&
@@ -374,6 +392,10 @@ export class BuildingCursor {
       this.pointerLocation.y === worldPosition.y
     )
       return;
+
+    if (this.downPointerLocation && this.canBeDragPlaced) {
+      this.isDragging = true;
+    }
 
     this.pointerLocation = worldPosition;
     if (this.isDragging) {
@@ -401,9 +423,6 @@ export class BuildingCursor {
     emitStructureTopologyChangedAtTile(this.building, previousTile);
     this.notifyStructureTopologyChangedForPreview(this.building);
 
-    // Check if the current building can be placed
-    this.canConstructBuildingAt = this.getCanConstructBuildingAt(this.building);
-
     this.clearGraphics();
     if (!this.isDragging) {
       this.drawPlacementGrid(worldPosition);
@@ -414,48 +433,30 @@ export class BuildingCursor {
     this.updateObjectVisuals();
   }
 
-  private updateObjectVisuals() {
-    // First, check and update all spawned cursor game objects
-    if (this.isDragging) {
-      // Reset invalid positions set
-      this.invalidCursorPositions.clear();
-      const cumulativeCost: Partial<Record<ResourceType, number>> = {};
+  /** Refreshes preview tint and returns the placeable previews in drag-path order. */
+  private updateObjectVisuals(): GameObjects.GameObject[] {
+    if (!this.building) return [];
 
-      // Check each spawned object individually and track which ones can't be placed
-      for (const gameObject of this.spawnedCursorGameObjects) {
-        const canPlace = this.getCanConstructBuildingAt(
-          gameObject,
-          [...this.spawnedCursorGameObjects, this.building!],
-          cumulativeCost
-        );
+    const previews = this.isDragging ? this.spawnedCursorGameObjects : [this.building];
+    const objectsToIgnore = this.isDragging ? [...previews, this.building] : [];
+    const cumulativeCost: Partial<Record<ResourceType, number>> = {};
+    const placeablePreviews: GameObjects.GameObject[] = [];
 
-        const cost = getCostForObjectName(gameObject.name as ObjectNames);
-        if (cost) {
-          for (const resource in cost) {
-            cumulativeCost[resource as ResourceType] =
-              (cumulativeCost[resource as ResourceType] || 0) + cost[resource as ResourceType]!;
-          }
-        }
+    for (const preview of previews) {
+      const canPlace = this.getCanConstructBuildingAt(preview, objectsToIgnore, cumulativeCost);
+      const constructionInterface = getActorComponent(preview, ConstructionGameObjectInterfaceComponent);
+      constructionInterface?.tintAndAlphaCursor(canPlace ? undefined : 0xff0000, 0.7);
+      if (!canPlace) continue;
 
-        if (!canPlace) {
-          const key = this.getSnappedLogicalKey(gameObject);
-          if (key) this.invalidCursorPositions.add(key);
-        }
-
-        // Apply visual treatment to each object based on whether it can be placed
-        const constructionInterface = getActorComponent(gameObject, ConstructionGameObjectInterfaceComponent);
-        if (constructionInterface) {
-          constructionInterface.tintAndAlphaCursor(canPlace ? undefined : 0xff0000, 0.7);
-        }
-      }
-    } else if (this.building) {
-      // If not dragging, just update the main building cursor
-      const constructionInterface = getActorComponent(this.building, ConstructionGameObjectInterfaceComponent);
-      if (constructionInterface) {
-        this.canConstructBuildingAt = this.getCanConstructBuildingAt(this.building);
-        constructionInterface.tintAndAlphaCursor(this.canConstructBuildingAt ? undefined : 0xff0000, 0.7);
+      placeablePreviews.push(preview);
+      // Only segments that will be placed count toward the rest of the drag's cost.
+      const cost = getCostForObjectName(preview.name as ObjectNames);
+      for (const [resource, amount] of Object.entries(cost ?? {})) {
+        const resourceType = resource as ResourceType;
+        cumulativeCost[resourceType] = (cumulativeCost[resourceType] ?? 0) + amount;
       }
     }
+    return placeablePreviews;
   }
 
   private _canPlaceAt(
@@ -463,7 +464,8 @@ export class BuildingCursor {
     ignoreGameObjects: GameObjects.GameObject[] = [],
     trackActorsToMove: boolean = false,
     placementRule: ConstructionPlacementRule = "ground",
-    singleTilePreview: boolean = false
+    singleTilePreview: boolean = false,
+    placingObjectName?: ObjectNames
   ): boolean {
     if (!this.tileMapComponent || !this.navigationService || !this.fogOfWarComponent) return false;
 
@@ -474,8 +476,9 @@ export class BuildingCursor {
     });
     if (!allTilesVisible) return false;
 
-    // 2. Check Terrain Placement Rule (ground vs coastal)
-    const terrainProbe = createNavigationTerrainProbe(this.navigationService, false);
+    // 2. Check Terrain Placement Rule (ground vs coastal vs groundOrWater)
+    // A raised deck blocks movement, but a moat can still be dug in the ground beneath it.
+    const terrainProbe = createNavigationTerrainProbe(this.navigationService, placingObjectName === ObjectNames.Moat);
     const terrainValid = singleTilePreview
       ? tiles.every((tile) => isConstructionTileEligibleForRule(tile, placementRule, terrainProbe))
       : isConstructionFootprintValidForRule(tiles, placementRule, terrainProbe);
@@ -483,9 +486,13 @@ export class BuildingCursor {
 
     // 3. Check for collisions with other actors. Owned mobile actors can be
     // ignored here because placement will order them to move before commit.
+    // Enemy concealed traps are also ignored so cursor sweeping never reveals them.
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
     const objectsToIgnore = new Set<GameObjects.GameObject>(ignoreGameObjects);
     const children = this.actorIndex.getAllIdActors().filter((c) => {
       if (objectsToIgnore.has(c)) return false;
+      if (isActorConcealedFromPlayer(c, currentPlayerNumber)) return false;
+      if (canActorsCoexistOnConstructionTile(placingObjectName, c.name)) return false;
 
       const tilesUnderChild = getTileCoordsUnderObject(this.tileMapComponent!.tilemap, c);
       if (!tilesUnderChild.length) return false;
@@ -531,12 +538,24 @@ export class BuildingCursor {
     const tilesUnderBuilding = getTileCoordsUnderObject(this.tileMapComponent.tilemap, building);
     if (!tilesUnderBuilding.length) return false;
 
+    const snappable = getActorComponent(building, SnappableComponent);
+    if (snappable && !snappable.canPlaceAt(this.tileMapComponent.tilemap, tilesUnderBuilding[0]!, playerNumber)) {
+      return false;
+    }
+
     // Create the list of objects to ignore (don't collide with self or with objects in the ignore list)
     const objectsToIgnore = [building, ...ignoreGameObjects];
     const placementRule =
       getPwActorDefinition(building.name as ObjectNames, null)?.components?.constructable?.placementRule ?? "ground";
 
-    return this._canPlaceAt(tilesUnderBuilding, objectsToIgnore, trackActorsToMove, placementRule, false);
+    return this._canPlaceAt(
+      tilesUnderBuilding,
+      objectsToIgnore,
+      trackActorsToMove,
+      placementRule,
+      false,
+      building.name as ObjectNames
+    );
   }
 
   private drawPlacementGrid(location: Vector2Simple) {
@@ -585,7 +604,7 @@ export class BuildingCursor {
       tileCoord.y = Math.ceil(tileCoord.y);
 
       const ignoreList = [this.building!, ...this.spawnedCursorGameObjects];
-      return !this._canPlaceAt([tileCoord], ignoreList, false, placementRule, true);
+      return !this._canPlaceAt([tileCoord], ignoreList, false, placementRule, true, this.building!.name as ObjectNames);
     };
 
     const drawDiamond = (isoX: number, isoY: number, color: number, fill: boolean, outline: boolean) => {
@@ -732,40 +751,18 @@ export class BuildingCursor {
       return;
     }
 
-    // Re-validate just before placing
-    this.updateObjectVisuals();
-
-    if (this.isDragging) {
-      // For drag operations, check if all buildings can be placed
-      const allValid = this.spawnedCursorGameObjects.length === 0 || this.invalidCursorPositions.size === 0;
-
-      if (!allValid) {
-        const soundDefinition = UiFeedbackBuildDeniedSound;
-        this.audioService?.playAudioSprite(soundDefinition.key, soundDefinition.spriteName);
-        this.stop();
-        return;
-      }
-    } else {
-      // For single placement, check the main cursor
-      if (!this.canConstructBuildingAt) {
-        const soundDefinition = UiFeedbackBuildDeniedSound;
-        this.audioService?.playAudioSprite(soundDefinition.key, soundDefinition.spriteName);
-        this.stop();
-        return;
-      }
-    }
-
-    // Filter out any objects at invalid positions when in drag mode
-    const shiftKeyDown = this.shiftKey?.isDown || false;
-
-    if (!this.canBeDragPlaced && shiftKeyDown) {
-      const buildingName = this.building.name as ObjectNames;
-      this.placeBuildings();
-      this.startPlacingBuilding.emit(buildingName);
+    const objectsToPlace = this.updateObjectVisuals();
+    if (!objectsToPlace.length) {
+      const soundDefinition = UiFeedbackBuildDeniedSound;
+      this.audioService?.playAudioSprite(soundDefinition.key, soundDefinition.spriteName);
+      this.stop();
       return;
     }
 
-    this.placeBuildings();
+    const buildingName = this.building.name as ObjectNames;
+    const repeatPlacement = !this.canBeDragPlaced && this.shiftKey?.isDown;
+    void this.placeBuildings(objectsToPlace);
+    if (repeatPlacement) this.startPlacingBuilding.emit(buildingName);
   }
 
   private drawLineBetweenPoints() {
@@ -870,9 +867,6 @@ export class BuildingCursor {
 
       this.spawnCursorGameObjectAt(point.x, point.y);
     }
-
-    // After spawning all objects, check their placement validity
-    this.updateObjectVisuals();
   }
 
   private spawnCursorGameObjectAt(x: number, y: number) {
@@ -892,66 +886,41 @@ export class BuildingCursor {
     }
   }
 
-  private clearSpawnedCursorGameObjects() {
+  private clearSpawnedCursorGameObjects(keep?: ReadonlySet<GameObjects.GameObject>) {
     for (const gameObject of this.spawnedCursorGameObjects) {
+      if (keep?.has(gameObject)) continue;
       this.notifyStructureTopologyChangedForPreview(gameObject);
       gameObject.destroy();
     }
     this.spawnedCursorGameObjects = [];
-    this.invalidCursorPositions.clear();
   }
 
-  private async placeBuildings() {
-    // Clear the actors to move set before checking placement
+  private async placeBuildings(objectsToPlace: GameObjects.GameObject[]) {
+    const objectsToIgnore = this.building && this.isDragging ? [...this.spawnedCursorGameObjects, this.building] : [];
+    this.actorsToMove.clear();
+    for (const preview of objectsToPlace) {
+      this.getCanConstructBuildingAt(preview, objectsToIgnore, {}, true);
+    }
+    const actorsToMove = new Set(this.actorsToMove);
     this.actorsToMove.clear();
 
-    // Filter out any objects at invalid positions when in drag mode
-    const objectsToPlace = this.isDragging
-      ? this.spawnedCursorGameObjects.filter((obj) => {
-          const key = this.getSnappedLogicalKey(obj);
-          return key !== undefined && !this.invalidCursorPositions.has(key);
-        })
-      : [];
-
-    // Track actors that need to be moved for all buildings being placed
-    if (this.isDragging && objectsToPlace.length) {
-      for (const gameObject of objectsToPlace) {
-        this.getCanConstructBuildingAt(gameObject, [...this.spawnedCursorGameObjects, this.building!], {}, true);
-      }
-    } else if (this.building) {
-      this.getCanConstructBuildingAt(this.building, [], {}, true);
+    // Detach this placement's previews before waiting so a new gesture can start independently.
+    if (this.isDragging && this.building) {
+      this.notifyStructureTopologyChangedForPreview(this.building);
+      this.building.destroy();
     }
-
-    // Collect all buildings being placed to pass to moveActorsOutOfTheWay
-    const buildingsBeingPlaced: GameObjects.GameObject[] =
-      this.isDragging && objectsToPlace.length ? objectsToPlace : this.building ? [this.building] : [];
-
-    // Exit build mode before waiting on local actor movement so preview updates
-    // cannot keep mutating the placement while the commit is in progress.
-    const buildingToPlace = this.building;
+    this.clearSpawnedCursorGameObjects(new Set(objectsToPlace));
     this.building = undefined;
-    this.placingStateChanged.emit(false);
-    this.clearGraphics();
-
-    // Move actors out of the way before placing buildings, wait for them to complete
-    await this.moveActorsOutOfTheWay(buildingsBeingPlaced);
-
-    if (this.isDragging && objectsToPlace.length) {
-      buildingToPlace?.destroy();
-      for (const gameObject of objectsToPlace) {
-        this.spawnConstructionSite(gameObject);
-      }
-    } else if (buildingToPlace) {
-      this.spawnConstructionSite(buildingToPlace);
-    } else {
-      throw new Error("No building to place");
-    }
-
     this.pointerLocation = undefined;
     this.downPointerLocation = undefined;
-    this.spawnedCursorGameObjects = [];
-    this.invalidCursorPositions.clear();
     this.isDragging = false;
+    this.clearGraphics();
+    this.placingStateChanged.emit(false);
+
+    await this.moveActorsOutOfTheWay(objectsToPlace, actorsToMove);
+    for (const gameObject of objectsToPlace) {
+      this.spawnConstructionSite(gameObject);
+    }
   }
 
   private spawnConstructionSite(gameObject: GameObjects.GameObject) {
@@ -961,6 +930,7 @@ export class BuildingCursor {
       ? getCenterTileCoordUnderObject(this.tileMapComponent.tilemap, gameObject)
       : undefined;
     const gateOrientation = getActorComponent(gameObject, GateComponent)?.getOrientation();
+    const attachedGateActorId = getActorComponent(gameObject, SnappableComponent)?.getData().targetActorId;
     gameObject.destroy();
     if (currentPlayer === undefined || !tile) return;
     const selectedActorIds = (getPlayer(this.scene)?.getSelection() ?? []).filter((actorId) => {
@@ -975,6 +945,7 @@ export class BuildingCursor {
       actorIds: selectedActorIds,
       actorName: objectName,
       ...(gateOrientation ? { gateOrientation } : {}),
+      ...(attachedGateActorId ? { attachedGateActorId } : {}),
       tileVec3: { x: tile.x, y: tile.y, z: 0 },
       siteKey: `${currentPlayer}:${objectName}:${tile.x}:${tile.y}`
     });
@@ -985,10 +956,12 @@ export class BuildingCursor {
     name: ObjectNames,
     logicalWorldTransform: Vector3Simple,
     playerNumber?: PlayerNumber,
-    gateOrientation?: import("@fuzzy-waddle/probable-waffle-protocol").GateOrientation
+    gateOrientation?: GateOrientation,
+    snappableData?: SnappableComponentData
   ) {
     const actorDefinition = {
       ...(gateOrientation ? { gate: { orientation: gateOrientation } } : {}),
+      ...(snappableData ? { snappable: snappableData } : {}),
       ...(playerNumber && {
         owner: {
           ownerId: playerNumber

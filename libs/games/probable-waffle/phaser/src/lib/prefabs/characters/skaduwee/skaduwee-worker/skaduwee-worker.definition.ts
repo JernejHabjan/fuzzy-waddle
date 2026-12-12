@@ -5,6 +5,7 @@ import {
   ConstructableCategory,
   ConstructableDefinition
 } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/constructable-category";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 
 export const skaduweeWorkerDefinition: PrefabDefinition = {
   ...generalWorkerDefinitions,
@@ -39,6 +40,9 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
     requirements: {
       actors: [ObjectNames.FrostForge]
     },
+    spell: {
+      availableSpells: [SpellType.Surstromming]
+    },
     builder: {
       constructionSiteOffset: 2,
       enterConstructionSite: false,
@@ -62,19 +66,46 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
             ])
           ]),
           new ConstructableCategory("gui", "action_icons/category_defensive_buildings.png", "Defensive Structures", [
-            new ConstructableDefinition([
-              ObjectNames.WatchTower,
-              ObjectNames.Wall,
-              ObjectNames.Stairs,
-              ObjectNames.WoodenTower,
-              ObjectNames.WoodenWall,
-              ObjectNames.WoodenStairs,
-              ObjectNames.WoodenGate
-            ])
+            new ConstructableDefinition(
+              [ObjectNames.Moat, ObjectNames.SpikeTrap],
+              [
+                new ConstructableCategory(
+                  "factions",
+                  "buildings/shared/wooden_wall/wall_top_right_bottom_left.png",
+                  "Wooden Defenses",
+                  [
+                    new ConstructableDefinition([
+                      ObjectNames.WoodenTower,
+                      ObjectNames.WoodenWall,
+                      ObjectNames.WoodenStairs,
+                      ObjectNames.WoodenGate
+                    ])
+                  ]
+                ),
+                new ConstructableCategory(
+                  "factions",
+                  "buildings/tivara/wall/wall_top_right_bottom_left.png",
+                  "Stone Defenses",
+                  [
+                    new ConstructableDefinition([
+                      ObjectNames.WatchTower,
+                      ObjectNames.Wall,
+                      ObjectNames.Stairs,
+                      ObjectNames.StoneGate,
+                      ObjectNames.Drawbridge
+                    ])
+                  ]
+                )
+              ]
+            )
           ])
         ]
       )
     }
+  },
+  systems: {
+    ...generalWorkerDefinitions.systems,
+    spellCasting: { enabled: true }
   },
   meta: {
     randomOfType: [ObjectNames.SkaduweeWorkerFemale, ObjectNames.SkaduweeWorkerMale]

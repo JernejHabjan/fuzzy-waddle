@@ -21,7 +21,7 @@ Read repo workflow for verification/ownership rules. For a user-approved staged 
 4. Run focused validation, self-review, omission audit, and final closure audit.
 5. Commit only task-owned files, push a focused branch, and open a draft PR.
 6. Write the PR for a reviewer seeing the complete diff: summarize the outcome, group meaningful changes by responsibility, and state actual checks, limitations and relevant follow-ups. Scale detail to the change; omit empty sections and never imply unrun checks passed.
-7. Preserve real Markdown line breaks and blank lines. With `gh`, write multiline text to a temporary UTF-8 file and use `--body-file` (do not pass literal `\\n` sequences). Read the published body back and verify the headings and paragraphs render as intended; correct malformed line breaks before finishing.
+7. Preserve real Markdown line breaks, blank lines, and code spans. With `gh`, write the Markdown body directly to a temporary UTF-8 file and pass `--body-file` (never inline `--body`, PowerShell double-quoted here-strings `@"..."@`, literal `\\n`, or shell-escaped backticks, which corrupt code spans into stray `\` and control characters). Read the published body back (`gh pr view <number> --json body -q .body`) and verify headings, bullets, code spans, and line breaks render cleanly; fix any defect before finishing.
 
 ## Decision-pr protocol
 

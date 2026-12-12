@@ -195,6 +195,38 @@ describe("AI access graph", () => {
     );
   });
 
+  it("H-21 uses a wide alternate when the direct corridor cannot clear the footprint", () => {
+    const makeCell = (x: number, y: number, clearance: number, groundNeighborKeys: string[]): AiAccessCell => ({
+      x, y, clearance, groundNeighborKeys, ground: true, water: false, elevation: 0, knowledge: "known_static"
+    });
+    const endpoints = [
+      makeCell(0, 0, 2, ["1,0", "0,1"]),
+      makeCell(1, 0, 1, ["0,0", "2,0"]),
+      makeCell(2, 0, 2, ["1,0", "2,1"])
+    ];
+    const alternate = [
+      makeCell(0, 1, 2, ["0,0", "1,1"]),
+      makeCell(1, 1, 2, ["0,1", "2,1"]),
+      makeCell(2, 1, 2, ["1,1", "2,0"])
+    ];
+    const evaluate = (input: readonly AiAccessCell[]) => {
+      const graph = build(input);
+      const fromNodeId = graph.groundNodeByTileKey.get("0,0");
+      const toNodeId = graph.groundNodeByTileKey.get("2,0");
+      if (!fromNodeId || !toNodeId) throw new Error("clearance_endpoints_missing");
+      return queryAiAccessRoute(graph.graph, {
+        queryId: "query:wide-alternate", kind: "movement", fromNodeId, toNodeId,
+        capabilities: {
+          moverDomains: ["ground"], targetDomains: [], waterTransportSeats: 0, airTransportSeats: 0,
+          requiredPassengerSeats: 1, requiredClearance: 2
+        },
+        firingNodeIds: []
+      });
+    };
+    expect(evaluate([...endpoints, ...alternate])).toEqual(expect.objectContaining({ kind: "direct" }));
+    expect(evaluate(endpoints)).toEqual(expect.objectContaining({ kind: "impossible", reason: "insufficient_clearance" }));
+  });
+
   it("keeps one-way ground height transitions directional", () => {
     const ramp = build([
       {
@@ -242,6 +274,31 @@ describe("AI access graph", () => {
       kind: "impossible",
       reason: "no_compatible_domain"
     });
+  });
+
+  it("DOMAIN-02 traverses a bidirectional water link in either direction", () => {
+    const water = build([
+      { x: 0, y: 0, ground: false, water: true, elevation: 0, groundNeighborKeys: [],
+        knowledge: "known_static", clearance: 1 },
+      { x: 1, y: 0, ground: false, water: true, elevation: 0, groundNeighborKeys: [],
+        knowledge: "known_static", clearance: 2 }
+    ]);
+    const a = water.waterNodeByTileKey.get("0,0");
+    const b = water.waterNodeByTileKey.get("1,0");
+    if (!a || !b || a === b) throw new Error("water_link_fixture_missing");
+    const request = {
+      queryId: "query:bidirectional-water", kind: "movement" as const,
+      capabilities: {
+        moverDomains: ["water" as const], targetDomains: [], waterTransportSeats: 0, airTransportSeats: 0,
+        requiredPassengerSeats: 0, requiredClearance: 1
+      },
+      firingNodeIds: []
+    };
+    for (const [fromNodeId, toNodeId] of [[a, b], [b, a]] as const) {
+      expect(queryAiAccessRoute(water.graph, { ...request, fromNodeId, toNodeId })).toMatchObject({
+        kind: "direct", domain: "water", routeNodeIds: [fromNodeId, toNodeId]
+      });
+    }
   });
 
   it("returns a transport route when legal carrier production can satisfy missing capacity", () => {

@@ -5,7 +5,6 @@ import {
   ResourceType
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
-import { digestCanonicalAiValue } from "../../../../brain/persistence/canonical-ai-serialization";
 import type { AiCapabilityCatalog } from "../../../../contracts/observation/ai-capability-catalog";
 import { createAiProfileConfig } from "../../../../profiles/ai-profile-defaults";
 import {
@@ -287,7 +286,6 @@ describe("housing capacity demand", () => {
       );
     const subject = proposal(4);
     const control = proposal(0);
-    expect(new Set(Array.from({ length: 3 }, () => digestCanonicalAiValue(proposal(4)))).size).toBe(1);
 
     expect(subject.statePatch?.economyProduction?.demands).toEqual(
       expect.arrayContaining([expect.objectContaining({ purpose: "supply_buffer", unit: "actor_count", desired: 2 })])

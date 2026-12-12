@@ -38,6 +38,7 @@ describe("resolveHudElementVisibility", () => {
 
     expect(result.elements.resources).toBe(false);
     expect(result.elements.minimap).toBe(true);
+    expect(result.elements.flatViewButton).toBe(true);
     expect(result.elements.actorActions).toBe(true);
     expect(result.elements.actorInfo).toBe(true);
     expect(result.elements.campaignObjectives).toBe(true);
@@ -60,6 +61,7 @@ describe("resolveHudElementVisibility", () => {
     expect(result.elements.gameSpeedModifier).toBe(false);
     expect(result.elements.aiControllerDebugPanel).toBe(false);
     expect(result.elements.minimap).toBe(true);
+    expect(result.elements.flatViewButton).toBe(true);
     expect(result.elements.gameActions).toBe(true);
   });
 
@@ -77,6 +79,7 @@ describe("resolveHudElementVisibility", () => {
     expect(result.elements.idleWorkersButton).toBe(false);
     expect(result.elements.gameSpeedModifier).toBe(false);
     expect(result.elements.chatButton).toBe(false);
+    expect(result.elements.flatViewButton).toBe(false);
     expect(result.elements.aiControllerDebugPanel).toBe(false);
     expect(result.elements.navigationDebugToggle).toBe(false);
     expect(result.elements.resources).toBe(true);

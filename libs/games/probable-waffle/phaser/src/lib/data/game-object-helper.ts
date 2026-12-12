@@ -14,6 +14,7 @@ import { getResearchedLevelForActor } from "./actor-level-utils";
 import { ActorTranslateComponent } from "../entity/components/movement/actor-translate-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import { FlyingComponent } from "../entity/components/movement/flying-component";
+import { getFlatViewAdapter, getFlatViewOwner } from "../world/services/flat-view/flat-view-owner";
 
 /**
  * Returns true when the Phaser scene still has an attached ScenePlugin and is
@@ -59,6 +60,18 @@ export function getGameObjectBounds(gameObject?: Phaser.GameObjects.GameObject):
   const topLeftY = worldTransform.y - representable.height * origin.y;
 
   return new Phaser.Geom.Rectangle(topLeftX, topLeftY, representable.width, representable.height);
+}
+
+/**
+ * Returns the visual world-space bounds for selection, drag-box, and attached HUD overlays.
+ * Uses the flat-ground proxy pad bounds when flat view is active for the actor, while leaving
+ * {@link getGameObjectBounds} invariant for authoritative navigation and tile footprints.
+ */
+export function getGameObjectVisualBounds(gameObject?: Phaser.GameObjects.GameObject): Phaser.Geom.Rectangle | null {
+  if (!gameObject) return null;
+  const flatBounds = getFlatViewAdapter(gameObject.scene)?.getFlatProxyVisualBounds(gameObject);
+  if (flatBounds) return flatBounds;
+  return getGameObjectBounds(gameObject);
 }
 
 export function getGameObjectBoundsRaw(gameObject?: Phaser.GameObjects.GameObject): Phaser.Geom.Rectangle | null {
@@ -151,6 +164,9 @@ export function getGameObjectCurrentTile(gameObject: Phaser.GameObjects.GameObje
 export function getSelectableGameObject(
   go: GameObjects.GameObject
 ): (GameObjects.GameObject & { selectableComponent: SelectableComponent; idComponent: IdComponent }) | null {
+  const flatOwner = getFlatViewOwner(go);
+  if (flatOwner) return getSelectableGameObject(flatOwner);
+
   const [selectable, id] = getActorComponents(go, [SelectableComponent, IdComponent]);
   if (selectable && id) return go as any;
 

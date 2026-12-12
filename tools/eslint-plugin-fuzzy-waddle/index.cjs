@@ -42,7 +42,7 @@ module.exports = {
       },
       create(context) {
         const sourceCode = context.sourceCode;
-        const filename = context.getFilename();
+        const filename = context.filename;
         if (filename === "<input>" || isGeneratedOrDeclarationFile(filename)) return {};
         const maskedSource = maskComments(sourceCode);
         const functionNodes = [];

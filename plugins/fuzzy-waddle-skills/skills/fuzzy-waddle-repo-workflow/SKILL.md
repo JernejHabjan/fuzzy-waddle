@@ -22,10 +22,6 @@ description: Apply Fuzzy Waddle scope, verification, source-discovery and git ow
 4. Review the changed stage as another engineer would: actual call path, edge cases, cleanup, error handling, compatibility, bounded work and documentation. Repair task-caused failures and rerun affected authorized checks.
 5. Perform an Omission Audit against every acceptance item, then a separate Final Closure Audit after repairs/checks. An authored file, successful dispatch, or green unrelated test is not evidence of the required outcome.
 
-For an agent-efficiency task, treat metrics as feedback rather than a report-only artifact: inspect evidence-ranked waste,
-improve the owning generic tool/script/skill/docs in a bounded change, rerun the same workload, and keep the change only
-when quality is preserved. Never allow raw metrics to trigger uncontrolled edits or fewer required checks.
-
 ## Maintainable names and size
 
 - Name production files, symbols and durable docs after stable responsibilities. Issue-specific stage/phase numbers belong only in temporary plans and handoffs.
@@ -46,3 +42,4 @@ when quality is preserved. Never allow raw metrics to trigger uncontrolled edits
 - Lead with the problem and resulting behavior. Scale the description to the actual change: a small fix may need only a short paragraph, while a broad PR should group its summary into named subsections by user-facing behavior or review area.
 - Explain the important behavior, constraints, and meaningful implementation or compatibility decisions in each area so a reviewer can follow the change without the chat history. Avoid file-by-file inventories, repeated points, and generic benefits.
 - Separate verification from the summary. Give concrete results and disclose untested paths, waived checks, and material limitations accurately. Follow the repository template and any explicit user preference.
+- Publish PR bodies with `gh pr create`/`gh pr edit` via `--body-file` backed by a UTF-8 file written directly (never inline `--body`, PowerShell double-quoted here-strings `@"..."@`, or shell-escaped backticks/newlines, which corrupt Markdown code spans into literal `\` and control characters like tabs/form-feeds). Always read the published body back (`gh pr view <number> --json body -q .body`) and verify headings, bullets, code spans, and line breaks before finishing.

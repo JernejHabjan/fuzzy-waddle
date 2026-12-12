@@ -61,14 +61,8 @@ import { IndexedScenarioReferenceRegistry } from "../../campaign/scenario/scenar
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { CampaignParticipantSceneAdapter } from "../../campaign/participants/campaign-participant-scene-adapter";
 import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coordinator";
-import {
-  recordAiRuntimeBrowserInitialState
-} from "../../player/ai-controller/test-support/browser/ai-runtime-browser-test-config";
-import { GathererComponent } from "../../entity/components/resource/gatherer-component";
-import { getActorComponent } from "../../data/actor-component";
-import { applyAiRuntimePresetWorld } from "../../player/ai-controller/test-support/presets/setup/apply-ai-runtime-preset-world";
-import { readAiRuntimeSceneConfig } from "../../player/ai-controller/test-support/browser/ai-runtime-scene-config";
-import { startAiScenarioPreview } from "../../player/ai-controller/test-support/browser/start-ai-scenario-preview";
+import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
+import { FlatViewService } from "../services/flat-view/flat-view.service";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
@@ -120,6 +114,8 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const simTickService = new SimulationTickService(this, savedTick);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
+    // Bind signal targeting before selection handlers so consumed clicks never become commands.
+    const minimapSignalController = new MinimapSignalController(this, hud);
 
     this.sceneGameData.components.push(
       this.getCameraMovementHandler(),
@@ -139,12 +135,14 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new MovementOccupancyService(this),
       new NavigationDebugService(this, this.tilemap),
       new AudioService(this),
+      minimapSignalController,
       new PlayerActionsHandler(this, hud),
       lightingService,
       creator,
       new DebuggingService(),
       new CrossSceneCommunicationService(),
       actorIndex,
+      new FlatViewService(this, this.tilemap, actorIndex),
       scenarioReferenceRegistry,
       campaignContentAllowances,
       new TechTreeService(campaignContentAllowances),
@@ -178,29 +176,11 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    // Interactive local-player previews keep their fog bypass; spectators use observer presentation.
-    const runtimeHost = environment.production ? undefined : window.__fuzzyWaddleAiRuntimeBrowserTest;
-    const preview = runtimeHost?.interactive && runtimeHost.game === this.game;
-    if (this.isSpectator || !preview) {
-      this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
-    }
+    this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
 
     creator.initInitialActors();
     // Populate the index after initial actors are in place
     actorIndex.scanExistingActors();
-    applyAiRuntimePresetWorld(this, creator);
-    const runtimeConfig = environment.production ? null : readAiRuntimeSceneConfig(this.game);
-    if (runtimeConfig) {
-      for (const player of this.players) {
-        if (player.playerNumber === undefined) continue;
-        const initialActors = actorIndex.getOwnedActors(player.playerNumber);
-        recordAiRuntimeBrowserInitialState(player.playerNumber, {
-          ownedActorCount: initialActors.length,
-          workerCount: initialActors.filter((actor) => !!getActorComponent(actor, GathererComponent)).length,
-          ownedActorNames: initialActors.map((actor) => actor.name).sort()
-        });
-      }
-    }
     new ReplayPlaybackService().init(this);
     campaignMissionDirector?.startAfterActorIndexing();
     restoreCoordinator?.complete();
@@ -225,9 +205,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     setTimeout(() => {
       this.scene.scene.data.remove("justCreated");
     });
-    if (preview && simTickService) startAiScenarioPreview(this, simTickService);
     this.sceneGameData.initializers.sceneInitialized.next(true);
-    if (runtimeConfig?.startPaused) simTickService?.pauseTick(SimulationPauseReason.Manual);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
 
     if (!environment.production) {

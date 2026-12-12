@@ -24,7 +24,7 @@ All paths in the following table are relative to libs/games/probable-waffle/phas
 | Causal recovery / anti-blocking                     | player/ai-controller/observation/ai-observation-pipeline.ts ; world/services/multiplayer/command-bus.service.ts                                 |
 | Tactical squads, combat estimates and support       | player/ai-controller/observation/catalog/ai-observation-combat-profile.ts ; player/ai-controller/player-ai-controller.ts                                  |
 | Adaptive counters, research and archetype rationale | player/ai-controller/observation/ai-observation-context.ts ; player/ai-controller/player-ai-controller.ts                                         |
-| AI incident capture and offline investigation       | player/ai-controller/test-support/reproduction/ai-runtime-scenario-bridge.ts                                                                                      |
+| AI decision history and read-only debugging       | player/ai-controller/player-ai-controller.ts ; prefabs/gui/debug/ai-controller/                                                                                      |
 | In-game AI panel                                    | prefabs/gui/debug/ai-controller/AiControllerDebugPanel.ts                                                                                       |
 
 Cross-library paths (repository-relative):
@@ -34,7 +34,6 @@ Cross-library paths (repository-relative):
 - Wire commands: libs/games/probable-waffle/protocol/src/lib/game-instance/probable-waffle/game-command.ts
 - Server authorization: libs/games/probable-waffle/server/src/lib/probable-waffle/game-instance/multiplayer/game-command-validator.service.ts
 - Browser harness host: apps/portal-e2e/
-- AI matrix manifest, release runner and compact report: tools/probable-waffle/skirmish/ai/testing/fixtures/ ; tools/probable-waffle/skirmish/ai/cli/run-skirmish-matrix.ts ; tools/probable-waffle/skirmish/ai/reports/summarize-skirmish-report.ts
 
 Read adjacent specs and follow imports for the next consumer. For spells, containers, gathering, housing or target-domain changes, start at the definition registry, then follow the specific component implementation; do not infer behavior from a familiar RTS name.
 

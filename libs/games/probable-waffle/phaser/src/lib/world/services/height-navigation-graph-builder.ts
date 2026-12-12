@@ -149,7 +149,7 @@ export class HeightNavigationGraphBuilder {
   private applyNavigableSurfaces(cells: HeightNavigationCell[][]): void {
     this.scene.children.each((child) => {
       const navigableComponent = getActorComponent(child, NavigableComponent);
-      if (!navigableComponent) return;
+      if (!navigableComponent || navigableComponent.isActive?.() === false) return;
       if (getActorComponent(child, HealthComponent)?.killed) return;
 
       const tilesUnderObject = getTileCoordsUnderObject(this.tilemap, child);
