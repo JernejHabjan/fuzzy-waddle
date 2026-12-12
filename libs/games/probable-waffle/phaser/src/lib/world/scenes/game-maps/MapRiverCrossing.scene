@@ -18,6 +18,102 @@
     },
     "displayList": [
         {
+            "type": "Polygon",
+            "id": "7b685155-8485-4973-a864-5378474fb279",
+            "label": "snowWeatherArea",
+            "x": 736,
+            "y": 528,
+            "originX": 0,
+            "originY": 0,
+            "points": "576 0 1120 272 608 528 160 528 0 384 96 208",
+            "isFilled": true,
+            "fillColor": 10348799,
+            "fillAlpha": 0.2,
+            "components": [
+                "EditorWeatherArea"
+            ],
+            "EditorWeatherArea.areaId": "snow",
+            "EditorWeatherArea.weather": "blizzard",
+            "EditorWeatherArea.windowSeconds": 360,
+            "EditorWeatherArea.minimumDurationSeconds": 30,
+            "EditorWeatherArea.maximumDurationSeconds": 55,
+            "EditorWeatherArea.baselineWeather": "snow",
+            "EditorWeatherArea.baselineIntensity": 0.45,
+            "EditorWeatherArea.priority": 40
+        },
+        {
+            "type": "Polygon",
+            "id": "e8dc2fe3-e426-48a1-b260-2410a6944ed2",
+            "label": "westernGrassWeatherArea",
+            "x": -1216,
+            "y": 208,
+            "originX": 0,
+            "originY": 0,
+            "points": "608 0 992 128 960 336 704 496 288 512 0 304",
+            "isFilled": true,
+            "fillColor": 3255039,
+            "fillAlpha": 0.2,
+            "components": [
+                "EditorWeatherArea"
+            ],
+            "EditorWeatherArea.areaId": "western-grass",
+            "EditorWeatherArea.weather": "rain",
+            "EditorWeatherArea.windowSeconds": 300,
+            "EditorWeatherArea.minimumDurationSeconds": 50,
+            "EditorWeatherArea.maximumDurationSeconds": 90,
+            "EditorWeatherArea.baselineWeather": "none",
+            "EditorWeatherArea.baselineIntensity": 0,
+            "EditorWeatherArea.priority": 30
+        },
+        {
+            "type": "Polygon",
+            "id": "7e36e40e-86fe-4f8f-bb48-557cc77330e4",
+            "label": "southernGrassWeatherArea",
+            "x": -512,
+            "y": 1024,
+            "originX": 0,
+            "originY": 0,
+            "points": "320 0 928 48 1344 128 1344 288 608 656 0 352 0 128",
+            "isFilled": true,
+            "fillColor": 11560703,
+            "fillAlpha": 0.2,
+            "components": [
+                "EditorWeatherArea"
+            ],
+            "EditorWeatherArea.areaId": "southern-grass",
+            "EditorWeatherArea.weather": "rain",
+            "EditorWeatherArea.windowSeconds": 300,
+            "EditorWeatherArea.minimumDurationSeconds": 50,
+            "EditorWeatherArea.maximumDurationSeconds": 90,
+            "EditorWeatherArea.baselineWeather": "none",
+            "EditorWeatherArea.baselineIntensity": 0,
+            "EditorWeatherArea.priority": 20
+        },
+        {
+            "type": "Polygon",
+            "id": "714d9449-23dc-4061-beb4-5addc060eef6",
+            "label": "dunesWeatherArea",
+            "x": -960,
+            "y": -112,
+            "originX": 0,
+            "originY": 0,
+            "points": "992 0 1472 240 1184 448 1728 688 1760 928 1280 1136 832 1168 416 1184 0 1008 256 784 608 640 320 336",
+            "isFilled": true,
+            "fillColor": 16762716,
+            "fillAlpha": 0.2,
+            "components": [
+                "EditorWeatherArea"
+            ],
+            "EditorWeatherArea.areaId": "dunes",
+            "EditorWeatherArea.weather": "sandstorm",
+            "EditorWeatherArea.windowSeconds": 420,
+            "EditorWeatherArea.minimumDurationSeconds": 35,
+            "EditorWeatherArea.maximumDurationSeconds": 60,
+            "EditorWeatherArea.baselineWeather": "sandstorm",
+            "EditorWeatherArea.baselineIntensity": 0.07,
+            "EditorWeatherArea.priority": 10
+        },
+        {
             "type": "TilemapLayer",
             "id": "9cdf4f18-3323-43bf-b105-00fddbdbc7e6",
             "label": "tilemap_level_1",
@@ -1946,6 +2042,9 @@
             "type": "Image",
             "id": "7956c426-bb17-42d7-ab6d-8c3bf30f89f5",
             "label": "foliage_trees_resources_tree8_snow_png",
+            "components": [
+                "EditorWindSway"
+            ],
             "texture": {
                 "key": "outside",
                 "frame": "foliage/trees/resources/tree8_snow.png"
@@ -1957,6 +2056,9 @@
             "type": "Image",
             "id": "8ba9a4cb-1c2b-42e7-9c3a-f25bf7076eed",
             "label": "foliage_trees_large_no_leaves_snow_png",
+            "components": [
+                "EditorWindSway"
+            ],
             "texture": {
                 "key": "outside",
                 "frame": "foliage/trees/large/no_leaves_snow.png"
@@ -2078,6 +2180,9 @@
             "type": "Image",
             "id": "7ccd386a-a62f-453c-9af7-9082290efbfd",
             "label": "foliage_trees_resources_tree7_snow_png_1",
+            "components": [
+                "EditorWindSway"
+            ],
             "texture": {
                 "key": "outside",
                 "frame": "foliage/trees/resources/tree7_snow.png"
