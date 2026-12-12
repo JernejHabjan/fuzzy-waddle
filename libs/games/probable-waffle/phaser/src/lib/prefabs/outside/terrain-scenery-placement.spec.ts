@@ -4,13 +4,45 @@ import { BehaviorSubject, filter, take } from "rxjs";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { onSceneInitialized } from "../../data/game-object-helper";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
+import RockPiles1 from "./nature/rock_piles/RockPiles1";
+import RockPiles2 from "./nature/rock_piles/RockPiles2";
+import RockPiles3 from "./nature/rock_piles/RockPiles3";
+import RockPiles5 from "./nature/rock_piles/RockPiles5";
+import RockPiles6 from "./nature/rock_piles/RockPiles6";
 import { applyTerrainSceneryOnPlacement } from "./terrain-scenery-placement";
 
 jest.mock("../../core/probable-waffle.scene", () => ({ ProbableWaffleScene: class {} }));
 jest.mock("../../data/game-object-helper", () => ({ onSceneInitialized: jest.fn() }));
-jest.mock("phaser", () => ({
-  GameObjects: { Events: { ADDED_TO_SCENE: "addedtoscene", DESTROY: "destroy" } }
-}));
+jest.mock("phaser", () => {
+  const { EventEmitter } = jest.requireActual<typeof import("node:events")>("node:events");
+  return {
+    GameObjects: {
+      Events: { ADDED_TO_SCENE: "addedtoscene", DESTROY: "destroy" },
+      Image: class extends EventEmitter {
+        displayList = {};
+        frame: { name: string };
+        texture = { has: () => true };
+
+        constructor(
+          public scene: Phaser.Scene,
+          public x: number,
+          public y: number,
+          _texture: string,
+          frame: string
+        ) {
+          super();
+          this.frame = { name: frame };
+        }
+
+        setOrigin() {}
+
+        setFrame(name: string) {
+          this.frame.name = name;
+        }
+      }
+    }
+  };
+});
 
 const rock = "nature/rock_piles/1.png";
 const snowRock = "nature/rock_piles/1_snow.png";
@@ -56,10 +88,25 @@ function setupPlacement(
     initialized.next(true);
   };
   add();
-  return { image, getTileAtWorldXY, add, initialize };
+  return { scene, image, getTileAtWorldXY, add, initialize };
 }
 
 describe("terrain scenery placement", () => {
+  it.each([
+    [1, RockPiles1],
+    [2, RockPiles2],
+    [3, RockPiles3],
+    [5, RockPiles5],
+    [6, RockPiles6]
+  ] as const)("uses the snow-covered artwork for RockPiles%i on snow", (number, Prefab) => {
+    const { scene, initialize } = setupPlacement({ terrain: "snow", creating: true });
+    const prefab = new Prefab(scene, 1088, 1040);
+
+    initialize();
+
+    expect(prefab.frame.name).toBe(`nature/rock_piles/${number}_snow_covered.png`);
+  });
+
   it("reads terrain from the tilemap component once the scene is initialized", () => {
     const { image, initialize, getTileAtWorldXY } = setupPlacement({ terrain: "snow", creating: true });
     expect(getTileAtWorldXY).not.toHaveBeenCalled();

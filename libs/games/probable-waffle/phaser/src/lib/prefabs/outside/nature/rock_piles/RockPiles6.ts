@@ -15,9 +15,7 @@ export default class RockPiles6 extends Phaser.GameObjects.Image {
     this.setOrigin(0.5, 0.75);
 
     /* START-USER-CTR-CODE */
-    const coveredFrame = "nature/rock_piles/6_snow_covered.png";
-    const snowFrame = frame === coveredFrame ? coveredFrame : "nature/rock_piles/6_snow.png";
-    applyTerrainSceneryOnPlacement(this, "nature/rock_piles/6.png", snowFrame);
+    applyTerrainSceneryOnPlacement(this, "nature/rock_piles/6.png", "nature/rock_piles/6_snow_covered.png");
     /* END-USER-CTR-CODE */
   }
 

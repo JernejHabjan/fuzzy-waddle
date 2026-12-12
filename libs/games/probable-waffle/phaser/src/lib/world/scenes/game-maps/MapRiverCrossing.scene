@@ -2001,6 +2001,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1088,
             "y": 1040,
             "originY": 0.5
@@ -2018,6 +2019,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1176,
             "y": 992,
             "originY": 0.5,
@@ -2038,6 +2040,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1128,
             "y": 1016,
             "originY": 0.5
@@ -2054,6 +2057,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1064,
             "y": 1024,
             "originY": 0.5
@@ -2070,6 +2074,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1144,
             "y": 976,
             "originY": 0.5
@@ -2086,6 +2091,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1208,
             "y": 976,
             "originY": 0.5
@@ -2103,6 +2109,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1184,
             "y": 960,
             "originY": 0.5,
@@ -2124,6 +2131,7 @@
             "components": [
                 "EditorDecoration"
             ],
+            "EditorDecoration.keepCollider": true,
             "x": 1096,
             "y": 968,
             "originY": 0.5,

@@ -15,7 +15,7 @@ export default class RockPiles2 extends Phaser.GameObjects.Image {
     this.setOrigin(0.5, 0.75);
 
     /* START-USER-CTR-CODE */
-    applyTerrainSceneryOnPlacement(this, "nature/rock_piles/2.png", "nature/rock_piles/2_snow.png");
+    applyTerrainSceneryOnPlacement(this, "nature/rock_piles/2.png", "nature/rock_piles/2_snow_covered.png");
     /* END-USER-CTR-CODE */
   }
 

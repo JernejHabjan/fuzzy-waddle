@@ -2371,28 +2371,36 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     new EditorDecoration(treeTrunk_2);
 
     // rockPiles6 (components)
-    new EditorDecoration(rockPiles6);
+    const rockPiles6EditorDecoration = new EditorDecoration(rockPiles6);
+    rockPiles6EditorDecoration.keepCollider = true;
 
     // rockPiles1 (components)
-    new EditorDecoration(rockPiles1);
+    const rockPiles1EditorDecoration = new EditorDecoration(rockPiles1);
+    rockPiles1EditorDecoration.keepCollider = true;
 
     // rockPiles1_1 (components)
-    new EditorDecoration(rockPiles1_1);
+    const rockPiles1_1EditorDecoration = new EditorDecoration(rockPiles1_1);
+    rockPiles1_1EditorDecoration.keepCollider = true;
 
     // rockPiles2_1 (components)
-    new EditorDecoration(rockPiles2_1);
+    const rockPiles2_1EditorDecoration = new EditorDecoration(rockPiles2_1);
+    rockPiles2_1EditorDecoration.keepCollider = true;
 
     // rockPiles3_1 (components)
-    new EditorDecoration(rockPiles3_1);
+    const rockPiles3_1EditorDecoration = new EditorDecoration(rockPiles3_1);
+    rockPiles3_1EditorDecoration.keepCollider = true;
 
     // rockPiles5_1 (components)
-    new EditorDecoration(rockPiles5_1);
+    const rockPiles5_1EditorDecoration = new EditorDecoration(rockPiles5_1);
+    rockPiles5_1EditorDecoration.keepCollider = true;
 
     // rockPiles6_1 (components)
-    new EditorDecoration(rockPiles6_1);
+    const rockPiles6_1EditorDecoration = new EditorDecoration(rockPiles6_1);
+    rockPiles6_1EditorDecoration.keepCollider = true;
 
     // rockPiles1_2 (components)
-    new EditorDecoration(rockPiles1_2);
+    const rockPiles1_2EditorDecoration = new EditorDecoration(rockPiles1_2);
+    rockPiles1_2EditorDecoration.keepCollider = true;
 
     // tree7_1 (components)
     new EditorDecoration(tree7_1);
