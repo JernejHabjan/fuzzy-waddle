@@ -34,7 +34,7 @@
         <key>dataFormat</key>
         <string>phaser</string>
         <key>textureFileName</key>
-        <filename>../../../assets/probable-waffle/atlas/siege_weapons_remos_catapult-{n}.png</filename>
+        <filename>../../../assets/probable-waffle/atlas/siege_weapons_heavy_catapult-{n}.png</filename>
         <key>flipPVR</key>
         <false/>
         <key>pvrQualityLevel</key>
@@ -124,7 +124,7 @@
             <key>json</key>
             <struct type="DataFile">
                 <key>name</key>
-                <filename>../../../assets/probable-waffle/atlas/siege_weapons_remos_catapult.json</filename>
+                <filename>../../../assets/probable-waffle/atlas/siege_weapons_heavy_catapult.json</filename>
             </struct>
         </map>
         <key>multiPackMode</key>

@@ -42,7 +42,7 @@ import { generalWarriorDefinition } from "../characters/general/general-warrior/
 import { wolfDefinition } from "../animals/wolf/wolf.definition";
 import { stagDefinition } from "../animals/stag/stag.definition";
 import { boarDefinition } from "../animals/boar/boar.definition";
-import { orchardTreeDefinition } from "../outside/foliage/trees/craftpix/orchard-tree.definition";
+import { orchardTreeDefinition } from "../outside/foliage/trees/tree-variants/orchard-tree.definition";
 import { tree1Definition } from "../outside/foliage/trees/resources/tree1.definition";
 import { tree4Definition } from "../outside/foliage/trees/resources/tree4.definition";
 import { tree5Definition } from "../outside/foliage/trees/resources/tree5.definition";
@@ -124,7 +124,7 @@ import { pumpkinWarlockBatDefinition } from "../characters/mobs/pumpkin_warlock_
 import { pumpkinWarlockPumpkinDefinition } from "../characters/mobs/pumpkin_warlock_pumpkin/pumpkin_warlock_pumpkin.definition";
 import { vikingBoatDefinition } from "../characters/shared/VikingBoat/viking_boat.definition";
 import { commonBoatDefinition } from "../characters/shared/CommonBoat/common_boat.definition";
-import { remosCatapultDefinition } from "../characters/shared/RemosCatapult/remos-catapult.definition";
+import { heavyCatapultDefinition } from "../characters/shared/HeavyCatapult/heavy-catapult.definition";
 import { catapultDefinition } from "../characters/shared/Catapult/catapult.definition";
 import { ballistaDefinition } from "../characters/shared/Ballista/ballista.definition";
 import { cannonDefinition } from "../characters/shared/Cannon/cannon.definition";
@@ -183,7 +183,7 @@ export const pwActorDefinitions: {
   CommonBoat: commonBoatDefinition,
   VikingBoat: vikingBoatDefinition,
   Catapult: catapultDefinition,
-  RemosCatapult: remosCatapultDefinition,
+  HeavyCatapult: heavyCatapultDefinition,
   Ballista: ballistaDefinition,
   Cannon: cannonDefinition,
   Centurion: centurionDefinition,
@@ -343,15 +343,15 @@ export const pwActorDefinitions: {
   CursedLandTubularPlant1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   CursedLandVeins1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   DesertCactus: createBasicActorDefinition(null, false, 64, 64, 0.5588044426667722, 0.9087719952002851),
-  CraftpixTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  WoodlandTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   AutumnTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   BrokenTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   BurnedTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  CraftpixChristmasTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  FestiveFir: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   FloweringTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  CraftpixFruitTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  OrnamentalFruitTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   MossyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  CraftpixPalmTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  TropicalPalm: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   SnowyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   SnowyChristmasTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
   BananaTree: orchardTreeDefinition("Banana Tree", "nature/trees_and_bushes/banana_tree/5.png"),

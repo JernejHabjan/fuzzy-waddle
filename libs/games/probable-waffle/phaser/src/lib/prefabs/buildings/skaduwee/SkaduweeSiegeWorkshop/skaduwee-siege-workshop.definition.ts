@@ -30,7 +30,7 @@ export const skaduweeSiegeWorkshopDefinition = {
       description: "A timber-and-slate foundry where Skaduwee artificers forge heavy siege machinery.",
       tooltipDescription: [
         "Builds heavy siege engines",
-        "Produces Catapults, Ballistae, and Cannons",
+        "Produces Catapults, Heavy Catapults, Ballistae, and Cannons",
         "Requires Infantry Inn"
       ],
       smallImage: {
@@ -64,7 +64,7 @@ export const skaduweeSiegeWorkshopDefinition = {
         ObjectNames.Catapult,
         ObjectNames.Ballista,
         ObjectNames.Cannon,
-        ObjectNames.RemosCatapult
+        ObjectNames.HeavyCatapult
       ]
     },
     queue: {

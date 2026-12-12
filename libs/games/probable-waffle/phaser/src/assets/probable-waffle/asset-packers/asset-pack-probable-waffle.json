@@ -3263,14 +3263,14 @@
             },
             {
                 "type": "multiatlas",
-                "url": "assets/probable-waffle/atlas/siege_weapons_remos_catapult.json",
+                "url": "assets/probable-waffle/atlas/siege_weapons_heavy_catapult.json",
                 "path": "assets/probable-waffle/atlas/",
-                "key": "siege_weapons_remos_catapult"
+                "key": "siege_weapons_heavy_catapult"
             },
             {
                 "type": "animation",
-                "url": "assets/probable-waffle/atlas/anims/siege_weapons_remos_catapult.json",
-                "key": "siege_weapons_remos_catapult_anims"
+                "url": "assets/probable-waffle/atlas/anims/siege_weapons_heavy_catapult.json",
+                "key": "siege_weapons_heavy_catapult_anims"
             },
             {
                 "type": "audioSprite",

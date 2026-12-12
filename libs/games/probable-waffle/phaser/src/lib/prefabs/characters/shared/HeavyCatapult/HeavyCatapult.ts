@@ -7,13 +7,13 @@ import Phaser from "phaser";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
-export default class RemosCatapult extends Phaser.GameObjects.Sprite {
+export default class HeavyCatapult extends Phaser.GameObjects.Sprite {
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
     super(
       scene,
       x ?? 48,
       y ?? 48,
-      texture || "siege_weapons_remos_catapult",
+      texture || "siege_weapons_heavy_catapult",
       frame ?? "move/s/catapult_move_00000.png"
     );
 
@@ -28,7 +28,7 @@ export default class RemosCatapult extends Phaser.GameObjects.Sprite {
   }
 
   /* START-USER-CODE */
-  override name = ObjectNames.RemosCatapult;
+  override name = ObjectNames.HeavyCatapult;
   /* END-USER-CODE */
 }
 

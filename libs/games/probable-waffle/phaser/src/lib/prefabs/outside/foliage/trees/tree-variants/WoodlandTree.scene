@@ -17,7 +17,7 @@
         {
             "type": "Sprite",
             "id": "2b506b4c-7d8e-4f5d-ac99-afdb2e9189cd",
-            "label": "CraftpixTree",
+            "label": "WoodlandTree",
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Tree1.png"

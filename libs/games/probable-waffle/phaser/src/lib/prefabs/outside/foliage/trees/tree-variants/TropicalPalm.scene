@@ -17,7 +17,7 @@
         {
             "type": "Sprite",
             "id": "ec6b3319-9d0d-44e1-86b7-a9865cff11e3",
-            "label": "CraftpixPalmTree",
+            "label": "TropicalPalm",
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Palm_tree1_1.png"

@@ -8,6 +8,7 @@ export function bindOrchardTreeGrowth(
   tree: Phaser.GameObjects.Sprite,
   frames: readonly [string, string, string, string, string]
 ): void {
+  tree.setInteractive();
   onObjectReady(tree, () => {
     const growth = getActorComponent(tree, TendableComponent);
     if (!growth) return;

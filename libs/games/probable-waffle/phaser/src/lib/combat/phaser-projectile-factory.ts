@@ -33,8 +33,8 @@ export class PhaserProjectileFactory {
         return new FireArrow(scene);
       case ProjectileType.CatapultRockProjectile:
         return new CatapultRock(scene);
-      case ProjectileType.RemosCatapultRockProjectile:
-        return new CatapultRock(scene, undefined, undefined, "siege_weapons_remos_catapult", "projectile.png");
+      case ProjectileType.HeavyCatapultRockProjectile:
+        return new CatapultRock(scene, undefined, undefined, "siege_weapons_heavy_catapult", "projectile.png");
       case ProjectileType.BallistaBoltProjectile:
         return new BallistaBolt(scene);
       case ProjectileType.CannonBallProjectile:

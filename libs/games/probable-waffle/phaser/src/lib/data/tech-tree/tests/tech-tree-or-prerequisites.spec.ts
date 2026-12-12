@@ -1,4 +1,4 @@
-import { ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResearchType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { TechTreeService } from "../tech-tree.service";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
 
@@ -55,21 +55,21 @@ describe("TechTree OR-prerequisites", () => {
   });
 
   it.each([ObjectNames.TivaraSiegeWorkshop, ObjectNames.SkaduweeSiegeWorkshop])(
-    "%s can produce the Remos Catapult and research both LPC siege upgrades",
+    "%s can produce the Heavy Catapult and research both LPC siege upgrades",
     (workshop) => {
       const service = new TechTreeService();
       const upgrades = [ResearchType.CatapultUpgradeLevel2, ResearchType.BallistaUpgradeLevel2];
       service.registerActorUnlock(1, workshop);
-      expect(service.getPrerequisites(1, ObjectNames.RemosCatapult).prereqs.objectNames).toEqual([]);
+      expect(service.getPrerequisites(1, ObjectNames.HeavyCatapult).prereqs.objectNames).toEqual([]);
 
       const definition = getPwActorDefinition(workshop, 1);
-      expect(definition?.components?.production?.availableProduceActors).toContain(ObjectNames.RemosCatapult);
+      expect(definition?.components?.production?.availableProduceActors).toContain(ObjectNames.HeavyCatapult);
       expect(definition?.components?.research?.availableResearch).toEqual(expect.arrayContaining(upgrades));
       for (const research of upgrades) service.registerResearchComplete(1, research);
 
       expect(service.getResearchedLevelForUnit(1, ObjectNames.Catapult)).toBe(2);
       expect(service.getResearchedLevelForUnit(1, ObjectNames.Ballista)).toBe(2);
-      expect(service.getResearchedLevelForUnit(1, ObjectNames.RemosCatapult)).toBe(1);
+      expect(service.getResearchedLevelForUnit(1, ObjectNames.HeavyCatapult)).toBe(1);
       expect(getPwActorDefinition(ObjectNames.Catapult, 2)?.components?.animatable?.animations).not.toEqual(
         getPwActorDefinition(ObjectNames.Catapult, 1)?.components?.animatable?.animations
       );
@@ -78,4 +78,21 @@ describe("TechTree OR-prerequisites", () => {
       );
     }
   );
+  it("trades cost and reload time for Heavy Catapult range and damage", () => {
+    const standard = getPwActorDefinition(ObjectNames.Catapult, 2)?.components;
+    const heavy = getPwActorDefinition(ObjectNames.HeavyCatapult, 1)?.components;
+    const standardWeapon = standard?.attack?.attacks[0];
+    const heavyWeapon = heavy?.attack?.attacks[0];
+
+    expect(heavyWeapon?.weaponType).not.toEqual(standardWeapon?.weaponType);
+    expect(heavyWeapon?.range).toBeGreaterThan(standardWeapon?.range ?? 0);
+    expect(heavyWeapon?.damage).toBeGreaterThan(standardWeapon?.damage ?? 0);
+    expect(heavyWeapon?.cooldown).toBeGreaterThan(standardWeapon?.cooldown ?? 0);
+    expect(heavy?.productionCost?.resources?.[ResourceType.Wood]).toBeGreaterThan(
+      standard?.productionCost?.resources?.[ResourceType.Wood] ?? 0
+    );
+    expect(heavy?.productionCost?.resources?.[ResourceType.Stone]).toBeGreaterThan(
+      standard?.productionCost?.resources?.[ResourceType.Stone] ?? 0
+    );
+  });
 });

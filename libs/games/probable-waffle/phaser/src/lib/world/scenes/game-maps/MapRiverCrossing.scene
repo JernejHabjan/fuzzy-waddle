@@ -3248,6 +3248,280 @@
             "y": 1040
         },
         {
+            "prefabId": "33a3639e-2782-4610-9d09-144266de5c1b",
+            "id": "084cd611-5988-4380-9917-ea7ca04d9e70",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "heavyCatapult_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -512,
+            "y": 944
+        },
+        {
+            "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
+            "id": "7f1c4b86-6e99-48dc-89e1-22428118ef07",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "eliteCatapult_1",
+            "components": [
+                "EditorOwner",
+                "EditorActorLevel"
+            ],
+            "EditorOwner.owner_id": "1",
+            "EditorActorLevel.level": 2,
+            "x": -576,
+            "y": 816
+        },
+        {
+            "prefabId": "02aa91e5-6168-45c0-905a-1c7227941b3b",
+            "id": "c2f79ef3-65d3-44b9-88e5-c0d13f646dcd",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "eliteBallista_1",
+            "components": [
+                "EditorOwner",
+                "EditorActorLevel"
+            ],
+            "EditorOwner.owner_id": "1",
+            "EditorActorLevel.level": 2,
+            "x": -576,
+            "y": 880
+        },
+        {
+            "prefabId": "33a3639e-2782-4610-9d09-144266de5c1b",
+            "id": "416c52b6-318a-4f63-a9c8-36c00b27fe60",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "heavyCatapult_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 992,
+            "y": 1088
+        },
+        {
+            "prefabId": "2b90adc7-259b-47ef-9fd6-f4f2f154d5a4",
+            "id": "054f8881-465c-4420-bcfb-98550bed0876",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "eliteCatapult_2",
+            "components": [
+                "EditorOwner",
+                "EditorActorLevel"
+            ],
+            "EditorOwner.owner_id": "2",
+            "EditorActorLevel.level": 2,
+            "x": 1056,
+            "y": 992
+        },
+        {
+            "prefabId": "02aa91e5-6168-45c0-905a-1c7227941b3b",
+            "id": "32919fb4-abbb-4d15-a654-eaa8ce636e33",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "eliteBallista_2",
+            "components": [
+                "EditorOwner",
+                "EditorActorLevel"
+            ],
+            "EditorOwner.owner_id": "2",
+            "EditorActorLevel.level": 2,
+            "x": 1056,
+            "y": 1056
+        },
+        {
+            "prefabId": "a6353ebf-2908-40b3-b2b7-20a996ed1485",
+            "id": "a7db260a-2e62-4b9f-a8f5-7ff65f0ea25e",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "woodlandTree",
+            "x": -864,
+            "y": 544
+        },
+        {
+            "prefabId": "4a86e4f4-b189-4ff4-8e6e-6970110ab664",
+            "id": "51521305-b0f5-4be2-8213-78791c754423",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "autumnTree",
+            "x": -480,
+            "y": 416
+        },
+        {
+            "prefabId": "4d1e7b31-2bcd-489c-a63d-e1249f1bc45e",
+            "id": "a87748f3-23ff-4151-8807-273c66fabdc0",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "floweringTree",
+            "x": -480,
+            "y": 544
+        },
+        {
+            "prefabId": "6d6803e7-3206-495e-b1db-bf75ad2ad16d",
+            "id": "3a0f1531-51ad-4a40-a513-e301f2b20a78",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "mossyTree",
+            "x": -896,
+            "y": 464
+        },
+        {
+            "prefabId": "0387795b-1adf-49eb-9d5b-5fa362799e26",
+            "id": "1ac251e0-25e1-4beb-abba-683ffcc5105a",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "brokenTree",
+            "x": 64,
+            "y": 752
+        },
+        {
+            "prefabId": "adcec502-2c75-4bba-a7b0-13e062e86133",
+            "id": "0e0dcc69-8286-4e2b-9150-5fd071178b09",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "burnedTree",
+            "x": 288,
+            "y": 960
+        },
+        {
+            "prefabId": "6ba99d0c-249c-4c48-90a7-2716ae3fde0e",
+            "id": "f39c4733-d56e-47d6-ad6d-8a1728f79e3b",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "festiveFir",
+            "x": 1088,
+            "y": 848
+        },
+        {
+            "prefabId": "2246eb21-3d71-4561-96ad-4f886121cbbf",
+            "id": "1ae44b37-6e73-4763-b318-642856145d44",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "snowyChristmasTree",
+            "x": 1312,
+            "y": 864
+        },
+        {
+            "prefabId": "bbc928ff-c83c-4f06-8ca5-c61a66d176e5",
+            "id": "e798d601-42fa-4ca4-9062-3c2ebbaa5392",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "snowyTree",
+            "x": 1216,
+            "y": 944
+        },
+        {
+            "prefabId": "6682f040-bef2-4348-8119-700525bb8a7d",
+            "id": "f885c2b8-e53c-4c60-8dbb-86eb115db4b4",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tropicalPalm",
+            "x": -96,
+            "y": 384
+        },
+        {
+            "prefabId": "19f0033d-df5d-4aa9-88f2-8fd6770954e8",
+            "id": "37c7e5e5-80f6-4c1b-b747-7181475ca7a4",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "ornamentalFruitTree",
+            "x": -384,
+            "y": 1168
+        },
+        {
+            "prefabId": "cff5f325-3d7d-4f6e-90f1-1420b6754191",
+            "id": "e0e2c96b-e6e1-4afb-b788-070592100a2a",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "bananaTree",
+            "x": -224,
+            "y": 1056
+        },
+        {
+            "prefabId": "d758be80-ebd3-4fe3-8250-c0e7ce772d8b",
+            "id": "fc41bf14-2e35-4a40-87f6-500c10650ed8",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "coconutTree",
+            "x": -224,
+            "y": 1120
+        },
+        {
+            "prefabId": "2fcefdb0-9cbf-48fe-9cf6-1882d5a0fb55",
+            "id": "c19f25dd-fdf5-4585-9121-781805a807f3",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "lemonTree",
+            "x": -160,
+            "y": 1120
+        },
+        {
+            "prefabId": "45353078-8b7c-463d-babb-f124de98ed8a",
+            "id": "447c5c89-480e-441b-8929-6ece24be88fe",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "plumTree",
+            "x": -192,
+            "y": 944
+        },
+        {
+            "prefabId": "7ece80fb-5a37-4b20-8798-98eb60ad26ba",
+            "id": "cbf76492-c683-413e-bc12-f82013f2e254",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "redAppleTree",
+            "x": -128,
+            "y": 912
+        },
+        {
             "prefabId": "fe335e95-a540-43e1-9865-32bb3234755c",
             "id": "4b8d3ddf-532b-4b89-bed8-d300ac3e021c",
             "unlock": [

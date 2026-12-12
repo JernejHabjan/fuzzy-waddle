@@ -1,5 +1,5 @@
 {
-    "id": "19f0033d-df5d-4aa9-88f2-8fd6770954e8",
+    "id": "6ba99d0c-249c-4c48-90a7-2716ae3fde0e",
     "sceneType": "PREFAB",
     "settings": {
         "compilerInsertSpaces": true,
@@ -16,11 +16,11 @@
     "displayList": [
         {
             "type": "Sprite",
-            "id": "a9f61505-f302-43f7-922c-790fcb717461",
-            "label": "CraftpixFruitTree",
+            "id": "d2169164-b686-4072-b331-0c264f8eddd6",
+            "label": "FestiveFir",
             "texture": {
                 "key": "outside",
-                "frame": "nature/trees_and_bushes/Fruit_tree1.png"
+                "frame": "nature/trees_and_bushes/Christmas_tree1.png"
             },
             "x": 48,
             "y": 80,

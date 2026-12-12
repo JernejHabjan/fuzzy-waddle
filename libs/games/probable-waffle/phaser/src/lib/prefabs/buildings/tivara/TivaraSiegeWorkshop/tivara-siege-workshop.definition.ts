@@ -31,7 +31,7 @@ export const tivaraSiegeWorkshopDefinition = {
         "A fortified sandstone yard where Tivara engineers assemble heavy catapults, ballistae, and cannons.",
       tooltipDescription: [
         "Builds heavy siege engines",
-        "Produces Catapults, Ballistae, and Cannons",
+        "Produces Catapults, Heavy Catapults, Ballistae, and Cannons",
         "Requires Ank Guard"
       ],
       smallImage: {
@@ -65,7 +65,7 @@ export const tivaraSiegeWorkshopDefinition = {
         ObjectNames.Catapult,
         ObjectNames.Ballista,
         ObjectNames.Cannon,
-        ObjectNames.RemosCatapult
+        ObjectNames.HeavyCatapult
       ]
     },
     queue: {

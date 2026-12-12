@@ -17,13 +17,13 @@
         {
             "type": "Sprite",
             "id": "32b9415b-b19c-4b3d-916c-826e8a07bc5d",
-            "label": "remosCatapult",
+            "label": "heavyCatapult",
             "hitArea.shape": "CIRCLE",
             "hitArea.x": 77,
             "hitArea.y": 100,
             "hitArea.radius": 36,
             "texture": {
-                "key": "siege_weapons_remos_catapult",
+                "key": "siege_weapons_heavy_catapult",
                 "frame": "move/s/catapult_move_00000.png"
             },
             "x": 48,
