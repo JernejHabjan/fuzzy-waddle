@@ -22,7 +22,6 @@ import { AnimationActorComponent } from "../components/animation/animation-actor
 import {
   getGameObjectBounds,
   getGameObjectCurrentTile,
-  getGameObjectDepth,
   getGameObjectLogicalTransform,
   isWaterUnit,
   onObjectReady
@@ -312,6 +311,7 @@ export class SpellCastingSystem {
       // Projectile falls from above target
       const spawnOffsetY = spawnBehavior.spawnOffsetY ?? -200; // Default 200 pixels above
       projectileSprite.setPosition(targetWorld.x, targetWorld.y + spawnOffsetY);
+      projectileSprite.setDepth(targetWorld.y + 1);
 
       // Set rotation to point downward
       if (!projectile.orientation.randomizeOrientation) {
@@ -440,8 +440,8 @@ export class SpellCastingSystem {
       targetWorldPosition.x,
       targetWorldPosition.y
     );
-    const projectileDepth = this.projectileSprite ? getGameObjectDepth(this.projectileSprite) : null;
-    if (projectileDepth !== null) impactSprite.setDepth(projectileDepth + 1);
+    // Impacts resolve independently of the presentation projectile's lifetime.
+    impactSprite.setDepth(targetWorldPosition.y + 1);
     if (impactAnimation.tint !== undefined) impactSprite.setTint(impactAnimation.tint);
   }
 
