@@ -1,3 +1,4 @@
+import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import Phaser from "phaser";
 import { type AttackData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/attack-data";
 import { HealthComponent } from "./health-component";
@@ -398,7 +399,7 @@ export class AttackComponent {
 
   /**
    * Schedules one ranged attack at a simulation-aligned fire boundary, then fans out its
-   * authored salvo from the attackerâ€™s captured logical transform. The callback rechecks
+   * authored salvo from the attacker’s captured logical transform. The callback rechecks
    * scene/activity/health before spawning, so a cancelled order or dead actor cannot
    * materialize a stale projectile after the delay.
    *
@@ -759,8 +760,15 @@ export class AttackComponent {
 
   private playHitSound(attack: AttackData, enemy: GameObject) {
     if (!this.audioService) return;
-    const hit = attack.sounds.hit;
-    if (!hit) return;
+    const health = getActorComponent(enemy, HealthComponent)?.healthDefinition;
+    const targetSound =
+      health?.physicalState === ActorPhysicalType.Structural
+        ? attack.sounds.hitStructural
+        : health?.maxArmour
+          ? attack.sounds.hitArmored
+          : undefined;
+    const hit = targetSound ?? attack.sounds.hit;
+    if (!hit?.length) return;
     const visibilityComponent = getGameObjectVisibility(this.gameObject);
     if (!visibilityComponent || !visibilityComponent.visible) return;
     // can be random as it doesn't need to be deterministic

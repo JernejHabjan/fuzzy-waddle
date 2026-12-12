@@ -1,3 +1,5 @@
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { wallDestroyedSounds } from "../../../../sfx/siege-engine-sfx";
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -36,6 +38,7 @@ export const wallDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Death]: wallDestroyedSounds } },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 300,

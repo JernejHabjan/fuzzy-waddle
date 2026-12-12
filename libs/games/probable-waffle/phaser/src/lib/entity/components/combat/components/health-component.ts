@@ -92,7 +92,15 @@ export class HealthComponent {
 
   private reactToDamage(): void {
     if (this.suppressReactions) return;
-    if (this.audioActorComponent) this.audioActorComponent.playCustomSound(SoundType.Damage);
+    const audio = this.audioActorComponent;
+    if (
+      this.healthDefinition.physicalState === ActorPhysicalType.Structural &&
+      audio?.audioDefinition?.sounds[SoundType.Damage]?.length
+    ) {
+      audio.playSpatialCustomSound(SoundType.Damage);
+    } else {
+      audio?.playCustomSound(SoundType.Damage);
+    }
     if (this.latestDamage?.damageType !== DamageType.Poison) this.presentation.reactToDamageVisually();
   }
 
@@ -250,9 +258,12 @@ export class HealthComponent {
         if (this.audioActorComponent) this.audioActorComponent.playCustomSound(SoundType.Death);
         break;
       case ActorPhysicalType.Structural:
-        // can be random as it doesn't need to be deterministic
-        randomSoundIndex = Math.floor(Math.random() * SharedActorActionsSfxBuildingDestroySounds.length);
-        randomSound = SharedActorActionsSfxBuildingDestroySounds[randomSoundIndex]!;
+        const configuredSounds = this.audioActorComponent?.audioDefinition?.sounds[SoundType.Death];
+        const destructionSounds = configuredSounds?.length
+          ? configuredSounds
+          : SharedActorActionsSfxBuildingDestroySounds;
+        randomSoundIndex = Math.floor(Math.random() * destructionSounds.length);
+        randomSound = destructionSounds[randomSoundIndex]!;
         if (this.audioService)
           this.audioService.playSpatialAudioSprite(this.gameObject, randomSound.key, randomSound.spriteName);
         break;

@@ -1,10 +1,12 @@
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { siegeWeaponMoveSounds, siegeWeaponDestroyedSounds } from "../../../../sfx/siege-engine-sfx";
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
-import { ANIM_CATAPULT_DEFINITION } from "./catapult_anims";
+import { ANIM_CATAPULT_DEFINITION, ANIM_CATAPULT_DEFINITION_LEVEL_2 } from "./catapult_anims";
 
 export const catapultDefinition = {
   components: {
@@ -30,7 +32,12 @@ export const catapultDefinition = {
     info: {
       name: "Catapult",
       description: "A heavy wooden siege engine that hurls boulders across great distances to shatter fortifications.",
-      tooltipDescription: ["Long-range siege artillery","Strong against buildings","Slow movement speed","Has minimum attack range"],
+      tooltipDescription: [
+        "Long-range siege artillery",
+        "Strong against buildings",
+        "Slow movement speed",
+        "Has minimum attack range"
+      ],
       smallImage: {
         key: "siege_weapons_catapult",
         frame: "level1/move/s/0.png",
@@ -69,12 +76,24 @@ export const catapultDefinition = {
       type: AiType.Character
     },
     audio: {
-      sounds: {}
+      sounds: { [SoundType.Move]: siegeWeaponMoveSounds, [SoundType.Death]: siegeWeaponDestroyedSounds }
     },
+    level: { level: 1, maxLevel: 2 },
     animatable: { animations: ANIM_CATAPULT_DEFINITION }
   },
   systems: {
     movement: { enabled: true },
     action: { enabled: true }
+  },
+  meta: {
+    maxLevel: 2,
+    levelOverrides: {
+      2: {
+        components: {
+          health: { maxHealth: 275, maxArmour: 25 },
+          animatable: { animations: ANIM_CATAPULT_DEFINITION_LEVEL_2 }
+        }
+      }
+    }
   }
 } satisfies PrefabDefinition;
