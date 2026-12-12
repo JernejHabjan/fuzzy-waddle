@@ -152,7 +152,9 @@ export const ProbableWafflePlayerDataChangeProperties = {
   HousingCurrentIncreased: "housing.current.increased",
   HousingCurrentDecreased: "housing.current.decreased",
   PlayerSceneReady: "player.scene-ready",
+  /** @deprecated Use a MOVE command in a GameCommand batch. */
   CommandIssuedMove: "command.issued.move",
+  /** @deprecated Use an ACTOR_ACTION command in a GameCommand batch. */
   CommandIssuedActor: "command.issued.actor",
   SelectionGroupsChanged: "playerController.data.selectionGroups"
 } as const;
@@ -192,8 +194,7 @@ export type ProbableWafflePlayerDataChangeEventProperty =
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentIncreased
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentDecreased
   | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady
-  // Legacy command properties are still consumed by existing listeners and backend validation.
-  // New lockstep multiplayer commands should use ProbableWaffleGameCommandEvent instead.
+  // Legacy wire values retained so older messages can be discarded.
   | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedMove
   | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedActor;
 /**
@@ -484,10 +485,8 @@ export interface ProbableWaffleSnapshotResponseEvent extends ProbableWaffleCommu
   /** Documents the reason member and its declared contract at this boundary. */
   reason?: "reconnect" | "spectator-catch-up" | "spectator-final" | "desync-correction";
   /**
-   * Short rolling tail of command batches committed after snapshot.tick.
-   * This closes the race between host snapshot capture and the reconnecting
-   * client's next live tick without pretending we can offline fast-forward the
-   * whole sim outside the normal Phaser update path.
+   * Server-supplied copies of retained command batches committed after snapshot.tick.
+   * The receiver queues them for normal lockstep playback alongside live batches.
    */
   commandTail?: ProbableWaffleGameCommandEvent[];
 }

@@ -1,12 +1,13 @@
 import { ProbableWaffleGameInstance } from "../../game-instance/probable-waffle/game-instance";
 import { ProbableWaffleGameState } from "../../game-instance/probable-waffle/game-state";
-import type {
-  ProbableWaffleGameInstanceMetadataChangeEvent,
-  ProbableWaffleGameModeDataChangeEvent,
-  ProbableWaffleGameStateDataChangeEvent,
-  ProbableWafflePlayerDataChangeEvent,
-  ProbableWafflePlayerDataChangeEventProperty,
-  ProbableWaffleSpectatorDataChangeEvent
+import {
+  type ProbableWaffleGameInstanceMetadataChangeEvent,
+  type ProbableWaffleGameModeDataChangeEvent,
+  type ProbableWaffleGameStateDataChangeEvent,
+  type ProbableWafflePlayerDataChangeEvent,
+  type ProbableWafflePlayerDataChangeEventProperty,
+  ProbableWafflePlayerDataChangeProperties,
+  type ProbableWaffleSpectatorDataChangeEvent
 } from "./communicators";
 import {
   ProbableWafflePlayer,
@@ -19,7 +20,6 @@ import { isScenarioPresentationPolicy } from "../../game-instance/probable-waffl
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { GameSetupHelpers } from "../../probable-waffle/game-setup.helpers";
 import type { ActorDefinition } from "../../game-instance/probable-waffle/game-state";
-import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 
 export class ProbableWaffleListeners {
   private static readonly debug = false;
@@ -107,6 +107,13 @@ export class ProbableWaffleListeners {
     gameInstance: ProbableWaffleGameInstance | undefined,
     payload: ProbableWafflePlayerDataChangeEvent
   ) {
+    // Older servers may still relay these player-state events.
+    if (
+      payload.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedMove ||
+      payload.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
+    ) {
+      return;
+    }
     {
       if (!gameInstance) throw new Error("Game instance empty");
       let controllerData: ProbableWafflePlayerControllerData;
@@ -241,35 +248,6 @@ export class ProbableWaffleListeners {
           ProbableWaffleListeners.logDebugInfo("selection cleared for player", player.playerNumber);
           break;
 
-        case "command.issued.move" as ProbableWafflePlayerDataChangeEventProperty:
-          player = gameInstance.getPlayerByNumber(payload.data.playerNumber!);
-          if (!player) throw new Error("Player not found with number " + payload.data.playerNumber);
-          const tileVec3 = payload.data.data!["tileVec3"];
-          if (!isVector3Simple(tileVec3)) {
-            break;
-          }
-
-          // get selected actors and issue move command to them
-          const selectedActors = player.getSelection();
-          // find actors in game state by id
-          const actors = gameInstance.gameState!.data.actors.filter(
-            (a) => a.id?.id && selectedActors.includes(a.id.id)
-          );
-          actors.forEach((actor) => {
-            // todo handle storing to game state
-            ProbableWaffleListeners.logDebugInfo(
-              `move command issued for player ${player!.playerNumber} to actor ${actor.id} at x: ${tileVec3.x}, y: ${tileVec3.y}, z: ${tileVec3.z}`
-            );
-          });
-          break;
-
-        case "command.issued.actor" as ProbableWafflePlayerDataChangeEventProperty:
-          player = gameInstance.getPlayerByNumber(payload.data.playerNumber!);
-          if (!player) throw new Error("Player not found with number " + payload.data.playerNumber);
-          const objectIds = payload.data.data!["objectIds"];
-          // todo store commands to game state?
-          break;
-
         case "resource.added" as ProbableWafflePlayerDataChangeEventProperty:
           player = gameInstance.getPlayerByNumber(payload.data.playerNumber!);
           if (!player) throw new Error("Player not found with number " + payload.data.playerNumber);
@@ -297,16 +275,6 @@ export class ProbableWaffleListeners {
           if (player.playerState.data.housing.maxHousing < 0) player.playerState.data.housing.maxHousing = 0;
           if (player.playerState.data.housing.currentHousing > player.playerState.data.housing.maxHousing) {
             player.playerState.data.housing.currentHousing = player.playerState.data.housing.maxHousing;
-          }
-
-          function isVector3Simple(value: unknown): value is Vector3Simple {
-            if (typeof value !== "object" || value === null) {
-              return false;
-            }
-            const vector = value as Record<string, unknown>;
-            return (
-              typeof vector["x"] === "number" && typeof vector["y"] === "number" && typeof vector["z"] === "number"
-            );
           }
 
           ProbableWaffleListeners.logDebugInfo("housing removed for player", player.playerNumber);

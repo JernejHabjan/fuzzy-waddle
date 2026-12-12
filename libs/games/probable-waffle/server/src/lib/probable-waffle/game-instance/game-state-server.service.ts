@@ -53,7 +53,7 @@ export type UpdateGameStateResult =
  * batch over dropping the slot entirely so peers do not deadlock forever.
  */
 export class GameStateServerService {
-  // 1024 batches ≈ ~51 seconds at 20 ticks/s — enough to cover the full reconnect grace window.
+  // Per-match batch count across all players, independent of the reconnect grace timer.
   private static readonly COMMAND_HISTORY_LIMIT = 1024;
   private readonly recentCommandHistory = new Map<string, ProbableWaffleGameCommandEvent[]>();
   private readonly warnedCommandHistoryOverflow = new Set<string>();

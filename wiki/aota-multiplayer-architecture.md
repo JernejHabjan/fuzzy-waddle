@@ -105,7 +105,7 @@ If no eligible replacement exists, migration is skipped (no synthetic host is cr
 1. Disconnect tracker starts grace timer (60s).
 2. Peers receive `player-disconnected` and pause with reconnect reason.
 3. Reconnected client rejoins room and requests snapshot.
-4. Host sends snapshot + command tail.
+4. The host sends a snapshot. The server attaches the authoritative command tail before forwarding it to the target.
 5. Client snapshot-restore sequence:
 
 - pause
@@ -127,9 +127,16 @@ Current snapshot payload includes:
 - per-player gameplay state (`playerStates`)
 - control group state (`playerSelectionGroups`)
 - research ownership (`playerResearch`)
-- post-snapshot authoritative command tail (`commandTail`)
 
 Snapshots omit local actor visibility and carry deterministic random state, score entries and score timelines. Scores use arrays on the wire and are rebuilt as maps by the receiving client. The host sends a targeted final score snapshot to each spectator before the match-wide result transition.
+
+### Authoritative command history
+
+- The server records `game-command` batches as `ProbableWaffleGameCommandEvent` with `gameInstanceId`, `emitterUserId`, `tick`, `playerNumber`, and the ordered, typed `commands` array. The same history covers `MOVE`, `ACTOR_ACTION`, and other lockstep commands. The server rejects the retired `command.issued.move` and `command.issued.actor` player-state events, and clients ignore them.
+- Accepted batches are copied into history. If validation consumes an authoritative slot but rejects the submitted contents or tick, the server records the empty batch it relays, using the canonical tick when overridden. Ownership violations and stale duplicates do not create history entries.
+- Each match retains its latest 1,024 committed batches across all players, including empty batches. Entries are evicted oldest-first by server commit order. History is in memory and is cleared when an instance ends or is recreated. The batch limit is independent of the 60-second reconnect grace timer.
+- For reconnect, spectator catch-up, and desync correction, the host supplies the simulation snapshot. The server verifies the host and target, replaces any supplied tail with copies of retained batches whose ticks are strictly greater than `snapshot.tick`, and forwards the response only to the target. The tail preserves server commit order. The receiver orders it by tick and player number for lockstep playback and deduplicates overlapping live batches by that pair.
+- Recovery uses a fresh host snapshot as its baseline. A snapshot older than the retained history can receive an incomplete tail. This rolling history is separate from full-match replay recording and is lost on backend restart.
 
 ---
 

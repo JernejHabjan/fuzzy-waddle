@@ -50,14 +50,19 @@ export class PlayerStateValidatorService {
     ...PlayerStateValidatorService.SELECTION_PROPERTIES,
     PlayerStateValidatorService.CONTROL_GROUP_PROPERTY,
     PlayerStateValidatorService.LEFT_OR_KILLED_PROPERTY,
-    ProbableWafflePlayerDataChangeProperties.PlayerSceneReady,
-    ProbableWafflePlayerDataChangeProperties.CommandIssuedMove,
-    ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
+    ProbableWafflePlayerDataChangeProperties.PlayerSceneReady
   ]);
   private static readonly MAX_CONTROL_GROUPS = 9;
   private static readonly MAX_CONTROL_GROUP_SIZE = 200;
 
   validate(event: ProbableWafflePlayerDataChangeEvent, gameInstance: ProbableWaffleGameInstance, user: User): boolean {
+    if (
+      event.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedMove ||
+      event.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
+    ) {
+      return false;
+    }
+
     const playerNumber = event.data.playerNumber;
     if (playerNumber === undefined) {
       return true;

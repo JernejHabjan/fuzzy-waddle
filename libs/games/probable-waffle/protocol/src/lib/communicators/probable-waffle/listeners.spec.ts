@@ -3,6 +3,7 @@ import {
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility,
   ProbableWaffleListeners,
+  ProbableWafflePlayerDataChangeProperties,
   ResourceType,
   type ProbableWaffleGameStateData,
   type ScenarioPresentationPolicy
@@ -29,6 +30,25 @@ function createTestGameInstance(): ProbableWaffleGameInstance {
     gameStateData: {} as ProbableWaffleGameStateData
   });
 }
+
+describe("ProbableWaffleListeners.playerChanged", () => {
+  it.each([
+    ProbableWafflePlayerDataChangeProperties.CommandIssuedMove,
+    ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
+  ])("ignores retired %s events without looking up a player", (property) => {
+    const gameInstance = createTestGameInstance();
+    const lookup = jest.spyOn(gameInstance, "getPlayerByNumber");
+
+    ProbableWaffleListeners.playerChanged(gameInstance, {
+      gameInstanceId: gameInstance.gameInstanceMetadata.data.gameInstanceId!,
+      emitterUserId: null,
+      property,
+      data: {}
+    });
+
+    expect(lookup).not.toHaveBeenCalled();
+  });
+});
 
 describe("ProbableWaffleListeners.gameModeChanged", () => {
   it("applies and clones scenarioPresentation policies on gameMode data", () => {
