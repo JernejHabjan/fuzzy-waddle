@@ -16,22 +16,29 @@ import { FormsModule } from "@angular/forms";
   imports: [FormsModule]
 })
 export class HostComponent {
+  protected readonly visibilityOptions = ProbableWaffleGameInstanceVisibility;
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly router = inject(Router);
 
   protected gameModeLobby: {
     lobbyName: string;
     visibility: ProbableWaffleGameInstanceVisibility;
+    allowObservers: boolean;
   } = {
     lobbyName: "",
-    visibility: ProbableWaffleGameInstanceVisibility.Public
+    visibility: ProbableWaffleGameInstanceVisibility.Public,
+    allowObservers: true
   };
 
   protected async createLobby() {
     await this.gameInstanceClientService.createGameInstance(
       this.gameModeLobby.lobbyName,
       this.gameModeLobby.visibility,
-      ProbableWaffleGameInstanceType.SelfHosted
+      ProbableWaffleGameInstanceType.SelfHosted,
+      {
+        allowObservers:
+          this.gameModeLobby.visibility === this.visibilityOptions.Private || this.gameModeLobby.allowObservers
+      }
     );
     await this.gameInstanceClientService.addSelfAsPlayer();
     await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
