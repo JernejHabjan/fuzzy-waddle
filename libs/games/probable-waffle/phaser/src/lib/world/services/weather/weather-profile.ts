@@ -22,16 +22,25 @@ export function smoothWeatherBlend(value: number): number {
   return clamped * clamped * (3 - 2 * clamped);
 }
 
-/** One isolated seeded stream per area and window keeps the cosmetic schedule seekable. */
-export function weatherEventStrength(region: WeatherRegion, seed: string, matchSeconds: number): number {
+/** Cache the two windows needed when current weather and delayed runoff fall on either side of a boundary. */
+export function createWeatherEventSampler(region: WeatherRegion, seed: string): (matchSeconds: number) => number {
   const { windowSeconds, durationSeconds } = region.event;
-  const window = Math.floor(matchSeconds / windowSeconds);
-  const random = new RandomService(`${seed}/${region.id}/${window}`);
-  const duration = durationSeconds[0] + random.frac() * (durationSeconds[1] - durationSeconds[0]);
-  const gap = Math.min(20, (windowSeconds - duration) / 2);
-  const start = gap + random.frac() * (windowSeconds - duration - gap * 2);
-  const age = matchSeconds - window * windowSeconds - start;
-  return smoothWeatherBlend(Math.min(age, duration - age) / Math.min(10, duration / 2));
+  const windows = new Map<number, { start: number; duration: number }>();
+  return (matchSeconds) => {
+    const window = Math.floor(matchSeconds / windowSeconds);
+    let event = windows.get(window);
+    if (!event) {
+      // Separate from the gameplay stream, so a save or seek can reconstruct any window directly.
+      const random = new RandomService(`${seed}/${region.id}/${window}`);
+      const duration = durationSeconds[0] + random.frac() * (durationSeconds[1] - durationSeconds[0]);
+      const gap = Math.min(20, (windowSeconds - duration) / 2);
+      event = { start: gap + random.frac() * (windowSeconds - duration - gap * 2), duration };
+      if (windows.size === 2) windows.delete(windows.keys().next().value!);
+      windows.set(window, event);
+    }
+    const age = matchSeconds - window * windowSeconds - event.start;
+    return smoothWeatherBlend(Math.min(age, event.duration - age) / Math.min(10, event.duration / 2));
+  };
 }
 
 /** Crossfade centered on the authored polygon edge. */

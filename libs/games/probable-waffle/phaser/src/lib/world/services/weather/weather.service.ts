@@ -9,7 +9,7 @@ import { getSceneComponent, getSceneExternalComponent, getSceneService } from ".
 import { SimulationTickService } from "../simulation-tick.service";
 import { WeatherMap } from "./weather-map";
 import { WeatherParticles } from "./weather-particles";
-import { type WeatherRegion, weatherEventStrength } from "./weather-profile";
+import { createWeatherEventSampler, type WeatherRegion } from "./weather-profile";
 import { TilemapComponent } from "../../tilemap/tilemap.component";
 import { emitWeatherAir } from "./weather-air";
 import { readWeatherAreas } from "./weather-areas";
@@ -19,7 +19,12 @@ import { emitWeatherRoofDrip } from "./weather-roof-drip";
 import type { WeatherSample } from "./weather-sample";
 import { WeatherVegetation } from "./weather-vegetation";
 
-type RegionWeather = { baseline?: WeatherSample; event: WeatherSample; runoffStrength: number };
+type RegionWeather = {
+  baseline?: WeatherSample;
+  event: WeatherSample;
+  sampleEvent: (time: number) => number;
+  runoffStrength: number;
+};
 
 /** Samples regional weather from the match clock. Only the local scene owns the particles. */
 export class WeatherService {
@@ -58,6 +63,7 @@ export class WeatherService {
       return {
         baseline: region.baseline && { ...region.baseline, zoneOpacity },
         event: { kind: region.event.kind, intensity: 0, zoneOpacity },
+        sampleEvent: createWeatherEventSampler(region, this.seed),
         runoffStrength: 0
       };
     });
@@ -123,13 +129,13 @@ export class WeatherService {
     this.regions.forEach((region, index) => {
       const state = this.states[index]!;
       const forced = this.preview === "peak" || this.preview === "peak-and-zones";
-      const strength = forced ? 1 : weatherEventStrength(region, this.seed, time);
+      const strength = forced ? 1 : state.sampleEvent(time);
       state.event.intensity = strength * region.event.intensity;
       if (state.baseline) state.baseline.intensity = region.baseline!.intensity * (1 - strength);
       // The ramp itself is derived from match time, so runoff also reconstructs after a seek.
       state.runoffStrength =
         region.event.kind === "rain"
-          ? (forced ? 1 : weatherEventStrength(region, this.seed, Math.max(0, time - 8))) * region.event.intensity
+          ? (forced ? 1 : state.sampleEvent(Math.max(0, time - 8))) * region.event.intensity
           : 0;
     });
   }

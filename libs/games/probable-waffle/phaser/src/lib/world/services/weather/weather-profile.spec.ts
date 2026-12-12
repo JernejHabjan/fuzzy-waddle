@@ -1,4 +1,5 @@
-import { type WeatherRegion, weatherEventStrength, weatherRegionWeight } from "./weather-profile";
+import { createWeatherEventSampler, type WeatherRegion, weatherRegionWeight } from "./weather-profile";
+import { RandomService } from "../random.service";
 
 describe("regional weather", () => {
   const region: WeatherRegion = {
@@ -15,7 +16,7 @@ describe("regional weather", () => {
   };
 
   it("places the event inside its window and reconstructs its intensity directly", () => {
-    const strength = (second: number) => weatherEventStrength(region, "river-52", second);
+    const strength = createWeatherEventSampler(region, "river-52");
     const values = Array.from({ length: 360 }, (_, second) => strength(second));
     const first = values.findIndex((value) => value > 0);
     const last = values.findLastIndex((value) => value > 0);
@@ -31,15 +32,35 @@ describe("regional weather", () => {
 
   it("supports short authored events", () => {
     const short = { ...region, event: { ...region.event, windowSeconds: 8, durationSeconds: [6, 6] as const } };
-    expect(weatherEventStrength(short, "test", 0)).toBe(0);
-    expect(weatherEventStrength(short, "test", 4)).toBe(1);
-    expect(weatherEventStrength(short, "test", 8)).toBe(0);
+    const strength = createWeatherEventSampler(short, "test");
+    expect(strength(0)).toBe(0);
+    expect(strength(4)).toBe(1);
+    expect(strength(8)).toBe(0);
   });
 
   it("offsets schedules for different areas within the same match", () => {
-    const values = (area: WeatherRegion) =>
-      Array.from({ length: 360 }, (_, second) => weatherEventStrength(area, "river-52", second));
+    const values = (area: WeatherRegion) => {
+      const strength = createWeatherEventSampler(area, "river-52");
+      return Array.from({ length: 360 }, (_, second) => strength(second));
+    };
     expect(values(region)).not.toEqual(values({ ...region, id: "other-area" }));
+  });
+
+  it("reuses windows across current and delayed samples and reconstructs an older window after a seek", () => {
+    const random = jest.spyOn(RandomService.prototype, "frac");
+    try {
+      const strength = createWeatherEventSampler(region, "river-52");
+      const earlier = strength(40);
+      strength(360);
+      strength(358);
+      strength(365);
+      expect(random).toHaveBeenCalledTimes(4);
+      strength(720);
+      expect(strength(40)).toBe(earlier);
+      expect(random).toHaveBeenCalledTimes(8);
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it("fades across the edge of the authored polygon", () => {
