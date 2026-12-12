@@ -172,6 +172,7 @@ import WoodenWall from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall
 import StoneGate from "../../../prefabs/buildings/tivara/stone-gate/StoneGate";
 import Moat from "../../../prefabs/buildings/shared/moat/Moat";
 import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge";
+import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 /* START-USER-IMPORTS */
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
@@ -1524,6 +1525,30 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const drawbridge_1 = new Drawbridge(this, 0, 576);
     this.add.existing(drawbridge_1);
 
+    // spikeTrap_1
+    const spikeTrap_1 = new SpikeTrap(this, 32, 592);
+    this.add.existing(spikeTrap_1);
+
+    // spikeTrap_2
+    const spikeTrap_2 = new SpikeTrap(this, 0, 608);
+    this.add.existing(spikeTrap_2);
+
+    // spikeTrap_3
+    const spikeTrap_3 = new SpikeTrap(this, -32, 624);
+    this.add.existing(spikeTrap_3);
+
+    // spikeTrap_4
+    const spikeTrap_4 = new SpikeTrap(this, 672, 1008);
+    this.add.existing(spikeTrap_4);
+
+    // spikeTrap_5
+    const spikeTrap_5 = new SpikeTrap(this, 640, 1024);
+    this.add.existing(spikeTrap_5);
+
+    // spikeTrap_6
+    const spikeTrap_6 = new SpikeTrap(this, 608, 1040);
+    this.add.existing(spikeTrap_6);
+
     // spawn (components)
     const spawnEditorOwner = new EditorOwner(spawn);
     spawnEditorOwner.owner_id = "1";
@@ -2317,6 +2342,30 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // drawbridge_1 (components)
     const drawbridge_1EditorOwner = new EditorOwner(drawbridge_1);
     drawbridge_1EditorOwner.owner_id = "1";
+
+    // spikeTrap_1 (components)
+    const spikeTrap_1EditorOwner = new EditorOwner(spikeTrap_1);
+    spikeTrap_1EditorOwner.owner_id = "1";
+
+    // spikeTrap_2 (components)
+    const spikeTrap_2EditorOwner = new EditorOwner(spikeTrap_2);
+    spikeTrap_2EditorOwner.owner_id = "1";
+
+    // spikeTrap_3 (components)
+    const spikeTrap_3EditorOwner = new EditorOwner(spikeTrap_3);
+    spikeTrap_3EditorOwner.owner_id = "1";
+
+    // spikeTrap_4 (components)
+    const spikeTrap_4EditorOwner = new EditorOwner(spikeTrap_4);
+    spikeTrap_4EditorOwner.owner_id = "2";
+
+    // spikeTrap_5 (components)
+    const spikeTrap_5EditorOwner = new EditorOwner(spikeTrap_5);
+    spikeTrap_5EditorOwner.owner_id = "2";
+
+    // spikeTrap_6 (components)
+    const spikeTrap_6EditorOwner = new EditorOwner(spikeTrap_6);
+    spikeTrap_6EditorOwner.owner_id = "2";
 
     // treeTrunk_2 (components)
     new EditorDecoration(treeTrunk_2);

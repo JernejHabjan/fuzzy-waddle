@@ -44,7 +44,7 @@ export interface GameInstanceClientServiceInterface {
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
     type: ProbableWaffleGameInstanceType,
-    options?: { localOnly: true }
+    options?: { localOnly?: true; allowObservers?: boolean }
   ): Promise<ProbableWaffleGameInstance>;
   /**
    * operation exposed by {@link GameInstanceClientServiceInterface}. Its signature is the compatibility boundary

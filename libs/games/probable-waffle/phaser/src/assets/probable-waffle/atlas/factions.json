@@ -4,8 +4,8 @@
 			"image": "factions.png",
 			"format": "RGBA8888",
 			"size": {
-				"w": 2042,
-				"h": 1160
+				"w": 1740,
+				"h": 1364
 			},
 			"scale": 1,
 			"frames": [
@@ -274,8 +274,8 @@
 						"h": 180
 					},
 					"frame": {
-						"x": 1660,
-						"y": 1,
+						"x": 1,
+						"y": 1137,
 						"w": 250,
 						"h": 180
 					},
@@ -428,31 +428,6 @@
 						"y": 307,
 						"w": 237,
 						"h": 142
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/watchtower/watchtower.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 128,
-						"h": 168
-					},
-					"frame": {
-						"x": 1912,
-						"y": 1,
-						"w": 128,
-						"h": 168
 					},
 					"anchor": {
 						"x": 0.5,
@@ -660,7 +635,32 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/temple/foundation/foundation_1.png",
+					"filename": "buildings/skaduwee/frost_forge/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 256,
+						"h": 384
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 286,
+						"w": 177,
+						"h": 81
+					},
+					"frame": {
+						"x": 247,
+						"y": 1048,
+						"w": 177,
+						"h": 81
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/temple/foundation/foundation_2.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -669,15 +669,115 @@
 					},
 					"spriteSourceSize": {
 						"x": 8,
-						"y": 90,
+						"y": 23,
 						"w": 176,
-						"h": 96
+						"h": 163
 					},
 					"frame": {
-						"x": 247,
-						"y": 1048,
+						"x": 253,
+						"y": 1131,
 						"w": 176,
-						"h": 96
+						"h": 163
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/granary/tivara-granary1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					},
+					"spriteSourceSize": {
+						"x": 20,
+						"y": 123,
+						"w": 217,
+						"h": 118
+					},
+					"frame": {
+						"x": 431,
+						"y": 1071,
+						"w": 217,
+						"h": 118
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_tower/wooden_tower_without_roof.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 240
+					},
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 68,
+						"w": 115,
+						"h": 172
+					},
+					"frame": {
+						"x": 431,
+						"y": 1191,
+						"w": 115,
+						"h": 172
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.879
+					}
+				},
+				{
+					"filename": "buildings/tivara/watchtower/watchtower.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 128,
+						"h": 168
+					},
+					"frame": {
+						"x": 548,
+						"y": 1191,
+						"w": 128,
+						"h": 168
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/owlery/foundation/foundation_2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 192
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 3,
+						"w": 63,
+						"h": 189
+					},
+					"frame": {
+						"x": 1660,
+						"y": 1,
+						"w": 63,
+						"h": 189
 					},
 					"anchor": {
 						"x": 0.5,
@@ -710,56 +810,6 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/granary/tivara-granary1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 256,
-						"h": 256
-					},
-					"spriteSourceSize": {
-						"x": 20,
-						"y": 123,
-						"w": 217,
-						"h": 118
-					},
-					"frame": {
-						"x": 661,
-						"y": 754,
-						"w": 217,
-						"h": 118
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/temple/foundation/foundation_2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 192,
-						"h": 192
-					},
-					"spriteSourceSize": {
-						"x": 8,
-						"y": 23,
-						"w": 176,
-						"h": 163
-					},
-					"frame": {
-						"x": 662,
-						"y": 874,
-						"w": 176,
-						"h": 163
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
 					"filename": "buildings/tivara/ankguard/foundation/foundation_1.png",
 					"rotated": false,
 					"trimmed": true,
@@ -774,14 +824,89 @@
 						"h": 120
 					},
 					"frame": {
-						"x": 662,
-						"y": 1039,
+						"x": 661,
+						"y": 754,
 						"w": 162,
 						"h": 120
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/ankguard/foundation/foundation_2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 256,
+						"h": 256
+					},
+					"spriteSourceSize": {
+						"x": 47,
+						"y": 60,
+						"w": 162,
+						"h": 151
+					},
+					"frame": {
+						"x": 662,
+						"y": 876,
+						"w": 162,
+						"h": 151
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/temple/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 192,
+						"h": 192
+					},
+					"spriteSourceSize": {
+						"x": 8,
+						"y": 90,
+						"w": 176,
+						"h": 96
+					},
+					"frame": {
+						"x": 662,
+						"y": 1029,
+						"w": 176,
+						"h": 96
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_gate/wooden_gate_bottom_right_open.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 11,
+						"w": 128,
+						"h": 165
+					},
+					"frame": {
+						"x": 678,
+						"y": 1127,
+						"w": 128,
+						"h": 165
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
 					}
 				},
 				{
@@ -799,8 +924,8 @@
 						"h": 181
 					},
 					"frame": {
-						"x": 840,
-						"y": 874,
+						"x": 808,
+						"y": 1127,
 						"w": 108,
 						"h": 181
 					},
@@ -810,7 +935,7 @@
 					}
 				},
 				{
-					"filename": "building_icons/tivara/ankguard.png",
+					"filename": "buildings/tivara/mining_camp/foundation/foundation_1.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -818,16 +943,16 @@
 						"h": 128
 					},
 					"spriteSourceSize": {
-						"x": 13,
-						"y": 24,
-						"w": 115,
-						"h": 99
+						"x": 0,
+						"y": 62,
+						"w": 128,
+						"h": 64
 					},
 					"frame": {
-						"x": 826,
-						"y": 1057,
-						"w": 115,
-						"h": 99
+						"x": 678,
+						"y": 1294,
+						"w": 128,
+						"h": 64
 					},
 					"anchor": {
 						"x": 0.5,
@@ -835,28 +960,28 @@
 					}
 				},
 				{
-					"filename": "buildings/skaduwee/frost_forge/foundation/foundation_1.png",
+					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back1.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
-						"w": 256,
-						"h": 384
+						"w": 128,
+						"h": 176
 					},
 					"spriteSourceSize": {
-						"x": 40,
-						"y": 286,
-						"w": 177,
-						"h": 81
+						"x": 0,
+						"y": 106,
+						"w": 103,
+						"h": 53
 					},
 					"frame": {
-						"x": 425,
-						"y": 1071,
-						"w": 177,
-						"h": 81
+						"x": 808,
+						"y": 1310,
+						"w": 103,
+						"h": 53
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.5
+						"y": 0.818
 					}
 				},
 				{
@@ -885,32 +1010,32 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/ankguard/foundation/foundation_2.png",
+					"filename": "buildings/shared/wooden_gate/wooden_gate_bottom_right_opening_closing.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
-						"w": 256,
-						"h": 256
+						"w": 128,
+						"h": 176
 					},
 					"spriteSourceSize": {
-						"x": 47,
-						"y": 60,
-						"w": 162,
-						"h": 151
+						"x": 0,
+						"y": 11,
+						"w": 128,
+						"h": 165
 					},
 					"frame": {
 						"x": 1449,
 						"y": 168,
-						"w": 162,
-						"h": 151
+						"w": 128,
+						"h": 165
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.5
+						"y": 0.818
 					}
 				},
 				{
-					"filename": "buildings/shared/wooden_gate/wooden_gate_bottom_right_open.png",
+					"filename": "buildings/shared/wooden_gate/wooden_gate_closed.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -935,56 +1060,6 @@
 					}
 				},
 				{
-					"filename": "buildings/shared/wooden_gate/wooden_gate_bottom_right_opening_closing.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 11,
-						"w": 128,
-						"h": 165
-					},
-					"frame": {
-						"x": 1613,
-						"y": 183,
-						"w": 128,
-						"h": 165
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_gate/wooden_gate_closed.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 11,
-						"w": 128,
-						"h": 165
-					},
-					"frame": {
-						"x": 1743,
-						"y": 183,
-						"w": 128,
-						"h": 165
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
 					"filename": "buildings/shared/wooden_gate/wooden_gate_top_left_open.png",
 					"rotated": false,
 					"trimmed": true,
@@ -999,289 +1074,14 @@
 						"h": 165
 					},
 					"frame": {
-						"x": 1873,
-						"y": 183,
-						"w": 128,
-						"h": 165
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_gate/wooden_gate_top_left_opening_closing.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 11,
-						"w": 128,
-						"h": 165
-					},
-					"frame": {
 						"x": 1423,
-						"y": 323,
+						"y": 335,
 						"w": 128,
 						"h": 165
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 15,
-						"w": 128,
-						"h": 161
-					},
-					"frame": {
-						"x": 1553,
-						"y": 350,
-						"w": 128,
-						"h": 161
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 15,
-						"w": 128,
-						"h": 161
-					},
-					"frame": {
-						"x": 1683,
-						"y": 350,
-						"w": 128,
-						"h": 161
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 15,
-						"w": 128,
-						"h": 161
-					},
-					"frame": {
-						"x": 1813,
-						"y": 350,
-						"w": 128,
-						"h": 161
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/owlery/foundation/foundation_2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 192
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 3,
-						"w": 63,
-						"h": 189
-					},
-					"frame": {
-						"x": 1943,
-						"y": 350,
-						"w": 63,
-						"h": 189
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_tower/wooden_tower_without_roof.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 240
-					},
-					"spriteSourceSize": {
-						"x": 6,
-						"y": 68,
-						"w": 115,
-						"h": 172
-					},
-					"frame": {
-						"x": 794,
-						"y": 424,
-						"w": 115,
-						"h": 172
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.879
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 15,
-						"w": 128,
-						"h": 161
-					},
-					"frame": {
-						"x": 911,
-						"y": 417,
-						"w": 128,
-						"h": 161
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/tivara/watchtower/foundation/foundation_2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 6,
-						"y": 22,
-						"w": 118,
-						"h": 154
-					},
-					"frame": {
-						"x": 833,
-						"y": 598,
-						"w": 118,
-						"h": 154
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front3.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 15,
-						"y": 2,
-						"w": 111,
-						"h": 118
-					},
-					"frame": {
-						"x": 880,
-						"y": 754,
-						"w": 111,
-						"h": 118
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 15,
-						"w": 128,
-						"h": 161
-					},
-					"frame": {
-						"x": 1041,
-						"y": 451,
-						"w": 128,
-						"h": 161
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/infantry_inn/foundation/foundation_2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 5,
-						"y": 0,
-						"w": 115,
-						"h": 127
-					},
-					"frame": {
-						"x": 1171,
-						"y": 451,
-						"w": 115,
-						"h": 127
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -1299,8 +1099,8 @@
 						"h": 189
 					},
 					"frame": {
-						"x": 950,
-						"y": 874,
+						"x": 1579,
+						"y": 168,
 						"w": 63,
 						"h": 189
 					},
@@ -1310,57 +1110,7 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/mining_camp/foundation/foundation_2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 34,
-						"w": 128,
-						"h": 92
-					},
-					"frame": {
-						"x": 1288,
-						"y": 490,
-						"w": 128,
-						"h": 92
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/mining_camp/mining-camp.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 2,
-						"w": 128,
-						"h": 126
-					},
-					"frame": {
-						"x": 1418,
-						"y": 490,
-						"w": 128,
-						"h": 126
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back3.png",
+					"filename": "buildings/shared/wooden_gate/wooden_gate_top_left_opening_closing.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -1369,15 +1119,15 @@
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 15,
+						"y": 11,
 						"w": 128,
-						"h": 161
+						"h": 165
 					},
 					"frame": {
-						"x": 1548,
-						"y": 513,
+						"x": 1553,
+						"y": 359,
 						"w": 128,
-						"h": 161
+						"h": 165
 					},
 					"anchor": {
 						"x": 0.5,
@@ -1385,103 +1135,28 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/workmill/workmill.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 128,
-						"h": 128
-					},
-					"frame": {
-						"x": 1678,
-						"y": 513,
-						"w": 128,
-						"h": 128
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/infantry_inn/infantry_inn.png",
+					"filename": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front4.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
 						"w": 128,
-						"h": 128
+						"h": 176
 					},
 					"spriteSourceSize": {
-						"x": 2,
-						"y": 0,
-						"w": 125,
-						"h": 128
+						"x": 15,
+						"y": 2,
+						"w": 89,
+						"h": 113
 					},
 					"frame": {
-						"x": 1808,
-						"y": 513,
-						"w": 125,
-						"h": 128
+						"x": 1644,
+						"y": 192,
+						"w": 89,
+						"h": 113
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/sandhold/2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 107,
-						"h": 101
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 4,
-						"w": 106,
-						"h": 97
-					},
-					"frame": {
-						"x": 1935,
-						"y": 541,
-						"w": 106,
-						"h": 97
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/sandhold/1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 107,
-						"h": 101
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 11,
-						"w": 106,
-						"h": 90
-					},
-					"frame": {
-						"x": 1935,
-						"y": 640,
-						"w": 106,
-						"h": 90
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
+						"y": 0.818
 					}
 				},
 				{
@@ -1510,7 +1185,157 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/mining_camp/foundation/foundation_1.png",
+					"filename": "buildings/tivara/wall/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 52,
+						"w": 63,
+						"h": 44
+					},
+					"frame": {
+						"x": 1,
+						"y": 1319,
+						"w": 63,
+						"h": 44
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 15,
+						"w": 128,
+						"h": 161
+					},
+					"frame": {
+						"x": 794,
+						"y": 424,
+						"w": 128,
+						"h": 161
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 15,
+						"w": 128,
+						"h": 161
+					},
+					"frame": {
+						"x": 924,
+						"y": 417,
+						"w": 128,
+						"h": 161
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 15,
+						"w": 128,
+						"h": 161
+					},
+					"frame": {
+						"x": 1054,
+						"y": 451,
+						"w": 128,
+						"h": 161
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 15,
+						"w": 128,
+						"h": 161
+					},
+					"frame": {
+						"x": 833,
+						"y": 587,
+						"w": 128,
+						"h": 161
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "building_icon_anims/tivara/sandhold/2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 107,
+						"h": 101
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 4,
+						"w": 106,
+						"h": 97
+					},
+					"frame": {
+						"x": 1184,
+						"y": 451,
+						"w": 106,
+						"h": 97
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/mining_camp/foundation/foundation_2.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -1519,15 +1344,140 @@
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 62,
+						"y": 34,
 						"w": 128,
-						"h": 64
+						"h": 92
 					},
 					"frame": {
-						"x": 1678,
-						"y": 643,
+						"x": 1292,
+						"y": 490,
 						"w": 128,
-						"h": 64
+						"h": 92
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/mining_camp/mining-camp.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 2,
+						"w": 128,
+						"h": 126
+					},
+					"frame": {
+						"x": 1422,
+						"y": 502,
+						"w": 128,
+						"h": 126
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 15,
+						"w": 128,
+						"h": 161
+					},
+					"frame": {
+						"x": 1552,
+						"y": 526,
+						"w": 128,
+						"h": 161
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "building_icon_anims/tivara/sandhold/1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 107,
+						"h": 101
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 11,
+						"w": 106,
+						"h": 90
+					},
+					"frame": {
+						"x": 1184,
+						"y": 550,
+						"w": 106,
+						"h": 90
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/stone_gate_top_left/stone_gate_back3.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 15,
+						"w": 128,
+						"h": 161
+					},
+					"frame": {
+						"x": 1292,
+						"y": 584,
+						"w": 128,
+						"h": 161
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "buildings/tivara/workmill/workmill.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 128,
+						"h": 128
+					},
+					"frame": {
+						"x": 1422,
+						"y": 630,
+						"w": 128,
+						"h": 128
 					},
 					"anchor": {
 						"x": 0.5,
@@ -1549,8 +1499,8 @@
 						"h": 119
 					},
 					"frame": {
-						"x": 1808,
-						"y": 643,
+						"x": 1552,
+						"y": 689,
 						"w": 125,
 						"h": 119
 					},
@@ -1574,7 +1524,7 @@
 						"h": 105
 					},
 					"frame": {
-						"x": 953,
+						"x": 963,
 						"y": 580,
 						"w": 71,
 						"h": 105
@@ -1582,6 +1532,56 @@
 					"anchor": {
 						"x": 0.5,
 						"y": 0.818
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/infantry_inn/infantry_inn.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 2,
+						"y": 0,
+						"w": 125,
+						"h": 128
+					},
+					"frame": {
+						"x": 1036,
+						"y": 614,
+						"w": 125,
+						"h": 128
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/watchtower/foundation/foundation_2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 6,
+						"y": 22,
+						"w": 118,
+						"h": 154
+					},
+					"frame": {
+						"x": 1163,
+						"y": 642,
+						"w": 118,
+						"h": 154
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
 					}
 				},
 				{
@@ -1599,8 +1599,8 @@
 						"h": 81
 					},
 					"frame": {
-						"x": 1026,
-						"y": 614,
+						"x": 1283,
+						"y": 747,
 						"w": 120,
 						"h": 81
 					},
@@ -1610,28 +1610,178 @@
 					}
 				},
 				{
-					"filename": "buildings/shared/wooden_tower/wooden_tower_with_roof_only_roof.png",
+					"filename": "buildings/tivara/watchtower/foundation/foundation_1.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
 						"w": 128,
-						"h": 240
+						"h": 176
 					},
 					"spriteSourceSize": {
-						"x": 8,
-						"y": 3,
-						"w": 114,
-						"h": 89
+						"x": 6,
+						"y": 93,
+						"w": 118,
+						"h": 83
 					},
 					"frame": {
-						"x": 943,
-						"y": 1065,
-						"w": 114,
-						"h": 89
+						"x": 1405,
+						"y": 760,
+						"w": 118,
+						"h": 83
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.879
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/ember_stone/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 49,
+						"w": 64,
+						"h": 67
+					},
+					"frame": {
+						"x": 253,
+						"y": 1296,
+						"w": 64,
+						"h": 67
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back3.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 90,
+						"w": 99,
+						"h": 61
+					},
+					"frame": {
+						"x": 319,
+						"y": 1296,
+						"w": 99,
+						"h": 61
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "character_icons/skaduwee/owl.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 92,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 2,
+						"y": 10,
+						"w": 89,
+						"h": 47
+					},
+					"frame": {
+						"x": 1644,
+						"y": 307,
+						"w": 89,
+						"h": 47
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "building_icons/skaduwee/ember_stone.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 5,
+						"w": 64,
+						"h": 111
+					},
+					"frame": {
+						"x": 963,
+						"y": 687,
+						"w": 64,
+						"h": 111
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "building_icons/tivara/ankguard.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 13,
+						"y": 24,
+						"w": 115,
+						"h": 99
+					},
+					"frame": {
+						"x": 1029,
+						"y": 744,
+						"w": 115,
+						"h": 99
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/infantry_inn/foundation/foundation_2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 0,
+						"w": 115,
+						"h": 127
+					},
+					"frame": {
+						"x": 1146,
+						"y": 798,
+						"w": 115,
+						"h": 127
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
 					}
 				},
 				{
@@ -1649,8 +1799,8 @@
 						"h": 127
 					},
 					"frame": {
-						"x": 993,
-						"y": 697,
+						"x": 1263,
+						"y": 830,
 						"w": 111,
 						"h": 127
 					},
@@ -1674,8 +1824,8 @@
 						"h": 127
 					},
 					"frame": {
-						"x": 1015,
-						"y": 826,
+						"x": 1376,
+						"y": 845,
 						"w": 111,
 						"h": 127
 					},
@@ -1685,32 +1835,7 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/watchtower/foundation/foundation_1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 6,
-						"y": 93,
-						"w": 118,
-						"h": 83
-					},
-					"frame": {
-						"x": 1015,
-						"y": 955,
-						"w": 118,
-						"h": 83
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front4.png",
+					"filename": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front3.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -1720,93 +1845,18 @@
 					"spriteSourceSize": {
 						"x": 15,
 						"y": 2,
-						"w": 89,
-						"h": 113
+						"w": 111,
+						"h": 118
 					},
 					"frame": {
-						"x": 1059,
-						"y": 1040,
-						"w": 89,
-						"h": 113
+						"x": 1489,
+						"y": 845,
+						"w": 111,
+						"h": 118
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.818
-					}
-				},
-				{
-					"filename": "building_icons/skaduwee/ember_stone.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 5,
-						"w": 64,
-						"h": 111
-					},
-					"frame": {
-						"x": 1106,
-						"y": 697,
-						"w": 64,
-						"h": 111
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/misc/ruins-flat/ruins-flat-1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 8,
-						"y": 66,
-						"w": 113,
-						"h": 61
-					},
-					"frame": {
-						"x": 1171,
-						"y": 580,
-						"w": 113,
-						"h": 61
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/misc/ruins-flat/ruins-flat-2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 8,
-						"y": 66,
-						"w": 113,
-						"h": 61
-					},
-					"frame": {
-						"x": 1286,
-						"y": 584,
-						"w": 113,
-						"h": 61
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -1824,10 +1874,35 @@
 						"h": 111
 					},
 					"frame": {
-						"x": 1128,
+						"x": 1602,
 						"y": 810,
 						"w": 64,
 						"h": 111
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "building_icons/skaduwee/owlery.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 1,
+						"w": 32,
+						"h": 95
+					},
+					"frame": {
+						"x": 1683,
+						"y": 356,
+						"w": 32,
+						"h": 95
 					},
 					"anchor": {
 						"x": 0.5,
@@ -1849,10 +1924,35 @@
 						"h": 52
 					},
 					"frame": {
-						"x": 1148,
-						"y": 643,
+						"x": 242,
+						"y": 537,
 						"w": 80,
 						"h": 52
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/misc/ruins-flat/ruins-flat-1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 8,
+						"y": 66,
+						"w": 113,
+						"h": 61
+					},
+					"frame": {
+						"x": 1489,
+						"y": 965,
+						"w": 113,
+						"h": 61
 					},
 					"anchor": {
 						"x": 0.5,
@@ -1874,14 +1974,89 @@
 						"h": 103
 					},
 					"frame": {
-						"x": 1172,
-						"y": 697,
+						"x": 1604,
+						"y": 923,
 						"w": 64,
 						"h": 103
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_tower/wooden_tower_with_roof_only_roof.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 240
+					},
+					"spriteSourceSize": {
+						"x": 8,
+						"y": 3,
+						"w": 114,
+						"h": 89
+					},
+					"frame": {
+						"x": 833,
+						"y": 750,
+						"w": 114,
+						"h": 89
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.879
+					}
+				},
+				{
+					"filename": "building_icons/tivara/temple.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 11,
+						"w": 93,
+						"h": 83
+					},
+					"frame": {
+						"x": 826,
+						"y": 841,
+						"w": 93,
+						"h": 83
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back5.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 38,
+						"y": 82,
+						"w": 83,
+						"h": 85
+					},
+					"frame": {
+						"x": 826,
+						"y": 926,
+						"w": 83,
+						"h": 85
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
 					}
 				},
 				{
@@ -1899,8 +2074,8 @@
 						"h": 103
 					},
 					"frame": {
-						"x": 1194,
-						"y": 802,
+						"x": 840,
+						"y": 1013,
 						"w": 64,
 						"h": 103
 					},
@@ -1910,7 +2085,82 @@
 					}
 				},
 				{
-					"filename": "buildings/skaduwee/infantry_inn/foundation/foundation_1.png",
+					"filename": "buildings/shared/wooden_wall/wall_bottom_left.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 64,
+						"h": 88
+					},
+					"frame": {
+						"x": 921,
+						"y": 841,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "building_icon_anims/tivara/ankguard/1.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 75,
+						"h": 82
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 75,
+						"h": 82
+					},
+					"frame": {
+						"x": 911,
+						"y": 931,
+						"w": 75,
+						"h": 82
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back4.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 176
+					},
+					"spriteSourceSize": {
+						"x": 23,
+						"y": 77,
+						"w": 80,
+						"h": 82
+					},
+					"frame": {
+						"x": 906,
+						"y": 1015,
+						"w": 80,
+						"h": 82
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.818
+					}
+				},
+				{
+					"filename": "buildings/misc/ruins-flat/ruins-flat-2.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -1918,66 +2168,16 @@
 						"h": 128
 					},
 					"spriteSourceSize": {
-						"x": 13,
-						"y": 71,
-						"w": 103,
-						"h": 50
+						"x": 8,
+						"y": 66,
+						"w": 113,
+						"h": 61
 					},
 					"frame": {
-						"x": 1935,
-						"y": 732,
-						"w": 103,
-						"h": 50
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/owlery/foundation/foundation_1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 192
-					},
-					"spriteSourceSize": {
-						"x": 9,
-						"y": 115,
-						"w": 49,
-						"h": 77
-					},
-					"frame": {
-						"x": 604,
-						"y": 1071,
-						"w": 49,
-						"h": 77
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "character_icons/skaduwee/owl.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 92,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 2,
-						"y": 10,
-						"w": 89,
-						"h": 47
-					},
-					"frame": {
-						"x": 242,
-						"y": 537,
-						"w": 89,
-						"h": 47
+						"x": 987,
+						"y": 845,
+						"w": 113,
+						"h": 61
 					},
 					"anchor": {
 						"x": 0.5,
@@ -1999,8 +2199,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1135,
-						"y": 923,
+						"x": 988,
+						"y": 908,
 						"w": 64,
 						"h": 96
 					},
@@ -2024,8 +2224,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1201,
-						"y": 907,
+						"x": 988,
+						"y": 1006,
 						"w": 64,
 						"h": 96
 					},
@@ -2049,8 +2249,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1150,
-						"y": 1021,
+						"x": 1054,
+						"y": 908,
 						"w": 64,
 						"h": 96
 					},
@@ -2074,214 +2274,14 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1216,
-						"y": 1005,
+						"x": 1054,
+						"y": 1006,
 						"w": 64,
 						"h": 96
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back2.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 103,
-						"w": 103,
-						"h": 56
-					},
-					"frame": {
-						"x": 1216,
-						"y": 1103,
-						"w": 103,
-						"h": 56
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_wall/foundation/foundation.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 57,
-						"w": 64,
-						"h": 39
-					},
-					"frame": {
-						"x": 1150,
-						"y": 1119,
-						"w": 64,
-						"h": 39
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "building_icons/skaduwee/owlery.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 32,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 1,
-						"w": 32,
-						"h": 95
-					},
-					"frame": {
-						"x": 2003,
-						"y": 171,
-						"w": 32,
-						"h": 95
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 106,
-						"w": 103,
-						"h": 53
-					},
-					"frame": {
-						"x": 1401,
-						"y": 618,
-						"w": 103,
-						"h": 53
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "character_icons/tivara/archer_female.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 16,
-						"y": 13,
-						"w": 40,
-						"h": 51
-					},
-					"frame": {
-						"x": 1506,
-						"y": 618,
-						"w": 40,
-						"h": 51
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "character_icons/general/warrior.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 12,
-						"w": 52,
-						"h": 52
-					},
-					"frame": {
-						"x": 1230,
-						"y": 643,
-						"w": 52,
-						"h": 52
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "buildings/tivara/workmill/foundation/foundation_1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 7,
-						"y": 60,
-						"w": 102,
-						"h": 49
-					},
-					"frame": {
-						"x": 1284,
-						"y": 647,
-						"w": 102,
-						"h": 49
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "building_icons/tivara/temple.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 96,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 3,
-						"y": 11,
-						"w": 93,
-						"h": 83
-					},
-					"frame": {
-						"x": 1238,
-						"y": 698,
-						"w": 93,
-						"h": 83
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -2299,8 +2299,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1260,
-						"y": 783,
+						"x": 1120,
+						"y": 927,
 						"w": 64,
 						"h": 96
 					},
@@ -2310,78 +2310,78 @@
 					}
 				},
 				{
-					"filename": "buildings/shared/wooden_wall/wall_bottom_left.png",
+					"filename": "building_icon_anims/tivara/ankguard/2.png",
 					"rotated": false,
-					"trimmed": true,
+					"trimmed": false,
 					"sourceSize": {
-						"w": 64,
-						"h": 96
+						"w": 75,
+						"h": 82
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1333,
-						"y": 698,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back5.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 38,
-						"y": 82,
-						"w": 83,
-						"h": 85
-					},
-					"frame": {
-						"x": 1326,
-						"y": 788,
-						"w": 83,
-						"h": 85
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.818
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back4.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 128,
-						"h": 176
-					},
-					"spriteSourceSize": {
-						"x": 23,
-						"y": 77,
-						"w": 80,
+						"y": 0,
+						"w": 75,
 						"h": 82
 					},
 					"frame": {
-						"x": 1399,
-						"y": 673,
-						"w": 80,
+						"x": 1186,
+						"y": 927,
+						"w": 75,
 						"h": 82
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.818
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/infantry_inn/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 13,
+						"y": 71,
+						"w": 103,
+						"h": 50
+					},
+					"frame": {
+						"x": 1263,
+						"y": 959,
+						"w": 103,
+						"h": 50
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "building_icon_anims/tivara/ankguard/3.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 75,
+						"h": 82
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 75,
+						"h": 82
+					},
+					"frame": {
+						"x": 1120,
+						"y": 1025,
+						"w": 75,
+						"h": 82
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
 					}
 				},
 				{
@@ -2399,8 +2399,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1411,
-						"y": 757,
+						"x": 1197,
+						"y": 1011,
 						"w": 64,
 						"h": 96
 					},
@@ -2424,8 +2424,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1267,
-						"y": 881,
+						"x": 1263,
+						"y": 1011,
 						"w": 64,
 						"h": 96
 					},
@@ -2449,8 +2449,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1333,
-						"y": 875,
+						"x": 1329,
+						"y": 1011,
 						"w": 64,
 						"h": 96
 					},
@@ -2474,39 +2474,14 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1282,
-						"y": 979,
+						"x": 918,
+						"y": 1099,
 						"w": 64,
 						"h": 96
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/ankguard/1.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 75,
-						"h": 82
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 75,
-						"h": 82
-					},
-					"frame": {
-						"x": 1321,
-						"y": 1077,
-						"w": 75,
-						"h": 82
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -2524,35 +2499,10 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1348,
-						"y": 973,
+						"x": 918,
+						"y": 1197,
 						"w": 64,
 						"h": 96
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_wall/wall_bottom_left_bottom_right.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1398,
-						"y": 1071,
-						"w": 64,
-						"h": 88
 					},
 					"anchor": {
 						"x": 0.5,
@@ -2574,8 +2524,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1399,
-						"y": 875,
+						"x": 984,
+						"y": 1104,
 						"w": 64,
 						"h": 96
 					},
@@ -2599,8 +2549,8 @@
 						"h": 96
 					},
 					"frame": {
-						"x": 1414,
-						"y": 973,
+						"x": 1050,
+						"y": 1104,
 						"w": 64,
 						"h": 96
 					},
@@ -2610,57 +2560,7 @@
 					}
 				},
 				{
-					"filename": "buildings/shared/wooden_wall/wall_bottom_right.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1464,
-						"y": 1071,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_wall/wall_empty.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1481,
-						"y": 673,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back3.png",
+					"filename": "buildings/tivara/stone_gate/drawbridge/top_left/drawbridge_back2.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -2668,16 +2568,16 @@
 						"h": 176
 					},
 					"spriteSourceSize": {
-						"x": 4,
-						"y": 90,
-						"w": 99,
-						"h": 61
+						"x": 0,
+						"y": 103,
+						"w": 103,
+						"h": 56
 					},
 					"frame": {
-						"x": 1547,
-						"y": 676,
-						"w": 99,
-						"h": 61
+						"x": 984,
+						"y": 1202,
+						"w": 103,
+						"h": 56
 					},
 					"anchor": {
 						"x": 0.5,
@@ -2699,114 +2599,14 @@
 						"h": 89
 					},
 					"frame": {
-						"x": 1477,
-						"y": 763,
+						"x": 1116,
+						"y": 1109,
 						"w": 64,
 						"h": 89
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/temple/1.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 77,
-						"h": 70
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 77,
-						"h": 70
-					},
-					"frame": {
-						"x": 1547,
-						"y": 739,
-						"w": 77,
-						"h": 70
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/temple/2.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 77,
-						"h": 70
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 77,
-						"h": 70
-					},
-					"frame": {
-						"x": 1543,
-						"y": 811,
-						"w": 77,
-						"h": 70
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_full.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1465,
-						"y": 883,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/ankguard/2.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 75,
-						"h": 82
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 75,
-						"h": 82
-					},
-					"frame": {
-						"x": 1531,
-						"y": 883,
-						"w": 75,
-						"h": 82
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -2824,8 +2624,8 @@
 						"h": 89
 					},
 					"frame": {
-						"x": 1480,
-						"y": 973,
+						"x": 1182,
+						"y": 1109,
 						"w": 64,
 						"h": 89
 					},
@@ -2849,39 +2649,14 @@
 						"h": 89
 					},
 					"frame": {
-						"x": 1546,
-						"y": 967,
+						"x": 1248,
+						"y": 1109,
 						"w": 64,
 						"h": 89
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "building_icon_anims/tivara/ankguard/3.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 75,
-						"h": 82
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 75,
-						"h": 82
-					},
-					"frame": {
-						"x": 1608,
-						"y": 883,
-						"w": 75,
-						"h": 82
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -2899,14 +2674,564 @@
 						"h": 89
 					},
 					"frame": {
-						"x": 1612,
-						"y": 967,
+						"x": 1314,
+						"y": 1109,
 						"w": 64,
 						"h": 89
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/workmill/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 128,
+						"h": 128
+					},
+					"spriteSourceSize": {
+						"x": 7,
+						"y": 60,
+						"w": 102,
+						"h": 49
+					},
+					"frame": {
+						"x": 984,
+						"y": 1260,
+						"w": 102,
+						"h": 49
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_wall/foundation/foundation.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 57,
+						"w": 64,
+						"h": 39
+					},
+					"frame": {
+						"x": 949,
+						"y": 800,
+						"w": 64,
+						"h": 39
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/wall/wall_top_right_bottom_left.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 7,
+						"w": 64,
+						"h": 89
+					},
+					"frame": {
+						"x": 1395,
+						"y": 974,
+						"w": 64,
+						"h": 89
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "building_icon_anims/tivara/temple/1.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 77,
+						"h": 70
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 77,
+						"h": 70
+					},
+					"frame": {
+						"x": 1395,
+						"y": 1065,
+						"w": 77,
+						"h": 70
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "building_icon_anims/tivara/temple/2.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 77,
+						"h": 70
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 77,
+						"h": 70
+					},
+					"frame": {
+						"x": 1380,
+						"y": 1137,
+						"w": 77,
+						"h": 70
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/infantry_inn/infantry_inn-entrance/infantry_inn-0.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 27,
+						"h": 61
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 27,
+						"h": 61
+					},
+					"frame": {
+						"x": 1102,
+						"y": 845,
+						"w": 27,
+						"h": 61
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "character_icons/general/warrior.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 12,
+						"w": 52,
+						"h": 52
+					},
+					"frame": {
+						"x": 913,
+						"y": 1311,
+						"w": 52,
+						"h": 52
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/skaduwee/warrior_male.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 12,
+						"w": 39,
+						"h": 52
+					},
+					"frame": {
+						"x": 967,
+						"y": 1311,
+						"w": 39,
+						"h": 52
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/tivara/worker_female.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 12,
+						"w": 32,
+						"h": 52
+					},
+					"frame": {
+						"x": 1008,
+						"y": 1311,
+						"w": 32,
+						"h": 52
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/owlery/foundation/foundation_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 192
+					},
+					"spriteSourceSize": {
+						"x": 9,
+						"y": 115,
+						"w": 49,
+						"h": 77
+					},
+					"frame": {
+						"x": 1683,
+						"y": 453,
+						"w": 49,
+						"h": 77
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/shared/spike_trap/spike_trap_extended.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 20,
+						"w": 57,
+						"h": 43
+					},
+					"frame": {
+						"x": 1682,
+						"y": 532,
+						"w": 57,
+						"h": 43
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/shared/spike_trap/spike_trap_icon.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 13,
+						"w": 57,
+						"h": 43
+					},
+					"frame": {
+						"x": 1682,
+						"y": 577,
+						"w": 57,
+						"h": 43
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/shared/spike_trap/spike_trap_armed.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 4,
+						"y": 34,
+						"w": 57,
+						"h": 29
+					},
+					"frame": {
+						"x": 1682,
+						"y": 622,
+						"w": 57,
+						"h": 29
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/wall/wall_top_right_bottom_right.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 7,
+						"w": 64,
+						"h": 89
+					},
+					"frame": {
+						"x": 1474,
+						"y": 1028,
+						"w": 64,
+						"h": 89
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_wall/wall_bottom_left_bottom_right.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 64,
+						"h": 88
+					},
+					"frame": {
+						"x": 1540,
+						"y": 1028,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_wall/wall_bottom_right.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 64,
+						"h": 88
+					},
+					"frame": {
+						"x": 1606,
+						"y": 1028,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_wall/wall_empty.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 64,
+						"h": 88
+					},
+					"frame": {
+						"x": 1668,
+						"y": 810,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/wall/wall_full.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 64,
+						"h": 88
+					},
+					"frame": {
+						"x": 1670,
+						"y": 900,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/wall/wall_top_left.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 8,
+						"w": 64,
+						"h": 88
+					},
+					"frame": {
+						"x": 1672,
+						"y": 990,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_stairs/stairs_bottom_left.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 64,
+						"h": 62
+					},
+					"frame": {
+						"x": 1672,
+						"y": 1080,
+						"w": 64,
+						"h": 62
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "building_icon_anims/skaduwee/owlery/1.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 50,
+						"h": 51
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 50,
+						"h": 51
+					},
+					"frame": {
+						"x": 1042,
+						"y": 1311,
+						"w": 50,
+						"h": 51
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "character_icons/skaduwee/worker.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 5,
+						"y": 0,
+						"w": 53,
+						"h": 60
+					},
+					"frame": {
+						"x": 1682,
+						"y": 653,
+						"w": 53,
+						"h": 60
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
 					}
 				},
 				{
@@ -2924,8 +3249,8 @@
 						"h": 70
 					},
 					"frame": {
-						"x": 1622,
-						"y": 811,
+						"x": 1679,
+						"y": 715,
 						"w": 50,
 						"h": 70
 					},
@@ -2949,139 +3274,14 @@
 						"h": 70
 					},
 					"frame": {
-						"x": 1626,
-						"y": 739,
+						"x": 1459,
+						"y": 1137,
 						"w": 50,
 						"h": 70
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_top_right_bottom_left.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 7,
-						"w": 64,
-						"h": 89
-					},
-					"frame": {
-						"x": 1678,
-						"y": 709,
-						"w": 64,
-						"h": 89
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_stairs/stairs_top_left.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 0,
-						"w": 62,
-						"h": 64
-					},
-					"frame": {
-						"x": 1744,
-						"y": 709,
-						"w": 62,
-						"h": 64
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/infantry_inn/infantry_inn-entrance/infantry_inn-0.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 27,
-						"h": 61
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 27,
-						"h": 61
-					},
-					"frame": {
-						"x": 1648,
-						"y": 676,
-						"w": 27,
-						"h": 61
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_top_right_bottom_right.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 7,
-						"w": 64,
-						"h": 89
-					},
-					"frame": {
-						"x": 1530,
-						"y": 1064,
-						"w": 64,
-						"h": 89
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_top_left.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1596,
-						"y": 1058,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
 					}
 				},
 				{
@@ -3099,39 +3299,14 @@
 						"h": 88
 					},
 					"frame": {
-						"x": 1662,
-						"y": 1058,
+						"x": 1511,
+						"y": 1119,
 						"w": 64,
 						"h": 88
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/misc/rally.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 21,
-						"h": 32
-					},
-					"spriteSourceSize": {
-						"x": 8,
-						"y": 0,
-						"w": 13,
-						"h": 32
-					},
-					"frame": {
-						"x": 1026,
-						"y": 580,
-						"w": 13,
-						"h": 32
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -3149,33 +3324,8 @@
 						"h": 88
 					},
 					"frame": {
-						"x": 1678,
-						"y": 967,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_top_left_bottom_right_bottom_left.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1728,
-						"y": 1057,
+						"x": 1577,
+						"y": 1118,
 						"w": 64,
 						"h": 88
 					},
@@ -3199,8 +3349,8 @@
 						"h": 61
 					},
 					"frame": {
-						"x": 953,
-						"y": 687,
+						"x": 1643,
+						"y": 1118,
 						"w": 27,
 						"h": 61
 					},
@@ -3210,7 +3360,7 @@
 					}
 				},
 				{
-					"filename": "character_icons/skaduwee/worker_male.png",
+					"filename": "buildings/shared/wooden_stairs/stairs_bottom_right.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -3218,45 +3368,20 @@
 						"h": 64
 					},
 					"spriteSourceSize": {
-						"x": 16,
-						"y": 9,
-						"w": 32,
-						"h": 55
-					},
-					"frame": {
-						"x": 2003,
-						"y": 268,
-						"w": 32,
-						"h": 55
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "character_icons/skaduwee/magician_female.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
+						"x": 0,
+						"y": 0,
 						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 16,
-						"y": 11,
-						"w": 33,
-						"h": 53
+						"h": 62
 					},
 					"frame": {
-						"x": 2008,
-						"y": 325,
-						"w": 33,
-						"h": 53
+						"x": 1672,
+						"y": 1144,
+						"w": 64,
+						"h": 62
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.9
+						"y": 0.75
 					}
 				},
 				{
@@ -3274,8 +3399,8 @@
 						"h": 64
 					},
 					"frame": {
-						"x": 1744,
-						"y": 775,
+						"x": 1089,
+						"y": 1202,
 						"w": 63,
 						"h": 64
 					},
@@ -3299,214 +3424,14 @@
 						"h": 78
 					},
 					"frame": {
-						"x": 1809,
-						"y": 764,
+						"x": 1154,
+						"y": 1200,
 						"w": 64,
 						"h": 78
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_stairs/stairs_bottom_left.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 64,
-						"h": 62
-					},
-					"frame": {
-						"x": 1678,
-						"y": 800,
-						"w": 64,
-						"h": 62
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_top_left_top_right.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 96
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 8,
-						"w": 64,
-						"h": 88
-					},
-					"frame": {
-						"x": 1685,
-						"y": 864,
-						"w": 64,
-						"h": 88
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "character_icons/skaduwee/worker.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 5,
-						"y": 0,
-						"w": 53,
-						"h": 60
-					},
-					"frame": {
-						"x": 1875,
-						"y": 764,
-						"w": 53,
-						"h": 60
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_stairs/stairs_bottom_right.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 64,
-						"h": 62
-					},
-					"frame": {
-						"x": 1930,
-						"y": 784,
-						"w": 64,
-						"h": 62
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "character_icons/skaduwee/ranged_female.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 16,
-						"y": 13,
-						"w": 41,
-						"h": 51
-					},
-					"frame": {
-						"x": 1996,
-						"y": 784,
-						"w": 41,
-						"h": 51
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "buildings/tivara/sandhold/sandhold-crystal.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 5,
-						"y": 5,
-						"w": 52,
-						"h": 59
-					},
-					"frame": {
-						"x": 1751,
-						"y": 841,
-						"w": 52,
-						"h": 59
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/ember_stone/foundation/foundation_1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 128
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 49,
-						"w": 64,
-						"h": 67
-					},
-					"frame": {
-						"x": 1805,
-						"y": 844,
-						"w": 64,
-						"h": 67
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "character_icons/tivara/worker.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 5,
-						"y": 3,
-						"w": 52,
-						"h": 58
-					},
-					"frame": {
-						"x": 1751,
-						"y": 902,
-						"w": 52,
-						"h": 58
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -3524,8 +3449,8 @@
 						"h": 78
 					},
 					"frame": {
-						"x": 1744,
-						"y": 962,
+						"x": 1220,
+						"y": 1200,
 						"w": 64,
 						"h": 78
 					},
@@ -3535,7 +3460,7 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/wall/foundation/foundation_1.png",
+					"filename": "buildings/tivara/wall/wall_top_left_bottom_right_bottom_left.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -3544,15 +3469,40 @@
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 52,
-						"w": 63,
-						"h": 44
+						"y": 8,
+						"w": 64,
+						"h": 88
 					},
 					"frame": {
-						"x": 1805,
-						"y": 913,
-						"w": 63,
-						"h": 44
+						"x": 1286,
+						"y": 1200,
+						"w": 64,
+						"h": 88
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/wall/wall_empty.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 96
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 23,
+						"w": 64,
+						"h": 73
+					},
+					"frame": {
+						"x": 1094,
+						"y": 1290,
+						"w": 64,
+						"h": 73
 					},
 					"anchor": {
 						"x": 0.5,
@@ -3574,8 +3524,8 @@
 						"h": 75
 					},
 					"frame": {
-						"x": 1810,
-						"y": 959,
+						"x": 1160,
+						"y": 1280,
 						"w": 64,
 						"h": 75
 					},
@@ -3585,107 +3535,7 @@
 					}
 				},
 				{
-					"filename": "character_icons/skaduwee/worker_female.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 16,
-						"y": 11,
-						"w": 32,
-						"h": 53
-					},
-					"frame": {
-						"x": 2008,
-						"y": 380,
-						"w": 32,
-						"h": 53
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "character_icons/tivara/worker_female.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 16,
-						"y": 12,
-						"w": 32,
-						"h": 52
-					},
-					"frame": {
-						"x": 2008,
-						"y": 435,
-						"w": 32,
-						"h": 52
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "character_icons/tivara/worker_male.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 16,
-						"y": 14,
-						"w": 32,
-						"h": 50
-					},
-					"frame": {
-						"x": 2008,
-						"y": 489,
-						"w": 32,
-						"h": 50
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.9
-					}
-				},
-				{
-					"filename": "buildings/tivara/olival/olival-floor.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 32,
-						"h": 10
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 0,
-						"w": 31,
-						"h": 10
-					},
-					"frame": {
-						"x": 1912,
-						"y": 171,
-						"w": 31,
-						"h": 10
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/wall/wall_empty.png",
+					"filename": "buildings/tivara/wall/wall_top_left_top_right.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -3694,144 +3544,19 @@
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 23,
+						"y": 8,
 						"w": 64,
-						"h": 73
+						"h": 88
 					},
 					"frame": {
-						"x": 1794,
-						"y": 1042,
+						"x": 1352,
+						"y": 1209,
 						"w": 64,
-						"h": 73
+						"h": 88
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/shared/wooden_stairs/stairs_top_right.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 0,
-						"w": 62,
-						"h": 64
-					},
-					"frame": {
-						"x": 1860,
-						"y": 1036,
-						"w": 62,
-						"h": 64
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/tivara/stairs/stairs_bottom_left.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 64
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 10,
-						"w": 64,
-						"h": 54
-					},
-					"frame": {
-						"x": 1860,
-						"y": 1102,
-						"w": 64,
-						"h": 54
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.75
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/frost_forge/flame/frost_forge_flame_3.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 64,
-						"h": 48
-					},
-					"spriteSourceSize": {
-						"x": 11,
-						"y": 17,
-						"w": 44,
-						"h": 31
-					},
-					"frame": {
-						"x": 1794,
-						"y": 1117,
-						"w": 44,
-						"h": 31
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-2.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 22,
-						"h": 22
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 22,
-						"h": 22
-					},
-					"frame": {
-						"x": 1,
-						"y": 1137,
-						"w": 22,
-						"h": 22
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-3.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 22,
-						"h": 22
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 22,
-						"h": 22
-					},
-					"frame": {
-						"x": 25,
-						"y": 1137,
-						"w": 22,
-						"h": 22
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
 					}
 				},
 				{
@@ -3849,8 +3574,8 @@
 						"h": 64
 					},
 					"frame": {
-						"x": 1871,
-						"y": 848,
+						"x": 1418,
+						"y": 1209,
 						"w": 64,
 						"h": 64
 					},
@@ -3874,8 +3599,8 @@
 						"h": 64
 					},
 					"frame": {
-						"x": 1937,
-						"y": 848,
+						"x": 1484,
+						"y": 1209,
 						"w": 64,
 						"h": 64
 					},
@@ -3885,53 +3610,78 @@
 					}
 				},
 				{
-					"filename": "weapons/fireball.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 32,
-						"h": 32
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 6,
-						"w": 32,
-						"h": 20
-					},
-					"frame": {
-						"x": 1875,
-						"y": 826,
-						"w": 32,
-						"h": 20
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/frost_forge/flame/frost_forge_flame_1.png",
+					"filename": "buildings/shared/wooden_stairs/stairs_top_left.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
 						"w": 64,
-						"h": 48
+						"h": 64
 					},
 					"spriteSourceSize": {
-						"x": 11,
-						"y": 16,
-						"w": 43,
-						"h": 32
+						"x": 1,
+						"y": 0,
+						"w": 62,
+						"h": 64
 					},
 					"frame": {
-						"x": 1870,
-						"y": 914,
-						"w": 43,
-						"h": 32
+						"x": 1226,
+						"y": 1299,
+						"w": 62,
+						"h": 64
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.5
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/shared/wooden_stairs/stairs_top_right.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 0,
+						"w": 62,
+						"h": 64
+					},
+					"frame": {
+						"x": 1290,
+						"y": 1299,
+						"w": 62,
+						"h": 64
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
+					}
+				},
+				{
+					"filename": "buildings/tivara/stairs/stairs_bottom_left.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 10,
+						"w": 64,
+						"h": 54
+					},
+					"frame": {
+						"x": 1354,
+						"y": 1299,
+						"w": 64,
+						"h": 54
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.75
 					}
 				},
 				{
@@ -3949,8 +3699,8 @@
 						"h": 54
 					},
 					"frame": {
-						"x": 1915,
-						"y": 914,
+						"x": 1420,
+						"y": 1275,
 						"w": 64,
 						"h": 54
 					},
@@ -3960,7 +3710,32 @@
 					}
 				},
 				{
-					"filename": "character_icons/tivara/maceman_male.png",
+					"filename": "buildings/skaduwee/frost_forge/flame/frost_forge_flame_1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 48
+					},
+					"spriteSourceSize": {
+						"x": 11,
+						"y": 16,
+						"w": 43,
+						"h": 32
+					},
+					"frame": {
+						"x": 1420,
+						"y": 1331,
+						"w": 43,
+						"h": 32
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/sandhold/sandhold-crystal.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -3968,41 +3743,41 @@
 						"h": 64
 					},
 					"spriteSourceSize": {
-						"x": 12,
-						"y": 14,
-						"w": 37,
-						"h": 50
+						"x": 5,
+						"y": 5,
+						"w": 52,
+						"h": 59
 					},
 					"frame": {
-						"x": 1876,
-						"y": 948,
-						"w": 37,
-						"h": 50
+						"x": 1486,
+						"y": 1275,
+						"w": 52,
+						"h": 59
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.9
+						"y": 0.5
 					}
 				},
 				{
-					"filename": "building_icon_anims/skaduwee/owlery/1.png",
+					"filename": "character_icons/tivara/worker.png",
 					"rotated": false,
-					"trimmed": false,
+					"trimmed": true,
 					"sourceSize": {
-						"w": 50,
-						"h": 51
+						"w": 64,
+						"h": 64
 					},
 					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 50,
-						"h": 51
+						"x": 5,
+						"y": 3,
+						"w": 52,
+						"h": 58
 					},
 					"frame": {
-						"x": 1915,
-						"y": 970,
-						"w": 50,
-						"h": 51
+						"x": 1550,
+						"y": 1209,
+						"w": 52,
+						"h": 58
 					},
 					"anchor": {
 						"x": 0.5,
@@ -4024,8 +3799,8 @@
 						"h": 51
 					},
 					"frame": {
-						"x": 1924,
-						"y": 1023,
+						"x": 1604,
+						"y": 1208,
 						"w": 50,
 						"h": 51
 					},
@@ -4035,32 +3810,57 @@
 					}
 				},
 				{
-					"filename": "character_icons/skaduwee/warrior_male.png",
+					"filename": "buildings/misc/rally.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
-						"w": 64,
-						"h": 64
+						"w": 21,
+						"h": 32
 					},
 					"spriteSourceSize": {
-						"x": 16,
-						"y": 12,
-						"w": 39,
-						"h": 52
+						"x": 8,
+						"y": 0,
+						"w": 13,
+						"h": 32
 					},
 					"frame": {
-						"x": 1981,
-						"y": 914,
-						"w": 39,
-						"h": 52
+						"x": 1131,
+						"y": 845,
+						"w": 13,
+						"h": 32
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.9
+						"y": 0.5
 					}
 				},
 				{
-					"filename": "character_icons/tivara/slingshot_female.png",
+					"filename": "weapons/fireball.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 6,
+						"w": 32,
+						"h": 20
+					},
+					"frame": {
+						"x": 1088,
+						"y": 1268,
+						"w": 32,
+						"h": 20
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "character_icons/skaduwee/ranged_female.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -4070,18 +3870,68 @@
 					"spriteSourceSize": {
 						"x": 16,
 						"y": 13,
-						"w": 32,
+						"w": 41,
 						"h": 51
 					},
 					"frame": {
-						"x": 1967,
-						"y": 970,
-						"w": 32,
+						"x": 1656,
+						"y": 1208,
+						"w": 41,
 						"h": 51
 					},
 					"anchor": {
 						"x": 0.5,
 						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/tivara/archer_female.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 13,
+						"w": 40,
+						"h": 51
+					},
+					"frame": {
+						"x": 1699,
+						"y": 1208,
+						"w": 40,
+						"h": 51
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/frost_forge/flame/frost_forge_flame_3.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 48
+					},
+					"spriteSourceSize": {
+						"x": 11,
+						"y": 17,
+						"w": 44,
+						"h": 31
+					},
+					"frame": {
+						"x": 66,
+						"y": 1319,
+						"w": 44,
+						"h": 31
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
 					}
 				},
 				{
@@ -4099,8 +3949,8 @@
 						"h": 29
 					},
 					"frame": {
-						"x": 2001,
-						"y": 968,
+						"x": 112,
+						"y": 1319,
 						"w": 40,
 						"h": 29
 					},
@@ -4110,24 +3960,24 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/olival/olival.png",
+					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-2.png",
 					"rotated": false,
-					"trimmed": true,
+					"trimmed": false,
 					"sourceSize": {
-						"w": 32,
-						"h": 64
+						"w": 22,
+						"h": 22
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 14,
-						"w": 32,
-						"h": 48
+						"y": 0,
+						"w": 22,
+						"h": 22
 					},
 					"frame": {
-						"x": 1976,
-						"y": 1023,
-						"w": 32,
-						"h": 48
+						"x": 1553,
+						"y": 335,
+						"w": 22,
+						"h": 22
 					},
 					"anchor": {
 						"x": 0.5,
@@ -4149,8 +3999,8 @@
 						"h": 4
 					},
 					"frame": {
-						"x": 1348,
-						"y": 1071,
+						"x": 319,
+						"y": 1359,
 						"w": 31,
 						"h": 4
 					},
@@ -4174,8 +4024,8 @@
 						"h": 11
 					},
 					"frame": {
-						"x": 1685,
-						"y": 954,
+						"x": 66,
+						"y": 1352,
 						"w": 27,
 						"h": 11
 					},
@@ -4185,28 +4035,153 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/olival_small/olival_small-0.png",
+					"filename": "character_icons/skaduwee/worker_male.png",
 					"rotated": false,
-					"trimmed": false,
+					"trimmed": true,
 					"sourceSize": {
-						"w": 32,
-						"h": 32
+						"w": 64,
+						"h": 64
 					},
 					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
+						"x": 16,
+						"y": 9,
 						"w": 32,
-						"h": 32
+						"h": 55
 					},
 					"frame": {
-						"x": 1876,
-						"y": 1000,
+						"x": 1540,
+						"y": 1275,
 						"w": 32,
-						"h": 32
+						"h": 55
 					},
 					"anchor": {
 						"x": 0.5,
-						"y": 0.5
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/skaduwee/magician_female.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 11,
+						"w": 33,
+						"h": 53
+					},
+					"frame": {
+						"x": 1574,
+						"y": 1269,
+						"w": 33,
+						"h": 53
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/tivara/maceman_male.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 12,
+						"y": 14,
+						"w": 37,
+						"h": 50
+					},
+					"frame": {
+						"x": 1609,
+						"y": 1261,
+						"w": 37,
+						"h": 50
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/skaduwee/worker_female.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 11,
+						"w": 32,
+						"h": 53
+					},
+					"frame": {
+						"x": 1648,
+						"y": 1261,
+						"w": 32,
+						"h": 53
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/tivara/slingshot_female.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 13,
+						"w": 32,
+						"h": 51
+					},
+					"frame": {
+						"x": 1682,
+						"y": 1261,
+						"w": 32,
+						"h": 51
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
+					}
+				},
+				{
+					"filename": "character_icons/tivara/worker_male.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 64,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 16,
+						"y": 14,
+						"w": 32,
+						"h": 50
+					},
+					"frame": {
+						"x": 1609,
+						"y": 1313,
+						"w": 32,
+						"h": 50
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.9
 					}
 				},
 				{
@@ -4224,160 +4199,10 @@
 						"h": 41
 					},
 					"frame": {
-						"x": 2003,
-						"y": 837,
+						"x": 1643,
+						"y": 1316,
 						"w": 32,
 						"h": 41
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/olival_small/olival_small-1.png",
-					"rotated": false,
-					"trimmed": false,
-					"sourceSize": {
-						"w": 32,
-						"h": 32
-					},
-					"spriteSourceSize": {
-						"x": 0,
-						"y": 0,
-						"w": 32,
-						"h": 32
-					},
-					"frame": {
-						"x": 2003,
-						"y": 880,
-						"w": 32,
-						"h": 32
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-0.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 22,
-						"h": 22
-					},
-					"spriteSourceSize": {
-						"x": 3,
-						"y": 0,
-						"w": 15,
-						"h": 22
-					},
-					"frame": {
-						"x": 1401,
-						"y": 584,
-						"w": 15,
-						"h": 22
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-0.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 19,
-						"h": 24
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 0,
-						"w": 17,
-						"h": 23
-					},
-					"frame": {
-						"x": 1015,
-						"y": 1040,
-						"w": 17,
-						"h": 23
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 19,
-						"h": 24
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 0,
-						"w": 17,
-						"h": 23
-					},
-					"frame": {
-						"x": 1034,
-						"y": 1040,
-						"w": 17,
-						"h": 23
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-1.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 22,
-						"h": 22
-					},
-					"spriteSourceSize": {
-						"x": 3,
-						"y": 0,
-						"w": 15,
-						"h": 22
-					},
-					"frame": {
-						"x": 49,
-						"y": 1137,
-						"w": 15,
-						"h": 22
-					},
-					"anchor": {
-						"x": 0.5,
-						"y": 0.5
-					}
-				},
-				{
-					"filename": "buildings/tivara/ankguard/ankguard-flag/flag-0.png",
-					"rotated": false,
-					"trimmed": true,
-					"sourceSize": {
-						"w": 14,
-						"h": 19
-					},
-					"spriteSourceSize": {
-						"x": 1,
-						"y": 0,
-						"w": 13,
-						"h": 19
-					},
-					"frame": {
-						"x": 1267,
-						"y": 979,
-						"w": 13,
-						"h": 19
 					},
 					"anchor": {
 						"x": 0.5,
@@ -4399,8 +4224,8 @@
 						"h": 24
 					},
 					"frame": {
-						"x": 661,
-						"y": 728,
+						"x": 949,
+						"y": 750,
 						"w": 12,
 						"h": 24
 					},
@@ -4410,24 +4235,24 @@
 					}
 				},
 				{
-					"filename": "weapons/sturmstrunfung/sturmstrunfung.png",
+					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-3.png",
 					"rotated": false,
-					"trimmed": true,
+					"trimmed": false,
 					"sourceSize": {
-						"w": 16,
-						"h": 16
+						"w": 22,
+						"h": 22
 					},
 					"spriteSourceSize": {
-						"x": 3,
+						"x": 0,
 						"y": 0,
-						"w": 11,
-						"h": 15
+						"w": 22,
+						"h": 22
 					},
 					"frame": {
-						"x": 1041,
-						"y": 417,
-						"w": 11,
-						"h": 15
+						"x": 1717,
+						"y": 356,
+						"w": 22,
+						"h": 22
 					},
 					"anchor": {
 						"x": 0.5,
@@ -4435,7 +4260,182 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-2.png",
+					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-0.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 22,
+						"h": 22
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 0,
+						"w": 15,
+						"h": 22
+					},
+					"frame": {
+						"x": 1146,
+						"y": 744,
+						"w": 15,
+						"h": 22
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/skaduwee/owlery/owlery-owl/owlery-owl-1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 22,
+						"h": 22
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 0,
+						"w": 15,
+						"h": 22
+					},
+					"frame": {
+						"x": 1146,
+						"y": 768,
+						"w": 15,
+						"h": 22
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/olival_small/olival_small-0.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 32,
+						"h": 32
+					},
+					"frame": {
+						"x": 154,
+						"y": 1319,
+						"w": 32,
+						"h": 32
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/olival_small/olival_small-1.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 32,
+						"h": 32
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 32,
+						"h": 32
+					},
+					"frame": {
+						"x": 188,
+						"y": 1319,
+						"w": 32,
+						"h": 32
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/ankguard/ankguard-flag/flag-1.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 14,
+						"h": 19
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 14,
+						"h": 19
+					},
+					"frame": {
+						"x": 1725,
+						"y": 1,
+						"w": 14,
+						"h": 19
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/ankguard/ankguard-flag/flag-0.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 14,
+						"h": 19
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 0,
+						"w": 13,
+						"h": 19
+					},
+					"frame": {
+						"x": 1380,
+						"y": 1109,
+						"w": 13,
+						"h": 19
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/olival/olival-floor.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 32,
+						"h": 10
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 0,
+						"w": 31,
+						"h": 10
+					},
+					"frame": {
+						"x": 426,
+						"y": 1048,
+						"w": 31,
+						"h": 10
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-0.png",
 					"rotated": false,
 					"trimmed": true,
 					"sourceSize": {
@@ -4460,6 +4460,56 @@
 					}
 				},
 				{
+					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-1.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 19,
+						"h": 24
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 0,
+						"w": 17,
+						"h": 23
+					},
+					"frame": {
+						"x": 661,
+						"y": 728,
+						"w": 17,
+						"h": 23
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-2.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 19,
+						"h": 24
+					},
+					"spriteSourceSize": {
+						"x": 1,
+						"y": 0,
+						"w": 17,
+						"h": 23
+					},
+					"frame": {
+						"x": 1163,
+						"y": 614,
+						"w": 17,
+						"h": 23
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
 					"filename": "buildings/tivara/ankguard/ankguard-flame/ankguard-flame-3.png",
 					"rotated": false,
 					"trimmed": true,
@@ -4474,8 +4524,8 @@
 						"h": 23
 					},
 					"frame": {
-						"x": 993,
-						"y": 826,
+						"x": 1263,
+						"y": 798,
 						"w": 17,
 						"h": 23
 					},
@@ -4499,8 +4549,8 @@
 						"h": 32
 					},
 					"frame": {
-						"x": 1926,
-						"y": 1076,
+						"x": 1574,
+						"y": 1324,
 						"w": 32,
 						"h": 32
 					},
@@ -4524,8 +4574,8 @@
 						"h": 10
 					},
 					"frame": {
-						"x": 1945,
-						"y": 171,
+						"x": 1423,
+						"y": 323,
 						"w": 11,
 						"h": 10
 					},
@@ -4535,24 +4585,24 @@
 					}
 				},
 				{
-					"filename": "buildings/tivara/ankguard/ankguard-flag/flag-1.png",
+					"filename": "buildings/tivara/olival/olival.png",
 					"rotated": false,
-					"trimmed": false,
+					"trimmed": true,
 					"sourceSize": {
-						"w": 14,
-						"h": 19
+						"w": 32,
+						"h": 64
 					},
 					"spriteSourceSize": {
 						"x": 0,
-						"y": 0,
-						"w": 14,
-						"h": 19
+						"y": 14,
+						"w": 32,
+						"h": 48
 					},
 					"frame": {
-						"x": 425,
-						"y": 1048,
-						"w": 14,
-						"h": 19
+						"x": 1682,
+						"y": 1314,
+						"w": 32,
+						"h": 48
 					},
 					"anchor": {
 						"x": 0.5,
@@ -4599,8 +4649,8 @@
 						"h": 9
 					},
 					"frame": {
-						"x": 1674,
-						"y": 864,
+						"x": 420,
+						"y": 1296,
 						"w": 9,
 						"h": 9
 					},
@@ -4624,8 +4674,8 @@
 						"h": 9
 					},
 					"frame": {
-						"x": 604,
-						"y": 1150,
+						"x": 1186,
+						"y": 1011,
 						"w": 9,
 						"h": 9
 					},
@@ -4649,10 +4699,35 @@
 						"h": 9
 					},
 					"frame": {
-						"x": 615,
-						"y": 1150,
+						"x": 420,
+						"y": 1307,
 						"w": 9,
 						"h": 9
+					},
+					"anchor": {
+						"x": 0.5,
+						"y": 0.5
+					}
+				},
+				{
+					"filename": "weapons/sturmstrunfung/sturmstrunfung.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 16,
+						"h": 16
+					},
+					"spriteSourceSize": {
+						"x": 3,
+						"y": 0,
+						"w": 11,
+						"h": 15
+					},
+					"frame": {
+						"x": 1644,
+						"y": 168,
+						"w": 11,
+						"h": 15
 					},
 					"anchor": {
 						"x": 0.5,
@@ -4665,6 +4740,6 @@
 	"meta": {
 		"app": "https://www.codeandweb.com/texturepacker",
 		"version": "3.0",
-		"smartupdate": "$TexturePacker:SmartUpdate:4267104095da80c9e744a5dbd82125af:d4c730645ca7d94026684947ff06a51e:a9758daa4601cfd09e71f5a21b84c376$"
+		"smartupdate": "$TexturePacker:SmartUpdate:766036b7dfa1845a1d509d2cf2809156:f6f27ec7cf9b4313c3aca9f7b2982d6d:a9758daa4601cfd09e71f5a21b84c376$"
 	}
 }

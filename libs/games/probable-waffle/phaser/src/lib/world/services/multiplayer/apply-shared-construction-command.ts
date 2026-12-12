@@ -34,6 +34,7 @@ import {
   createNavigationTerrainProbe,
   isConstructionFootprintValidForRule
 } from "../../../entity/components/construction/construction-placement-validator";
+import { isActorConcealedFromPlayer } from "../../../entity/components/building/trap-visibility.helper";
 import { validateDrawbridgeCommandAttachment } from "../../../entity/components/building/drawbridge-placement-helper";
 
 /** Applies the shared native construction checks and lifecycle; placement observation adds no route query. */
@@ -159,18 +160,15 @@ export function applySharedConstructionCommand(
   }
   const navigation = getSceneService(scene, NavigationService);
   const footprint = tilemap ? getTileCoordsUnderObject(tilemap, site) : [];
-  const hasCollision = actorIndex
-    ?.getAllIdActors()
-    .some(
-      (actor) =>
-        actor !== site &&
-        !getActorComponent(actor, HealthComponent)?.killed &&
-        !canActorsCoexistOnConstructionTile(command.actorName, actor.name) &&
-        tilemap !== undefined &&
-        getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
-          footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
-        )
+  const hasCollision = actorIndex?.getAllIdActors().some((actor) => {
+    if (actor === site || tilemap === undefined) return false;
+    if (getActorComponent(actor, HealthComponent)?.killed) return false;
+    if (isActorConcealedFromPlayer(actor, command.playerNumber)) return false;
+    if (canActorsCoexistOnConstructionTile(command.actorName, actor.name)) return false;
+    return getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
+      footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
     );
+  });
   const placementRule = actorDef?.components?.constructable?.placementRule ?? "ground";
   const illegal =
     footprint.length === 0 ||
