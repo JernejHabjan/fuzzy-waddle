@@ -353,6 +353,9 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     const userId = this.authService.userId;
     if (!userId) throw new Error("Not authenticated");
     const instance = new ProbableWaffleGameInstance(gameInstanceData);
+    if (instance.gameInstanceMetadata.data.allowObservers === false) {
+      throw new Error("Observers are disabled for this lobby.");
+    }
     if (instance.isPlayer(userId)) throw new Error("A player cannot join as a spectator.");
     this.gameInstance = instance;
     this.syncCurrentPlayerNumberFromGameInstance();

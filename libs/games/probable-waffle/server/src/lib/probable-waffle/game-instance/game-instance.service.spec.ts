@@ -109,4 +109,70 @@ describe("GameInstanceService", () => {
     game.isPlayer.mockReturnValue(true);
     expect(() => service.ensureCanMutateGameInstance(body, user)).toThrow();
   });
+
+  it.each([GameSessionState.NotStarted, GameSessionState.InProgress])(
+    "enforces a players-only public lobby in session state %s",
+    async (sessionState) => {
+      const host = { id: "host" } as Parameters<GameInstanceService["createGameInstance"]>[1];
+      const guest = { ...host, id: "guest" };
+      await service.createGameInstance(
+        {
+          gameInstanceId: "players-only",
+          createdBy: host.id,
+          name: "Players only",
+          type: ProbableWaffleGameInstanceType.SelfHosted,
+          visibility: ProbableWaffleGameInstanceVisibility.Public,
+          sessionState,
+          startOptions: {},
+          rndSeed: 1,
+          allowObservers: false
+        },
+        host
+      );
+      const game = holder.findGameInstance("players-only")!;
+      expect(game.gameInstanceMetadata.data.allowObservers).toBe(false);
+      expect(() => service.ensureCanJoinGameRoom("players-only", host)).not.toThrow();
+      expect(service.shouldDeferGameRoomJoin("players-only", host)).toBe(false);
+      expect(service.shouldDeferGameRoomJoin("players-only", guest)).toBe(sessionState === GameSessionState.NotStarted);
+      expect(() => service.ensureCanJoinGameRoom("players-only", guest)).toThrow("Game instance access denied");
+      expect(() =>
+        service.ensureCanMutateGameInstance(
+          {
+            gameInstanceId: "players-only",
+            communicator: ProbableWaffleCommunicators.SpectatorDataChange,
+            payload: {
+              gameInstanceId: "players-only",
+              emitterUserId: guest.id,
+              property: "joined",
+              data: { userId: guest.id }
+            }
+          },
+          guest
+        )
+      ).toThrow("Observers are disabled");
+      const joinPlayer = (joinSnapshot?: typeof game.data) =>
+        service.ensureCanMutateGameInstance(
+          {
+            gameInstanceId: "players-only",
+            communicator: ProbableWaffleCommunicators.PlayerDataChange,
+            payload: {
+              gameInstanceId: "players-only",
+              emitterUserId: guest.id,
+              property: "joinedFromNetwork",
+              joinSnapshot,
+              data: { playerControllerData: { userId: guest.id } }
+            }
+          },
+          guest
+        );
+      if (sessionState === GameSessionState.NotStarted) {
+        expect(() => service.ensureCanAccessGameInstance(game, guest)).not.toThrow();
+        expect(() => joinPlayer()).not.toThrow();
+        expect(() => joinPlayer(game.data)).toThrow("Player join snapshots are server-authored");
+      } else {
+        expect(() => service.ensureCanAccessGameInstance(game, guest)).toThrow("Game instance access denied");
+        expect(() => joinPlayer()).toThrow("Player join denied");
+      }
+    }
+  );
 });

@@ -117,6 +117,9 @@
       @if (!canAddSelfAsPlayer()) {
         <div class="join-help">{{ joinActionMessage }}</div>
       }
+      @if (selectedRoom?.gameInstanceMetadataData?.allowObservers === false) {
+        <div class="join-help">Observers are disabled for this lobby.</div>
+      }
     </div>
   }
 </div>
