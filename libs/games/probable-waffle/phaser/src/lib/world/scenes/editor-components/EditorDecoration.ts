@@ -21,7 +21,7 @@ export default class EditorDecoration {
         gameObject.scene,
         () => {
           if (!this.keepCollider) return;
-          const collider = getPwActorDefinition(prefabName, null)?.components.collider;
+          const collider = getPwActorDefinition(prefabName, null)?.components?.collider;
           if (collider?.enabled) {
             setActorData(gameObject, [new ColliderComponent(gameObject, collider)], []);
           }
