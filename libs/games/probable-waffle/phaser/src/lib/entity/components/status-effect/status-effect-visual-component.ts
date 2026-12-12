@@ -3,7 +3,12 @@ import { Subscription } from "rxjs";
 import { type StatusEffectData, StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { HealthComponent } from "../combat/components/health-component";
 import Phaser from "phaser";
-import { getGameObjectRenderedTransform, onObjectReady } from "../../../data/game-object-helper";
+import {
+  getGameObjectDepth,
+  getGameObjectRenderedTransform,
+  getGameObjectVisibility,
+  onObjectReady
+} from "../../../data/game-object-helper";
 import { getActorComponent } from "../../../data/actor-component";
 import { EffectsAnims } from "../../../animations/effects";
 
@@ -225,7 +230,6 @@ export class StatusEffectVisualComponent {
     // Set blend mode and alpha for visual effect
     effectSprite.setBlendMode(Phaser.BlendModes.ADD);
     effectSprite.setAlpha(0.6);
-    effectSprite.setDepth(1);
     effectSprite.setScale(0.5); // Smaller size at feet
 
     // Update position as actor moves
@@ -234,8 +238,11 @@ export class StatusEffectVisualComponent {
       const transform = getGameObjectRenderedTransform(this.gameObject);
       if (transform) {
         effectSprite.setPosition(transform.x, transform.y + 10);
+        effectSprite.setDepth((getGameObjectDepth(this.gameObject) ?? transform.y) - 1);
       }
+      effectSprite.setVisible(getGameObjectVisibility(this.gameObject)?.visible ?? true);
     };
+    updatePositionFrameNonDeterministic();
 
     // Update position on scene update
     // Intentional frame update: particle sprite follows rendered transform and is visual-only.

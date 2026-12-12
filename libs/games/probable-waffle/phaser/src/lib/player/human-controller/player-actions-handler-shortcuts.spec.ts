@@ -11,8 +11,11 @@ import { AttackComponent } from "../../entity/components/combat/components/attac
 import { SpellComponent } from "../../entity/components/combat/components/spell-component";
 import { ActorTranslateComponent } from "../../entity/components/movement/actor-translate-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
+import { SpellCastingSystem } from "../../entity/systems/spell-casting.system";
+import { DistanceHelper } from "../../library/distance-helper";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { NavigationService } from "../../world/services/navigation.service";
+import { IsoHelper } from "../../world/tilemap/iso-helper";
 import { CursorHandler } from "./cursor.handler";
 import { PlayerActionsHandler } from "./player-actions-handler";
 import { SelectionTabHandler } from "./selection-tab-handler";
@@ -135,6 +138,50 @@ function createHandler(options: {
   });
   return handler;
 }
+
+it("places one Healing Totem from the closest ready caster", () => {
+  const commandBus = Object.create(CommandBusService.prototype) as { dispatch: jest.Mock };
+  commandBus.dispatch = jest.fn(() => ({ status: "dispatched" }));
+  const scene = createFakeScene({ services: [commandBus] });
+  Object.defineProperties(scene, {
+    cameras: { value: { main: { getWorldPoint: () => ({ x: 1, y: 1 }) } } },
+    input: { value: {} }
+  });
+  const caster = (id: string, ready: boolean) => {
+    const components = new Map<unknown, unknown>([
+      [IdComponent, { id }],
+      [OwnerComponent, { getOwner: () => 1 }]
+    ]);
+    const systems = new Map([[SpellCastingSystem, { canCastSpell: () => ready, isInRange: () => true }]]);
+    return {
+      active: true,
+      getData: (key: string) => (key === ActorDataKey ? { components, systems } : undefined)
+    };
+  };
+  const closestOnCooldown = caster("1", false);
+  const readyFartherAway = caster("2", true);
+  const readyClosest = caster("3", true);
+  const tile = { x: 4, y: 7 };
+  const toTile = jest.spyOn(IsoHelper, "isometricWorldToTileXY").mockReturnValue(tile);
+  const distance = jest
+    .spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile")
+    .mockImplementation((actor) => (actor === readyClosest ? 2 : 4));
+  const cursor = Object.assign(Object.create(SpellCursor.prototype), {
+    scene,
+    spellType: SpellType.HealingTotem,
+    selectedCasters: [closestOnCooldown, readyFartherAway, readyClosest],
+    spellCast: { emit: jest.fn() }
+  }) as { handlePointerDown(pointer: { button: number; x: number; y: number }): void };
+
+  cursor.handlePointerDown({ button: 0, x: 1, y: 1 });
+
+  expect(commandBus.dispatch).toHaveBeenCalledTimes(1);
+  expect(commandBus.dispatch).toHaveBeenCalledWith(
+    expect.objectContaining({ spellType: SpellType.HealingTotem, actorIds: ["3"], tileVec3: { ...tile, z: 0 } })
+  );
+  toTile.mockRestore();
+  distance.mockRestore();
+});
 
 describe("standing order keyboard shortcuts", () => {
   it.each([

@@ -37,7 +37,6 @@ import { ProductionValidator } from "../../../data/tech-tree/production-validato
 import { findProductionBuildingWithLeastRemainingTime } from "../../../entity/components/production/production-helpers";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import {
-  dispatchCancelResearchCommand,
   dispatchGateControlCommand,
   dispatchProductionCommand,
   dispatchResearchCommand
@@ -1202,9 +1201,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         researchComponent
       );
 
-      // Disable if already in queue globally or if validation fails
-      // But keep it interactable (not disabled) if it's the active item - so the player can cancel
-      const disabled = isQueuedGlobally || isValidationDisabled;
+      const disabled = isActiveInThisBuilding || isQueuedGlobally || isValidationDisabled;
 
       action.setup({
         icon: {
@@ -1213,17 +1210,11 @@ export default class ActorActions extends Phaser.GameObjects.Container {
           origin: { x: 0.5, y: 0.5 }
         },
         visible: true,
-        disabled: disabled && !isActiveInThisBuilding,
+        disabled,
         cooldownProgress: isActiveInThisBuilding ? progress : undefined,
         action: () => {
-          if (isActiveInThisBuilding) {
-            // Cancel the active research
-            const playerNumber = getCurrentPlayerNumber(this.mainSceneWithActors);
-            if (playerNumber && dispatchCancelResearchCommand(this.mainSceneWithActors, actor, playerNumber)) {
-              this.audioService.playAudioSprite(AudioSprites.UI_FEEDBACK, UiFeedbackSfx.BUTTON_CLICK);
-            }
-          } else if (!disabled) {
-            // Start/queue research
+          if (isActiveInThisBuilding) return;
+          if (!disabled) {
             const playerNumber = getCurrentPlayerNumber(this.mainSceneWithActors);
             const success =
               !!playerNumber && dispatchResearchCommand(this.mainSceneWithActors, actor, playerNumber, researchType);
@@ -1237,8 +1228,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
           }
         },
         tooltipInfo: {
-          title: researchData.name + (isActiveInThisBuilding ? " (Click to cancel)" : ""),
-          description: researchData.description,
+          title: researchData.name + (isActiveInThisBuilding ? " (Researching)" : ""),
+          description: isActiveInThisBuilding
+            ? `${researchData.description}\nClick the research in the queue to cancel.`
+            : researchData.description,
           iconKey: researchData.icon.key,
           iconFrame: researchData.icon.frame,
           iconOrigin: { x: 0.5, y: 0.5 },
