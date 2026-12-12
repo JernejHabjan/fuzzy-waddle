@@ -18,13 +18,19 @@
             "type": "Sprite",
             "id": "a9f61505-f302-43f7-922c-790fcb717461",
             "label": "OrnamentalFruitTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 33.1769295870545,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Fruit_tree1.png"
             },
-            "x": 48,
-            "y": 80,
-            "originY": 0.94
+            "x": 64,
+            "y": 91.0803522947883,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7140652523030335
         }
     ],
     "plainObjects": [],

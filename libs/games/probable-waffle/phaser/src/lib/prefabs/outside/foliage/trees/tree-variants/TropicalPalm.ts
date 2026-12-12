@@ -8,9 +8,12 @@ import { RandomSpriteComponent } from "../../../../../entity/components/random-s
 /* END-USER-IMPORTS */
 
 export default class TropicalPalm extends Phaser.GameObjects.Sprite {
+
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
-    super(scene, x ?? 48, y ?? 80, texture || "outside", frame ?? "nature/trees_and_bushes/Palm_tree1_1.png");
-    this.setOrigin(0.5, 0.94);
+    super(scene, x ?? 63, y ?? 89.53041248196948, texture || "outside", frame ?? "nature/trees_and_bushes/Palm_tree1_1.png");
+
+    this.setInteractive(new Phaser.Geom.Circle(64, 64, 32.825694192408776), Phaser.Geom.Circle.Contains);
+    this.setOrigin(0.5, 0.7019563475153865);
 
     /* START-USER-CTR-CODE */
     if (frame === undefined) new RandomSpriteComponent(this, [

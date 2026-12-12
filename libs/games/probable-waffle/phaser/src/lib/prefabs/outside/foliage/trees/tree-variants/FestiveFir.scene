@@ -18,13 +18,20 @@
             "type": "Sprite",
             "id": "d2169164-b686-4072-b331-0c264f8eddd6",
             "label": "FestiveFir",
+            "hitArea.shape": "RECTANGLE",
+            "hitArea.x": 40,
+            "hitArea.y": 30,
+            "hitArea.width": 52.619983507175874,
+            "hitArea.height": 69.03872897046762,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Christmas_tree1.png"
             },
-            "x": 48,
-            "y": 80,
-            "originY": 0.94
+            "x": 64,
+            "y": 92.59100041440917,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7258671907375716
         }
     ],
     "plainObjects": [],

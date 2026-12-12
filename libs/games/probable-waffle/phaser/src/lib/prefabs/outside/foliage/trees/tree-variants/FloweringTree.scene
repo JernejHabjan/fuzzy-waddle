@@ -18,13 +18,19 @@
             "type": "Sprite",
             "id": "4fe5bd3e-9bfd-41fe-aaf6-798449f2ee00",
             "label": "FloweringTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 32.79548774235805,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Flower_tree1.png"
             },
-            "x": 48,
-            "y": 80,
-            "originY": 0.94
+            "x": 64,
+            "y": 89.46845615782287,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7014723137329911
         }
     ],
     "plainObjects": [],

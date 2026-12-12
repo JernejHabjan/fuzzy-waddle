@@ -19,17 +19,17 @@
             "id": "32b9415b-b19c-4b3d-916c-826e8a07bc5d",
             "label": "heavyCatapult",
             "hitArea.shape": "CIRCLE",
-            "hitArea.x": 77,
-            "hitArea.y": 100,
-            "hitArea.radius": 36,
+            "hitArea.x": 76,
+            "hitArea.y": 92,
+            "hitArea.radius": 52.07213787269726,
             "texture": {
                 "key": "siege_weapons_heavy_catapult",
                 "frame": "move/s/catapult_move_00000.png"
             },
-            "x": 48,
-            "y": 48,
-            "scaleX": 0.55,
-            "scaleY": 0.55,
+            "x": 62,
+            "y": 84,
+            "scaleX": 0.8,
+            "scaleY": 0.8,
             "originY": 0.75
         }
     ],

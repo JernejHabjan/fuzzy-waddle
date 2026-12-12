@@ -3353,8 +3353,8 @@
                 "y"
             ],
             "label": "woodlandTree",
-            "x": -864,
-            "y": 544
+            "x": -912,
+            "y": 496
         },
         {
             "prefabId": "4a86e4f4-b189-4ff4-8e6e-6970110ab664",
@@ -3364,8 +3364,8 @@
                 "y"
             ],
             "label": "autumnTree",
-            "x": -480,
-            "y": 416
+            "x": -512,
+            "y": 440
         },
         {
             "prefabId": "4d1e7b31-2bcd-489c-a63d-e1249f1bc45e",
@@ -3375,8 +3375,8 @@
                 "y"
             ],
             "label": "floweringTree",
-            "x": -480,
-            "y": 544
+            "x": 224,
+            "y": 136
         },
         {
             "prefabId": "6d6803e7-3206-495e-b1db-bf75ad2ad16d",
@@ -3386,8 +3386,8 @@
                 "y"
             ],
             "label": "mossyTree",
-            "x": -896,
-            "y": 464
+            "x": -112,
+            "y": 1352
         },
         {
             "prefabId": "0387795b-1adf-49eb-9d5b-5fa362799e26",
@@ -3397,8 +3397,8 @@
                 "y"
             ],
             "label": "brokenTree",
-            "x": 64,
-            "y": 752
+            "x": 560,
+            "y": 1312
         },
         {
             "prefabId": "adcec502-2c75-4bba-a7b0-13e062e86133",
@@ -3408,8 +3408,8 @@
                 "y"
             ],
             "label": "burnedTree",
-            "x": 288,
-            "y": 960
+            "x": 320,
+            "y": 968
         },
         {
             "prefabId": "6ba99d0c-249c-4c48-90a7-2716ae3fde0e",
@@ -3419,8 +3419,8 @@
                 "y"
             ],
             "label": "festiveFir",
-            "x": 1088,
-            "y": 848
+            "x": -48,
+            "y": 1384
         },
         {
             "prefabId": "2246eb21-3d71-4561-96ad-4f886121cbbf",
@@ -3430,8 +3430,8 @@
                 "y"
             ],
             "label": "snowyChristmasTree",
-            "x": 1312,
-            "y": 864
+            "x": 1424,
+            "y": 872
         },
         {
             "prefabId": "bbc928ff-c83c-4f06-8ca5-c61a66d176e5",
@@ -3452,8 +3452,8 @@
                 "y"
             ],
             "label": "tropicalPalm",
-            "x": -96,
-            "y": 384
+            "x": 416,
+            "y": 528
         },
         {
             "prefabId": "19f0033d-df5d-4aa9-88f2-8fd6770954e8",
@@ -3463,8 +3463,8 @@
                 "y"
             ],
             "label": "ornamentalFruitTree",
-            "x": -384,
-            "y": 1168
+            "x": -16,
+            "y": 1456
         },
         {
             "prefabId": "cff5f325-3d7d-4f6e-90f1-1420b6754191",
@@ -3474,8 +3474,8 @@
                 "y"
             ],
             "label": "bananaTree",
-            "x": -224,
-            "y": 1056
+            "x": 288,
+            "y": 1440
         },
         {
             "prefabId": "d758be80-ebd3-4fe3-8250-c0e7ce772d8b",
@@ -3485,8 +3485,8 @@
                 "y"
             ],
             "label": "coconutTree",
-            "x": -224,
-            "y": 1120
+            "x": 320,
+            "y": 1432
         },
         {
             "prefabId": "2fcefdb0-9cbf-48fe-9cf6-1882d5a0fb55",
@@ -3496,8 +3496,8 @@
                 "y"
             ],
             "label": "lemonTree",
-            "x": -160,
-            "y": 1120
+            "x": 352,
+            "y": 1416
         },
         {
             "prefabId": "45353078-8b7c-463d-babb-f124de98ed8a",
@@ -3507,8 +3507,8 @@
                 "y"
             ],
             "label": "plumTree",
-            "x": -192,
-            "y": 944
+            "x": 400,
+            "y": 1400
         },
         {
             "prefabId": "7ece80fb-5a37-4b20-8798-98eb60ad26ba",
@@ -3518,8 +3518,8 @@
                 "y"
             ],
             "label": "redAppleTree",
-            "x": -128,
-            "y": 912
+            "x": 432,
+            "y": 1384
         },
         {
             "prefabId": "fe335e95-a540-43e1-9865-32bb3234755c",

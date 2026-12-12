@@ -8,8 +8,12 @@ import { bindOrchardTreeGrowth } from "./orchard-tree-growth";
 /* END-USER-IMPORTS */
 
 export default class PlumTree extends Phaser.GameObjects.Sprite {
+
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
     super(scene, x ?? 48, y ?? 80, texture || "outside", frame ?? "nature/trees_and_bushes/plum_tree/0.png");
+
+    this.scaleX = 2;
+    this.scaleY = 2;
     this.setOrigin(0.5, 0.94);
 
     /* START-USER-CTR-CODE */

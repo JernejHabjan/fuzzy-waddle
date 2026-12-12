@@ -18,13 +18,19 @@
             "type": "Sprite",
             "id": "72707303-56de-4b72-9b90-8f046e6ca7a3",
             "label": "BrokenTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 16,
+            "hitArea.y": 16,
+            "hitArea.radius": 16,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Broken_tree1.png"
             },
             "x": 48,
-            "y": 80,
-            "originY": 0.94
+            "y": 72.84734654798775,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7164795796246173
         }
     ],
     "plainObjects": [],

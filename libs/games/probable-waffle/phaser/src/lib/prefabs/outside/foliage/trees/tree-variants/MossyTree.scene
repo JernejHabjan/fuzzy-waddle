@@ -18,13 +18,19 @@
             "type": "Sprite",
             "id": "fcdae824-b349-404f-b2c2-dd306418684f",
             "label": "MossyTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 35.36774653672822,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Moss_tree1.png"
             },
-            "x": 48,
-            "y": 80,
-            "originY": 0.94
+            "x": 64,
+            "y": 91.45886738817394,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7170224014701089
         }
     ],
     "plainObjects": [],

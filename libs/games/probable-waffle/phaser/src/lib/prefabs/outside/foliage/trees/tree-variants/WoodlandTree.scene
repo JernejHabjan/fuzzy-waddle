@@ -18,13 +18,19 @@
             "type": "Sprite",
             "id": "2b506b4c-7d8e-4f5d-ac99-afdb2e9189cd",
             "label": "WoodlandTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 34.7435339596383,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Tree1.png"
             },
-            "x": 48,
-            "y": 80,
-            "originY": 0.94
+            "x": 63,
+            "y": 90.84441317030593,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.712221977893015
         }
     ],
     "plainObjects": [],

@@ -5,7 +5,6 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorOwner from "../editor-components/EditorOwner";
 import SkaduweeGranary from "../../../prefabs/buildings/skaduwee/SkaduweeGranary";
@@ -185,6 +184,7 @@ import Moat from "../../../prefabs/buildings/shared/moat/Moat";
 import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge";
 import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 /* START-USER-IMPORTS */
+import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
 
@@ -1245,35 +1245,35 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(eliteBallista_2);
 
     // woodlandTree
-    const woodlandTree = new WoodlandTree(this, -864, 544);
+    const woodlandTree = new WoodlandTree(this, -912, 496);
     this.add.existing(woodlandTree);
 
     // autumnTree
-    const autumnTree = new AutumnTree(this, -480, 416);
+    const autumnTree = new AutumnTree(this, -512, 440);
     this.add.existing(autumnTree);
 
     // floweringTree
-    const floweringTree = new FloweringTree(this, -480, 544);
+    const floweringTree = new FloweringTree(this, 224, 136);
     this.add.existing(floweringTree);
 
     // mossyTree
-    const mossyTree = new MossyTree(this, -896, 464);
+    const mossyTree = new MossyTree(this, -112, 1352);
     this.add.existing(mossyTree);
 
     // brokenTree
-    const brokenTree = new BrokenTree(this, 64, 752);
+    const brokenTree = new BrokenTree(this, 560, 1312);
     this.add.existing(brokenTree);
 
     // burnedTree
-    const burnedTree = new BurnedTree(this, 288, 960);
+    const burnedTree = new BurnedTree(this, 320, 968);
     this.add.existing(burnedTree);
 
     // festiveFir
-    const festiveFir = new FestiveFir(this, 1088, 848);
+    const festiveFir = new FestiveFir(this, -48, 1384);
     this.add.existing(festiveFir);
 
     // snowyChristmasTree
-    const snowyChristmasTree = new SnowyChristmasTree(this, 1312, 864);
+    const snowyChristmasTree = new SnowyChristmasTree(this, 1424, 872);
     this.add.existing(snowyChristmasTree);
 
     // snowyTree
@@ -1281,31 +1281,31 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(snowyTree);
 
     // tropicalPalm
-    const tropicalPalm = new TropicalPalm(this, -96, 384);
+    const tropicalPalm = new TropicalPalm(this, 416, 528);
     this.add.existing(tropicalPalm);
 
     // ornamentalFruitTree
-    const ornamentalFruitTree = new OrnamentalFruitTree(this, -384, 1168);
+    const ornamentalFruitTree = new OrnamentalFruitTree(this, -16, 1456);
     this.add.existing(ornamentalFruitTree);
 
     // bananaTree
-    const bananaTree = new BananaTree(this, -224, 1056);
+    const bananaTree = new BananaTree(this, 288, 1440);
     this.add.existing(bananaTree);
 
     // coconutTree
-    const coconutTree = new CoconutTree(this, -224, 1120);
+    const coconutTree = new CoconutTree(this, 320, 1432);
     this.add.existing(coconutTree);
 
     // lemonTree
-    const lemonTree = new LemonTree(this, -160, 1120);
+    const lemonTree = new LemonTree(this, 352, 1416);
     this.add.existing(lemonTree);
 
     // plumTree
-    const plumTree = new PlumTree(this, -192, 944);
+    const plumTree = new PlumTree(this, 400, 1400);
     this.add.existing(plumTree);
 
     // redAppleTree
-    const redAppleTree = new RedAppleTree(this, -128, 912);
+    const redAppleTree = new RedAppleTree(this, 432, 1384);
     this.add.existing(redAppleTree);
 
     // undeadLandDeadTreeAnim3

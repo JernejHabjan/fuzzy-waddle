@@ -8,9 +8,14 @@ import { RandomSpriteComponent } from "../../../../../entity/components/random-s
 /* END-USER-IMPORTS */
 
 export default class OrnamentalFruitTree extends Phaser.GameObjects.Sprite {
+
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
-    super(scene, x ?? 48, y ?? 80, texture || "outside", frame ?? "nature/trees_and_bushes/Fruit_tree1.png");
-    this.setOrigin(0.5, 0.94);
+    super(scene, x ?? 64, y ?? 91.0803522947883, texture || "outside", frame ?? "nature/trees_and_bushes/Fruit_tree1.png");
+
+    this.setInteractive(new Phaser.Geom.Circle(64, 64, 33.1769295870545), Phaser.Geom.Circle.Contains);
+    this.scaleX = 2;
+    this.scaleY = 2;
+    this.setOrigin(0.5, 0.7140652523030335);
 
     /* START-USER-CTR-CODE */
     if (frame === undefined) new RandomSpriteComponent(this, [
