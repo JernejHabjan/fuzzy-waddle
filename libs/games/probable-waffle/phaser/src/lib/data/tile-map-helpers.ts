@@ -7,8 +7,8 @@ import { getSceneComponent } from "../world/services/scene-component-helpers";
 import { TilemapComponent } from "../world/tilemap/tilemap.component";
 
 /**
- * using own implementation - https://github.com/phaserjs/phaser/issues/6671
- * const tiles = tilemapLayer.getTilesWithinShape(new Phaser.Geom.Circle(transform.x, transform.y, radius));
+ * Selects tiles by grid offset from the object's current tile. Phaser's isometric
+ * shape query uses world-space intersections, which would change the tint footprint.
  */
 export function getTilesAroundGameObjectsOfShape(
   gameObject: Phaser.GameObjects.GameObject,
