@@ -21,6 +21,19 @@
     </select>
   </div>
 
+  @if (gameModeLobby.visibility === visibilityOptions.Public) {
+    <div class="form-check mb-3">
+      <input
+        [(ngModel)]="gameModeLobby.allowObservers"
+        class="form-check-input"
+        id="allowObservers"
+        name="allowObservers"
+        type="checkbox"
+      />
+      <label class="form-check-label" for="allowObservers">Allow observers</label>
+    </div>
+  }
+
   <button
     type="button"
     class="btn btn-primary"

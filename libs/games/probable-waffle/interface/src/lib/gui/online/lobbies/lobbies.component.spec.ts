@@ -129,6 +129,32 @@ describe("LobbiesComponent", () => {
     expect((component as any).canAddSelfAsSpectator()).toBe(true);
   });
 
+  it("disables spectating in a lobby with observers disabled and keeps player slots available", async () => {
+    const room = {
+      gameInstanceMetadataData: {
+        gameInstanceId: "game-1",
+        allowObservers: false,
+        sessionState: GameSessionState.NotStarted
+      },
+      players: [{ controllerData: { playerDefinition: { playerType: ProbableWafflePlayerType.NetworkOpen } } }],
+      spectators: []
+    } as unknown as ProbableWaffleRoom;
+    component["select"](room);
+    const join = jest.spyOn(gameInstanceClientServiceStub, "joinGameInstanceAsSpectator");
+    try {
+      expect(component["canAddSelfAsPlayer"]()).toBe(true);
+      expect(component["canAddSelfAsSpectator"]()).toBe(false);
+      await component["addSelfAsSpectator"]();
+      expect(join).not.toHaveBeenCalled();
+
+      room.gameInstanceMetadataData.sessionState = GameSessionState.InProgress;
+      expect(component["joinActionMessage"]).toBe("This game has already started.");
+      expect(component["canAddSelfAsSpectator"]()).toBe(false);
+    } finally {
+      join.mockRestore();
+    }
+  });
+
   it("reports a rejected spectator join without navigating", async () => {
     component["select"]({ gameInstanceMetadataData: { gameInstanceId: "game-1" } } as ProbableWaffleRoom);
     const join = jest
