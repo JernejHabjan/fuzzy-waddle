@@ -18,6 +18,12 @@ Read [RTS source routes](./references/rts-source-index.md) for Probable Waffle w
 - Own and dispose timers, listeners, scene subscriptions, async generations and caches. Review restart, save/load, host replacement and hidden/shown debug where affected.
 - Read [coding/documentation contracts](../fuzzy-waddle-repo-workflow/references/coding-contracts.md) for changed public/private contracts. Explain non-obvious ownership, persistence, ordering and cleanup; do not duplicate generic comments.
 
+## Probable Waffle lifecycle and lookups
+
+- Use `onSceneInitialized` from [game-object-helper.ts](../../../../libs/games/probable-waffle/phaser/src/lib/data/game-object-helper.ts) for one-time runtime setup that needs scene registrations. Use `onObjectReady` when setup also needs the object on the display list. Handle late creation because the scene may already be initialized when you register. Cancel a pending subscription if its owner can be destroyed first. Use a placement hook for behavior that must run on every placement.
+- Read dependencies through [scene-component-helpers.ts](../../../../libs/games/probable-waffle/phaser/src/lib/world/services/scene-component-helpers.ts). Use `getSceneComponent` for scene components such as `TilemapComponent`, `getSceneService` for services, and `getSceneSystem` for systems. Use `getActorComponent` from [actor-component.ts](../../../../libs/games/probable-waffle/phaser/src/lib/data/actor-component.ts) for actor-owned components. Check optional registrations and keep scene lookups within Probable Waffle scenes.
+- Reserve `scene-awake` for Phaser Editor wiring that belongs before runtime registration. Constructors can configure the object and subscribe to the appropriate readiness hook.
+
 ## Editor and validation boundaries
 
 Inspect adjacent .scene and generated sections before editing GUI/prefabs. Keep comments accurate and preserve authored/generated ownership. Use tools/phaser-editor/validate-project.mjs when editor wiring is affected, with verification authority from the task.

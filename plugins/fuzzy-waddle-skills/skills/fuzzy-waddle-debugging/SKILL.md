@@ -14,6 +14,7 @@ description: Diagnose Fuzzy Waddle regressions, AI loops, lifecycle faults and m
 
 ## High-value probes
 
+- Initialization: trace the scene registration, readiness callback, and first component or service read. Check the startup path and objects added after startup. For prefab visuals, reproduce in the running scene because the editor canvas can show the authored frame. See the [Phaser lifecycle guidance](../fuzzy-waddle-phaser/SKILL.md#probable-waffle-lifecycle-and-lookups).
 - AI loops: demand scope per player/resource/service/type, counted commitments, stale plans, queue readiness and actual delivered/achieved progress. A new plan ID or repeated blocker label is not recovery.
 - Realtime/desync: startup order, scheduler ticks, host/owner epoch, shared command identity, delayed/lost outcomes, snapshot generation and restore continuation.
 - Repeated scanning/derived state: inspect the existing index and invalidation path before adding another cache or whole-world loop.
