@@ -56,13 +56,6 @@ export class PlayerStateValidatorService {
   private static readonly MAX_CONTROL_GROUP_SIZE = 200;
 
   validate(event: ProbableWafflePlayerDataChangeEvent, gameInstance: ProbableWaffleGameInstance, user: User): boolean {
-    if (
-      event.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedMove ||
-      event.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
-    ) {
-      return false;
-    }
-
     const playerNumber = event.data.playerNumber;
     if (playerNumber === undefined) {
       return true;

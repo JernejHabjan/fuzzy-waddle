@@ -152,10 +152,6 @@ export const ProbableWafflePlayerDataChangeProperties = {
   HousingCurrentIncreased: "housing.current.increased",
   HousingCurrentDecreased: "housing.current.decreased",
   PlayerSceneReady: "player.scene-ready",
-  /** @deprecated Use a MOVE command in a GameCommand batch. */
-  CommandIssuedMove: "command.issued.move",
-  /** @deprecated Use an ACTOR_ACTION command in a GameCommand batch. */
-  CommandIssuedActor: "command.issued.actor",
   SelectionGroupsChanged: "playerController.data.selectionGroups"
 } as const;
 
@@ -193,10 +189,7 @@ export type ProbableWafflePlayerDataChangeEventProperty =
   | typeof ProbableWafflePlayerDataChangeProperties.HousingRemoved
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentIncreased
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentDecreased
-  | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady
-  // Legacy wire values retained so older messages can be discarded.
-  | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedMove
-  | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedActor;
+  | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady;
 /**
  * Defines the structured probable waffle player data change event contract for this module. Its declared
  * surface makes property, data explicit to every consumer. Use this shared shape rather than an ad-hoc object

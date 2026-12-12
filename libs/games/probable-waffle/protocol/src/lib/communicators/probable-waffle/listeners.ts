@@ -1,13 +1,12 @@
 import { ProbableWaffleGameInstance } from "../../game-instance/probable-waffle/game-instance";
 import { ProbableWaffleGameState } from "../../game-instance/probable-waffle/game-state";
-import {
-  type ProbableWaffleGameInstanceMetadataChangeEvent,
-  type ProbableWaffleGameModeDataChangeEvent,
-  type ProbableWaffleGameStateDataChangeEvent,
-  type ProbableWafflePlayerDataChangeEvent,
-  type ProbableWafflePlayerDataChangeEventProperty,
-  ProbableWafflePlayerDataChangeProperties,
-  type ProbableWaffleSpectatorDataChangeEvent
+import type {
+  ProbableWaffleGameInstanceMetadataChangeEvent,
+  ProbableWaffleGameModeDataChangeEvent,
+  ProbableWaffleGameStateDataChangeEvent,
+  ProbableWafflePlayerDataChangeEvent,
+  ProbableWafflePlayerDataChangeEventProperty,
+  ProbableWaffleSpectatorDataChangeEvent
 } from "./communicators";
 import {
   ProbableWafflePlayer,
@@ -107,13 +106,6 @@ export class ProbableWaffleListeners {
     gameInstance: ProbableWaffleGameInstance | undefined,
     payload: ProbableWafflePlayerDataChangeEvent
   ) {
-    // Older servers may still relay these player-state events.
-    if (
-      payload.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedMove ||
-      payload.property === ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
-    ) {
-      return;
-    }
     {
       if (!gameInstance) throw new Error("Game instance empty");
       let controllerData: ProbableWafflePlayerControllerData;

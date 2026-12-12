@@ -10,7 +10,6 @@ import {
   OrderType,
   ProbableWaffleCommunicators,
   ProbableWaffleGameCommandTypes,
-  ProbableWafflePlayerDataChangeProperties,
   type GameCommand,
   type ProbableWaffleGameCommandEvent,
   type ProbableWaffleGameInstance,
@@ -106,23 +105,6 @@ describe("GameStateServerService", () => {
     expect(service.updateGameState(event, host)).toEqual({ success: false, relayEmpty: false });
     payload.targetUserId = "viewer";
     expect(service.updateGameState(event, peer)).toEqual({ success: false, relayEmpty: false });
-  });
-
-  it.each([
-    ProbableWafflePlayerDataChangeProperties.CommandIssuedMove,
-    ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
-  ])("rejects retired %s events at the server", (property) => {
-    const result = service.updateGameState(
-      {
-        gameInstanceId: "game",
-        communicator: ProbableWaffleCommunicators.PlayerDataChange,
-        payload: { gameInstanceId: "game", emitterUserId: host.id, property, data: {} }
-      },
-      host
-    );
-
-    expect(result).toEqual({ success: false, relayEmpty: false });
-    expect(reconnectTail(0)).toEqual([]);
   });
 
   it("reconnects with committed batches in server order and replaces a host-supplied tail", () => {
