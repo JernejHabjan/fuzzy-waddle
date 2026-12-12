@@ -43,6 +43,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
       type: ProjectileType.SnowstormProjectile,
       speed: 400,
       orientation: { randomizeOrientation: false, pointingOrientation: 270 },
+      impactAnimation: { anims: [EffectsAnims.ANIM_IMPACT_23], tint: 0x99ccff },
       spawnBehavior: {
         type: "fall",
         spawnOffsetY: -200, // Spawn 200 pixels above target

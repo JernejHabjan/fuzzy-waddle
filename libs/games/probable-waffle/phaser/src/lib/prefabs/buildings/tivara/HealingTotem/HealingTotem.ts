@@ -3,7 +3,6 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-import OlivalCursor from "../Olival/OlivalCursor";
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { setActorData } from "../../../../data/actor-data";
@@ -22,31 +21,23 @@ export default class HealingTotem extends Phaser.GameObjects.Container {
     this.scaleX = 2;
     this.scaleY = 2;
 
-    // olivalCursor
-    const olivalCursor = new OlivalCursor(scene, 0, 0);
-    olivalCursor.visible = true;
-    this.add(olivalCursor);
-
-    this.olivalCursor = olivalCursor;
+    // totem
+    const totem = scene.add.image(0, 0, "environment_1", "humid/Dark_totem_dark_shadow1.png");
+    totem.scaleX = 0.25;
+    totem.scaleY = 0.25;
+    totem.setOrigin(0.5, 0.8);
+    this.add(totem);
 
     /* START-USER-CTR-CODE */
     this.setup();
     /* END-USER-CTR-CODE */
   }
 
-  private olivalCursor: OlivalCursor;
-
   /* START-USER-CODE */
   override name = ObjectNames.HealingTotem;
 
   private setup() {
-    setActorData(
-      this,
-      [
-        // todo?
-      ],
-      []
-    );
+    setActorData(this, [], []);
   }
   /* END-USER-CODE */
 }
