@@ -298,7 +298,7 @@ root [Move] {
                     action [LeaveConstructionSiteOrCurrentContainer]
                 }
 
-                /* Successful paths may end at an accepted congestion fallback. */
+                /* Successful moves can finish at a reachable fallback tile. */
                 sequence {
                     action [MoveToTargetOrLocation, "move"]
                     action [Stop, "Move - Completed"]

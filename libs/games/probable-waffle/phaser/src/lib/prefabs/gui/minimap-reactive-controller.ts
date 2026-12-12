@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Subscription } from "rxjs";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { getCurrentPlayerNumber } from "../../data/scene-data";
+import { TRAP_VISIBILITY_CHANGED_EVENT } from "../../entity/components/building/trap-visibility.helper";
 import { PlayerActionsHandler } from "../../player/human-controller/player-actions-handler";
 import type HudProbableWaffle from "../../world/scenes/hud-scenes/HudProbableWaffle";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
@@ -175,6 +176,8 @@ export class MinimapReactiveController {
   }
 
   private subscribeToEvents(): void {
+    this.probableWaffleScene?.events.on(TRAP_VISIBILITY_CHANGED_EVENT, this.onActorVisibilityChanged);
+
     if (this.actorIndexSystem) {
       this.subscriptions.push(
         this.actorIndexSystem.actorRegistered.subscribe((actor) => this.onActorAddedOrUpdated(actor)),
@@ -191,13 +194,15 @@ export class MinimapReactiveController {
     if (this.fogOfWarComponent) {
       this.subscriptions.push(
         this.fogOfWarComponent.tilesVisibilityChanged.subscribe((event) => this.onFogTilesChanged(event)),
-        this.fogOfWarComponent.actorVisibilityChanged.subscribe(({ actor }) => {
-          if (this.actorIndexSystem && !this.actorIndexSystem.hasActor(actor)) return;
-          this.markActorDirty(actor);
-        })
+        this.fogOfWarComponent.actorVisibilityChanged.subscribe(({ actor }) => this.onActorVisibilityChanged(actor))
       );
     }
   }
+
+  private readonly onActorVisibilityChanged = (actor: Phaser.GameObjects.GameObject): void => {
+    if (this.actorIndexSystem && !this.actorIndexSystem.hasActor(actor)) return;
+    this.markActorDirty(actor);
+  };
 
   private onActorAddedOrUpdated(actor: Phaser.GameObjects.GameObject, ownerOverride?: number | null): void {
     const affectedSiblings = this.actorMarkerRenderer.syncActorBuildingMembership(actor, ownerOverride);
@@ -286,6 +291,7 @@ export class MinimapReactiveController {
   }
 
   private clearSubscriptions(): void {
+    this.probableWaffleScene?.events.off(TRAP_VISIBILITY_CHANGED_EVENT, this.onActorVisibilityChanged);
     this.subscriptions.forEach((subscription) => subscription.unsubscribe());
     this.subscriptions.length = 0;
   }

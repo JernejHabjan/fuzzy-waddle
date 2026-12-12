@@ -8,6 +8,7 @@ import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { type VisionComponentData } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { VisionDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/vision-definition";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
+import { isActorConcealedFromPlayer } from "./building/trap-visibility.helper";
 
 export class VisionComponent {
   /** Emitted on the owning GameObject whenever {@link visibilityByCurrentPlayer} changes. */
@@ -43,6 +44,8 @@ export class VisionComponent {
 
   isActorVisible(actor: GameObject): boolean {
     if (!actor.active || actor.scene !== this.gameObject.scene) return false;
+    const viewerOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    if (isActorConcealedFromPlayer(actor, viewerOwner)) return false;
     const distance = DistanceHelper.getTileDistanceBetweenGameObjects(this.gameObject, actor);
     if (distance === null) {
       return false;

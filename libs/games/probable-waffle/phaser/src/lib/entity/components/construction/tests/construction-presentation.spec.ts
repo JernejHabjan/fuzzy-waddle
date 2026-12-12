@@ -22,7 +22,10 @@ jest.mock("../../../../data/game-object-helper", () => ({ onObjectReady: jest.fn
 jest.mock("../../../../data/actor-data", () => ({ upgradeFromConstructingToFullActorData: jest.fn() }));
 jest.mock("../../../../data/actor-level-utils", () => ({ getResearchedLevelForActor: () => null }));
 jest.mock("../../../../prefabs/definitions/actor-definitions", () => ({ getPwActorDefinition: jest.fn() }));
-jest.mock("../../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
+jest.mock("../../../../world/services/scene-component-helpers", () => ({
+  getSceneComponent: jest.fn(),
+  getSceneService: jest.fn()
+}));
 jest.mock("../../../../world/services/audio.service.ts", () => ({ AudioService: class {} }));
 jest.mock("../construction-progress-ui-component", () => ({ ConstructionProgressUiComponent: jest.fn() }));
 jest.mock("../construction-payment", () => ({

@@ -409,7 +409,8 @@ export class PawnAgentMovement {
         success = await movementSystem.moveToLocationByFollowingStaticPath(
           location,
           undefined,
-          MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "location_movement")
+          MovementQueryObservation.capture(this.gameObject, this.blackboard, currentOrder, "location_movement"),
+          currentOrder.orderType === OrderType.Move
         );
       }
       if (!success) this.stopFailedMove(currentOrder);
@@ -468,7 +469,7 @@ export class PawnAgentMovement {
   async AssignMoveRandomlyInRange(range: number) {
     const movementSystem = getActorSystem(this.gameObject, MovementSystem);
     if (!movementSystem) return State.FAILED;
-    let randomTile: Vector2Simple | null = null;
+    let randomTile: Vector2Simple | null;
     try {
       randomTile = await getRandomTileInNavigableRadius(this.gameObject, range);
       if (!randomTile) return State.FAILED;

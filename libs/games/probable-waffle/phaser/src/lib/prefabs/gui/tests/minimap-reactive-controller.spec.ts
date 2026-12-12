@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import * as trapVisibility from "../../../entity/components/building/trap-visibility.helper";
 import { FogOfWarMode } from "../../../world/tilemap/fog-of-war.component";
 import Minimap from "../Minimap";
 import {
@@ -25,6 +26,35 @@ describe("MinimapReactiveController", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("refreshes concealed trap markers without exposing them through fog or last-building reveals", () => {
+    const f = createMinimapReactiveFixture({ fogMode: FogOfWarMode.ALL_VISIBLE, flushDelayMs: 120 });
+    const trap: MinimapTestActor = {
+      id: "trap",
+      owner: 2,
+      ownerColor: new Phaser.Display.Color(200, 40, 40),
+      visibleByCurrentPlayer: true,
+      isBuilding: true,
+      tiles: [{ x: 1, y: 1 }]
+    };
+    const concealment = jest.spyOn(trapVisibility, "isActorConcealedFromPlayer").mockReturnValue(true);
+    f.actors.push(trap);
+
+    try {
+      f.controller.initialize(f.probableWaffleScene, f.hudScene);
+      expect(f.getVisibleActorPolygons()).toHaveLength(0);
+
+      concealment.mockReturnValue(false);
+      f.gameEvents.emit(trapVisibility.TRAP_VISIBILITY_CHANGED_EVENT, trap);
+      f.controller.flushPendingUpdates();
+      expect(f.getVisibleActorPolygons()).toHaveLength(1);
+    } finally {
+      f.controller.destroy();
+      concealment.mockRestore();
+    }
+
+    expect(f.gameEvents.listenerCount(trapVisibility.TRAP_VISIBILITY_CHANGED_EVENT)).toBe(0);
   });
 
   it("maintains full terrain and actor marker parity across fog modes, movement, and last-enemy-building thresholds", () => {

@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import type { PlayerNumber, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { ObjectDescriptorComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-component";
 import { getActorComponent } from "../../data/actor-component";
+import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { VisionComponent } from "../../entity/components/vision-component";
 import { isBuilding } from "../../library/building-helpers";
@@ -79,10 +80,16 @@ export class MinimapActorMarkerRenderer {
       return;
     }
 
-    const isLastBuilding = this.isTrackedLastEnemyBuilding(actor, currentPlayer);
     const tilesUnderObject = getTileCoordsUnderObject(tilemap, actor);
     this.updateActorOccupiedTiles(actor, tilesUnderObject, layout.widthInTiles);
 
+    // Concealment takes precedence over both the fog mode and last-building reveal.
+    if (isActorConcealedFromPlayer(actor, currentPlayer)) {
+      this.releaseActorMarkers(actor);
+      return;
+    }
+
+    const isLastBuilding = this.isTrackedLastEnemyBuilding(actor, currentPlayer);
     if (!isLastBuilding && !this.shouldShowActorOnMinimap(fogOfWarComponent, actor)) {
       this.releaseActorMarkers(actor);
       return;

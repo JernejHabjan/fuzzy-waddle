@@ -1,9 +1,9 @@
 import type { ActorId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import type { DrawbridgeSide, GateOrientation, GateState } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { SnappableSide, GateOrientation, GateState } from "@fuzzy-waddle/probable-waffle-protocol";
 import { isGateOrientationMirrored } from "./gate-footprint";
 
 export interface DrawbridgeSideSlot {
-  readonly side: DrawbridgeSide;
+  readonly side: SnappableSide;
   readonly tile: Vector2Simple;
   readonly mirrored: boolean;
   readonly orientation: GateOrientation;
@@ -107,10 +107,7 @@ export function resolveDrawbridgeSnapTarget(
  * Maps gate state and normalized close progress [0..1] to the 5 drawbridge
  * animation frames (`1` = fully lowered deck, `5` = fully raised).
  */
-export function resolveDrawbridgeFrameIndex(
-  gateState: GateState,
-  transitionProgress: number
-): 1 | 2 | 3 | 4 | 5 {
+export function resolveDrawbridgeFrameIndex(gateState: GateState, transitionProgress: number): 1 | 2 | 3 | 4 | 5 {
   if (gateState === "open") return 1;
   if (gateState === "closed") return 5;
   const clamped = Math.max(0, Math.min(1, transitionProgress));
