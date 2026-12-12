@@ -1,13 +1,15 @@
 import { EventEmitter } from "node:events";
 import Phaser from "phaser";
+import { BehaviorSubject, filter, take } from "rxjs";
+import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
+import { onSceneInitialized } from "../../data/game-object-helper";
+import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { applyTerrainSceneryOnPlacement } from "./terrain-scenery-placement";
 
+jest.mock("../../core/probable-waffle.scene", () => ({ ProbableWaffleScene: class {} }));
+jest.mock("../../data/game-object-helper", () => ({ onSceneInitialized: jest.fn() }));
 jest.mock("phaser", () => ({
-  GameObjects: {
-    Events: { ADDED_TO_SCENE: "addedtoscene", REMOVED_FROM_SCENE: "removedfromscene", DESTROY: "destroy" }
-  },
-  Scenes: { CREATING: 4, RUNNING: 5, Events: { CREATE: "create" } },
-  Tilemaps: { Tilemap: class {} }
+  GameObjects: { Events: { ADDED_TO_SCENE: "addedtoscene", DESTROY: "destroy" } }
 }));
 
 const rock = "nature/rock_piles/1.png";
@@ -23,16 +25,19 @@ function setupPlacement(
   } = {}
 ) {
   const getTileAtWorldXY = jest.fn(() => (options.terrain ? { properties: { terrainType: options.terrain } } : null));
-  const tilemap = Object.assign(Object.create(Phaser.Tilemaps.Tilemap.prototype), {
-    layers: [{ tilemapLayer: { getTileAtWorldXY } }]
+  const tilemap = { layers: [], getTileAtWorldXY };
+  const component = new TilemapComponent(tilemap as unknown as Phaser.Tilemaps.Tilemap);
+  const components = options.creating ? [] : [component];
+  const scene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
+    getSceneGameData: () => ({ components })
   });
-  const scene = {
-    tilemap,
-    sys: { settings: { status: options.creating ? Phaser.Scenes.CREATING : Phaser.Scenes.RUNNING } },
-    events: new EventEmitter()
-  };
+  const initialized = new BehaviorSubject(!options.creating);
+  jest
+    .mocked(onSceneInitialized)
+    .mockImplementation((_scene, callback) => initialized.pipe(filter(Boolean), take(1)).subscribe(callback));
   const image = Object.assign(new EventEmitter(), {
     scene,
+    displayList: null as object | null,
     x: -64,
     y: 112,
     frame: { name: options.frame ?? rock },
@@ -42,21 +47,28 @@ function setupPlacement(
     })
   });
   applyTerrainSceneryOnPlacement(image as unknown as Phaser.GameObjects.Image, rock, options.snowFrame ?? snowRock);
-  image.emit("addedtoscene");
-  return { image, scene, getTileAtWorldXY };
+  const add = () => {
+    image.displayList = {};
+    image.emit("addedtoscene");
+  };
+  const initialize = () => {
+    components.push(component);
+    initialized.next(true);
+  };
+  add();
+  return { image, getTileAtWorldXY, add, initialize };
 }
 
 describe("terrain scenery placement", () => {
-  it("uses the current ground tile after the editor finishes creating the scene", () => {
-    const { image, scene, getTileAtWorldXY } = setupPlacement({ terrain: "snow", creating: true });
+  it("reads terrain from the tilemap component once the scene is initialized", () => {
+    const { image, initialize, getTileAtWorldXY } = setupPlacement({ terrain: "snow", creating: true });
     expect(getTileAtWorldXY).not.toHaveBeenCalled();
 
     image.y = 128;
-    scene.events.emit("create");
+    initialize();
 
-    expect(getTileAtWorldXY).toHaveBeenCalledWith(-64, 128);
+    expect(getTileAtWorldXY).toHaveBeenCalledWith(-64, 128, false, undefined, 0);
     expect(image.setFrame).toHaveBeenCalledWith(snowRock, false, false);
-    expect(scene.events.listenerCount("create")).toBe(0);
   });
 
   it("applies the snowy frame upon placement in a running scene", () => {
@@ -66,12 +78,12 @@ describe("terrain scenery placement", () => {
 
   it("uses the prefab's snow frame and returns to its regular frame on grassy re-placement", () => {
     const covered = "nature/rock_piles/1_snow_covered.png";
-    const { image, getTileAtWorldXY } = setupPlacement({ terrain: "snow", snowFrame: covered });
+    const { image, getTileAtWorldXY, add } = setupPlacement({ terrain: "snow", snowFrame: covered });
     expect(image.frame.name).toBe(covered);
 
-    image.emit("removedfromscene");
+    image.displayList = null;
     getTileAtWorldXY.mockReturnValue({ properties: { terrainType: "grass" } });
-    image.emit("addedtoscene");
+    add();
 
     expect(image.frame.name).toBe(rock);
   });
@@ -86,12 +98,21 @@ describe("terrain scenery placement", () => {
     expect(image.setFrame).not.toHaveBeenCalled();
   });
 
-  it.each(["removedfromscene", "destroy"])("cancels the startup lookup on %s during scene creation", (event) => {
-    const { image, scene, getTileAtWorldXY } = setupPlacement({ terrain: "snow", creating: true });
-    image.emit(event);
-    scene.events.emit("create");
+  it("cancels pending initialization if the image is destroyed", () => {
+    const { image, initialize, getTileAtWorldXY } = setupPlacement({ terrain: "snow", creating: true });
+    image.emit("destroy");
+    initialize();
 
     expect(getTileAtWorldXY).not.toHaveBeenCalled();
-    expect(scene.events.listenerCount("create")).toBe(0);
+  });
+
+  it("waits for a detached image to be placed after initialization", () => {
+    const { image, initialize, getTileAtWorldXY, add } = setupPlacement({ terrain: "snow", creating: true });
+    image.displayList = null;
+    initialize();
+    expect(getTileAtWorldXY).not.toHaveBeenCalled();
+
+    add();
+    expect(image.frame.name).toBe(snowRock);
   });
 });

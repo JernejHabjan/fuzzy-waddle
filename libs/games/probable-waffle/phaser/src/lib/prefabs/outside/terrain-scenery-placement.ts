@@ -1,5 +1,9 @@
 import Phaser from "phaser";
+import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
+import { onSceneInitialized } from "../../data/game-object-helper";
 import { TerrainType } from "../../world/services/navigation-terrain-type";
+import { getSceneComponent } from "../../world/services/scene-component-helpers";
+import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 
 /** Apply a prefab's frame pair at its ground anchor each time it joins the display list. */
 export function applyTerrainSceneryOnPlacement(
@@ -8,34 +12,34 @@ export function applyTerrainSceneryOnPlacement(
   snowFrame: string
 ): void {
   const { scene, texture } = image;
-  const { ADDED_TO_SCENE, REMOVED_FROM_SCENE, DESTROY } = Phaser.GameObjects.Events;
-  const { CREATE } = Phaser.Scenes.Events;
+  if (!(scene instanceof ProbableWaffleScene)) return;
 
   function applyVariant() {
     const currentFrame = image.frame.name;
     if (image.texture !== texture || (currentFrame !== regularFrame && currentFrame !== snowFrame)) return;
 
-    const tilemap = "tilemap" in scene ? scene.tilemap : undefined;
-    if (!(tilemap instanceof Phaser.Tilemaps.Tilemap)) return;
-    const ground = tilemap.layers[0]?.tilemapLayer?.getTileAtWorldXY(image.x, image.y);
+    const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
+    if (!tilemap) return;
+    const ground = tilemap.getTileAtWorldXY(image.x, image.y, false, undefined, 0);
     const frame = ground?.properties.terrainType === TerrainType.Snow ? snowFrame : regularFrame;
     if (frame !== currentFrame && texture.has(frame)) {
       image.setFrame(frame, false, false);
     }
   }
 
-  function cancelStartupLookup() {
-    scene.events.off(CREATE, applyVariant);
-  }
+  // Authored images may be on the display list before the tilemap component is registered.
+  let sceneInitialized = false;
+  const initialization = onSceneInitialized(
+    scene,
+    () => {
+      sceneInitialized = true;
+      if (image.displayList) applyVariant();
+    },
+    image
+  );
 
-  image.on(ADDED_TO_SCENE, () => {
-    if (scene.sys.settings.status < Phaser.Scenes.RUNNING) {
-      // The editor assigns the tilemap after adding its objects. On restart the old map may still be set here.
-      scene.events.once(CREATE, applyVariant);
-    } else {
-      applyVariant();
-    }
+  image.on(Phaser.GameObjects.Events.ADDED_TO_SCENE, () => {
+    if (sceneInitialized) applyVariant();
   });
-  image.on(REMOVED_FROM_SCENE, cancelStartupLookup);
-  image.once(DESTROY, cancelStartupLookup);
+  image.once(Phaser.GameObjects.Events.DESTROY, () => initialization.unsubscribe());
 }

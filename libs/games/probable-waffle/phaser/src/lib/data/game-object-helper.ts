@@ -182,9 +182,10 @@ export function getSelectableGameObject(
  * @param {() => void} callback - The callback function to execute once the scene is initialized.
  * @param {any} scope - The scope in which to call the callback function.
  * @param {number | null} [delay=0] - The delay in milliseconds before executing the callback. If null, the callback is executed immediately. Defaults to null.
+ * @returns The subscription, which can be canceled while waiting for scene initialization.
  */
 export function onSceneInitialized(scene: Phaser.Scene, callback: () => void, scope: any, delay: number | null = null) {
-  getSceneInitializers(scene)
+  return getSceneInitializers(scene)
     .sceneInitialized.pipe(
       filter((created) => created),
       first()
