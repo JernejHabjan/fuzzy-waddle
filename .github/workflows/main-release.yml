@@ -103,6 +103,8 @@ jobs:
   tauri_release:
     needs: prepare
     runs-on: windows-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.releaseId }}
     permissions:
       contents: write
     env:
@@ -143,21 +145,30 @@ jobs:
       - name: Build Probable Waffle web host for Tauri
         run: pnpm nx build probable-waffle-desktop --configuration=tauri
 
-      - name: Build installer and publish release
+      - name: Configure updater signing
+        run: node tools/ci/write-tauri-updater-config.mjs
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+
+      - name: Build signed Windows installer and upload to draft release
+        id: release
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/probable-waffle-desktop
           tagName: v__VERSION__
           releaseName: Ashes of the Ancients v__VERSION__
           releaseBody: Desktop release for Ashes of the Ancients v__VERSION__.
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
-          args: --bundles nsis
+          args: --config release-updater.json --bundles nsis
 
   tauri_linux_release:
-    # The Windows job creates the release and tag; upload only after it succeeds.
+    # Upload sequentially so tauri-action can merge both platforms into latest.json.
     needs: [prepare, tauri_release]
     runs-on: ubuntu-latest
     permissions:
@@ -174,7 +185,7 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -204,15 +215,45 @@ jobs:
       - name: Build Probable Waffle web host for Tauri
         run: pnpm nx build probable-waffle-desktop --configuration=tauri
 
-      - name: Build Linux installer and upload to release
+      - name: Configure updater signing
+        run: node tools/ci/write-tauri-updater-config.mjs
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+
+      - name: Build Linux packages and upload to draft release
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/probable-waffle-desktop
-          tagName: v__VERSION__
-          releaseName: Ashes of the Ancients v__VERSION__
-          releaseBody: Desktop release for Ashes of the Ancients v__VERSION__.
-          releaseDraft: false
-          prerelease: false
-          args: --bundles deb
+          releaseId: ${{ needs.tauri_release.outputs.release_id }}
+          releaseBody: Desktop release for Ashes of the Ancients ${{ needs.prepare.outputs.version }}.
+          args: --config release-updater.json --bundles deb,appimage
+
+  publish_desktop_release:
+    needs: [prepare, tauri_release, tauri_linux_release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_ID: ${{ needs.tauri_release.outputs.release_id }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Verify the updater manifest and publish the release
+        shell: bash
+        run: |
+          assets_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets"
+          manifest_id="$(gh api "$assets_api" --jq '.[] | select(.name == "latest.json") | .id')"
+          test -n "$manifest_id"
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$manifest_id" |
+            jq -e --arg version "$RELEASE_VERSION" '
+              .version == $version and
+              ([.platforms["windows-x86_64"], .platforms["linux-x86_64"]] |
+                all(.signature != null and .signature != "" and (.url | startswith("https://"))))
+            '
+          gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false -f make_latest=true

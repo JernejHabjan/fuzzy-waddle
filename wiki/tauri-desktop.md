@@ -38,18 +38,27 @@ pnpm tauri:build
 Bundles are written under `apps/probable-waffle-desktop/src-tauri/target/release/bundle/`.
 On Windows, the NSIS installer is in `nsis/`; on Linux, the Debian package is in `deb/`.
 
-## Install on Linux
+## Install the desktop app
 
-Download the `.deb` package from the project's [GitHub releases](https://github.com/JernejHabjan/fuzzy-waddle/releases)
-on a supported 64-bit Debian or Ubuntu system, then install it with:
+Open the latest [GitHub release](https://github.com/JernejHabjan/fuzzy-waddle/releases/latest) and expand **Assets**.
+On Windows x64, run the `-setup.exe` installer. On Linux x64, download the AppImage, make it executable, and run it
+from a directory you can write to so the app can replace it during updates.
+
+On supported 64-bit Debian or Ubuntu systems, you can also download the `.deb` package and install it with:
 
 ```bash
 sudo apt install ./package-name.deb
 ```
 
 Replace `package-name.deb` with the downloaded filename (quote it if it contains spaces).
-Launch **Ashes of the Ancients** from the application menu. Each main release publishes the Linux package
-after the Windows installer; it may appear later if the Linux build is still running.
+Launch **Ashes of the Ancients** from the application menu. Download and install a newer `.deb` to update this edition.
+
+### Desktop updates
+
+The Windows installer and Linux AppImage check GitHub Releases at startup and download newer signed versions in the
+background. When the update is ready, choose **Install and restart** or **Later**. If you choose **Later**, the app can
+offer the update again on the next launch. Installations from releases before this feature need one manual upgrade to
+receive in-app updates.
 
 ## Release Versioning
 

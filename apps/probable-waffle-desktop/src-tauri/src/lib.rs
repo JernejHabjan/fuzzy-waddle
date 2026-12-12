@@ -4,6 +4,9 @@ use tauri::{
     AppHandle, Manager, Runtime,
 };
 
+#[cfg(any(windows, target_os = "linux"))]
+mod updates;
+
 /// Locks or unlocks the cursor to the application window.
 ///
 /// Called from Angular via `invoke('set_cursor_grab', { grab: true | false })`.
@@ -165,6 +168,11 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
+
+            #[cfg(any(windows, target_os = "linux"))]
+            if let Err(error) = updates::check_on_startup(app.handle()) {
+                eprintln!("[updater] {error}");
+            }
 
             Ok(())
         })
