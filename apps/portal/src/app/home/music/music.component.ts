@@ -36,6 +36,12 @@ export class MusicComponent {
       game: "Probable Waffle",
       note: "A calmer track from the broader Fuzzy Waddle music library.",
       path: "assets/probable-waffle/ost/skaduwee/winter-tale.mp3"
+    },
+    {
+      name: "Winter Tale (Chiptune Preview)",
+      game: "Probable Waffle",
+      note: "A 25-second excerpt arranged for two pulse voices and a triangle bass.",
+      path: "assets/probable-waffle/ost/skaduwee/winter-tale-chiptune-preview.mp3"
     }
   ];
 }
