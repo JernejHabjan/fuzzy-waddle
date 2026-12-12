@@ -1,10 +1,13 @@
 import Phaser from "phaser";
+import { foliageFlex, foliageRowShift } from "./weather-foliage";
 
 type Vegetation = {
   image: Phaser.GameObjects.Image;
   original: Phaser.Textures.Frame;
   texture: string;
   phase: number;
+  flex: number;
+  bucket: string;
 };
 
 const bucketSize = 256;
@@ -13,24 +16,32 @@ const bendSteps = 3;
 /** Bends authored pixels around a fixed base using shared frames and the regular image batch. */
 export class WeatherVegetation {
   private readonly buckets = new Map<string, Vegetation[]>();
-  private readonly targets: Vegetation[] = [];
+  private readonly targets = new Map<Phaser.GameObjects.GameObject, Vegetation>();
 
-  constructor(objects: readonly Phaser.GameObjects.GameObject[]) {
-    for (const object of objects) {
-      if (!(object instanceof Phaser.GameObjects.Image) || object.texture.key !== "outside") continue;
-      const original = object.frame;
-      const name = original.name;
-      if (typeof name !== "string" || original.rotated) continue;
-      const tree = name === "foliage/trees/resources/tree7.png";
-      if (!tree && !name.startsWith("foliage/tall_grass/") && !name.startsWith("nature/grass/reeds_")) continue;
-      const texture = `weather-wind/${name}`;
-      const vegetation = { image: object, original, texture, phase: object.x * 0.008 + object.y * 0.006 };
-      const bucket = this.bucket(Math.floor(object.x / bucketSize), Math.floor(object.y / bucketSize));
-      const targets = this.buckets.get(bucket) ?? [];
-      targets.push(vegetation);
-      this.buckets.set(bucket, targets);
-      this.targets.push(vegetation);
-    }
+  add(object: Phaser.GameObjects.GameObject): void {
+    if (!(object instanceof Phaser.GameObjects.Image) || this.targets.has(object)) return;
+    const original = object.frame;
+    if (typeof original.name !== "string" || original.rotated) return;
+    const flex = foliageFlex(object.texture.key, original.name);
+    if (!flex) return;
+    const originRow = object.displayOriginY - original.y;
+    const texture = `weather-wind/${object.texture.key}/${original.name}/${originRow}`;
+    const bucket = this.bucket(Math.floor(object.x / bucketSize), Math.floor(object.y / bucketSize));
+    const vegetation = { image: object, original, texture, flex, bucket, phase: object.x * 0.008 + object.y * 0.006 };
+    const targets = this.buckets.get(bucket) ?? [];
+    targets.push(vegetation);
+    this.buckets.set(bucket, targets);
+    this.targets.set(object, vegetation);
+  }
+
+  remove(object: Phaser.GameObjects.GameObject): void {
+    const vegetation = this.targets.get(object);
+    if (!vegetation) return;
+    this.restoreFrame(vegetation);
+    const targets = this.buckets.get(vegetation.bucket)!;
+    targets.splice(targets.indexOf(vegetation), 1);
+    if (targets.length === 0) this.buckets.delete(vegetation.bucket);
+    this.targets.delete(object);
   }
 
   update(view: Phaser.Geom.Rectangle, time: number, wind: (x: number, y: number) => number): void {
@@ -46,7 +57,7 @@ export class WeatherVegetation {
             (image.frame !== vegetation.original && image.texture.key !== vegetation.texture)
           )
             continue;
-          const flutter = Math.sin(time * 2.8 + phase) * 0.55 + Math.sin(time * 5 + phase * 2) * 0.22;
+          const flutter = Math.sin(time * 2.8 + phase) * 0.75 + Math.sin(time * 5 + phase * 2) * 0.25;
           const bend = Math.round(Phaser.Math.Clamp(wind(image.x, image.y) + flutter, -bendSteps, bendSteps));
           this.setBend(vegetation, bend);
         }
@@ -55,18 +66,16 @@ export class WeatherVegetation {
   }
 
   reset(): void {
-    for (const vegetation of this.targets) {
-      if (vegetation.image.scene && vegetation.image.texture.key === vegetation.texture) this.setBend(vegetation, 0);
-    }
+    for (const vegetation of this.targets.values()) this.restoreFrame(vegetation);
   }
 
-  private setBend({ image, original, texture }: Vegetation, bend: number): void {
-    if (bend === 0) {
-      if (image.texture.key === texture) image.setFrame(original, false, false);
-      return;
-    }
+  private restoreFrame({ image, original, texture }: Vegetation): void {
+    if (image.scene && image.texture.key === texture) image.setFrame(original, false, false);
+  }
+
+  private setBend({ image, original, texture, flex }: Vegetation, bend: number): void {
     const textures = image.scene.textures;
-    if (!textures.exists(texture)) this.createFrames(textures, original, texture, image.originY);
+    if (!textures.exists(texture)) this.createFrames(textures, original, texture, image.displayOriginY - original.y, flex);
     const frame = String(bend);
     if (image.texture.key !== texture || image.frame.name !== frame)
       image.setFrame(textures.getFrame(texture, frame), false, false);
@@ -76,37 +85,35 @@ export class WeatherVegetation {
     textures: Phaser.Textures.TextureManager,
     frame: Phaser.Textures.Frame,
     key: string,
-    originY: number
+    originRow: number,
+    flex: number
   ): void {
-    const width = frame.realWidth;
-    const height = frame.realHeight;
-    const atlas = textures.createCanvas(key, width * bendSteps * 2, height)!;
+    const padding = Math.ceil(bendSteps * flex);
+    const width = frame.cutWidth + padding * 2;
+    const height = frame.cutHeight;
+    const atlas = textures.createCanvas(key, width * (bendSteps * 2 + 1), height)!;
     const source = frame.texture.getSourceImage(frame.name) as CanvasImageSource;
-    const base = Math.max(1, Math.round(height * originY));
     for (let bend = -bendSteps; bend <= bendSteps; bend++) {
-      if (bend === 0) continue;
-      const offset = (bend + bendSteps - (bend > 0 ? 1 : 0)) * width;
-      atlas.add(String(bend), 0, offset, 0, width, height);
-      atlas.context.save();
-      atlas.context.beginPath();
-      atlas.context.rect(offset, 0, width, height);
-      atlas.context.clip();
-      for (let row = 0; row < frame.cutHeight; row++) {
-        const y = frame.y + row;
-        const weight = Math.max(0, 1 - y / base) ** 2;
+      const offset = (bend + bendSteps) * width;
+      const variant = atlas.add(String(bend), 0, offset, 0, width, height)!;
+      // Include a neutral frame so every sway pose has identical quad bounds. Keep the original Y trim.
+      variant.setTrim(frame.realWidth, frame.realHeight, frame.x - padding, frame.y, width, height);
+      variant.customPivot = frame.customPivot;
+      variant.pivotX = frame.pivotX;
+      variant.pivotY = frame.pivotY;
+      for (let row = 0; row < height; row++) {
         atlas.context.drawImage(
           source,
           frame.cutX,
           frame.cutY + row,
           frame.cutWidth,
           1,
-          offset + frame.x + Math.round(bend * 1.8 * weight),
-          y,
+          offset + padding + foliageRowShift(row, height, originRow, bend, flex),
+          row,
           frame.cutWidth,
           1
         );
       }
-      atlas.context.restore();
     }
     atlas.refresh();
   }

@@ -3,6 +3,7 @@ import { ActivatedRouteSnapshot, type CanActivate, Router, RouterStateSnapshot }
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
+import { navigateWithWeatherPreview } from "../../../communicators/weather-preview-navigation";
 
 @Injectable({
   providedIn: "root"
@@ -22,10 +23,10 @@ export class GameInstanceGuard implements CanActivate {
         await this.serverHealthService.checkHealth();
         if (this.serverHealthService.serverAvailable) {
           // await this.router.navigate(["/aota/online"]);
-          await this.router.navigate(["/aota/instant-game"]);
+          await navigateWithWeatherPreview(this.router, ["/aota/instant-game"], route.queryParamMap);
           // await this.router.navigate(["/aota/instant-network-match"]);
         } else {
-          await this.router.navigate(["/aota/instant-game"]);
+          await navigateWithWeatherPreview(this.router, ["/aota/instant-game"], route.queryParamMap);
         }
 
         return false;

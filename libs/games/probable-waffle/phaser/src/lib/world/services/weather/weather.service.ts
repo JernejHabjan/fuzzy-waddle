@@ -56,7 +56,7 @@ export class WeatherService {
     this.preview = debugParams?.get("weatherPreview") ?? null;
     this.map = new WeatherMap(scene.tilemap, regions);
     this.particles = new WeatherParticles(scene);
-    this.vegetation = new WeatherVegetation(mapObjects);
+    this.vegetation = new WeatherVegetation();
     this.states = regions.map((region, index) => {
       const zoneOpacity = (x: number, y: number) => Math.min(1, (this.map.cellAt(x, y)?.weights[index] ?? 0) * 2);
       return {
@@ -296,12 +296,14 @@ export class WeatherService {
   }
 
   private onAdded(object: Phaser.GameObjects.GameObject): void {
+    this.vegetation.add(object);
     if (object instanceof InfantryInn && !this.roofObjects.includes(object)) {
       this.roofObjects.push(object);
     }
   }
 
   private onRemoved(object: Phaser.GameObjects.GameObject): void {
+    this.vegetation.remove(object);
     if (!(object instanceof InfantryInn)) return;
     const index = this.roofObjects.indexOf(object);
     if (index >= 0) this.roofObjects.splice(index, 1);

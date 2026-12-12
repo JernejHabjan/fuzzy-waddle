@@ -19,6 +19,7 @@ import { LoadComponent } from "../gui/load/load.component";
 import { OptionsComponent } from "../gui/options/options.component";
 import { InGameChatComponent } from "../gui/in-game-chat/in-game-chat.component";
 import { GameInstanceClientContext } from "./game-instance-client-context";
+import { navigateWithWeatherPreview } from "./weather-preview-navigation";
 /** Owns communicator subscriptions, modal event routing and autosave lifetime for one instance. */
 @Injectable()
 export abstract class GameInstanceEventClient extends GameInstanceClientContext {
@@ -86,7 +87,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
           case "sessionState":
             switch (payload.data.sessionState) {
               case GameSessionState.MovingPlayersToGame:
-                if (this.spectatorJoinPending !== instance) await this.router.navigate(["aota/game"]);
+                if (this.spectatorJoinPending !== instance) await navigateWithWeatherPreview(this.router, ["aota/game"]);
                 break;
               case GameSessionState.ToScoreScreen:
                 await this.router.navigate(["aota/score-screen"]);
