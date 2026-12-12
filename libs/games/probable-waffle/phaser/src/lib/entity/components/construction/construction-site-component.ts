@@ -13,7 +13,7 @@ import { BehaviorSubject, Subject, type Subscription } from "rxjs";
 import { upgradeFromConstructingToFullActorData } from "../../../data/actor-data";
 import { ConstructionProgressUiComponent } from "./construction-progress-ui-component";
 import { BuilderComponent } from "./builder-component";
-import { getSceneService } from "../../../world/services/scene-component-helpers";
+import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { ConstructionPresentation } from "./construction-presentation";
 import { PawnAiController } from "../../../prefabs/ai-agents/controller/pawn-ai-controller";
 // prettier-ignore
@@ -22,6 +22,7 @@ import type { ConstructionSiteDefinition } from
 // prettier-ignore
 import type { ProductionCostDefinition } from
   "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/production-cost-definition";
+import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { ConstructionWorkerMembership } from "./construction-worker-membership";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
@@ -30,6 +31,10 @@ import { buildsWithoutAssignedWorkers, constructionVitalityIncrement } from "./c
 import { startConstructionPayment, refundConstructionPayment } from "./construction-payment";
 import { observeConstructionLifecycle } from "./observe-construction-authority";
 import { fenceSceneResourceHistory } from "../../../data/scene-resource-observation";
+import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
+import { OwnerComponent } from "../owner-component";
+import { getTileCoordsUnderObject } from "../../../library/tile-under-object";
+import { isActorConcealedFromPlayer } from "../building/trap-visibility.helper";
 
 export { buildsWithoutAssignedWorkers, constructionVitalityIncrement } from "./construction-progress";
 
@@ -222,10 +227,46 @@ export class ConstructionSiteComponent {
         return false;
       }
       observeConstructionLifecycle(this.gameObject, this.state, this.remainingConstructionTime, "started");
+      this.clearOverlappedConcealedEnemyTraps();
       this.constructionStateChanged.next(this.state);
       return true;
     } finally {
       this.paymentInProgress = false;
+    }
+  }
+
+  /**
+   * Silently clears any concealed enemy traps occupying this site's tiles once construction
+   * has actually been paid for and started (prevents free place-and-cancel trap sweeping).
+   */
+  private clearOverlappedConcealedEnemyTraps(): void {
+    const tilemap = getSceneComponent(this.scene, TilemapComponent)?.tilemap;
+    if (!tilemap) return;
+    const siteOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    const footprint = getTileCoordsUnderObject(tilemap, this.gameObject);
+    if (footprint.length === 0) return;
+
+    const overlappedTraps = this.scene.children.list.filter((actor) => {
+      if (actor === this.gameObject || !actor.active) return false;
+      if (!isActorConcealedFromPlayer(actor, siteOwner)) return false;
+      return getTileCoordsUnderObject(tilemap, actor).some((actorTile) =>
+        footprint.some((siteTile) => actorTile.x === siteTile.x && actorTile.y === siteTile.y)
+      );
+    });
+    overlappedTraps.sort((a, b) => {
+      const idA = getActorComponent(a, IdComponent)?.id ?? "";
+      const idB = getActorComponent(b, IdComponent)?.id ?? "";
+      return idA < idB ? -1 : idA > idB ? 1 : 0;
+    });
+
+    for (const trap of overlappedTraps) {
+      if (!trap.active) continue;
+      const trapHealth = getActorComponent(trap, HealthComponent);
+      if (trapHealth) {
+        trapHealth.destroyActorSilently();
+      } else {
+        trap.destroy();
+      }
     }
   }
 

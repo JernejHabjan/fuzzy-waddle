@@ -43,6 +43,7 @@ import type { SoundDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/ent
 import { EffectsAnims } from "../../animations/effects";
 import type { Subscription } from "rxjs";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
+import { isActorUntargetableByEnemy } from "../components/building/trap-visibility.helper";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../world/services/simulation-tick.service";
 import { SummonExpiryService } from "./summon-expiry.service";
@@ -488,6 +489,7 @@ export class SpellCastingSystem {
     if (targetObjectId) {
       const target = getSceneService(this.gameObject.scene, ActorIndexSystem)?.getActorById(targetObjectId);
       if (!target) return actors;
+      if (isActorUntargetableByEnemy(target, casterPlayerId)) return actors;
       if (!this.isActorInSupportedDomain(target, spellData)) return actors;
       const targetOwner = getActorComponent(target, OwnerComponent)?.getOwner();
       const relation = getPlayerRelation(this.gameObject.scene, casterPlayerId, targetOwner);
@@ -511,6 +513,7 @@ export class SpellCastingSystem {
     for (const gameObject of this.gameObject.scene.children.list) {
       const healthComponent = getActorComponent(gameObject, HealthComponent);
       if (!healthComponent || !healthComponent.alive) continue;
+      if (isActorUntargetableByEnemy(gameObject, casterPlayerId)) continue;
       if (!this.isActorInSupportedDomain(gameObject, spellData)) continue;
 
       // Get actor position
@@ -624,6 +627,7 @@ export class SpellCastingSystem {
     const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
     const target = actorIndex?.getActorById(targetId);
     if (!target || !target.active || !getActorComponent(target, HealthComponent)?.alive) return false;
+    if (isActorUntargetableByEnemy(target, this.ownerComponent?.getOwner())) return false;
     if (!this.isActorInSupportedDomain(target, spellData)) return false;
     if (!actorIndex?.getActorsAtTile(command.tileVec3).includes(target)) return false;
     const relation = getPlayerRelation(

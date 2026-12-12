@@ -51,6 +51,7 @@ import { QueueCommandSystem } from "../entity/systems/queue-command.system";
 import { ScenarioActorReferenceComponent } from "../campaign/scenario/scenario-actor-reference.component";
 import { HealthRegenerationComponent } from "../entity/components/combat/components/health-regeneration-component";
 import { GateComponent } from "../entity/components/building/gate-component";
+import { TrapComponent } from "../entity/components/building/trap-component";
 import { DrawbridgeComponent } from "../entity/components/building/drawbridge-component";
 import { createDrawbridgeSnappable } from "../entity/components/building/drawbridge-placement-helper";
 import { SnappableComponent } from "../entity/components/building/snappable-component";
@@ -119,6 +120,7 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.gatherer) getActorComponent(actor, GathererComponent)?.setData(actorDefinition.gatherer);
   if (actorDefinition.container) getActorComponent(actor, ContainerComponent)?.setData(actorDefinition.container);
   if (actorDefinition.gate) getActorComponent(actor, GateComponent)?.setData(actorDefinition.gate);
+  if (actorDefinition.trap) getActorComponent(actor, TrapComponent)?.setData(actorDefinition.trap);
   if (actorDefinition.snappable) getActorComponent(actor, SnappableComponent)?.setData(actorDefinition.snappable);
   if (actorDefinition.moat) getActorComponent(actor, MoatComponent)?.setData(actorDefinition.moat);
   if (actorDefinition.resourceDrain)
@@ -197,6 +199,7 @@ function gatherConstructingActorData(actor: Phaser.GameObjects.GameObject): { co
     ...(componentDefinitions?.constructable
       ? [new ConstructionSiteComponent(actor, componentDefinitions.constructable)]
       : []),
+    ...(componentDefinitions?.trap ? [new TrapComponent(actor, componentDefinitions.trap)] : []),
     ...(componentDefinitions?.production ? [new ProductionComponent(actor, componentDefinitions.production)] : []),
     ...(componentDefinitions?.research ? [new ResearchComponent(actor, componentDefinitions.research)] : []),
     ...(componentDefinitions?.selectable ? [new SelectableComponent(actor, componentDefinitions.selectable)] : []),
@@ -228,7 +231,7 @@ function gatherCompletedActorData(actor: Phaser.GameObjects.GameObject): { compo
     ...(componentDefinitions?.healthRegeneration
       ? [new HealthRegenerationComponent(actor, componentDefinitions.healthRegeneration)]
       : []),
-    ...(componentDefinitions?.health
+    ...(componentDefinitions?.health && !componentDefinitions?.trap
       ? [new StatusEffectComponent(actor), new StatusEffectVisualComponent(actor), new StatusEffectUiComponent(actor)]
       : []),
     ...(componentDefinitions?.spell ? [new SpellComponent(actor, componentDefinitions.spell)] : []),

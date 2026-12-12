@@ -18,6 +18,7 @@ import { SimulationTickService } from "../../../world/services/simulation-tick.s
 import { getSimulationNow } from "../../../world/services/simulation-time";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getGameObjectCurrentTile } from "../../../data/game-object-helper";
+import { isActorUntargetableByEnemy } from "../../../entity/components/building/trap-visibility.helper";
 
 /** Owns combat/healing actions and deterministic visible-enemy selection against the live actor components.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -44,6 +45,9 @@ export class PawnAgentCombat {
   /** Uses the native attack without replacing the pawn’s current order. */
   attackTarget(target: Phaser.GameObjects.GameObject): State {
     if (!this.agent.SelfIsAlive()) return State.FAILED;
+    if (isActorUntargetableByEnemy(target, getActorComponent(this.gameObject, OwnerComponent)?.getOwner())) {
+      return State.FAILED;
+    }
     const targetHealth = getActorComponent(target, HealthComponent);
     if (targetHealth && !targetHealth.alive) return State.FAILED;
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
@@ -273,6 +277,9 @@ export class PawnAgentCombat {
   }
 
   private canAttackTarget(target: Phaser.GameObjects.GameObject): boolean {
+    if (isActorUntargetableByEnemy(target, getActorComponent(this.gameObject, OwnerComponent)?.getOwner())) {
+      return false;
+    }
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
     if (!attackComponent) return false;
     return !!attackComponent.getAttack(target);

@@ -27,6 +27,11 @@ import { getBuildingCountsByPlayer, isLastEnemyBuilding } from "../../library/bu
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
 import { projectMinimapTileToScreen } from "./minimap-signal-projection";
+import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import {
+  isActorConcealedFromPlayer,
+  TRAP_VISIBILITY_CHANGED_EVENT
+} from "../../entity/components/building/trap-visibility.helper";
 /* END-USER-IMPORTS */
 
 export default class Minimap extends Phaser.GameObjects.Container {
@@ -113,6 +118,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
     // Keep this throttled frame update: actor XY movement, ownership, and death/visibility changes do not emit navigation updates.
     // Do not replace it with UpdateNavigationEvent alone or actor markers and fog colors will become stale.
     this.probableWaffleScene.events.on(Phaser.Scenes.Events.UPDATE, this.throttleRedrawMinimapFrameNonDeterministic, this);
+    this.probableWaffleScene.events.on(TRAP_VISIBILITY_CHANGED_EVENT, this.redrawMinimap, this);
   }
 
   private throttleRedrawMinimapFrameNonDeterministic = throttle(this.redrawMinimap.bind(this), 1000);
@@ -431,6 +437,13 @@ export default class Minimap extends Phaser.GameObjects.Container {
   }
 
   private shouldShowActorOnMinimap(actor: Phaser.GameObjects.GameObject): boolean {
+    if (this.probableWaffleScene instanceof BaseScene && !this.probableWaffleScene.isSpectator) {
+      const currentPlayer = getCurrentPlayerNumber(this.probableWaffleScene);
+      if (isActorConcealedFromPlayer(actor, currentPlayer)) {
+        return false;
+      }
+    }
+
     if (!this.fogOfWarComponent) return true;
 
     // If fog-of-war is set to ALL_VISIBLE, always show actors
@@ -573,6 +586,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.diamondTileCoords.clear();
     this.probableWaffleScene?.events.off(NavigationService.UpdateNavigationEvent, this.throttleRedrawMinimapFrameNonDeterministic, this);
     this.probableWaffleScene?.events.off(Phaser.Scenes.Events.UPDATE, this.throttleRedrawMinimapFrameNonDeterministic, this);
+    this.probableWaffleScene?.events.off(TRAP_VISIBILITY_CHANGED_EVENT, this.redrawMinimap, this);
     super.destroy(fromScene);
   }
 

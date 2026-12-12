@@ -21,6 +21,12 @@ import { getSceneService } from "../services/scene-component-helpers";
 import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { ContainableComponent } from "../../entity/components/building/containable-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
+import { SelectableComponent } from "../../entity/components/selectable-component";
+import {
+  isActorArmedGroundTrap,
+  isActorConcealedFromPlayer,
+  TRAP_VISIBILITY_CHANGED_EVENT
+} from "../../entity/components/building/trap-visibility.helper";
 import {
   ProjectileFiredSceneEvent,
   type ProjectileFiredSceneEventPayload
@@ -157,6 +163,7 @@ export class FogOfWarComponent {
     // Keep this throttled frame update so visibility follows all actor state changes, not only navigation rebuilds.
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.throttleUpdateFogOfWarFrameNonDeterministic, this);
     this.scene.events.on(ProjectileFiredSceneEvent, this.onProjectileFired, this);
+    this.scene.events.on(TRAP_VISIBILITY_CHANGED_EVENT, this.onTrapVisibilityChanged, this);
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
 
     // Initial draw of fog
@@ -501,7 +508,7 @@ export class FogOfWarComponent {
   }
 
   /** Applies ordinary footprint visibility and any still-active local reveal reason to one actor. */
-  private refreshActorVisibility(actor: GameObject, knownActorId?: string): void {
+  public refreshActorVisibility(actor: GameObject, knownActorId?: string): void {
     const actorId = knownActorId ?? getActorComponent(actor, IdComponent)?.id;
     if (!actorId || !isGameObjectActiveInActiveScene(actor)) return;
     const isVisible =
@@ -509,6 +516,16 @@ export class FogOfWarComponent {
       this.isActorBaseVisible(actor) ||
       (this.temporaryVisibilityTimers.get(actorId)?.size ?? 0) > 0;
     this.setActorVisibleByFow(actor, isVisible);
+  }
+
+  /** Immediately refreshes visibility when a trap arms or springs without waiting for throttled frame ticks. */
+  private onTrapVisibilityChanged(actor: GameObject): void {
+    if (!isGameObjectActiveInActiveScene(actor)) return;
+    if (this.isSpectator || this.fowMode === FogOfWarMode.ALL_VISIBLE) {
+      this.setActorVisibleByFow(actor, true);
+      return;
+    }
+    this.refreshActorVisibility(actor);
   }
 
   /** Returns whether at least one logical base tile currently belongs to the visible-tile set. */
@@ -564,7 +581,19 @@ export class FogOfWarComponent {
     if (containableComponent && containableComponent.isContained()) {
       visible = false;
     }
+    // Armed enemy traps remain invisible to non-spectators even when fog of war is fully revealed.
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
+    const concealedFromCurrentPlayer =
+      !this.isSpectator &&
+      isActorArmedGroundTrap(actor) &&
+      isActorConcealedFromPlayer(actor, currentPlayerNumber);
+    if (concealedFromCurrentPlayer) {
+      visible = false;
+    }
     if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
+    if (concealedFromCurrentPlayer) {
+      getActorComponent(actor, SelectableComponent)?.setSelected(false);
+    }
     getGameObjectVisibility(actor)?.setVisible(visible);
   }
 
@@ -733,6 +762,7 @@ export class FogOfWarComponent {
     );
     this.scene?.events.off(Phaser.Scenes.Events.UPDATE, this.throttleUpdateFogOfWarFrameNonDeterministic, this);
     this.scene?.events.off(ProjectileFiredSceneEvent, this.onProjectileFired, this);
+    this.scene?.events.off(TRAP_VISIBILITY_CHANGED_EVENT, this.onTrapVisibilityChanged, this);
 
     // Clear all caches
     this.visionTilesCache.clear();
