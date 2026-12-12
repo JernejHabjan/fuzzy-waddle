@@ -761,6 +761,11 @@ export class FogOfWarComponent {
     }
   }
 
+  /** Includes local presentation overrides for effects that must disappear when a tile is obscured. */
+  public isTileCurrentlyRevealed(x: number, y: number): boolean {
+    return this.fowMode === FogOfWarMode.ALL_VISIBLE || this.getTileVisibility(x, y) === "visible";
+  }
+
   public getTileVisibility(x: number, y: number): "visible" | "explored" | "unexplored" {
     if (this.isSpectator) return "visible";
     const tileKey = this.getTileKey(x, y);

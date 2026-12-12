@@ -1,6 +1,188 @@
 {
     "components": [
         {
+            "name": "EditorWeatherArea",
+            "displayName": "Weather Area",
+            "objectDisplayFormat": "",
+            "baseClass": "",
+            "gameObjectType": "Phaser.GameObjects.Polygon",
+            "generateGameObjectField": true,
+            "properties": [
+                {
+                    "name": "areaId",
+                    "label": "Area ID",
+                    "tooltip": "",
+                    "defValue": "weather",
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "string",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "weather",
+                    "label": "Peak weather",
+                    "tooltip": "",
+                    "defValue": "rain",
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "option",
+                        "isArray": false,
+                        "options": [
+                            "rain",
+                            "snow",
+                            "blizzard",
+                            "sandstorm",
+                            "ash"
+                        ]
+                    }
+                },
+                {
+                    "name": "intensity",
+                    "label": "Peak intensity (0–1)",
+                    "tooltip": "",
+                    "defValue": 1,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "windowSeconds",
+                    "label": "Window (seconds)",
+                    "tooltip": "",
+                    "defValue": 300,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "minimumDurationSeconds",
+                    "label": "Minimum duration (seconds)",
+                    "tooltip": "",
+                    "defValue": 50,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "maximumDurationSeconds",
+                    "label": "Maximum duration (seconds)",
+                    "tooltip": "",
+                    "defValue": 90,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "baselineWeather",
+                    "label": "Baseline weather",
+                    "tooltip": "",
+                    "defValue": "none",
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "option",
+                        "isArray": false,
+                        "options": [
+                            "none",
+                            "rain",
+                            "snow",
+                            "blizzard",
+                            "sandstorm",
+                            "ash"
+                        ]
+                    }
+                },
+                {
+                    "name": "baselineIntensity",
+                    "label": "Baseline intensity (0–1)",
+                    "tooltip": "",
+                    "defValue": 0,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "priority",
+                    "label": "Overlap priority",
+                    "tooltip": "",
+                    "defValue": 0,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                },
+                {
+                    "name": "blendPixels",
+                    "label": "Edge blend width (world pixels)",
+                    "tooltip": "",
+                    "defValue": 64,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                }
+            ],
+            "constraints": [],
+            "constraintsCondition": "all"
+        },
+        {
+            "name": "EditorWindSway",
+            "displayName": "Wind Sway",
+            "objectDisplayFormat": "",
+            "baseClass": "",
+            "gameObjectType": "Phaser.GameObjects.Image",
+            "generateGameObjectField": true,
+            "properties": [
+                {
+                    "name": "flexibility",
+                    "label": "Flexibility",
+                    "tooltip": "",
+                    "defValue": 2,
+                    "customDefinition": false,
+                    "editorOnly": false,
+                    "deprecated": false,
+                    "type": {
+                        "id": "number",
+                        "isArray": false
+                    }
+                }
+            ],
+            "constraints": [],
+            "constraintsCondition": "all"
+        },
+        {
             "name": "EditorOwner",
             "displayName": "EditorOwner",
             "objectDisplayFormat": "",
