@@ -1,0 +1,1508 @@
+{
+  "anims": [
+    {
+      "key": "siege_weapons_heavy_catapult/idle/n",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/n",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/n/catapult_move_40030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/n",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/n/catapult_load_40030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/n/catapult_throw_40014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/n",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/n/catapult_break_40030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/ne",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/ne",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/ne/catapult_move_30030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/ne",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/ne/catapult_load_30030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/ne/catapult_throw_30014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/ne",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/ne/catapult_break_30030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/e",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/e",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/e/catapult_move_20030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/e",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/e/catapult_load_20030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/e/catapult_throw_20014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/e",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/e/catapult_break_20030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/se",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/se",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/se/catapult_move_10030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/se",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/se/catapult_load_10030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/se/catapult_throw_10014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/se",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/se/catapult_break_10030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/s",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/s",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/s/catapult_move_00030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/s",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/s/catapult_load_00030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/s/catapult_throw_00014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/s",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/s/catapult_break_00030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/sw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/sw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/sw/catapult_move_70030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/sw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/sw/catapult_load_70030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/sw/catapult_throw_70014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/sw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/sw/catapult_break_70030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/w",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/w",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/w/catapult_move_60030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/w",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/w/catapult_load_60030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/w/catapult_throw_60014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/w",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/w/catapult_break_60030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/idle/nw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50000.png"
+        }
+      ],
+      "frameRate": 1,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/move/nw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "move/nw/catapult_move_50030.png"
+        }
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/attack/nw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "load/nw/catapult_load_50030.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50002.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50004.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50006.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50010.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50012.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "throw/nw/catapult_throw_50014.png"
+        }
+      ],
+      "frameRate": 32,
+      "repeat": 0
+    },
+    {
+      "key": "siege_weapons_heavy_catapult/death/nw",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50000.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50003.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50008.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50011.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50014.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50017.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50021.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50024.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50027.png"
+        },
+        {
+          "key": "siege_weapons_heavy_catapult",
+          "frame": "break/nw/catapult_break_50030.png"
+        }
+      ],
+      "frameRate": 16,
+      "repeat": 0
+    }
+  ]
+}

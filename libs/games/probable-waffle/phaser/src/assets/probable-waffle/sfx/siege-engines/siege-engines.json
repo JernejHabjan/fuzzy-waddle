@@ -1,0 +1,367 @@
+{
+  "resources": [
+    "assets/probable-waffle/sfx/siege-engines/siege-engines.mp3"
+  ],
+  "spritemap": {
+    "ballista-fire": {
+      "start": 0.0,
+      "end": 0.5,
+      "loop": false
+    },
+    "ballista-fire-2": {
+      "start": 0.75,
+      "end": 1.25,
+      "loop": false
+    },
+    "ballista-fire-3": {
+      "start": 1.5,
+      "end": 2.0,
+      "loop": false
+    },
+    "ballista-fire-4": {
+      "start": 2.25,
+      "end": 2.75,
+      "loop": false
+    },
+    "ballista-fire-5": {
+      "start": 3.0,
+      "end": 3.5,
+      "loop": false
+    },
+    "ballista-load": {
+      "start": 3.75,
+      "end": 5.25,
+      "loop": false
+    },
+    "ballista-load-2": {
+      "start": 5.5,
+      "end": 6.5,
+      "loop": false
+    },
+    "ballista-load-3": {
+      "start": 6.75,
+      "end": 8.25,
+      "loop": false
+    },
+    "ballista-load-4": {
+      "start": 8.5,
+      "end": 9.5,
+      "loop": false
+    },
+    "ballista-load-5": {
+      "start": 9.75,
+      "end": 10.25,
+      "loop": false
+    },
+    "cannon-fire": {
+      "start": 10.5,
+      "end": 12.0,
+      "loop": false
+    },
+    "cannon-fire-2": {
+      "start": 12.25,
+      "end": 13.25,
+      "loop": false
+    },
+    "cannon-fire-3": {
+      "start": 13.5,
+      "end": 14.5,
+      "loop": false
+    },
+    "cannon-fire-4": {
+      "start": 14.75,
+      "end": 15.75,
+      "loop": false
+    },
+    "cannon-fire-5": {
+      "start": 16.0,
+      "end": 17.0,
+      "loop": false
+    },
+    "cannon-reload": {
+      "start": 17.25,
+      "end": 17.75,
+      "loop": false
+    },
+    "cannon-reload-2": {
+      "start": 18.0,
+      "end": 18.5,
+      "loop": false
+    },
+    "cannon-reload-3": {
+      "start": 18.75,
+      "end": 19.474671201814058,
+      "loop": false
+    },
+    "cannon-reload-4": {
+      "start": 19.724671201814058,
+      "end": 20.44934240362812,
+      "loop": false
+    },
+    "cannon-reload-5": {
+      "start": 20.69934240362812,
+      "end": 21.424013605442177,
+      "loop": false
+    },
+    "catapult-fire": {
+      "start": 21.674013605442177,
+      "end": 22.674013605442177,
+      "loop": false
+    },
+    "catapult-fire-2": {
+      "start": 22.924013605442177,
+      "end": 23.924013605442177,
+      "loop": false
+    },
+    "catapult-fire-3": {
+      "start": 24.174013605442177,
+      "end": 25.174013605442177,
+      "loop": false
+    },
+    "catapult-fire-4": {
+      "start": 25.424013605442177,
+      "end": 26.424013605442177,
+      "loop": false
+    },
+    "catapult-fire-5": {
+      "start": 26.674013605442177,
+      "end": 27.674013605442177,
+      "loop": false
+    },
+    "catapult-reload": {
+      "start": 27.924013605442177,
+      "end": 29.49410430839002,
+      "loop": false
+    },
+    "catapult-reload-2": {
+      "start": 29.74410430839002,
+      "end": 31.24410430839002,
+      "loop": false
+    },
+    "catapult-reload-3": {
+      "start": 31.49410430839002,
+      "end": 32.99410430839002,
+      "loop": false
+    },
+    "catapult-reload-4": {
+      "start": 33.24410430839002,
+      "end": 34.74410430839002,
+      "loop": false
+    },
+    "catapult-reload-5": {
+      "start": 34.99410430839002,
+      "end": 36.49410430839002,
+      "loop": false
+    },
+    "impact-flesh": {
+      "start": 36.74410430839002,
+      "end": 37.57532879818594,
+      "loop": false
+    },
+    "impact-flesh-2": {
+      "start": 37.82532879818594,
+      "end": 38.32532879818594,
+      "loop": false
+    },
+    "impact-flesh-3": {
+      "start": 38.57532879818594,
+      "end": 39.07532879818594,
+      "loop": false
+    },
+    "impact-flesh-4": {
+      "start": 39.32532879818594,
+      "end": 39.82532879818594,
+      "loop": false
+    },
+    "impact-flesh-5": {
+      "start": 40.07532879818594,
+      "end": 40.57532879818594,
+      "loop": false
+    },
+    "impact-metal": {
+      "start": 40.82532879818594,
+      "end": 41.82532879818594,
+      "loop": false
+    },
+    "impact-metal-2": {
+      "start": 42.07532879818594,
+      "end": 43.07532879818594,
+      "loop": false
+    },
+    "impact-metal-3": {
+      "start": 43.32532879818594,
+      "end": 44.32532879818594,
+      "loop": false
+    },
+    "impact-metal-4": {
+      "start": 44.57532879818594,
+      "end": 45.57532879818594,
+      "loop": false
+    },
+    "impact-metal-5": {
+      "start": 45.82532879818594,
+      "end": 46.32532879818594,
+      "loop": false
+    },
+    "impact-stone": {
+      "start": 46.57532879818594,
+      "end": 48.07532879818594,
+      "loop": false
+    },
+    "impact-stone-2": {
+      "start": 48.32532879818594,
+      "end": 49.82532879818594,
+      "loop": false
+    },
+    "impact-stone-3": {
+      "start": 50.07532879818594,
+      "end": 51.57532879818594,
+      "loop": false
+    },
+    "impact-stone-4": {
+      "start": 51.82532879818594,
+      "end": 53.32532879818594,
+      "loop": false
+    },
+    "impact-stone-5": {
+      "start": 53.57532879818594,
+      "end": 55.07532879818594,
+      "loop": false
+    },
+    "impact-wood": {
+      "start": 55.32532879818594,
+      "end": 56.82532879818594,
+      "loop": false
+    },
+    "impact-wood-2": {
+      "start": 57.07532879818594,
+      "end": 58.07532879818594,
+      "loop": false
+    },
+    "impact-wood-3": {
+      "start": 58.32532879818594,
+      "end": 59.32532879818594,
+      "loop": false
+    },
+    "impact-wood-4": {
+      "start": 59.57532879818594,
+      "end": 61.57532879818594,
+      "loop": false
+    },
+    "impact-wood-5": {
+      "start": 61.82532879818594,
+      "end": 63.01532879818594,
+      "loop": false
+    },
+    "siege-weapon-move": {
+      "start": 63.26532879818594,
+      "end": 69.26532879818595,
+      "loop": false
+    },
+    "siege-weapon-move-2": {
+      "start": 69.51532879818595,
+      "end": 75.51532879818595,
+      "loop": false
+    },
+    "siege-weapon-destroyed": {
+      "start": 75.76532879818595,
+      "end": 77.26532879818595,
+      "loop": false
+    },
+    "siege-weapon-destroyed-2": {
+      "start": 77.51532879818595,
+      "end": 79.51532879818595,
+      "loop": false
+    },
+    "siege-weapon-destroyed-3": {
+      "start": 79.76532879818595,
+      "end": 85.76532879818595,
+      "loop": false
+    },
+    "siege-weapon-destroyed-4": {
+      "start": 86.01532879818595,
+      "end": 92.01532879818595,
+      "loop": false
+    },
+    "siege-weapon-destroyed-5": {
+      "start": 92.26532879818595,
+      "end": 98.26532879818595,
+      "loop": false
+    },
+    "gate-destroyed": {
+      "start": 98.51532879818595,
+      "end": 100.51532879818595,
+      "loop": false
+    },
+    "gate-destroyed-2": {
+      "start": 100.76532879818595,
+      "end": 102.26532879818595,
+      "loop": false
+    },
+    "gate-destroyed-3": {
+      "start": 102.51532879818595,
+      "end": 104.01532879818595,
+      "loop": false
+    },
+    "gate-destroyed-4": {
+      "start": 104.26532879818595,
+      "end": 107.26532879818595,
+      "loop": false
+    },
+    "gate-destroyed-5": {
+      "start": 107.51532879818595,
+      "end": 109.8892290249433,
+      "loop": false
+    },
+    "gate-splinter": {
+      "start": 110.1392290249433,
+      "end": 111.1392290249433,
+      "loop": false
+    },
+    "gate-splinter-2": {
+      "start": 111.3892290249433,
+      "end": 111.8892290249433,
+      "loop": false
+    },
+    "gate-splinter-3": {
+      "start": 112.1392290249433,
+      "end": 112.6392290249433,
+      "loop": false
+    },
+    "gate-splinter-4": {
+      "start": 112.8892290249433,
+      "end": 113.3892290249433,
+      "loop": false
+    },
+    "gate-splinter-5": {
+      "start": 113.6392290249433,
+      "end": 114.1392290249433,
+      "loop": false
+    },
+    "wall-destroyed": {
+      "start": 114.3892290249433,
+      "end": 116.76312925170068,
+      "loop": false
+    },
+    "wall-destroyed-2": {
+      "start": 117.01312925170068,
+      "end": 119.38702947845805,
+      "loop": false
+    },
+    "wall-destroyed-3": {
+      "start": 119.63702947845805,
+      "end": 122.01092970521542,
+      "loop": false
+    },
+    "wall-destroyed-4": {
+      "start": 122.26092970521542,
+      "end": 124.63482993197279,
+      "loop": false
+    },
+    "wall-destroyed-5": {
+      "start": 124.88482993197279,
+      "end": 127.88294784580499,
+      "loop": false
+    }
+  }
+}
