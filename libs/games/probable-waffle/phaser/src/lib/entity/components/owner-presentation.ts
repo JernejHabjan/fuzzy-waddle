@@ -13,6 +13,7 @@ import { ContainerComponent } from "./building/container-component";
 import { ConstructionSiteComponent } from "./construction/construction-site-component";
 import { VisionComponent } from "./vision-component";
 import { getSceneService } from "../../world/services/scene-component-helpers";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import type { OwnerDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/owner-definition";
 import { markGameObjectAmbientResponsive } from "../../world/services/lighting/lighting-game-object-meta";
 import { SceneLightingService } from "../../world/services/lighting/scene-lighting.service";
@@ -21,7 +22,7 @@ import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-own
 /** Owns owner visuals and their subscriptions; ownership is always read from the component facade. */
 export class OwnerPresentation {
   private readonly borderSize = 2;
-  ownerColor?: Phaser.Display.Color;
+  private _ownerColor?: Phaser.Display.Color;
   private readonly colorReplacePipelinePlugin?: any;
   private colorPipelineInstances: any[] = [];
   private ownerUiElement?: Phaser.GameObjects.Graphics;
@@ -43,15 +44,28 @@ export class OwnerPresentation {
     }
   }
 
+  get ownerColor(): Phaser.Display.Color | undefined {
+    return this._ownerColor;
+  }
+
+  set ownerColor(value: Phaser.Display.Color | undefined) {
+    const previous = this._ownerColor;
+    const sameColor =
+      previous === value ||
+      (previous !== undefined && value !== undefined && previous.color !== undefined && previous.color === value.color);
+    this._ownerColor = value;
+    if (!sameColor && this.gameObject.scene) {
+      getSceneService(this.gameObject.scene, ActorIndexSystem)?.notifyActorAppearanceChanged(this.gameObject);
+    }
+  }
+
   /** Attach after the facade stores this helper: onObjectReady may invoke init synchronously. */
   attach() {
     onObjectReady(this.gameObject, this.init, this);
     this.gameObject.once(HealthComponent.KilledEvent, this.destroy, this);
     this.gameObject.once(Phaser.GameObjects.Events.DESTROY, this.destroy, this);
     this.gameObject.on(ContainerComponent.GameObjectVisibilityChanged, this.gameObjectVisibilityChanged, this);
-    // Todo - now calling refreshOwnerUiVisibility on tick to update visibility due to FOW changes
-    // Intentional frame update: owner ring visibility is purely visual and follows render/FOW visibility updates.
-    this.gameObject.scene.events.on(Phaser.Scenes.Events.UPDATE, this.refreshOwnerUiVisibilityFrameNonDeterministic, this);
+    this.gameObject.on(VisionComponent.VisibilityByCurrentPlayerChangedEvent, this.refreshOwnerUiVisibility, this);
   }
 
   private init() {
@@ -72,10 +86,10 @@ export class OwnerPresentation {
 
   private gameObjectVisibilityChanged(visible: boolean) {
     this.gameObjectVisible = visible;
-    this.refreshOwnerUiVisibilityFrameNonDeterministic();
+    this.refreshOwnerUiVisibility();
   }
 
-  private refreshOwnerUiVisibilityFrameNonDeterministic() {
+  private refreshOwnerUiVisibility() {
     let visible = this.gameObjectVisible;
     const visionComponent = getActorComponent(this.gameObject, VisionComponent);
     if (!visionComponent || !visionComponent.visibilityByCurrentPlayer) visible = false;
@@ -128,11 +142,7 @@ export class OwnerPresentation {
     const gameScene = this.gameObject.scene as GameProbableWaffleScene;
     const maxPlayers = gameScene.mapInfo.mapInfo.startPositionsOnTile.length;
     const gameInstanceId = gameScene.gameInstanceId;
-    const { hue, saturation, lightness } = GameSetupHelpers.getHslColorForPlayer(
-      owner,
-      maxPlayers,
-      gameInstanceId
-    );
+    const { hue, saturation, lightness } = GameSetupHelpers.getHslColorForPlayer(owner, maxPlayers, gameInstanceId);
     const { hueNormalized, saturationNormalized, lightnessNormalized } = {
       hueNormalized: hue / 360,
       saturationNormalized: saturation / 100,
@@ -176,6 +186,7 @@ export class OwnerPresentation {
     this.ownerUiElement.fillStyle(this.ownerColor.color);
     this.ownerUiElement.fillRect(0, 0, width + this.borderSize * 2, height + this.borderSize * 2);
     this.updateOwnerUiElementPosition();
+    this.refreshOwnerUiVisibility();
     setTimeout(() => {
       this.gameObject.emit(this.options.colorAppliedEvent, this.ownerColor);
     });
@@ -276,10 +287,6 @@ export class OwnerPresentation {
     this.healthUiVisibilitySubscription?.unsubscribe();
     this.constructionProgressSubscription?.unsubscribe();
     this.gameObject.off(ContainerComponent.GameObjectVisibilityChanged, this.gameObjectVisibilityChanged, this);
-    this.gameObject.scene?.events.off(
-      Phaser.Scenes.Events.UPDATE,
-      this.refreshOwnerUiVisibilityFrameNonDeterministic,
-      this
-    );
+    this.gameObject.off(VisionComponent.VisibilityByCurrentPlayerChangedEvent, this.refreshOwnerUiVisibility, this);
   }
 }
