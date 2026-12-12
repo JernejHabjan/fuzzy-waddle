@@ -152,8 +152,6 @@ export const ProbableWafflePlayerDataChangeProperties = {
   HousingCurrentIncreased: "housing.current.increased",
   HousingCurrentDecreased: "housing.current.decreased",
   PlayerSceneReady: "player.scene-ready",
-  CommandIssuedMove: "command.issued.move",
-  CommandIssuedActor: "command.issued.actor",
   SelectionGroupsChanged: "playerController.data.selectionGroups"
 } as const;
 
@@ -191,11 +189,7 @@ export type ProbableWafflePlayerDataChangeEventProperty =
   | typeof ProbableWafflePlayerDataChangeProperties.HousingRemoved
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentIncreased
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentDecreased
-  | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady
-  // Legacy command properties are still consumed by existing listeners and backend validation.
-  // New lockstep multiplayer commands should use ProbableWaffleGameCommandEvent instead.
-  | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedMove
-  | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedActor;
+  | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady;
 /**
  * Defines the structured probable waffle player data change event contract for this module. Its declared
  * surface makes property, data explicit to every consumer. Use this shared shape rather than an ad-hoc object
@@ -484,10 +478,8 @@ export interface ProbableWaffleSnapshotResponseEvent extends ProbableWaffleCommu
   /** Documents the reason member and its declared contract at this boundary. */
   reason?: "reconnect" | "spectator-catch-up" | "spectator-final" | "desync-correction";
   /**
-   * Short rolling tail of command batches committed after snapshot.tick.
-   * This closes the race between host snapshot capture and the reconnecting
-   * client's next live tick without pretending we can offline fast-forward the
-   * whole sim outside the normal Phaser update path.
+   * Server-supplied copies of retained command batches committed after snapshot.tick.
+   * The receiver queues them for normal lockstep playback alongside live batches.
    */
   commandTail?: ProbableWaffleGameCommandEvent[];
 }
