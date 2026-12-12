@@ -27,13 +27,13 @@
                     "type": "Image",
                     "id": "96a92624-cba8-4df2-9bb4-7e9c9781657a",
                     "label": "totem",
+                    "scope": "CLASS",
                     "texture": {
-                        "key": "environment_1",
-                        "frame": "humid/Dark_totem_dark_shadow1.png"
+                        "key": "healing-totem"
                     },
-                    "scaleX": 0.25,
-                    "scaleY": 0.25,
-                    "originY": 0.8
+                    "scaleX": 0.5,
+                    "scaleY": 0.5,
+                    "originY": 0.9
                 }
             ]
         }

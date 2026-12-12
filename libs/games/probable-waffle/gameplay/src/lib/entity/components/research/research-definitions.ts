@@ -94,7 +94,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingTotem,
     cost: { [ResourceType.Minerals]: 100, [ResourceType.Wood]: 100 },
     researchTime: 35000,
-    icon: { key: "factions", frame: "spell_icons/healing_totem.png" },
+    icon: { key: "healing-totem-icon", frame: "__BASE" },
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },

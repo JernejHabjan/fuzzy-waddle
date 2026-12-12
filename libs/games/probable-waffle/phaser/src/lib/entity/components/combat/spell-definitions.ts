@@ -218,7 +218,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound },
-    icon: { key: "factions", frame: "spell_icons/healing_totem.png" },
+    icon: { key: "healing-totem-icon", frame: "__BASE" },
     autocastDefault: false,
     requiresResearch: ResearchType.HealingTotemSpell
   },

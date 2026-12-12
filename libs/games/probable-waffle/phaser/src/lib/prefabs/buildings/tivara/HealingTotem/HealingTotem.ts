@@ -6,6 +6,7 @@ import Phaser from "phaser";
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { setActorData } from "../../../../data/actor-data";
+import { HealingTotemPresentation } from "./healing-totem-presentation";
 /* END-USER-IMPORTS */
 
 export default class HealingTotem extends Phaser.GameObjects.Container {
@@ -22,22 +23,27 @@ export default class HealingTotem extends Phaser.GameObjects.Container {
     this.scaleY = 2;
 
     // totem
-    const totem = scene.add.image(0, 0, "environment_1", "humid/Dark_totem_dark_shadow1.png");
-    totem.scaleX = 0.25;
-    totem.scaleY = 0.25;
-    totem.setOrigin(0.5, 0.8);
+    const totem = scene.add.image(0, 0, "healing-totem");
+    totem.scaleX = 0.5;
+    totem.scaleY = 0.5;
+    totem.setOrigin(0.5, 0.9);
     this.add(totem);
+
+    this.totem = totem;
 
     /* START-USER-CTR-CODE */
     this.setup();
     /* END-USER-CTR-CODE */
   }
 
+  private totem: Phaser.GameObjects.Image;
+
   /* START-USER-CODE */
   override name = ObjectNames.HealingTotem;
 
   private setup() {
     setActorData(this, [], []);
+    new HealingTotemPresentation(this, this.totem);
   }
   /* END-USER-CODE */
 }

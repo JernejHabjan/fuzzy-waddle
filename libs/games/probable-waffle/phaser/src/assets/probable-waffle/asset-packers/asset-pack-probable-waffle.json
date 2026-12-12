@@ -2,6 +2,16 @@
     "section1": {
         "files": [
             {
+                "type": "image",
+                "key": "healing-totem",
+                "url": "assets/probable-waffle/spells/healing-totem.png"
+            },
+            {
+                "type": "image",
+                "key": "healing-totem-icon",
+                "url": "assets/probable-waffle/spells/healing-totem-icon.png"
+            },
+            {
                 "jsonURL": "assets/probable-waffle/sfx/actors/animals.json",
                 "audioURL": [
                     "assets/probable-waffle/sfx/actors/animals.mp3"
