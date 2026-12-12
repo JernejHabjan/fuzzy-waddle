@@ -103,6 +103,8 @@ jobs:
   tauri_release:
     needs: prepare
     runs-on: windows-latest
+    outputs:
+      release_id: ${{ steps.release.outputs.releaseId }}
     permissions:
       contents: write
     env:
@@ -143,21 +145,30 @@ jobs:
       - name: Build Probable Waffle web host for Tauri
         run: pnpm nx build probable-waffle-desktop --configuration=tauri
 
-      - name: Build installer and publish release
+      - name: Configure updater signing
+        run: node tools/ci/write-tauri-updater-config.mjs
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+
+      - name: Build signed Windows installer and upload to draft release
+        id: release
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/probable-waffle-desktop
           tagName: v__VERSION__
           releaseName: Ashes of the Ancients v__VERSION__
           releaseBody: Desktop release for Ashes of the Ancients v__VERSION__.
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
-          args: --bundles nsis
+          args: --config release-updater.json --bundles nsis
 
   tauri_linux_release:
-    # The Windows job creates the release and tag; upload only after it succeeds.
+    # Upload sequentially so tauri-action can merge both platforms into latest.json.
     needs: [prepare, tauri_release]
     runs-on: ubuntu-latest
     permissions:
@@ -174,7 +185,8 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -204,15 +216,78 @@ jobs:
       - name: Build Probable Waffle web host for Tauri
         run: pnpm nx build probable-waffle-desktop --configuration=tauri
 
-      - name: Build Linux installer and upload to release
+      - name: Configure updater signing
+        run: node tools/ci/write-tauri-updater-config.mjs
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+
+      - name: Build Linux packages and upload to draft release
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/probable-waffle-desktop
-          tagName: v__VERSION__
-          releaseName: Ashes of the Ancients v__VERSION__
-          releaseBody: Desktop release for Ashes of the Ancients v__VERSION__.
-          releaseDraft: false
-          prerelease: false
-          args: --bundles deb
+          releaseId: ${{ needs.tauri_release.outputs.release_id }}
+          releaseBody: Desktop release for Ashes of the Ancients ${{ needs.prepare.outputs.version }}.
+          args: --config release-updater.json --bundles deb,appimage
+
+  publish_desktop_release:
+    needs: [prepare, tauri_release, tauri_linux_release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_ID: ${{ needs.tauri_release.outputs.release_id }}
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Install minisign
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+
+      - name: Verify signed update assets and publish the release
+        shell: bash
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+        run: |
+          release_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          gh api "$release_api" | jq -e --arg sha "$GITHUB_SHA" --arg tag "v$RELEASE_VERSION" '
+            .draft and .target_commitish == $sha and .tag_name == $tag
+          '
+
+          assets="$(gh api "$release_api/assets?per_page=100")"
+          manifest_id="$(jq -er '.[] | select(.name == "latest.json") | .id' <<< "$assets")"
+          test -n "$manifest_id"
+          download_asset() {
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$1"
+          }
+          manifest="$(download_asset "$manifest_id")"
+          jq -e --arg version "$RELEASE_VERSION" '.version == $version' <<< "$manifest"
+
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$work_dir"' EXIT
+          printf '%s' "$AOTA_UPDATER_PUBLIC_KEY" | tr -d '[:space:]' | base64 --decode > "$work_dir/updater.pub"
+          verify_bundle() {
+            local platform="$1" bundle="$2" suffix="$3" url asset_id
+            jq -e --arg platform "$platform" --arg bundle "$bundle" '
+              .platforms[$platform] == .platforms[$platform + "-" + $bundle]
+            ' <<< "$manifest"
+            url="$(jq -er --arg platform "$platform" '.platforms[$platform].url' <<< "$manifest")"
+            asset_id="$(jq -er --arg url "$url" --arg suffix "$suffix" '
+              .[] | select(.url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
+            ' <<< "$assets")"
+            test -n "$asset_id"
+            download_asset "$asset_id" > "$work_dir/bundle"
+            jq -er --arg platform "$platform" '.platforms[$platform].signature' <<< "$manifest" |
+              base64 --decode > "$work_dir/bundle.minisig"
+            minisign -Vm "$work_dir/bundle" -p "$work_dir/updater.pub"
+          }
+          verify_bundle windows-x86_64 nsis -setup.exe
+          verify_bundle linux-x86_64 appimage .AppImage
+
+          # Let GitHub consider release version when runs finish out of order.
+          gh api --silent --method PATCH "$release_api" -F draft=false -f make_latest=legacy
