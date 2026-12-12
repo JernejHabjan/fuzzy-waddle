@@ -6,7 +6,10 @@ if (!publicKey || !process.env.TAURI_SIGNING_PRIVATE_KEY?.trim()) {
 }
 
 const config = {
-  bundle: { createUpdaterArtifacts: true },
+  bundle: {
+    createUpdaterArtifacts: true,
+    linux: { appimage: { bundleMediaFramework: true } }
+  },
   plugins: {
     updater: {
       pubkey: publicKey,

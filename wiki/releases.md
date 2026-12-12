@@ -36,7 +36,7 @@ After a PR with a new version is merged into `main`:
 - GitHub Actions verifies version sync again
 - GitHub Actions builds the signed Windows NSIS installer and uploads it to a draft GitHub release
 - GitHub Actions adds the signed Linux AppImage and the Debian package to the draft
-- GitHub Actions checks that `latest.json` contains signed update entries for both platforms, then publishes the release and tag `vX.Y.Z`
+- GitHub Actions verifies the uploaded Windows installer and Linux AppImage against the signatures in `latest.json` and the configured public key, then publishes the release and tag `vX.Y.Z`
 
 The `main` release workflow does not modify version files or commit back to the repository. The merged commit must already contain the final version.
 
@@ -50,8 +50,8 @@ Before the first release with in-app updates, generate a signing key pair with
 - Set `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as a secret if the private key has a password.
 
 Keep a secure backup of the private key and password. Installed apps trust the public key embedded at build time, so
-future releases need the same signing key to update those installations. The release fails if signing credentials
-are missing or if the updater manifest lacks either platform.
+future releases need the same signing key to update those installations. The release requires valid update signatures
+for both platforms.
 
 ## Source Of Truth
 

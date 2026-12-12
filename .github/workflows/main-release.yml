@@ -185,7 +185,8 @@ jobs:
       - name: Install Linux build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -243,17 +244,50 @@ jobs:
       RELEASE_ID: ${{ needs.tauri_release.outputs.release_id }}
       RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
     steps:
-      - name: Verify the updater manifest and publish the release
-        shell: bash
+      - name: Install minisign
         run: |
-          assets_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets"
-          manifest_id="$(gh api "$assets_api" --jq '.[] | select(.name == "latest.json") | .id')"
+          sudo apt-get update
+          sudo apt-get install -y minisign
+
+      - name: Verify signed update assets and publish the release
+        shell: bash
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+        run: |
+          release_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          gh api "$release_api" | jq -e --arg sha "$GITHUB_SHA" --arg tag "v$RELEASE_VERSION" '
+            .draft and .target_commitish == $sha and .tag_name == $tag
+          '
+
+          assets="$(gh api "$release_api/assets?per_page=100")"
+          manifest_id="$(jq -er '.[] | select(.name == "latest.json") | .id' <<< "$assets")"
           test -n "$manifest_id"
-          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$manifest_id" |
-            jq -e --arg version "$RELEASE_VERSION" '
-              .version == $version and
-              ([.platforms["windows-x86_64"], .platforms["linux-x86_64"]] |
-                all(.signature != null and .signature != "" and (.url | startswith("https://"))))
-            '
-          gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
-            -F draft=false -f make_latest=true
+          download_asset() {
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$1"
+          }
+          manifest="$(download_asset "$manifest_id")"
+          jq -e --arg version "$RELEASE_VERSION" '.version == $version' <<< "$manifest"
+
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$work_dir"' EXIT
+          printf '%s' "$AOTA_UPDATER_PUBLIC_KEY" | tr -d '[:space:]' | base64 --decode > "$work_dir/updater.pub"
+          verify_bundle() {
+            local platform="$1" bundle="$2" suffix="$3" url asset_id
+            jq -e --arg platform "$platform" --arg bundle "$bundle" '
+              .platforms[$platform] == .platforms[$platform + "-" + $bundle]
+            ' <<< "$manifest"
+            url="$(jq -er --arg platform "$platform" '.platforms[$platform].url' <<< "$manifest")"
+            asset_id="$(jq -er --arg url "$url" --arg suffix "$suffix" '
+              .[] | select(.url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
+            ' <<< "$assets")"
+            test -n "$asset_id"
+            download_asset "$asset_id" > "$work_dir/bundle"
+            jq -er --arg platform "$platform" '.platforms[$platform].signature' <<< "$manifest" |
+              base64 --decode > "$work_dir/bundle.minisig"
+            minisign -Vm "$work_dir/bundle" -p "$work_dir/updater.pub"
+          }
+          verify_bundle windows-x86_64 nsis -setup.exe
+          verify_bundle linux-x86_64 appimage .AppImage
+
+          # Let GitHub consider release version when runs finish out of order.
+          gh api --silent --method PATCH "$release_api" -F draft=false -f make_latest=legacy
