@@ -23,10 +23,10 @@ export default class HealingTotem extends Phaser.GameObjects.Container {
     this.scaleY = 2;
 
     // totem
-    const totem = scene.add.image(0, 0, "healing-totem");
-    totem.scaleX = 0.5;
-    totem.scaleY = 0.5;
-    totem.setOrigin(0.5, 0.9);
+    const totem = scene.add.image(0, 0, "environment_1", "humid/Dark_totem_dark_shadow1.png");
+    totem.scaleX = 0.25;
+    totem.scaleY = 0.25;
+    totem.setOrigin(0.5, 0.8);
     this.add(totem);
 
     this.totem = totem;

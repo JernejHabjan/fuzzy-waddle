@@ -21,8 +21,9 @@ export const healingTotemDefinition = {
       name: "Healing Totem",
       description: "A mystical totem that heals nearby allies",
       smallImage: {
-        key: "healing-totem-icon",
-        frame: "__BASE"
+        key: "factions",
+        frame: "spell_icons/healing_totem.png",
+        origin: { x: 0.5, y: 0.6 }
       }
     },
     health: {

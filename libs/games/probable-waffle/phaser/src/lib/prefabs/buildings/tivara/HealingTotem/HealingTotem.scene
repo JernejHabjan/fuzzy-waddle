@@ -29,11 +29,12 @@
                     "label": "totem",
                     "scope": "CLASS",
                     "texture": {
-                        "key": "healing-totem"
+                        "key": "environment_1",
+                        "frame": "humid/Dark_totem_dark_shadow1.png"
                     },
-                    "scaleX": 0.5,
-                    "scaleY": 0.5,
-                    "originY": 0.9
+                    "scaleX": 0.25,
+                    "scaleY": 0.25,
+                    "originY": 0.8
                 }
             ]
         }
