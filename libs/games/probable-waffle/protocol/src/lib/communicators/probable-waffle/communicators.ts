@@ -202,6 +202,8 @@ export type ProbableWafflePlayerDataChangeEventProperty =
  * so adapters, persistence, and callers remain compatible.
  */
 export interface ProbableWafflePlayerDataChangeEvent extends ProbableWaffleCommunicatorEvent {
+  /** Server-only state sent to a newly admitted player who could not receive prior lobby updates. */
+  joinSnapshot?: ProbableWaffleGameInstanceData;
   /**
    * property value carried by {@link ProbableWafflePlayerDataChangeEvent}. Its declared type is the
    * compatibility boundary for producers, validators, and consumers; do not replace it with a broader inferred

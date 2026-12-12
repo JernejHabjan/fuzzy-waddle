@@ -8,6 +8,10 @@ import { gameInstanceClientServiceStub } from "../../../communicators/game-insta
 import { FormsModule } from "@angular/forms";
 
 import { LobbyComponent } from "../../lobby/lobby.component";
+import {
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleGameInstanceVisibility
+} from "@fuzzy-waddle/probable-waffle-protocol";
 
 @Component({ selector: "probable-waffle-host", template: "", standalone: true, imports: [] })
 export class HostTestingComponent {}
@@ -38,5 +42,30 @@ describe("HostComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("allows observers by default and passes the host's unchecked choice when creating the lobby", async () => {
+    const create = jest.spyOn(gameInstanceClientServiceStub, "createGameInstance");
+    try {
+      await fixture.whenStable();
+      const form: HTMLElement = fixture.nativeElement;
+      const checkbox = form.querySelector<HTMLInputElement>("#allowObservers")!;
+      expect(checkbox.checked).toBe(true);
+
+      checkbox.click();
+      component["gameModeLobby"].lobbyName = "Test lobby";
+      fixture.detectChanges();
+      form.querySelector<HTMLButtonElement>("button")!.click();
+      await fixture.whenStable();
+
+      expect(create).toHaveBeenCalledWith(
+        "Test lobby",
+        ProbableWaffleGameInstanceVisibility.Public,
+        ProbableWaffleGameInstanceType.SelfHosted,
+        { allowObservers: false }
+      );
+    } finally {
+      create.mockRestore();
+    }
   });
 });

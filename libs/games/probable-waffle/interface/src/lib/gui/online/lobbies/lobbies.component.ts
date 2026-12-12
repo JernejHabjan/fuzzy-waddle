@@ -55,7 +55,9 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   protected get joinActionMessage(): string {
     if (!this.selectedRoom) return "Select a lobby to see how you can join it.";
     if (this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.NotStarted) {
-      return "This game has already started. You can still join it as a spectator.";
+      return this.canAddSelfAsSpectator()
+        ? "This game has already started. You can still join it as a spectator."
+        : "This game has already started.";
     }
     if (!this.selectedRoom.players.some(this.isNetworkOpenPlayer)) {
       return "No multiplayer slots are open in this lobby. Ask the host to open a player slot.";
@@ -66,6 +68,7 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   protected canAddSelfAsSpectator(): boolean {
     return (
       !!this.selectedRoom &&
+      this.selectedRoom.gameInstanceMetadataData.allowObservers !== false &&
       this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.Stopped &&
       this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.ToScoreScreen
     );
@@ -89,6 +92,7 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   }
 
   protected async addSelfAsSpectator() {
+    if (!this.canAddSelfAsSpectator()) return;
     if (!this.selectedRoom?.gameInstanceMetadataData?.gameInstanceId) return;
     try {
       await this.gameInstanceClientService.joinGameInstanceAsSpectator(
