@@ -1,18 +1,17 @@
-import Phaser from "phaser";
-import { Input } from "phaser";
+import Phaser, { type Input } from "phaser";
 import { CursorHandler, CursorType } from "./cursor.handler";
 import { Subscription } from "rxjs";
 import { getSceneExternalComponent } from "../../world/services/scene-component-helpers";
 import { GameOptionsService } from "../../core/game-options.service";
 import { GameSettings } from "../../core/gameSettings";
-import { applyPointerLockPatch } from "./pointer-lock-patch";
 
 export class LockedCursorHandler {
   private lockToScreen: boolean;
   private readonly input: Input.InputPlugin;
 
   private customCursor: Phaser.GameObjects.Image | null = null;
-  private cursorPosition = { x: 0, y: 0 };
+  private mouseTarget: HTMLElement | null = null;
+  private worldCamera?: Phaser.Cameras.Scene2D.Camera;
   private optionsChangedSubscription?: Subscription;
   private currentCursorType: CursorType = CursorType.Default;
   private readonly assetsKey = "cursors";
@@ -35,35 +34,34 @@ export class LockedCursorHandler {
       this.setupListeners();
     } else {
       this.removeListeners();
-      if (this.input.mouse?.locked) {
-        this.input.mouse.releasePointerLock();
-      }
+      this.destroyCustomCursor();
+      LockedCursorHandler.releasePointerLock(this.input);
     }
   }
 
-  /**
-   * https://phaser.io/examples/v3/view/input/mouse/pointer-lock
-   * https://web.dev/articles/pointerlock-intro
-   */
+  /** The cursor is drawn in the HUD, but its world point belongs to the map camera. */
+  setWorldCamera(camera: Phaser.Cameras.Scene2D.Camera) {
+    this.worldCamera = camera;
+  }
+
   private setupListeners() {
     if (!this.lockToScreen) return;
     if (!this.input.keyboard || !this.input.mouse) return;
+    this.mouseTarget = this.input.mouse.target;
+    this.mouseTarget?.addEventListener("mousemove", this.onLockedMouseMove, true);
     this.input.on("pointerdown", this.onPointerDown, this);
-    this.input.on("pointermove", this.onPointerMove, this);
     this.input.manager.events.on("pointerlockchange", this.pointerLockChangeHandler, this);
-    this.input.keyboard.on("keydown_ESC", this.onEscKeyDown, this);
+    this.input.keyboard.on("keydown-ESC", this.onEscKeyDown, this);
   }
 
   private removeListeners() {
+    this.mouseTarget?.removeEventListener("mousemove", this.onLockedMouseMove, true);
+    this.mouseTarget = null;
     this.input.off("pointerdown", this.onPointerDown, this);
-    this.input.off("pointermove", this.onPointerMove, this);
     this.input.manager.events.off("pointerlockchange", this.pointerLockChangeHandler, this);
-    this.input.keyboard?.off("keydown_ESC", this.onEscKeyDown, this);
+    this.input.keyboard?.off("keydown-ESC", this.onEscKeyDown, this);
   }
 
-  /**
-   * On Esc, release pointer lock (browsers handle this automatically, but you can also use Q)
-   */
   private onEscKeyDown() {
     LockedCursorHandler.releasePointerLock(this.input);
   }
@@ -73,38 +71,27 @@ export class LockedCursorHandler {
    */
   private onPointerDown() {
     if (!this.input.mouse || this.input.mouse.locked) return;
-    // Apply Phaser pointer lock patch
-    // This fixes pointer position updates when pointer lock is active
-    // See: libs/games/probable-waffle/phaser/src/lib/player/human-controller/pointer-lock-patch.ts
-    applyPointerLockPatch();
     this.input.mouse.requestPointerLock();
   }
 
   /**
-   * Handle pointer movement while the mouse is locked
-   * This updates the custom cursor position based on pointer movement deltas
-   *
-   * Note: Phaser's pointer position is automatically updated via the patched Pointer.move() method
-   * (see libs/games/probable-waffle/phaser/src/lib/player/human-controller/pointer-lock-patch.ts)
-   * We only need to update the visual cursor position here
+   * Phaser 4.3 preserves the assigned pointer position during lock. Set it in
+   * DOM capture so Phaser's hit tests see it before any scene pointer events.
    */
-  private onPointerMove(pointer: Phaser.Input.Pointer) {
-    if (!this.input.mouse?.locked || !this.customCursor) return;
+  private readonly onLockedMouseMove = (event: MouseEvent) => {
+    const pointer = this.input.manager.mousePointer;
+    if (!pointer?.locked || event.defaultPrevented) return;
 
-    // Update cursor position using movement deltas
-    this.cursorPosition.x += pointer.movementX;
-    this.cursorPosition.y += pointer.movementY;
-
-    // Clamp cursor position to screen bounds
-    const gameWidth = this.scene.scale.width;
-    const gameHeight = this.scene.scale.height;
-
-    this.cursorPosition.x = Phaser.Math.Clamp(this.cursorPosition.x, 0, gameWidth);
-    this.cursorPosition.y = Phaser.Math.Clamp(this.cursorPosition.y, 0, gameHeight);
-
-    // Update the visual cursor position
-    this.customCursor.setPosition(this.cursorPosition.x, this.cursorPosition.y);
-  }
+    const { displayScale, width, height } = this.scene.scale;
+    const movementFactor = pointer.smoothFactor || 1;
+    const dx = (event.movementX || 0) * displayScale.x * movementFactor;
+    const dy = (event.movementY || 0) * displayScale.y * movementFactor;
+    pointer.prevPosition.set(pointer.x, pointer.y);
+    pointer.x = Phaser.Math.Clamp(pointer.x + dx, 0, width);
+    pointer.y = Phaser.Math.Clamp(pointer.y + dy, 0, height);
+    pointer.updateWorldPoint(this.worldCamera ?? this.scene.cameras.main);
+    this.customCursor?.setPosition(pointer.x, pointer.y);
+  };
 
   private getTextureKeyForCursorType(cursorType: CursorType): string {
     return `${this.cursorHandler.cursors[cursorType]}.png`;
@@ -115,7 +102,7 @@ export class LockedCursorHandler {
    * Updates the custom cursor image to match the new cursor type
    */
   onCursorChanged() {
-    if (!this.input.mouse?.locked) return;
+    if (!this.lockToScreen || !this.input.mouse?.locked) return;
     const newCursorType = this.cursorHandler.getCurrentCursorType();
     if (newCursorType !== this.currentCursorType) {
       this.currentCursorType = newCursorType;
@@ -130,9 +117,10 @@ export class LockedCursorHandler {
     const pointerIsLocked = this.input.mouse?.locked;
 
     if (pointerIsLocked) {
-      this.createCustomCursor(); // Create the custom cursor when pointer is locked
+      this.currentCursorType = this.cursorHandler.getCurrentCursorType();
+      this.createCustomCursor();
     } else {
-      this.destroyCustomCursor(); // Destroy the custom cursor when pointer is unlocked
+      this.destroyCustomCursor();
     }
   }
 
@@ -143,17 +131,12 @@ export class LockedCursorHandler {
   }
 
   private createCustomCursor() {
-    if (!this.cursorHandler) return;
-    this.destroyCustomCursor(); // Ensure we don't create multiple cursors
-
-    // Initialize cursor position to current pointer position
-    const pointerX = this.input.activePointer.x;
-    const pointerY = this.input.activePointer.y;
-    this.cursorPosition = { x: pointerX, y: pointerY };
-
+    this.destroyCustomCursor();
+    const pointer = this.input.manager.mousePointer;
+    if (!pointer) return;
     this.customCursor = this.scene.add.image(
-      this.cursorPosition.x,
-      this.cursorPosition.y,
+      pointer.x,
+      pointer.y,
       this.assetsKey,
       this.getTextureKeyForCursorType(this.currentCursorType)
     );
@@ -175,6 +158,7 @@ export class LockedCursorHandler {
   destroy() {
     this.destroyCustomCursor();
     this.removeListeners();
+    if (this.lockToScreen) LockedCursorHandler.releasePointerLock(this.input);
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.optionsChangedSubscription?.unsubscribe();
   }
