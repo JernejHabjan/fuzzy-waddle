@@ -3,6 +3,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { applyTerrainSceneryOnPlacement } from "../../../terrain-scenery-placement";
 /* END-USER-IMPORTS */
 
@@ -16,6 +17,7 @@ export default class LeaflessTree extends Phaser.GameObjects.Image {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.LeaflessTree;
   /* END-USER-CODE */
 }
 

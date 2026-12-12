@@ -1972,9 +1972,6 @@
                 "y"
             ],
             "label": "treeTrunk_2",
-            "components": [
-                "EditorDecoration"
-            ],
             "x": 1072,
             "y": 992
         },
@@ -2082,20 +2079,11 @@
             "id": "7ccd386a-a62f-453c-9af7-9082290efbfd",
             "unlock": [
                 "x",
-                "y",
-                "scaleX",
-                "scaleY",
-                "originY"
+                "y"
             ],
             "label": "tree7_1",
-            "components": [
-                "EditorDecoration"
-            ],
             "x": 1256,
-            "y": 928,
-            "scaleX": 1,
-            "scaleY": 1,
-            "originY": 0.5
+            "y": 928
         },
         {
             "type": "Image",

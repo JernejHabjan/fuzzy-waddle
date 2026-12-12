@@ -136,17 +136,6 @@
             ],
             "constraints": [],
             "constraintsCondition": "all"
-        },
-        {
-            "name": "EditorDecoration",
-            "displayName": "Decoration",
-            "objectDisplayFormat": "",
-            "baseClass": "",
-            "gameObjectType": "Phaser.GameObjects.GameObject",
-            "generateGameObjectField": false,
-            "properties": [],
-            "constraints": [],
-            "constraintsCondition": "all"
         }
     ],
     "meta": {

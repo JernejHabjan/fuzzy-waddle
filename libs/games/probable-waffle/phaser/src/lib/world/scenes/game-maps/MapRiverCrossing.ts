@@ -43,7 +43,6 @@ import LeaflessTree from "../../../prefabs/outside/foliage/trees/large/LeaflessT
 import FallenTree from "../../../prefabs/outside/foliage/tree_trunks/FallenTree";
 import RockPiles6 from "../../../prefabs/outside/nature/rock_piles/RockPiles6";
 import RockPiles1 from "../../../prefabs/outside/nature/rock_piles/RockPiles1";
-import EditorDecoration from "../editor-components/EditorDecoration";
 import RampStoneTopRight from "../../../prefabs/outside/nature/ramp/stone/RampStoneTopRight";
 import RockPiles5 from "../../../prefabs/outside/nature/rock_piles/RockPiles5";
 import RockPiles2 from "../../../prefabs/outside/nature/rock_piles/RockPiles2";
@@ -870,9 +869,6 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // tree7_1
     const tree7_1 = new Tree7(this, 1256, 928);
     this.add.existing(tree7_1);
-    tree7_1.scaleX = 1;
-    tree7_1.scaleY = 1;
-    tree7_1.setOrigin(0.5, 0.5);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");
@@ -2358,12 +2354,6 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // spikeTrap_6 (components)
     const spikeTrap_6EditorOwner = new EditorOwner(spikeTrap_6);
     spikeTrap_6EditorOwner.owner_id = "2";
-
-    // treeTrunk_2 (components)
-    new EditorDecoration(treeTrunk_2);
-
-    // tree7_1 (components)
-    new EditorDecoration(tree7_1);
 
     this.tilemap = tilemap;
 

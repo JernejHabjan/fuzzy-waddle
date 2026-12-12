@@ -42,11 +42,15 @@ import { generalWarriorDefinition } from "../characters/general/general-warrior/
 import { wolfDefinition } from "../animals/wolf/wolf.definition";
 import { stagDefinition } from "../animals/stag/stag.definition";
 import { boarDefinition } from "../animals/boar/boar.definition";
+import { bushDryDefinition } from "../outside/foliage/bushes/bush-dry.definition";
+import { fallenTreeDefinition } from "../outside/foliage/tree_trunks/fallen-tree.definition";
+import { leaflessTreeDefinition } from "../outside/foliage/trees/large/leafless-tree.definition";
 import { tree1Definition } from "../outside/foliage/trees/resources/tree1.definition";
 import { tree4Definition } from "../outside/foliage/trees/resources/tree4.definition";
 import { tree5Definition } from "../outside/foliage/trees/resources/tree5.definition";
 import { tree6Definition } from "../outside/foliage/trees/resources/tree6.definition";
 import { tree7Definition } from "../outside/foliage/trees/resources/tree7.definition";
+import { tree8Definition } from "../outside/foliage/trees/resources/tree8.definition";
 import { tree9Definition } from "../outside/foliage/trees/resources/tree9.definition";
 import { tree10Definition } from "../outside/foliage/trees/resources/tree10.definition";
 import { tree11Definition } from "../outside/foliage/trees/resources/tree11.definition";
@@ -321,6 +325,7 @@ export const pwActorDefinitions: {
   BlockStoneWater4: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.5),
   BlockStoneWater5: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.5),
   BlockStoneWater6: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.5),
+  BushDry: bushDryDefinition,
   ChimneyLarge: createBasicActorDefinition(0x95a083, true, 32, 48, 0.5, 0.833333),
   ChimneyShort: createBasicActorDefinition(0x95a083, true, 32, 32, 0.5, 0.75),
   ChristmasTree: createBasicActorDefinition(0xc6c209, true, 64, 128, 0.5, 0.8475971974696084),
@@ -344,6 +349,7 @@ export const pwActorDefinitions: {
   DesertSandstone: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   DoorsLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.7562223169114354),
   DoorsRight: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
+  FallenTree: fallenTreeDefinition,
   FenceBottom: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9565384869491129),
   FenceBottomLeft: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9655744749875858),
   FenceBottomRight: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9508781860291352),
@@ -404,6 +410,7 @@ export const pwActorDefinitions: {
   HollowLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
   HollowRight: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
   HumidWhiteCrystal: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  LeaflessTree: leaflessTreeDefinition,
   LeavesLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   LeavesSmall: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   RampStoneBottomLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
@@ -427,6 +434,7 @@ export const pwActorDefinitions: {
   TallGrass5: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   TallGrass6: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   TallGrass7: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  Tree8: tree8Definition,
   TreeTrunk: createBasicActorDefinition(0xaa865a, false, 64, 32, 0.5, 0.5),
   UndeadLandBones1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   UndeadLandBrokenTree1: createBasicActorDefinition(null, false, 64, 64, 0.4866264377315464, 0.5092758791678353),

@@ -4,6 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { applyTerrainSceneryOnPlacement } from "../../terrain-scenery-placement";
 import { BushRustleComponent } from "./components/bush-rustle.component";
 import { BushComponent } from "./components/bush.component";
@@ -24,6 +25,7 @@ export default class BushDry extends Phaser.GameObjects.Image {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.BushDry;
 
   // Write your code here.
 

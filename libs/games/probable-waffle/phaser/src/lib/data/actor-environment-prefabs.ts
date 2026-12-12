@@ -23,6 +23,7 @@ import BlockStoneWater3 from "../prefabs/outside/nature/block_stone_water/BlockS
 import BlockStoneWater4 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater4";
 import BlockStoneWater5 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater5";
 import BlockStoneWater6 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater6";
+import BushDry from "../prefabs/outside/foliage/bushes/BushDry";
 import ChimneyLarge from "../prefabs/outside/architecture/chimneys/ChimneyLarge";
 import ChimneyShort from "../prefabs/outside/architecture/chimneys/ChimneyShort";
 import ChristmasTree from "../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
@@ -46,6 +47,7 @@ import DesertPalm from "../prefabs/outside/environment/desert/DesertPalm";
 import DesertSandstone from "../prefabs/outside/environment/desert/DesertSandstone";
 import DoorsLeft from "../prefabs/outside/architecture/blocks/DoorsLeft";
 import DoorsRight from "../prefabs/outside/architecture/blocks/DoorsRight";
+import FallenTree from "../prefabs/outside/foliage/tree_trunks/FallenTree";
 import FenceBottom from "../prefabs/outside/architecture/obstruction/FenceBottom";
 import FenceBottomLeft from "../prefabs/outside/architecture/obstruction/FenceBottomLeft";
 import FenceBottomRight from "../prefabs/outside/architecture/obstruction/FenceBottomRight";
@@ -106,6 +108,7 @@ import HollowBottom from "../prefabs/outside/architecture/blocks/HollowBottom";
 import HollowLeft from "../prefabs/outside/architecture/blocks/HollowLeft";
 import HollowRight from "../prefabs/outside/architecture/blocks/HollowRight";
 import HumidWhiteCrystal from "../prefabs/outside/environment/humid/HumidWhiteCrystal";
+import LeaflessTree from "../prefabs/outside/foliage/trees/large/LeaflessTree";
 import LeavesLarge from "../prefabs/outside/foliage/bushes/LeavesLarge";
 import LeavesSmall from "../prefabs/outside/foliage/bushes/LeavesSmall";
 import RampStoneBottomLeft from "../prefabs/outside/nature/ramp/stone/RampStoneBottomLeft";
@@ -129,6 +132,7 @@ import TallGrass4 from "../prefabs/outside/foliage/tall_grass/TallGrass4";
 import TallGrass5 from "../prefabs/outside/foliage/tall_grass/TallGrass5";
 import TallGrass6 from "../prefabs/outside/foliage/tall_grass/TallGrass6";
 import TallGrass7 from "../prefabs/outside/foliage/tall_grass/TallGrass7";
+import Tree8 from "../prefabs/outside/foliage/trees/resources/Tree8";
 import TreeTrunk from "../prefabs/outside/foliage/tree_trunks/TreeTrunk";
 import UndeadLandBones1 from "../prefabs/outside/environment/undead_land/UndeadLandBones1";
 import UndeadLandBrokenTree1 from "../prefabs/outside/environment/undead_land/UndeadLandBrokenTree1";
@@ -168,6 +172,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.BlockStoneWater4]: BlockStoneWater4,
   [ObjectNames.BlockStoneWater5]: BlockStoneWater5,
   [ObjectNames.BlockStoneWater6]: BlockStoneWater6,
+  [ObjectNames.BushDry]: BushDry,
   [ObjectNames.ChimneyLarge]: ChimneyLarge,
   [ObjectNames.ChimneyShort]: ChimneyShort,
   [ObjectNames.ChristmasTree]: ChristmasTree,
@@ -191,6 +196,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.DesertSandstone]: DesertSandstone,
   [ObjectNames.DoorsLeft]: DoorsLeft,
   [ObjectNames.DoorsRight]: DoorsRight,
+  [ObjectNames.FallenTree]: FallenTree,
   [ObjectNames.FenceBottom]: FenceBottom,
   [ObjectNames.FenceBottomLeft]: FenceBottomLeft,
   [ObjectNames.FenceBottomRight]: FenceBottomRight,
@@ -251,6 +257,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.HollowLeft]: HollowLeft,
   [ObjectNames.HollowRight]: HollowRight,
   [ObjectNames.HumidWhiteCrystal]: HumidWhiteCrystal,
+  [ObjectNames.LeaflessTree]: LeaflessTree,
   [ObjectNames.LeavesLarge]: LeavesLarge,
   [ObjectNames.LeavesSmall]: LeavesSmall,
   [ObjectNames.RampStoneBottomLeft]: RampStoneBottomLeft,
@@ -274,6 +281,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.TallGrass5]: TallGrass5,
   [ObjectNames.TallGrass6]: TallGrass6,
   [ObjectNames.TallGrass7]: TallGrass7,
+  [ObjectNames.Tree8]: Tree8,
   [ObjectNames.TreeTrunk]: TreeTrunk,
   [ObjectNames.UndeadLandBones1]: UndeadLandBones1,
   [ObjectNames.UndeadLandBrokenTree1]: UndeadLandBrokenTree1,

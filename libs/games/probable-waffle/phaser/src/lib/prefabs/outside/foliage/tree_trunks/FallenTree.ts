@@ -3,6 +3,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { applyTerrainSceneryOnPlacement } from "../../terrain-scenery-placement";
 /* END-USER-IMPORTS */
 
@@ -20,6 +21,7 @@ export default class FallenTree extends Phaser.GameObjects.Image {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.FallenTree;
   /* END-USER-CODE */
 }
 
