@@ -1,4 +1,4 @@
-import { foliageFlex, foliageRowShift } from "./weather-foliage";
+import { foliageAnchorRow, foliageFlex, foliageRowShift } from "./weather-foliage";
 
 describe("weather foliage", () => {
   it.each([
@@ -19,10 +19,12 @@ describe("weather foliage", () => {
   });
 
   it("moves the crown in either direction and pins every row of the base", () => {
-    expect(foliageRowShift(0, 100, 92, 3, 2)).toBe(6);
-    expect(foliageRowShift(0, 100, 92, -3, 2)).toBe(-6);
+    const anchor = foliageAnchorRow(100, 92);
+    expect(anchor).toBe(foliageAnchorRow(100, 91.8));
+    expect(foliageRowShift(0, anchor, 3, 2)).toBe(6);
+    expect(foliageRowShift(0, anchor, -3, 2)).toBe(-6);
     for (let row = 72; row < 100; row++) {
-      expect(foliageRowShift(row, 100, 92, 3, 2)).toBe(0);
+      expect(foliageRowShift(row, anchor, 3, 2)).toBe(0);
     }
   });
 });

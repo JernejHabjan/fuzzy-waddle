@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { foliageFlex, foliageRowShift } from "./weather-foliage";
+import { foliageAnchorRow, foliageFlex, foliageRowShift } from "./weather-foliage";
 
 type Vegetation = {
   image: Phaser.GameObjects.Image;
@@ -7,6 +7,7 @@ type Vegetation = {
   texture: string;
   phase: number;
   flex: number;
+  anchorRow: number;
   bucket: string;
 };
 
@@ -24,10 +25,10 @@ export class WeatherVegetation {
     if (typeof original.name !== "string" || original.rotated) return;
     const flex = foliageFlex(object.texture.key, original.name);
     if (!flex) return;
-    const originRow = object.displayOriginY - original.y;
-    const texture = `weather-wind/${object.texture.key}/${original.name}/${originRow}`;
+    const anchorRow = foliageAnchorRow(original.cutHeight, object.displayOriginY - original.y);
+    const texture = `weather-wind/${object.texture.key}/${original.name}/${anchorRow}`;
     const bucket = this.bucket(Math.floor(object.x / bucketSize), Math.floor(object.y / bucketSize));
-    const vegetation = { image: object, original, texture, flex, bucket, phase: object.x * 0.008 + object.y * 0.006 };
+    const vegetation = { image: object, original, texture, flex, anchorRow, bucket, phase: object.x * 0.008 + object.y * 0.006 };
     const targets = this.buckets.get(bucket) ?? [];
     targets.push(vegetation);
     this.buckets.set(bucket, targets);
@@ -70,12 +71,12 @@ export class WeatherVegetation {
   }
 
   private restoreFrame({ image, original, texture }: Vegetation): void {
-    if (image.scene && image.texture.key === texture) image.setFrame(original, false, false);
+    if (image.scene && !image.isDestroyed && image.texture.key === texture) image.setFrame(original, false, false);
   }
 
-  private setBend({ image, original, texture, flex }: Vegetation, bend: number): void {
+  private setBend({ image, original, texture, flex, anchorRow }: Vegetation, bend: number): void {
     const textures = image.scene.textures;
-    if (!textures.exists(texture)) this.createFrames(textures, original, texture, image.displayOriginY - original.y, flex);
+    if (!textures.exists(texture)) this.createFrames(textures, original, texture, anchorRow, flex);
     const frame = String(bend);
     if (image.texture.key !== texture || image.frame.name !== frame)
       image.setFrame(textures.getFrame(texture, frame), false, false);
@@ -85,33 +86,47 @@ export class WeatherVegetation {
     textures: Phaser.Textures.TextureManager,
     frame: Phaser.Textures.Frame,
     key: string,
-    originRow: number,
+    anchorRow: number,
     flex: number
   ): void {
     const padding = Math.ceil(bendSteps * flex);
     const width = frame.cutWidth + padding * 2;
     const height = frame.cutHeight;
-    const atlas = textures.createCanvas(key, width * (bendSteps * 2 + 1), height)!;
+    const atlas = textures.createCanvas(key, (width + 1) * (bendSteps * 2 + 1), height)!;
     const source = frame.texture.getSourceImage(frame.name) as CanvasImageSource;
     for (let bend = -bendSteps; bend <= bendSteps; bend++) {
-      const offset = (bend + bendSteps) * width;
+      const offset = (bend + bendSteps) * (width + 1);
       const variant = atlas.add(String(bend), 0, offset, 0, width, height)!;
       // Include a neutral frame so every sway pose has identical quad bounds. Keep the original Y trim.
       variant.setTrim(frame.realWidth, frame.realHeight, frame.x - padding, frame.y, width, height);
       variant.customPivot = frame.customPivot;
       variant.pivotX = frame.pivotX;
       variant.pivotY = frame.pivotY;
-      for (let row = 0; row < height; row++) {
+      const bentRows = bend === 0 ? 0 : anchorRow;
+      for (let row = 0; row < bentRows; row++) {
         atlas.context.drawImage(
           source,
           frame.cutX,
           frame.cutY + row,
           frame.cutWidth,
           1,
-          offset + padding + foliageRowShift(row, height, originRow, bend, flex),
+          offset + padding + foliageRowShift(row, anchorRow, bend, flex),
           row,
           frame.cutWidth,
           1
+        );
+      }
+      if (bentRows < height) {
+        atlas.context.drawImage(
+          source,
+          frame.cutX,
+          frame.cutY + bentRows,
+          frame.cutWidth,
+          height - bentRows,
+          offset + padding,
+          bentRows,
+          frame.cutWidth,
+          height - bentRows
         );
       }
     }

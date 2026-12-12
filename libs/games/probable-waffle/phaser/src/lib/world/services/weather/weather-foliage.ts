@@ -12,9 +12,13 @@ export function foliageFlex(texture: string, frame: string): number {
   return 0;
 }
 
-/** Shift rows horizontally, leaving the grounded portion of the visible frame byte-for-byte unchanged. */
-export function foliageRowShift(row: number, height: number, originRow: number, bend: number, flex: number): number {
-  const anchor = Math.max(1, Math.min(originRow, height * 0.72));
+/** Resolve the first fixed row in trimmed frame coordinates. Leave the bottom of the art rigid. */
+export function foliageAnchorRow(height: number, originRow: number): number {
+  return Math.max(1, Math.round(Math.min(originRow, height * 0.72)));
+}
+
+/** Shift rows horizontally while the grounded portion of the frame stays fixed. */
+export function foliageRowShift(row: number, anchor: number, bend: number, flex: number): number {
   const weight = Math.max(0, 1 - row / anchor) ** 1.6;
   return Math.round(bend * flex * weight);
 }

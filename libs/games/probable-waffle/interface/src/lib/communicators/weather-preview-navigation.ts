@@ -16,6 +16,7 @@ export function navigateWithWeatherPreview(
       return router.navigate(commands, {
         ...extras,
         queryParams: {
+          ...extras?.queryParams,
           ...(preview ? { weatherPreview: preview } : {}),
           ...(showZones ? { weatherZones: params.get("weatherZones") ?? "" } : {})
         }
