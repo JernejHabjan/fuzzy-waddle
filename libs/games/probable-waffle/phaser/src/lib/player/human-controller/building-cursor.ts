@@ -52,6 +52,8 @@ import {
   isConstructionFootprintValidForRule,
   isConstructionTileEligibleForRule
 } from "../../entity/components/construction/construction-placement-validator";
+import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
 const Vector2 = Phaser.Math.Vector2;
 type Vector2 = Phaser.Math.Vector2;
 
@@ -484,9 +486,12 @@ export class BuildingCursor {
 
     // 3. Check for collisions with other actors. Owned mobile actors can be
     // ignored here because placement will order them to move before commit.
+    // Enemy concealed traps are also ignored so cursor sweeping never reveals them.
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
     const objectsToIgnore = new Set<GameObjects.GameObject>(ignoreGameObjects);
     const children = this.actorIndex.getAllIdActors().filter((c) => {
       if (objectsToIgnore.has(c)) return false;
+      if (isActorConcealedFromPlayer(c, currentPlayerNumber)) return false;
       if (canActorsCoexistOnConstructionTile(placingObjectName, c.name)) return false;
 
       const tilesUnderChild = getTileCoordsUnderObject(this.tileMapComponent!.tilemap, c);
