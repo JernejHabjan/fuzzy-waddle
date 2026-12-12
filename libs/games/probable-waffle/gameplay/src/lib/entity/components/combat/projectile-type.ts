@@ -11,6 +11,7 @@ export enum ProjectileType {
   SnowstormProjectile = "snowstormProjectile",
   FireArrowProjectile = "fireArrowProjectile",
   CatapultRockProjectile = "catapultRockProjectile",
+  HeavyCatapultRockProjectile = "heavyCatapultRockProjectile",
   BallistaBoltProjectile = "ballistaBoltProjectile",
   CannonBallProjectile = "cannonBallProjectile",
   StinkFishProjectile = "stinkFishProjectile"

@@ -24,18 +24,17 @@
             "scaleY": 2,
             "list": [
                 {
-                    "prefabId": "2475b77a-58b3-4f6b-87cc-b2502d73ad2d",
+                    "type": "Image",
                     "id": "96a92624-cba8-4df2-9bb4-7e9c9781657a",
-                    "unlock": [
-                        "x",
-                        "y",
-                        "visible"
-                    ],
-                    "label": "olivalCursor",
+                    "label": "totem",
                     "scope": "CLASS",
-                    "x": 0,
-                    "y": 0,
-                    "visible": true
+                    "texture": {
+                        "key": "environment_1",
+                        "frame": "humid/Dark_totem_dark_shadow1.png"
+                    },
+                    "scaleX": 0.25,
+                    "scaleY": 0.25,
+                    "originY": 0.8
                 }
             ]
         }
