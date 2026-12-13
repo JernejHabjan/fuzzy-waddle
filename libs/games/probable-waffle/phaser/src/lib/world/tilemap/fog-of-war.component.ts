@@ -304,6 +304,14 @@ export class FogOfWarComponent {
     this.needsFullActorScan = true;
   }
 
+  /** Rebind same-ID replacements and apply local visibility before the next render. */
+  public refreshAfterSnapshot(): void {
+    this.visionTilesCache.clear();
+    this.actorPositionCache.clear();
+    this.markNeedsFullScan();
+    this.updateFogOfWar();
+  }
+
   private registerActors(obj: GameObject): void {
     const idComponent = getActorComponent(obj, IdComponent);
     const resourceSourceComponent = getActorComponent(obj, ResourceSourceComponent);

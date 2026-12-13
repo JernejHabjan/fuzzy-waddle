@@ -224,7 +224,17 @@ export class StateHashService {
     }
 
     const mismatchReason = this.diagnostics.describeDiagnosticsMismatch(localSnapshot.diagnostics, event.diagnostics);
-    const transientMovementDrift = this.diagnostics.isTransientMovementPositionDrift(mismatchReason);
+    const diagnosticsDiff = this.diagnostics.collectDiagnosticsDiffs(localSnapshot.diagnostics, event.diagnostics);
+    const transientMovementDrift =
+      diagnosticsDiff.actorDiffs.length > 0 &&
+      diagnosticsDiff.playerDiffs.length === 0 &&
+      !diagnosticsDiff.researchDiff &&
+      !diagnosticsDiff.campaignMissionDiff &&
+      !diagnosticsDiff.campaignMissionFamilyDiff &&
+      !diagnosticsDiff.randomDiff &&
+      diagnosticsDiff.actorDiffs.every((diff) => this.diagnostics.isTransientMovementPositionDrift(diff))
+        ? this.diagnostics.isTransientMovementPositionDrift(mismatchReason)
+        : null;
     if (transientMovementDrift) {
       if (event.playerNumber !== undefined) {
         this.pendingCorrections.delete(event.playerNumber);
@@ -246,7 +256,6 @@ export class StateHashService {
       return;
     }
 
-    const diagnosticsDiff = this.diagnostics.collectDiagnosticsDiffs(localSnapshot.diagnostics, event.diagnostics);
     if (
       diagnosticsDiff.actorDiffs.length > 0 ||
       diagnosticsDiff.playerDiffs.length > 0 ||
