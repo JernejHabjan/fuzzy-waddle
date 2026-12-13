@@ -650,6 +650,21 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">../sprites/factions/buildings/skaduwee/thin_ice_piranhas_trap/ice_broken.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.5</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>16,8,32,16</rect>
+                <key>scale9Paddings</key>
+                <rect>16,8,32,16</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
             <key type="filename">../sprites/factions/buildings/tivara/ankguard/ankguard-flag/flag-0.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/ankguard/ankguard-flag/flag-1.png</key>
             <struct type="IndividualSpriteSettings">

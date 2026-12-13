@@ -73,10 +73,15 @@ describe("observation AI visibility policy", () => {
         }
       }
     } as unknown as Phaser.Scene;
-    const source = actor(1, captureScene);
+    const source = {
+      active: true,
+      scene: captureScene,
+      getData: (key: string) =>
+        key === ActorDataKey ? new ActorData(new Map([[VisionComponent, { range: 5 }]]), new Map()) : undefined
+    } as unknown as Phaser.GameObjects.GameObject;
     const navigation = { getCenterTileCoordUnderObject: jest.fn(() => ({ x: 0, y: 0 })) };
     const policy = new AiObservationVisibilityPolicy(captureScene, 1, { getOwnedActors: () => [source] }, navigation);
-    expect(policy.mayObserveTile({ x: 0, y: 0 })).toBe(false);
+    expect(policy.mayObserveTile({ x: 0, y: 0 })).toBe(true);
     expect(navigation.getCenterTileCoordUnderObject).toHaveBeenCalledWith(source);
   });
 
@@ -108,9 +113,11 @@ describe("observation AI visibility policy", () => {
     } as unknown as Phaser.GameObjects.GameObject;
     vision = new VisionComponent(source, { range: 5 });
     let contactX = 6;
-    const tiles = jest.spyOn(gameObjectHelper, "getGameObjectCurrentTile").mockImplementation((object) =>
-      object === source ? { x: 0, y: 0 } : object === contact ? { x: contactX, y: 0 } : undefined
-    );
+    const tiles = jest
+      .spyOn(gameObjectHelper, "getGameObjectCurrentTile")
+      .mockImplementation((object) =>
+        object === source ? { x: 0, y: 0 } : object === contact ? { x: contactX, y: 0 } : undefined
+      );
     try {
       const policy = new AiObservationVisibilityPolicy(captureScene, 1, { getOwnedActors: () => [source] });
       expect(policy.mayObserve(contact)).toBe(false);

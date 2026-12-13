@@ -13,6 +13,8 @@ import { getResearchedLevelForActor } from "../../data/actor-level-utils";
 import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
 
 export class RepresentableComponent {
+  static readonly LogicalPositionChangedEvent = "actor-logical-position-changed";
+
   /**
    * Center of the game object relative to the origin of the game object.
    * This is the logical world position of the game object, not the rendered position.
@@ -98,12 +100,16 @@ export class RepresentableComponent {
   }
 
   set logicalWorldTransform(worldPosition: Vector3Simple) {
+    const previous = this._logicalWorldTransform;
     this._logicalWorldTransform = worldPosition;
     this.renderedWorldTransform = {
       x: worldPosition.x,
       y: worldPosition.y - this.getRenderedZOffset(worldPosition) // adjust y by visual z offset
     } satisfies Vector2Simple;
 
+    if (previous?.x !== worldPosition.x || previous?.y !== worldPosition.y) {
+      this.gameObject.emit?.(RepresentableComponent.LogicalPositionChangedEvent, this.gameObject);
+    }
     this.drawDebugBounds();
   }
 

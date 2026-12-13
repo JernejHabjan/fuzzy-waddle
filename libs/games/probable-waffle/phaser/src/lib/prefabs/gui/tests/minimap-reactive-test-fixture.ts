@@ -66,6 +66,8 @@ export function installPhaserColorTestSupport(): () => void {
     ...(originalInput ?? {}),
     Events: {
       POINTER_OVER: "pointerover",
+      POINTER_MOVE: "pointermove",
+      POINTER_OUT: "pointerout",
       POINTER_DOWN: "pointerdown"
     }
   };
@@ -159,6 +161,39 @@ export function createMinimapReactiveFixture(options: {
   let fogMode = options.fogMode ?? FogOfWarMode.PRE_EXPLORED;
   const tileVisibility = new Map<string, "visible" | "explored" | "unexplored">();
   const polygons: Array<ReturnType<typeof createMockPolygon>> = [];
+  const terrainColors = new Map<string, number>();
+  const gridContext = {
+    fillStyle: "",
+    fillRect: jest.fn((x: number, y: number): void => {
+      terrainColors.set(`${x},${y}`, parseInt(gridContext.fillStyle.slice(1), 16));
+    }),
+    clearRect: jest.fn(() => terrainColors.clear())
+  };
+  const upload = jest.fn();
+  const removeTexture = jest.fn();
+  const textureContext = {
+    clearRect: jest.fn(),
+    save: jest.fn(),
+    restore: jest.fn(),
+    setTransform: jest.fn(),
+    drawImage: jest.fn()
+  };
+  const image = Object.assign(new Phaser.Events.EventEmitter(), {
+    setOrigin: jest.fn().mockReturnThis(),
+    setSizeToFrame: jest.fn().mockReturnThis(),
+    setPosition: jest.fn().mockReturnThis(),
+    setVisible: jest.fn().mockReturnThis(),
+    setInteractive: jest.fn(),
+    destroy: jest.fn()
+  });
+  const createCanvas = jest.fn((key: string) => ({
+    key,
+    canvas: { ownerDocument: { createElement: () => ({ getContext: () => gridContext }) } },
+    getContext: () => textureContext,
+    setSize: jest.fn(),
+    refresh: upload,
+    manager: { remove: removeTexture }
+  }));
   const pendingTimers: Array<{ delay: number; callback: () => void; removed: boolean; remove: jest.Mock }> = [];
   const actors: MinimapTestActor[] = [];
 
@@ -223,7 +258,9 @@ export function createMinimapReactiveFixture(options: {
   const hudScene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
     events: hudEvents,
     scale,
+    textures: { createCanvas },
     add: {
+      image: jest.fn(() => image),
       polygon: jest.fn((x: number, y: number, _points: unknown, color: number, alpha = 1) => {
         const poly = createMockPolygon(x, y, color, alpha);
         polygons.push(poly);
@@ -271,6 +308,8 @@ export function createMinimapReactiveFixture(options: {
     return undefined;
   });
 
+  const moveCameraToTileCoordinates = jest.fn();
+  const assignActorActionToTileCoordinates = jest.fn();
   const controller = new MinimapReactiveController({
     minimapWidth: 400,
     smallMinimapWidth: 200,
@@ -279,8 +318,8 @@ export function createMinimapReactiveFixture(options: {
     minimapMargin: 20,
     lastBuildingsThreshold: 3,
     flushDelayMs: options.flushDelayMs ?? 120,
-    moveCameraToTileCoordinates: jest.fn(),
-    assignActorActionToTileCoordinates: jest.fn()
+    moveCameraToTileCoordinates,
+    assignActorActionToTileCoordinates
   });
 
   return {
@@ -331,8 +370,15 @@ export function createMinimapReactiveFixture(options: {
       if (idx >= 0) actors.splice(idx, 1);
       actorUnregistered.emit(actor as unknown as Phaser.GameObjects.GameObject);
     },
-    getTerrainPolygons: () => polygons.slice(0, mapSize * mapSize),
-    getVisibleActorPolygons: () => polygons.slice(mapSize * mapSize).filter((poly) => poly.visible && !poly.destroyed),
+    terrainColors,
+    terrainEdits: gridContext.fillRect,
+    upload,
+    removeTexture,
+    createCanvas,
+    image,
+    moveCameraToTileCoordinates,
+    assignActorActionToTileCoordinates,
+    getVisibleActorPolygons: () => polygons.filter((poly) => poly.visible && !poly.destroyed),
     resetPolygonOpCounts: () => {
       for (const poly of polygons) {
         poly.setPosition.mockClear();

@@ -5,9 +5,8 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorWeatherArea from "../editor-components/EditorWeatherArea";
-import EditorWindSway from "../editor-components/EditorWindSway";
+import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorOwner from "../editor-components/EditorOwner";
 import SkaduweeGranary from "../../../prefabs/buildings/skaduwee/SkaduweeGranary";
 import Wall from "../../../prefabs/buildings/tivara/wall/Wall";
@@ -83,6 +82,12 @@ import SkaduweeMagicianFemale from "../../../prefabs/characters/skaduwee/skaduwe
 import EditorActorLevel from "../editor-components/EditorActorLevel";
 import FenceRightCorner from "../../../prefabs/outside/architecture/obstruction/FenceRightCorner";
 import FenceLeftCorner from "../../../prefabs/outside/architecture/obstruction/FenceLeftCorner";
+import Tree8 from "../../../prefabs/outside/foliage/trees/resources/Tree8";
+import EditorWindSway from "../editor-components/EditorWindSway";
+import LeaflessTree from "../../../prefabs/outside/foliage/trees/large/LeaflessTree";
+import FallenTree from "../../../prefabs/outside/foliage/tree_trunks/FallenTree";
+import RockPiles6 from "../../../prefabs/outside/nature/rock_piles/RockPiles6";
+import RockPiles1 from "../../../prefabs/outside/nature/rock_piles/RockPiles1";
 import ToxicFrog from "../../../prefabs/animals/toxic-frog/ToxicFrog";
 import Wolf from "../../../prefabs/animals/wolf/Wolf";
 import Stag from "../../../prefabs/animals/stag/Stag";
@@ -185,6 +190,7 @@ import StoneGate from "../../../prefabs/buildings/tivara/stone-gate/StoneGate";
 import Moat from "../../../prefabs/buildings/shared/moat/Moat";
 import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge";
 import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
+import ThinIcePiranhasTrap from "../../../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
 /* START-USER-IMPORTS */
 import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
@@ -205,60 +211,36 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     tilemap.addTilesetImage("tiles", "tiles_1");
     tilemap.addTilesetImage("tiles_2", "tiles_2");
 
-    // tilemap_level_1
-    tilemap.createLayer("TileMap_level_1", ["tiles", "tiles_2"], 0, 0);
-
     // snowWeatherArea
-    const snowWeatherArea = this.add.polygon(736, 528, "576 0 1120 272 608 528 160 528 0 384 96 208", 10348799, 0.2);
+    const snowWeatherArea = this.add.polygon(736, 528, "576 0 1120 272 608 528 160 528 0 384 96 208");
     snowWeatherArea.setOrigin(0, 0);
-    const snowWeatherAreaEditorWeatherArea = new EditorWeatherArea(snowWeatherArea);
-    snowWeatherAreaEditorWeatherArea.areaId = "snow";
-    snowWeatherAreaEditorWeatherArea.weather = "blizzard";
-    snowWeatherAreaEditorWeatherArea.windowSeconds = 360;
-    snowWeatherAreaEditorWeatherArea.minimumDurationSeconds = 30;
-    snowWeatherAreaEditorWeatherArea.maximumDurationSeconds = 55;
-    snowWeatherAreaEditorWeatherArea.baselineWeather = "snow";
-    snowWeatherAreaEditorWeatherArea.baselineIntensity = 0.45;
-    snowWeatherAreaEditorWeatherArea.priority = 40;
+    snowWeatherArea.isFilled = true;
+    snowWeatherArea.fillAlpha = 0.2;
 
     // westernGrassWeatherArea
-    const westernGrassWeatherArea = this.add.polygon(-1216, 208, "608 0 992 128 960 336 704 496 288 512 0 304", 3255039, 0.2);
+    const westernGrassWeatherArea = this.add.polygon(-1216, 208, "608 0 992 128 960 336 704 496 288 512 0 304");
     westernGrassWeatherArea.setOrigin(0, 0);
-    const westernGrassWeatherAreaEditorWeatherArea = new EditorWeatherArea(westernGrassWeatherArea);
-    westernGrassWeatherAreaEditorWeatherArea.areaId = "western-grass";
-    westernGrassWeatherAreaEditorWeatherArea.weather = "rain";
-    westernGrassWeatherAreaEditorWeatherArea.windowSeconds = 300;
-    westernGrassWeatherAreaEditorWeatherArea.minimumDurationSeconds = 50;
-    westernGrassWeatherAreaEditorWeatherArea.maximumDurationSeconds = 90;
-    westernGrassWeatherAreaEditorWeatherArea.baselineWeather = "none";
-    westernGrassWeatherAreaEditorWeatherArea.baselineIntensity = 0;
-    westernGrassWeatherAreaEditorWeatherArea.priority = 30;
+    westernGrassWeatherArea.isFilled = true;
+    westernGrassWeatherArea.fillAlpha = 0.2;
 
     // southernGrassWeatherArea
-    const southernGrassWeatherArea = this.add.polygon(-512, 1024, "320 0 928 48 1344 128 1344 288 608 656 0 352 0 128", 11560703, 0.2);
+    const southernGrassWeatherArea = this.add.polygon(-512, 1024, "320 0 928 48 1344 128 1344 288 608 656 0 352 0 128");
     southernGrassWeatherArea.setOrigin(0, 0);
-    const southernGrassWeatherAreaEditorWeatherArea = new EditorWeatherArea(southernGrassWeatherArea);
-    southernGrassWeatherAreaEditorWeatherArea.areaId = "southern-grass";
-    southernGrassWeatherAreaEditorWeatherArea.weather = "rain";
-    southernGrassWeatherAreaEditorWeatherArea.windowSeconds = 300;
-    southernGrassWeatherAreaEditorWeatherArea.minimumDurationSeconds = 50;
-    southernGrassWeatherAreaEditorWeatherArea.maximumDurationSeconds = 90;
-    southernGrassWeatherAreaEditorWeatherArea.baselineWeather = "none";
-    southernGrassWeatherAreaEditorWeatherArea.baselineIntensity = 0;
-    southernGrassWeatherAreaEditorWeatherArea.priority = 20;
+    southernGrassWeatherArea.isFilled = true;
+    southernGrassWeatherArea.fillAlpha = 0.2;
 
     // dunesWeatherArea
-    const dunesWeatherArea = this.add.polygon(-960, -112, "992 0 1472 240 1184 448 1728 688 1760 928 1280 1136 832 1168 416 1184 0 1008 256 784 608 640 320 336", 16762716, 0.2);
+    const dunesWeatherArea = this.add.polygon(
+      -960,
+      -112,
+      "992 0 1472 240 1184 448 1728 688 1760 928 1280 1136 832 1168 416 1184 0 1008 256 784 608 640 320 336"
+    );
     dunesWeatherArea.setOrigin(0, 0);
-    const dunesWeatherAreaEditorWeatherArea = new EditorWeatherArea(dunesWeatherArea);
-    dunesWeatherAreaEditorWeatherArea.areaId = "dunes";
-    dunesWeatherAreaEditorWeatherArea.weather = "sandstorm";
-    dunesWeatherAreaEditorWeatherArea.windowSeconds = 420;
-    dunesWeatherAreaEditorWeatherArea.minimumDurationSeconds = 35;
-    dunesWeatherAreaEditorWeatherArea.maximumDurationSeconds = 60;
-    dunesWeatherAreaEditorWeatherArea.baselineWeather = "sandstorm";
-    dunesWeatherAreaEditorWeatherArea.baselineIntensity = 0.07;
-    dunesWeatherAreaEditorWeatherArea.priority = 10;
+    dunesWeatherArea.isFilled = true;
+    dunesWeatherArea.fillAlpha = 0.2;
+
+    // tilemap_level_1
+    tilemap.createLayer("TileMap_level_1", ["tiles", "tiles_2"], 0, 0);
 
     // spawn
     const spawn = new Spawn(this, 96, 608);
@@ -884,47 +866,57 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceLeft_1 = new FenceLeftCorner(this, -296, 1248);
     this.add.existing(fenceLeft_1);
 
-    // foliage_trees_resources_tree8_snow_png
-    const snowWindTree0 = this.add.image(1120, 968, "outside", "foliage/trees/resources/tree8_snow.png");
-    new EditorWindSway(snowWindTree0);
+    // tree8
+    const tree8 = new Tree8(this, 1120, 968);
+    this.add.existing(tree8);
 
-    // foliage_trees_large_no_leaves_snow_png
-    const snowWindTree1 = this.add.image(1296, 904, "outside", "foliage/trees/large/no_leaves_snow.png");
-    new EditorWindSway(snowWindTree1);
+    // leaflessTree
+    const leaflessTree = new LeaflessTree(this, 1296, 904);
+    this.add.existing(leaflessTree);
 
-    // foliage_tree_trunks_tree_trunk_snow_png_1
-    this.add.image(1072, 992, "outside", "foliage/tree_trunks/tree_trunk_snow.png");
+    // treeTrunk_2
+    const treeTrunk_2 = new TreeTrunk(this, 1072, 992);
+    this.add.existing(treeTrunk_2);
 
-    // foliage_tree_trunks_tree_fallen_snow_png
-    this.add.image(1208, 936, "outside", "foliage/tree_trunks/tree_fallen_snow.png");
+    // fallenTree
+    const fallenTree = new FallenTree(this, 1208, 936);
+    this.add.existing(fallenTree);
 
-    // nature_rock_piles_6_snow_png
-    this.add.image(1088, 1040, "outside", "nature/rock_piles/6_snow.png");
+    // rockPiles6
+    const rockPiles6 = new RockPiles6(this, 1088, 1040);
+    this.add.existing(rockPiles6);
 
-    // nature_rock_piles_1_snow_covered_png
-    this.add.image(1176, 992, "outside", "nature/rock_piles/1_snow_covered.png");
+    // rockPiles1
+    const rockPiles1 = new RockPiles1(this, 1176, 992);
+    this.add.existing(rockPiles1);
 
-    // nature_rock_piles_1_snow_png
-    this.add.image(1128, 1016, "outside", "nature/rock_piles/1_snow.png");
+    // rockPiles1_1
+    const rockPiles1_1 = new RockPiles1(this, 1128, 1016);
+    this.add.existing(rockPiles1_1);
 
-    // nature_rock_piles_2_snow_png
-    this.add.image(1064, 1024, "outside", "nature/rock_piles/2_snow.png");
+    // rockPiles2_1
+    const rockPiles2_1 = new RockPiles2(this, 1064, 1024);
+    this.add.existing(rockPiles2_1);
 
-    // nature_rock_piles_3_snow_covered_png
-    this.add.image(1144, 976, "outside", "nature/rock_piles/3_snow_covered.png");
+    // rockPiles3_1
+    const rockPiles3_1 = new RockPiles3(this, 1144, 976);
+    this.add.existing(rockPiles3_1);
 
-    // nature_rock_piles_5_snow_covered_png
-    this.add.image(1208, 976, "outside", "nature/rock_piles/5_snow_covered.png");
+    // rockPiles5_1
+    const rockPiles5_1 = new RockPiles5(this, 1208, 976);
+    this.add.existing(rockPiles5_1);
 
-    // nature_rock_piles_6_snow_covered_png
-    this.add.image(1184, 960, "outside", "nature/rock_piles/6_snow_covered.png");
+    // rockPiles6_1
+    const rockPiles6_1 = new RockPiles6(this, 1184, 960);
+    this.add.existing(rockPiles6_1);
 
-    // nature_rock_piles_1_snow_covered_png_1
-    this.add.image(1096, 968, "outside", "nature/rock_piles/1_snow_covered.png");
+    // rockPiles1_2
+    const rockPiles1_2 = new RockPiles1(this, 1096, 968);
+    this.add.existing(rockPiles1_2);
 
-    // foliage_trees_resources_tree7_snow_png_1
-    const snowWindTree2 = this.add.image(1256, 928, "outside", "foliage/trees/resources/tree7_snow.png");
-    new EditorWindSway(snowWindTree2);
+    // tree7_1
+    const tree7_1 = new Tree7(this, 1256, 928);
+    this.add.existing(tree7_1);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");
@@ -1681,6 +1673,50 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const spikeTrap_6 = new SpikeTrap(this, 608, 1040);
     this.add.existing(spikeTrap_6);
 
+    // thinIcePiranhasTrap
+    const thinIcePiranhasTrap = new ThinIcePiranhasTrap(this, 464, 1064);
+    this.add.existing(thinIcePiranhasTrap);
+
+    // thinIcePiranhasTrap_1
+    const thinIcePiranhasTrap_1 = new ThinIcePiranhasTrap(this, 512, 1048);
+    this.add.existing(thinIcePiranhasTrap_1);
+
+    // thinIcePiranhasTrap_2
+    const thinIcePiranhasTrap_2 = new ThinIcePiranhasTrap(this, 496, 1096);
+    this.add.existing(thinIcePiranhasTrap_2);
+
+    // snowWeatherArea (components)
+    const snowWeatherAreaEditorWeatherArea = new EditorWeatherArea(snowWeatherArea);
+    snowWeatherAreaEditorWeatherArea.areaId = "snow";
+    snowWeatherAreaEditorWeatherArea.weather = "blizzard";
+    snowWeatherAreaEditorWeatherArea.windowSeconds = 360;
+    snowWeatherAreaEditorWeatherArea.minimumDurationSeconds = 30;
+    snowWeatherAreaEditorWeatherArea.maximumDurationSeconds = 55;
+    snowWeatherAreaEditorWeatherArea.baselineWeather = "snow";
+    snowWeatherAreaEditorWeatherArea.baselineIntensity = 0.45;
+    snowWeatherAreaEditorWeatherArea.priority = 40;
+
+    // westernGrassWeatherArea (components)
+    const westernGrassWeatherAreaEditorWeatherArea = new EditorWeatherArea(westernGrassWeatherArea);
+    westernGrassWeatherAreaEditorWeatherArea.areaId = "western-grass";
+    westernGrassWeatherAreaEditorWeatherArea.priority = 30;
+
+    // southernGrassWeatherArea (components)
+    const southernGrassWeatherAreaEditorWeatherArea = new EditorWeatherArea(southernGrassWeatherArea);
+    southernGrassWeatherAreaEditorWeatherArea.areaId = "southern-grass";
+    southernGrassWeatherAreaEditorWeatherArea.priority = 20;
+
+    // dunesWeatherArea (components)
+    const dunesWeatherAreaEditorWeatherArea = new EditorWeatherArea(dunesWeatherArea);
+    dunesWeatherAreaEditorWeatherArea.areaId = "dunes";
+    dunesWeatherAreaEditorWeatherArea.weather = "sandstorm";
+    dunesWeatherAreaEditorWeatherArea.windowSeconds = 420;
+    dunesWeatherAreaEditorWeatherArea.minimumDurationSeconds = 35;
+    dunesWeatherAreaEditorWeatherArea.maximumDurationSeconds = 60;
+    dunesWeatherAreaEditorWeatherArea.baselineWeather = "sandstorm";
+    dunesWeatherAreaEditorWeatherArea.baselineIntensity = 0.07;
+    dunesWeatherAreaEditorWeatherArea.priority = 10;
+
     // spawn (components)
     const spawnEditorOwner = new EditorOwner(spawn);
     spawnEditorOwner.owner_id = "1";
@@ -1880,6 +1916,15 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // skaduweeOwl_1 (components)
     const skaduweeOwl_1EditorOwner = new EditorOwner(skaduweeOwl_1);
     skaduweeOwl_1EditorOwner.owner_id = "1";
+
+    // tree8 (components)
+    new EditorWindSway(tree8);
+
+    // leaflessTree (components)
+    new EditorWindSway(leaflessTree);
+
+    // tree7_1 (components)
+    new EditorWindSway(tree7_1);
 
     // toxicFrog (components)
     const toxicFrogEditorScenarioReference = new EditorScenarioReference(toxicFrog);
@@ -2530,6 +2575,18 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // spikeTrap_6 (components)
     const spikeTrap_6EditorOwner = new EditorOwner(spikeTrap_6);
     spikeTrap_6EditorOwner.owner_id = "2";
+
+    // thinIcePiranhasTrap (components)
+    const thinIcePiranhasTrapEditorOwner = new EditorOwner(thinIcePiranhasTrap);
+    thinIcePiranhasTrapEditorOwner.owner_id = "1";
+
+    // thinIcePiranhasTrap_1 (components)
+    const thinIcePiranhasTrap_1EditorOwner = new EditorOwner(thinIcePiranhasTrap_1);
+    thinIcePiranhasTrap_1EditorOwner.owner_id = "1";
+
+    // thinIcePiranhasTrap_2 (components)
+    const thinIcePiranhasTrap_2EditorOwner = new EditorOwner(thinIcePiranhasTrap_2);
+    thinIcePiranhasTrap_2EditorOwner.owner_id = "1";
 
     this.tilemap = tilemap;
 

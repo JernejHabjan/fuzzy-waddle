@@ -21,14 +21,6 @@
             "type": "Polygon",
             "id": "7b685155-8485-4973-a864-5378474fb279",
             "label": "snowWeatherArea",
-            "x": 736,
-            "y": 528,
-            "originX": 0,
-            "originY": 0,
-            "points": "576 0 1120 272 608 528 160 528 0 384 96 208",
-            "isFilled": true,
-            "fillColor": 10348799,
-            "fillAlpha": 0.2,
             "components": [
                 "EditorWeatherArea"
             ],
@@ -39,68 +31,53 @@
             "EditorWeatherArea.maximumDurationSeconds": 55,
             "EditorWeatherArea.baselineWeather": "snow",
             "EditorWeatherArea.baselineIntensity": 0.45,
-            "EditorWeatherArea.priority": 40
+            "EditorWeatherArea.priority": 40,
+            "x": 736,
+            "y": 528,
+            "originX": 0,
+            "originY": 0,
+            "isFilled": true,
+            "fillAlpha": 0.2,
+            "points": "576 0 1120 272 608 528 160 528 0 384 96 208"
         },
         {
             "type": "Polygon",
             "id": "e8dc2fe3-e426-48a1-b260-2410a6944ed2",
             "label": "westernGrassWeatherArea",
-            "x": -1216,
-            "y": 208,
-            "originX": 0,
-            "originY": 0,
-            "points": "608 0 992 128 960 336 704 496 288 512 0 304",
-            "isFilled": true,
-            "fillColor": 3255039,
-            "fillAlpha": 0.2,
             "components": [
                 "EditorWeatherArea"
             ],
             "EditorWeatherArea.areaId": "western-grass",
-            "EditorWeatherArea.weather": "rain",
-            "EditorWeatherArea.windowSeconds": 300,
-            "EditorWeatherArea.minimumDurationSeconds": 50,
-            "EditorWeatherArea.maximumDurationSeconds": 90,
-            "EditorWeatherArea.baselineWeather": "none",
-            "EditorWeatherArea.baselineIntensity": 0,
-            "EditorWeatherArea.priority": 30
+            "EditorWeatherArea.priority": 30,
+            "x": -1216,
+            "y": 208,
+            "originX": 0,
+            "originY": 0,
+            "isFilled": true,
+            "fillAlpha": 0.2,
+            "points": "608 0 992 128 960 336 704 496 288 512 0 304"
         },
         {
             "type": "Polygon",
             "id": "7e36e40e-86fe-4f8f-bb48-557cc77330e4",
             "label": "southernGrassWeatherArea",
-            "x": -512,
-            "y": 1024,
-            "originX": 0,
-            "originY": 0,
-            "points": "320 0 928 48 1344 128 1344 288 608 656 0 352 0 128",
-            "isFilled": true,
-            "fillColor": 11560703,
-            "fillAlpha": 0.2,
             "components": [
                 "EditorWeatherArea"
             ],
             "EditorWeatherArea.areaId": "southern-grass",
-            "EditorWeatherArea.weather": "rain",
-            "EditorWeatherArea.windowSeconds": 300,
-            "EditorWeatherArea.minimumDurationSeconds": 50,
-            "EditorWeatherArea.maximumDurationSeconds": 90,
-            "EditorWeatherArea.baselineWeather": "none",
-            "EditorWeatherArea.baselineIntensity": 0,
-            "EditorWeatherArea.priority": 20
+            "EditorWeatherArea.priority": 20,
+            "x": -512,
+            "y": 1024,
+            "originX": 0,
+            "originY": 0,
+            "isFilled": true,
+            "fillAlpha": 0.2,
+            "points": "320 0 928 48 1344 128 1344 288 608 656 0 352 0 128"
         },
         {
             "type": "Polygon",
             "id": "714d9449-23dc-4061-beb4-5addc060eef6",
             "label": "dunesWeatherArea",
-            "x": -960,
-            "y": -112,
-            "originX": 0,
-            "originY": 0,
-            "points": "992 0 1472 240 1184 448 1728 688 1760 928 1280 1136 832 1168 416 1184 0 1008 256 784 608 640 320 336",
-            "isFilled": true,
-            "fillColor": 16762716,
-            "fillAlpha": 0.2,
             "components": [
                 "EditorWeatherArea"
             ],
@@ -111,7 +88,14 @@
             "EditorWeatherArea.maximumDurationSeconds": 60,
             "EditorWeatherArea.baselineWeather": "sandstorm",
             "EditorWeatherArea.baselineIntensity": 0.07,
-            "EditorWeatherArea.priority": 10
+            "EditorWeatherArea.priority": 10,
+            "x": -960,
+            "y": -112,
+            "originX": 0,
+            "originY": 0,
+            "isFilled": true,
+            "fillAlpha": 0.2,
+            "points": "992 0 1472 240 1184 448 1728 688 1760 928 1280 1136 832 1168 416 1184 0 1008 256 784 608 640 320 336"
         },
         {
             "type": "TilemapLayer",
@@ -2039,154 +2023,154 @@
             "y": 1248
         },
         {
-            "type": "Image",
+            "prefabId": "56b6a401-42a6-414d-96cc-879ffdccc06a",
             "id": "7956c426-bb17-42d7-ab6d-8c3bf30f89f5",
-            "label": "foliage_trees_resources_tree8_snow_png",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tree8",
             "components": [
                 "EditorWindSway"
             ],
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/trees/resources/tree8_snow.png"
-            },
             "x": 1120,
             "y": 968
         },
         {
-            "type": "Image",
+            "prefabId": "68974a08-8970-45f6-8bf8-b0b8a8c93b5c",
             "id": "8ba9a4cb-1c2b-42e7-9c3a-f25bf7076eed",
-            "label": "foliage_trees_large_no_leaves_snow_png",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "leaflessTree",
             "components": [
                 "EditorWindSway"
             ],
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/trees/large/no_leaves_snow.png"
-            },
             "x": 1296,
             "y": 904
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-8401-851ffe433f31",
             "id": "8d5e4175-287a-46f7-a55a-54c149232749",
-            "label": "foliage_tree_trunks_tree_trunk_snow_png_1",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/tree_trunks/tree_trunk_snow.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "treeTrunk_2",
             "x": 1072,
             "y": 992
         },
         {
-            "type": "Image",
+            "prefabId": "e9db48da-c35a-4fca-b285-a01bd94af9cc",
             "id": "b5a808e2-bee9-4dbb-8e14-0da156a80827",
-            "label": "foliage_tree_trunks_tree_fallen_snow_png",
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/tree_trunks/tree_fallen_snow.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "fallenTree",
             "x": 1208,
             "y": 936
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f35",
             "id": "be1ab8d6-a3b5-4e18-add4-38062dd2c89d",
-            "label": "nature_rock_piles_6_snow_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/6_snow.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles6",
             "x": 1088,
             "y": 1040
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "3e435e34-715a-46ae-aa7e-39605d7ab7cb",
-            "label": "nature_rock_piles_1_snow_covered_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1_snow_covered.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles1",
             "x": 1176,
             "y": 992
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "7de62e04-debf-4a8b-a8df-06d56a9ce111",
-            "label": "nature_rock_piles_1_snow_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1_snow.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles1_1",
             "x": 1128,
             "y": 1016
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f31",
             "id": "5d77abc6-2a19-4fd7-bbe8-71e28fa9a860",
-            "label": "nature_rock_piles_2_snow_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/2_snow.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles2_1",
             "x": 1064,
             "y": 1024
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f32",
             "id": "24d211ea-762d-4b46-8e67-fd8ac857c470",
-            "label": "nature_rock_piles_3_snow_covered_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/3_snow_covered.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles3_1",
             "x": 1144,
             "y": 976
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f34",
             "id": "9b6135ad-e0b8-40b4-8638-2eec42a5da92",
-            "label": "nature_rock_piles_5_snow_covered_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/5_snow_covered.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles5_1",
             "x": 1208,
             "y": 976
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f35",
             "id": "a21c28d1-639d-48e4-bc67-5a3517db4cea",
-            "label": "nature_rock_piles_6_snow_covered_png",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/6_snow_covered.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles6_1",
             "x": 1184,
             "y": 960
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-140e-856ffe432f30",
             "id": "f8aed425-ff9a-40f5-928d-88d1891f180b",
-            "label": "nature_rock_piles_1_snow_covered_png_1",
-            "texture": {
-                "key": "outside",
-                "frame": "nature/rock_piles/1_snow_covered.png"
-            },
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "rockPiles1_2",
             "x": 1096,
             "y": 968
         },
         {
-            "type": "Image",
+            "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f47",
             "id": "7ccd386a-a62f-453c-9af7-9082290efbfd",
-            "label": "foliage_trees_resources_tree7_snow_png_1",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tree7_1",
             "components": [
                 "EditorWindSway"
             ],
-            "texture": {
-                "key": "outside",
-                "frame": "foliage/trees/resources/tree7_snow.png"
-            },
             "x": 1256,
             "y": 928
         },
@@ -5077,6 +5061,51 @@
             "EditorOwner.owner_id": "2",
             "x": 608,
             "y": 1040
+        },
+        {
+            "prefabId": "e489d3f2-7c90-4f1b-a8c3-91b7f2d05380",
+            "id": "4caf9ee0-3557-4ac4-a3a6-b9d17e64848e",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "thinIcePiranhasTrap",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 464,
+            "y": 1064
+        },
+        {
+            "prefabId": "e489d3f2-7c90-4f1b-a8c3-91b7f2d05380",
+            "id": "dbbd9d88-abc2-42c0-97e2-0f321838f1b1",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "thinIcePiranhasTrap_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 512,
+            "y": 1048
+        },
+        {
+            "prefabId": "e489d3f2-7c90-4f1b-a8c3-91b7f2d05380",
+            "id": "74753be4-01a9-4df5-805e-736645cee1ef",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "thinIcePiranhasTrap_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 496,
+            "y": 1096
         }
     ],
     "plainObjects": [

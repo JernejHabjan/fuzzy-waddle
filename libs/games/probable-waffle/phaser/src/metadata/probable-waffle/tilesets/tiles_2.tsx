@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.11" tiledversion="1.11.2" name="tiles_2" tilewidth="64" tileheight="32" tilecount="22" columns="22">
- <image source="../../../assets/probable-waffle/tilesets/tiles_2.png" width="1408" height="32"/>
+<tileset version="1.11" tiledversion="1.11.2" name="tiles_2" tilewidth="64" tileheight="32" tilecount="23" columns="23">
+ <image source="../../../assets/probable-waffle/tilesets/tiles_2.png" width="1472" height="32"/>
  <tile id="0">
   <properties>
    <property name="color" type="color" value="#ff97a286"/>
@@ -138,6 +138,12 @@
   <properties>
    <property name="color" type="color" value="#ff8d8164"/>
    <property name="terrainType" propertytype="terrainType" value="grass"/>
+  </properties>
+ </tile>
+ <tile id="22">
+  <properties>
+   <property name="color" type="color" value="#ffc3d5f2"/>
+   <property name="terrainType" propertytype="terrainType" value="snow"/>
   </properties>
  </tile>
 </tileset>
