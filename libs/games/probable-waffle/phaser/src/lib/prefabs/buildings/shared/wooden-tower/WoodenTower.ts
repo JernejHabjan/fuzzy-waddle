@@ -7,17 +7,13 @@ import WoodenTowerCursor from "./WoodenTowerCursor";
 import WoodenTowerFoundation from "./WoodenTowerFoundation";
 import WoodenTowerLevel1 from "./WoodenTowerLevel1";
 /* START-USER-IMPORTS */
-import { Subscription } from "rxjs";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ConstructionGameObjectInterfaceComponent } from "../../../../entity/components/construction/construction-game-object-interface-component";
 import { setActorData } from "../../../../data/actor-data";
 import { getActorComponent } from "../../../../data/actor-component";
 import { getGameObjectLogicalTransform, onObjectReady } from "../../../../data/game-object-helper";
-import { getTileCoordsUnderObject } from "../../../../library/tile-under-object";
-import { getSceneComponent, getSceneService } from "../../../../world/services/scene-component-helpers";
+import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../../../world/services/ActorIndexSystem";
-import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
-import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { ActorTranslateComponent } from "../../../../entity/components/movement/actor-translate-component";
 import { FlyingComponent } from "../../../../entity/components/movement/flying-component";
 import { HealthComponent } from "../../../../entity/components/combat/components/health-component";
@@ -61,7 +57,6 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
   /* START-USER-CODE */
   override name = ObjectNames.WoodenTower;
   private readonly topologyService = new StructureTopologyService(this, {});
-  private tickSubscription?: Subscription;
   private isRoofHidden = false;
 
   private setup() {
@@ -76,10 +71,8 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
 
   private subscribeToRoofOccupancy() {
     if (!this.active || !this.scene) return;
-    const tickService = getSceneService(this.scene, SimulationTickService);
-    if (!tickService) return;
-    this.tickSubscription?.unsubscribe();
-    this.tickSubscription = tickService.tick$.subscribe(() => this.updateRoofVisibility());
+    // Roof visibility is presentation. One read after all simulation ticks is sufficient for the frame.
+    this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.updateRoofVisibility, this);
   }
 
   private updateRoofVisibility() {
@@ -91,23 +84,16 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
   }
 
   private hasActorStandingOnTop(): boolean {
-    const tilemap = getSceneComponent(this.scene, TilemapComponent)?.tilemap;
     const actorIndex = getSceneService(this.scene, ActorIndexSystem);
-    if (!tilemap || !actorIndex) return false;
+    if (!actorIndex) return false;
 
-    const towerTiles = getTileCoordsUnderObject(tilemap, this);
-    for (const tile of towerTiles) {
-      const actors = actorIndex.getActorsAtTile(tile);
-      for (const actor of actors) {
-        if (actor === this || !actor.active) continue;
-        if (getActorComponent(actor, HealthComponent)?.killed) continue;
-        if (!getActorComponent(actor, ActorTranslateComponent)) continue;
-        if (getActorComponent(actor, FlyingComponent)) continue;
-        const z = getGameObjectLogicalTransform(actor)?.z ?? 0;
-        if (z > 0) return true;
-      }
-    }
-    return false;
+    return actorIndex.getActiveActorsAtTiles(actorIndex.getActorFootprint(this), (actor) =>
+      actor !== this &&
+      !!getActorComponent(actor, ActorTranslateComponent) &&
+      !getActorComponent(actor, HealthComponent)?.killed &&
+      !getActorComponent(actor, FlyingComponent) &&
+      (getGameObjectLogicalTransform(actor)?.z ?? 0) > 0
+    ).size > 0;
   }
 
   private handlePrefabVisibility = (progress: number | null) => {
@@ -123,8 +109,7 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
   };
 
   override destroy(fromScene?: boolean) {
-    this.tickSubscription?.unsubscribe();
-    this.tickSubscription = undefined;
+    this.scene?.events.off(Phaser.Scenes.Events.POST_UPDATE, this.updateRoofVisibility, this);
     this.topologyService.destroy();
     super.destroy(fromScene);
   }

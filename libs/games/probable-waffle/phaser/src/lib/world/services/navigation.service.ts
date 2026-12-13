@@ -236,10 +236,7 @@ export class NavigationService {
     // navigation grid remains unchanged, so one actor's congestion recovery
     // cannot poison normal pathfinding for everyone else.
     const blockedKeys = this.getDynamicBlockedTileKeys(dynamicBlockers, fromTile, toTile);
-    const grid = this.easyStarNavigationGrid.map((row, y) =>
-      row.map((tile, x) => (blockedKeys.has(`${x},${y}`) ? 1 : tile))
-    );
-    return this.groundPaths.findPathWithGrid(fromTile, toTile, grid, true);
+    return this.groundPaths.findPathWithBlockers(fromTile, toTile, blockedKeys);
   }
 
   /**
