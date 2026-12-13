@@ -51,6 +51,9 @@ describe("LearnCatalogService", () => {
     const maulerElite = service.getUpgrade(ResearchType.TivaraMacemanUpgradeLevel2);
     expect(maulerElite?.statChanges).toEqual(expect.arrayContaining(["Health: 150 -> 200", "Damage: 6 -> 8"]));
 
+    const commonBoat = service.getActor(ObjectNames.CommonBoat);
+    expect(commonBoat?.levels.map((l) => l.containerCapacity)).toEqual([4, 6]);
+
     const umbramancer = service.getActor(ObjectNames.SkaduweeMagicianFemale);
     expect(umbramancer?.spellIds).toContain(SpellType.Snowstorm);
     const snowstorm = service.getSpell(SpellType.Snowstorm);

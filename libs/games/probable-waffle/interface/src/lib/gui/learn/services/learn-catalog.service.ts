@@ -366,7 +366,7 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
     return { factionType, mainBuildingId, workerId, buildingIds, unitIds, buildingGroups, categoryByBuilding };
   }
 
-  /** Flattens nested worker ConstructableCategory trees into ordered UI groups without importing Phaser classes. */
+  /** Recursively flattens nested worker ConstructableCategory trees into ordered UI groups without importing Phaser classes. */
   private collectConstructableCategories(
     root: ConstructableDefinition,
     groups: LearnBuildingCategoryGroup[],
@@ -383,22 +383,8 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
           if (!categoryByBuilding.has(actorId)) categoryByBuilding.set(actorId, category.text);
         }
 
-        for (const subCategory of def.constructableCategories ?? []) {
-          const subBuildings: ObjectNames[] = [];
-          for (const subDef of subCategory.constructableDefinitions ?? []) {
-            for (const subActorId of subDef.actorNames ?? []) {
-              if (!subBuildings.includes(subActorId)) subBuildings.push(subActorId);
-              if (!buildingIds.includes(subActorId)) buildingIds.push(subActorId);
-              categoryByBuilding.set(subActorId, subCategory.text);
-            }
-          }
-          if (subBuildings.length > 0) {
-            groups.push({
-              name: subCategory.text,
-              icon: { atlasKey: subCategory.key, frame: subCategory.frame },
-              buildingIds: subBuildings
-            });
-          }
+        if ((def.constructableCategories?.length ?? 0) > 0) {
+          this.collectConstructableCategories(def, groups, buildingIds, categoryByBuilding);
         }
       }
 
@@ -437,6 +423,7 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
         level,
         maxHealth: levelComponents?.health?.maxHealth ?? 0,
         maxArmour: levelComponents?.health?.maxArmour ?? 0,
+        containerCapacity: levelComponents?.container?.capacity ?? 0,
         attacks: (levelComponents?.attack?.attacks ?? []).map(formatWeaponStats)
       });
     }

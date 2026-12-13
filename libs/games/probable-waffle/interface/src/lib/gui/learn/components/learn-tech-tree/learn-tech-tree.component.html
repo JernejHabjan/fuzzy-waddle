@@ -14,7 +14,7 @@
       }
     </div>
 
-    <div class="legend" aria-label="Tech tree highlight legend">
+    <div class="legend" role="group" aria-label="Tech tree highlight legend">
       <span class="legend-item"><span class="legend-dot dot-selected"></span> Selected</span>
       <span class="legend-item"><span class="legend-dot dot-prereq"></span> Prerequisite</span>
       <span class="legend-item"><span class="legend-dot dot-unlock"></span> Unlocks</span>
@@ -77,8 +77,11 @@
                         }
                       }
                       @for (group of node.requiresAnyOf; track $index) {
-                        @for (reqId of group; track reqId) {
+                        @for (reqId of group; track reqId; let isFirst = $first) {
                           @if (getActor(reqId); as req) {
+                            @if (!isFirst) {
+                              <span class="node-sub-label">or</span>
+                            }
                             <button type="button" class="prereq-link" (click)="onSelectActor(req.id)">
                               {{ req.name }}
                             </button>
@@ -98,6 +101,7 @@
                               type="button"
                               class="node-unit-chip"
                               [class.active]="selectedActorId() === unit.id"
+                              [attr.aria-pressed]="selectedActorId() === unit.id"
                               (click)="onSelectActor(unit.id)"
                             >
                               @if (unit.sprite; as unitSprite) {
@@ -127,7 +131,7 @@
                             <button
                               type="button"
                               class="node-upgrade-chip"
-                              (click)="onSelectActor(upgrade.targetUnitId ?? building.id)"
+                              (click)="onSelectActor(getUpgradeTargetActorId(upgrade, building.id))"
                             >
                               {{ upgrade.name }}
                             </button>

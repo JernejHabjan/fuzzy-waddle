@@ -7,7 +7,8 @@ import {
   signal,
   viewChildren
 } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { ActivatedRoute, type ParamMap } from "@angular/router";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { FactionType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -25,6 +26,7 @@ import type {
   LearnUpgradeEntry
 } from "./models/learn-models";
 import { LearnCatalogService } from "./services/learn-catalog.service";
+import { formatSeconds as formatDurationSeconds } from "./services/learn-definition-formatters";
 
 interface LearnTabDefinition {
   readonly id: LearnTabId;
@@ -274,8 +276,43 @@ export class LearnComponent {
       .filter((entry): entry is LearnActorEntry => Boolean(entry));
   });
 
+  /** Matching faction units and buildings surfaced on the Overview tab when a search query is active. */
+  protected readonly overviewSearchActors = computed<readonly LearnActorEntry[]>(() => {
+    const query = this.searchQuery().trim().toLowerCase();
+    const faction = this.activeFaction();
+    if (!query || !faction) {
+      return [];
+    }
+
+    const ids = [...faction.unitIds, ...faction.buildingIds];
+    const seen = new Set<ObjectNames>();
+    const matches: LearnActorEntry[] = [];
+    for (const id of ids) {
+      if (seen.has(id)) {
+        continue;
+      }
+      seen.add(id);
+      const actor = this.catalog.actorsById[id];
+      if (
+        actor &&
+        (actor.name.toLowerCase().includes(query) ||
+          actor.description.toLowerCase().includes(query) ||
+          (actor.unitRole ?? "").toLowerCase().includes(query))
+      ) {
+        matches.push(actor);
+      }
+    }
+    return matches;
+  });
+
   constructor() {
-    this.hydrateFromQueryParams();
+    if (this.activatedRoute?.queryParamMap) {
+      this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+        this.applyQueryParams(params);
+      });
+    } else if (this.activatedRoute?.snapshot?.queryParamMap) {
+      this.applyQueryParams(this.activatedRoute.snapshot.queryParamMap);
+    }
   }
 
   /** Switches the active Learn section tab and ensures a sensible default actor is selected. */
@@ -404,21 +441,11 @@ export class LearnComponent {
     if (durationMs === null || durationMs <= 0) {
       return "—";
     }
-    const seconds = durationMs / 1000;
-    return Number.isInteger(seconds) ? `${seconds}s` : `${seconds.toFixed(1)}s`;
+    return formatDurationSeconds(durationMs);
   }
 
-  /** Applies optional deep-link query params (`tab`, `faction`, `actor`) on initial route activation. */
-  private hydrateFromQueryParams(): void {
-    const params = this.activatedRoute?.snapshot?.queryParamMap;
-    if (!params) {
-      const initialFaction = this.activeFaction();
-      if (initialFaction) {
-        this.selectedActorId.set(initialFaction.mainBuildingId);
-      }
-      return;
-    }
-
+  /** Applies optional deep-link query params (`tab`, `faction`, `actor`) reactively on route updates. */
+  private applyQueryParams(params: ParamMap): void {
     const factionParam = params.get("faction");
     if (factionParam) {
       const normalized = factionParam.toLowerCase();
@@ -439,10 +466,7 @@ export class LearnComponent {
     if (actorParam && this.catalog.actorsById[actorParam]) {
       this.inspectActor(actorParam, true);
     } else {
-      const initialFaction = this.activeFaction();
-      if (initialFaction) {
-        this.selectedActorId.set(initialFaction.mainBuildingId);
-      }
+      this.selectedActorId.set(null);
     }
   }
 }

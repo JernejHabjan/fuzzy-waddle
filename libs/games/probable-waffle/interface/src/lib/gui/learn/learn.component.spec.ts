@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
+import { BehaviorSubject } from "rxjs";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { AtlasService } from "../../services/atlas/atlas.service";
@@ -9,12 +10,22 @@ import { LearnComponent } from "./learn.component";
 describe("LearnComponent", () => {
   let fixture: ComponentFixture<LearnComponent>;
   let component: LearnComponent;
+  let queryParams$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   beforeEach(async () => {
+    queryParams$ = new BehaviorSubject(convertToParamMap({}));
+
     await TestBed.configureTestingModule({
       imports: [LearnComponent],
       providers: [
         provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: queryParams$.asObservable(),
+            snapshot: { queryParamMap: queryParams$.value }
+          }
+        },
         { provide: AtlasService, useValue: atlasServiceStub },
         {
           provide: AuthService,
@@ -110,5 +121,27 @@ describe("LearnComponent", () => {
     const cards = Array.from(host.querySelectorAll(".roster-card-name")).map((el) => el.textContent?.trim());
     expect(cards.every((name) => name?.includes("Catapult"))).toBe(true);
     expect(cards.length).toBeGreaterThan(0);
+  });
+
+  it("shows search matches on the Overview tab when a query is entered", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const searchInput = host.querySelector<HTMLInputElement>("#learn-search");
+    if (searchInput) {
+      searchInput.value = "Catapult";
+      searchInput.dispatchEvent(new Event("input"));
+    }
+    fixture.detectChanges();
+
+    const results = host.querySelector(".overview-search-results");
+    expect(results?.textContent).toContain("Catapult");
+  });
+
+  it("reactively applies deep-link query params and selects a unit when tab=units has no actor param", () => {
+    queryParams$.next(convertToParamMap({ tab: "units", faction: "skaduwee" }));
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    const actorTitle = host.querySelector("probable-waffle-learn-actor-detail .detail-name")?.textContent?.trim();
+    expect(actorTitle).toBe("Umbral Worker");
   });
 });

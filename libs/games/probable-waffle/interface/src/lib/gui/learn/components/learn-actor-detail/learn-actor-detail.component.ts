@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from "@angular/core";
-import type { ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from "@angular/core";
+import type { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import { AtlasSpriteComponent } from "../../../../components/atlas-sprite/atlas-sprite.component";
+import { formatSeconds as formatDurationSeconds, RESOURCE_LABELS } from "../../services/learn-definition-formatters";
 import type {
   LearnActorEntry,
   LearnCatalogSnapshot,
@@ -31,7 +32,10 @@ export class LearnActorDetailComponent {
   readonly selectActor = output<ObjectNames>();
 
   /** Currently inspected rank level (1..maxLevel), reset to 1 whenever the selected actor changes. */
-  protected readonly selectedLevel = signal<number>(1);
+  protected readonly selectedLevel = linkedSignal({
+    source: this.actor,
+    computation: () => 1
+  });
 
   /** Available level tabs for multi-rank units. */
   protected readonly availableLevels = computed(() => this.actor().levels.map((snapshot) => snapshot.level));
@@ -69,14 +73,6 @@ export class LearnActorDetailComponent {
       .filter((entry): entry is LearnUpgradeEntry => Boolean(entry));
   });
 
-  constructor() {
-    effect(() => {
-      // Reset rank preview to Level 1 whenever the user inspects a different actor
-      this.actor();
-      this.selectedLevel.set(1);
-    });
-  }
-
   /** Switches the previewed unit rank level. */
   protected setLevel(level: number): void {
     this.selectedLevel.set(level);
@@ -92,11 +88,6 @@ export class LearnActorDetailComponent {
     return this.catalog().actorsById[actorId];
   }
 
-  /** Resolves a human-readable upgrade name by {@link ResearchType}. */
-  protected getUpgradeName(upgradeId: ResearchType): string {
-    return this.catalog().upgradesById[upgradeId]?.name ?? upgradeId;
-  }
-
   /** Resolves a human-readable spell name by {@link SpellType}. */
   protected getSpellName(spellId: SpellType): string {
     return this.catalog().spellsById[spellId]?.name ?? spellId;
@@ -107,8 +98,7 @@ export class LearnActorDetailComponent {
     if (durationMs === null || durationMs <= 0) {
       return "—";
     }
-    const seconds = durationMs / 1000;
-    return Number.isInteger(seconds) ? `${seconds}s` : `${seconds.toFixed(1)}s`;
+    return formatDurationSeconds(durationMs);
   }
 
   /** Formats a rank number with its in-game tier title. */
@@ -119,7 +109,7 @@ export class LearnActorDetailComponent {
   }
 
   /** Formats drop-off resource names cleanly for display. */
-  protected formatDropOffList(resources: readonly string[]): string {
-    return resources.map((item) => item[0]!.toUpperCase() + item.slice(1)).join(", ");
+  protected formatDropOffList(resources: readonly ResourceType[]): string {
+    return resources.map((item) => RESOURCE_LABELS[item] ?? item).join(", ");
   }
 }

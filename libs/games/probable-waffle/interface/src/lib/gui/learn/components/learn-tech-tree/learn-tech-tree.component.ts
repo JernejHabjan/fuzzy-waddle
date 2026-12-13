@@ -117,6 +117,23 @@ export class LearnTechTreeComponent {
     return this.catalog().upgradesById[upgradeId];
   }
 
+  /** Resolves the most relevant actor to inspect when clicking an inline upgrade chip. */
+  protected getUpgradeTargetActorId(upgrade: LearnUpgradeEntry, fallbackBuildingId: ObjectNames): ObjectNames {
+    if (upgrade.targetUnitId) {
+      return upgrade.targetUnitId;
+    }
+    if (upgrade.unlocksSpellId) {
+      const spell = this.catalog().spellsById[upgrade.unlocksSpellId];
+      const factionUnitSet = new Set(this.faction().unitIds);
+      const matchingCaster =
+        spell?.casterUnitIds.find((unitId) => factionUnitSet.has(unitId)) ?? spell?.casterUnitIds[0];
+      if (matchingCaster) {
+        return matchingCaster;
+      }
+    }
+    return fallbackBuildingId;
+  }
+
   /** Checks whether a node matches the currently selected actor. */
   protected isSelectedNode(buildingId: ObjectNames): boolean {
     return this.selectedActorId() === buildingId;

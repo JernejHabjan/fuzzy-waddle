@@ -133,10 +133,10 @@
         </div>
       }
 
-      @if (actor().containerCapacity > 0) {
+      @if ((activeLevelSnapshot()?.containerCapacity ?? actor().containerCapacity) > 0) {
         <div class="stat-tile">
           <span class="stat-label">{{ actor().kind === "unit" ? "Transport Slots" : "Garrison Slots" }}</span>
-          <span class="stat-value">{{ actor().containerCapacity }}</span>
+          <span class="stat-value">{{ activeLevelSnapshot()?.containerCapacity ?? actor().containerCapacity }}</span>
         </div>
       }
     </div>

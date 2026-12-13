@@ -112,7 +112,7 @@ export class AtlasSpriteComponent {
   private renderSequence = 0;
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       const atlasKey = this.atlasKey();
       const spriteName = this.spriteName();
       const width = this.width();
@@ -126,6 +126,10 @@ export class AtlasSpriteComponent {
 
       const sequence = ++this.renderSequence;
       void this.renderSprite(canvas, atlasKey, spriteName, width, height, preserveAspect, sequence);
+
+      onCleanup(() => {
+        this.renderSequence++;
+      });
     });
   }
 
@@ -152,10 +156,18 @@ export class AtlasSpriteComponent {
       return;
     }
 
-    const resolved =
-      atlasKey === "gui"
-        ? await this.resolveGuiSprite(spriteName)
-        : await this.atlasService.getAtlasSprite(atlasKey, spriteName);
+    let resolved = null;
+    try {
+      resolved =
+        atlasKey === "gui"
+          ? await this.resolveGuiSprite(spriteName)
+          : await this.atlasService.getAtlasSprite(atlasKey, spriteName);
+    } catch {
+      if (sequence === this.renderSequence) {
+        this.hasSprite.set(false);
+      }
+      return;
+    }
 
     if (sequence !== this.renderSequence) {
       return;

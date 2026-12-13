@@ -58,6 +58,7 @@ export interface LearnLevelSnapshot {
   readonly level: number;
   readonly maxHealth: number;
   readonly maxArmour: number;
+  readonly containerCapacity: number;
   readonly attacks: readonly LearnWeaponStats[];
 }
 

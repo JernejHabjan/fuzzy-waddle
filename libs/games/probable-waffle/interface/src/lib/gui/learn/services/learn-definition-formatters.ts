@@ -110,8 +110,16 @@ export function buildSpellEntry(
   if (spell.instantHeal) {
     badges.push(`+${spell.instantHeal} instant heal`);
   }
-  if (spell.hotHeal && spell.persistentZone) {
-    badges.push(`+${spell.hotHeal} heal/s (${spell.persistentZone.duration / 1000}s zone)`);
+  if (spell.hotHeal) {
+    const tickSec = (spell.hotTickInterval ?? spell.persistentZone?.tickInterval ?? 1000) / 1000;
+    const rateText = tickSec === 1 ? `+${spell.hotHeal} heal/s` : `+${spell.hotHeal} heal / ${tickSec}s`;
+    if (spell.persistentZone) {
+      badges.push(`${rateText} (${spell.persistentZone.duration / 1000}s zone)`);
+    } else if (spell.hotDuration) {
+      badges.push(`${rateText} (${spell.hotDuration / 1000}s)`);
+    } else {
+      badges.push(rateText);
+    }
   }
   if (spell.stunDuration) {
     badges.push(`Stun ${spell.stunDuration / 1000}s`);
@@ -320,23 +328,31 @@ export function computeLevelStatDeltas(unitId: ObjectNames, targetLevel: number)
     deltas.push(`Transport Capacity: ${prevCap} -> ${nextCap}`);
   }
 
-  const prevAttack = prevDef.components?.attack?.attacks?.[0];
-  const nextAttack = nextDef.components?.attack?.attacks?.[0];
-  if (prevAttack && nextAttack) {
+  const prevAttacks = prevDef.components?.attack?.attacks ?? [];
+  const nextAttacks = nextDef.components?.attack?.attacks ?? [];
+  const weaponCount = Math.max(prevAttacks.length, nextAttacks.length);
+  for (let index = 0; index < weaponCount; index++) {
+    const prevAttack = prevAttacks[index];
+    const nextAttack = nextAttacks[index];
+    if (!prevAttack || !nextAttack) {
+      continue;
+    }
+
+    const prefix = weaponCount > 1 ? `${formatEnumIdentifier(nextAttack.weaponType)} ` : "";
     if (nextAttack.weaponType !== prevAttack.weaponType) {
       deltas.push(
         `Weapon: ${formatEnumIdentifier(prevAttack.weaponType)} -> ${formatEnumIdentifier(nextAttack.weaponType)}`
       );
     }
     if (nextAttack.damage !== prevAttack.damage) {
-      deltas.push(`Damage: ${prevAttack.damage} -> ${nextAttack.damage}`);
+      deltas.push(`${prefix}Damage: ${prevAttack.damage} -> ${nextAttack.damage}`);
     }
     if (nextAttack.range !== prevAttack.range) {
-      deltas.push(`Range: ${prevAttack.range} -> ${nextAttack.range} tiles`);
+      deltas.push(`${prefix}Range: ${prevAttack.range} -> ${nextAttack.range} tiles`);
     }
     if (nextAttack.cooldown !== prevAttack.cooldown) {
       deltas.push(
-        `Cooldown: ${(prevAttack.cooldown / 1000).toFixed(1)}s -> ${(nextAttack.cooldown / 1000).toFixed(1)}s`
+        `${prefix}Cooldown: ${(prevAttack.cooldown / 1000).toFixed(1)}s -> ${(nextAttack.cooldown / 1000).toFixed(1)}s`
       );
     }
   }
@@ -369,6 +385,12 @@ export function formatEnumIdentifier(raw: string): string {
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/_/g, " ")
     .trim();
+}
+
+/** Formats a millisecond duration into a compact seconds string. */
+export function formatSeconds(ms: number): string {
+  const sec = ms / 1000;
+  return Number.isInteger(sec) ? `${sec}s` : `${sec.toFixed(1)}s`;
 }
 
 /** Rounds a numeric metric to a single decimal place for concise stat pills. */

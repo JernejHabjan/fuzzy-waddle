@@ -21,7 +21,13 @@ export function buildLearnMechanicsArticles(): readonly LearnMechanicArticle[] {
   const towerHeight = watchTower?.components?.navigable?.navigableHeight ?? 104;
   const wallHeight = watchTower?.components?.navigable?.enterHeight ?? 64;
   const moatRefillSec = Math.round((moat?.components?.moat?.refillDurationMs ?? 6000) / 1000);
-  const boatCapacity = commonBoat?.components?.container?.capacity ?? 6;
+  const boatBaseCapacity = commonBoat?.components?.container?.capacity ?? 4;
+  const boatEliteCapacity =
+    getPwActorDefinition(ObjectNames.CommonBoat, 2)?.components?.container?.capacity ?? boatBaseCapacity;
+  const boatCapacitySummary =
+    boatEliteCapacity > boatBaseCapacity
+      ? `${boatBaseCapacity} embarked units (up to ${boatEliteCapacity} at Lv 2)`
+      : `Up to ${boatBaseCapacity} embarked units`;
   const refundPercent = Math.round((sandhold?.components?.productionCost?.refundFactor ?? 0.5) * 100);
   const spikeDamage = spikeTrap?.components?.trap?.damage ?? 0;
   const thinIceDamage = thinIceTrap?.components?.trap?.damage ?? 0;
@@ -190,7 +196,7 @@ export function buildLearnMechanicsArticles(): readonly LearnMechanicArticle[] {
         "Coastal Docks build both Transport Boats and armed Warships, opening water flanks, island expansions, and shoreline bombardments.",
       keyFacts: [
         { label: "Dock Placement", value: "Coastal shoreline (land + water)" },
-        { label: "Transport Capacity", value: `Up to ${boatCapacity} embarked units` },
+        { label: "Transport Capacity", value: boatCapacitySummary },
         { label: "Naval Upgrades", value: "Elite Boat & Fire Arrow Volley at Dock" }
       ],
       details: [

@@ -121,8 +121,8 @@ export class AtlasService implements AtlasServiceInterface {
       return this.loadingPromise;
     }
 
-    this.loadingPromise = firstValueFrom(this.http.get<TexturePackerAtlasData>(`${ATLAS_BASE_URL}/gui.json`)).then(
-      (data) => {
+    this.loadingPromise = firstValueFrom(this.http.get<TexturePackerAtlasData>(`${ATLAS_BASE_URL}/gui.json`))
+      .then((data) => {
         this.atlasData = data;
         this.atlasImage.src = `${ATLAS_BASE_URL}/gui.png`;
 
@@ -135,8 +135,10 @@ export class AtlasService implements AtlasServiceInterface {
             resolve();
           };
         });
-      }
-    );
+      })
+      .catch(() => {
+        this.loadingPromise = null;
+      });
 
     return this.loadingPromise;
   }
@@ -236,12 +238,18 @@ export class AtlasService implements AtlasServiceInterface {
   /** Computes tile grid coordinates for numeric frame indices in a uniform spritesheet. */
   private resolveSpriteSheetFrame(entry: LoadedSpriteSheet, frameName: string): AtlasSpriteDrawInfo | null {
     const image = entry.image;
-    const frameIndex = Number.parseInt(frameName, 10);
+    const trimmedFrameName = frameName.trim();
+    if (!/^\d+$/.test(trimmedFrameName)) {
+      return null;
+    }
+
+    const frameIndex = Number.parseInt(trimmedFrameName, 10);
     if (!image || !Number.isFinite(frameIndex) || frameIndex < 0) {
       return null;
     }
 
     const naturalWidth = image.naturalWidth || image.width;
+    const naturalHeight = image.naturalHeight || image.height;
     const columns = Math.floor(naturalWidth / entry.frameWidth);
     if (columns <= 0) {
       return null;
@@ -249,11 +257,16 @@ export class AtlasService implements AtlasServiceInterface {
 
     const col = frameIndex % columns;
     const row = Math.floor(frameIndex / columns);
+    const y = row * entry.frameHeight;
+    if (naturalHeight > 0 && y + entry.frameHeight > naturalHeight) {
+      return null;
+    }
+
     return {
       image,
       frame: {
         x: col * entry.frameWidth,
-        y: row * entry.frameHeight,
+        y,
         w: entry.frameWidth,
         h: entry.frameHeight
       }

@@ -45,7 +45,7 @@
             id="learn-search"
             type="search"
             class="search-input"
-            placeholder="Filter units, buildings, upgrades, mechanics..."
+            placeholder="Search units, buildings, upgrades..."
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
           />
@@ -65,6 +65,7 @@
           role="tab"
           class="learn-tab"
           [id]="'learn-tab-' + tab.id"
+          [attr.aria-controls]="'learn-panel-' + tab.id"
           [attr.aria-selected]="activeTab() === tab.id"
           [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
           (click)="selectTab(tab.id)"
@@ -76,12 +77,54 @@
     </div>
 
     <!-- Active Tab Panel -->
-    <section class="learn-panel" role="tabpanel" [attr.aria-labelledby]="'learn-tab-' + activeTab()">
+    <section
+      class="learn-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'learn-panel-' + activeTab()"
+      [attr.aria-labelledby]="'learn-tab-' + activeTab()"
+    >
       @switch (activeTab()) {
         <!-- FACTION OVERVIEW -->
         @case ("overview") {
           @if (activeFaction(); as faction) {
             <div class="overview-layout">
+              @if (searchQuery().trim()) {
+                <section class="overview-card overview-search-results">
+                  <div class="overview-card-head">
+                    <h3>Search Matches for "{{ searchQuery().trim() }}"</h3>
+                    <button type="button" class="text-link-btn" (click)="clearSearch()">Clear</button>
+                  </div>
+                  @if (overviewSearchActors().length > 0) {
+                    <div class="mini-roster-grid">
+                      @for (actor of overviewSearchActors(); track actor.id) {
+                        <button type="button" class="mini-entity-card" (click)="inspectActor(actor.id)">
+                          @if (actor.sprite; as sprite) {
+                            <fuzzy-waddle-atlas-sprite
+                              [atlasKey]="sprite.atlasKey"
+                              [spriteName]="sprite.frame"
+                              [width]="40"
+                              [height]="40"
+                              [preserveAspect]="true"
+                              [fallbackLabel]="actor.name"
+                            />
+                          }
+                          <div class="mini-entity-meta">
+                            <strong>{{ actor.name }}</strong>
+                            <span>{{ actor.kind === "unit" ? (actor.unitRole ?? "Unit") : actor.categoryLabel }}</span>
+                          </div>
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <p class="empty-message">
+                      No {{ faction.name }} units or buildings match "{{ searchQuery().trim() }}". Try the Upgrades &
+                      Abilities or Game Mechanics tabs.
+                    </p>
+                  }
+                </section>
+              }
+
               <div class="faction-hero" [style.--faction-accent]="faction.accentColor">
                 <div class="faction-hero-main">
                   <div class="faction-hero-emblem">
