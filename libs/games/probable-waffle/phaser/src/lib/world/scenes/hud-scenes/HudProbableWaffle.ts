@@ -367,7 +367,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.groupContainer.setVisible(state.elements.groupContainer);
     this.idleWorkersButton.setVisible(state.elements.idleWorkersButton);
     this.chatButton.setVisible(state.elements.chatButton);
-    this.campaignObjectivesHud.setVisible(state.elements.campaignObjectives);
+    this.campaignObjectivesHud.setPresentationVisible(state.elements.campaignObjectives);
     this.dayNightClockLabel.setSuppressed(state.suppressDynamicOverlays);
     this.chatNotification.setSuppressed(state.suppressDynamicOverlays);
 

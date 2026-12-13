@@ -37,7 +37,6 @@ jest.mock("../../../data/game-object-helper", () => ({
   onObjectReady: jest.fn((_obj: unknown, cb: () => void, ctx: unknown) => cb.call(ctx)),
   getGameObjectBounds: jest.fn(),
   getGameObjectCurrentTile: jest.fn(() => ({ x: 0, y: 0 })),
-  getGameObjectDepth: jest.fn(() => null),
   getGameObjectLogicalTransform: jest.fn(() => ({ x: 0, y: 0 })),
   isWaterUnit: jest.fn(() => false)
 }));
@@ -243,6 +242,9 @@ describe("SpellCastingSystem Surströmming execution", () => {
       EffectsAnims.ANIM_IMPACT_10,
       128,
       128
+    );
+    expect(jest.mocked(EffectsAnims.createAndPlayEffectAnimation).mock.results[0]?.value.setDepth).toHaveBeenCalledWith(
+      129
     );
     expect(h.enemyHealth.takeDamage).toHaveBeenCalledWith(6, DamageType.Poison, h.caster);
     expect(h.enemyStatus.applyEffect).toHaveBeenCalledWith(

@@ -217,6 +217,7 @@ export class CursorHandler {
    */
   initializeWithMainScene(mainScene: ProbableWaffleScene) {
     this.mainScene = mainScene;
+    this.lockedCursorHandler.setWorldCamera(mainScene.cameras.main);
     this.setupHoverDetection();
   }
 

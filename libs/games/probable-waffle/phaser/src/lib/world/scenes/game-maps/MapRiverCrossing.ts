@@ -5,8 +5,9 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
+import EditorWeatherArea from "../editor-components/EditorWeatherArea";
+import EditorWindSway from "../editor-components/EditorWindSway";
 import EditorOwner from "../editor-components/EditorOwner";
 import SkaduweeGranary from "../../../prefabs/buildings/skaduwee/SkaduweeGranary";
 import Wall from "../../../prefabs/buildings/tivara/wall/Wall";
@@ -153,6 +154,23 @@ import SkaduweeDock from "../../../prefabs/buildings/skaduwee/SkaduweeDock";
 import Catapult from "../../../prefabs/characters/shared/Catapult/Catapult";
 import Ballista from "../../../prefabs/characters/shared/Ballista/Ballista";
 import Cannon from "../../../prefabs/characters/shared/Cannon/Cannon";
+import HeavyCatapult from "../../../prefabs/characters/shared/HeavyCatapult/HeavyCatapult";
+import WoodlandTree from "../../../prefabs/outside/foliage/trees/tree-variants/WoodlandTree";
+import AutumnTree from "../../../prefabs/outside/foliage/trees/tree-variants/AutumnTree";
+import FloweringTree from "../../../prefabs/outside/foliage/trees/tree-variants/FloweringTree";
+import MossyTree from "../../../prefabs/outside/foliage/trees/tree-variants/MossyTree";
+import BrokenTree from "../../../prefabs/outside/foliage/trees/tree-variants/BrokenTree";
+import BurnedTree from "../../../prefabs/outside/foliage/trees/tree-variants/BurnedTree";
+import FestiveFir from "../../../prefabs/outside/foliage/trees/tree-variants/FestiveFir";
+import SnowyChristmasTree from "../../../prefabs/outside/foliage/trees/tree-variants/SnowyChristmasTree";
+import SnowyTree from "../../../prefabs/outside/foliage/trees/tree-variants/SnowyTree";
+import TropicalPalm from "../../../prefabs/outside/foliage/trees/tree-variants/TropicalPalm";
+import OrnamentalFruitTree from "../../../prefabs/outside/foliage/trees/tree-variants/OrnamentalFruitTree";
+import BananaTree from "../../../prefabs/outside/foliage/trees/tree-variants/BananaTree";
+import CoconutTree from "../../../prefabs/outside/foliage/trees/tree-variants/CoconutTree";
+import LemonTree from "../../../prefabs/outside/foliage/trees/tree-variants/LemonTree";
+import PlumTree from "../../../prefabs/outside/foliage/trees/tree-variants/PlumTree";
+import RedAppleTree from "../../../prefabs/outside/foliage/trees/tree-variants/RedAppleTree";
 import UndeadLandDeadTreeAnim3 from "../../../prefabs/outside/environment/undead_land/UndeadLandDeadTreeAnim3";
 import UndeadLandDeadTreeAnim2 from "../../../prefabs/outside/environment/undead_land/UndeadLandDeadTreeAnim2";
 import UndeadLandDeadTreeAnim1 from "../../../prefabs/outside/environment/undead_land/UndeadLandDeadTreeAnim1";
@@ -173,6 +191,7 @@ import Moat from "../../../prefabs/buildings/shared/moat/Moat";
 import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge";
 import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 /* START-USER-IMPORTS */
+import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
 
@@ -193,6 +212,58 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
 
     // tilemap_level_1
     tilemap.createLayer("TileMap_level_1", ["tiles", "tiles_2"], 0, 0);
+
+    // snowWeatherArea
+    const snowWeatherArea = this.add.polygon(736, 528, "576 0 1120 272 608 528 160 528 0 384 96 208", 10348799, 0.2);
+    snowWeatherArea.setOrigin(0, 0);
+    const snowWeatherAreaEditorWeatherArea = new EditorWeatherArea(snowWeatherArea);
+    snowWeatherAreaEditorWeatherArea.areaId = "snow";
+    snowWeatherAreaEditorWeatherArea.weather = "blizzard";
+    snowWeatherAreaEditorWeatherArea.windowSeconds = 360;
+    snowWeatherAreaEditorWeatherArea.minimumDurationSeconds = 30;
+    snowWeatherAreaEditorWeatherArea.maximumDurationSeconds = 55;
+    snowWeatherAreaEditorWeatherArea.baselineWeather = "snow";
+    snowWeatherAreaEditorWeatherArea.baselineIntensity = 0.45;
+    snowWeatherAreaEditorWeatherArea.priority = 40;
+
+    // westernGrassWeatherArea
+    const westernGrassWeatherArea = this.add.polygon(-1216, 208, "608 0 992 128 960 336 704 496 288 512 0 304", 3255039, 0.2);
+    westernGrassWeatherArea.setOrigin(0, 0);
+    const westernGrassWeatherAreaEditorWeatherArea = new EditorWeatherArea(westernGrassWeatherArea);
+    westernGrassWeatherAreaEditorWeatherArea.areaId = "western-grass";
+    westernGrassWeatherAreaEditorWeatherArea.weather = "rain";
+    westernGrassWeatherAreaEditorWeatherArea.windowSeconds = 300;
+    westernGrassWeatherAreaEditorWeatherArea.minimumDurationSeconds = 50;
+    westernGrassWeatherAreaEditorWeatherArea.maximumDurationSeconds = 90;
+    westernGrassWeatherAreaEditorWeatherArea.baselineWeather = "none";
+    westernGrassWeatherAreaEditorWeatherArea.baselineIntensity = 0;
+    westernGrassWeatherAreaEditorWeatherArea.priority = 30;
+
+    // southernGrassWeatherArea
+    const southernGrassWeatherArea = this.add.polygon(-512, 1024, "320 0 928 48 1344 128 1344 288 608 656 0 352 0 128", 11560703, 0.2);
+    southernGrassWeatherArea.setOrigin(0, 0);
+    const southernGrassWeatherAreaEditorWeatherArea = new EditorWeatherArea(southernGrassWeatherArea);
+    southernGrassWeatherAreaEditorWeatherArea.areaId = "southern-grass";
+    southernGrassWeatherAreaEditorWeatherArea.weather = "rain";
+    southernGrassWeatherAreaEditorWeatherArea.windowSeconds = 300;
+    southernGrassWeatherAreaEditorWeatherArea.minimumDurationSeconds = 50;
+    southernGrassWeatherAreaEditorWeatherArea.maximumDurationSeconds = 90;
+    southernGrassWeatherAreaEditorWeatherArea.baselineWeather = "none";
+    southernGrassWeatherAreaEditorWeatherArea.baselineIntensity = 0;
+    southernGrassWeatherAreaEditorWeatherArea.priority = 20;
+
+    // dunesWeatherArea
+    const dunesWeatherArea = this.add.polygon(-960, -112, "992 0 1472 240 1184 448 1728 688 1760 928 1280 1136 832 1168 416 1184 0 1008 256 784 608 640 320 336", 16762716, 0.2);
+    dunesWeatherArea.setOrigin(0, 0);
+    const dunesWeatherAreaEditorWeatherArea = new EditorWeatherArea(dunesWeatherArea);
+    dunesWeatherAreaEditorWeatherArea.areaId = "dunes";
+    dunesWeatherAreaEditorWeatherArea.weather = "sandstorm";
+    dunesWeatherAreaEditorWeatherArea.windowSeconds = 420;
+    dunesWeatherAreaEditorWeatherArea.minimumDurationSeconds = 35;
+    dunesWeatherAreaEditorWeatherArea.maximumDurationSeconds = 60;
+    dunesWeatherAreaEditorWeatherArea.baselineWeather = "sandstorm";
+    dunesWeatherAreaEditorWeatherArea.baselineIntensity = 0.07;
+    dunesWeatherAreaEditorWeatherArea.priority = 10;
 
     // spawn
     const spawn = new Spawn(this, 96, 608);
@@ -821,10 +892,12 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // tree8
     const tree8 = new Tree8(this, 1120, 968);
     this.add.existing(tree8);
+    new EditorWindSway(tree8);
 
     // leaflessTree
     const leaflessTree = new LeaflessTree(this, 1296, 904);
     this.add.existing(leaflessTree);
+    new EditorWindSway(leaflessTree);
 
     // treeTrunk_2
     const treeTrunk_2 = new TreeTrunk(this, 1072, 992);
@@ -869,6 +942,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // tree7_1
     const tree7_1 = new Tree7(this, 1256, 928);
     this.add.existing(tree7_1);
+    new EditorWindSway(tree7_1);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");
@@ -1220,6 +1294,94 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // cannon_1
     const cannon_1 = new Cannon(this, 880, 1040);
     this.add.existing(cannon_1);
+
+    // heavyCatapult_1
+    const heavyCatapult_1 = new HeavyCatapult(this, -512, 944);
+    this.add.existing(heavyCatapult_1);
+
+    // eliteCatapult_1
+    const eliteCatapult_1 = new Catapult(this, -576, 816);
+    this.add.existing(eliteCatapult_1);
+
+    // eliteBallista_1
+    const eliteBallista_1 = new Ballista(this, -576, 880);
+    this.add.existing(eliteBallista_1);
+
+    // heavyCatapult_2
+    const heavyCatapult_2 = new HeavyCatapult(this, 992, 1088);
+    this.add.existing(heavyCatapult_2);
+
+    // eliteCatapult_2
+    const eliteCatapult_2 = new Catapult(this, 1056, 992);
+    this.add.existing(eliteCatapult_2);
+
+    // eliteBallista_2
+    const eliteBallista_2 = new Ballista(this, 1056, 1056);
+    this.add.existing(eliteBallista_2);
+
+    // woodlandTree
+    const woodlandTree = new WoodlandTree(this, -912, 496);
+    this.add.existing(woodlandTree);
+
+    // autumnTree
+    const autumnTree = new AutumnTree(this, -512, 440);
+    this.add.existing(autumnTree);
+
+    // floweringTree
+    const floweringTree = new FloweringTree(this, 224, 136);
+    this.add.existing(floweringTree);
+
+    // mossyTree
+    const mossyTree = new MossyTree(this, -112, 1352);
+    this.add.existing(mossyTree);
+
+    // brokenTree
+    const brokenTree = new BrokenTree(this, 560, 1312);
+    this.add.existing(brokenTree);
+
+    // burnedTree
+    const burnedTree = new BurnedTree(this, 320, 968);
+    this.add.existing(burnedTree);
+
+    // festiveFir
+    const festiveFir = new FestiveFir(this, -48, 1384);
+    this.add.existing(festiveFir);
+
+    // snowyChristmasTree
+    const snowyChristmasTree = new SnowyChristmasTree(this, 1424, 872);
+    this.add.existing(snowyChristmasTree);
+
+    // snowyTree
+    const snowyTree = new SnowyTree(this, 1216, 944);
+    this.add.existing(snowyTree);
+
+    // tropicalPalm
+    const tropicalPalm = new TropicalPalm(this, 416, 528);
+    this.add.existing(tropicalPalm);
+
+    // ornamentalFruitTree
+    const ornamentalFruitTree = new OrnamentalFruitTree(this, -16, 1456);
+    this.add.existing(ornamentalFruitTree);
+
+    // bananaTree
+    const bananaTree = new BananaTree(this, 288, 1440);
+    this.add.existing(bananaTree);
+
+    // coconutTree
+    const coconutTree = new CoconutTree(this, 320, 1432);
+    this.add.existing(coconutTree);
+
+    // lemonTree
+    const lemonTree = new LemonTree(this, 352, 1416);
+    this.add.existing(lemonTree);
+
+    // plumTree
+    const plumTree = new PlumTree(this, 400, 1400);
+    this.add.existing(plumTree);
+
+    // redAppleTree
+    const redAppleTree = new RedAppleTree(this, 432, 1384);
+    this.add.existing(redAppleTree);
 
     // undeadLandDeadTreeAnim3
     const undeadLandDeadTreeAnim3 = new UndeadLandDeadTreeAnim3(this, 181, 803);
@@ -1939,6 +2101,38 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // cannon_1 (components)
     const cannon_1EditorOwner = new EditorOwner(cannon_1);
     cannon_1EditorOwner.owner_id = "2";
+
+    // heavyCatapult_1 (components)
+    const heavyCatapult_1EditorOwner = new EditorOwner(heavyCatapult_1);
+    heavyCatapult_1EditorOwner.owner_id = "1";
+
+    // eliteCatapult_1 (components)
+    const eliteCatapult_1EditorOwner = new EditorOwner(eliteCatapult_1);
+    eliteCatapult_1EditorOwner.owner_id = "1";
+    const eliteCatapult_1EditorActorLevel = new EditorActorLevel(eliteCatapult_1);
+    eliteCatapult_1EditorActorLevel.level = 2;
+
+    // eliteBallista_1 (components)
+    const eliteBallista_1EditorOwner = new EditorOwner(eliteBallista_1);
+    eliteBallista_1EditorOwner.owner_id = "1";
+    const eliteBallista_1EditorActorLevel = new EditorActorLevel(eliteBallista_1);
+    eliteBallista_1EditorActorLevel.level = 2;
+
+    // heavyCatapult_2 (components)
+    const heavyCatapult_2EditorOwner = new EditorOwner(heavyCatapult_2);
+    heavyCatapult_2EditorOwner.owner_id = "2";
+
+    // eliteCatapult_2 (components)
+    const eliteCatapult_2EditorOwner = new EditorOwner(eliteCatapult_2);
+    eliteCatapult_2EditorOwner.owner_id = "2";
+    const eliteCatapult_2EditorActorLevel = new EditorActorLevel(eliteCatapult_2);
+    eliteCatapult_2EditorActorLevel.level = 2;
+
+    // eliteBallista_2 (components)
+    const eliteBallista_2EditorOwner = new EditorOwner(eliteBallista_2);
+    eliteBallista_2EditorOwner.owner_id = "2";
+    const eliteBallista_2EditorActorLevel = new EditorActorLevel(eliteBallista_2);
+    eliteBallista_2EditorActorLevel.level = 2;
 
     // commonBoat (components)
     const commonBoatEditorOwner = new EditorOwner(commonBoat);

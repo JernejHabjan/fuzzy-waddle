@@ -1,0 +1,43 @@
+{
+    "id": "2246eb21-3d71-4561-96ad-4f886121cbbf",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "fcd47425-8a19-411d-9cda-4a1e908cccdd",
+            "label": "SnowyChristmasTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 37.50513105624896,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Snow_christmass_tree1.png"
+            },
+            "x": 63,
+            "y": 89.48887691789152,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7016318509210274
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}
