@@ -81,6 +81,11 @@ export class CommandBusService {
 
   readonly commandBatch$ = this._commandBatch$.asObservable();
 
+  /** Latest local command-relay round trip, or null when unavailable. */
+  get roundTripTimeMs$() {
+    return this.transport.roundTripTimeMs$.asObservable();
+  }
+
   private readonly _commandOutcome$ = new Subject<GameCommandOutcome>();
 
   readonly commandOutcome$ = this._commandOutcome$.asObservable();

@@ -32,6 +32,7 @@ export function resetCommandLockstep(
   transport.pendingOutbound.clear();
   transport.sentTransportSequenceByTick.clear();
   transport.sentCommandsByTick.clear();
+  transport.roundTripTimeMs$.next(null);
   transport.diagnostics.clearPendingStallLog();
   transport.diagnostics.stallSignature = null;
   transport.diagnostics.lastLoggedStallTick = null;

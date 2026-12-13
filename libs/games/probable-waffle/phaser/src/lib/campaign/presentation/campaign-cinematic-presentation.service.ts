@@ -67,6 +67,8 @@ export interface CampaignCinematicViewState {
    * diagnostics and must not be used as the stable identity of the record.
    */
   readonly subtitle?: CampaignDialogueLineProjection;
+  /** True only when the active line is non-blocking and voiced audio is playing, allowing subtitle hiding. */
+  readonly subtitleOptional?: boolean;
   /**
    * boolean policy/value on {@link CampaignCinematicViewState} that explicitly controls whether the associated
    * behavior is active; do not infer it from unrelated state.
@@ -383,7 +385,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     this.dialogueTimer?.destroy();
     this.dialogueTimer = undefined;
     this.activeDialogue = undefined;
-    this.patchView({ subtitle: undefined, canAcknowledge: false });
+    this.patchView({ subtitle: undefined, subtitleOptional: undefined, canAcknowledge: false });
     this.queueDialogue({
       messageId: active.messageId,
       line: active.line,
@@ -423,8 +425,8 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     const subtitle =
       projection.active.find((candidate) => candidate.ownerToken === ownerToken) ??
       projectTransientLine(this.dialogue, line, ownerToken);
-    this.patchView({ subtitle, canAcknowledge: false });
-    this.playVoiceIfAvailable(line);
+    const voicePlayed = this.playVoiceIfAvailable(line);
+    this.patchView({ subtitle, subtitleOptional: line.delivery !== "blocking" && voicePlayed, canAcknowledge: false });
     this.dialogueTimer = this.scene.time.delayedCall(ticksToMs(line.minimumTicks ?? DEFAULT_LINE_TICKS), () => {
       this.dialogueTimer = undefined;
       if (line.delivery === "blocking") this.patchView({ canAcknowledge: true });
@@ -438,7 +440,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     this.dialogueTimer?.destroy();
     this.dialogueTimer = undefined;
     this.activeDialogue = undefined;
-    this.patchView({ subtitle: undefined, canAcknowledge: false });
+    this.patchView({ subtitle: undefined, subtitleOptional: undefined, canAcknowledge: false });
     this.callbacks.dialogueAcknowledged(active.line.id, active.ownerToken);
     active.onComplete?.();
     if (!active.cinematic) this.showNextDialogue();
@@ -455,7 +457,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     this.dialogueTimer?.destroy();
     this.dialogueTimer = undefined;
     this.activeDialogue = undefined;
-    this.patchView({ subtitle: undefined, canAcknowledge: false });
+    this.patchView({ subtitle: undefined, subtitleOptional: undefined, canAcknowledge: false });
     if (invokeCompletion) active?.onComplete?.();
   }
 
@@ -602,15 +604,17 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     if (playback === "play-and-continue") done();
   }
 
-  private playVoiceIfAvailable(line: MissionDialogueLine): void {
-    if (!line.audioAssetKey || !this.scene.cache.audio.exists(line.audioAssetKey)) return;
+  private playVoiceIfAvailable(line: MissionDialogueLine): boolean {
+    if (!line.audioAssetKey || !this.scene.cache.audio.exists(line.audioAssetKey)) return false;
     const audio = getSceneService(this.scene, AudioService);
-    if (!audio) return;
+    if (!audio) return false;
     this.trackAudio(line.audioAssetKey);
     try {
       audio.playAudio(line.audioAssetKey, undefined, { onComplete: () => this.releaseAudio(line.audioAssetKey!) });
+      return true;
     } catch {
       this.releaseAudio(line.audioAssetKey);
+      return false;
     }
   }
 

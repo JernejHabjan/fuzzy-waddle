@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { filter, firstValueFrom, Subject } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import {
@@ -11,17 +11,20 @@ import {
   type ProbableWaffleGameModeData,
   type ProbableWaffleGameStateData,
   ProbableWaffleListeners,
-  ProbableWafflePlayerType
+  ProbableWafflePlayerType,
+  ProbableWaffleTerrainVisibility
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import { LoadComponent } from "../gui/load/load.component";
 import { OptionsComponent } from "../gui/options/options.component";
+import { OptionsService } from "../gui/options/options.service";
 import { InGameChatComponent } from "../gui/in-game-chat/in-game-chat.component";
 import { GameInstanceClientContext } from "./game-instance-client-context";
 /** Owns communicator subscriptions, modal event routing and autosave lifetime for one instance. */
 @Injectable()
 export abstract class GameInstanceEventClient extends GameInstanceClientContext {
+  private readonly optionsService = inject(OptionsService);
   private readonly lobbyStateChange = new Subject<void>();
   /** Emits after the communicator applies changes that the lobby reads from the mutable game instance. */
   readonly lobbyStateChanges = this.lobbyStateChange.asObservable();
@@ -54,7 +57,8 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
           allBuildingsMustBeEliminated: true
         },
         mapTuning: { unitCap: 100 } satisfies MapTuning,
-        difficultyModifiers: {} satisfies DifficultyModifiers
+        difficultyModifiers: {} satisfies DifficultyModifiers,
+        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
@@ -225,7 +229,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         // Emit to Phaser scene to show notification
         this.probableWaffleCommunicatorService.allScenes.emit({
           name: "chat-message-received",
-          data: msg.chatMessage
+          data: this.optionsService.presentChatMessage(msg.chatMessage)
         });
       }
     });

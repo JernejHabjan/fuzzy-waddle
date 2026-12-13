@@ -175,4 +175,36 @@ describe("GameInstanceService", () => {
       }
     }
   );
+
+  it("allows only the host to update terrainVisibility and only before the match starts", () => {
+    const game = {
+      gameInstanceMetadata: {
+        data: {
+          gameInstanceId: "vis-1",
+          sessionState: GameSessionState.NotStarted
+        }
+      },
+      isHost: jest.fn((userId: string) => userId === "host-1")
+    } as any;
+    holder.addGameInstance(game);
+    const body = {
+      gameInstanceId: "vis-1",
+      communicator: ProbableWaffleCommunicators.GameModeDataChange,
+      payload: {
+        gameInstanceId: "vis-1",
+        property: "terrainVisibility",
+        data: { terrainVisibility: "hide-terrain" }
+      }
+    } as any;
+
+    expect(() => service.ensureCanMutateGameInstance(body, { id: "host-1" } as any)).not.toThrow();
+    expect(() => service.ensureCanMutateGameInstance(body, { id: "guest-1" } as any)).toThrow(
+      "Only the host can update match rules"
+    );
+
+    game.gameInstanceMetadata.data.sessionState = GameSessionState.InProgress;
+    expect(() => service.ensureCanMutateGameInstance(body, { id: "host-1" } as any)).toThrow(
+      "Terrain visibility cannot be changed after the match starts"
+    );
+  });
 });

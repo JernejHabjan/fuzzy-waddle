@@ -261,8 +261,15 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     switch (newPayload.communicator) {
       case "message":
         const messagePayload = newPayload.payload as ProbableWaffleCommunicatorMessageEvent;
-        const sanitizedMessage = this.probableWaffleChatService.cleanMessage(messagePayload.chatMessage.text);
-        messagePayload.chatMessage.text = sanitizedMessage;
+        const originalMessage = messagePayload.chatMessage.text;
+        const sanitizedMessage = this.probableWaffleChatService.cleanMessage(originalMessage);
+        const outboundPayload = {
+          ...newPayload,
+          payload: {
+            ...messagePayload,
+            chatMessage: { ...messagePayload.chatMessage, text: originalMessage, filteredText: sanitizedMessage }
+          }
+        } satisfies ProbableWaffleCommunicatorEventUnion;
 
         // Persist the message to the database
         try {
@@ -274,7 +281,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
         // https://socket.io/docs/v3/emit-cheatsheet/
         socket
           .to(`${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${messagePayload.gameInstanceId}`)
-          .emit(ProbableWaffleGatewayEvent.ProbableWaffleMessage, newPayload);
+          .emit(ProbableWaffleGatewayEvent.ProbableWaffleMessage, outboundPayload);
         break;
       case "minimap-signal":
         this.relayMinimapSignal(body.gameInstanceId, newPayload.payload as ProbableWaffleMinimapSignalEvent, user);

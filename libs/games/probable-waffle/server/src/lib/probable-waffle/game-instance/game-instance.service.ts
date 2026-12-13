@@ -11,6 +11,7 @@ import {
   ProbableWaffleGameInstanceType,
   type ProbableWafflePlayerDataChangeEvent,
   type ProbableWaffleGameInstanceMetadataData,
+  ProbableWaffleTerrainVisibility,
   type ProbableWaffleGameModeData,
   type ProbableWaffleGameStateData,
   ProbableWafflePlayerType
@@ -55,7 +56,8 @@ export class GameInstanceService implements GameInstanceServiceInterface {
           allBuildingsMustBeEliminated: true
         },
         mapTuning: { unitCap: 100 } satisfies MapTuning,
-        difficultyModifiers: {} satisfies DifficultyModifiers
+        difficultyModifiers: {} satisfies DifficultyModifiers,
+        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
@@ -244,6 +246,16 @@ export class GameInstanceService implements GameInstanceServiceInterface {
         }
         return;
       case "gameModeDataChange":
+        if (!gameInstance.isHost(user.id)) {
+          throw new ForbiddenException("Only the host can update match rules");
+        }
+        if (
+          body.payload.property === "terrainVisibility" &&
+          gameInstance.gameInstanceMetadata.data.sessionState !== GameSessionState.NotStarted
+        ) {
+          throw new ForbiddenException("Terrain visibility cannot be changed after the match starts");
+        }
+        return;
       case "gameStateDataChange":
       case ProbableWaffleCommunicators.GameCommand:
       case ProbableWaffleCommunicators.StateHash:
