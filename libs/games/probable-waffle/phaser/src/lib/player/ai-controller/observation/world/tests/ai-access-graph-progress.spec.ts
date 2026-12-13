@@ -17,7 +17,7 @@ function fixture(side: number) {
     isTileNavigable: () => false,
     getNavigableHeightAtTile: () => 0
   } as never);
-  return { adapter: new AiAccessGraphAdapter({} as Phaser.Scene), heightSnapshot };
+  return { adapter: new AiAccessGraphAdapter({} as Phaser.Scene), heightSnapshot, terrain };
 }
 
 describe("bounded access graph progress", () => {
@@ -40,26 +40,27 @@ describe("bounded access graph progress", () => {
   });
 
   it("keeps oversized-map work bounded and completes a stable generation across observations", () => {
-    const { adapter, heightSnapshot } = fixture(100);
+    const { adapter, heightSnapshot, terrain } = fixture(100);
     const topology = { revision: 1, blockedTileKeys: new Set<string>(), navigableTileKeys: new Set<string>() };
-    expect(adapter.advanceGraph(20, 0, topology)).toBeUndefined();
-    const firstWork = heightSnapshot.mock.calls.length;
-    expect(firstWork).toBeGreaterThan(0);
-    expect(firstWork).toBeLessThan(10000);
-    let completed = false;
-    for (let tick = 40; tick <= 420 && !completed; tick += 20) {
-      const before = heightSnapshot.mock.calls.length;
-      completed = adapter.advanceGraph(tick, 0, topology)?.status === "ready";
-      expect(heightSnapshot.mock.calls.length - before).toBeLessThanOrEqual(firstWork);
+    for (const tick of [20, 40, 60]) {
+      terrain.mockClear();
+      const graph = adapter.advanceGraph(tick, 0, topology);
+      if (tick < 60) expect(graph).toBeUndefined();
+      else expect(graph?.status).toBe("ready");
+      const sampledTiles = new Set(terrain.mock.calls.map(([{ x, y }]) => `${x},${y}`));
+      expect(sampledTiles.size).toBe(terrain.mock.calls.length);
+      expect(sampledTiles.size).toBeGreaterThan(0);
+      expect(sampledTiles.size).toBeLessThan(5000);
     }
-    expect(completed).toBe(true);
-    expect(heightSnapshot.mock.calls.length).toBe(10000);
+    expect(heightSnapshot).toHaveBeenCalledTimes(3);
   });
 
   it("H-20 discards an obsolete partial graph and publishes only the latest stable topology", () => {
     const { adapter, heightSnapshot } = fixture(100);
     const topology = (revision: number, blocked: string[]) => ({
-      revision, blockedTileKeys: new Set(blocked), navigableTileKeys: new Set<string>()
+      revision,
+      blockedTileKeys: new Set(blocked),
+      navigableTileKeys: new Set<string>()
     });
     const initial = topology(900, []);
     expect(adapter.advanceGraph(20, 0, initial)).toBeUndefined();
@@ -78,8 +79,8 @@ describe("bounded access graph progress", () => {
     expect(published?.nodes.reduce((total, node) => total + (node.domain === "ground" ? node.tileCount : 0), 0)).toBe(
       9999
     );
-    // Initial full graph, one abandoned quota, and one complete final graph.
-    expect(heightSnapshot.mock.calls.length).toBe(10000 + 4096 + 10000);
+    // Take one height snapshot for each slice of the initial, abandoned, and final graphs.
+    expect(heightSnapshot).toHaveBeenCalledTimes(3 + 1 + 3);
   });
 
   it("does not connect same-height diagonal tiles through two blocked orthogonal corners", () => {
@@ -88,8 +89,14 @@ describe("bounded access graph progress", () => {
     jest.mocked(getSceneService).mockReturnValue({
       getHeightGraphDebugSnapshot: () => ({
         cells: [
-          [{ isNavigable: true, navigableHeight: 0 }, { isNavigable: false, navigableHeight: 0 }],
-          [{ isNavigable: false, navigableHeight: 0 }, { isNavigable: true, navigableHeight: 0 }]
+          [
+            { isNavigable: true, navigableHeight: 0 },
+            { isNavigable: false, navigableHeight: 0 }
+          ],
+          [
+            { isNavigable: false, navigableHeight: 0 },
+            { isNavigable: true, navigableHeight: 0 }
+          ]
         ],
         edgesByTileKey: new Map()
       }),

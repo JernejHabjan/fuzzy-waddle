@@ -4,7 +4,10 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { ActorData, ActorDataChangedEvent, ActorDataKey } from "../../../data/actor-data";
 import { OwnerComponent } from "../../../entity/components/owner-component";
+import { RepresentableComponent } from "../../../entity/components/representable-component";
+import { VisionComponent } from "../../../entity/components/vision-component";
 import { ActorIndexSystem } from "../ActorIndexSystem";
+import { NavigationService } from "../navigation.service";
 
 describe("ActorIndexSystem ownership conversion", () => {
   it("moves the actor between owner indexes and emits deterministic conversion context", () => {
@@ -61,6 +64,52 @@ describe("ActorIndexSystem ownership conversion", () => {
     index.registerActor(actor);
 
     expect(index.getAllIdActors()).toEqual([]);
+  });
+
+  it("finds enemies that enter vision by teleporting or moving a plain Phaser transform", () => {
+    Phaser.GameObjects.Events = { DESTROY: "destroy" } as typeof Phaser.GameObjects.Events;
+    const services: unknown[] = [];
+    const scene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
+      events: { once: jest.fn() },
+      baseGameData: { communicator: {} },
+      getSceneGameData: () => ({ services })
+    }) as ProbableWaffleScene;
+    const index = new ActorIndexSystem(scene);
+    services.push(
+      index,
+      Object.assign(Object.create(NavigationService.prototype), {
+        getCenterTileCoordUnderObject: ({ x }: { x: number }) => ({ x, y: 1 })
+      })
+    );
+
+    function register(name: string, owner: number, x: number, representable = false) {
+      const components: ActorData["components"] = new Map<new (...args: any[]) => any, unknown>([
+        [IdComponent, { id: name }],
+        [OwnerComponent, { getOwner: () => owner, isSameTeamAsGameObject: () => false }]
+      ]);
+      if (representable) components.set(RepresentableComponent, { flyingHeightPixels: 0 });
+      const data = new ActorData(components, new Map());
+      const actor = Object.assign(new Phaser.Events.EventEmitter(), {
+        scene,
+        name,
+        x,
+        active: true,
+        getData: (key: string) => (key === ActorDataKey ? data : undefined)
+      });
+      index.registerActor(actor as unknown as Phaser.GameObjects.GameObject);
+      return actor;
+    }
+
+    const viewer = register("viewer", 1, 1, true);
+    const plain = register("plain", 2, 25);
+    const mobile = register("mobile", 2, 30, true);
+    const vision = new VisionComponent(viewer as unknown as Phaser.GameObjects.GameObject, { range: 4 });
+    expect(vision.getVisibleEnemies()).toEqual([]);
+
+    plain.x = 2;
+    mobile.x = 3;
+    mobile.emit(RepresentableComponent.LogicalPositionChangedEvent, mobile);
+    expect(vision.getVisibleEnemies()).toEqual([plain, mobile]);
   });
 
   it("emits actorMoved only on tile crossings and emits component/appearance hooks for indexed actors", () => {

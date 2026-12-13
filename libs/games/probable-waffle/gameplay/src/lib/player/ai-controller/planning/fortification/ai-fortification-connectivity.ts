@@ -74,6 +74,9 @@ function nearestPassableKey(
   return candidates[0]?.cell.tileKey ?? null;
 }
 
+// Candidate layouts in a decision share the same immutable construction cells.
+const cellsByTile = new WeakMap<readonly ConstructionCell[], ReadonlyMap<string, ConstructionCell>>();
+
 /** Pure whole-layout check used by the manager and deterministic fortification fixtures. */
 export function fortificationPreservesConnectivity(input: {
   readonly cells: readonly ConstructionCell[];
@@ -89,7 +92,11 @@ export function fortificationPreservesConnectivity(input: {
   /** Require a route with this many clear tiles around every path tile. */
   readonly clearanceRadiusTiles?: number;
 }): boolean {
-  const cells = new Map(input.cells.map((cell) => [cell.tileKey, cell]));
+  let cells = cellsByTile.get(input.cells);
+  if (!cells) {
+    cells = new Map(input.cells.map((cell) => [cell.tileKey, cell]));
+    cellsByTile.set(input.cells, cells);
+  }
   const blocked = new Set(input.blockedTileKeys);
   const clearanceRadiusTiles = input.clearanceRadiusTiles ?? 0;
   if (!Number.isSafeInteger(clearanceRadiusTiles) || clearanceRadiusTiles < 0 || clearanceRadiusTiles > 2) return false;

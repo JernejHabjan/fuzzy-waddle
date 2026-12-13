@@ -29,6 +29,10 @@ import { ActorDataChangedEvent } from "../../data/actor-data";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
 import { isActorUntargetableByEnemy } from "../../entity/components/building/trap-visibility.helper";
 import type { ActorTileMovedEvent } from "./actor-tile-moved-event";
+import { ActorSpatialIndex } from "./actor-spatial-index";
+import { NavigationService } from "./navigation.service";
+import { RepresentableComponent } from "../../entity/components/representable-component";
+import type { Subscription } from "rxjs";
 
 export class ActorIndexSystem {
   readonly actorRegistered = new EventEmitter<GameObject>();
@@ -47,6 +51,9 @@ export class ActorIndexSystem {
   // Event emitted when an actor unlock is registered for a player
   readonly actorUnlockRegistered = new EventEmitter<{ playerNumber: PlayerNumber; actorName: ObjectNames }>();
   private readonly idActors = new Set<GameObject>();
+  private readonly spatial = new ActorSpatialIndex();
+  private researchSubscription?: Subscription;
+  private readonly invalidatePosition = (actor: GameObject) => this.spatial.invalidate(actor);
   private readonly actorTiles = new Map<GameObject, Vector2Simple>();
   private readonly ownedActors = new Map<PlayerNumber, Set<GameObject>>();
   private readonly resourceSources = new Set<GameObject>();
@@ -71,6 +78,8 @@ export class ActorIndexSystem {
 
     if (!this.idActors.has(obj)) {
       this.idActors.add(obj);
+      this.spatial.register(obj);
+      obj.on(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
       this.logLateRegistration(obj);
 
       const ownerComp = getActorComponent(obj, OwnerComponent);
@@ -119,6 +128,7 @@ export class ActorIndexSystem {
     const actorIndex = getSceneService(this.scene, ActorIndexSystem);
     if (!actorIndex) return;
     actorIndex.refreshResourceServices(this);
+    actorIndex.spatial.invalidate(this);
     actorIndex.notifyActorComponentsChanged(this);
   }
 
@@ -178,6 +188,8 @@ export class ActorIndexSystem {
 
     if (this.idActors.delete(obj)) {
       this.actorTiles.delete(obj);
+      this.spatial.unregister(obj);
+      obj.off(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
       obj.off(ActorDataChangedEvent, ActorIndexSystem.onActorComponentsChanged, obj);
       // Clean up construction subscription if exists
       const subscription = this.constructionSubscriptions.get(obj);
@@ -343,13 +355,36 @@ export class ActorIndexSystem {
   }
 
   // Candidates that are units/buildings (not resources), not dead, and not same team as reference
-  getEnemyCandidates(reference: GameObject): GameObject[] {
+  getEnemyCandidates(reference: GameObject, visionRange?: number): GameObject[] {
     const refOwnerComp = getActorComponent(reference, OwnerComponent);
     if (!refOwnerComp) return [];
     const refOwner = refOwnerComp.getOwner();
 
     const result: GameObject[] = [];
-    this.idActors.forEach((obj) => {
+    const navigation =
+      visionRange !== undefined && Number.isFinite(visionRange)
+        ? getSceneService(this.scene, NavigationService)
+        : undefined;
+    const center = navigation?.getCenterTileCoordUnderObject(reference);
+    if (navigation && center && visionRange !== undefined) {
+      this.researchSubscription ??= getSceneService(this.scene, TechTreeService)?.researchCompleted.subscribe(
+        ({ playerNumber }) => this.ownedActors.get(playerNumber)?.forEach(this.invalidatePosition)
+      );
+      // Vision floors the full 3D distance. The extra tile is conservative for its horizontal broad phase.
+      const radius = Math.max(0, Math.floor(visionRange) + 1);
+      const candidates = this.spatial.nearby(center, radius, (actor) => {
+        if (!getActorComponent(actor, OwnerComponent) || getActorComponent(actor, ResourceSourceComponent)) return null;
+        // Plain Phaser transforms can move without emitting position events. Check them in the narrow phase.
+        if (!getActorComponent(actor, RepresentableComponent)) return undefined;
+        return navigation.getCenterTileCoordUnderObject(actor);
+      });
+      for (const actor of candidates) consider(actor);
+    } else {
+      this.idActors.forEach(consider);
+    }
+    return result;
+
+    function consider(obj: GameObject) {
       if (obj === reference) return;
 
       // Skip resources
@@ -370,8 +405,7 @@ export class ActorIndexSystem {
       if (isActorUntargetableByEnemy(obj, refOwner)) return;
 
       result.push(obj);
-    });
-    return result;
+    }
   }
 
   getActorsAtTile(tile: { x: number; y: number }): GameObject[] {
@@ -444,7 +478,10 @@ export class ActorIndexSystem {
     });
     this.constructionSubscriptions.clear();
 
+    this.researchSubscription?.unsubscribe();
+    this.spatial.clear();
     for (const actor of this.idActors) {
+      actor.off(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
       actor.off(ActorDataChangedEvent, ActorIndexSystem.onActorComponentsChanged, actor);
     }
     this.idActors.clear();
@@ -468,6 +505,7 @@ export class ActorIndexSystem {
   ) {
     // Only process if actor is indexed
     if (!this.idActors.has(gameObject)) return;
+    this.spatial.invalidate(gameObject);
 
     const actorName = gameObject.name as ObjectNames;
     const canonicalName = actorName ? getCanonicalActorNameCached(actorName) : null;
