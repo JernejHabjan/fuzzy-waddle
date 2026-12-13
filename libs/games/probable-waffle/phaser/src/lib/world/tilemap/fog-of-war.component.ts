@@ -20,6 +20,8 @@ import { HealthComponent } from "../../entity/components/combat/components/healt
 import { getSceneService } from "../services/scene-component-helpers";
 import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { ContainableComponent } from "../../entity/components/building/containable-component";
+import { ProbableWaffleTerrainVisibility } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { SelectableComponent } from "../../entity/components/selectable-component";
 import {
@@ -163,6 +165,16 @@ export class FogOfWarComponent {
         ? undefined
         : getPlayer(this.scene, currentPlayerNumber)?.playerController.data.playerDefinition?.campaignFogPolicy;
     if (fogPolicy === "revealed" || fogPolicy === "omniscient-ai") this.fowMode = FogOfWarMode.ALL_VISIBLE;
+    if (!fogPolicy) {
+      const matchVisibility = (this.scene as ProbableWaffleScene).baseGameData.gameInstance.gameMode?.data
+        .terrainVisibility;
+      this.fowMode =
+        matchVisibility === ProbableWaffleTerrainVisibility.HideTerrain
+          ? FogOfWarMode.FULL_EXPLORATION
+          : matchVisibility === ProbableWaffleTerrainVisibility.AlwaysVisible
+            ? FogOfWarMode.ALL_VISIBLE
+            : FogOfWarMode.PRE_EXPLORED;
+    }
 
     // Subscribe to navigation updates
     this.scene.events.on(

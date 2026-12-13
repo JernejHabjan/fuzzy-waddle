@@ -53,6 +53,7 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   private multiplayerTestGame?: Game;
 
   ngOnInit(): void {
+    void this.optionsService.init();
     this.setData();
 
     this.refreshSubscription = this.gameInstanceClientService.gameInstanceToGameComponentCommunicator.subscribe(

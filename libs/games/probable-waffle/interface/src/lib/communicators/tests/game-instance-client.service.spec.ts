@@ -24,7 +24,8 @@ import {
   ProbableWafflePlayerType,
   type ProbableWafflePlayerDataChangeEvent,
   ProbableWaffleGameInstanceType,
-  ProbableWaffleGameInstanceVisibility
+  ProbableWaffleGameInstanceVisibility,
+  ProbableWaffleTerrainVisibility
 } from "@fuzzy-waddle/probable-waffle-protocol";
 
 describe("GameInstanceClientService", () => {
@@ -61,6 +62,7 @@ describe("GameInstanceClientService", () => {
         ProbableWaffleGameInstanceType.InstantGame,
         { localOnly: true }
       );
+      expect(service.gameInstance?.gameMode?.data.terrainVisibility).toBe(ProbableWaffleTerrainVisibility.MapExplored);
       const ai = await service.addAiPlayer(undefined, { difficulty: ProbableWaffleAiDifficulty.Easy });
       expect(ai.difficulty).toBe(ProbableWaffleAiDifficulty.Easy);
       TestBed.inject(HttpTestingController).expectNone((request) => request.url.endsWith("/start-game"));

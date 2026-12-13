@@ -10,6 +10,8 @@ import { achievementServiceStub } from "../../../services/achievement/achievemen
 import { GameSaveService } from "../../../services/game-save/game-save.service";
 import { GameSaveServiceStub } from "../../../services/game-save/game-save.service.stub";
 import type Phaser from "phaser";
+import { OptionsService } from "../../options/options.service";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import {
@@ -24,6 +26,7 @@ jest.mock("@fuzzy-waddle/probable-waffle-phaser/world/const/game-config", () => 
 describe("ProbableWaffleGameComponent", () => {
   let component: ProbableWaffleGameComponent;
   let fixture: ComponentFixture<ProbableWaffleGameComponent>;
+  const optionsService = { init: jest.fn().mockResolvedValue(undefined) };
 
   beforeEach(async () => {
     window.sessionStorage.removeItem("fuzzy-waddle:ai-multiplayer-browser-test");
@@ -32,7 +35,9 @@ describe("ProbableWaffleGameComponent", () => {
         provideRouter([]),
         { provide: GameInstanceClientService, useValue: gameInstanceClientServiceStub },
         { provide: AchievementService, useValue: achievementServiceStub },
-        { provide: GameSaveService, useValue: new GameSaveServiceStub() }
+        { provide: GameSaveService, useValue: new GameSaveServiceStub() },
+        { provide: OptionsService, useValue: optionsService },
+        { provide: AuthService, useValue: { userId: null } }
       ],
       imports: [ProbableWaffleGameComponent]
     })
@@ -49,10 +54,13 @@ describe("ProbableWaffleGameComponent", () => {
     fixture = TestBed.createComponent(ProbableWaffleGameComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it("should create", () => {
     expect(component).toBeTruthy();
+    expect(optionsService.init).toHaveBeenCalled();
   });
 
   it("publishes a separate local multiplayer observer without replacing the network seed", async () => {
@@ -66,6 +74,8 @@ describe("ProbableWaffleGameComponent", () => {
     const originalId = gameInstanceClientServiceStub.gameInstance!.gameInstanceMetadata.data.gameInstanceId;
     window.sessionStorage.setItem("fuzzy-waddle:ai-multiplayer-browser-test", "1");
     fixture = TestBed.createComponent(ProbableWaffleGameComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
     const container = fixture.debugElement.query(By.directive(GameContainerTestingComponent))
       .componentInstance as GameContainerTestingComponent;
