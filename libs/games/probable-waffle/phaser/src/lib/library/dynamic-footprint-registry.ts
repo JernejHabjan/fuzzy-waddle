@@ -1,5 +1,8 @@
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 
+/** An actor emits itself when its full footprint changes without moving. */
+export const ActorFootprintChangedEvent = "actor-footprint-changed";
+
 /** Component contract for actors with dynamic tile footprints and blocking tiles (e.g. gates). */
 export interface DynamicFootprintComponent {
   getFootprintTileOffsets(): readonly Vector2Simple[];

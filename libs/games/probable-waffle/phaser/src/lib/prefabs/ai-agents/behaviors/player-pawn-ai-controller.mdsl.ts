@@ -23,14 +23,67 @@ import { PawnConstructionBehaviorMdsl } from "./pawn-construction-behavior.mdsl"
  *   until - runs until condition is false
  * */
 
+const StunnedPawnBranch = `
+    sequence {
+        condition [IsStunned]
+        action [Succeed]
+    }
+`;
+
+const AutoAssignPawnOrder = `
+root [AutoAssignNewOrder] {
+    selector {
+        sequence {
+            condition [HasSpellComponent]
+            condition [HasAutocastSpellReady]
+            action [CastAutocastSpell]
+        }
+        sequence {
+            condition [IsWaterUnit]
+            condition [HasContainerComponent]
+            condition [HasPendingBoarders]
+            selector {
+                action [LoadPendingBoarders]
+                sequence {
+                    action [MoveToShoreForBoarding]
+                    action [LoadPendingBoarders]
+                }
+            }
+        }
+        sequence {
+            condition [Attacked]
+            condition [HasAttackComponent]
+            flip { condition [HasHarvestComponent] }
+            action [AssignEnemy, "retaliation"]
+        }
+        sequence {
+            condition [HasAttackComponent]
+            flip { condition [HasHarvestComponent] }
+            action [AssignEnemy, "vision"]
+        }
+    }
+}
+`;
+
+/** Idle pawns evaluate the same automatic actions without resetting the unrelated order branches. */
+export const PlayerPawnIdleMdsl = `
+root {
+    selector {
+        ${StunnedPawnBranch}
+        sequence {
+            flip { condition [IsStunned] }
+            branch [AutoAssignNewOrder]
+        }
+    }
+}
+${AutoAssignPawnOrder}
+`;
+
 export const PlayerPawnAiControllerMdsl = `
 root {
     selector {
         /* If stunned, do nothing - just wait */
-        sequence {
-            condition [IsStunned]
-            action [Succeed]
-        }
+        ${StunnedPawnBranch}
         /* Normal AI logic when not stunned */
         sequence {
             flip { condition [IsStunned] }
@@ -47,6 +100,8 @@ root {
         }
     }
 }
+
+${AutoAssignPawnOrder}
 
 root [ExecuteCurrentOrder] {
     selector {
@@ -68,60 +123,6 @@ root [ExecuteCurrentOrder] {
         branch [Heal]
         branch [EnterContainerOrder]
         branch [RefillMoat]
-    }
-}
-
-root [AutoAssignNewOrder] {
-    selector {
-
-        /* Autocast spells when ready */
-        sequence {
-            condition [HasSpellComponent]
-            condition [HasAutocastSpellReady]
-            action [CastAutocastSpell]
-        }
-
-        /* Load pending boarders when docked at shore */
-        sequence {
-            condition [IsWaterUnit]
-            condition [HasContainerComponent]
-            condition [HasPendingBoarders]
-            selector {
-                action [LoadPendingBoarders]
-                sequence {
-                    action [MoveToShoreForBoarding]
-                    action [LoadPendingBoarders]
-                }
-            }
-        }
-
-        /* Retaliation */
-        sequence {
-            condition [Attacked]
-            condition [HasAttackComponent]
-            flip {
-                condition [HasHarvestComponent]
-            }
-            action [AssignEnemy, "retaliation"]
-        }
-
-        /* Attacking visible enemies */
-        sequence {
-            condition [AnyAttackableEnemyVisible]
-            condition [HasAttackComponent]
-            flip {
-                condition [HasHarvestComponent]
-            }
-            action [AssignEnemy, "vision"]
-        }
-
-        /* Moving randomly */
-        /* sequence { */
-        /*     action [AssignMoveRandomlyInRange, 1] */
-        /*     sequence { */
-        /*         wait [2000, 5000] */
-        /*     } */
-        /* } */
     }
 }
 
@@ -221,7 +222,6 @@ root [Attack] {
                     flip {
                         condition [TargetExists]
                     }
-                    condition [AnyAttackableEnemyVisible]
                     action [AssignAttackableEnemyToCurrentOrder]
                 }
 

@@ -142,7 +142,24 @@ describe("TrapComponent and concealment helpers", () => {
     });
     jest.spyOn(services, "getSceneService").mockImplementation((_scene, service) => {
       if (service === SimulationTickService) return { tick$: ticks } as never;
-      if (service === ActorIndexSystem) return { getEnemyCandidates: () => enemyCandidates } as never;
+      if (service === ActorIndexSystem) {
+        return {
+          getActorFootprint: (actor: Phaser.GameObjects.GameObject) => tileByActor.get(actor) ?? [],
+          getEnemyActorsAtTiles: (
+            _trap: Phaser.GameObjects.GameObject,
+            tiles: ReadonlyArray<{ x: number; y: number }>,
+            accepts: (actor: Phaser.GameObjects.GameObject) => boolean
+          ) =>
+            enemyCandidates.filter(
+              (actor) =>
+                actor.active &&
+                accepts(actor) &&
+                (tileByActor.get(actor) ?? []).some((cell) =>
+                  tiles.some((tile) => tile.x === cell.x && tile.y === cell.y)
+                )
+            )
+        } as never;
+      }
       if (service === AudioService) return { playSpatialAudioSprite } as never;
       return undefined;
     });

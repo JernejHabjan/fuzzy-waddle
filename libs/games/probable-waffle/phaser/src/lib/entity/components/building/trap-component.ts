@@ -155,43 +155,16 @@ export class TrapComponent implements ConcealableTrapComponent {
    */
   private findTriggerTargets(): Phaser.GameObjects.GameObject[] {
     const scene = this.gameObject.scene;
-    const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
     const actorIndex = getSceneService(scene, ActorIndexSystem);
-    if (!tilemap || !actorIndex) return [];
+    if (!actorIndex) return [];
 
-    const trapTiles = getTileCoordsUnderObject(tilemap, this.gameObject);
-    if (trapTiles.length === 0) return [];
-
-    const enemies = actorIndex.getEnemyCandidates(this.gameObject);
-    const victims: Phaser.GameObjects.GameObject[] = [];
-
-    for (const enemy of enemies) {
-      if (!enemy.active) continue;
-      // Only mobile ground units trigger traps (exclude buildings, flying/water units, and garrisoned/boarded units).
-      if (!getActorComponent(enemy, ActorTranslateComponent)) continue;
-      if (getActorComponent(enemy, FlyingComponent)) continue;
-      if (isWaterUnit(enemy)) continue;
-      if (getActorComponent(enemy, ContainableComponent)?.isContained()) continue;
-
+    const trapTiles = actorIndex.getActorFootprint(this.gameObject);
+    const victims = actorIndex.getEnemyActorsAtTiles(this.gameObject, trapTiles, (enemy) => {
+      if (!getActorComponent(enemy, ActorTranslateComponent) || getActorComponent(enemy, FlyingComponent)) return false;
+      if (isWaterUnit(enemy) || getActorComponent(enemy, ContainableComponent)?.isContained()) return false;
       const health = getActorComponent(enemy, HealthComponent);
-      if (!health || health.killed) continue;
-
-      const enemyTiles = getTileCoordsUnderObject(tilemap, enemy);
-      const tilesToCheck =
-        enemyTiles.length > 0
-          ? enemyTiles
-          : (() => {
-              const center = getCenterTileCoordUnderObject(tilemap, enemy);
-              return center ? [center] : [];
-            })();
-
-      const overlapsTrap = tilesToCheck.some((enemyTile) =>
-        trapTiles.some((trapTile) => trapTile.x === enemyTile.x && trapTile.y === enemyTile.y)
-      );
-      if (overlapsTrap) {
-        victims.push(enemy);
-      }
-    }
+      return !!health && !health.killed;
+    });
 
     victims.sort((a, b) => {
       const idA = getActorComponent(a, IdComponent)?.id ?? "";

@@ -73,9 +73,13 @@ describe("navigation facade extraction boundaries", () => {
       ? { actorTranslateDefinition: { movementTerrainType: terrain } } as never : undefined);
     const ground = jest.spyOn(GroundNavigationPathfinder.prototype, "findPath").mockReturnValue(path);
     const water = jest.spyOn(WaterNavigationHelper.prototype, "findPath").mockReturnValue(path);
-    const overlay = jest.spyOn(GroundNavigationPathfinder.prototype, "findPathWithGrid").mockReturnValue(path);
+    const overlay = jest.spyOn(GroundNavigationPathfinder.prototype, "findPathWithBlockers").mockReturnValue(path);
     expect(f.service.findPathFromGameObjectToTile(f.actor, tile)).toBe(path);
     expect(ground).toHaveBeenCalledWith(tile, tile);
+    const groundOverlay = await f.service.findPathFromGameObjectToTileAvoidingDynamicBlockers(f.actor, tile, []);
+    expect(groundOverlay).toEqual([tile]);
+    expect(overlay).toHaveBeenCalledWith(tile, tile, new Set());
+    overlay.mockClear();
     terrain = MovementTerrainType.Water;
     expect(await f.service.findPathFromGameObjectToTileAvoidingDynamicBlockers(f.actor, tile, [])).toEqual([tile]);
     expect(water).toHaveBeenCalledWith(tile, tile);
