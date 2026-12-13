@@ -60,7 +60,8 @@ export class SummonExpiryService {
       const actor = actorIndex?.getActorById(expiry.actorId);
       if (actor?.active) {
         const health = getActorComponent(actor, HealthComponent);
-        if (health) health.killActor();
+        // Expiry removes the summon at the committed tick. A prefab may keep a cosmetic afterimage.
+        if (health) health.destroyActorSilently();
         else actor.destroy();
       }
       this.expiries.delete(expiry.actorId);

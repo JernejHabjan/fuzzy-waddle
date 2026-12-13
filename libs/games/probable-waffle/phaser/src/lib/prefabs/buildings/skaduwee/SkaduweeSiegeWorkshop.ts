@@ -3,41 +3,46 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-/* START-USER-IMPORTS */
 import SkaduweeSiegeWorkshopCursor from "./SkaduweeSiegeWorkshop/SkaduweeSiegeWorkshopCursor";
 import SkaduweeSiegeWorkshopFoundation1 from "./SkaduweeSiegeWorkshop/SkaduweeSiegeWorkshopFoundation1";
 import SkaduweeSiegeWorkshopFoundation2 from "./SkaduweeSiegeWorkshop/SkaduweeSiegeWorkshopFoundation2";
 import SkaduweeSiegeWorkshopLevel1 from "./SkaduweeSiegeWorkshop/SkaduweeSiegeWorkshopLevel1";
+/* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
-import {
-  ConstructionGameObjectInterfaceComponent
-} from "../../../entity/components/construction/construction-game-object-interface-component";
+import { ConstructionGameObjectInterfaceComponent } from "../../../entity/components/construction/construction-game-object-interface-component";
 import { setActorData } from "../../../data/actor-data";
 /* END-USER-IMPORTS */
 
 export default class SkaduweeSiegeWorkshop extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x?: number, y?: number) {
-    super(scene, x ?? 64, y ?? 96);
+    super(scene, x ?? 96, y ?? 147.99960266692818);
 
-    this.setInteractive(new Phaser.Geom.Polygon("-64 -48 0 -80 64 -48 64 16 0 48 -64 16"), Phaser.Geom.Polygon.Contains);
+    this.setInteractive(
+      new Phaser.Geom.Polygon(
+        "-102.33182407622073 -94.41942452631345 -52.343832131173826 -153.8988073470021 46.36663297550092 -162.75743883093446 125.46155693918266 -55.82110163203677 125.46155693918266 7.454837538908606 34.97696392473074 45.420401041475856 -49.81279456433606 47.31867921660421 -123.21288400263268 11.884153280874784"
+      ),
+      Phaser.Geom.Polygon.Contains
+    );
+    this.scaleX = 0.75;
+    this.scaleY = 0.75;
 
     // skaduweeSiegeWorkshopCursor
-    const skaduweeSiegeWorkshopCursor = new SkaduweeSiegeWorkshopCursor(scene, 0, 0);
+    const skaduweeSiegeWorkshopCursor = new SkaduweeSiegeWorkshopCursor(scene, 0, -37.332803555904235);
     skaduweeSiegeWorkshopCursor.visible = false;
     this.add(skaduweeSiegeWorkshopCursor);
 
     // skaduweeSiegeWorkshopFoundation1
-    const skaduweeSiegeWorkshopFoundation1 = new SkaduweeSiegeWorkshopFoundation1(scene, 0, 0);
+    const skaduweeSiegeWorkshopFoundation1 = new SkaduweeSiegeWorkshopFoundation1(scene, 0, -37.332803555904235);
     skaduweeSiegeWorkshopFoundation1.visible = false;
     this.add(skaduweeSiegeWorkshopFoundation1);
 
     // skaduweeSiegeWorkshopFoundation2
-    const skaduweeSiegeWorkshopFoundation2 = new SkaduweeSiegeWorkshopFoundation2(scene, 0, 0);
+    const skaduweeSiegeWorkshopFoundation2 = new SkaduweeSiegeWorkshopFoundation2(scene, 0, -37.332803555904235);
     skaduweeSiegeWorkshopFoundation2.visible = false;
     this.add(skaduweeSiegeWorkshopFoundation2);
 
     // skaduweeSiegeWorkshopLevel1
-    const skaduweeSiegeWorkshopLevel1 = new SkaduweeSiegeWorkshopLevel1(scene, 0, 0);
+    const skaduweeSiegeWorkshopLevel1 = new SkaduweeSiegeWorkshopLevel1(scene, 0, -37.332803555904235);
     this.add(skaduweeSiegeWorkshopLevel1);
 
     this.skaduweeSiegeWorkshopCursor = skaduweeSiegeWorkshopCursor;
@@ -61,7 +66,13 @@ export default class SkaduweeSiegeWorkshop extends Phaser.GameObjects.Container 
   private setup() {
     setActorData(
       this,
-      [new ConstructionGameObjectInterfaceComponent(this, this.handlePrefabVisibility, this.skaduweeSiegeWorkshopCursor)],
+      [
+        new ConstructionGameObjectInterfaceComponent(
+          this,
+          this.handlePrefabVisibility,
+          this.skaduweeSiegeWorkshopCursor
+        )
+      ],
       []
     );
   }

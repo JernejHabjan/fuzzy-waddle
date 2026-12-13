@@ -3,9 +3,9 @@ import test from "node:test";
 import { parseArguments } from "./run-agent-process.mjs";
 
 test("parses only adapter-declared lifecycle actions", () => {
-  assert.deepEqual(parseArguments(["--", "--adapter", "skirmish-ai", "--action", "status"]), {
-    adapter: "skirmish-ai",
+  assert.deepEqual(parseArguments(["--", "--adapter", "portal", "--action", "status"]), {
+    adapter: "portal",
     action: "status"
   });
-  assert.throws(() => parseArguments(["--adapter", "skirmish-ai"]), /missing_process_options/u);
+  assert.throws(() => parseArguments(["--adapter", "portal"]), /missing_process_options/u);
 });

@@ -1,4 +1,11 @@
 src/metadata
+src/index.ts
 src/**/*.spec.ts
+src/assets/fly-squasher/sound
+src/lib/config
+src/lib/consts
+src/lib/fly
+src/lib/scenery
+src/lib/*.ts
 project.json
 tsconfig.json

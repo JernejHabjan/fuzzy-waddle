@@ -6,6 +6,7 @@ import {
   ProbableWaffleMapEnum
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { multiplayerBrowserTestRequested } from "../../main/ai-multiplayer-browser-test-host";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { Subscription } from "rxjs";
 import { SceneCommunicatorClientService } from "../../../communicators/scene-communicator-client.service";
@@ -43,10 +44,9 @@ export class MapBrowserComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Using the levels getter from map-selector
-    const aiRuntimeTest = !environment.production && typeof window !== "undefined" &&
-      window.sessionStorage.getItem("fuzzy-waddle:ai-runtime-browser-test") !== null;
+    const multiplayerTest = multiplayerBrowserTestRequested();
     this.maps = Object.values(ProbableWaffleLevels).filter((level) =>
-      level.testOnly ? aiRuntimeTest : (environment.production ? !level.devOnly : true)
+      level.testOnly ? multiplayerTest : (environment.production ? !level.devOnly : true)
     );
     this.filterMaps(this.searchQuery());
 

@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ConstructionSiteComponent } from "./construction-site-component";
 import { ContainerComponent } from "../building/container-component";
+import { MoatComponent } from "../building/moat-component";
 import { Subject, type Subscription } from "rxjs";
 import { getActorComponent } from "../../../data/actor-component";
 import { type BuilderComponentData, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -160,7 +161,14 @@ export class BuilderComponent {
       this.onConstructionSiteEntered.next([this.gameObject, constructionSite]);
     } else {
       this.actorTranslateComponent?.turnTowardsGameObject(constructionSite);
-      this.animationActorComponent?.playOrderAnimation(OrderType.Build, { repeat: -1 } satisfies AnimationOptions);
+      if (getActorComponent(constructionSite, MoatComponent)) {
+        this.animationActorComponent?.playDigOrAttackAnimation({
+          repeat: -1,
+          returnToIdle: false
+        } satisfies AnimationOptions);
+      } else {
+        this.animationActorComponent?.playOrderAnimation(OrderType.Build, { repeat: -1 } satisfies AnimationOptions);
+      }
     }
   }
 

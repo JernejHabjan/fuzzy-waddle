@@ -1,11 +1,12 @@
 import type Phaser from "phaser";
-import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, OrderType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProbableWaffleScene } from "../../../../../core/probable-waffle.scene";
 import { getActorComponent } from "../../../../../data/actor-component";
 import { AttackComponent } from "../../../../../entity/components/combat/components/attack-component";
 import { HealthComponent } from "../../../../../entity/components/combat/components/health-component";
 import { weaponDefinitions } from "../../../../../entity/components/combat/weapon-definitions";
 import { getSceneService } from "../../../../../world/services/scene-component-helpers";
+import { PawnAiController } from "../../../../../prefabs/ai-agents/controller/pawn-ai-controller";
 import { captureAiRuntimeCreatedActor } from "../../harness/capture/capture-ai-runtime-created-actor";
 import { AiRuntimeCombatCapture } from "../ai-runtime-combat-capture";
 import type { AiRuntimeCombatOperation } from "../ai-runtime-combat-operation";
@@ -19,7 +20,7 @@ jest.mock("../../../../../entity/components/combat/high-ground.helper.ts", () =>
 jest.mock("../../harness/capture/capture-ai-runtime-created-actor", () => ({ captureAiRuntimeCreatedActor: jest.fn() }));
 
 /** Synthetic call-through authorities exercise observer behavior; they do not prove real native combat or timing. */
-function fixture() {
+function fixture(captureCurrentOrder = false) {
   const scene = { sys: { isActive: () => true } } as unknown as ProbableWaffleScene;
   const source = { name: "source", scene } as unknown as Phaser.GameObjects.GameObject;
   const target = { name: "target", scene } as unknown as Phaser.GameObjects.GameObject;
@@ -36,7 +37,7 @@ function fixture() {
   }));
   const operations: AiRuntimeCombatOperation[] = [], lose = jest.fn();
   const append = jest.fn((_owner: number, operation: AiRuntimeCombatOperation) => operations.push(operation));
-  const capture = new AiRuntimeCombatCapture(scene, append, lose);
+  const capture = new AiRuntimeCombatCapture(scene, append, lose, captureCurrentOrder);
   return { source, target, attack, operations, lose, append, capture };
 }
 
@@ -51,12 +52,68 @@ describe("explicit native combat observer", () => {
     expect(f.attack.useAttack(f.target)).toBe("native-return");
     expect(original).toHaveBeenCalledTimes(1);
     expect(f.operations.map((operation) => operation.kind)).toEqual(["attack_requested", "attack_committed"]);
+    expect(f.operations[0]).not.toHaveProperty("currentOrder");
     f.capture.dispose();
     f.capture.dispose();
     expect(f.attack.useAttack).toBe(original);
     f.attack.remainingCooldown = 0;
     expect(retained(f.target)).toBe("native-return");
     expect(f.operations).toHaveLength(2);
+  });
+
+  it("samples a detached current attack order only for the opted-in combat capture", () => {
+    const f = fixture(true);
+    const commandContext = {
+      execution: { source: "ai", commandId: "attack-1" }, playerNumber: 2, actorIds: ["source"]
+    };
+    const order = { orderType: OrderType.Attack, data: { targetGameObject: f.target, commandContext } };
+    jest.mocked(getActorComponent).mockImplementation((actor, component) =>
+      (actor === f.source && component === AttackComponent ? f.attack
+        : actor === f.source && component === PawnAiController
+          ? { blackboard: { getCurrentOrder: () => order } } : undefined) as never);
+    f.capture.watch(f.source);
+    expect(f.attack.useAttack(f.target)).toBe("native-return");
+    commandContext.actorIds.push("later-mutation");
+    expect(f.operations[0]).toMatchObject({ kind: "attack_requested", currentOrder: {
+      orderType: OrderType.Attack, targetsAttack: true,
+      commandContext: { execution: { source: "ai", commandId: "attack-1" }, actorIds: ["source"] }
+    } });
+    expect(f.operations[1]).toMatchObject({ kind: "attack_committed", currentOrder: {
+      targetsAttack: true, commandContext: { actorIds: ["source"] }
+    } });
+    f.capture.dispose();
+  });
+
+  it("records unavailable and unrelated current orders without manufacturing attack attribution", () => {
+    const missing = fixture(true);
+    missing.capture.watch(missing.source);
+    expect(missing.attack.useAttack(missing.target)).toBe("native-return");
+    expect(missing.operations[0]).toMatchObject({ kind: "attack_requested", currentOrder: null });
+    missing.capture.dispose();
+    const other = fixture(true);
+    const order = { orderType: OrderType.Attack, data: { targetGameObject: other.source } };
+    jest.mocked(getActorComponent).mockImplementation((actor, component) =>
+      (actor === other.source && component === AttackComponent ? other.attack
+        : actor === other.source && component === PawnAiController
+          ? { blackboard: { getCurrentOrder: () => order } } : undefined) as never);
+    other.capture.watch(other.source);
+    expect(other.attack.useAttack(other.target)).toBe("native-return");
+    expect(other.operations[0]).toMatchObject({ currentOrder: { targetsAttack: false, commandContext: null } });
+    other.capture.dispose();
+  });
+
+  it("keeps the native attack when the opt-in current-order reader fails", () => {
+    const f = fixture(true), original = f.attack.useAttack;
+    jest.mocked(getActorComponent).mockImplementation((actor, component) =>
+      (actor === f.source && component === AttackComponent ? f.attack
+        : actor === f.source && component === PawnAiController
+          ? { blackboard: { getCurrentOrder: () => { throw new Error("order unavailable"); } } } : undefined) as never);
+    f.capture.watch(f.source);
+    expect(f.attack.useAttack(f.target)).toBe("native-return");
+    expect(original).toHaveBeenCalledTimes(1);
+    expect(f.operations).toEqual([]);
+    expect(f.lose).toHaveBeenCalledWith("combat_attack_start_reader_failed");
+    f.capture.dispose();
   });
 
   it("does not replace another owner's later hook during cleanup", () => {

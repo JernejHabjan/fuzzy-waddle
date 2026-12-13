@@ -33,7 +33,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
     type: ProbableWaffleGameInstanceType,
-    options?: { localOnly: true }
+    options?: { localOnly?: true; allowObservers?: boolean }
   ): Promise<ProbableWaffleGameInstance> {
     const instance = new ProbableWaffleGameInstance({
       gameInstanceMetadataData: {
@@ -42,6 +42,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         currentHostUserId: this.authService.userId,
         type,
         visibility,
+        allowObservers: options?.allowObservers,
         startOptions: {},
         rndSeed: Math.floor(Math.random() * 1000000)
       } satisfies ProbableWaffleGameInstanceMetadataData,
@@ -89,7 +90,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
           case "sessionState":
             switch (payload.data.sessionState) {
               case GameSessionState.MovingPlayersToGame:
-                await this.router.navigate(["aota/game"]);
+                if (this.spectatorJoinPending !== instance) await this.router.navigate(["aota/game"]);
                 break;
               case GameSessionState.ToScoreScreen:
                 await this.router.navigate(["aota/score-screen"]);
@@ -119,6 +120,7 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
               config.name === "save-game" ||
               config.name === "save-game-rejected" ||
               config.name === "campaign-restore-failed" ||
+              config.name === "spectator-catch-up-failed" ||
               config.name === "load-game" ||
               config.name === "settings" ||
               config.name === "chat"
@@ -127,6 +129,15 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         .subscribe(async (payload) => {
           let modalRef: NgbModalRef | undefined;
           switch (payload.name) {
+            case "spectator-catch-up-failed":
+              this.toastService.showWarning(
+                "Unable to watch",
+                "The match could not be synchronized. Please try again."
+              );
+              await this.disconnectSelfFromCurrentGame();
+              await this.cleanupLocalGameState();
+              await this.router.navigate(["aota"]);
+              break;
             case "save-game":
               if (this.DEBUG) {
                 console.log("save game requested", payload.data);
@@ -254,7 +265,20 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         if (payload.gameInstanceId !== this.currentGameInstanceId) return;
         const joiningUserId = payload.data.playerControllerData?.userId;
         // A late echo can arrive after the HTTP snapshot has already recorded this join.
-        if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId)) return;
+        if (payload.property === "joinedFromNetwork" && joiningUserId && this.gameInstance?.isPlayer(joiningUserId))
+          return;
+        if (
+          payload.property === "joinedFromNetwork" &&
+          payload.joinSnapshot &&
+          joiningUserId === this.authService.userId &&
+          this.gameInstance
+        ) {
+          // Keep the pending join bound to this instance while adopting the ordered server baseline.
+          Object.assign(this.gameInstance, new ProbableWaffleGameInstance(payload.joinSnapshot));
+          this.syncCurrentPlayerNumberFromGameInstance();
+          this.lobbyStateChange.next();
+          return;
+        }
         ProbableWaffleListeners.playerChanged(this.gameInstance, payload);
         let currentUserHasJoined = false;
         switch (payload.property) {

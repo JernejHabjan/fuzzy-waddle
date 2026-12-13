@@ -1,4 +1,3 @@
-import { createAiRuntimeBrainHooks } from "./test-support/harness/controls/create-ai-runtime-brain-hooks";
 import {
   type AiCommandReconciliationStateData,
   type AIBehaviorTreeStateData,
@@ -36,7 +35,12 @@ import { captureAiDecisionInput } from "./decision/capture-ai-decision-input";
 import { beginAiResourceDecision, fenceAiResourceNeed } from "./observation/economy/ai-resource-input-observation";
 import type { AiDecisionInput } from "./decision/ai-decision-input";
 import { createAiProductionBrain } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/state/create-ai-production-brain";
-import { publishAiRuntimeDecisionRepro } from "./test-support/reproduction/ai-runtime-decision-repro";
+import { AiChildIncomeObservation } from "./observation/economy/ai-child-income-observation";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { readAiResourceInputRead, rememberAiResourceInputRead } from
+  "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/planning/economy/forecast/ai-resource-input-observation";
+import { bindAiChildIncomeCommand } from
+  "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/state/bind-ai-child-income-command";
 
 /** Owns one pure planner, its fixed-tick cadence and the shared command/save boundary. */
 export class PlayerAiController {
@@ -58,6 +62,7 @@ export class PlayerAiController {
   private brainState?: AiBrainState;
   private readonly profile: AiProfileConfig;
   private readonly pureBrain: PureAiBrain;
+  private readonly childIncome: AiChildIncomeObservation;
   private latestBrainDebug?: AiDebugSnapshot;
   private readonly brainDebugHistory: AiDebugSnapshot[] = [];
   private completedDecisionSequence = 0;
@@ -65,6 +70,9 @@ export class PlayerAiController {
     public readonly scene: ProbableWaffleScene,
     public readonly player: ProbableWafflePlayer
   ) {
+    this.childIncome = new AiChildIncomeObservation(() => player.playerNumber,
+      (id) => getSceneService(scene, ActorIndexSystem)?.getActorById(id) ?? undefined,
+      () => getSceneService(scene, SimulationTickService)?.currentTick ?? Number.NaN);
     this.profile = this.resolveProfile();
     this.stepInterval =
       (this.profile?.decisionIntervalTicks ??
@@ -72,8 +80,7 @@ export class PlayerAiController {
       SimulationTickService.TICK_INTERVAL_MS;
     this.pureBrain = createAiProductionBrain(
       this.profile,
-      () => this.playerAiControllerAgent?.getCommittedCapabilityCatalog(),
-      createAiRuntimeBrainHooks(scene, player.playerNumber)
+      () => this.playerAiControllerAgent?.getCommittedCapabilityCatalog()
     );
     this.blackboard = new PlayerAiBlackboard(scene);
     const commandBus = getSceneService(scene, CommandBusService);
@@ -188,6 +195,7 @@ export class PlayerAiController {
     fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_shutdown");
     this.scene?.events.off(Phaser.Scenes.Events.UPDATE, this.updateFrameNonDeterministicFallback, this);
     this.tickSubscription?.unsubscribe();
+    this.childIncome.dispose();
     this.commandReconciliation?.destroy();
     this.playerAiControllerAgent?.destroy();
     this.brainDebugHistory.length = 0;
@@ -223,6 +231,7 @@ export class PlayerAiController {
    */
   public setSaveState(state: AIBehaviorTreeStateData): void {
     if (this.disposed) throw new Error("ai_controller_disposed");
+    this.childIncome.dispose();
     fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_save_restore");
     this.setEnabled(state.enabled ?? true);
     if (state.blackboard) {
@@ -270,7 +279,7 @@ export class PlayerAiController {
   /** Documents the set enabled member and its declared contract at this boundary. */
   setEnabled(enabled: boolean): void {
     if (this.disposed) return;
-    if (!enabled) fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_disabled");
+    if (!enabled) { this.childIncome.dispose(); fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_disabled"); }
     this.enabled = enabled;
     const definition = this.player.playerController.data.playerDefinition;
     if (definition) definition.campaignAiEnabled = enabled;
@@ -279,7 +288,7 @@ export class PlayerAiController {
   /** Host transfer suspends planning without changing the campaign's persisted AI-enabled policy. */
   setAuthorityActive(active: boolean): void {
     if (this.disposed) return;
-    if (!active) fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_authority_lost");
+    if (!active) { this.childIncome.dispose(); fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_authority_lost"); }
     this.authorityActive = active;
     if (!active) this.stepQueued = false;
   }
@@ -346,6 +355,7 @@ export class PlayerAiController {
   /** Replaces state only through the checked current migration boundary. */
   setBrainState(state: unknown): void {
     if (this.disposed) throw new Error("ai_controller_disposed");
+    this.childIncome.dispose();
     fenceAiResourceNeed(this.scene, this.player.playerNumber, "controller_brain_replaced");
     const context = this.getBrainMigrationContext();
     if (!context) throw new Error("ai_brain_identity_unavailable");
@@ -396,9 +406,19 @@ export class PlayerAiController {
 
   /** Runs the persisted pure planner synchronously against the committed observation. */
   private stepPureBrain(): void {
-    const observation = this.playerAiControllerAgent.getCommittedObservation();
+    const observed = this.playerAiControllerAgent.getCommittedObservation();
     const bridge = this.getBrainCommandBridgeSnapshot();
-    if (!observation || !this.brainState || !this.pureBrain) return;
+    if (!observed || !this.brainState || !this.pureBrain) return;
+    this.childIncome.sync(this.brainState);
+    const receipts = this.childIncome.through(observed.tick);
+    const observation = receipts.length ? { ...observed,
+      childProgressEffects: [...(observed.childProgressEffects ?? []), ...receipts] } : observed;
+    // This derivative retains every committed resource input verbatim; associate its exact live
+    // read explicitly rather than allowing arbitrary copied or restored observations to inherit it.
+    if (observation !== observed) {
+      const read = readAiResourceInputRead(observed);
+      if (read) rememberAiResourceInputRead(observation, read);
+    }
     if (!this.resolvePendingOpeningEligibility(observation)) return;
     beginAiResourceDecision(this.scene, this.player.playerNumber, observation);
     // Outcomes can arrive between decisions or synchronously during dispatch. Admission must consume the live frontier.
@@ -411,15 +431,8 @@ export class PlayerAiController {
       this.brainState = { ...this.brainState, authority: { ...this.brainState.authority, health: "technical_fault" } };
       throw error;
     }
-    publishAiRuntimeDecisionRepro(
-      this.scene,
-      this.profile,
-      this.getCommittedCapabilityCatalog(),
-      observation,
-      previous,
-      bridge?.outcomes ?? [],
-      result
-    );
+    // Install new subscriptions before dispatch can synchronously start a child command.
+    this.childIncome.sync(result.nextState);
     this.dispatchAcceptedIntents(result.acceptedIntents, {
       result,
       authority: bridge?.authority ?? result.nextState.authority,
@@ -432,12 +445,17 @@ export class PlayerAiController {
         this.profile
       )
     });
+    const afterDispatch = this.getBrainCommandBridgeSnapshot();
+    const nextState = bindAiChildIncomeCommand({ ...result.nextState,
+      authority: afterDispatch?.authority ?? result.nextState.authority }, result.acceptedIntents, afterDispatch?.outcomes ?? []);
     this.brainState = structuredClone(
       canonicalizeAiBrainState({
-        ...result.nextState,
-        authority: this.getBrainCommandBridgeSnapshot()?.authority ?? result.nextState.authority
+        ...nextState,
+        authority: afterDispatch?.authority ?? nextState.authority
       })
     );
+    this.childIncome.sync(this.brainState);
+    this.childIncome.committed(receipts);
     this.latestBrainDebug = structuredClone(result.debugSnapshot);
     this.brainDebugHistory.push(structuredClone(result.debugSnapshot));
     const limit = this.profile?.traceHistoryDecisions ?? 128;
@@ -486,7 +504,9 @@ export class PlayerAiController {
     const definition = this.player.playerController.data.playerDefinition;
     const faction = definition?.factionType;
     if (playerNumber === undefined || faction === undefined) return undefined;
-    const profile = this.profile ?? createAiProfileConfig(definition?.difficulty ?? ProbableWaffleAiDifficulty.Medium);
+    const profile =
+      this.profile ??
+      createAiProfileConfig(definition?.difficulty ?? ProbableWaffleAiDifficulty.Medium);
     const archetype = selectAiOpeningArchetype({
       faction,
       playerNumber,

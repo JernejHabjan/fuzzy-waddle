@@ -31,6 +31,11 @@ export function canonicalizeAiValue(value: unknown, path = "$"): CanonicalValue 
 export function canonicalizeAiObservation(observation: AiObservation): AiObservation {
   return {
     ...observation,
+    ...(observation.childProgressEffects ? {
+      childProgressEffects: [...observation.childProgressEffects]
+        .map((effect) => ({ ...effect, evidence: { ...effect.evidence } }))
+        .sort((left, right) => serializeCanonicalAiValue(left).localeCompare(serializeCanonicalAiValue(right)))
+    } : {}),
     actors: [...observation.actors]
       .map((actor) => ({
         ...actor,

@@ -10,6 +10,7 @@ import { HealthComponent } from "../../../entity/components/combat/components/he
 import { ContainableComponent } from "../../../entity/components/building/containable-component";
 import { ContainerComponent } from "../../../entity/components/building/container-component";
 import { BuilderComponent } from "../../../entity/components/construction/builder-component";
+import { MoatComponent } from "../../../entity/components/building/moat-component";
 import { OrderData } from "../../../ai/OrderData";
 import { AnimationActorComponent } from "../../../entity/components/animation/animation-actor-component";
 import { TendableComponent } from "../../../entity/components/tendable/tendable-component";
@@ -97,6 +98,13 @@ export class PawnAgentOrders {
           const builderComponent2 = getActorComponent(this.gameObject, BuilderComponent);
           if (builderComponent2) {
             builderComponent2.leaveRepairSite();
+          }
+          break;
+        }
+        case OrderType.RefillMoat: {
+          const moatTarget = currentOrder.data.targetGameObject;
+          if (moatTarget) {
+            getActorComponent(moatTarget, MoatComponent)?.unassignRefiller(this.gameObject);
           }
           break;
         }

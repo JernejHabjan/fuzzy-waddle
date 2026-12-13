@@ -9,9 +9,10 @@ import {
   WebSocketServer
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
-import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
+import { GameSessionState, type UserId } from "@fuzzy-waddle/platform-game-sessions";
 import {
   type ProbableWaffleCommunicatorMessageEvent,
+  type ProbableWaffleMinimapSignalEvent,
   ProbableWaffleCommunicators,
   type ProbableWaffleCommunicatorEventUnion,
   type ProbableWaffleGameCommandEvent,
@@ -26,7 +27,6 @@ import {
   ProbableWafflePlayerType,
   type ProbableWafflePlayerReconnectedEvent,
   type ProbableWaffleSnapshotResponseEvent,
-  type ProbableWaffleSpectatorDataChangeEvent,
   type ProbableWaffleWebsocketRoomEvent
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProbableWaffleChatService } from "../chat/probable-waffle-chat.service";
@@ -39,6 +39,7 @@ import { ChatService } from "@fuzzy-waddle/platform-chat/server/chat/chat.servic
 import { PlayerDisconnectTrackerService } from "./multiplayer/player-disconnect-tracker.service";
 import { GameInstanceService } from "./game-instance.service";
 import { SocketConnectionAuthService } from "@fuzzy-waddle/platform-identity/server/auth/socket-connection-auth.service";
+import { MinimapSignalValidatorService } from "./multiplayer/minimap-signal-validator.service";
 
 @WebSocketGateway({
   cors: {
@@ -67,6 +68,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     private readonly roomServerService: RoomServerService,
     private readonly chatService: ChatService,
     private readonly disconnectTracker: PlayerDisconnectTrackerService,
+    private readonly minimapSignalValidator: MinimapSignalValidatorService,
     private readonly gameInstanceService: GameInstanceService,
     private readonly socketConnectionAuthService: SocketConnectionAuthService
   ) {}
@@ -182,11 +184,27 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
         this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
       } else if (
         body.communicator === ProbableWaffleCommunicators.PlayerDataChange &&
-        (body.payload as ProbableWafflePlayerDataChangeEvent).property === "joinedFromNetwork"
+        body.payload.property === "joinedFromNetwork"
       ) {
-        // The joining client starts with a Network Open slot and needs the authoritative echo
-        // to become Human locally and learn its player number for lobby controls.
-        this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+        const gameInstanceId = body.gameInstanceId;
+        const gameInstance = gameInstanceId ? this.gameInstanceService.findGameInstance(gameInstanceId) : undefined;
+        if (
+          gameInstanceId &&
+          gameInstance?.gameInstanceMetadata.data.allowObservers === false &&
+          gameInstance.isPlayer(user.id)
+        ) {
+          // Send the baseline in the same socket stream as subsequent lobby updates.
+          socket.join(roomId);
+          this.disconnectTracker.registerSocket(socket.id, user.id, gameInstanceId);
+          socket.emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, {
+            ...body,
+            payload: { ...body.payload, joinSnapshot: gameInstance.data }
+          } satisfies ProbableWaffleCommunicatorEventUnion);
+          socket.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+        } else {
+          // The joining client needs the authoritative echo to open the lobby.
+          this.server.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
+        }
       } else {
         // https://socket.io/docs/v3/emit-cheatsheet/
         socket.to(roomId).emit(ProbableWaffleGatewayEvent.ProbableWaffleAction, body);
@@ -265,8 +283,59 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
           .to(`${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${messagePayload.gameInstanceId}`)
           .emit(ProbableWaffleGatewayEvent.ProbableWaffleMessage, outboundPayload);
         break;
+      case "minimap-signal":
+        this.relayMinimapSignal(body.gameInstanceId, newPayload.payload as ProbableWaffleMinimapSignalEvent, user);
+        break;
       default:
         throw new Error("Ashes of the Ancients - Message broadcast - unknown communicator");
+    }
+  }
+
+  /**
+   * Relays an accepted signal to the sender's active human teammates only.
+   *
+   * The sender renders optimistically, so this deliberately targets socket IDs
+   * instead of the match room and never echoes the signal to its origin socket.
+   */
+  private relayMinimapSignal(
+    gameInstanceId: string,
+    signal: ProbableWaffleMinimapSignalEvent | undefined,
+    user: AuthUser
+  ): void {
+    if (!signal || signal.gameInstanceId !== gameInstanceId) return;
+    const gameInstance = this.gameInstanceService.findGameInstance(gameInstanceId);
+    if (!gameInstance || !this.minimapSignalValidator.validate(signal, gameInstance, user)) return;
+
+    const sender = gameInstance.getPlayerByNumber(signal.playerNumber);
+    const senderTeam = sender?.playerController.data.playerDefinition?.team ?? signal.playerNumber;
+    const recipientUserIds = gameInstance.players
+      .filter((player) => {
+        const definition = player.playerController.data.playerDefinition;
+        const playerTeam = definition?.team ?? player.playerNumber;
+        return (
+          player.playerNumber !== signal.playerNumber &&
+          definition?.playerType === ProbableWafflePlayerType.Human &&
+          !player.playerController.data.leftOrKilled &&
+          playerTeam === senderTeam &&
+          player.playerController.data.userId !== null
+        );
+      })
+      .map((player) => player.playerController.data.userId)
+      .filter((userId): userId is UserId => userId !== null);
+
+    const relayedBody = {
+      gameInstanceId: signal.gameInstanceId,
+      communicator: ProbableWaffleCommunicators.MinimapSignal,
+      payload: {
+        ...signal,
+        emitterUserId: user.id
+      }
+    } satisfies ProbableWaffleCommunicatorEventUnion;
+
+    for (const recipientUserId of recipientUserIds) {
+      for (const socketId of this.disconnectTracker.getActiveSocketIdsForPlayer(recipientUserId, signal.gameInstanceId)) {
+        this.server.to(socketId).emit(ProbableWaffleGatewayEvent.ProbableWaffleMessage, relayedBody);
+      }
     }
   }
 
@@ -283,12 +352,12 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     @MessageBody() body: ProbableWaffleWebsocketRoomEvent,
     @ConnectedSocket() socket: Socket
   ) {
-    this.gameStateServerService.ensureCanAccessGameRoom(body.gameInstanceId, user);
-
+    const roomId = `${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`;
     switch (body.type) {
       case "join":
         {
-          const roomId = `${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`;
+          if (this.gameInstanceService.shouldDeferGameRoomJoin(body.gameInstanceId, user)) return;
+          this.gameStateServerService.ensureCanAccessGameRoom(body.gameInstanceId, user);
           if (socket.rooms.has(roomId)) {
             this.debugLog(`user=${user.id} socket=${socket.id} already joined room ${roomId}`);
             break;
@@ -315,6 +384,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
         }
         break;
       case "leave":
+        if (!socket.rooms.has(roomId)) return;
         // Explicit leave — cancel any grace-period timer.
         {
           const leavingPlayer = this.disconnectTracker.markExplicitQuit(socket.id);
@@ -328,7 +398,7 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
             this.emitHostMigration(leavingPlayer.gameInstanceId, leavingPlayer.userId);
           }
         }
-        socket.leave(`${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`);
+        socket.leave(roomId);
         this.debugLog(
           `user=${user.id} socket=${socket.id} left room ${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${body.gameInstanceId}`
         );
@@ -422,13 +492,10 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     return gameInstance?.getPlayerByNumber(playerNumber)?.playerController.data.userId ?? null;
   }
 
-  /** True when this action removes a player or spectator from the game instance. */
+  /** Only player departures can change host authority or terminate a match. */
   private isParticipantLeaving(body: ProbableWaffleCommunicatorEventUnion): boolean {
     if (body.communicator === ProbableWaffleCommunicators.PlayerDataChange) {
       return (body.payload as ProbableWafflePlayerDataChangeEvent).property === "left";
-    }
-    if (body.communicator === ProbableWaffleCommunicators.SpectatorDataChange) {
-      return (body.payload as ProbableWaffleSpectatorDataChangeEvent).property === "left";
     }
     return false;
   }
@@ -448,6 +515,17 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
       gameInstance.gameInstanceMetadata.data.currentHostUserId ?? gameInstance.gameInstanceMetadata.data.createdBy;
     if (removedPlayerUserId && currentHostUserId === removedPlayerUserId) {
       this.emitHostMigration(gameInstanceId, removedPlayerUserId);
+    }
+    if (
+      removedPlayerUserId &&
+      gameInstance.gameInstanceMetadata.data.allowObservers === false &&
+      !gameInstance.isHost(removedPlayerUserId) &&
+      !gameInstance.isPlayer(removedPlayerUserId)
+    ) {
+      for (const socketId of this.disconnectTracker.getActiveSocketIdsForPlayer(removedPlayerUserId, gameInstanceId)) {
+        this.server.in(socketId).socketsLeave(roomId);
+        this.disconnectTracker.markExplicitQuit(socketId);
+      }
     }
 
     const remainingHumanPlayers = gameInstance.players.filter(

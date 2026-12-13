@@ -51,7 +51,7 @@ export class ReplayRecorderService {
   };
 
   init(scene: ProbableWaffleScene): void {
-    if (scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
+    if (scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay() || (scene.isSpectator && !scene.isHost)) {
       return;
     }
     // Autosave ownership is fixed at match initialization; changing the option applies to the next match.

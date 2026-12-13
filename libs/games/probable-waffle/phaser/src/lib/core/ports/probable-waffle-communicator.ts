@@ -3,6 +3,7 @@ import { type GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import {
   type AllScenesEventData,
   type ProbableWaffleCommunicatorMessageEvent,
+  type ProbableWaffleMinimapSignalEvent,
   type ProbableWaffleCommunicatorType,
   type ProbableWaffleDesyncAlertEvent,
   type ProbableWaffleGameCommandEvent,
@@ -59,7 +60,14 @@ export type ProbableWaffleUtilityEventData = {
    * human-facing name for {@link ProbableWaffleUtilityEventData}. It supports UI, narration, or diagnostics and
    * must not be used as the stable identity of the record.
    */
-  name: "save-game" | "save-game-rejected" | "campaign-restore-failed" | "load-game" | "settings" | "chat";
+  name:
+    | "save-game"
+    | "save-game-rejected"
+    | "campaign-restore-failed"
+    | "spectator-catch-up-failed"
+    | "load-game"
+    | "settings"
+    | "chat";
   /**
    * Optional typed data associated with {@link ProbableWaffleUtilityEventData}. Preserve its declared contract
    * at serialization and adapter boundaries instead of weakening it to an unstructured record.
@@ -124,6 +132,8 @@ export interface ProbableWaffleCommunicatorServiceInterface {
    * inferred shape.
    */
   message?: TwoWayCommunicator<ProbableWaffleCommunicatorMessageEvent, ProbableWaffleCommunicatorType>;
+  /** Optional multiplayer transport for transient teammate-only minimap signals. */
+  minimapSignal?: TwoWayCommunicator<ProbableWaffleMinimapSignalEvent, ProbableWaffleCommunicatorType>;
   /** Documents the game command changed member and its declared contract at this boundary. */
   gameCommandChanged?: TwoWayCommunicator<ProbableWaffleGameCommandEvent, ProbableWaffleCommunicatorType>;
   /** Documents the state hash changed member and its declared contract at this boundary. */

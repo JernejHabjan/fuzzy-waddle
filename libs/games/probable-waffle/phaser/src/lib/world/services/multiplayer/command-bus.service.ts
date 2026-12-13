@@ -91,7 +91,9 @@ export class CommandBusService {
   readonly commandOutcome$ = this._commandOutcome$.asObservable();
 
   dispatch(command: GameCommandInput): GameCommandDispatchReceipt {
-    if (this.destroyed || this.scene?.isSpectator) return { status: "rejected", reason: "application_failed" };
+    if (this.destroyed || this.scene?.isSpectator || this.scene?.baseGameData.inputRevoked) {
+      return { status: "rejected", reason: "application_failed" };
+    }
     return this.dispatchInput(command);
   }
 

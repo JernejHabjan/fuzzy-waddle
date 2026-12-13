@@ -6,9 +6,10 @@ import type {
   ResearchType,
   ResourceType
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import type { AiAccessNodeId, AiEvidenceId, AiKnownValue, AiSimulationTick } from "../ai-core-types";
+import type { AiAccessNodeId, AiEvidenceId, AiKnownValue, AiPlanId, AiSimulationTick } from "../ai-core-types";
 import type { AiAccessGraph } from "./ai-access-graph";
 import type { SpellType } from "../../../../entity/components/combat/spell-type";
+import type { AiProgressEvidence } from "../execution/ai-progress-contracts";
 
 /** Relationship visible to the observing player; neutral is not treated as hostile. */
 export type AiDiplomacyRelation = "self" | "ally" | "neutral" | "enemy";
@@ -155,6 +156,8 @@ export interface AiObservedActor {
   readonly carriedResourceAmount?: number;
   /** Owned construction percentage; absent only for legacy observations. */
   readonly constructionProgress?: AiKnownValue<number>;
+  /** Unpaid immediate start costs owed by an owned NotStarted construction site until a builder starts it. */
+  readonly pendingConstructionResources?: Readonly<Partial<Record<ResourceType, number>>>;
   readonly activeEffectIds: readonly string[];
   /** Optional for compatibility with legacy observations without these queue facts. */
   readonly activeOrder?: AiKnownValue<AiObservedOrder | null>;
@@ -295,6 +298,13 @@ export interface AiObservation {
   readonly schemaVersion: 1;
   readonly generation: number;
   readonly tick: AiSimulationTick;
+  /** Authoritative child effects, when the runtime can attribute a receipt to an owned plan. */
+  readonly childProgressEffects?: readonly {
+    readonly parentPlanId: AiPlanId;
+    readonly childPlanId: AiPlanId;
+    readonly playerNumber: PlayerNumber;
+    readonly evidence: AiProgressEvidence & { readonly receiptId: string };
+  }[];
   readonly playerNumber: PlayerNumber;
   readonly faction: FactionType;
   readonly actors: readonly AiObservedActor[];

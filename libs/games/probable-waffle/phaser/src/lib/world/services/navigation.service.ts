@@ -28,6 +28,7 @@ import { NavigationProvenance } from "./navigation-provenance";
 import type { NavigationNativeBoundary } from "./navigation-native-boundary";
 import type { NavigationNativeQuery } from "./navigation-native-query";
 import { TerrainType } from "./navigation-terrain-type";
+import { findClosestReachablePath } from "./closest-reachable-path";
 
 // Keep the existing public import path and the same enum identity for movement callers.
 export { TerrainType } from "./navigation-terrain-type";
@@ -40,6 +41,8 @@ export class NavigationService {
   private randomService!: RandomService;
   private easyStarNavigationGrid: number[][] = [];
   private tilemapGrid: number[][] = [];
+  // Bumped after every successful static grid rebuild so moving actors can revalidate routes only when needed.
+  private navigationRevision = 0;
   private readonly DEBUG = false;
   private readonly DEBUG_DEMO = false;
   private readonly DEBUG_CLICK_INFO = false;
@@ -60,17 +63,30 @@ export class NavigationService {
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.heightGraph = new NavigationHeightGraph(scene, tilemap, this.DEBUG_CLICK_INFO);
     this.groundPaths = new GroundNavigationPathfinder(
-      this.heightGraph, this.DEBUG, (path) => this.drawDebugPath(path), this.provenance
+      this.heightGraph,
+      this.DEBUG,
+      (path) => this.drawDebugPath(path),
+      this.provenance
     );
     this.objectGrid = new NavigationObjectGrid(scene, tilemap, this.DEBUG);
     this.selection = new NavigationTileSelection(
-      tilemap, this, () => this.easyStarNavigationGrid, this.waterNavHelper,
-      () => this.randomService, () => this.actorIndex,
+      tilemap,
+      this,
+      () => this.easyStarNavigationGrid,
+      this.waterNavHelper,
+      () => this.randomService,
+      () => this.actorIndex,
       (from, to, terrain) => this.findPathForTerrain(from, to, terrain)
     );
     this.objectRoutes = new NavigationObjectRoutes(
-      scene, tilemap, this, this.selection, this.heightGraph, (actor) => this.getUnitTerrainType(actor),
-      (from, to, terrain) => this.findPathForTerrain(from, to, terrain), this.DEBUG_OBJECT_TARGET_PATHS
+      scene,
+      tilemap,
+      this,
+      this.selection,
+      this.heightGraph,
+      (actor) => this.getUnitTerrainType(actor),
+      (from, to, terrain) => this.findPathForTerrain(from, to, terrain),
+      this.DEBUG_OBJECT_TARGET_PATHS
     );
     onSceneInitialized(scene, this.initNavigationService, this);
   }
@@ -81,7 +97,7 @@ export class NavigationService {
 
     this.extractTilemapGrid();
 
-    this.updateNavigation();
+    this.updateNavigation(false);
 
     // DEBUG: Bind click listener to print conditional directions and heightMapGrid info
     if (this.DEBUG_CLICK_INFO && !environment.production) {
@@ -186,6 +202,14 @@ export class NavigationService {
     return this.provenance.observe(call, observer);
   }
 
+  /**
+   * Scene-local revision of the static navigation grid and height graph. It changes only after a
+   * complete successful rebuild, so a route validated at one revision stays valid until it changes.
+   */
+  getNavigationRevision(): number {
+    return this.navigationRevision;
+  }
+
   getHeightGraphDebugSnapshot(): HeightNavigationGraph | undefined {
     return this.heightGraph.getHeightGraphDebugSnapshot();
   }
@@ -248,16 +272,28 @@ export class NavigationService {
     this.waterNavHelper.setup(data);
   }
 
-  private throttleUpdateNavigation = throttleWithTrailing(this.updateNavigation.bind(this), 100);
+  private refreshTilemapGridIfAvailable(): void {
+    const tileMapComponent = getSceneComponent(this.scene, TilemapComponent);
+    if (!tileMapComponent) return;
+    const data = tileMapComponent.data;
+    this.tilemapGrid = TerrainGridBuilder.buildGroundGrid(data);
+    this.waterNavHelper.setup(data);
+  }
 
-  private updateNavigation() {
+  private throttleUpdateNavigation = throttleWithTrailing(() => this.updateNavigation(true), 100);
+
+  private updateNavigation(refreshTilemap = true) {
     this.provenance.beginRebuild();
     try {
+      if (refreshTilemap) {
+        this.refreshTilemapGridIfAvailable();
+      }
       this.setup();
       // Clear both the distance cache and path cache when navigation grid changes
       DistanceHelper.clearNavigationCache();
       this.groundPaths.clearCache();
       this.waterNavHelper.clearCache();
+      this.navigationRevision++;
       this.provenance.completeRebuild();
     } catch (error) {
       this.provenance.failedRebuild();
@@ -288,7 +324,11 @@ export class NavigationService {
     destinationGameObject: Phaser.GameObjects.GameObject,
     radiusTiles?: number
   ): Vector2Simple | undefined {
-    return this.objectRoutes.closestNavigableTileBetweenGameObjectsInRadius(gameObject, destinationGameObject, radiusTiles);
+    return this.objectRoutes.closestNavigableTileBetweenGameObjectsInRadius(
+      gameObject,
+      destinationGameObject,
+      radiusTiles
+    );
   }
 
   /** Reads the MovementTerrainType from a gameObject's ActorTranslateComponent definition. */
@@ -317,6 +357,25 @@ export class NavigationService {
     const currentTile = getCenterTileCoordUnderObject(this.tilemap, gameObject);
     if (!currentTile) return Promise.resolve([]);
     return this.findPathForActorBetweenTiles(gameObject, currentTile, toTile);
+  }
+
+  /** Partial move route from the live tile, preserving ground height edges and water route costs. */
+  async findClosestReachablePathFromGameObject(
+    gameObject: GameObjects.GameObject,
+    destination: Vector2Simple
+  ): Promise<Vector2Simple[] | null> {
+    const start = getCenterTileCoordUnderObject(this.tilemap, gameObject);
+    const terrain = this.getUnitTerrainType(gameObject);
+    if (!start || !this.isWithinGridBounds(start, terrain)) return null;
+    const path = findClosestReachablePath(
+      start,
+      destination,
+      (tile) => this.isTileNavigable(tile, terrain),
+      (from, to) => terrain === MovementTerrainType.Water || this.canTraverseBetweenTiles(from, to)
+    );
+    const endpoint = path?.at(-1);
+    if (terrain !== MovementTerrainType.Water || !endpoint || path?.length === 1) return path;
+    return this.waterNavHelper.findPath(start, endpoint);
   }
 
   /** Use the same terrain grid for an actor’s fixed route as for its live movement. */
@@ -353,7 +412,11 @@ export class NavigationService {
     targetGameObject: Phaser.GameObjects.GameObject,
     radiusTiles?: number
   ): Promise<Vector2Simple[] | null> {
-    return this.objectRoutes.findAndUseNavigablePathBetweenGameObjectsWithRadius(gameObject, targetGameObject, radiusTiles);
+    return this.objectRoutes.findAndUseNavigablePathBetweenGameObjectsWithRadius(
+      gameObject,
+      targetGameObject,
+      radiusTiles
+    );
   }
 
   isWithinGridBounds(tile: Vector2Simple, terrainType: MovementTerrainType = MovementTerrainType.Ground): boolean {
@@ -372,25 +435,43 @@ export class NavigationService {
     return this.tilemapGrid[tile.y]?.[tile.x] === 0; // Check if the tile is navigable in the base tilemap grid
   }
 
+  public isMoatTile(tile: Vector2Simple): boolean {
+    return this.tilemap.getTileAt(tile.x, tile.y)?.properties?.terrainType === TerrainType.Moat;
+  }
+
   private destroy() {
     this.scene?.events.off(NavigationService.UpdateNavigationEvent, this.throttleUpdateNavigation, this);
     this.groundPaths.clearCache();
   }
 
+  getTerrainTypeAtTile(tile: Vector2Simple): TerrainType | undefined {
+    const tileData = this.tilemap.getTileAt(tile.x, tile.y);
+    const terrainType = tileData?.properties?.terrainType;
+    if (terrainType && this.terrainTypes.includes(terrainType)) {
+      return terrainType as TerrainType;
+    }
+    return undefined;
+  }
+
   getTerrainUnderActor(gameObject: Phaser.GameObjects.GameObject): TerrainType | undefined {
     const tilesUnderActor = getTileCoordsUnderObject(this.tilemap, gameObject);
+    const hasWalkableSurface = tilesUnderActor.some(
+      (tile) => this.heightGraph.getNavigationCell(tile)?.navigableComponent
+    );
     for (const tile of tilesUnderActor) {
-      const tileData = this.tilemap.getTileAt(tile.x, tile.y);
-      const terrainType = tileData?.properties.terrainType;
-      if (terrainType && this.terrainTypes.includes(terrainType)) {
-        return terrainType as TerrainType;
+      const terrainType = this.getTerrainTypeAtTile(tile);
+      if (terrainType) {
+        if (hasWalkableSurface && (terrainType === TerrainType.Water || terrainType === TerrainType.Moat)) {
+          return TerrainType.Stone;
+        }
+        return terrainType;
       }
     }
 
     // Walkable prefabs can replace non-navigable map tiles (for example a bridge
     // over water). They are a solid surface for movement audio when no terrain
     // tile supplies a terrain type.
-    if (tilesUnderActor.some((tile) => this.heightGraph.getNavigationCell(tile)?.navigableComponent)) {
+    if (hasWalkableSurface) {
       return TerrainType.Stone;
     }
 

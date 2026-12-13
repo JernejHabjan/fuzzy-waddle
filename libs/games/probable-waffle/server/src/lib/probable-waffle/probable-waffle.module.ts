@@ -26,6 +26,7 @@ import { ProbableWaffleGameChatAccessService } from "./chat/probable-waffle-game
 import { SupabaseProviderService } from "@fuzzy-waddle/platform-database-schema/server/supabase-provider/supabase-provider.service";
 import { PlayerPreferencesController } from "./player-preferences/player-preferences.controller";
 import { PlayerPreferencesService } from "./player-preferences/player-preferences.service";
+import { MinimapSignalValidatorService } from "./game-instance/multiplayer/minimap-signal-validator.service";
 
 @Module({
   imports: [AuthModule, ChatModule, GameSessionModule],
@@ -37,6 +38,7 @@ import { PlayerPreferencesService } from "./player-preferences/player-preference
     GameStateServerService,
     GameCommandValidatorService,
     PauseStateValidatorService,
+    MinimapSignalValidatorService,
     PlayerStateValidatorService,
     MatchmakingService,
     TextSanitizationService,

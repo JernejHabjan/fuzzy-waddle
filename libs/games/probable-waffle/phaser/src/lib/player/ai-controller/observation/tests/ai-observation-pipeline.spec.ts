@@ -221,6 +221,30 @@ describe("observation generation guards", () => {
     expect(isRememberedContactExpired(0, 1201)).toBe(true);
   });
 
+  it("retains the last sighting at the memory boundary and expires it on the next tick", () => {
+    const state = normalizeAiObservationMemoryState({
+      schemaVersion: 1, generation: 1, committedTick: 10, knowledgeRevision: 1, queryInputRevision: 1,
+      queryContinuationCursor: 0, invalidationDebt: 0,
+      contacts: [{
+        actorId: "contact", objectName: ObjectNames.TivaraMacemanMale, owner: 2, relation: "enemy",
+        evidenceId: "evidence:contact", lastSeenTick: 10, confidencePermille: 1000,
+        position: { x: 2, y: 3, z: 0 }
+      }]
+    });
+    if (!state) throw new Error("missing_memory_state");
+    const memory = new Map(state.contacts.map((contact) => [contact.actorId, contact]));
+    const beforeExpiry = projectRememberedContacts(memory, new Set(), 1210);
+    expect(beforeExpiry).toHaveLength(1);
+    expect(beforeExpiry[0]).toMatchObject({
+      actorId: "contact", evidenceId: "evidence:contact", observedTick: 10,
+      logicalPosition: { status: "known", value: { x: 2, y: 3, z: 0 }, observedTick: 10 },
+      queue: unknown
+    });
+    expect(beforeExpiry[0]).not.toHaveProperty("healthPermille");
+    expect(projectRememberedContacts(memory, new Set(), 1211)).toEqual([]);
+    expect(memory.has("contact")).toBe(false);
+  });
+
   it("projects worker gather capability without admitting unknown resource strings", () => {
     expect(normalizeGatherResourceTypes([ResourceType.Wood, "invalid", ResourceType.Food])).toEqual([
       ResourceType.Food,

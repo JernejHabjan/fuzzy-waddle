@@ -28,7 +28,7 @@ export class MovementTween {
   // Active movement is driven from interpolated simulation time so visuals freeze
   // with lockstep instead of reaching the tile early and waiting for the next
   // authoritative simulation tick to unlock the following step.
-  private _cancelCurrentMovement?: (stopAtSimulationPosition?: boolean) => void;
+  private _cancelCurrentMovement?: (settleAtSimulationPosition?: boolean) => void;
 
   constructor(
     private readonly runtime: MovementRuntime,
@@ -112,8 +112,8 @@ export class MovementTween {
     this.runtime.actorTranslateComponent.moveActorToLogicalPosition(logicalTransform);
   };
 
-  cancelMovement(stopAtSimulationPosition = false) {
-    this._cancelCurrentMovement?.(stopAtSimulationPosition);
+  cancelMovement() {
+    this._cancelCurrentMovement?.(true);
     this._cancelCurrentMovement = undefined;
     const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
     if (actorId) this.runtime.movementOccupancyService?.releaseStep(actorId);
@@ -251,14 +251,19 @@ export class MovementTween {
         }
       };
 
-      const cancelMovement = (stopAtSimulationPosition = false) => {
+      const cancelMovement = (settleAtSimulationPosition = true) => {
         if (settled) {
           return;
         }
         settled = true;
         cleanup();
-        if (stopAtSimulationPosition) {
-          // Hold uses the simulation clock, not a render frame's interpolated position.
+        if (
+          settleAtSimulationPosition &&
+          isGameObjectActiveInActiveScene(this.runtime.gameObject) &&
+          isSceneActive(scene)
+        ) {
+          // Settle cancelled movement on the deterministic simulation clock instead of snapping ahead to the
+          // step destination or leaving a non-deterministic render-interpolated frame position.
           const elapsed = Math.max(0, getSimulationNow(scene) - startSimulationTime);
           const progress = duration <= 0 ? 1 : Phaser.Math.Clamp(elapsed / duration, 0, 1);
           this.tweenUpdate({
@@ -266,7 +271,7 @@ export class MovementTween {
             y: Phaser.Math.Linear(startTransform.y, newLogicalTransform.y, progress),
             z: Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress)
           });
-        } else if (interruptedStep) this.tweenUpdate({ ...newLogicalTransform });
+        }
         if (onStop) {
           onStop();
         } else {
@@ -277,11 +282,11 @@ export class MovementTween {
         else resolve();
       };
 
-      const shutdownMovement = () => cancelMovement();
+      const shutdownMovement = () => cancelMovement(false);
 
       const updateMovement = () => {
         if (!isGameObjectActiveInActiveScene(this.runtime.gameObject) || !isSceneActive(scene)) {
-          cancelMovement();
+          cancelMovement(false);
           return;
         }
         const elapsed = Math.max(0, getInterpolatedSimulationNow(scene) - startTime);

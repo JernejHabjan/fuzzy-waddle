@@ -10,11 +10,13 @@ import {
 import type { ProbableWaffleSpectatorData } from "../../game-instance/probable-waffle/spectator";
 import type { ActorDefinition, ProbableWaffleGameStateData } from "../../game-instance/probable-waffle/game-state";
 import type { GameCommand } from "../../game-instance/probable-waffle/game-command";
-import type { GameInstanceId, PlayerNumber, UserId } from "@fuzzy-waddle/platform-game-sessions";
+import type { GameInstanceId, PlayerNumber, UserId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { SelectionGroupData } from "../../game-instance/probable-waffle/component-data";
 import type { ProbableWaffleGameInstanceData } from "../../game-instance/probable-waffle/game-instance";
 import type { ProbableWaffleDoubleSelectionData, ProbableWaffleSelectionData } from "./communicator-game-events";
 import type { CampaignMissionRuntimeState } from "../../probable-waffle/campaign-runtime";
+import type { PlayerScoreData, PlayerScoreSnapshot } from "../../game-instance/probable-waffle/score-data";
+import type { DebugToolsCommand, DebugToolsState } from "../../probable-waffle/debug-tools";
 
 export const ProbableWaffleGameCommunicatorTypes = {
   Selection: "selection"
@@ -27,6 +29,7 @@ export const ProbableWaffleCommunicators = {
   SpectatorDataChange: "spectatorDataChange",
   GameStateDataChange: "gameStateDataChange",
   Message: "message",
+  MinimapSignal: "minimap-signal",
   GameCommand: "game-command",
   StateHash: "state-hash",
   SnapshotRequest: "snapshot-request",
@@ -150,8 +153,6 @@ export const ProbableWafflePlayerDataChangeProperties = {
   HousingCurrentIncreased: "housing.current.increased",
   HousingCurrentDecreased: "housing.current.decreased",
   PlayerSceneReady: "player.scene-ready",
-  CommandIssuedMove: "command.issued.move",
-  CommandIssuedActor: "command.issued.actor",
   SelectionGroupsChanged: "playerController.data.selectionGroups"
 } as const;
 
@@ -189,17 +190,15 @@ export type ProbableWafflePlayerDataChangeEventProperty =
   | typeof ProbableWafflePlayerDataChangeProperties.HousingRemoved
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentIncreased
   | typeof ProbableWafflePlayerDataChangeProperties.HousingCurrentDecreased
-  | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady
-  // Legacy command properties are still consumed by existing listeners and backend validation.
-  // New lockstep multiplayer commands should use ProbableWaffleGameCommandEvent instead.
-  | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedMove
-  | typeof ProbableWafflePlayerDataChangeProperties.CommandIssuedActor;
+  | typeof ProbableWafflePlayerDataChangeProperties.PlayerSceneReady;
 /**
  * Defines the structured probable waffle player data change event contract for this module. Its declared
  * surface makes property, data explicit to every consumer. Use this shared shape rather than an ad-hoc object
  * so adapters, persistence, and callers remain compatible.
  */
 export interface ProbableWafflePlayerDataChangeEvent extends ProbableWaffleCommunicatorEvent {
+  /** Server-only state sent to a newly admitted player who could not receive prior lobby updates. */
+  joinSnapshot?: ProbableWaffleGameInstanceData;
   /**
    * property value carried by {@link ProbableWafflePlayerDataChangeEvent}. Its declared type is the
    * compatibility boundary for producers, validators, and consumers; do not replace it with a broader inferred
@@ -292,6 +291,20 @@ export interface ProbableWaffleCommunicatorMessageEvent extends ProbableWaffleCo
    * shape.
    */
   chatMessage: ChatMessage;
+}
+
+/**
+ * Transient teammate-facing location signal.
+ *
+ * Unlike a lockstep command, this event never changes simulation state, save
+ * data, or replay data. The server validates the claimed player and tile then
+ * relays it only to active human teammates.
+ */
+export interface ProbableWaffleMinimapSignalEvent extends ProbableWaffleCommunicatorEvent {
+  /** Player that authored the signal; the server verifies ownership against the authenticated socket user. */
+  playerNumber: PlayerNumber;
+  /** Integer tile coordinate shared by minimap and world presenters. */
+  tile: Vector2Simple;
 }
 
 /**
@@ -418,6 +431,9 @@ export interface ProbableWaffleSnapshotData {
    * Keyed by playerNumber so receiver can restore each player independently.
    */
   playerStates: Record<PlayerNumber, ProbableWafflePlayerStateData>;
+  /** Socket-safe score entries and timeline at the captured simulation tick. */
+  scoreData?: [PlayerNumber, PlayerScoreData][];
+  scoreSnapshots?: { timestamp: number; playerScores: [PlayerNumber, PlayerScoreSnapshot][] }[];
   /** Documents the player selection groups member and its declared contract at this boundary. */
   playerSelectionGroups?: Record<PlayerNumber, SelectionGroupData[]>;
   /** Documents the player research member and its declared contract at this boundary. */
@@ -461,12 +477,10 @@ export interface ProbableWaffleSnapshotResponseEvent extends ProbableWaffleCommu
    */
   snapshot: ProbableWaffleSnapshotData;
   /** Documents the reason member and its declared contract at this boundary. */
-  reason?: "reconnect" | "spectator-catch-up" | "desync-correction";
+  reason?: "reconnect" | "spectator-catch-up" | "spectator-final" | "desync-correction";
   /**
-   * Short rolling tail of command batches committed after snapshot.tick.
-   * This closes the race between host snapshot capture and the reconnecting
-   * client's next live tick without pretending we can offline fast-forward the
-   * whole sim outside the normal Phaser update path.
+   * Server-supplied copies of retained command batches committed after snapshot.tick.
+   * The receiver queues them for normal lockstep playback alongside live batches.
    */
   commandTail?: ProbableWaffleGameCommandEvent[];
 }
@@ -630,6 +644,9 @@ export type AllScenesEventData =
   | { name: "selection.multiSelect"; data: ProbableWaffleSelectionData }
   | { name: "selection.multiSelectPreview"; data: ProbableWaffleSelectionData }
   | { name: "selection.terrainSelect"; data: ProbableWaffleSelectionData }
+  | { name: "debug-tools.command"; data: DebugToolsCommand }
+  | { name: "debug-tools.state"; data: DebugToolsState }
+  | { name: "debug-tools.toggle-campaign-panel"; data: { visible: boolean } }
   | {
       name:
         | "restart-game"
@@ -639,7 +656,8 @@ export type AllScenesEventData =
         | "external-modal-closed"
         | "hud-scene-shutdown"
         | "desync-detected"
-        | "pause-toggle-requested";
+        | "pause-toggle-requested"
+        | "debug-tools.request-state";
       data?: undefined;
     };
 
@@ -688,6 +706,8 @@ export interface ProbableWaffleCommunicatorPayloadByType {
    * with a broader inferred shape.
    */
   [ProbableWaffleCommunicators.Message]: ProbableWaffleCommunicatorMessageEvent;
+  /** Teammate-only transient minimap signal. */
+  [ProbableWaffleCommunicators.MinimapSignal]: ProbableWaffleMinimapSignalEvent;
   /**
    * [probable waffle communicators.game command] value carried by {@link
    * ProbableWaffleCommunicatorPayloadByType}. Its declared type is the compatibility boundary for producers,

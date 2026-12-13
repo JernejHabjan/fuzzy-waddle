@@ -1,0 +1,77 @@
+{
+    "id": "c4a2e810-9f32-4c71-8d24-400000000001",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 128,
+        "borderHeight": 176
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "c4a2e810-9f32-4c71-8d24-400000000002",
+            "label": "container_1",
+            "x": 64,
+            "y": 144,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "c4a2e810-9f32-4c71-8d24-400000000003",
+                    "label": "foundation",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 70 32 52 64 70 64 84 32 98 0 84",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/tivara/wall/foundation/foundation_1.png"
+                    },
+                    "originY": 0.8352819626557144,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "c4a2e810-9f32-4c71-8d24-400000000004",
+                    "label": "cursor",
+                    "scope": "CLASS",
+                    "x": -10,
+                    "y": 46,
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front1.png"
+                    },
+                    "originY": 0.818,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "c4a2e810-9f32-4c71-8d24-400000000005",
+                    "label": "drawbridgeImage",
+                    "scope": "CLASS",
+                    "x": -10,
+                    "y": 46,
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "24 80 80 56 120 76 120 116 64 140 24 116",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front1.png"
+                    },
+                    "originY": 0.818
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

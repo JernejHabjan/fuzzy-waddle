@@ -17,6 +17,7 @@ describe("GameSettings", () => {
     expect(settings.maximumCameraDistance).toBe(0.5);
     expect(settings.enableSubtitles).toBe(true);
     expect(settings.defaultSinglePlayerSpeed).toBe("normal");
+    expect(settings.weatherQuality).toBe("full");
   });
 
   it("hydrates new preferences while preserving legacy defaults", () => {
@@ -53,12 +54,14 @@ describe("GameSettings", () => {
     settings.lockToScreen = true;
     settings.enabledMouseCornerMovement = true;
     settings.enableSceneLightingEffects = true;
+    settings.weatherQuality = "reduced";
     settings.saveToLocalStorage();
 
     const loadedSettings = GameSettings.loadFromLocalStorage();
     expect(loadedSettings.lockToScreen).toBe(true);
     expect(loadedSettings.enabledMouseCornerMovement).toBe(true);
     expect(loadedSettings.enableSceneLightingEffects).toBe(true);
+    expect(loadedSettings.weatherQuality).toBe("reduced");
   });
 
   it("should return default settings when localStorage is empty", () => {
@@ -76,5 +79,23 @@ describe("GameSettings", () => {
     const newSettings = new GameSettings();
     newSettings.init();
     expect(newSettings.lockToScreen).toBe(true);
+  });
+
+  it("uses the default weather quality for older saves and preserves Off", () => {
+    localStorage.setItem("probable-waffle-game-settings", JSON.stringify({ lockToScreen: true }));
+    const settings = GameSettings.loadFromLocalStorage();
+    expect(settings.weatherQuality).toBe("full");
+    settings.weatherQuality = "off";
+    settings.saveToLocalStorage();
+    settings.init();
+    expect(settings.weatherQuality).toBe("off");
+  });
+
+  it("loads the saved development preview and falls back for older settings", () => {
+    const settings = GameSettings.loadFromLocalStorage();
+    expect(settings.weatherPreview).toBe("scheduled");
+    settings.weatherPreview = "peak-and-zones";
+    settings.saveToLocalStorage();
+    expect(GameSettings.loadFromLocalStorage().weatherPreview).toBe("peak-and-zones");
   });
 });

@@ -7,6 +7,8 @@ import type {
 } from "@fuzzy-waddle/probable-waffle-protocol";
 
 export type HomeScreenBackground = "ashfall" | "constellation";
+export type WeatherQuality = "off" | "reduced" | "full";
+export type WeatherPreview = "scheduled" | "zones" | "peak" | "peak-and-zones";
 
 export class GameSettings implements ProbableWafflePlayerPreferences {
   readonly version = 1 as const;
@@ -24,6 +26,8 @@ export class GameSettings implements ProbableWafflePlayerPreferences {
   maximumCameraDistance: ProbableWaffleCameraDistance = 0.5;
   enableSubtitles = true;
   defaultSinglePlayerSpeed: ProbableWaffleSinglePlayerSpeed = "normal";
+  weatherQuality: WeatherQuality = "full";
+  weatherPreview: WeatherPreview = "scheduled";
 
   constructor() {
     // lockToScreen is disabled by default as it may be annoying for players in a browser environment
@@ -68,7 +72,7 @@ export class GameSettings implements ProbableWafflePlayerPreferences {
   /** Narrows untrusted local or server JSON to the supported preference domain. */
   static fromUnknown(value: unknown, defaults = new GameSettings()): GameSettings {
     if (!value || typeof value !== "object") return defaults;
-    const raw = value as Partial<Record<keyof ProbableWafflePlayerPreferences, unknown>>;
+    const raw = value as Partial<Record<keyof GameSettings, unknown>>;
     const settings = new GameSettings();
     settings.lockToScreen = typeof raw.lockToScreen === "boolean" ? raw.lockToScreen : defaults.lockToScreen;
     settings.enabledMouseCornerMovement =
@@ -106,6 +110,16 @@ export class GameSettings implements ProbableWafflePlayerPreferences {
     settings.defaultSinglePlayerSpeed = isSinglePlayerSpeed(raw.defaultSinglePlayerSpeed)
       ? raw.defaultSinglePlayerSpeed
       : defaults.defaultSinglePlayerSpeed;
+    settings.weatherQuality =
+      raw.weatherQuality === "off" || raw.weatherQuality === "reduced" || raw.weatherQuality === "full"
+        ? raw.weatherQuality
+        : defaults.weatherQuality;
+    const preview = raw.weatherPreview;
+    if (!environment.production && (preview === "zones" || preview === "peak" || preview === "peak-and-zones")) {
+      settings.weatherPreview = preview;
+    } else {
+      settings.weatherPreview = defaults.weatherPreview;
+    }
     if (settings.defaultCameraDistance < settings.maximumCameraDistance) {
       settings.defaultCameraDistance = settings.maximumCameraDistance;
     }

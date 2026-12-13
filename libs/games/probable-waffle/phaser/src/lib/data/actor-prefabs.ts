@@ -32,6 +32,14 @@ import WatchTower from "../prefabs/buildings/tivara/wall/WatchTower";
 import Minerals from "../prefabs/outside/resources/minerals/Minerals";
 import Wall from "../prefabs/buildings/tivara/wall/Wall";
 import Stairs from "../prefabs/buildings/tivara/stairs/Stairs";
+import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
+import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
+import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
+import SpikeTrap from "../prefabs/buildings/shared/spike-trap/SpikeTrap";
+import StoneGate from "../prefabs/buildings/tivara/stone-gate/StoneGate";
+import Drawbridge from "../prefabs/buildings/tivara/drawbridge/Drawbridge";
+import Moat from "../prefabs/buildings/shared/moat/Moat";
 import StonePile from "../prefabs/outside/resources/stone-pile/StonePile";
 import { SkaduweeWorker } from "../prefabs/characters/skaduwee/skaduwee-worker/SkaduweeWorker";
 import { TivaraWorker } from "../prefabs/characters/tivara/tivara-worker/TivaraWorker";
@@ -96,6 +104,7 @@ import ForestWendigo from "../prefabs/characters/mobs/forest_wendigo/ForestWendi
 import SnowWendigo from "../prefabs/characters/mobs/snow_wendigo/SnowWendigo";
 import VikingBoat from "../prefabs/characters/shared/VikingBoat/VikingBoat";
 import CommonBoat from "../prefabs/characters/shared/CommonBoat/CommonBoat";
+import HeavyCatapult from "../prefabs/characters/shared/HeavyCatapult/HeavyCatapult";
 import Catapult from "../prefabs/characters/shared/Catapult/Catapult";
 import Ballista from "../prefabs/characters/shared/Ballista/Ballista";
 import Cannon from "../prefabs/characters/shared/Cannon/Cannon";
@@ -105,6 +114,7 @@ import TivaraSiegeWorkshop from "../prefabs/buildings/tivara/TivaraSiegeWorkshop
 import SkaduweeGranary from "../prefabs/buildings/skaduwee/SkaduweeGranary";
 import SkaduweeDock from "../prefabs/buildings/skaduwee/SkaduweeDock";
 import SkaduweeSiegeWorkshop from "../prefabs/buildings/skaduwee/SkaduweeSiegeWorkshop";
+import ThinIcePiranhasTrap from "../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
 import CropsCabbage from "../prefabs/outside/crops/cabbage/CropsCabbage";
 import CropsPeppers from "../prefabs/outside/crops/peppers/CropsPeppers";
 import CropsBeans from "../prefabs/outside/crops/beans/CropsBeans";
@@ -171,6 +181,7 @@ const general: ActorMap = {
   [ObjectNames.VikingBoat]: VikingBoat,
   [ObjectNames.CommonBoat]: CommonBoat,
   [ObjectNames.Catapult]: Catapult,
+  [ObjectNames.HeavyCatapult]: HeavyCatapult,
   [ObjectNames.Ballista]: Ballista,
   [ObjectNames.Cannon]: Cannon
 };
@@ -234,6 +245,14 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.TivaraDock]: TivaraDock,
   [ObjectNames.TivaraSiegeWorkshop]: TivaraSiegeWorkshop,
   [ObjectNames.Stairs]: Stairs,
+  [ObjectNames.WoodenStairs]: WoodenStairs,
+  [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.WoodenWall]: WoodenWall,
+  [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.SpikeTrap]: SpikeTrap,
+  [ObjectNames.StoneGate]: StoneGate,
+  [ObjectNames.Drawbridge]: Drawbridge,
+  [ObjectNames.Moat]: Moat,
   [ObjectNames.WatchTower]: WatchTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.WorkMill]: WorkMill,
@@ -263,10 +282,19 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.SkaduweeGranary]: SkaduweeGranary,
   [ObjectNames.SkaduweeDock]: SkaduweeDock,
   [ObjectNames.SkaduweeSiegeWorkshop]: SkaduweeSiegeWorkshop,
+  [ObjectNames.ThinIcePiranhasTrap]: ThinIcePiranhasTrap,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.WatchTower]: WatchTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.Stairs]: Stairs,
+  [ObjectNames.WoodenStairs]: WoodenStairs,
+  [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.WoodenWall]: WoodenWall,
+  [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.SpikeTrap]: SpikeTrap,
+  [ObjectNames.StoneGate]: StoneGate,
+  [ObjectNames.Drawbridge]: Drawbridge,
+  [ObjectNames.Moat]: Moat,
   [ObjectNames.MiningCamp]: MiningCamp,
   [ObjectNames.Granary]: Granary,
   [ObjectNames.Field]: Field

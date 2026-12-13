@@ -3,6 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/games/dungeon-crawler/gameplay/src",
   "projectType": "library",
-  "targets": { "lint": { "executor": "@nx/eslint:lint" } },
-  "tags": ["scope:dungeon-crawler", "type:gameplay"]
+  "tags": ["scope:dungeon-crawler", "type:gameplay"],
+  "// targets": "to see all targets run: nx show project dungeon-crawler-gameplay --web",
+  "targets": {}
 }

@@ -9,6 +9,7 @@ import FireBall from "../prefabs/weapons/FireBall";
 import FrostBolt from "../prefabs/weapons/FrostBolt";
 import SkaduweeOwlFurball from "../prefabs/weapons/SkaduweeOwlFurball";
 import SlingshotRock from "../prefabs/weapons/SlingshotRock";
+import StinkFish from "../prefabs/weapons/StinkFish";
 import TivaraAlchemistVase from "../prefabs/weapons/TivaraAlchemistVase";
 
 /**
@@ -32,6 +33,8 @@ export class PhaserProjectileFactory {
         return new FireArrow(scene);
       case ProjectileType.CatapultRockProjectile:
         return new CatapultRock(scene);
+      case ProjectileType.HeavyCatapultRockProjectile:
+        return new CatapultRock(scene, undefined, undefined, "siege_weapons_heavy_catapult", "projectile.png");
       case ProjectileType.BallistaBoltProjectile:
         return new BallistaBolt(scene);
       case ProjectileType.CannonBallProjectile:
@@ -47,6 +50,8 @@ export class PhaserProjectileFactory {
       case ProjectileType.FrostBoltProjectile:
       case ProjectileType.SnowstormProjectile:
         return new FrostBolt(scene);
+      case ProjectileType.StinkFishProjectile:
+        return new StinkFish(scene);
       default:
         return undefined;
     }

@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { BehaviourTree, State } from "mistreevous";
 import { Subscription } from "rxjs";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
-import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { ActorTranslateComponent } from "../../../entity/components/movement/actor-translate-component";
@@ -59,12 +59,15 @@ export class SharkBehavior {
 
   AvoidBoat(): State {
     const actors = getSceneService(this.shark.scene, ActorIndexSystem)?.getAllIdActors() ?? [];
-    const boats = actors.filter(isPositionedActor).filter((actor) =>
-      actor.active &&
-      actor.name !== ObjectNames.Shark &&
-      getActorComponent(actor, ActorTranslateComponent)?.actorTranslateDefinition.movementTerrainType ===
-        MovementTerrainType.Water
-    );
+    const boats = actors
+      .filter(isPositionedActor)
+      .filter(
+        (actor) =>
+          actor.active &&
+          actor.name !== ObjectNames.Shark &&
+          getActorComponent(actor, ActorTranslateComponent)?.actorTranslateDefinition.movementTerrainType ===
+            MovementTerrainType.Water
+      );
     return reactToNearby(
       () => nearestActor(this.shark, boats, BOAT_RADIUS, () => true),
       (boat) => {
@@ -76,13 +79,14 @@ export class SharkBehavior {
 
   ChasePrey(): State {
     return reactToNearby(
-      () => nearestActor(
-        this.shark,
-        getAmbientTargets(this.shark.scene),
-        PREY_RADIUS,
-        // A coincident bird makes a zero-distance MOVE and would otherwise suppress the wander action.
-        (bird) => bird.active && Math.hypot(bird.x - this.shark.x, bird.y - this.shark.y) >= MIN_CHASE_DISTANCE
-      ),
+      () =>
+        nearestActor(
+          this.shark,
+          getAmbientTargets(this.shark.scene),
+          PREY_RADIUS,
+          // A coincident bird makes a zero-distance MOVE and would otherwise suppress the wander action.
+          (bird) => bird.active && Math.hypot(bird.x - this.shark.x, bird.y - this.shark.y) >= MIN_CHASE_DISTANCE
+        ),
       (bird) => this.moveToWorld("chase", bird.x, bird.y)
     );
   }
@@ -117,16 +121,30 @@ export class SharkBehavior {
     // nearby-water search can still resolve destinations just beyond the map edge.
     const rawTile = tilemap?.worldToTileXY(x, y, true);
     const navigation = getSceneService(scene, NavigationService);
-    const tile = rawTile && navigation?.isTileNavigable(rawTile, MovementTerrainType.Water)
-      ? rawTile : rawTile && navigation?.findNearestWaterTile(rawTile, 4);
+    const tile =
+      rawTile && navigation?.isTileNavigable(rawTile, MovementTerrainType.Water)
+        ? rawTile
+        : rawTile && navigation?.findNearestWaterTile(rawTile, 4);
     const id = getActorComponent(this.shark, IdComponent)?.id;
-    const playerNumber = scene.player.playerNumber;
+    const playerNumber = scene.isSpectator
+      ? scene.players.find(
+          (player) => player.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.AI
+        )?.playerNumber
+      : scene.playerOrNull?.playerNumber;
     const bus = getSceneService(scene, CommandBusService);
     if (!tile || !id || playerNumber == null || !bus) return;
-    const receipt = bus.dispatch({
-      type: "MOVE", playerNumber, actorIds: [id], queue: false,
-      tileVec3: { x: tile.x, y: tile.y, z: 0 }, worldVec3: { x, y, z: 0 }
-    });
+    const command = {
+      type: "MOVE",
+      playerNumber,
+      actorIds: [id],
+      queue: false,
+      tileVec3: { x: tile.x, y: tile.y, z: 0 },
+      worldVec3: { x, y, z: 0 }
+    } as const;
+    const intentId = `ambient-shark:${id}:${this.tick}`;
+    const receipt = scene.isSpectator
+      ? bus.dispatchAi(command, { intentId, effectId: intentId, commitmentKey: intentId })
+      : bus.dispatch(command);
     if (receipt.status !== "dispatched") return;
     this.lastMoveTick = this.tick;
     this.lastKind = kind;

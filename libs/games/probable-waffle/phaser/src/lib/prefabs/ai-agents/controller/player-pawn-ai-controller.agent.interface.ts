@@ -85,6 +85,10 @@ export interface IPlayerPawnControllerAgent {
   RepairBuilding(): State;
   CanAssignRepairer(): boolean;
 
+  // Moat Refilling
+  TargetIsDugMoat(): boolean;
+  RefillMoatTile(): State;
+
   // Movement
   CanBoardContainerNow(): boolean;
   MoveToTarget(type: PlayerPawnRangeType): Promise<State>;

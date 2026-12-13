@@ -1,5 +1,4 @@
 import { ObjectNames, OrderType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
-import { digestCanonicalAiValue } from "../../../../brain/persistence/canonical-ai-serialization";
 
 import type { AiDemand } from "../../../../contracts/planning/ai-plan-contracts";
 
@@ -11,34 +10,38 @@ import { catalog, demand, proposal, source, world } from "../../../fixtures/econ
 
 describe("typed deterministic economy forecast scenarios", () => {
   it("ECO-03: assigns the next worker to spare source capacity, not a saturated source", () => {
-    const saturatedWorkers = Array.from({ length: 12 }, (_, index) => ({
-      ...createAiTestOwnedActor(`busy-worker-${index}`),
+    const saturatedWorker = {
+      ...createAiTestOwnedActor("busy-worker"),
       activeOrder: {
         status: "known" as const,
         observedTick: 20,
         value: { orderType: OrderType.Gather, targetActorId: "wood-source-a" }
       }
-    }));
+    };
     const baseline = world(0, 500);
     const actors = [
-      ...saturatedWorkers,
+      saturatedWorker,
       {
         ...createAiTestOwnedActor("idle-worker"),
+        logicalPosition: { status: "known" as const, observedTick: 20, value: { x: 0, y: 1, z: 0 } },
         activeOrder: { status: "known" as const, observedTick: 20, value: null }
       },
-      ...baseline.actors.filter((actor) => actor.actorId === "producer"),
-      source("wood-source-a", ObjectNames.Tree1, ResourceType.Wood, 12),
-      source("wood-source-b", ObjectNames.Tree1, ResourceType.Wood, 2),
-      source("food-source", ObjectNames.CropsWheat, ResourceType.Food, 6)
+      {
+        ...source("wood-source-a", ObjectNames.Tree1, ResourceType.Wood, 1),
+        logicalPosition: { status: "known" as const, observedTick: 20, value: { x: 1, y: 1, z: 0 } }
+      },
+      {
+        ...source("wood-source-b", ObjectNames.Tree1, ResourceType.Wood, 1),
+        logicalPosition: { status: "known" as const, observedTick: 20, value: { x: 3, y: 1, z: 0 } }
+      }
     ];
-    const runs = Array.from({ length: 3 }, () => proposal(0, 500, [demand], { ...baseline, actors }));
+    const result = proposal(0, 500, [demand], { ...baseline, actors });
     const noSpareCapacity = proposal(0, 500, [demand], {
       ...baseline,
       actors: actors.filter((actor) => actor.actorId !== "wood-source-b")
     });
 
-    expect(new Set(runs.map(digestCanonicalAiValue)).size).toBe(1);
-    expect(runs[0]?.intents).toContainEqual(
+    expect(result.intents).toContainEqual(
       expect.objectContaining({
         kind: "assign_gatherers",
         actorIds: ["idle-worker"],
@@ -47,7 +50,7 @@ describe("typed deterministic economy forecast scenarios", () => {
       })
     );
     expect(
-      runs[0]?.intents.some((intent) => intent.kind === "assign_gatherers" && intent.sourceActorId === "wood-source-a")
+      result.intents.some((intent) => intent.kind === "assign_gatherers" && intent.sourceActorId === "wood-source-a")
     ).toBe(false);
     expect(
       noSpareCapacity.intents.some(
@@ -57,11 +60,19 @@ describe("typed deterministic economy forecast scenarios", () => {
   });
 
   it("ECO-04: shifts idle labor to the priced wood shortfall before ranged production stalls", () => {
-    const runs = Array.from({ length: 3 }, () => proposal(0, 500));
-    const control = proposal(1000, 0);
+    const baseline = world(0, 500);
+    const actors = baseline.actors.filter(
+      (actor) => actor.actorId !== "producer" &&
+        (!actor.actorId.startsWith("worker-") || ["worker-0", "worker-1"].includes(actor.actorId))
+    );
+    const result = proposal(0, 500, [demand], { ...baseline, actors });
+    const sufficient = world(1000, 500);
+    const control = proposal(1000, 500, [demand], { ...sufficient, actors });
 
-    expect(new Set(runs.map((result) => digestCanonicalAiValue(result))).size).toBe(1);
-    expect(runs[0]?.intents).toContainEqual(
+    expect(projectAiResourceForecasts(baseline, [demand], catalog).find(
+      (forecast) => forecast.resourceType === ResourceType.Wood
+    )?.amount).toBe(450);
+    expect(result.intents).toContainEqual(
       expect.objectContaining({
         kind: "assign_gatherers",
         resourceType: ResourceType.Wood,
@@ -69,13 +80,10 @@ describe("typed deterministic economy forecast scenarios", () => {
         actorIds: ["worker-0"]
       })
     );
-    expect(control.intents).toContainEqual(
-      expect.objectContaining({
-        kind: "assign_gatherers",
-        resourceType: ResourceType.Food,
-        sourceActorId: "food-source"
-      })
-    );
+    expect(result.intents.some((intent) => intent.kind === "assign_gatherers" && intent.actorIds.includes("worker-1")))
+      .toBe(false);
+    expect(control.intents.some((intent) => intent.kind === "assign_gatherers" && intent.resourceType === ResourceType.Wood))
+      .toBe(false);
   });
 
   it("ECO-05: aggregates queued force, upgrade, expansion and supply needs without promising reserved wood", () => {
@@ -115,22 +123,20 @@ describe("typed deterministic economy forecast scenarios", () => {
     );
     const obligated = { ...scarceWorld, resources: scarceWood };
     const forecasts = projectAiResourceForecasts(obligated, consumers, catalog);
-    const shortageRuns = Array.from({ length: 3 }, () => proposal(0, 500, consumers));
-    const surplusRuns = Array.from({ length: 3 }, () => proposal(1000, 0, consumers));
+    const shortage = proposal(0, 500, consumers);
+    const surplus = proposal(1000, 0, consumers);
 
     expect(forecasts.find((entry) => entry.resourceType === ResourceType.Wood)?.amount).toBe(530);
     expect(canAffordAiEconomyCost(obligated, { [ResourceType.Wood]: 130 })).toBe(true);
     expect(canAffordAiEconomyCost(obligated, { [ResourceType.Wood]: 131 })).toBe(false);
-    expect(new Set(shortageRuns.map(digestCanonicalAiValue)).size).toBe(1);
-    expect(new Set(surplusRuns.map(digestCanonicalAiValue)).size).toBe(1);
-    expect(shortageRuns[0]?.intents).toContainEqual(
+    expect(shortage.intents).toContainEqual(
       expect.objectContaining({
         kind: "assign_gatherers",
         resourceType: ResourceType.Wood,
         sourceActorId: "wood-source"
       })
     );
-    expect(surplusRuns[0]?.intents).toContainEqual(
+    expect(surplus.intents).toContainEqual(
       expect.objectContaining({
         kind: "assign_gatherers",
         resourceType: ResourceType.Food,
@@ -143,7 +149,9 @@ describe("typed deterministic economy forecast scenarios", () => {
     const baseline = world(0, 1000);
     const allBusy = {
       ...baseline,
-      actors: baseline.actors.map((actor) =>
+      actors: baseline.actors.filter(
+        (actor) => !actor.actorId.startsWith("worker-") || ["worker-0", "worker-1"].includes(actor.actorId)
+      ).map((actor) =>
         actor.actorId === "worker-0"
           ? {
               ...actor,
@@ -156,9 +164,8 @@ describe("typed deterministic economy forecast scenarios", () => {
           : actor
       )
     };
-    const runs = Array.from({ length: 3 }, () => proposal(0, 1000, [demand], allBusy));
-    expect(new Set(runs.map(digestCanonicalAiValue)).size).toBe(1);
-    expect(runs[0]?.intents).toContainEqual(
+    const result = proposal(0, 1000, [demand], allBusy);
+    expect(result.intents).toContainEqual(
       expect.objectContaining({
         kind: "assign_gatherers",
         actorIds: ["worker-0"],

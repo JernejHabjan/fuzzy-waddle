@@ -10,6 +10,14 @@ import { infantryInnDefinition } from "../buildings/skaduwee/InfantryInn/infantr
 import { wallDefinition } from "../buildings/tivara/wall/wall.definition";
 import { watchTowerDefinition } from "../buildings/tivara/WatchTower/watch-tower.definition";
 import { stairsDefinition } from "../buildings/tivara/stairs/stairs.definition";
+import { woodenWallDefinition } from "../buildings/shared/wooden-wall/wooden-wall.definition";
+import { woodenTowerDefinition } from "../buildings/shared/wooden-tower/wooden-tower.definition";
+import { woodenStairsDefinition } from "../buildings/shared/wooden-stairs/wooden-stairs.definition";
+import { woodenGateDefinition } from "../buildings/shared/wooden-gate/wooden-gate.definition";
+import { spikeTrapDefinition } from "../buildings/shared/spike-trap/spike-trap.definition";
+import { stoneGateDefinition } from "../buildings/tivara/stone-gate/stone-gate.definition";
+import { drawbridgeDefinition } from "../buildings/tivara/drawbridge/drawbridge.definition";
+import { moatDefinition } from "../buildings/shared/moat/moat.definition";
 import { ankGuardDefinition } from "../buildings/tivara/AnkGuard/ank-guard.definition";
 import { olivalDefinition } from "../buildings/tivara/Olival/olival.definition";
 import { sandholdDefinition } from "../buildings/tivara/Sandhold/sandhold.definition";
@@ -34,11 +42,16 @@ import { generalWarriorDefinition } from "../characters/general/general-warrior/
 import { wolfDefinition } from "../animals/wolf/wolf.definition";
 import { stagDefinition } from "../animals/stag/stag.definition";
 import { boarDefinition } from "../animals/boar/boar.definition";
+import { bushDryDefinition } from "../outside/foliage/bushes/bush-dry.definition";
+import { fallenTreeDefinition } from "../outside/foliage/tree_trunks/fallen-tree.definition";
+import { leaflessTreeDefinition } from "../outside/foliage/trees/large/leafless-tree.definition";
+import { orchardTreeDefinition } from "../outside/foliage/trees/tree-variants/orchard-tree.definition";
 import { tree1Definition } from "../outside/foliage/trees/resources/tree1.definition";
 import { tree4Definition } from "../outside/foliage/trees/resources/tree4.definition";
 import { tree5Definition } from "../outside/foliage/trees/resources/tree5.definition";
 import { tree6Definition } from "../outside/foliage/trees/resources/tree6.definition";
 import { tree7Definition } from "../outside/foliage/trees/resources/tree7.definition";
+import { tree8Definition } from "../outside/foliage/trees/resources/tree8.definition";
 import { tree9Definition } from "../outside/foliage/trees/resources/tree9.definition";
 import { tree10Definition } from "../outside/foliage/trees/resources/tree10.definition";
 import { tree11Definition } from "../outside/foliage/trees/resources/tree11.definition";
@@ -115,6 +128,7 @@ import { pumpkinWarlockBatDefinition } from "../characters/mobs/pumpkin_warlock_
 import { pumpkinWarlockPumpkinDefinition } from "../characters/mobs/pumpkin_warlock_pumpkin/pumpkin_warlock_pumpkin.definition";
 import { vikingBoatDefinition } from "../characters/shared/VikingBoat/viking_boat.definition";
 import { commonBoatDefinition } from "../characters/shared/CommonBoat/common_boat.definition";
+import { heavyCatapultDefinition } from "../characters/shared/HeavyCatapult/heavy-catapult.definition";
 import { catapultDefinition } from "../characters/shared/Catapult/catapult.definition";
 import { ballistaDefinition } from "../characters/shared/Ballista/ballista.definition";
 import { cannonDefinition } from "../characters/shared/Cannon/cannon.definition";
@@ -124,6 +138,7 @@ import { tivaraSiegeWorkshopDefinition } from "../buildings/tivara/TivaraSiegeWo
 import { skaduweeGranaryDefinition } from "../buildings/skaduwee/SkaduweeGranary/skaduwee-granary.definition";
 import { skaduweeDockDefinition } from "../buildings/skaduwee/SkaduweeDock/skaduwee-dock.definition";
 import { skaduweeSiegeWorkshopDefinition } from "../buildings/skaduwee/SkaduweeSiegeWorkshop/skaduwee-siege-workshop.definition";
+import { thinIcePiranhasTrapDefinition } from "../buildings/skaduwee/ThinIcePiranhasTrap/thin-ice-piranhas-trap.definition";
 import { corpyDefinition } from "../characters/mobs/corpy/corpy.definition";
 
 /** Creates the minimal persisted definition shared by simple environment actors. */
@@ -173,6 +188,7 @@ export const pwActorDefinitions: {
   CommonBoat: commonBoatDefinition,
   VikingBoat: vikingBoatDefinition,
   Catapult: catapultDefinition,
+  HeavyCatapult: heavyCatapultDefinition,
   Ballista: ballistaDefinition,
   Cannon: cannonDefinition,
   Centurion: centurionDefinition,
@@ -236,6 +252,7 @@ export const pwActorDefinitions: {
   SkaduweeGranary: skaduweeGranaryDefinition,
   SkaduweeDock: skaduweeDockDefinition,
   SkaduweeSiegeWorkshop: skaduweeSiegeWorkshopDefinition,
+  ThinIcePiranhasTrap: thinIcePiranhasTrapDefinition,
   // Skaduwee units
   SkaduweeOwl: skaduweeOwlDefinition,
   SkaduweeRangedFemale: skaduweeRangedFemaleDefinition,
@@ -252,6 +269,14 @@ export const pwActorDefinitions: {
   Stairs: stairsDefinition,
   WatchTower: watchTowerDefinition,
   Wall: wallDefinition,
+  WoodenStairs: woodenStairsDefinition,
+  WoodenTower: woodenTowerDefinition,
+  WoodenWall: woodenWallDefinition,
+  WoodenGate: woodenGateDefinition,
+  SpikeTrap: spikeTrapDefinition,
+  StoneGate: stoneGateDefinition,
+  Drawbridge: drawbridgeDefinition,
+  Moat: moatDefinition,
   // Resources
   Minerals: mineralsDefinition,
   StonePile: stonePileDefinition,
@@ -305,6 +330,7 @@ export const pwActorDefinitions: {
   BlockStoneWater4: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.5),
   BlockStoneWater5: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.5),
   BlockStoneWater6: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.5),
+  BushDry: bushDryDefinition,
   ChimneyLarge: createBasicActorDefinition(0x95a083, true, 32, 48, 0.5, 0.833333),
   ChimneyShort: createBasicActorDefinition(0x95a083, true, 32, 32, 0.5, 0.75),
   ChristmasTree: createBasicActorDefinition(0xc6c209, true, 64, 128, 0.5, 0.8475971974696084),
@@ -324,10 +350,27 @@ export const pwActorDefinitions: {
   CursedLandTubularPlant1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   CursedLandVeins1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   DesertCactus: createBasicActorDefinition(null, false, 64, 64, 0.5588044426667722, 0.9087719952002851),
+  WoodlandTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  AutumnTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  BrokenTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  BurnedTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  FestiveFir: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  FloweringTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  OrnamentalFruitTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  MossyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  TropicalPalm: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  SnowyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  SnowyChristmasTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  BananaTree: orchardTreeDefinition("Banana Tree", "nature/trees_and_bushes/banana_tree/5.png"),
+  CoconutTree: orchardTreeDefinition("Coconut Tree", "nature/trees_and_bushes/coconut_tree/4.png"),
+  LemonTree: orchardTreeDefinition("Lemon Tree", "nature/trees_and_bushes/lemon_tree/4.png"),
+  PlumTree: orchardTreeDefinition("Plum Tree", "nature/trees_and_bushes/plum_tree/4.png"),
+  RedAppleTree: orchardTreeDefinition("Red Apple Tree", "nature/trees_and_bushes/red_apple_tree/5.png"),
   DesertPalm: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.9158243241419852),
   DesertSandstone: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   DoorsLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.7562223169114354),
   DoorsRight: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
+  FallenTree: fallenTreeDefinition,
   FenceBottom: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9565384869491129),
   FenceBottomLeft: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9655744749875858),
   FenceBottomRight: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9508781860291352),
@@ -388,6 +431,7 @@ export const pwActorDefinitions: {
   HollowLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
   HollowRight: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
   HumidWhiteCrystal: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  LeaflessTree: leaflessTreeDefinition,
   LeavesLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   LeavesSmall: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   RampStoneBottomLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
@@ -411,6 +455,7 @@ export const pwActorDefinitions: {
   TallGrass5: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   TallGrass6: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   TallGrass7: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  Tree8: tree8Definition,
   TreeTrunk: createBasicActorDefinition(0xaa865a, false, 64, 32, 0.5, 0.5),
   UndeadLandBones1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   UndeadLandBrokenTree1: createBasicActorDefinition(null, false, 64, 64, 0.4866264377315464, 0.5092758791678353),
