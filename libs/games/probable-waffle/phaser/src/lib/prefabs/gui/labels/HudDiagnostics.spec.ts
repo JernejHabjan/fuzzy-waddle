@@ -1,6 +1,7 @@
 import { BehaviorSubject, Subject } from "rxjs";
 import HudDiagnostics, { countRollingActions, formatElapsed } from "./HudDiagnostics";
 import { GameOptionsService } from "../../../core/game-options.service";
+import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 
@@ -18,7 +19,9 @@ describe("HudDiagnostics metrics", () => {
     const roundTripTimeMs$ = new BehaviorSubject<number | null>(null);
     const options = new GameOptionsService();
     const tickService = Object.assign(Object.create(SimulationTickService.prototype), { currentTick: 1_220 });
-    const commandBus = Object.assign(Object.create(CommandBusService.prototype), { commandBatch$, roundTripTimeMs$ });
+    const commandBus = Object.create(CommandBusService.prototype);
+    Object.defineProperty(commandBus, "commandBatch$", { value: commandBatch$, configurable: true });
+    Object.defineProperty(commandBus, "roundTripTimeMs$", { value: roundTripTimeMs$, configurable: true });
     const hudEvents = { on: jest.fn(), off: jest.fn(), once: jest.fn() };
     const metricsText = { setText: jest.fn(), setOrigin: jest.fn().mockReturnThis() };
     const hud = Object.create(HudDiagnostics.prototype) as HudDiagnostics;
@@ -33,14 +36,19 @@ describe("HudDiagnostics metrics", () => {
     });
 
     // Spectator parent scene: playerOrNull is null and player would throw if accessed.
-    const spectatorScene = {
-      get player() {
-        throw new Error("Spectator has no player");
+    const spectatorScene = Object.create(ProbableWaffleScene.prototype);
+    Object.defineProperties(spectatorScene, {
+      player: {
+        get() {
+          throw new Error("Spectator has no player");
+        }
       },
-      playerOrNull: null,
-      baseGameData: { externalComponents: [options] },
-      sceneGameData: { services: [commandBus, tickService] }
-    } as any;
+      playerOrNull: { value: null }
+    });
+    spectatorScene.getSceneGameData = () => ({
+      baseGameData: { components: [options] },
+      services: [commandBus, tickService]
+    });
 
     hud.setup(spectatorScene);
     expect(() => commandBatch$.next({ playerNumber: 1, tick: 1_220, commands: [{}] })).not.toThrow();
@@ -58,10 +66,16 @@ describe("HudDiagnostics metrics", () => {
     expect(metricsText.setText).toHaveBeenLastCalledWith(["Ping: 42 ms", "FPS: 60", "Time: 01:01"]);
 
     // Cleanup unsubscribes and removes scene listener.
-    const superDestroy = jest.spyOn(Object.getPrototypeOf(HudDiagnostics.prototype), "destroy").mockImplementation(() => undefined);
-    hud.destroy();
+    const containerProto = Object.getPrototypeOf(HudDiagnostics.prototype) as { destroy?: () => void };
+    const previousDestroy = containerProto.destroy;
+    containerProto.destroy = jest.fn();
+    try {
+      hud.destroy();
+    } finally {
+      if (previousDestroy) containerProto.destroy = previousDestroy;
+      else delete containerProto.destroy;
+    }
     expect(hudEvents.off).toHaveBeenCalled();
     expect(commandBatch$.observed).toBe(false);
-    superDestroy.mockRestore();
   });
 });

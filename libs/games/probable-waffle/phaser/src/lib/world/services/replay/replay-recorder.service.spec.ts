@@ -1,6 +1,7 @@
 import { Subject } from "rxjs";
 import { ReplayRecorderService } from "./replay-recorder.service";
 import { GameOptionsService } from "../../../core/game-options.service";
+import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { CommandBusService } from "../multiplayer/command-bus.service";
 import { GameSavePort } from "@fuzzy-waddle/probable-waffle-gameplay";
 
@@ -9,29 +10,34 @@ function createRecorderScene(opts: { automaticallySaveReplays: boolean; isReplay
   options.gameSettings.automaticallySaveReplays = opts.automaticallySaveReplays;
   const commandBatch$ = new Subject<unknown>();
   const commandOutcome$ = new Subject<unknown>();
-  const commandBus = Object.assign(Object.create(CommandBusService.prototype), { commandBatch$, commandOutcome$ });
+  const commandBus = Object.create(CommandBusService.prototype);
+  Object.defineProperty(commandBus, "commandBatch$", { value: commandBatch$, configurable: true });
+  Object.defineProperty(commandBus, "commandOutcome$", { value: commandOutcome$, configurable: true });
   const save = jest.fn().mockResolvedValue(undefined);
   const savePort = Object.assign(Object.create(GameSavePort.prototype), { save });
   const onShutdown = new Subject<void>();
   const events = { on: jest.fn(), off: jest.fn(), once: jest.fn() };
-  const scene = {
-    isSpectator: false,
-    isHost: true,
-    onShutdown,
-    events,
-    baseGameData: {
-      externalComponents: [options, savePort],
-      gameInstance: {
-        data: {
-          gameInstanceMetadata: { gameInstanceId: "g-1", name: "Test", rndSeed: 1, type: "skirmish", startOptions: {} },
-          gameMode: { map: "map-1" },
-          players: []
-        },
-        gameInstanceMetadata: { isReplay: () => Boolean(opts.isReplay) }
-      }
-    },
-    sceneGameData: { services: [commandBus] }
-  } as any;
+  const baseGameData = {
+    components: [options, savePort],
+    gameInstance: {
+      data: {
+        gameInstanceMetadata: { gameInstanceId: "g-1", name: "Test", rndSeed: 1, type: "skirmish", startOptions: {} },
+        gameMode: { map: "map-1" },
+        players: []
+      },
+      gameInstanceMetadata: { isReplay: () => Boolean(opts.isReplay) }
+    }
+  };
+  const scene = Object.create(ProbableWaffleScene.prototype);
+  Object.defineProperties(scene, {
+    isSpectator: { value: false, configurable: true },
+    isHost: { value: true, configurable: true },
+    onShutdown: { value: onShutdown, configurable: true },
+    events: { value: events, configurable: true },
+    baseGameData: { value: baseGameData, configurable: true },
+    sceneGameData: { value: { services: [commandBus] }, configurable: true }
+  });
+  scene.getSceneGameData = () => ({ baseGameData, services: [commandBus] });
   return { scene, commandBatch$, onShutdown, save };
 }
 

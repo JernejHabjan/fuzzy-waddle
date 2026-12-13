@@ -80,9 +80,9 @@ describe("CameraMovementHandler", () => {
     Object.assign(handler, {
       config: { maximumCameraDistance: 1 },
       supportedZoomLevels: [0.5, 1, 2, 4, 8],
-      cameraMaxZoom: 0.3,
-      isCameraOutOfBounds: false
+      cameraMaxZoom: 0.3
     });
+    Object.defineProperty(handler, "isCameraOutOfBounds", { value: false, configurable: true });
 
     Reflect.get(handler, "zoomOut").call(handler);
 

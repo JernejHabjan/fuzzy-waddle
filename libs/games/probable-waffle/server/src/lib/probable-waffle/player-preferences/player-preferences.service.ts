@@ -30,7 +30,7 @@ export class PlayerPreferencesService implements PlayerPreferencesServiceInterfa
     const persistedPreferences = sanitizeProbableWafflePlayerPreferences(preferences);
     const { data, error } = await this.supabaseProviderService.supabaseClient
       .from("user_profiles")
-      .update({ probable_waffle_preferences: persistedPreferences })
+      .update({ probable_waffle_preferences: { ...persistedPreferences } })
       .eq("id", userId)
       .select("id")
       .maybeSingle();
