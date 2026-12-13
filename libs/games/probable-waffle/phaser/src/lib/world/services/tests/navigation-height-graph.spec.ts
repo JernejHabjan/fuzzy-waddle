@@ -8,7 +8,7 @@ import { GroundNavigationPathfinder } from "../ground-navigation-pathfinder";
 /** Synthetic directed graph exercises mirroring/traversal; actual map construction remains separate evidence. */
 function fixture() {
   const start = { x: 0, y: 0 }, right = { x: 1, y: 0 }, down = { x: 0, y: 1 };
-  const graph = {
+  const graph: HeightNavigationGraph = {
     cells: [
       [{ ...start, isNavigable: true, navigableHeight: 64, ports: {} },
         { ...right, isNavigable: true, navigableHeight: 64, ports: {} }],
@@ -20,7 +20,7 @@ function fixture() {
         { from: start, to: down, direction: NavigablePathDirection.Bottom, enterHeight: 0, exitHeight: 0 }
       ]]
     ])
-  } satisfies HeightNavigationGraph;
+  };
   const build = jest.spyOn(HeightNavigationGraphBuilder.prototype, "build").mockReturnValue(graph);
   const height = new NavigationHeightGraph({} as Phaser.Scene, {} as Phaser.Tilemaps.Tilemap, false);
   const grid = [[0, 0], [0]];

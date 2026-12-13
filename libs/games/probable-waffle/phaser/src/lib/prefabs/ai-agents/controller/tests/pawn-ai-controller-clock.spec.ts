@@ -24,7 +24,7 @@ jest.mock("../../behaviors/player-pawn-ai-controller.mdsl.ts", () => ({
 }));
 
 /** The test-owned module accepts authored trees; production composes its shared native branches. */
-const treeDefinition: { readonly PlayerPawnAiControllerMdsl: string } = definition;
+const treeDefinition: { readonly PlayerPawnAiControllerMdsl: string; readonly PlayerPawnIdleMdsl: string } = definition;
 
 /** Real controller, tick service, native GameObject and installed tree; authored MDSL isolates WAIT timing. */
 function fixture(stepInterval?: number, fallback = false) {
@@ -148,7 +148,7 @@ describe("PawnAiController simulation WAIT clock", () => {
 
   it("finishes a running idle action before stepping a queued order", () => {
     jest.replaceProperty(treeDefinition, "PlayerPawnAiControllerMdsl", "root { action [Succeed] }");
-    jest.spyOn(definition, "PlayerPawnIdleMdsl", "get").mockReturnValue("root { action [Fail] }");
+    jest.spyOn(treeDefinition, "PlayerPawnIdleMdsl", "get").mockReturnValue("root { action [Fail] }");
     const idle = jest.spyOn(PlayerPawnAiControllerAgent.prototype, "Fail").mockReturnValue(State.RUNNING);
     const f = fixture();
     f.advance(2);
