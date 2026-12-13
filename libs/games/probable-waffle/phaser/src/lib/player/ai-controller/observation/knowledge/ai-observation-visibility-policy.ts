@@ -61,10 +61,9 @@ export class AiObservationVisibilityPolicy {
     const tile = getGameObjectCurrentTile(actor);
     if (!tile) return false;
     const height = DistanceHelper.getFlyingHeightInTiles(actor);
-    return sources.some((source) => {
-      const horizontal = Math.sqrt((source.tile.x - tile.x) ** 2 + (source.tile.y - tile.y) ** 2);
-      return Math.floor(Math.sqrt(horizontal ** 2 + (source.height - height) ** 2)) <= source.range;
-    });
+    return sources.some(
+      (source) => DistanceHelper.getTileDistanceAtHeights(source.tile, tile, source.height, height) <= source.range
+    );
   }
 
   /** Applies the same owned vision ranges to a map effect that has no actor handle. */
@@ -90,13 +89,12 @@ export class AiObservationVisibilityPolicy {
         ?.getOwnedActors(this.playerNumber)
         .flatMap((actor) => {
           if (!actor.active || actor.scene !== this.scene) return [];
+          const vision = getActorComponent(actor, VisionComponent);
+          if (!vision) return [];
           const tile = this.ownerNavigation
             ? this.ownerNavigation.getCenterTileCoordUnderObject(actor)
             : getGameObjectCurrentTile(actor);
-          const vision = getActorComponent(actor, VisionComponent);
-          return tile && vision
-            ? [{ tile, height: DistanceHelper.getFlyingHeightInTiles(actor), range: vision.range }]
-            : [];
+          return tile ? [{ tile, height: DistanceHelper.getFlyingHeightInTiles(actor), range: vision.range }] : [];
         }) ?? [];
     return this.visionSources;
   }

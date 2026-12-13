@@ -29,8 +29,9 @@ import { ActorDataChangedEvent } from "../../data/actor-data";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
 import { isActorUntargetableByEnemy } from "../../entity/components/building/trap-visibility.helper";
 import type { ActorTileMovedEvent } from "./actor-tile-moved-event";
-import { ActorLogicalPositionChangedEvent, ActorSpatialIndex } from "./actor-spatial-index";
+import { ActorSpatialIndex } from "./actor-spatial-index";
 import { NavigationService } from "./navigation.service";
+import { RepresentableComponent } from "../../entity/components/representable-component";
 import type { Subscription } from "rxjs";
 
 export class ActorIndexSystem {
@@ -78,7 +79,7 @@ export class ActorIndexSystem {
     if (!this.idActors.has(obj)) {
       this.idActors.add(obj);
       this.spatial.register(obj);
-      obj.on(ActorLogicalPositionChangedEvent, this.invalidatePosition);
+      obj.on(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
       this.logLateRegistration(obj);
 
       const ownerComp = getActorComponent(obj, OwnerComponent);
@@ -188,7 +189,7 @@ export class ActorIndexSystem {
     if (this.idActors.delete(obj)) {
       this.actorTiles.delete(obj);
       this.spatial.unregister(obj);
-      obj.off(ActorLogicalPositionChangedEvent, this.invalidatePosition);
+      obj.off(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
       obj.off(ActorDataChangedEvent, ActorIndexSystem.onActorComponentsChanged, obj);
       // Clean up construction subscription if exists
       const subscription = this.constructionSubscriptions.get(obj);
@@ -373,6 +374,8 @@ export class ActorIndexSystem {
       const radius = Math.max(0, Math.floor(visionRange) + 1);
       const candidates = this.spatial.nearby(center, radius, (actor) => {
         if (!getActorComponent(actor, OwnerComponent) || getActorComponent(actor, ResourceSourceComponent)) return null;
+        // Plain Phaser transforms can move without emitting position events. Check them in the narrow phase.
+        if (!getActorComponent(actor, RepresentableComponent)) return undefined;
         return navigation.getCenterTileCoordUnderObject(actor);
       });
       for (const actor of candidates) consider(actor);
@@ -478,7 +481,7 @@ export class ActorIndexSystem {
     this.researchSubscription?.unsubscribe();
     this.spatial.clear();
     for (const actor of this.idActors) {
-      actor.off(ActorLogicalPositionChangedEvent, this.invalidatePosition);
+      actor.off(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
       actor.off(ActorDataChangedEvent, ActorIndexSystem.onActorComponentsChanged, actor);
     }
     this.idActors.clear();

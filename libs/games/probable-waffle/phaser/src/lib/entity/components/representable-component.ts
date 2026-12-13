@@ -11,9 +11,10 @@ import { getPwActorDefinition } from "../../prefabs/definitions/actor-definition
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { getResearchedLevelForActor } from "../../data/actor-level-utils";
 import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
-import { ActorLogicalPositionChangedEvent } from "../../world/services/actor-spatial-index";
 
 export class RepresentableComponent {
+  static readonly LogicalPositionChangedEvent = "actor-logical-position-changed";
+
   /**
    * Center of the game object relative to the origin of the game object.
    * This is the logical world position of the game object, not the rendered position.
@@ -106,7 +107,7 @@ export class RepresentableComponent {
     } satisfies Vector2Simple;
 
     if (previous?.x !== worldPosition.x || previous?.y !== worldPosition.y) {
-      this.gameObject.emit?.(ActorLogicalPositionChangedEvent, this.gameObject);
+      this.gameObject.emit?.(RepresentableComponent.LogicalPositionChangedEvent, this.gameObject);
     }
     this.drawDebugBounds();
   }

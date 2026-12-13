@@ -3,8 +3,6 @@ import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 
 type Actor = Phaser.GameObjects.GameObject;
 
-export const ActorLogicalPositionChangedEvent = "actor-logical-position-changed";
-
 /** Coarse buckets over authoritative center tiles, updated lazily for actors that moved or changed footprint. */
 export class ActorSpatialIndex {
   private static readonly bucketSize = 8;
@@ -52,6 +50,7 @@ export class ActorSpatialIndex {
     this.bucketByActor.clear();
     this.buckets.clear();
     this.unpositioned.clear();
+    this.nextOrder = 0;
   }
 
   private updatePosition(actor: Actor, tile: Vector2Simple | null | undefined): void {

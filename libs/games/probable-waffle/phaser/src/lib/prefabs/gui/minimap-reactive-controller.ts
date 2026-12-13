@@ -45,6 +45,11 @@ export class MinimapReactiveController {
 
   initialize(probableWaffleScene: ProbableWaffleScene, hudScene: HudProbableWaffle): void {
     this.clearSubscriptions();
+    if (this.probableWaffleScene !== probableWaffleScene || this.hudScene !== hudScene) {
+      this.terrainRenderer.destroy();
+      this.actorMarkerRenderer.destroy();
+      this.currentLayout = undefined;
+    }
     this.probableWaffleScene = probableWaffleScene;
     this.hudScene = hudScene;
     this.fogOfWarComponent = getSceneComponent(probableWaffleScene, FogOfWarComponent);
@@ -63,6 +68,7 @@ export class MinimapReactiveController {
     if (sceneWidth < this.host.minimapHideBreakpoint) {
       this.currentLayout = undefined;
       this.terrainRenderer.setVisible(false);
+      this.actorMarkerRenderer.releaseAll();
       return;
     }
 

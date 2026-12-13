@@ -276,6 +276,51 @@ describe("MinimapReactiveController", () => {
     f.controller.destroy();
   });
 
+  it("hides terrain and markers together and rebuilds them from current state when shown again", () => {
+    const f = createMinimapReactiveFixture({ fogMode: FogOfWarMode.ALL_VISIBLE });
+    const unit: MinimapTestActor = {
+      id: "unit",
+      owner: 1,
+      ownerColor: new Phaser.Display.Color(30, 160, 240),
+      visibleByCurrentPlayer: true,
+      isBuilding: false,
+      tiles: [{ x: 0, y: 0 }]
+    };
+    f.actors.push(unit);
+    f.controller.initialize(f.probableWaffleScene, f.hudScene);
+    const marker = f.getVisibleActorPolygons()[0]!;
+    const previousPosition = { x: marker.x, y: marker.y };
+
+    f.scale.width = 490;
+    f.controller.redrawFull();
+    expect(f.image.setVisible).toHaveBeenLastCalledWith(false);
+    expect(f.getVisibleActorPolygons()).toHaveLength(0);
+    f.emitActorMoved(unit, { x: 0, y: 0 }, { x: 2, y: 1 });
+    expect(f.pendingTimers).toHaveLength(0);
+
+    f.scale.width = 1280;
+    f.controller.redrawFull();
+    expect(f.image.setVisible).toHaveBeenLastCalledWith(true);
+    expect(f.getVisibleActorPolygons()).toEqual([marker]);
+    expect({ x: marker.x, y: marker.y }).not.toEqual(previousPosition);
+    expect(f.createCanvas).toHaveBeenCalledTimes(1);
+    f.controller.destroy();
+  });
+
+  it("recreates terrain on the new HUD when initialized with a different scene at the same size", () => {
+    const first = createMinimapReactiveFixture({});
+    const second = createMinimapReactiveFixture({});
+    first.controller.initialize(first.probableWaffleScene, first.hudScene);
+    first.controller.initialize(second.probableWaffleScene, second.hudScene);
+
+    expect(first.image.destroy).toHaveBeenCalledTimes(1);
+    expect(first.removeTexture).toHaveBeenCalledTimes(1);
+    expect(first.gameEvents.listenerCount(trapVisibility.TRAP_VISIBILITY_CHANGED_EVENT)).toBe(0);
+    expect(second.createCanvas).toHaveBeenCalledTimes(1);
+    expect(second.image.setInteractive).toHaveBeenCalledTimes(1);
+    first.controller.destroy();
+  });
+
   it("ignores fog visibility events for unregistered actors and tracks pre-assignment building ownership conversions", () => {
     const f = createMinimapReactiveFixture({ mapSize: 4, fogMode: FogOfWarMode.PRE_EXPLORED, flushDelayMs: 0 });
     const enemyColor = new Phaser.Display.Color(200, 40, 40);

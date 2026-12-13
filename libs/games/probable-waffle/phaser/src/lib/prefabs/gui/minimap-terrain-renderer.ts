@@ -37,7 +37,6 @@ export class MinimapTerrainRenderer {
     layerData: Phaser.Tilemaps.Tile[][]
   ): void {
     this.layout = layout;
-    this.layerData = layerData;
     if (!this.texture) {
       const key = `minimap-terrain-${MinimapTerrainRenderer.nextTextureId++}`;
       const texture = hudScene.textures.createCanvas(key, layout.widthInPixels, layout.widthInPixels / 2);
@@ -63,6 +62,7 @@ export class MinimapTerrainRenderer {
 
   setVisible(visible: boolean): void {
     this.image?.setVisible(visible);
+    if (!visible) this.hoveredTile = undefined;
   }
 
   recolorAll(
@@ -70,6 +70,7 @@ export class MinimapTerrainRenderer {
     layout: MinimapLayout,
     layerData: Phaser.Tilemaps.Tile[][]
   ): void {
+    this.layerData = layerData;
     this.gridContext?.clearRect(0, 0, layout.widthInTiles, layout.widthInTiles);
     for (let y = 0; y < layout.widthInTiles; y++) {
       for (let x = 0; x < layout.widthInTiles; x++) this.recolorTile(fogOfWarComponent, layerData, x, y);
@@ -127,6 +128,7 @@ export class MinimapTerrainRenderer {
     const down = localY / (layout.pixelHeight / 2);
     const x = Math.floor((down + across) / 2);
     const y = Math.floor((down - across) / 2);
+    if (x < 0 || y < 0 || x >= layout.widthInTiles || y >= layout.widthInTiles) return undefined;
     return this.layerData?.[y]?.[x] ? { x, y } : undefined;
   }
 
@@ -161,6 +163,7 @@ export class MinimapTerrainRenderer {
       (pointer: Phaser.Input.Pointer, x: number, y: number, event: Phaser.Types.Input.EventData) => {
         const tile = this.tileAt(x, y);
         if (!tile || multiSelectionHandler.multiSelecting) return;
+        this.hoveredTile = tile;
         const signal = getSceneService(probableWaffleScene, MinimapSignalController);
         if (signal?.isArmed() && pointer.rightButtonDown()) {
           signal.cancelFromPointer(pointer);
@@ -186,12 +189,12 @@ export class MinimapTerrainRenderer {
   }
 
   private getCachedBaseTileColor(tile: Phaser.Tilemaps.Tile): Phaser.Display.Color {
-    const cacheKey = `${tile.x},${tile.y}`;
-    let baseColor = this.tileColorCache.get(cacheKey);
+    const colorProp = tile.properties["color"];
+    if (!colorProp) return this.fallbackColor;
+    let baseColor = this.tileColorCache.get(colorProp);
     if (!baseColor) {
-      const colorProp = tile.properties["color"];
-      baseColor = colorProp ? Phaser.Display.Color.HexStringToColor(colorProp.substring(3)) : this.fallbackColor;
-      this.tileColorCache.set(cacheKey, baseColor);
+      baseColor = Phaser.Display.Color.HexStringToColor(colorProp.substring(3));
+      this.tileColorCache.set(colorProp, baseColor);
     }
     return baseColor;
   }
