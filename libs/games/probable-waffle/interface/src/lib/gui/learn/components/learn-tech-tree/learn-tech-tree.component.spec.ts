@@ -37,6 +37,7 @@ describe("LearnTechTreeComponent", () => {
     expect(host.querySelector(".tech-node.is-selected")?.textContent).toContain("Ank Guard");
     const unlockedNodes = Array.from(host.querySelectorAll(".tech-node.is-unlock")).map((el) => el.textContent ?? "");
     expect(unlockedNodes.some((text) => text.includes("Hall of Echoing Rites"))).toBe(true);
+    expect(host.querySelectorAll(".tree-branch.edge-unlock").length).toBeGreaterThanOrEqual(2);
   });
 
   it("filters nodes by branch and emits selectActor when clicking a unit chip", () => {

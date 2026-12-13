@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 import type { ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../../../components/atlas-sprite/atlas-sprite.component";
@@ -7,19 +8,29 @@ import type {
   LearnFactionSummary,
   LearnTechBranch,
   LearnTechTreeNodeView,
-  LearnTechTreeTier,
   LearnUpgradeEntry
 } from "../../models/learn-models";
 
 type TechBranchFilter = "all" | LearnTechBranch;
 
+interface TechTreeBranch {
+  readonly node: LearnTechTreeNodeView;
+  readonly parentId: ObjectNames | null;
+  readonly children: readonly TechTreeBranch[];
+}
+
+interface DefenseTreeView {
+  readonly tierOne: readonly LearnTechTreeNodeView[];
+  readonly tierTwo: readonly LearnTechTreeNodeView[];
+}
+
 /**
- * Renders an interactive StarCraft II–inspired faction Tech Tree organized by progression tier.
- * Selecting a building highlights its direct prerequisites and downstream unlocks and exposes its units & research.
+ * Renders an interactive StarCraft II–inspired hierarchical faction Tech Tree with visual branch connectors.
+ * Selecting a building highlights its prerequisite and unlock paths and exposes its trainable units & research.
  */
 @Component({
   selector: "probable-waffle-learn-tech-tree",
-  imports: [AtlasSpriteComponent],
+  imports: [NgTemplateOutlet, AtlasSpriteComponent],
   templateUrl: "./learn-tech-tree.component.html",
   styleUrl: "./learn-tech-tree.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -75,27 +86,112 @@ export class LearnTechTreeComponent {
     return new Set(actor?.unlocksActorIds ?? []);
   });
 
-  /** Filtered tech tree tiers matching the active branch filter and search text. */
-  protected readonly visibleTiers = computed<readonly LearnTechTreeTier[]>(() => {
+  /** All flattened tech-tree nodes matching the active branch filter and search query. */
+  private readonly filteredNodes = computed<readonly LearnTechTreeNodeView[]>(() => {
     const branch = this.branchFilter();
     const query = this.searchQuery().trim().toLowerCase();
     const catalog = this.catalog();
+    const result: LearnTechTreeNodeView[] = [];
 
-    return this.faction()
-      .techTreeTiers.map((tier) => ({
-        ...tier,
-        nodes: tier.nodes.filter((node) => {
-          if (branch !== "all" && node.branch !== branch) {
-            return false;
-          }
-          if (!query) {
-            return true;
-          }
-          return this.matchesSearch(node, query, catalog);
-        })
-      }))
-      .filter((tier) => tier.nodes.length > 0);
+    for (const tier of this.faction().techTreeTiers) {
+      for (const node of tier.nodes) {
+        if (branch !== "all" && node.branch !== branch) {
+          continue;
+        }
+        if (query && !this.matchesSearch(node, query, catalog)) {
+          continue;
+        }
+        result.push(node);
+      }
+    }
+    return result;
   });
+
+  /**
+   * Hierarchical progression tree (Core, Military, Economy) rooted at the faction Main Hall
+   * (or at top-level matching nodes when filtered to a sub-branch).
+   */
+  protected readonly progressionRoots = computed<readonly TechTreeBranch[]>(() => {
+    const branch = this.branchFilter();
+    if (branch === "defense") {
+      return [];
+    }
+
+    const nodes = this.filteredNodes().filter((node) => node.branch !== "defense");
+    if (nodes.length === 0) {
+      return [];
+    }
+
+    const mainId = this.faction().mainBuildingId;
+    const nodeMap = new Map<ObjectNames, LearnTechTreeNodeView>();
+    for (const node of nodes) {
+      nodeMap.set(node.buildingId, node);
+    }
+
+    const childrenByParent = new Map<ObjectNames, LearnTechTreeNodeView[]>();
+    const roots: LearnTechTreeNodeView[] = [];
+
+    for (const node of nodes) {
+      const parentId = this.resolveParentId(node, nodeMap, mainId);
+      if (parentId && parentId !== node.buildingId && nodeMap.has(parentId)) {
+        const list = childrenByParent.get(parentId) ?? [];
+        list.push(node);
+        childrenByParent.set(parentId, list);
+      } else {
+        roots.push(node);
+      }
+    }
+
+    const sortNodes = (list: LearnTechTreeNodeView[]): LearnTechTreeNodeView[] => {
+      const branchRank: Record<LearnTechBranch, number> = { core: 0, military: 1, economy: 2, defense: 3 };
+      return [...list].sort((a, b) => {
+        const branchDiff = branchRank[a.branch] - branchRank[b.branch];
+        if (branchDiff !== 0) {
+          return branchDiff;
+        }
+        const aChildren = childrenByParent.get(a.buildingId)?.length ?? 0;
+        const bChildren = childrenByParent.get(b.buildingId)?.length ?? 0;
+        return bChildren - aChildren;
+      });
+    };
+
+    const buildBranch = (
+      node: LearnTechTreeNodeView,
+      parentId: ObjectNames | null,
+      visited: Set<ObjectNames>
+    ): TechTreeBranch => {
+      visited.add(node.buildingId);
+      const rawChildren = sortNodes(childrenByParent.get(node.buildingId) ?? []);
+      const children = rawChildren
+        .filter((child) => !visited.has(child.buildingId))
+        .map((child) => buildBranch(child, node.buildingId, new Set(visited)));
+      return { node, parentId, children };
+    };
+
+    return sortNodes(roots).map((root) => buildBranch(root, null, new Set()));
+  });
+
+  /** Fortifications & traps two-tier subtree (Early Defenses -> Stone Fortifications). */
+  protected readonly defenseTree = computed<DefenseTreeView | null>(() => {
+    const branch = this.branchFilter();
+    if (branch !== "all" && branch !== "defense") {
+      return null;
+    }
+
+    const defenseNodes = this.filteredNodes().filter((node) => node.branch === "defense");
+    if (defenseNodes.length === 0) {
+      return null;
+    }
+
+    const tierOne = defenseNodes.filter((node) => node.tier <= 1);
+    const tierTwo = defenseNodes.filter((node) => node.tier > 1);
+    return { tierOne, tierTwo };
+  });
+
+  /** True when neither progression tree nor defense tree has visible nodes. */
+  protected readonly hasVisibleNodes = computed<boolean>(
+    () => this.progressionRoots().length > 0 || this.defenseTree() !== null
+  );
 
   /** Updates the active branch filter chip. */
   protected setBranchFilter(branch: TechBranchFilter): void {
@@ -147,6 +243,43 @@ export class LearnTechTreeComponent {
   /** Checks whether a node is directly unlocked by the selected building. */
   protected isUnlockedNode(buildingId: ObjectNames): boolean {
     return this.highlightedUnlockIds().has(buildingId);
+  }
+
+  /** Checks whether the connector edge from `parentId` to `childId` is an active unlock path. */
+  protected isUnlockEdge(parentId: ObjectNames | null, childId: ObjectNames): boolean {
+    return parentId !== null && this.selectedActorId() === parentId && this.isUnlockedNode(childId);
+  }
+
+  /** Checks whether the connector edge from `parentId` to `childId` is an active prerequisite path. */
+  protected isPrerequisiteEdge(parentId: ObjectNames | null, childId: ObjectNames): boolean {
+    return parentId !== null && this.selectedActorId() === childId && this.isPrerequisiteNode(parentId);
+  }
+
+  /** Picks the primary visual parent building for a node inside the progression tree. */
+  private resolveParentId(
+    node: LearnTechTreeNodeView,
+    visibleMap: Map<ObjectNames, LearnTechTreeNodeView>,
+    mainBuildingId: ObjectNames
+  ): ObjectNames | null {
+    if (node.buildingId === mainBuildingId) {
+      return null;
+    }
+
+    for (const reqId of node.requiresAllOf) {
+      if (reqId !== node.buildingId && visibleMap.has(reqId)) {
+        return reqId;
+      }
+    }
+    for (const group of node.requiresAnyOf) {
+      const match = group.find((reqId) => reqId !== node.buildingId && visibleMap.has(reqId));
+      if (match) {
+        return match;
+      }
+    }
+    if (visibleMap.has(mainBuildingId)) {
+      return mainBuildingId;
+    }
+    return null;
   }
 
   /** Matches a tech node against a search query across its building, units, and upgrades. */

@@ -21,131 +21,180 @@
     </div>
   </div>
 
-  @if (visibleTiers().length === 0) {
+  @if (!hasVisibleNodes()) {
     <p class="empty-state">No tech tree nodes match the current filter.</p>
   } @else {
-    <div class="tiers-stack">
-      @for (tier of visibleTiers(); track tier.tier) {
-        <section class="tier-band">
-          <header class="tier-header">
-            <span class="tier-badge">T{{ tier.tier }}</span>
-            <h3 class="tier-title">{{ tier.label }}</h3>
-          </header>
+    <!-- Primary Hierarchical Progression Tree (Root -> Core, Military & Economy) -->
+    @if (progressionRoots().length > 0) {
+      <section class="tree-board" aria-label="Faction progression tech tree">
+        <div class="tree-scroll-viewport">
+          <ul class="tree-roots">
+            @for (rootBranch of progressionRoots(); track rootBranch.node.buildingId) {
+              <li class="tree-root-item">
+                <ng-container *ngTemplateOutlet="treeBranchTpl; context: { $implicit: rootBranch }" />
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
 
-          <div class="tier-nodes">
-            @for (node of tier.nodes; track node.buildingId) {
-              @if (getActor(node.buildingId); as building) {
-                <div
-                  class="tech-node"
-                  [class.is-selected]="isSelectedNode(node.buildingId)"
-                  [class.is-prereq]="isPrerequisiteNode(node.buildingId)"
-                  [class.is-unlock]="isUnlockedNode(node.buildingId)"
-                  [attr.data-branch]="node.branch"
+    <!-- Fortifications & Traps Subtree -->
+    @if (defenseTree(); as defense) {
+      <section class="tree-board defense-board" aria-label="Fortifications and traps tech tree">
+        <header class="board-header">
+          <span class="tier-badge">DEFENSE</span>
+          <h3 class="board-title">Fortifications &amp; Traps</h3>
+        </header>
+
+        <div class="defense-flow">
+          @if (defense.tierOne.length > 0) {
+            <div class="defense-tier">
+              <span class="defense-tier-label">T1 • Early Defenses &amp; Traps</span>
+              <div class="defense-nodes-row">
+                @for (node of defense.tierOne; track node.buildingId) {
+                  <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: node, compact: true }" />
+                }
+              </div>
+            </div>
+          }
+
+          @if (defense.tierOne.length > 0 && defense.tierTwo.length > 0) {
+            <div class="defense-connector" aria-hidden="true">
+              <span class="defense-connector-line"></span>
+              <span class="defense-connector-pill">Upgrades to Stone Fortifications</span>
+              <span class="defense-connector-arrow"></span>
+            </div>
+          }
+
+          @if (defense.tierTwo.length > 0) {
+            <div class="defense-tier">
+              <span class="defense-tier-label">T2 • Stone Fortifications</span>
+              <div class="defense-nodes-row">
+                @for (node of defense.tierTwo; track node.buildingId) {
+                  <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: node, compact: true }" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+<!-- Recursive Tree Branch Template -->
+<ng-template #treeBranchTpl let-branch>
+  <div
+    class="tree-node-wrap"
+    [class.has-children]="branch.children.length > 0"
+    [class.stem-unlock]="isSelectedNode(branch.node.buildingId) && branch.children.length > 0"
+  >
+    <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: branch.node, compact: false }" />
+  </div>
+
+  @if (branch.children.length > 0) {
+    <ul class="tree-children" [class.single-child]="branch.children.length === 1">
+      @for (child of branch.children; track child.node.buildingId) {
+        <li
+          class="tree-branch"
+          [class.edge-unlock]="isUnlockEdge(child.parentId, child.node.buildingId)"
+          [class.edge-prereq]="isPrerequisiteEdge(child.parentId, child.node.buildingId)"
+        >
+          <ng-container *ngTemplateOutlet="treeBranchTpl; context: { $implicit: child }" />
+        </li>
+      }
+    </ul>
+  }
+</ng-template>
+
+<!-- Reusable Building Node Card Template -->
+<ng-template #nodeCardTpl let-node let-compact="compact">
+  @if (getActor(node.buildingId); as building) {
+    <div
+      class="tech-node"
+      [class.is-compact]="compact"
+      [class.is-selected]="isSelectedNode(node.buildingId)"
+      [class.is-prereq]="isPrerequisiteNode(node.buildingId)"
+      [class.is-unlock]="isUnlockedNode(node.buildingId)"
+      [attr.data-branch]="node.branch"
+    >
+      <button
+        type="button"
+        class="tech-node-trigger"
+        [attr.aria-pressed]="isSelectedNode(node.buildingId)"
+        (click)="onSelectActor(building.id)"
+      >
+        <div class="tech-node-icon">
+          @if (building.sprite; as sprite) {
+            <fuzzy-waddle-atlas-sprite
+              [atlasKey]="sprite.atlasKey"
+              [spriteName]="sprite.frame"
+              [width]="30"
+              [height]="30"
+              [preserveAspect]="true"
+              [fallbackLabel]="building.name"
+            />
+          }
+        </div>
+        <div class="tech-node-heading">
+          <div class="node-meta-row">
+            <span class="node-tier-pill">T{{ node.tier }}</span>
+            <span class="node-branch-label">{{ node.branch }}</span>
+          </div>
+          <strong class="node-name">{{ building.name }}</strong>
+        </div>
+      </button>
+
+      @if (node.producesUnitIds.length > 0) {
+        <div class="node-section">
+          <span class="node-sub-label">Trains</span>
+          <div class="node-chip-row">
+            @for (unitId of node.producesUnitIds; track unitId) {
+              @if (getActor(unitId); as unit) {
+                <button
+                  type="button"
+                  class="node-unit-chip"
+                  [class.active]="selectedActorId() === unit.id"
+                  [attr.aria-pressed]="selectedActorId() === unit.id"
+                  (click)="onSelectActor(unit.id)"
                 >
-                  <button
-                    type="button"
-                    class="tech-node-trigger"
-                    [attr.aria-pressed]="isSelectedNode(node.buildingId)"
-                    (click)="onSelectActor(building.id)"
-                  >
-                    <div class="tech-node-icon">
-                      @if (building.sprite; as sprite) {
-                        <fuzzy-waddle-atlas-sprite
-                          [atlasKey]="sprite.atlasKey"
-                          [spriteName]="sprite.frame"
-                          [width]="42"
-                          [height]="42"
-                          [preserveAspect]="true"
-                          [fallbackLabel]="building.name"
-                        />
-                      }
-                    </div>
-                    <div class="tech-node-heading">
-                      <span class="node-branch-label">{{ node.branch }}</span>
-                      <strong class="node-name">{{ building.name }}</strong>
-                    </div>
-                  </button>
-
-                  @if (node.requiresAllOf.length > 0 || node.requiresAnyOf.length > 0) {
-                    <div class="node-prereqs">
-                      <span class="node-sub-label">Requires:</span>
-                      @for (reqId of node.requiresAllOf; track reqId) {
-                        @if (getActor(reqId); as req) {
-                          <button type="button" class="prereq-link" (click)="onSelectActor(req.id)">
-                            {{ req.name }}
-                          </button>
-                        }
-                      }
-                      @for (group of node.requiresAnyOf; track $index) {
-                        @for (reqId of group; track reqId; let isFirst = $first) {
-                          @if (getActor(reqId); as req) {
-                            @if (!isFirst) {
-                              <span class="node-sub-label">or</span>
-                            }
-                            <button type="button" class="prereq-link" (click)="onSelectActor(req.id)">
-                              {{ req.name }}
-                            </button>
-                          }
-                        }
-                      }
-                    </div>
+                  @if (unit.sprite; as unitSprite) {
+                    <fuzzy-waddle-atlas-sprite
+                      [atlasKey]="unitSprite.atlasKey"
+                      [spriteName]="unitSprite.frame"
+                      [width]="16"
+                      [height]="16"
+                      [preserveAspect]="true"
+                      [fallbackLabel]="unit.name"
+                    />
                   }
-
-                  @if (node.producesUnitIds.length > 0) {
-                    <div class="node-section">
-                      <span class="node-sub-label">Trains</span>
-                      <div class="node-chip-row">
-                        @for (unitId of node.producesUnitIds; track unitId) {
-                          @if (getActor(unitId); as unit) {
-                            <button
-                              type="button"
-                              class="node-unit-chip"
-                              [class.active]="selectedActorId() === unit.id"
-                              [attr.aria-pressed]="selectedActorId() === unit.id"
-                              (click)="onSelectActor(unit.id)"
-                            >
-                              @if (unit.sprite; as unitSprite) {
-                                <fuzzy-waddle-atlas-sprite
-                                  [atlasKey]="unitSprite.atlasKey"
-                                  [spriteName]="unitSprite.frame"
-                                  [width]="18"
-                                  [height]="18"
-                                  [preserveAspect]="true"
-                                  [fallbackLabel]="unit.name"
-                                />
-                              }
-                              <span>{{ unit.name }}</span>
-                            </button>
-                          }
-                        }
-                      </div>
-                    </div>
-                  }
-
-                  @if (node.researchesUpgradeIds.length > 0) {
-                    <div class="node-section">
-                      <span class="node-sub-label">Researches</span>
-                      <div class="node-chip-row">
-                        @for (upgradeId of node.researchesUpgradeIds; track upgradeId) {
-                          @if (getUpgrade(upgradeId); as upgrade) {
-                            <button
-                              type="button"
-                              class="node-upgrade-chip"
-                              (click)="onSelectActor(getUpgradeTargetActorId(upgrade, building.id))"
-                            >
-                              {{ upgrade.name }}
-                            </button>
-                          }
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
+                  <span>{{ unit.name }}</span>
+                </button>
               }
             }
           </div>
-        </section>
+        </div>
+      }
+
+      @if (node.researchesUpgradeIds.length > 0) {
+        <div class="node-section">
+          <span class="node-sub-label">Researches</span>
+          <div class="node-chip-row">
+            @for (upgradeId of node.researchesUpgradeIds; track upgradeId) {
+              @if (getUpgrade(upgradeId); as upgrade) {
+                <button
+                  type="button"
+                  class="node-upgrade-chip"
+                  (click)="onSelectActor(getUpgradeTargetActorId(upgrade, building.id))"
+                >
+                  {{ upgrade.name }}
+                </button>
+              }
+            }
+          </div>
+        </div>
       }
     </div>
   }
-</div>
+</ng-template>
