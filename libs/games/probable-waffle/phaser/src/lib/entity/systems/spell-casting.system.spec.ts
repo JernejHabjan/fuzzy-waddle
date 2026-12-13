@@ -95,7 +95,7 @@ describe("SpellCastingSystem impact audio", () => {
     system.playImpactEffect(spellData, targetTilePosition, { x: 128, y: 256 });
 
     expect(createImpactEffect).toHaveBeenCalledWith(gameObject.scene, EffectsAnims.ANIM_IMPACT_1, 128, 256);
-    expect(impactSprite.setDepth).toHaveBeenCalledWith(13);
+    expect(impactSprite.setDepth).toHaveBeenCalledWith(257);
     expect(impactSprite.setTint).toHaveBeenCalledWith(0x99ccff);
   });
 });
