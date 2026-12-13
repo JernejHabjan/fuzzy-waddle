@@ -224,6 +224,30 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     prerequisiteResearch: [ResearchType.SkaduweeRangedUpgradeLevel2]
   },
 
+  [ResearchType.CatapultUpgradeLevel2]: {
+    type: ResearchType.CatapultUpgradeLevel2,
+    name: "Elite Catapult",
+    description: "Upgrades all Catapults with increased durability.",
+    upgradesUnit: { unitType: ObjectNames.Catapult, targetLevel: 2 },
+    cost: { [ResourceType.Wood]: 100, [ResourceType.Stone]: 75 },
+    researchTime: 30000,
+    icon: { key: "siege_weapons_catapult", frame: "level2/move/s/0.png" },
+    requiredAnyBuildings: [ObjectNames.TivaraSiegeWorkshop, ObjectNames.SkaduweeSiegeWorkshop],
+    refundFactor: 0.5
+  },
+
+  [ResearchType.BallistaUpgradeLevel2]: {
+    type: ResearchType.BallistaUpgradeLevel2,
+    name: "Elite Ballista",
+    description: "Upgrades all Ballistas with increased durability.",
+    upgradesUnit: { unitType: ObjectNames.Ballista, targetLevel: 2 },
+    cost: { [ResourceType.Wood]: 100, [ResourceType.Stone]: 75 },
+    researchTime: 30000,
+    icon: { key: "siege_weapons_ballista", frame: "level2/move/s/0.png" },
+    requiredAnyBuildings: [ObjectNames.TivaraSiegeWorkshop, ObjectNames.SkaduweeSiegeWorkshop],
+    refundFactor: 0.5
+  },
+
   [ResearchType.CommonBoatUpgradeLevel2]: {
     type: ResearchType.CommonBoatUpgradeLevel2,
     name: "Common Boat Elite",

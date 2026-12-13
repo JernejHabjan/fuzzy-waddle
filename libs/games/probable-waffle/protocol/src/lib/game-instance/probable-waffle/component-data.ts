@@ -8,6 +8,7 @@ import type { PreRequirement } from "./pre-requirement";
 import type { ResearchType } from "./research-type";
 import type { GateOrientation } from "./gate-orientation";
 import type { GateControlMode, GateState } from "./gate-state";
+import type { TrapState } from "./trap-state";
 import type { GameCommandOutcome } from "./game-command";
 
 /**
@@ -926,21 +927,24 @@ export interface GateComponentData {
 }
 
 /**
- * Serializable trap state persisted across save/load and host snapshots.
+ * Serializable ground trap state persisted across save/load and host snapshots.
  */
 export interface TrapComponentData {
-  triggered?: boolean;
+  /** Current lifecycle state once constructed. */
+  state?: TrapState;
+  /** Accumulated simulation milliseconds spent in the `"triggered"` extended state. */
+  triggeredElapsedMs?: number;
 }
 
-/** Which side of a StoneGate doorway a Drawbridge is attached to. */
-export type DrawbridgeSide = "front" | "back";
+/** Side of a target occupied by a snapped actor. */
+export type SnappableSide = "front" | "back";
 
 /**
- * Serializable drawbridge attachment state persisted across save/load and host snapshots.
+ * Serializable snapped attachment state persisted across save/load and host snapshots.
  */
-export interface DrawbridgeComponentData {
-  gateActorId?: ActorId;
-  side?: DrawbridgeSide;
+export interface SnappableComponentData {
+  targetActorId?: ActorId;
+  side?: SnappableSide;
   orientation?: GateOrientation;
 }
 

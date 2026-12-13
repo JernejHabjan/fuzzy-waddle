@@ -104,7 +104,7 @@ export class StateHashProjection {
           scenarioState,
           ...(actor.gate ? [this.stableSerialize(actor.gate)] : []),
           ...(actor.trap ? [this.stableSerialize(actor.trap)] : []),
-          ...(actor.drawbridge ? [this.stableSerialize(actor.drawbridge)] : []),
+          ...(actor.snappable ? [this.stableSerialize({ ...actor.snappable })] : []),
           ...(actor.moat ? [this.stableSerialize(actor.moat)] : [])
         ].join(":");
         const aiState = {
@@ -112,7 +112,7 @@ export class StateHashProjection {
           container: actor.container ?? null,
           gate: actor.gate ?? null,
           trap: actor.trap ?? null,
-          drawbridge: actor.drawbridge ?? null,
+          snappable: actor.snappable ?? null,
           moat: actor.moat ?? null,
           production: actor.production ?? null,
           research: actor.research ?? null,

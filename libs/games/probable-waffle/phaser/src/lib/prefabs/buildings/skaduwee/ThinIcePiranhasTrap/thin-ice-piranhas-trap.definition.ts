@@ -66,8 +66,7 @@ export const thinIcePiranhasTrapDefinition = {
     trap: {
       damage: 60,
       damageType: DamageType.Physical,
-      triggerRadiusTiles: 0,
-      hiddenFromEnemies: true,
+      extendedDurationMs: 0,
       brokenTilesetName: THIN_ICE_BROKEN_TILESET_NAME,
       brokenTileLocalId: THIN_ICE_BROKEN_TILE_LOCAL_ID
     }

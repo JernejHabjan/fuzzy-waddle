@@ -133,7 +133,11 @@ export class TendableComponent {
   setData(data: Partial<TendableComponentData>): void {
     if (data.growthPercent !== undefined && Number.isFinite(data.growthPercent)) {
       this.growthPercent = Math.max(0, Math.min(100, data.growthPercent));
-      this._currentPhase = this.calculatePhase();
+      const restoredPhase = this.calculatePhase();
+      if (restoredPhase !== this._currentPhase) {
+        this._currentPhase = restoredPhase;
+        this.phaseChanged.next(restoredPhase);
+      }
     }
     if (data.tenderIds) {
       this.pendingTenderIds = [...new Set(data.tenderIds)]

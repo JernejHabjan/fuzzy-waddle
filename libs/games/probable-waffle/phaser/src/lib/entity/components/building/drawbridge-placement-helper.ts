@@ -1,9 +1,6 @@
 import type Phaser from "phaser";
 import type { ActorId, PlayerNumber, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import type {
-  DrawbridgeComponentData,
-  ObjectNames
-} from "@fuzzy-waddle/probable-waffle-protocol";
+import type { SnappableComponentData, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { DrawbridgeDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-definition";
 import {
   type DrawbridgeCandidateGate,
@@ -20,6 +17,7 @@ import { HealthComponent } from "../combat/components/health-component";
 import { OwnerComponent } from "../owner-component";
 import { GateComponent } from "./gate-component";
 import { DrawbridgeComponent } from "./drawbridge-component";
+import { SnappableComponent } from "./snappable-component";
 
 function collectGateIdsWithDrawbridge(
   actorIndex: ActorIndexSystem,
@@ -90,7 +88,7 @@ export function validateDrawbridgeCommandAttachment(
   attachedGateActorId: ActorId | undefined,
   definition: DrawbridgeDefinition,
   excludeActor?: Phaser.GameObjects.GameObject
-): DrawbridgeComponentData | undefined {
+): SnappableComponentData | undefined {
   if (!attachedGateActorId) return undefined;
   const actorIndex = getSceneService(scene, ActorIndexSystem);
   if (!actorIndex) return undefined;
@@ -113,8 +111,29 @@ export function validateDrawbridgeCommandAttachment(
   if (!slot) return undefined;
 
   return {
-    gateActorId: attachedGateActorId,
+    targetActorId: attachedGateActorId,
     side: slot.side,
     orientation: slot.orientation
   };
+}
+
+export function createDrawbridgeSnappable(
+  actor: Phaser.GameObjects.GameObject,
+  bridge: DrawbridgeComponent
+): SnappableComponent {
+  const definition = bridge.drawbridgeDefinition;
+  return new SnappableComponent(
+    (tilemap, tile, player) => {
+      const target = findDrawbridgeSnapTargetInScene(actor.scene, tilemap, tile, player, definition, actor);
+      if (!target) return undefined;
+      return {
+        tile: target.slot.tile,
+        data: { targetActorId: target.gateActorId, side: target.slot.side, orientation: target.slot.orientation }
+      };
+    },
+    (tilemap, tile, player, data) =>
+      !!validateDrawbridgeCommandAttachment(actor.scene, tilemap, tile, player, data.targetActorId, definition, actor),
+    () => bridge.getData(),
+    (data) => bridge.setData(data)
+  );
 }

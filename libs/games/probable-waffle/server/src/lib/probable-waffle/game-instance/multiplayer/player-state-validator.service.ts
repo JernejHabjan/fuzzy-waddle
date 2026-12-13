@@ -50,9 +50,7 @@ export class PlayerStateValidatorService {
     ...PlayerStateValidatorService.SELECTION_PROPERTIES,
     PlayerStateValidatorService.CONTROL_GROUP_PROPERTY,
     PlayerStateValidatorService.LEFT_OR_KILLED_PROPERTY,
-    ProbableWafflePlayerDataChangeProperties.PlayerSceneReady,
-    ProbableWafflePlayerDataChangeProperties.CommandIssuedMove,
-    ProbableWafflePlayerDataChangeProperties.CommandIssuedActor
+    ProbableWafflePlayerDataChangeProperties.PlayerSceneReady
   ]);
   private static readonly MAX_CONTROL_GROUPS = 9;
   private static readonly MAX_CONTROL_GROUP_SIZE = 200;

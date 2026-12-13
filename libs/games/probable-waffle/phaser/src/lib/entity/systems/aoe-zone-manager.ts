@@ -15,6 +15,7 @@ import { RepresentableComponent } from "../components/representable-component";
 import { getSimulationNow } from "../../world/services/simulation-time";
 import { SimulationTickService } from "../../world/services/simulation-tick.service";
 import { getPlayerRelation } from "../../data/player-relation";
+import { isActorUntargetableByEnemy } from "../components/building/trap-visibility.helper";
 
 interface ZoneVisual {
   zoneId: string;
@@ -115,6 +116,7 @@ export class AoeZoneManager {
       const isEnemy = relation === "enemy";
 
       if (relation === "neutral") continue;
+      if (isActorUntargetableByEnemy(actor, zone.sourcePlayerId)) continue;
       if ((isAlly && !zone.affectsAllies) || (isEnemy && !zone.affectsEnemies)) {
         continue;
       }

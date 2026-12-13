@@ -5,8 +5,14 @@ import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.sc
 import { OwnerComponent } from "../../../entity/components/owner-component";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { VisionComponent } from "../../../entity/components/vision-component";
+import { SelectableComponent } from "../../../entity/components/selectable-component";
+import { TrapComponent } from "../../../entity/components/building/trap-component";
+import * as sceneData from "../../../data/scene-data";
 import Phaser from "phaser";
+import { GameEventEmitter } from "@fuzzy-waddle/platform-game-host";
 import * as gameObjectHelper from "../../../data/game-object-helper";
+import type { FogActorVisibilityChangedEvent } from "../fog-of-war/fog-actor-visibility-changed-event";
+import type { FogTilesVisibilityChangedEvent } from "../fog-of-war/fog-tiles-visibility-changed-event";
 
 /** Render-only boundary: the real fog loop retains its complete logical visibility sets. */
 function fixture() {

@@ -863,6 +863,350 @@
             "skipMissedFrames": true,
             "repeat": -1,
             "randomFrame": false
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/e",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/e/12.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/e/13.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/e/14.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/e/15.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/e/16.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/e/17.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/n",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/n/24.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/n/25.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/n/26.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/n/27.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/n/28.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/n/29.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/ne",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/ne/18.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/ne/19.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/ne/20.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/ne/21.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/ne/22.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/ne/23.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/nw",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/nw/30.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/nw/31.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/nw/32.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/nw/33.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/nw/34.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/nw/35.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/s",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/s/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/s/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/s/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/s/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/s/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/s/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/se",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/se/6.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/se/7.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/se/8.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/se/9.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/se/10.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/se/11.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/sw",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/sw/42.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/sw/43.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/sw/44.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/sw/45.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/sw/46.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/sw/47.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/attack/w",
+            "type": "frame",
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/w/36.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/w/37.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/w/38.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/w/39.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/w/40.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/attack/w/41.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/e",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/e",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/e/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/n",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/n",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/n/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/ne",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/ne",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/ne/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/nw",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/nw",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/nw/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/s",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/s",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/s/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/se",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/se",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/se/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/sw",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/sw",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/sw/5.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/idle/w",
+            "type": "frame",
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/0.png"}
+            ]
+        },
+        {
+            "key": "siege_weapons/catapult/level2/move/w",
+            "type": "frame",
+            "frameRate": 6,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false,
+            "frames": [
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/0.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/1.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/2.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/3.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/4.png"},
+                {"key": "siege_weapons_catapult", "frame": "level2/move/w/5.png"}
+            ]
         }
     ],
     "meta": {

@@ -34,7 +34,8 @@ export const healingTotemDefinition = {
     healing: {
       healPerCooldown: 5,
       cooldown: 2000,
-      range: 4
+      range: 4,
+      healsNearbyAllies: true
     }
   },
   systems: {}

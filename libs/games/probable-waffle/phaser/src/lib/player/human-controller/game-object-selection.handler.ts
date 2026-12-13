@@ -27,6 +27,8 @@ import { PlayerActionsHandler } from "./player-actions-handler";
 import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
 import { ContainableComponent } from "../../entity/components/building/containable-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
+import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
 
 export class GameObjectSelectionHandler {
   private readonly debug = false;
@@ -177,9 +179,11 @@ export class GameObjectSelectionHandler {
       worldXyEnd.y - worldXyStart.y
     );
 
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
     const actorsInArea = selectableChildren.filter((selectableChild) => {
-      // Skip actors that are loaded inside a container
+      // Skip actors that are loaded inside a container or concealed from the local player
       if (getActorComponent(selectableChild, ContainableComponent)?.isContained()) return false;
+      if (isActorConcealedFromPlayer(selectableChild, currentPlayerNumber)) return false;
 
       const bounds = getGameObjectVisualBounds(selectableChild);
       if (!bounds) return false;
@@ -328,13 +332,16 @@ export class GameObjectSelectionHandler {
     const camera = this.scene.cameras.main;
     const worldView = camera.worldView;
 
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
+
     // Filter actors by same type and within viewport
     return selectableChildren.filter((actor) => {
+      if (isActorConcealedFromPlayer(actor, currentPlayerNumber)) return false;
       let thisActorType = actor.name;
       const thisParentType = this.getParentType(thisActorType as ObjectNames);
       if (thisParentType) thisActorType = thisParentType;
 
-      if (thisParentType !== actorType) return false;
+      if (thisActorType !== actorType) return false;
 
       // Check if actor is within viewport
       const bounds = getGameObjectVisualBounds(actor);

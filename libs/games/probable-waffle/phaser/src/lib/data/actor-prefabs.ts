@@ -36,6 +36,7 @@ import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
 import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
 import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
+import SpikeTrap from "../prefabs/buildings/shared/spike-trap/SpikeTrap";
 import StoneGate from "../prefabs/buildings/tivara/stone-gate/StoneGate";
 import Drawbridge from "../prefabs/buildings/tivara/drawbridge/Drawbridge";
 import Moat from "../prefabs/buildings/shared/moat/Moat";
@@ -103,6 +104,7 @@ import ForestWendigo from "../prefabs/characters/mobs/forest_wendigo/ForestWendi
 import SnowWendigo from "../prefabs/characters/mobs/snow_wendigo/SnowWendigo";
 import VikingBoat from "../prefabs/characters/shared/VikingBoat/VikingBoat";
 import CommonBoat from "../prefabs/characters/shared/CommonBoat/CommonBoat";
+import HeavyCatapult from "../prefabs/characters/shared/HeavyCatapult/HeavyCatapult";
 import Catapult from "../prefabs/characters/shared/Catapult/Catapult";
 import Ballista from "../prefabs/characters/shared/Ballista/Ballista";
 import Cannon from "../prefabs/characters/shared/Cannon/Cannon";
@@ -179,6 +181,7 @@ const general: ActorMap = {
   [ObjectNames.VikingBoat]: VikingBoat,
   [ObjectNames.CommonBoat]: CommonBoat,
   [ObjectNames.Catapult]: Catapult,
+  [ObjectNames.HeavyCatapult]: HeavyCatapult,
   [ObjectNames.Ballista]: Ballista,
   [ObjectNames.Cannon]: Cannon
 };
@@ -246,6 +249,7 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.WoodenTower]: WoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.SpikeTrap]: SpikeTrap,
   [ObjectNames.StoneGate]: StoneGate,
   [ObjectNames.Drawbridge]: Drawbridge,
   [ObjectNames.Moat]: Moat,
@@ -287,6 +291,7 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.WoodenTower]: WoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.SpikeTrap]: SpikeTrap,
   [ObjectNames.StoneGate]: StoneGate,
   [ObjectNames.Drawbridge]: Drawbridge,
   [ObjectNames.Moat]: Moat,

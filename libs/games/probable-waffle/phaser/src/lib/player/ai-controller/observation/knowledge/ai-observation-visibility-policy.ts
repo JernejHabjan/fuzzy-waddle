@@ -6,7 +6,6 @@ import type { PlayerNumber, Vector2Simple } from "@fuzzy-waddle/platform-game-se
 import { getActorComponent } from "../../../../data/actor-component";
 import { getPlayerRelation, type PlayerRelation } from "../../../../data/player-relation";
 import { OwnerComponent } from "../../../../entity/components/owner-component";
-import { TrapComponent } from "../../../../entity/components/building/trap-component";
 import { VisionComponent } from "../../../../entity/components/vision-component";
 import { ActorIndexSystem } from "../../../../world/services/ActorIndexSystem";
 import type { ActorIndexSystem as ActorIndexSystemType } from "../../../../world/services/ActorIndexSystem";
@@ -14,6 +13,7 @@ import type { NavigationService } from "../../../../world/services/navigation.se
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { getGameObjectCurrentTile } from "../../../../data/game-object-helper";
 import { DistanceHelper } from "../../../../library/distance-helper";
+import { isActorConcealedFromPlayer } from "../../../../entity/components/building/trap-visibility.helper";
 
 /** Resolves and applies the one permitted-knowledge policy for observation projections. */
 export class AiObservationVisibilityPolicy {
@@ -43,14 +43,15 @@ export class AiObservationVisibilityPolicy {
   }
 
   /**
-   * Own actors are always observable. Scripted reveal/omniscience is intentional;
-   * normal skirmish otherwise requires the same owned vision sources as a human.
+   * Own actors are always observable. Concealed enemy traps remain unobservable even
+   * under revealed/omniscient fog policies; normal skirmish otherwise requires the same
+   * owned vision sources as a human.
    */
   mayObserve(actor: Phaser.GameObjects.GameObject): boolean {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
     if (owner === this.playerNumber) return true;
+    if (isActorConcealedFromPlayer(actor, this.playerNumber)) return false;
     if (this.informationPolicy !== "skirmish") return true;
-    if (getActorComponent(actor, TrapComponent)?.isHiddenFromPlayer(this.playerNumber)) return false;
 
     const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
     if (!index) return false;

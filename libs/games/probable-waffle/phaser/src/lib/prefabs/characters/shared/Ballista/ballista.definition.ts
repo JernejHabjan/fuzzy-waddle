@@ -1,10 +1,12 @@
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { siegeWeaponMoveSounds, siegeWeaponDestroyedSounds } from "../../../../sfx/siege-engine-sfx";
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
-import { ANIM_BALLISTA_DEFINITION } from "./ballista_anims";
+import { ANIM_BALLISTA_DEFINITION, ANIM_BALLISTA_DEFINITION_LEVEL_2 } from "./ballista_anims";
 
 export const ballistaDefinition = {
   components: {
@@ -29,8 +31,13 @@ export const ballistaDefinition = {
     },
     info: {
       name: "Ballista",
-      description: "A precision torsion engine firing heavy iron-tipped bolts capable of piercing armor and aerial foes.",
-      tooltipDescription: ["Long-range piercing siege weapon","Can target both ground and air","Moderate movement speed"],
+      description:
+        "A precision torsion engine firing heavy iron-tipped bolts capable of piercing armor and aerial foes.",
+      tooltipDescription: [
+        "Long-range piercing siege weapon",
+        "Can target both ground and air",
+        "Moderate movement speed"
+      ],
       smallImage: {
         key: "siege_weapons_ballista",
         frame: "level1/move/s/0.png",
@@ -70,12 +77,24 @@ export const ballistaDefinition = {
       type: AiType.Character
     },
     audio: {
-      sounds: {}
+      sounds: { [SoundType.Move]: siegeWeaponMoveSounds, [SoundType.Death]: siegeWeaponDestroyedSounds }
     },
+    level: { level: 1, maxLevel: 2 },
     animatable: { animations: ANIM_BALLISTA_DEFINITION }
   },
   systems: {
     movement: { enabled: true },
     action: { enabled: true }
+  },
+  meta: {
+    maxLevel: 2,
+    levelOverrides: {
+      2: {
+        components: {
+          health: { maxHealth: 200, maxArmour: 20 },
+          animatable: { animations: ANIM_BALLISTA_DEFINITION_LEVEL_2 }
+        }
+      }
+    }
   }
 } satisfies PrefabDefinition;

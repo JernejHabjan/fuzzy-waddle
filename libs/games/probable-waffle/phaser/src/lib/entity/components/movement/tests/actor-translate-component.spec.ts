@@ -1,7 +1,10 @@
 import Phaser from "phaser";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
+import { ProbableWaffleScene } from "../../../../core/probable-waffle.scene";
 import { ActorData, ActorDataKey } from "../../../../data/actor-data";
+import { ActorIndexSystem } from "../../../../world/services/ActorIndexSystem";
 import { DepthHelper } from "../../../../world/services/depth.helper";
+import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { RepresentableComponent } from "../../representable-component";
 import { ActorTranslateComponent } from "../actor-translate-component";
 
@@ -111,5 +114,57 @@ describe("ActorTranslateComponent", () => {
 
     expect(renderedDuringEmit).toEqual({ x: 42, y: 64 });
     expect(representable.logicalWorldTransform).toEqual({ x: 42, y: 64, z: 0 });
+  });
+
+  it("notifies ActorIndexSystem only when logical movement crosses onto a different tile", () => {
+    jest.spyOn(DepthHelper, "setActorDepth").mockImplementation(() => undefined);
+    const events = new Phaser.Events.EventEmitter();
+    const notifyActorMoved = jest.fn();
+    const actorIndex = Object.assign(Object.create(ActorIndexSystem.prototype), { notifyActorMoved });
+    const tilemapComponent = Object.assign(Object.create(TilemapComponent.prototype), {
+      tilemap: {
+        getTileAtWorldXY: (worldX: number, worldY: number) => ({
+          x: Math.floor(worldX / 64),
+          y: Math.floor(worldY / 32)
+        })
+      }
+    });
+    const scene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
+      events,
+      sys: { queueDepthSort: jest.fn(), events },
+      getSceneGameData: () => ({
+        services: [actorIndex],
+        components: [tilemapComponent]
+      })
+    }) as ProbableWaffleScene;
+
+    const actor = Object.assign(new Phaser.GameObjects.GameObject(scene, "unit"), {
+      hasTransformComponent: true,
+      x: 0,
+      y: 0,
+      z: 0
+    });
+    const representable = new RepresentableComponent(actor, {
+      width: 32,
+      height: 32,
+      origin: { x: 0.5, y: 0.5 }
+    });
+    const translate = new ActorTranslateComponent(actor, {
+      tileMoveDuration: 500,
+      movementTerrainType: MovementTerrainType.Ground
+    });
+    actor.setData(ActorDataKey, createActorData(representable, translate));
+
+    // Multiple sub-tile steps within tile (1, 1) notify only once
+    translate.moveActorToLogicalPosition({ x: 70, y: 5, z: 0 });
+    translate.moveActorToLogicalPosition({ x: 80, y: 10, z: 0 });
+    translate.moveActorToLogicalPosition({ x: 90, y: 15, z: 0 });
+    expect(notifyActorMoved).toHaveBeenCalledTimes(1);
+    expect(notifyActorMoved).toHaveBeenLastCalledWith(actor, { x: 1, y: 1 });
+
+    // Crossing into tile (2, 1) triggers a second notification
+    translate.moveActorToLogicalPosition({ x: 130, y: 15, z: 0 });
+    expect(notifyActorMoved).toHaveBeenCalledTimes(2);
+    expect(notifyActorMoved).toHaveBeenLastCalledWith(actor, { x: 2, y: 1 });
   });
 });

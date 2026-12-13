@@ -64,7 +64,7 @@ export const tivaraWorkerDefinition: PrefabDefinition = {
           ]),
           new ConstructableCategory("gui", "action_icons/category_defensive_buildings.png", "Defensive Structures", [
             new ConstructableDefinition(
-              [ObjectNames.Moat],
+              [ObjectNames.Moat, ObjectNames.SpikeTrap],
               [
                 new ConstructableCategory(
                   "factions",

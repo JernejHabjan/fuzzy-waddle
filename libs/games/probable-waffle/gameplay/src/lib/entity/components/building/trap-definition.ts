@@ -1,19 +1,17 @@
 import type { DamageType } from "@fuzzy-waddle/probable-waffle-protocol";
 
 /**
- * Declarative configuration for placeable ground traps (such as the Skaduwee Thin Ice Piranhas Trap).
+ * Static gameplay configuration for a single-use ground trap building.
  */
-export type TrapDefinition = {
-  /** Burst damage dealt to triggering enemy ground units. */
+export interface TrapDefinition {
+  /** Damage dealt to every valid enemy ground unit on the trap tile when triggered. */
   readonly damage: number;
-  /** Damage channel passed to {@link HealthComponent.takeDamage}. */
+  /** Damage type applied to triggered victims. */
   readonly damageType: DamageType;
-  /** Maximum tile distance from the trap's center tile that triggers the trap (0 = same tile). */
-  readonly triggerRadiusTiles: number;
-  /** When true, armed traps are hidden from non-allied players and skipped by enemy auto-targeting. */
-  readonly hiddenFromEnemies: boolean;
+  /** Simulation milliseconds the trap remains visibly extended before disappearing cleanly (0 = remove immediately on trigger). */
+  readonly extendedDurationMs: number;
   /** Optional tileset name (e.g. "tiles_2") containing the replacement tile placed on trigger. */
   readonly brokenTilesetName?: string;
   /** Local 0-based tile id within {@link brokenTilesetName} placed onto TileMap_level_1 on trigger. */
   readonly brokenTileLocalId?: number;
-};
+}

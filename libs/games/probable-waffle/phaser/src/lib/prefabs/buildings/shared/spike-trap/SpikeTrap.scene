@@ -1,0 +1,73 @@
+{
+    "id": "b2d9f320-5c22-4a81-8d03-300000000001",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 64
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "b2d9f320-5c22-4a81-8d03-300000000002",
+            "label": "container_1",
+            "x": 32,
+            "y": 48,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "b2d9f320-5c22-4a81-8d03-300000000003",
+                    "label": "foundation",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 80 32 64 64 80 32 96",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_wall/foundation/foundation.png"
+                    },
+                    "originY": 0.8352819626557144,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "b2d9f320-5c22-4a81-8d03-300000000004",
+                    "label": "cursor",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/spike_trap/spike_trap_extended.png"
+                    },
+                    "originY": 0.75,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "b2d9f320-5c22-4a81-8d03-300000000005",
+                    "label": "trapImage",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "32 24 64 48 32 64 0 48",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/spike_trap/spike_trap_armed.png"
+                    },
+                    "originY": 0.75
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}
