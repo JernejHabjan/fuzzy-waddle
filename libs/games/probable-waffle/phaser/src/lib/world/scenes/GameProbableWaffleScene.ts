@@ -34,7 +34,7 @@ import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { TechTreeService } from "../../data/tech-tree/tech-tree.service";
 import { SelectionTabHandler } from "../../player/human-controller/selection-tab-handler";
 import { LockedCursorHandler } from "../../player/human-controller/locked-cursor.handler";
-import { ActorDebugDamageSystem } from "../services/actor-debug-damage-system";
+import { DebugToolsService } from "../services/debug/debug-tools.service";
 import { SpellCursor } from "../../player/human-controller/spell-cursor";
 import { AoeZoneManager } from "../../entity/systems/aoe-zone-manager";
 import { SummonExpiryService } from "../../entity/systems/summon-expiry.service";
@@ -173,7 +173,9 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       hud.initializeCampaignObjectives(campaignMissionDirector);
       hud.initializeCampaignPresentation(campaignMissionDirector);
     }
-    new ActorDebugDamageSystem(this);
+    if (!environment.production) {
+      this.sceneGameData.services.push(new DebugToolsService(this));
+    }
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }

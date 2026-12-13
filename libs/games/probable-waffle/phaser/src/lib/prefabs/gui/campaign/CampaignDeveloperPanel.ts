@@ -46,9 +46,19 @@ export default class CampaignDeveloperPanel extends Phaser.GameObjects.Container
     return result;
   }
 
-  private readonly toggle = (): void => {
-    this.setVisible(!this.visible);
+  /** Shows or hides the campaign developer overlay and refreshes its snapshot when revealed. */
+  setPanelVisible(visible: boolean): void {
+    this.setVisible(visible);
     if (this.visible) this.render();
+  }
+
+  /** Returns whether the campaign developer overlay is currently visible. */
+  isPanelVisible(): boolean {
+    return this.visible;
+  }
+
+  private readonly toggle = (): void => {
+    this.setPanelVisible(!this.visible);
   };
 
   private render(): void {
