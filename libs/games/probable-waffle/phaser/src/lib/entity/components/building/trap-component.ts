@@ -7,6 +7,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { getActorComponent } from "../../../data/actor-component";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
 import {
+  getGameObjectLogicalTransform,
   getGameObjectVisibility,
   isGameObjectActiveInActiveScene,
   isWaterUnit,
@@ -19,28 +20,34 @@ import { getSceneComponent, getSceneService } from "../../../world/services/scen
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { AudioService } from "../../../world/services/audio.service";
+import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { HealthComponent } from "../combat/components/health-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
 import { ContainableComponent } from "./containable-component";
+import { replaceMapTileWithTilesetTile } from "./trap-tile-replacement";
+import type { TrapTriggeredEventPayload } from "./trap-triggered-event-payload";
 import {
   type ConcealableTrapComponent,
   registerConcealableTrapComponent,
   TRAP_VISIBILITY_CHANGED_EVENT
 } from "./trap-visibility.helper";
 
+export type { TrapTriggeredEventPayload } from "./trap-triggered-event-payload";
+
 /**
- * Runtime Phaser component for single-use ground traps (e.g. Spike Trap).
+ * Runtime Phaser component for single-use ground traps (e.g. Spike Trap, Thin Ice Piranhas Trap).
  *
  * Bridges the pure {@link TrapStateMachine} to Phaser simulation ticks, enemy
- * ground-unit tile overlap checks, deterministic multi-target damage, spatial
- * trigger SFX, concealment refresh events, silent post-trigger cleanup, and
- * save/load persistence.
+ * ground-unit tile overlap checks, optional broken-tile replacement, deterministic
+ * multi-target damage, trigger presentation events / spatial SFX, concealment
+ * refresh events, silent post-trigger cleanup, and save/load persistence.
  */
 export class TrapComponent implements ConcealableTrapComponent {
   static readonly StateChangedEvent = "trap-state-changed";
+  static readonly TriggeredEvent = "trap-triggered";
 
   private readonly machine: TrapStateMachine;
   private tickSubscription?: Subscription;
@@ -196,9 +203,30 @@ export class TrapComponent implements ConcealableTrapComponent {
   }
 
   private applyTriggerEffects(victims: readonly Phaser.GameObjects.GameObject[]): void {
+    const scene = this.gameObject.scene;
+    const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
+    const trapTile = tilemap
+      ? (getTileCoordsUnderObject(tilemap, this.gameObject)[0] ??
+        getCenterTileCoordUnderObject(tilemap, this.gameObject) ??
+        undefined)
+      : undefined;
+
+    const tileReplaced =
+      tilemap &&
+      trapTile &&
+      this.trapDefinition.brokenTilesetName !== undefined &&
+      this.trapDefinition.brokenTileLocalId !== undefined
+        ? replaceMapTileWithTilesetTile(
+            tilemap,
+            trapTile,
+            this.trapDefinition.brokenTilesetName,
+            this.trapDefinition.brokenTileLocalId
+          )
+        : false;
+
     const visibility = getGameObjectVisibility(this.gameObject);
-    if (!visibility || visibility.visible) {
-      const audioService = getSceneService(this.gameObject.scene, AudioService);
+    if (this.trapDefinition.brokenTilesetName === undefined && (!visibility || visibility.visible)) {
+      const audioService = getSceneService(scene, AudioService);
       audioService?.playSpatialAudioSprite(
         this.gameObject,
         AudioSprites.SHARED_ACTOR_ACTIONS,
@@ -206,12 +234,41 @@ export class TrapComponent implements ConcealableTrapComponent {
       );
     }
 
+    const damagedActorIds: string[] = [];
     for (const victim of victims) {
       if (!victim.active) continue;
       const health = getActorComponent(victim, HealthComponent);
       if (!health || health.killed) continue;
       health.takeDamage(this.trapDefinition.damage, this.trapDefinition.damageType, this.gameObject);
+      const id = getActorComponent(victim, IdComponent)?.id;
+      if (id) damagedActorIds.push(id);
     }
+
+    const { worldX, worldY } = this.resolveTriggerWorldPosition(scene, trapTile);
+    const payload: TrapTriggeredEventPayload = {
+      tile: trapTile ?? { x: 0, y: 0 },
+      worldX,
+      worldY,
+      tileReplaced,
+      damagedActorIds
+    };
+    this.gameObject.emit(TrapComponent.TriggeredEvent, payload);
+  }
+
+  private resolveTriggerWorldPosition(
+    scene: Phaser.Scene,
+    trapTile: { x: number; y: number } | undefined
+  ): { worldX: number; worldY: number } {
+    if (trapTile) {
+      try {
+        const center = IsoHelper.isometricTileToWorldXY(scene, trapTile.x, trapTile.y);
+        return { worldX: center.x, worldY: center.y };
+      } catch {
+        // Fall back to logical transform when scene has no isometric tilemap metadata (e.g. unit tests).
+      }
+    }
+    const fallback = getGameObjectLogicalTransform(this.gameObject);
+    return { worldX: fallback?.x ?? 0, worldY: fallback?.y ?? 0 };
   }
 
   private removeTrapSilently(): void {

@@ -621,9 +621,7 @@ export class FogOfWarComponent {
     // Armed enemy traps remain invisible to non-spectators even when fog of war is fully revealed.
     const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
     const concealedFromCurrentPlayer =
-      !this.isSpectator &&
-      isActorArmedGroundTrap(actor) &&
-      isActorConcealedFromPlayer(actor, currentPlayerNumber);
+      !this.isSpectator && isActorArmedGroundTrap(actor) && isActorConcealedFromPlayer(actor, currentPlayerNumber);
     if (concealedFromCurrentPlayer) {
       visible = false;
     }
