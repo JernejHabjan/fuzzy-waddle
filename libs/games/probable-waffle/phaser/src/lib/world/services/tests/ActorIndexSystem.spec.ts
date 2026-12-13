@@ -1,8 +1,9 @@
 import Phaser from "phaser";
-import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { ActorData, ActorDataChangedEvent, ActorDataKey } from "../../../data/actor-data";
+import { TechTreeService } from "../../../data/tech-tree/tech-tree.service";
 import { OwnerComponent } from "../../../entity/components/owner-component";
 import { RepresentableComponent } from "../../../entity/components/representable-component";
 import { VisionComponent } from "../../../entity/components/vision-component";
@@ -115,7 +116,7 @@ describe("ActorIndexSystem ownership conversion", () => {
     expect(vision.getVisibleEnemies()).toEqual([plain, mobile]);
   });
 
-  it("reuses multi-tile occupancy and refreshes it on movement, components, and destruction", () => {
+  it("reuses multi-tile occupancy and refreshes it on movement, component, research, and lifecycle changes", () => {
     Phaser.GameObjects.Events = { DESTROY: "destroy" } as typeof Phaser.GameObjects.Events;
     const services: unknown[] = [];
     const tilemap = Object.assign(Object.create(TilemapComponent.prototype), { tilemap: {} });
@@ -126,11 +127,15 @@ describe("ActorIndexSystem ownership conversion", () => {
       getSceneGameData: () => ({ services, components: [tilemap] })
     }) as ProbableWaffleScene;
     const index = new ActorIndexSystem(scene);
-    services.push(index);
+    const techTree = new TechTreeService();
+    services.push(index, techTree);
 
     const makeActor = (id: string, tracked: boolean) => {
       const components: ActorData["components"] = new Map([[IdComponent, { id }]]);
-      if (tracked) components.set(RepresentableComponent, {});
+      if (tracked) {
+        components.set(RepresentableComponent, {});
+        components.set(OwnerComponent, { getOwner: () => 1 });
+      }
       const data = new ActorData(components, new Map());
       const actor = Object.assign(new Phaser.Events.EventEmitter(), {
         scene,
@@ -170,6 +175,10 @@ describe("ActorIndexSystem ownership conversion", () => {
       tracked.width = 3;
       tracked.emit(ActorFootprintChangedEvent, tracked);
       expect(at(7)).toEqual(new Set([tracked]));
+      // Simulate the change in definition-backed bounds after replacing saved research.
+      tracked.width = 1;
+      techTree.setPlayerResearch(1, [ResearchType.TivaraSlingshotUpgradeLevel2]);
+      expect(at(7)).toEqual(new Set());
       tracked.emit(Phaser.GameObjects.Events.DESTROY);
       expect(at(5)).toEqual(new Set());
     } finally {

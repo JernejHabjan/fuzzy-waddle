@@ -116,7 +116,7 @@ export class GroundNavigationPathfinder {
     to: Vector2Simple,
     blockedKeys: ReadonlySet<string>
   ): Promise<Vector2Simple[] | null> {
-    if (this.grid[from.y]?.[from.x] !== 0) {
+    if (this.grid[from.y]?.[from.x] !== 0 || blockedKeys.has(`${from.x},${from.y}`)) {
       // EasyStar can start on a blocked tile. Keep the original direction filtering for that edge case.
       const overlay = this.grid.map((row, y) => row.map((tile, x) => (blockedKeys.has(`${x},${y}`) ? 1 : tile)));
       return this.findPathWithGrid(from, to, overlay, true);

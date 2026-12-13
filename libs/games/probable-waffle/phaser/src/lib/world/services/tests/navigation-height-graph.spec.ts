@@ -86,6 +86,9 @@ describe("native directed graph ownership", () => {
     await expect(blocked).resolves.toBeNull();
     await expect(unblocked).resolves.toEqual(expected);
 
+    // Painting the start tile removes its entry from adjacent tiles' directional conditions.
+    await expect(paths.findPathWithBlockers(from, f.start, new Set(["1,0"]))).resolves.toBeNull();
+
     rebuild([
       [1, 0],
       [0, 1]

@@ -456,8 +456,8 @@ export class ActorIndexSystem {
   }
 
   private observeFootprintChanges(): void {
-    this.researchSubscription ??= getSceneService(this.scene, TechTreeService)?.researchCompleted.subscribe(
-      ({ playerNumber }) => this.ownedActors.get(playerNumber)?.forEach(this.invalidatePosition)
+    this.researchSubscription ??= getSceneService(this.scene, TechTreeService)?.playerResearchChanged.subscribe(
+      (playerNumber) => this.ownedActors.get(playerNumber)?.forEach(this.invalidatePosition)
     );
   }
 
