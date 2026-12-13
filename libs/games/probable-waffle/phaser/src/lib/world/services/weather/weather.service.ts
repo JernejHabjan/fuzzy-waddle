@@ -82,6 +82,21 @@ export class WeatherService {
   private applyOptions(settings: GameSettings): void {
     this.setQuality(settings.weatherQuality);
     const preview = environment.production ? "scheduled" : settings.weatherPreview;
+    this.applyPreview(preview);
+  }
+
+  /** Returns the active development weather preview mode. */
+  getDebugPreview(): WeatherPreview {
+    return this.preview;
+  }
+
+  /** Switches weather preview mode at runtime in development builds without mutating saved user settings. */
+  setDebugPreview(preview: WeatherPreview): void {
+    if (environment.production) return;
+    this.applyPreview(preview);
+  }
+
+  private applyPreview(preview: WeatherPreview): void {
     if (this.preview === preview) return;
     this.preview = preview;
     this.nextClimateUpdate = 0;

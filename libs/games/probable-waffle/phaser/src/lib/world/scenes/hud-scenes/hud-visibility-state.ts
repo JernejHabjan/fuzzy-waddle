@@ -12,10 +12,6 @@ export interface HudVisibilityContext {
   readonly actorInfoSmallScreenBreakpoint: number;
   /** Viewport width threshold above which the minimap column appears. */
   readonly minimapHideBreakpoint: number;
-  /** Whether the build is running in production mode (hides debug controls). */
-  readonly isProduction: boolean;
-  /** Whether the optional navigation debug toggle is enabled. */
-  readonly enabledNavigationDebugToggle: boolean;
   /** Whether the active game instance type supports local game speed controls. */
   readonly isSinglePlayerSpeedSupported: boolean;
   /** Whether multiplayer chat controls are available for the active match. */
@@ -39,8 +35,6 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
     readonly minimap: boolean;
     readonly gameActions: boolean;
     readonly resources: boolean;
-    readonly aiControllerDebugPanel: boolean;
-    readonly navigationDebugToggle: boolean;
     readonly gameSpeedModifier: boolean;
     readonly hudMessages: boolean;
     readonly groupContainer: boolean;
@@ -65,8 +59,6 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
         minimap: false,
         gameActions: false,
         resources: false,
-        aiControllerDebugPanel: false,
-        navigationDebugToggle: false,
         gameSpeedModifier: false,
         hudMessages: false,
         groupContainer: false,
@@ -87,8 +79,6 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
       minimap: showMinimapColumn,
       gameActions: true,
       resources: !context.isObserverView && context.hasVisibleResources,
-      aiControllerDebugPanel: !context.isProduction && !context.isObserverView,
-      navigationDebugToggle: !context.isProduction && context.enabledNavigationDebugToggle,
       gameSpeedModifier: baseGameSpeedModifier,
       hudMessages: true,
       groupContainer: !context.isObserverView && showDesktopActorPanels,

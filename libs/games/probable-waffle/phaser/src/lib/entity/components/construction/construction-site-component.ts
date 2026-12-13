@@ -14,6 +14,8 @@ import { upgradeFromConstructingToFullActorData } from "../../../data/actor-data
 import { ConstructionProgressUiComponent } from "./construction-progress-ui-component";
 import { BuilderComponent } from "./builder-component";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
+import { DebuggingService } from "../../../world/services/DebuggingService";
+import { environment } from "@fuzzy-waddle/environments/environment";
 import { ConstructionPresentation } from "./construction-presentation";
 import { PawnAiController } from "../../../prefabs/ai-agents/controller/pawn-ai-controller";
 // prettier-ignore
@@ -138,7 +140,10 @@ export class ConstructionSiteComponent {
 
     if (this.healthComponent?.killed) return;
 
-    const speedBoost = 1.0;
+    const debugBoost = !environment.production
+      ? (getSceneService(this.gameObject.scene, DebuggingService)?.fastProductionMultiplier ?? 1)
+      : 1;
+    const speedBoost = 1.0 * debugBoost;
     // Unresolved saved workers cannot perform construction until their live references resolve.
     const constructionProgress =
       deltaWithTimeScale * this.constructionSiteDefinition.progressMadeAutomatically * speedBoost +

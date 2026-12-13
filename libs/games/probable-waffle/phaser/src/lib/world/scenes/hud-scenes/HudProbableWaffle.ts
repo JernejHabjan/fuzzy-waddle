@@ -6,8 +6,6 @@ import ActorInfoContainer from "../../../prefabs/gui/labels/ActorInfoContainer";
 import Minimap from "../../../prefabs/gui/Minimap";
 import GameActions from "../../../prefabs/gui/buttons/GameActions";
 import Resources from "../../../prefabs/gui/labels/Resources";
-import AiControllerDebugPanel from "../../../prefabs/gui/debug/ai-controller/AiControllerDebugPanel";
-import NavigationDebugToggle from "../../../prefabs/gui/debug/navigation/NavigationDebugToggle";
 import GameSpeedModifier from "../../../prefabs/gui/buttons/GameSpeedModifier";
 import HudMessages from "../../../prefabs/gui/labels/HudMessages";
 import GroupContainer from "../../../prefabs/gui/labels/GroupContainer";
@@ -77,14 +75,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     const resources_container = new Resources(this, 16, 17);
     this.add.existing(resources_container);
 
-    // aiControllerDebugPanel
-    const aiControllerDebugPanel = new AiControllerDebugPanel(this, 1276, 82);
-    this.add.existing(aiControllerDebugPanel);
-
-    // navigationDebugToggle
-    const navigationDebugToggle = new NavigationDebugToggle(this, 1276, 51);
-    this.add.existing(navigationDebugToggle);
-
     // gameSpeedModifier
     const gameSpeedModifier = new GameSpeedModifier(this, 13, 486);
     this.add.existing(gameSpeedModifier);
@@ -138,8 +128,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.minimap_container = minimap_container;
     this.game_actions_container = game_actions_container;
     this.resources_container = resources_container;
-    this.aiControllerDebugPanel = aiControllerDebugPanel;
-    this.navigationDebugToggle = navigationDebugToggle;
     this.gameSpeedModifier = gameSpeedModifier;
     this.hudMessages = hudMessages;
     this.groupContainer = groupContainer;
@@ -161,8 +149,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private minimap_container!: Minimap;
   private game_actions_container!: GameActions;
   private resources_container!: Resources;
-  private aiControllerDebugPanel!: AiControllerDebugPanel;
-  private navigationDebugToggle!: NavigationDebugToggle;
   private gameSpeedModifier!: GameSpeedModifier;
   private hudMessages!: HudMessages;
   private groupContainer!: GroupContainer;
@@ -177,9 +163,9 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private hudElements!: Array<any>;
 
   /* START-USER-CODE */
-  private readonly enabledNavigationDebugToggle = false;
   private saveGameSubscription?: Subscription;
   private shutdownSubscription?: Subscription;
+  private campaignDebugToggleSubscription?: Subscription;
   private readonly actorInfoSmallScreenBreakpoint = 1200;
   private readonly dayNightClockBottomMargin = 14;
   private cursorHandler?: CursorHandler;
@@ -315,6 +301,14 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
         this.add.existing(this.campaignDeveloperPanel);
       }
       this.campaignDeveloperPanel.setup(director);
+      this.campaignDebugToggleSubscription?.unsubscribe();
+      this.campaignDebugToggleSubscription = this.communicator.allScenes
+        .pipe(filter((event) => event.name === "debug-tools.toggle-campaign-panel"))
+        .subscribe((event) => {
+          if (event.name === "debug-tools.toggle-campaign-panel") {
+            this.campaignDeveloperPanel?.setPanelVisible(event.data.visible);
+          }
+        });
     }
     this.applyHudVisibility();
   }
@@ -342,8 +336,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       sceneWidth: this.scale.width,
       actorInfoSmallScreenBreakpoint: this.actorInfoSmallScreenBreakpoint,
       minimapHideBreakpoint: this.minimap_container.minimapHideBreakpoint,
-      isProduction: environment.production,
-      enabledNavigationDebugToggle: this.enabledNavigationDebugToggle,
       isSinglePlayerSpeedSupported:
         this.gameType === ProbableWaffleGameInstanceType.InstantGame ||
         this.gameType === ProbableWaffleGameInstanceType.Replay ||
@@ -360,8 +352,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.minimap_container.setVisible(state.elements.minimap);
     this.game_actions_container.setVisible(state.elements.gameActions);
     this.resources_container.setVisible(state.elements.resources);
-    this.aiControllerDebugPanel.setVisible(state.elements.aiControllerDebugPanel);
-    this.navigationDebugToggle.setVisible(state.elements.navigationDebugToggle);
     this.gameSpeedModifier.setVisible(state.elements.gameSpeedModifier);
     this.hudMessages.setVisible(state.elements.hudMessages);
     this.groupContainer.setVisible(state.elements.groupContainer);
@@ -421,6 +411,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.saveGameSubscription = undefined;
       this.shutdownSubscription?.unsubscribe();
       this.shutdownSubscription = undefined;
+      this.campaignDebugToggleSubscription?.unsubscribe();
+      this.campaignDebugToggleSubscription = undefined;
       this.flatViewSubscription?.unsubscribe();
       this.flatViewSubscription = undefined;
       this.flatViewInitSubscription?.unsubscribe();
@@ -497,17 +489,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     const actorInfoContainerBounds = getGameObjectBounds(this.actor_info_container)!;
     this.groupContainer.x = this.actor_info_container.x - actorInfoContainerBounds.width;
     this.groupContainer.y = this.actor_info_container.y - actorInfoContainerBounds.height;
-
-    // set AI controller debug panel to top right below game actions
-    const gameActionsHeight = getGameObjectBounds(this.game_actions_container)!.height;
-    this.aiControllerDebugPanel.x = this.scale.width - 10;
-    this.aiControllerDebugPanel.y = gameActionsHeight + 10;
-    this.aiControllerDebugPanel.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-
-    const aiDebugPanelBounds = getGameObjectBounds(this.aiControllerDebugPanel)!;
-    this.navigationDebugToggle.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    this.navigationDebugToggle.x = aiDebugPanelBounds.x;
-    this.navigationDebugToggle.y = aiDebugPanelBounds.height + 8;
 
     const toolbarScale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
     this.minimapToolbarAnchor = {

@@ -16,6 +16,7 @@ import type { ProbableWaffleGameInstanceData } from "../../game-instance/probabl
 import type { ProbableWaffleDoubleSelectionData, ProbableWaffleSelectionData } from "./communicator-game-events";
 import type { CampaignMissionRuntimeState } from "../../probable-waffle/campaign-runtime";
 import type { PlayerScoreData, PlayerScoreSnapshot } from "../../game-instance/probable-waffle/score-data";
+import type { DebugToolsCommand, DebugToolsState } from "../../probable-waffle/debug-tools";
 
 export const ProbableWaffleGameCommunicatorTypes = {
   Selection: "selection"
@@ -643,6 +644,9 @@ export type AllScenesEventData =
   | { name: "selection.multiSelect"; data: ProbableWaffleSelectionData }
   | { name: "selection.multiSelectPreview"; data: ProbableWaffleSelectionData }
   | { name: "selection.terrainSelect"; data: ProbableWaffleSelectionData }
+  | { name: "debug-tools.command"; data: DebugToolsCommand }
+  | { name: "debug-tools.state"; data: DebugToolsState }
+  | { name: "debug-tools.toggle-campaign-panel"; data: { visible: boolean } }
   | {
       name:
         | "restart-game"
@@ -652,7 +656,8 @@ export type AllScenesEventData =
         | "external-modal-closed"
         | "hud-scene-shutdown"
         | "desync-detected"
-        | "pause-toggle-requested";
+        | "pause-toggle-requested"
+        | "debug-tools.request-state";
       data?: undefined;
     };
 
