@@ -9,7 +9,7 @@ jest.mock("../../../data/game-object-helper", () => ({ onObjectReady: jest.fn() 
 jest.mock("../../../world/services/depth.helper", () => ({ DepthHelper: { setActorDepth: jest.fn() } }));
 
 function fixture(flying: boolean, editorY: number, editorZ: number) {
-  const actor = { hasTransformComponent: true, x: 400, y: editorY, z: editorZ };
+  const actor = { hasTransformComponent: true, x: 400, y: editorY, z: editorZ, once: jest.fn() };
   jest
     .mocked(getActorComponent)
     .mockImplementation((_actor, token) =>
