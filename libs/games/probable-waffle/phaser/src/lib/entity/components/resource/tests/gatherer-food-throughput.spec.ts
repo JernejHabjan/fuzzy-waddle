@@ -154,7 +154,7 @@ describe("shared food gathering throughput", () => {
       f.gatherer.setData({ carriedResourceAmount: amount, carriedResourceType: ResourceType.Food });
       const resources = new PlayerPawnAiControllerAgent(f.worker, new PawnAiBlackboard());
       expect(resources.HasCarriedResources()).toBe(amount > 0);
-      expect(resources.GatherCapacityFull()).toBe(amount === 10);
+      expect(resources.NeedsGatherDropOff()).toBe(amount === 10);
       expect(f.gatherer.getData().carriedResourceAmount).toBe(amount);
     } finally {
       f.scene.events.emit(Phaser.Scenes.Events.SHUTDOWN);
