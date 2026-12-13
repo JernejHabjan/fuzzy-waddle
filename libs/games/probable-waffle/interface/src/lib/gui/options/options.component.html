@@ -2,7 +2,7 @@
   <fuzzy-waddle-home-nav routerLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
 }
 
-<fuzzy-waddle-center-wrapper>
+<div class="options-scroll-container" [class.options-scroll-container--modal]="fromGame">
   <div class="card-container aota-card-shell">
     <div class="general-title">Options:</div>
 
@@ -286,4 +286,4 @@
       </div>
     }
   </div>
-</fuzzy-waddle-center-wrapper>
+</div>

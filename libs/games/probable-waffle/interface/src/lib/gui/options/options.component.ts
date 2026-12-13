@@ -8,7 +8,6 @@ import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import { OptionsService } from "./options.service";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
-import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular/components/center-wrapper/center-wrapper.component";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
@@ -16,9 +15,12 @@ import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/
 @Component({
   templateUrl: "./options.component.html",
   styleUrls: ["./options.component.scss"],
-  imports: [FormsModule, RouterLink, HomeNavComponent, CenterWrapperComponent, FaIconComponent],
+  imports: [FormsModule, RouterLink, HomeNavComponent, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: AngularHost.contentFlexFullHeight
+  host: {
+    ...AngularHost.contentFlexFullHeight,
+    "[class.options-host--modal]": "fromGame"
+  }
 })
 export class OptionsComponent implements OnInit {
   protected readonly showWeatherPreview = !environment.production;
