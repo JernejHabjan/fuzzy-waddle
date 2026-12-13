@@ -39,6 +39,11 @@ import BlockStone2 from "../../../prefabs/outside/nature/block_stone/BlockStone2
 import BlockStone1 from "../../../prefabs/outside/nature/block_stone/BlockStone1";
 import BlockStoneTopRightBottomRight from "../../../prefabs/outside/nature/block_stone_grass/BlockStoneTopRightBottomRight";
 import TreeTrunk from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunk";
+import Tree8 from "../../../prefabs/outside/foliage/trees/resources/Tree8";
+import LeaflessTree from "../../../prefabs/outside/foliage/trees/large/LeaflessTree";
+import FallenTree from "../../../prefabs/outside/foliage/tree_trunks/FallenTree";
+import RockPiles6 from "../../../prefabs/outside/nature/rock_piles/RockPiles6";
+import RockPiles1 from "../../../prefabs/outside/nature/rock_piles/RockPiles1";
 import RampStoneTopRight from "../../../prefabs/outside/nature/ramp/stone/RampStoneTopRight";
 import RockPiles5 from "../../../prefabs/outside/nature/rock_piles/RockPiles5";
 import RockPiles2 from "../../../prefabs/outside/nature/rock_piles/RockPiles2";
@@ -884,47 +889,60 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceLeft_1 = new FenceLeftCorner(this, -296, 1248);
     this.add.existing(fenceLeft_1);
 
-    // foliage_trees_resources_tree8_snow_png
-    const snowWindTree0 = this.add.image(1120, 968, "outside", "foliage/trees/resources/tree8_snow.png");
-    new EditorWindSway(snowWindTree0);
+    // tree8
+    const tree8 = new Tree8(this, 1120, 968);
+    this.add.existing(tree8);
+    new EditorWindSway(tree8);
 
-    // foliage_trees_large_no_leaves_snow_png
-    const snowWindTree1 = this.add.image(1296, 904, "outside", "foliage/trees/large/no_leaves_snow.png");
-    new EditorWindSway(snowWindTree1);
+    // leaflessTree
+    const leaflessTree = new LeaflessTree(this, 1296, 904);
+    this.add.existing(leaflessTree);
+    new EditorWindSway(leaflessTree);
 
-    // foliage_tree_trunks_tree_trunk_snow_png_1
-    this.add.image(1072, 992, "outside", "foliage/tree_trunks/tree_trunk_snow.png");
+    // treeTrunk_2
+    const treeTrunk_2 = new TreeTrunk(this, 1072, 992);
+    this.add.existing(treeTrunk_2);
 
-    // foliage_tree_trunks_tree_fallen_snow_png
-    this.add.image(1208, 936, "outside", "foliage/tree_trunks/tree_fallen_snow.png");
+    // fallenTree
+    const fallenTree = new FallenTree(this, 1208, 936);
+    this.add.existing(fallenTree);
 
-    // nature_rock_piles_6_snow_png
-    this.add.image(1088, 1040, "outside", "nature/rock_piles/6_snow.png");
+    // rockPiles6
+    const rockPiles6 = new RockPiles6(this, 1088, 1040);
+    this.add.existing(rockPiles6);
 
-    // nature_rock_piles_1_snow_covered_png
-    this.add.image(1176, 992, "outside", "nature/rock_piles/1_snow_covered.png");
+    // rockPiles1
+    const rockPiles1 = new RockPiles1(this, 1176, 992);
+    this.add.existing(rockPiles1);
 
-    // nature_rock_piles_1_snow_png
-    this.add.image(1128, 1016, "outside", "nature/rock_piles/1_snow.png");
+    // rockPiles1_1
+    const rockPiles1_1 = new RockPiles1(this, 1128, 1016);
+    this.add.existing(rockPiles1_1);
 
-    // nature_rock_piles_2_snow_png
-    this.add.image(1064, 1024, "outside", "nature/rock_piles/2_snow.png");
+    // rockPiles2_1
+    const rockPiles2_1 = new RockPiles2(this, 1064, 1024);
+    this.add.existing(rockPiles2_1);
 
-    // nature_rock_piles_3_snow_covered_png
-    this.add.image(1144, 976, "outside", "nature/rock_piles/3_snow_covered.png");
+    // rockPiles3_1
+    const rockPiles3_1 = new RockPiles3(this, 1144, 976);
+    this.add.existing(rockPiles3_1);
 
-    // nature_rock_piles_5_snow_covered_png
-    this.add.image(1208, 976, "outside", "nature/rock_piles/5_snow_covered.png");
+    // rockPiles5_1
+    const rockPiles5_1 = new RockPiles5(this, 1208, 976);
+    this.add.existing(rockPiles5_1);
 
-    // nature_rock_piles_6_snow_covered_png
-    this.add.image(1184, 960, "outside", "nature/rock_piles/6_snow_covered.png");
+    // rockPiles6_1
+    const rockPiles6_1 = new RockPiles6(this, 1184, 960);
+    this.add.existing(rockPiles6_1);
 
-    // nature_rock_piles_1_snow_covered_png_1
-    this.add.image(1096, 968, "outside", "nature/rock_piles/1_snow_covered.png");
+    // rockPiles1_2
+    const rockPiles1_2 = new RockPiles1(this, 1096, 968);
+    this.add.existing(rockPiles1_2);
 
-    // foliage_trees_resources_tree7_snow_png_1
-    const snowWindTree2 = this.add.image(1256, 928, "outside", "foliage/trees/resources/tree7_snow.png");
-    new EditorWindSway(snowWindTree2);
+    // tree7_1
+    const tree7_1 = new Tree7(this, 1256, 928);
+    this.add.existing(tree7_1);
+    new EditorWindSway(tree7_1);
 
     // foliage_river_water_lily_png
     const foliage_river_water_lily_png = this.add.image(96, 960, "outside", "foliage/river/water lily.png");
