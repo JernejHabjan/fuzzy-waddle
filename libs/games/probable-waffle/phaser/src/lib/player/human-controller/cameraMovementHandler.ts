@@ -173,11 +173,7 @@ export class CameraMovementHandler {
     this.input.off(Input.Events.POINTER_MOVE, this.handlePointerMove);
   }
 
-  /**
-   * Handle edge scrolling based on pointer position
-   * Note: Works automatically with pointer lock via patched Pointer.move()
-   * (see libs/games/probable-waffle/phaser/src/lib/player/human-controller/pointer-lock-patch.ts)
-   */
+  /** Edge scrolling reads the same game-space pointer position in locked and unlocked modes. */
   private screenEdgeMovementUpdate() {
     if (!this.config.enabledMouseCornerMovement || !this.cursorOverGameInstance) return;
 
