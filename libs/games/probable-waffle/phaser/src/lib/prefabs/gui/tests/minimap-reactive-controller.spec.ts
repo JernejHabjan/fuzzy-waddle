@@ -9,6 +9,11 @@ import {
 } from "./minimap-reactive-test-fixture";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
+jest.mock("../../../entity/components/building/trap-visibility.helper", () => ({
+  TRAP_VISIBILITY_CHANGED_EVENT: "trap-visibility-changed",
+  registerConcealableTrapComponent: jest.fn(),
+  isActorConcealedFromPlayer: jest.fn(() => false)
+}));
 jest.mock("../../../data/scene-data", () => ({ getCurrentPlayerNumber: jest.fn() }));
 jest.mock("../../../library/building-helpers", () => ({ isBuilding: jest.fn() }));
 jest.mock("../../../library/tile-under-object", () => ({ getTileCoordsUnderObject: jest.fn() }));
@@ -89,10 +94,10 @@ describe("MinimapReactiveController", () => {
     expect(f.hudEvents.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
 
     // Terrain colors match visibility rules
-    const terrain = f.getTerrainPolygons();
-    expect(terrain[0]?.fillColor).toBe(darkenedColor.color);
-    expect(terrain[1 * 4 + 1]?.fillColor).toBe(baseColor.color);
-    expect(terrain[2 * 4 + 2]?.fillColor).toBe(unexploredColor.color);
+    const terrain = f.terrainColors;
+    expect(terrain.get("0,0")).toBe(darkenedColor.color);
+    expect(terrain.get("1,1")).toBe(baseColor.color);
+    expect(terrain.get("2,2")).toBe(unexploredColor.color);
     expect(f.getVisibleActorPolygons()).toHaveLength(0);
 
     // Reveal unit via FOW actor event -> coalesced by timer, visible on flush
@@ -112,7 +117,7 @@ describe("MinimapReactiveController", () => {
     f.tileVisibility.set("2,2", "explored");
     f.emitDirtyTiles([{ x: 2, y: 2 }]);
     f.controller.flushPendingUpdates();
-    expect(terrain[2 * 4 + 2]?.fillColor).toBe(darkenedColor.color);
+    expect(terrain.get("2,2")).toBe(darkenedColor.color);
     expect(f.getVisibleActorPolygons()).toHaveLength(1);
 
     // Owner color change updates marker fill via appearance event
@@ -152,13 +157,13 @@ describe("MinimapReactiveController", () => {
     // Switch mode to ALL_VISIBLE -> full refresh reveals all terrain and all 5 actors
     f.setFogMode(FogOfWarMode.ALL_VISIBLE);
     f.controller.flushPendingUpdates();
-    expect(terrain.every((poly) => poly.fillColor === baseColor.color)).toBe(true);
+    expect([...terrain.values()].every((color) => color === baseColor.color)).toBe(true);
     expect(f.getVisibleActorPolygons()).toHaveLength(5);
 
     f.controller.destroy();
   });
 
-  it("performs zero idle frame work and O(dirty) incremental work without re-triangulation compared to full redraws", () => {
+  it("uses one terrain texture with zero idle uploads and one upload per dirty batch", () => {
     const mapSize = 32;
     const f = createMinimapReactiveFixture({ mapSize, fogMode: FogOfWarMode.PRE_EXPLORED, flushDelayMs: 0 });
     for (let index = 0; index < 50; index++) {
@@ -174,6 +179,8 @@ describe("MinimapReactiveController", () => {
 
     f.controller.initialize(f.probableWaffleScene, f.hudScene);
     f.resetPolygonOpCounts();
+    f.terrainEdits.mockClear();
+    f.upload.mockClear();
 
     // 60 idle UPDATE frames perform zero polygon mutations
     for (let frame = 0; frame < 60; frame++) {
@@ -186,6 +193,9 @@ describe("MinimapReactiveController", () => {
       0
     );
     expect(idleOps).toBe(0);
+    expect(f.createCanvas).toHaveBeenCalledTimes(1);
+    expect(f.terrainEdits).not.toHaveBeenCalled();
+    expect(f.upload).not.toHaveBeenCalled();
 
     // 1 dirty fog tile + 1 actor tile crossing
     const movedActor = f.actors[0];
@@ -199,20 +209,26 @@ describe("MinimapReactiveController", () => {
     const incrementalPosCalls = f.polygons.reduce((sum, poly) => sum + poly.setPosition.mock.calls.length, 0);
     const incrementalTriangulationCalls = f.polygons.reduce((sum, poly) => sum + poly.setTo.mock.calls.length, 0);
 
-    // 1 dirty terrain tile + 1 moved actor marker; 0 Earcut setTo() re-triangulations
-    expect(incrementalFillCalls).toBe(2);
+    expect(f.terrainEdits).toHaveBeenCalledTimes(1);
+    expect(f.terrainEdits).toHaveBeenCalledWith(5, 6, 1, 1);
+    expect(f.upload).toHaveBeenCalledTimes(1);
+    expect(incrementalFillCalls).toBe(1);
     expect(incrementalPosCalls).toBe(1);
     expect(incrementalTriangulationCalls).toBe(0);
 
-    // Compare against full redraw cost (1,024 terrain + 50 actors = 1,074 fill updates + 1,074 setTo on resize)
+    // Resizing reprojects the same terrain texture and resizes only the marker polygons.
     f.resetPolygonOpCounts();
+    f.terrainEdits.mockClear();
+    f.upload.mockClear();
     f.scale.width = 700;
     f.controller.redrawFull();
     const fullRedrawFillCalls = f.polygons.reduce((sum, poly) => sum + poly.setFillStyle.mock.calls.length, 0);
     const fullRedrawSetToCalls = f.polygons.reduce((sum, poly) => sum + poly.setTo.mock.calls.length, 0);
-    expect(fullRedrawFillCalls).toBe(mapSize * mapSize + 50);
-    expect(fullRedrawSetToCalls).toBe(mapSize * mapSize + 50);
-    expect(incrementalFillCalls).toBeLessThan(fullRedrawFillCalls / 100);
+    expect(fullRedrawFillCalls).toBe(50);
+    expect(fullRedrawSetToCalls).toBe(50);
+    expect(f.terrainEdits).toHaveBeenCalledTimes(mapSize * mapSize);
+    expect(f.upload).toHaveBeenCalledTimes(1);
+    expect(f.createCanvas).toHaveBeenCalledTimes(1);
 
     f.controller.destroy();
   });
@@ -234,10 +250,30 @@ describe("MinimapReactiveController", () => {
 
     minimap.initializeWithParentScene(f.probableWaffleScene, f.hudScene);
     expect(f.gameEvents.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
-    expect(f.getTerrainPolygons()).toHaveLength(4);
+    expect(f.terrainColors.size).toBe(4);
 
     f.controller.destroy();
     expect(f.polygons.every((poly) => poly.destroyed)).toBe(true);
+    expect(f.image.destroy).toHaveBeenCalledTimes(1);
+    expect(f.removeTexture).toHaveBeenCalledTimes(1);
+  });
+
+  it("projects clicks and drags through one input surface and ignores space outside the terrain", () => {
+    const f = createMinimapReactiveFixture({ mapSize: 4 });
+    f.controller.initialize(f.probableWaffleScene, f.hudScene);
+    const [, hitTest] = f.image.setInteractive.mock.calls[0];
+    const left = { leftButtonDown: () => true, rightButtonDown: () => false, event: {} };
+    const right = { leftButtonDown: () => false, rightButtonDown: () => true, event: {} };
+
+    expect(hitTest({}, 250, 100)).toBe(true);
+    expect(hitTest({}, 0, 0)).toBe(false);
+    f.image.emit(Phaser.Input.Events.POINTER_DOWN, left, 250, 100, {});
+    expect(f.moveCameraToTileCoordinates).toHaveBeenLastCalledWith({ x: 1, y: 2 });
+    f.image.emit(Phaser.Input.Events.POINTER_MOVE, left, 300, 75);
+    expect(f.moveCameraToTileCoordinates).toHaveBeenLastCalledWith({ x: 0, y: 2 });
+    f.image.emit(Phaser.Input.Events.POINTER_DOWN, right, 250, 100, {});
+    expect(f.assignActorActionToTileCoordinates).toHaveBeenCalledWith({ x: 2, y: 1, z: 0 }, expect.anything());
+    f.controller.destroy();
   });
 
   it("ignores fog visibility events for unregistered actors and tracks pre-assignment building ownership conversions", () => {

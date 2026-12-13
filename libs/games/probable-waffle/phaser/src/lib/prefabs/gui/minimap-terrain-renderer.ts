@@ -11,13 +11,16 @@ import { FogOfWarMode, type FogOfWarComponent } from "../../world/tilemap/fog-of
 import type { MinimapLayout } from "./minimap-layout";
 import type { MinimapReactiveControllerHost } from "./minimap-reactive-controller-host";
 
-/**
- * Renders and incrementally recolors the isometric minimap terrain grid.
- * Diamond geometry is built or resized only when layout dimensions change; fog updates recolor dirty tiles in place.
- */
+/** Projects a one-pixel-per-tile color grid into one interactive isometric texture. */
 export class MinimapTerrainRenderer {
-  private readonly terrainDiamonds: Phaser.GameObjects.Polygon[] = [];
-  private readonly diamondTileCoords = new Map<Phaser.GameObjects.Polygon, { i: number; j: number }>();
+  private static nextTextureId = 0;
+  private texture?: Phaser.Textures.CanvasTexture;
+  private image?: Phaser.GameObjects.Image;
+  private grid?: HTMLCanvasElement;
+  private gridContext?: CanvasRenderingContext2D;
+  private layout?: MinimapLayout;
+  private layerData?: Phaser.Tilemaps.Tile[][];
+  private hoveredTile?: Vector2Simple;
   private readonly tileColorCache = new Map<string, Phaser.Display.Color>();
   private readonly darkenedColorCache = new Map<number, Phaser.Display.Color>();
   private readonly fallbackColor = new Phaser.Display.Color(128, 128, 128);
@@ -31,64 +34,35 @@ export class MinimapTerrainRenderer {
     fogOfWarComponent: FogOfWarComponent | undefined,
     playerActionsHandler: PlayerActionsHandler | undefined,
     layout: MinimapLayout,
-    layerData: Phaser.Tilemaps.Tile[][],
-    cellSizeChanged: boolean
+    layerData: Phaser.Tilemaps.Tile[][]
   ): void {
-    const multiSelectionHandler = getSceneComponent(hudScene, MultiSelectionHandler);
-    if (!multiSelectionHandler) throw new Error("MultiSelectionHandler not found on parent");
-
-    const localPoints = this.createLocalDiamondPoints(layout.pixelWidth, layout.pixelHeight);
-    let diamondIndex = 0;
-
-    for (let i = 0; i < layout.widthInTiles; i++) {
-      for (let j = 0; j < layout.widthInTiles; j++) {
-        const tile = layerData[i]?.[j];
-        if (!tile) continue;
-        const baseColor = this.getCachedBaseTileColor(tile);
-        const color = this.getTileVisibilityColor(fogOfWarComponent, j, i, baseColor);
-        const isoX = layout.offsetX + (j - i) * (layout.pixelWidth / 2);
-        const isoY = (i + j) * (layout.pixelHeight / 2);
-        const screenX = layout.x + isoX + layout.pixelWidth / 2;
-        const screenY = layout.y + isoY + layout.pixelHeight / 2;
-
-        const existingDiamond = this.terrainDiamonds[diamondIndex];
-        const isNew = !existingDiamond;
-        let diamond: Phaser.GameObjects.Polygon;
-        if (isNew) {
-          diamond = hudScene.add.polygon(screenX, screenY, localPoints, color.color, 1);
-          diamond.setInteractive(new Phaser.Geom.Polygon(localPoints), Phaser.Geom.Polygon.Contains);
-          this.terrainDiamonds.push(diamond);
-        } else {
-          diamond = existingDiamond;
-          diamond.setPosition(screenX, screenY);
-          diamond.setFillStyle(color.color, 1);
-          if (cellSizeChanged) {
-            diamond.setTo(localPoints);
-            if (diamond.input) {
-              diamond.input.hitArea = new Phaser.Geom.Polygon(localPoints);
-            }
-          }
-          diamond.setVisible(true);
-        }
-
-        const storedCoords = this.diamondTileCoords.get(diamond);
-        if (isNew || !storedCoords || storedCoords.i !== i || storedCoords.j !== j) {
-          this.diamondTileCoords.set(diamond, { i, j });
-          this.bindDiamondInput(probableWaffleScene, playerActionsHandler, multiSelectionHandler, diamond, i, j);
-        }
-
-        diamondIndex++;
-      }
+    this.layout = layout;
+    this.layerData = layerData;
+    if (!this.texture) {
+      const key = `minimap-terrain-${MinimapTerrainRenderer.nextTextureId++}`;
+      const texture = hudScene.textures.createCanvas(key, layout.widthInPixels, layout.widthInPixels / 2);
+      if (!texture) throw new Error("Could not create minimap terrain texture");
+      this.texture = texture;
+      this.grid = texture.canvas.ownerDocument.createElement("canvas");
+      this.gridContext = this.grid.getContext("2d") ?? undefined;
+      const selection = getSceneComponent(hudScene, MultiSelectionHandler);
+      if (!selection) throw new Error("MultiSelectionHandler not found on parent");
+      this.image = hudScene.add.image(layout.x, layout.y, texture).setOrigin(0);
+      this.bindInput(this.image, probableWaffleScene, playerActionsHandler, selection);
+    } else {
+      this.texture.setSize(layout.widthInPixels, layout.widthInPixels / 2);
+      this.image?.setSizeToFrame().setPosition(layout.x, layout.y);
     }
 
-    while (diamondIndex < this.terrainDiamonds.length) {
-      const diamond = this.terrainDiamonds[diamondIndex];
-      if (diamond) {
-        diamond.setVisible(false);
-        this.diamondTileCoords.delete(diamond);
-      }
-      diamondIndex++;
-    }
+    if (this.grid && this.grid.width !== layout.widthInTiles) this.grid.width = layout.widthInTiles;
+    if (this.grid && this.grid.height !== layout.widthInTiles) this.grid.height = layout.widthInTiles;
+    this.hoveredTile = undefined;
+    this.setVisible(true);
+    this.recolorAll(fogOfWarComponent, layout, layerData);
+  }
+
+  setVisible(visible: boolean): void {
+    this.image?.setVisible(visible);
   }
 
   recolorAll(
@@ -96,82 +70,115 @@ export class MinimapTerrainRenderer {
     layout: MinimapLayout,
     layerData: Phaser.Tilemaps.Tile[][]
   ): void {
-    for (let i = 0; i < layout.widthInTiles; i++) {
-      for (let j = 0; j < layout.widthInTiles; j++) {
-        this.recolorTile(fogOfWarComponent, layout, layerData, j, i);
-      }
+    this.gridContext?.clearRect(0, 0, layout.widthInTiles, layout.widthInTiles);
+    for (let y = 0; y < layout.widthInTiles; y++) {
+      for (let x = 0; x < layout.widthInTiles; x++) this.recolorTile(fogOfWarComponent, layerData, x, y);
     }
+    this.refreshTexture();
   }
 
   recolorTile(
     fogOfWarComponent: FogOfWarComponent | undefined,
-    layout: MinimapLayout,
     layerData: Phaser.Tilemaps.Tile[][],
     tileX: number,
     tileY: number
   ): void {
-    const diamond = this.terrainDiamonds[tileY * layout.widthInTiles + tileX];
     const tile = layerData[tileY]?.[tileX];
-    if (!diamond || !tile) return;
-    const baseColor = this.getCachedBaseTileColor(tile);
-    const color = this.getTileVisibilityColor(fogOfWarComponent, tileX, tileY, baseColor);
-    diamond.setFillStyle(color.color, 1);
+    if (!tile || !this.gridContext) return;
+    const color = this.getTileVisibilityColor(fogOfWarComponent, tileX, tileY, this.getCachedBaseTileColor(tile));
+    this.gridContext.fillStyle = `#${color.color.toString(16).padStart(6, "0")}`;
+    this.gridContext.fillRect(tileX, tileY, 1, 1);
+  }
+
+  /** The controller coalesces tile edits before projecting and uploading the texture once. */
+  refreshTexture(): void {
+    const { texture, grid, layout } = this;
+    if (!texture || !grid || !layout) return;
+    const context = texture.getContext();
+    context.clearRect(0, 0, texture.width, texture.height);
+    context.save();
+    context.imageSmoothingEnabled = false;
+    const halfWidth = layout.pixelWidth / 2;
+    const halfHeight = layout.pixelHeight / 2;
+    context.setTransform(halfWidth, halfHeight, -halfWidth, halfHeight, layout.widthInPixels / 2, 0);
+    context.drawImage(grid, 0, 0);
+    context.restore();
+    texture.refresh();
   }
 
   destroy(): void {
-    this.terrainDiamonds.forEach((diamond) => diamond.destroy());
-    this.terrainDiamonds.length = 0;
-    this.diamondTileCoords.clear();
+    this.image?.destroy();
+    if (this.texture) this.texture.manager.remove(this.texture.key);
+    this.image = undefined;
+    this.texture = undefined;
+    this.grid = undefined;
+    this.gridContext = undefined;
+    this.layout = undefined;
+    this.layerData = undefined;
+    this.hoveredTile = undefined;
     this.tileColorCache.clear();
     this.darkenedColorCache.clear();
   }
 
-  private bindDiamondInput(
+  private tileAt(localX: number, localY: number): Vector2Simple | undefined {
+    const layout = this.layout;
+    if (!layout) return undefined;
+    const across = (localX - layout.widthInPixels / 2) / (layout.pixelWidth / 2);
+    const down = localY / (layout.pixelHeight / 2);
+    const x = Math.floor((down + across) / 2);
+    const y = Math.floor((down - across) / 2);
+    return this.layerData?.[y]?.[x] ? { x, y } : undefined;
+  }
+
+  private bindInput(
+    image: Phaser.GameObjects.Image,
     probableWaffleScene: ProbableWaffleScene,
     playerActionsHandler: PlayerActionsHandler | undefined,
-    multiSelectionHandler: MultiSelectionHandler,
-    diamond: Phaser.GameObjects.Polygon,
-    i: number,
-    j: number
+    multiSelectionHandler: MultiSelectionHandler
   ): void {
-    diamond.removeAllListeners();
-    diamond.on(Phaser.Input.Events.POINTER_OVER, (pointer: Phaser.Input.Pointer) => {
-      if (playerActionsHandler?.isHandlingActions()) return;
-      if (multiSelectionHandler.multiSelecting) return;
-      const minimapSignalController = getSceneService(probableWaffleScene, MinimapSignalController);
-      if (
-        minimapSignalController?.isArmed() ||
-        minimapSignalController?.isPointerConsumed(pointer) ||
-        (pointer.event.altKey && minimapSignalController?.isAvailable())
-      ) {
+    image.setInteractive(
+      new Phaser.Geom.Rectangle(),
+      (_area: Phaser.Geom.Rectangle, x: number, y: number) => this.tileAt(x, y) !== undefined
+    );
+    const onHover = (pointer: Phaser.Input.Pointer, x: number, y: number) => {
+      const tile = this.tileAt(x, y);
+      const previous = this.hoveredTile;
+      this.hoveredTile = tile;
+      if (!tile || (previous?.x === tile.x && previous.y === tile.y)) return;
+      if (playerActionsHandler?.isHandlingActions() || multiSelectionHandler.multiSelecting) return;
+      const signal = getSceneService(probableWaffleScene, MinimapSignalController);
+      if (signal?.isArmed() || signal?.isPointerConsumed(pointer) || (pointer.event.altKey && signal?.isAvailable()))
         return;
-      }
-      if (pointer.leftButtonDown()) {
-        this.host.moveCameraToTileCoordinates({ x: i, y: j });
-      }
+      if (pointer.leftButtonDown()) this.host.moveCameraToTileCoordinates({ x: tile.y, y: tile.x });
+    };
+    image.on(Phaser.Input.Events.POINTER_OVER, onHover);
+    image.on(Phaser.Input.Events.POINTER_MOVE, onHover);
+    image.on(Phaser.Input.Events.POINTER_OUT, () => {
+      this.hoveredTile = undefined;
     });
-
-    diamond.on(
+    image.on(
       Phaser.Input.Events.POINTER_DOWN,
-      (pointer: Phaser.Input.Pointer, _localX: number, _localY: number, event: Phaser.Types.Input.EventData) => {
-        if (multiSelectionHandler.multiSelecting) return;
-        const minimapSignalController = getSceneService(probableWaffleScene, MinimapSignalController);
-        if (minimapSignalController?.isArmed() && pointer.rightButtonDown()) {
-          minimapSignalController.cancelFromPointer(pointer);
+      (pointer: Phaser.Input.Pointer, x: number, y: number, event: Phaser.Types.Input.EventData) => {
+        const tile = this.tileAt(x, y);
+        if (!tile || multiSelectionHandler.multiSelecting) return;
+        const signal = getSceneService(probableWaffleScene, MinimapSignalController);
+        if (signal?.isArmed() && pointer.rightButtonDown()) {
+          signal.cancelFromPointer(pointer);
           event.stopPropagation();
           return;
         }
-        if (minimapSignalController?.trySignalMinimapTile({ x: j, y: i }, pointer)) {
+        if (signal?.trySignalMinimapTile(tile, pointer)) {
           event.stopPropagation();
           return;
         }
-        const isHandlingPlayerAction = playerActionsHandler?.isHandlingActions() === true;
-        if (pointer.rightButtonDown() || isHandlingPlayerAction) {
-          const tileVec3: Vector3Simple = { x: j, y: i, z: 0 };
-          const orderType = playerActionsHandler?.getCurrentOrderType() ?? OrderType.Move;
-          this.host.assignActorActionToTileCoordinates(tileVec3, orderType);
+        if (pointer.rightButtonDown() || playerActionsHandler?.isHandlingActions()) {
+          const tileVec3: Vector3Simple = { ...tile, z: 0 };
+          this.host.assignActorActionToTileCoordinates(
+            tileVec3,
+            playerActionsHandler?.getCurrentOrderType() ?? OrderType.Move
+          );
         } else if (pointer.leftButtonDown()) {
-          this.host.moveCameraToTileCoordinates({ x: i, y: j });
+          this.host.moveCameraToTileCoordinates({ x: tile.y, y: tile.x });
         }
         playerActionsHandler?.stopOrderCommand();
       }
@@ -217,14 +224,5 @@ export class MinimapTerrainRenderer {
     );
     this.darkenedColorCache.set(color.color, darkened);
     return darkened;
-  }
-
-  private createLocalDiamondPoints(pixelWidth: number, pixelHeight: number): Vector2Simple[] {
-    return [
-      { x: 0, y: pixelHeight / 2 },
-      { x: pixelWidth / 2, y: 0 },
-      { x: pixelWidth, y: pixelHeight / 2 },
-      { x: pixelWidth / 2, y: pixelHeight }
-    ];
   }
 }

@@ -64,7 +64,7 @@ export class VisionComponent {
 
     // Use indexed enemy candidates to avoid expensive scene scans
     const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
-    const candidates = actorIndex ? actorIndex.getEnemyCandidates(this.gameObject) : [];
+    const candidates = actorIndex ? actorIndex.getEnemyCandidates(this.gameObject, this.range) : [];
 
     const tempEnemies = candidates.filter((c) => {
       // within vision range

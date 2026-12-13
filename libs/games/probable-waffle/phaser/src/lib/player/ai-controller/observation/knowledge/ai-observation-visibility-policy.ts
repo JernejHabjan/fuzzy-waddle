@@ -17,6 +17,8 @@ import { isActorConcealedFromPlayer } from "../../../../entity/components/buildi
 
 /** Resolves and applies the one permitted-knowledge policy for observation projections. */
 export class AiObservationVisibilityPolicy {
+  private visionSources?: readonly { tile: Vector2Simple; height: number; range: number }[];
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly playerNumber: PlayerNumber,
@@ -53,49 +55,49 @@ export class AiObservationVisibilityPolicy {
     if (isActorConcealedFromPlayer(actor, this.playerNumber)) return false;
     if (this.informationPolicy !== "skirmish") return true;
 
-    const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
-    if (!index) return false;
-    return index.getOwnedActors(this.playerNumber).some((source) => {
-      if (!source.active || source.scene !== this.scene) return false;
-      const vision = getActorComponent(source, VisionComponent);
-      return vision?.isActorVisible(actor) ?? false;
+    if (!actor.active || actor.scene !== this.scene) return false;
+    const sources = this.getVisionSources();
+    if (sources.length === 0) return false;
+    const tile = getGameObjectCurrentTile(actor);
+    if (!tile) return false;
+    const height = DistanceHelper.getFlyingHeightInTiles(actor);
+    return sources.some((source) => {
+      const horizontal = Math.sqrt((source.tile.x - tile.x) ** 2 + (source.tile.y - tile.y) ** 2);
+      return Math.floor(Math.sqrt(horizontal ** 2 + (source.height - height) ** 2)) <= source.range;
     });
   }
 
   /** Applies the same owned vision ranges to a map effect that has no actor handle. */
   mayObserveTile(tile: Vector2Simple): boolean {
     if (this.informationPolicy !== "skirmish") return true;
-    const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
-    if (!index) return false;
-    return index.getOwnedActors(this.playerNumber).some((source) => {
-      if (!source.active || source.scene !== this.scene) return false;
-      const sourceTile = this.ownerNavigation
-        ? this.ownerNavigation.getCenterTileCoordUnderObject(source)
-        : getGameObjectCurrentTile(source);
-      const vision = getActorComponent(source, VisionComponent);
-      if (!sourceTile || !vision) return false;
-      return Math.floor(Math.hypot(sourceTile.x - tile.x, sourceTile.y - tile.y)) <= vision.range;
-    });
+    return this.getVisionSources().some(
+      ({ tile: source, range }) => Math.floor(Math.hypot(source.x - tile.x, source.y - tile.y)) <= range
+    );
   }
 
   /** Uses the same three-dimensional vision distance as observing a ground actor. */
   mayObserveGroundTile(tile: Vector2Simple): boolean {
     if (this.informationPolicy !== "skirmish") return true;
-    const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
-    if (!index) return false;
-    return index.getOwnedActors(this.playerNumber).some((source) => {
-      if (!source.active || source.scene !== this.scene) return false;
-      const sourceTile = this.ownerNavigation
-        ? this.ownerNavigation.getCenterTileCoordUnderObject(source)
-        : getGameObjectCurrentTile(source);
-      const vision = getActorComponent(source, VisionComponent);
-      if (!sourceTile || !vision) return false;
-      const distance = Math.hypot(
-        sourceTile.x - tile.x,
-        sourceTile.y - tile.y,
-        DistanceHelper.getFlyingHeightInTiles(source)
-      );
-      return Math.floor(distance) <= vision.range;
-    });
+    return this.getVisionSources().some(
+      ({ tile: source, height, range }) => Math.floor(Math.hypot(source.x - tile.x, source.y - tile.y, height)) <= range
+    );
+  }
+
+  /** One policy instance serves one synchronous observation or diagnostic capture. */
+  private getVisionSources() {
+    this.visionSources ??=
+      (this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem))
+        ?.getOwnedActors(this.playerNumber)
+        .flatMap((actor) => {
+          if (!actor.active || actor.scene !== this.scene) return [];
+          const tile = this.ownerNavigation
+            ? this.ownerNavigation.getCenterTileCoordUnderObject(actor)
+            : getGameObjectCurrentTile(actor);
+          const vision = getActorComponent(actor, VisionComponent);
+          return tile && vision
+            ? [{ tile, height: DistanceHelper.getFlyingHeightInTiles(actor), range: vision.range }]
+            : [];
+        }) ?? [];
+    return this.visionSources;
   }
 }

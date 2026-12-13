@@ -11,6 +11,7 @@ import { getPwActorDefinition } from "../../prefabs/definitions/actor-definition
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { getResearchedLevelForActor } from "../../data/actor-level-utils";
 import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
+import { ActorLogicalPositionChangedEvent } from "../../world/services/actor-spatial-index";
 
 export class RepresentableComponent {
   /**
@@ -97,12 +98,16 @@ export class RepresentableComponent {
   }
 
   set logicalWorldTransform(worldPosition: Vector3Simple) {
+    const previous = this._logicalWorldTransform;
     this._logicalWorldTransform = worldPosition;
     this.renderedWorldTransform = {
       x: worldPosition.x,
       y: worldPosition.y - this.getRenderedZOffset(worldPosition) // adjust y by visual z offset
     } satisfies Vector2Simple;
 
+    if (previous?.x !== worldPosition.x || previous?.y !== worldPosition.y) {
+      this.gameObject.emit?.(ActorLogicalPositionChangedEvent, this.gameObject);
+    }
     this.drawDebugBounds();
   }
 

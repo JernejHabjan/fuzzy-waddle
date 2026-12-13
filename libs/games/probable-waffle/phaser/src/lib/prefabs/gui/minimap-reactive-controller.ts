@@ -62,6 +62,7 @@ export class MinimapReactiveController {
     const sceneWidth = this.hudScene.scale.width;
     if (sceneWidth < this.host.minimapHideBreakpoint) {
       this.currentLayout = undefined;
+      this.terrainRenderer.setVisible(false);
       return;
     }
 
@@ -109,8 +110,7 @@ export class MinimapReactiveController {
         this.fogOfWarComponent,
         this.playerActionsHandler,
         layout,
-        tileMapComponent.data,
-        cellSizeChanged
+        tileMapComponent.data
       );
     } else {
       this.terrainRenderer.recolorAll(this.fogOfWarComponent, layout, tileMapComponent.data);
@@ -139,8 +139,9 @@ export class MinimapReactiveController {
       for (const key of keys) {
         const tileY = Math.floor(key / layout.widthInTiles);
         const tileX = key - tileY * layout.widthInTiles;
-        this.terrainRenderer.recolorTile(this.fogOfWarComponent, layout, tileMapComponent.data, tileX, tileY);
+        this.terrainRenderer.recolorTile(this.fogOfWarComponent, tileMapComponent.data, tileX, tileY);
       }
+      this.terrainRenderer.refreshTexture();
     }
 
     if (this.fullActorRefresh) {
