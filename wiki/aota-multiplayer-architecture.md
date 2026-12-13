@@ -154,8 +154,8 @@ Snapshots omit local actor visibility and carry deterministic random state, scor
 
 ## 8. Desync detection and correction
 
-1. Every second (20 ticks), each client emits deterministic state hash.
-2. Host compares remote hash vs local hash.
+1. Every 20 ticks, each client emits a state hash after the tick's synchronous simulation updates.
+2. The host compares each player's hash with its own for the same tick. The guest compares against the host. A report that arrives early waits for the matching local tick. Duplicate reports and reports older than the last comparison cannot change the active desync state.
 3. On mismatch:
 
 - The host sends a targeted correction snapshot.
