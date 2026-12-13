@@ -50,4 +50,42 @@ describe("CameraMovementHandler", () => {
     expect(camera).toMatchObject({ scrollX: 100, scrollY: 100 });
     expect(clamp).toHaveBeenCalledTimes(1);
   });
+
+  it("applies defaultCameraDistance clamped to maximumCameraDistance on fresh start", () => {
+    const { handler, camera } = createCameraHandler(null);
+    const center = jest.fn();
+    Object.assign(handler, {
+      config: { defaultCameraDistance: 0.5, maximumCameraDistance: 1 },
+      centerCameraOnSpawnPoint: center
+    });
+
+    Reflect.get(handler, "create").call(handler);
+
+    expect(camera).toMatchObject({ zoom: 1 });
+    expect(center).toHaveBeenCalledTimes(1);
+  });
+
+  it("clamps restored camera zoom to the configured maximumCameraDistance", () => {
+    const { handler, camera } = createCameraHandler(null);
+    Object.assign(handler, { config: { defaultCameraDistance: 1, maximumCameraDistance: 1 } });
+
+    handler.setCameraState({ zoom: 0.5, scrollX: 10, scrollY: 20 });
+
+    expect(camera).toMatchObject({ zoom: 1, scrollX: 10, scrollY: 20 });
+  });
+
+  it("prevents wheel zoom-out past maximumCameraDistance", () => {
+    const { handler, camera } = createCameraHandler(null);
+    Object.assign(camera, { zoom: 1 });
+    Object.assign(handler, {
+      config: { maximumCameraDistance: 1 },
+      supportedZoomLevels: [0.5, 1, 2, 4, 8],
+      cameraMaxZoom: 0.3,
+      isCameraOutOfBounds: false
+    });
+
+    Reflect.get(handler, "zoomOut").call(handler);
+
+    expect(camera).toMatchObject({ zoom: 1 });
+  });
 });

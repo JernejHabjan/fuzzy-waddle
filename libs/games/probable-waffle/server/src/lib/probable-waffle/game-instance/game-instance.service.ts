@@ -249,6 +249,12 @@ export class GameInstanceService implements GameInstanceServiceInterface {
         if (!gameInstance.isHost(user.id)) {
           throw new ForbiddenException("Only the host can update match rules");
         }
+        if (
+          body.payload.property === "terrainVisibility" &&
+          gameInstance.gameInstanceMetadata.data.sessionState !== GameSessionState.NotStarted
+        ) {
+          throw new ForbiddenException("Terrain visibility cannot be changed after the match starts");
+        }
         return;
       case "gameStateDataChange":
       case ProbableWaffleCommunicators.GameCommand:

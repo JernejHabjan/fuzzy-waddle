@@ -56,3 +56,30 @@ export function isProbableWafflePlayerPreferences(value: unknown): value is Prob
       candidate.defaultSinglePlayerSpeed === "fast")
   );
 }
+
+/** Picks only declared personal preference fields and clamps default distance within maximum distance. */
+export function sanitizeProbableWafflePlayerPreferences(
+  value: ProbableWafflePlayerPreferences
+): ProbableWafflePlayerPreferences {
+  const defaultCameraDistance =
+    value.defaultCameraDistance < value.maximumCameraDistance
+      ? value.maximumCameraDistance
+      : value.defaultCameraDistance;
+  return {
+    version: 1,
+    lockToScreen: value.lockToScreen,
+    enabledMouseCornerMovement: value.enabledMouseCornerMovement,
+    enableSceneLightingEffects: value.enableSceneLightingEffects,
+    homeScreenBackground: value.homeScreenBackground,
+    automaticallySaveReplays: value.automaticallySaveReplays,
+    profanityFilter: value.profanityFilter,
+    showPing: value.showPing,
+    showActionsPerMinute: value.showActionsPerMinute,
+    showFps: value.showFps,
+    showTimeElapsed: value.showTimeElapsed,
+    defaultCameraDistance,
+    maximumCameraDistance: value.maximumCameraDistance,
+    enableSubtitles: value.enableSubtitles,
+    defaultSinglePlayerSpeed: value.defaultSinglePlayerSpeed
+  };
+}

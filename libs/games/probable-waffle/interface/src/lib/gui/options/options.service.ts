@@ -3,9 +3,10 @@ import { HttpClient } from "@angular/common/http";
 import { firstValueFrom, Subscription } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
-import type {
-  ProbableWafflePlayerPreferences,
-  UpdateProbableWafflePlayerPreferencesDto
+import {
+  sanitizeProbableWafflePlayerPreferences,
+  type ProbableWafflePlayerPreferences,
+  type UpdateProbableWafflePlayerPreferencesDto
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameOptionsService } from "@fuzzy-waddle/probable-waffle-phaser";
 import { GameSettings } from "@fuzzy-waddle/probable-waffle-phaser/core/gameSettings";
@@ -83,13 +84,13 @@ export class OptionsService extends GameOptionsService {
   /** Serializes uploads and keeps the durable dirty marker until the latest local snapshot is saved. */
   private async persistRemote(): Promise<void> {
     while (this.authService.isAuthenticated) {
-      const preferences = { ...this.gameSettings };
+      const preferences = sanitizeProbableWafflePlayerPreferences(this.gameSettings);
       const snapshot = JSON.stringify(preferences);
       const body = { preferences } satisfies UpdateProbableWafflePlayerPreferencesDto;
       await firstValueFrom(
         this.httpClient.put<ProbableWafflePlayerPreferences>(`${environment.api}api/probable-waffle/preferences`, body)
       );
-      if (snapshot === JSON.stringify(this.gameSettings)) {
+      if (snapshot === JSON.stringify(sanitizeProbableWafflePlayerPreferences(this.gameSettings))) {
         this.localChangesPendingSync = false;
         localStorage.removeItem(OptionsService.pendingSyncKey);
         return;

@@ -22,8 +22,8 @@ export class PlayerPreferencesController {
   @Put()
   save(
     @CurrentUser() user: AuthUser,
-    @Body() body: UpdateProbableWafflePlayerPreferencesDto
+    @Body() body: UpdateProbableWafflePlayerPreferencesDto | undefined
   ): Promise<ProbableWafflePlayerPreferences> {
-    return this.playerPreferencesService.save(user.id, body.preferences);
+    return this.playerPreferencesService.save(user.id, body?.preferences as ProbableWafflePlayerPreferences);
   }
 }

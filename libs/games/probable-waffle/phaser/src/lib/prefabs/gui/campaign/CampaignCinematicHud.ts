@@ -9,6 +9,8 @@ import { searchCampaignDialogueLog } from "@fuzzy-waddle/probable-waffle-campaig
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import type { CampaignCinematicViewState } from "../../../campaign/presentation/campaign-cinematic-presentation.service";
 import type HudProbableWaffle from "../../../world/scenes/hud-scenes/HudProbableWaffle";
+import { GameOptionsService } from "../../../core/game-options.service";
+import { getSceneExternalComponent } from "../../../world/services/scene-component-helpers";
 import { computeCampaignCinematicHudLayout } from "./campaign-cinematic-hud-layout";
 /* END-USER-IMPORTS */
 
@@ -241,6 +243,20 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.setVisible(true);
     this.handleResize({ width: this.scene.scale.width, height: this.scene.scale.height });
     this.subscriptions.add(director.cinematicPresentation.view$.subscribe((view) => this.render(view)));
+    const parentScene = (this.scene as HudProbableWaffle).probableWaffleScene;
+    const options = parentScene ? getSceneExternalComponent(parentScene, GameOptionsService) : undefined;
+    if (options) {
+      this.subscriptions.add(
+        options.settingsChanged.subscribe((change) => {
+          if (change.type === "game" && this.currentView) this.render(this.currentView);
+        })
+      );
+    }
+  }
+
+  private isSubtitlesEnabled(): boolean {
+    const parentScene = (this.scene as HudProbableWaffle).probableWaffleScene;
+    return parentScene ? (getSceneExternalComponent(parentScene, GameOptionsService)?.gameSettings.enableSubtitles ?? true) : true;
   }
 
   private render(view: CampaignCinematicViewState): void {
@@ -248,7 +264,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.topBar.setVisible(view.active && view.letterbox);
     this.bottomBar.setVisible(view.active && view.letterbox);
     this.titleText.setText(view.title ?? "").setVisible(view.active && !!view.title);
-    const subtitleVisible = !!view.subtitle;
+    const subtitleVisible = !!view.subtitle && (this.isSubtitlesEnabled() || !view.subtitleOptional);
     this.subtitleBackground.setVisible(subtitleVisible);
     this.portraitFrame.setVisible(subtitleVisible);
     this.portraitFallbackText
@@ -257,7 +273,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.speakerText.setText(view.subtitle?.speakerName ?? "").setVisible(subtitleVisible);
     this.subtitleText.setText(view.subtitle?.text ?? "").setVisible(subtitleVisible);
     this.continueText.setVisible(subtitleVisible && view.canAcknowledge);
-    this.renderPortrait(view);
+    this.renderPortrait(view, subtitleVisible);
     this.skipRingBackground.setVisible(view.active);
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
@@ -267,9 +283,9 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     (this.scene as HudProbableWaffle).setCampaignUiSuppressed(view.uiSuppressed);
   }
 
-  private renderPortrait(view: CampaignCinematicViewState): void {
+  private renderPortrait(view: CampaignCinematicViewState, subtitleVisible: boolean): void {
     const portrait = view.subtitle?.portrait;
-    if (!portrait || !this.scene.textures.exists(portrait.textureKey)) {
+    if (!subtitleVisible || !portrait || !this.scene.textures.exists(portrait.textureKey)) {
       this.portraitSprite?.setVisible(false);
       return;
     }

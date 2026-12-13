@@ -40,7 +40,8 @@ export default class HudDiagnostics extends Phaser.GameObjects.Container {
     if (commandBus) {
       this.subscriptions.push(
         commandBus.commandBatch$.subscribe((batch) => {
-          if (batch.playerNumber !== parentScene.player.playerNumber) return;
+          const localPlayerNumber = parentScene.playerOrNull?.playerNumber;
+          if (localPlayerNumber === undefined || batch.playerNumber !== localPlayerNumber) return;
           for (let index = 0; index < batch.commands.length; index++) this.localActionTicks.push(batch.tick);
         }),
         commandBus.roundTripTimeMs$.subscribe((roundTripTimeMs) => (this.roundTripTimeMs = roundTripTimeMs))

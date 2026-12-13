@@ -105,6 +105,8 @@ describe("command relay ownership after extraction", () => {
     expect(samples).toEqual([null]);
     f.incoming.next(echo);
     expect(samples).toEqual([null, 100]);
+    f.transport.resetAfterSnapshot(2);
+    expect(samples).toEqual([null, 100, null]);
     f.transport.destroy();
     expect(completed).toBe(true);
     f.scene.events.emit("shutdown");

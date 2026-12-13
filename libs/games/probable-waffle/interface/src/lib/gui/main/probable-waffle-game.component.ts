@@ -52,8 +52,8 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   private refreshSubscription?: Subscription;
   private multiplayerTestGame?: Game;
 
-  async ngOnInit(): Promise<void> {
-    await this.optionsService.init();
+  ngOnInit(): void {
+    void this.optionsService.init();
     this.setData();
 
     this.refreshSubscription = this.gameInstanceClientService.gameInstanceToGameComponentCommunicator.subscribe(

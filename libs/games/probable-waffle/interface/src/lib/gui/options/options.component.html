@@ -119,7 +119,7 @@
           id="weatherQuality"
           class="form-select"
           [(ngModel)]="optionsService.gameSettings.weatherQuality"
-          (change)="saveToLocalStorage('game')"
+          (change)="saveChanges('game')"
         >
           <option value="full">Full</option>
           <option value="reduced">Reduced</option>
@@ -133,7 +133,7 @@
             id="weatherPreview"
             class="form-select"
             [(ngModel)]="optionsService.gameSettings.weatherPreview"
-            (change)="saveToLocalStorage('game')"
+            (change)="saveChanges('game')"
           >
             <option value="scheduled">Normal schedule</option>
             <option value="zones">Show area outlines</option>

@@ -83,4 +83,42 @@ describe("PlayerPreferencesService", () => {
       "User profile not found"
     );
   });
+
+  it("rejects invalid preference payloads with BadRequestException", async () => {
+    const update = jest.fn();
+    const module = await Test.createTestingModule({
+      providers: [
+        PlayerPreferencesService,
+        { provide: SupabaseProviderService, useValue: { supabaseClient: { from: () => ({ update }) } } }
+      ]
+    }).compile();
+
+    await expect(module.get(PlayerPreferencesService).save("user-1", undefined as unknown as ProbableWafflePlayerPreferences)).rejects.toThrow(
+      "Invalid Probable Waffle preferences"
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("strips unknown properties and clamps camera distance before persisting", async () => {
+    const update = jest.fn(() => ({
+      eq: () => ({ select: () => ({ maybeSingle: () => Promise.resolve({ data: { id: "user-1" }, error: null }) }) })
+    }));
+    const module = await Test.createTestingModule({
+      providers: [
+        PlayerPreferencesService,
+        { provide: SupabaseProviderService, useValue: { supabaseClient: { from: () => ({ update }) } } }
+      ]
+    }).compile();
+
+    const dirty = {
+      ...preferences,
+      defaultCameraDistance: 0.5 as const,
+      maximumCameraDistance: 1 as const,
+      weatherQuality: "off"
+    } as ProbableWafflePlayerPreferences;
+
+    const expected = { ...preferences, defaultCameraDistance: 1, maximumCameraDistance: 1 };
+    await expect(module.get(PlayerPreferencesService).save("user-1", dirty)).resolves.toEqual(expected);
+    expect(update).toHaveBeenCalledWith({ probable_waffle_preferences: expected });
+  });
 });

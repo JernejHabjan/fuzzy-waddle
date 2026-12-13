@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import {
   isProbableWafflePlayerPreferences,
+  sanitizeProbableWafflePlayerPreferences,
   type ProbableWafflePlayerPreferences
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { SupabaseProviderService } from "@fuzzy-waddle/platform-database-schema/server/supabase-provider/supabase-provider.service";
@@ -26,7 +27,7 @@ export class PlayerPreferencesService implements PlayerPreferencesServiceInterfa
     if (!isProbableWafflePlayerPreferences(preferences)) {
       throw new BadRequestException("Invalid Probable Waffle preferences");
     }
-    const persistedPreferences = { ...preferences } satisfies ProbableWafflePlayerPreferences;
+    const persistedPreferences = sanitizeProbableWafflePlayerPreferences(preferences);
     const { data, error } = await this.supabaseProviderService.supabaseClient
       .from("user_profiles")
       .update({ probable_waffle_preferences: persistedPreferences })
@@ -35,6 +36,6 @@ export class PlayerPreferencesService implements PlayerPreferencesServiceInterfa
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new NotFoundException("User profile not found");
-    return preferences;
+    return persistedPreferences;
   }
 }
