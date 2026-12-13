@@ -1,0 +1,147 @@
+<div class="tech-tree-shell">
+  <div class="tech-tree-toolbar">
+    <div class="branch-filters" role="group" aria-label="Filter tech tree branches">
+      @for (option of branchOptions; track option.id) {
+        <button
+          type="button"
+          class="branch-btn"
+          [class.active]="branchFilter() === option.id"
+          [attr.aria-pressed]="branchFilter() === option.id"
+          (click)="setBranchFilter(option.id)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
+    <div class="legend" aria-label="Tech tree highlight legend">
+      <span class="legend-item"><span class="legend-dot dot-selected"></span> Selected</span>
+      <span class="legend-item"><span class="legend-dot dot-prereq"></span> Prerequisite</span>
+      <span class="legend-item"><span class="legend-dot dot-unlock"></span> Unlocks</span>
+    </div>
+  </div>
+
+  @if (visibleTiers().length === 0) {
+    <p class="empty-state">No tech tree nodes match the current filter.</p>
+  } @else {
+    <div class="tiers-stack">
+      @for (tier of visibleTiers(); track tier.tier) {
+        <section class="tier-band">
+          <header class="tier-header">
+            <span class="tier-badge">T{{ tier.tier }}</span>
+            <h3 class="tier-title">{{ tier.label }}</h3>
+          </header>
+
+          <div class="tier-nodes">
+            @for (node of tier.nodes; track node.buildingId) {
+              @if (getActor(node.buildingId); as building) {
+                <div
+                  class="tech-node"
+                  [class.is-selected]="isSelectedNode(node.buildingId)"
+                  [class.is-prereq]="isPrerequisiteNode(node.buildingId)"
+                  [class.is-unlock]="isUnlockedNode(node.buildingId)"
+                  [attr.data-branch]="node.branch"
+                >
+                  <button
+                    type="button"
+                    class="tech-node-trigger"
+                    [attr.aria-pressed]="isSelectedNode(node.buildingId)"
+                    (click)="onSelectActor(building.id)"
+                  >
+                    <div class="tech-node-icon">
+                      @if (building.sprite; as sprite) {
+                        <fuzzy-waddle-atlas-sprite
+                          [atlasKey]="sprite.atlasKey"
+                          [spriteName]="sprite.frame"
+                          [width]="42"
+                          [height]="42"
+                          [preserveAspect]="true"
+                          [fallbackLabel]="building.name"
+                        />
+                      }
+                    </div>
+                    <div class="tech-node-heading">
+                      <span class="node-branch-label">{{ node.branch }}</span>
+                      <strong class="node-name">{{ building.name }}</strong>
+                    </div>
+                  </button>
+
+                  @if (node.requiresAllOf.length > 0 || node.requiresAnyOf.length > 0) {
+                    <div class="node-prereqs">
+                      <span class="node-sub-label">Requires:</span>
+                      @for (reqId of node.requiresAllOf; track reqId) {
+                        @if (getActor(reqId); as req) {
+                          <button type="button" class="prereq-link" (click)="onSelectActor(req.id)">
+                            {{ req.name }}
+                          </button>
+                        }
+                      }
+                      @for (group of node.requiresAnyOf; track $index) {
+                        @for (reqId of group; track reqId) {
+                          @if (getActor(reqId); as req) {
+                            <button type="button" class="prereq-link" (click)="onSelectActor(req.id)">
+                              {{ req.name }}
+                            </button>
+                          }
+                        }
+                      }
+                    </div>
+                  }
+
+                  @if (node.producesUnitIds.length > 0) {
+                    <div class="node-section">
+                      <span class="node-sub-label">Trains</span>
+                      <div class="node-chip-row">
+                        @for (unitId of node.producesUnitIds; track unitId) {
+                          @if (getActor(unitId); as unit) {
+                            <button
+                              type="button"
+                              class="node-unit-chip"
+                              [class.active]="selectedActorId() === unit.id"
+                              (click)="onSelectActor(unit.id)"
+                            >
+                              @if (unit.sprite; as unitSprite) {
+                                <fuzzy-waddle-atlas-sprite
+                                  [atlasKey]="unitSprite.atlasKey"
+                                  [spriteName]="unitSprite.frame"
+                                  [width]="18"
+                                  [height]="18"
+                                  [preserveAspect]="true"
+                                  [fallbackLabel]="unit.name"
+                                />
+                              }
+                              <span>{{ unit.name }}</span>
+                            </button>
+                          }
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  @if (node.researchesUpgradeIds.length > 0) {
+                    <div class="node-section">
+                      <span class="node-sub-label">Researches</span>
+                      <div class="node-chip-row">
+                        @for (upgradeId of node.researchesUpgradeIds; track upgradeId) {
+                          @if (getUpgrade(upgradeId); as upgrade) {
+                            <button
+                              type="button"
+                              class="node-upgrade-chip"
+                              (click)="onSelectActor(upgrade.targetUnitId ?? building.id)"
+                            >
+                              {{ upgrade.name }}
+                            </button>
+                          }
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

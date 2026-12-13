@@ -1,0 +1,293 @@
+/* Root wrapper for the faction Tech Tree board. */
+.tech-tree-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Toolbar containing branch filter buttons and highlight legend. */
+.tech-tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.branch-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Filter pill for core/military/economy/defense tech lanes. */
+.branch-btn {
+  min-block-size: 32px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 85, 52, 0.52);
+  background: rgba(16, 19, 23, 0.85);
+  color: var(--aota-muted, #c8b89b);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &.active {
+    background: rgba(240, 196, 107, 0.2);
+    border-color: var(--aota-gold, #f0c46b);
+    color: var(--aota-gold, #f0c46b);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+/* Color key explaining selected, prerequisite, and unlocked highlights. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.8rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.dot-selected {
+  background: var(--aota-gold, #f0c46b);
+}
+
+.dot-prereq {
+  background: var(--aota-ember, #d96a3f);
+}
+
+.dot-unlock {
+  background: var(--aota-teal, #34a9a1);
+}
+
+/* Stacked progression tier bands. */
+.tiers-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.tier-band {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.95rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(111, 85, 52, 0.4);
+  background: rgba(16, 19, 23, 0.72);
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 30px;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.45rem;
+  background: rgba(240, 196, 107, 0.18);
+  border: 1px solid rgba(240, 196, 107, 0.45);
+  color: var(--aota-gold, #f0c46b);
+  font-family: "Cinzel", serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tier-title {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 0.98rem;
+  color: var(--aota-text, #f5ecd9);
+}
+
+/* Responsive grid of building cards inside one tech tier. */
+.tier-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 0.75rem;
+}
+
+/* Individual building node inside the tech tree. */
+.tech-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(111, 85, 52, 0.42);
+  background: rgba(25, 31, 38, 0.92);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &.is-selected {
+    border-color: var(--aota-gold, #f0c46b);
+    box-shadow: 0 0 0 2px rgba(240, 196, 107, 0.25);
+  }
+
+  &.is-prereq {
+    border-color: var(--aota-ember, #d96a3f);
+    box-shadow: 0 0 0 2px rgba(217, 106, 63, 0.22);
+  }
+
+  &.is-unlock {
+    border-color: var(--aota-teal, #34a9a1);
+    box-shadow: 0 0 0 2px rgba(52, 169, 161, 0.22);
+  }
+}
+
+/* Building selector header button inside a tech node. */
+.tech-node-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 4px;
+    border-radius: 0.45rem;
+  }
+}
+
+.tech-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(240, 196, 107, 0.28);
+  background: rgba(12, 15, 19, 0.85);
+}
+
+.tech-node-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.node-branch-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.node-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.94rem;
+  color: var(--aota-text, #f5ecd9);
+}
+
+/* Prerequisite link row and unit/upgrade sub-lists. */
+.node-prereqs,
+.node-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(111, 85, 52, 0.26);
+}
+
+.node-prereqs {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.node-sub-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.node-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.prereq-link,
+.node-unit-chip,
+.node-upgrade-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: 26px;
+  padding: 0.14rem 0.48rem;
+  border-radius: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+.prereq-link {
+  border: 1px solid rgba(217, 106, 63, 0.45);
+  background: rgba(217, 106, 63, 0.14);
+  color: #ffd3c2;
+}
+
+.node-unit-chip {
+  border: 1px solid rgba(52, 169, 161, 0.42);
+  background: rgba(52, 169, 161, 0.14);
+  color: #ccf7f3;
+
+  &.active {
+    background: rgba(240, 196, 107, 0.24);
+    border-color: var(--aota-gold, #f0c46b);
+    color: var(--aota-gold, #f0c46b);
+  }
+}
+
+.node-upgrade-chip {
+  border: 1px solid rgba(240, 196, 107, 0.34);
+  background: rgba(240, 196, 107, 0.1);
+  color: var(--aota-gold, #f0c46b);
+}
+
+.empty-state {
+  margin: 0;
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--aota-muted, #c8b89b);
+}
