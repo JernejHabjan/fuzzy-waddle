@@ -68,24 +68,6 @@
       "y": 17
     },
     {
-      "prefabId": "48af587a-4ba6-4d39-ac86-8cc7d0a2c9e6",
-      "id": "a3584268-6223-4eec-8e05-21e852306e25",
-      "unlock": ["x", "y"],
-      "label": "aiControllerDebugPanel",
-      "scope": "CLASS",
-      "x": 1276,
-      "y": 82
-    },
-    {
-      "prefabId": "2ea4981f-5143-494e-9789-96ca2a6116c7",
-      "id": "2fd93f0d-0a8d-4302-a234-8bc582396f20",
-      "unlock": ["x", "y"],
-      "label": "navigationDebugToggle",
-      "scope": "CLASS",
-      "x": 1276,
-      "y": 51
-    },
-    {
       "prefabId": "7dacf888-7495-4899-a649-366b6ff3bad5",
       "id": "9cd1458e-4240-4b34-adae-ab6d1ec08f1b",
       "unlock": ["x", "y"],

@@ -8,8 +8,6 @@ function createBaseContext(overrides: Partial<HudVisibilityContext> = {}): HudVi
     sceneWidth: 1600,
     actorInfoSmallScreenBreakpoint: 1200,
     minimapHideBreakpoint: 500,
-    isProduction: false,
-    enabledNavigationDebugToggle: true,
     isSinglePlayerSpeedSupported: true,
     isChatSupported: true,
     hasCampaignObjectives: true,
@@ -42,7 +40,6 @@ describe("resolveHudElementVisibility", () => {
     expect(result.elements.actorActions).toBe(true);
     expect(result.elements.actorInfo).toBe(true);
     expect(result.elements.campaignObjectives).toBe(true);
-    expect(result.elements.aiControllerDebugPanel).toBe(true);
     expect(result.suppressDynamicOverlays).toBe(false);
   });
 
@@ -59,7 +56,6 @@ describe("resolveHudElementVisibility", () => {
     expect(result.elements.groupContainer).toBe(false);
     expect(result.elements.idleWorkersButton).toBe(false);
     expect(result.elements.gameSpeedModifier).toBe(false);
-    expect(result.elements.aiControllerDebugPanel).toBe(false);
     expect(result.elements.minimap).toBe(true);
     expect(result.elements.flatViewButton).toBe(true);
     expect(result.elements.gameActions).toBe(true);
@@ -68,8 +64,7 @@ describe("resolveHudElementVisibility", () => {
   it("respects responsive breakpoints when unsuppressed", () => {
     const result = resolveHudElementVisibility(
       createBaseContext({
-        sceneWidth: 480,
-        isProduction: true
+        sceneWidth: 480
       })
     );
 
@@ -80,8 +75,6 @@ describe("resolveHudElementVisibility", () => {
     expect(result.elements.gameSpeedModifier).toBe(false);
     expect(result.elements.chatButton).toBe(false);
     expect(result.elements.flatViewButton).toBe(false);
-    expect(result.elements.aiControllerDebugPanel).toBe(false);
-    expect(result.elements.navigationDebugToggle).toBe(false);
     expect(result.elements.resources).toBe(true);
   });
 });

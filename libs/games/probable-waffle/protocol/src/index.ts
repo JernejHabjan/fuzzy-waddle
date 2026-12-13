@@ -43,4 +43,5 @@ export * from "./lib/probable-waffle/campaign-runtime";
 export * from "./lib/probable-waffle/deterministic-random";
 export * from "./lib/probable-waffle/status-effect";
 export * from "./lib/probable-waffle/spell";
+export * from "./lib/probable-waffle/debug-tools";
 export * from "./lib/transport-guards";
