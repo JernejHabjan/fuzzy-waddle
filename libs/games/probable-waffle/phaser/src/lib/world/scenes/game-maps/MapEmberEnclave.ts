@@ -7,6 +7,7 @@ import Phaser from "phaser";
 
 import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
+import EditorWeatherArea from "../editor-components/EditorWeatherArea";
 import EditorOwner from "../editor-components/EditorOwner";
 import BlockObsidianLava5 from "../../../prefabs/outside/nature/block_obsidian_lava/BlockObsidianLava5";
 import BushDownwardsLarge from "../../../prefabs/outside/foliage/bushes/BushDownwardsLarge";
@@ -58,6 +59,19 @@ export default class MapEmberEnclave extends GameProbableWaffleScene {
 
     // tilemap_level_1
     tilemap.createLayer("TileMap_level_1", ["tiles_2", "tiles"], 0, 0);
+
+    // volcanoWeatherArea
+    const volcanoWeatherArea = this.add.polygon(-1888, -144, "1920 0 3840 960 1920 1920 0 960", 15505498, 0.2);
+    volcanoWeatherArea.setOrigin(0, 0);
+    const volcanoWeatherAreaEditorWeatherArea = new EditorWeatherArea(volcanoWeatherArea);
+    volcanoWeatherAreaEditorWeatherArea.areaId = "volcano";
+    volcanoWeatherAreaEditorWeatherArea.weather = "ash";
+    volcanoWeatherAreaEditorWeatherArea.windowSeconds = 240;
+    volcanoWeatherAreaEditorWeatherArea.minimumDurationSeconds = 25;
+    volcanoWeatherAreaEditorWeatherArea.maximumDurationSeconds = 45;
+    volcanoWeatherAreaEditorWeatherArea.baselineWeather = "ash";
+    volcanoWeatherAreaEditorWeatherArea.baselineIntensity = 0.28;
+    volcanoWeatherAreaEditorWeatherArea.priority = 10;
 
     // spawn_2
     const spawn_2 = new Spawn(this, -176, 1264);

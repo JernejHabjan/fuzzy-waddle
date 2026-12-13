@@ -4,6 +4,8 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { applyTerrainSceneryOnPlacement } from "../../terrain-scenery-placement";
 import { BushRustleComponent } from "./components/bush-rustle.component";
 import { BushComponent } from "./components/bush.component";
 /* END-USER-IMPORTS */
@@ -16,12 +18,14 @@ export default class BushDry extends Phaser.GameObjects.Image {
     this.setOrigin(0.5, 0.75);
 
     /* START-USER-CTR-CODE */
+    applyTerrainSceneryOnPlacement(this, "foliage/bushes/bush_dry.png", "foliage/bushes/bush_dry_snow.png");
     new BushComponent(this, 0x666666);
     new BushRustleComponent(this);
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.BushDry;
 
   // Write your code here.
 

@@ -42,6 +42,7 @@ export enum WeaponType {
   "SandWormBite" = "SandWormBite",
   "SandWormShootAcid" = "SandWormShootAcid",
   CatapultRock = "CatapultRock",
+  HeavyCatapultRock = "HeavyCatapultRock",
   BallistaBolt = "BallistaBolt",
   CannonShot = "CannonShot"
 }

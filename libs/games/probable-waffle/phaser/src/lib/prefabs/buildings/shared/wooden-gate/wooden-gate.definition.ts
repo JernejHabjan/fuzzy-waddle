@@ -1,3 +1,5 @@
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { gateDestroyedSounds, gateSplinterSounds } from "../../../../sfx/siege-engine-sfx";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
@@ -40,6 +42,7 @@ export const woodenGateDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Damage]: gateSplinterSounds, [SoundType.Death]: gateDestroyedSounds } },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 450,
