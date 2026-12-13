@@ -18,7 +18,8 @@ import { OwnerComponent } from "../owner-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
 import { ContainableComponent } from "./containable-component";
-import { TrapComponent } from "./trap-component";
+import { TrapComponent, type TrapTriggeredEventPayload } from "./trap-component";
+import * as trapTileReplacement from "./trap-tile-replacement";
 import {
   isActorArmedGroundTrap,
   isActorConcealedFromPlayer,
@@ -119,7 +120,13 @@ function createMockActor(options: MockActorOptions) {
 describe("TrapComponent and concealment helpers", () => {
   afterEach(() => jest.restoreAllMocks());
 
-  function setupHarness(options?: { constructionFinished?: boolean; extendedDurationMs?: number; visible?: boolean }) {
+  function setupHarness(options?: {
+    constructionFinished?: boolean;
+    extendedDurationMs?: number;
+    visible?: boolean;
+    brokenTilesetName?: string;
+    brokenTileLocalId?: number;
+  }) {
     const scene = createMockScene();
     const ticks = new Subject<number>();
     const enemyCandidates: Phaser.GameObjects.GameObject[] = [];
@@ -155,7 +162,9 @@ describe("TrapComponent and concealment helpers", () => {
     const trap = new TrapComponent(trapMock.actor, {
       damage: 80,
       damageType: DamageType.Physical,
-      extendedDurationMs: options?.extendedDurationMs ?? 2500
+      extendedDurationMs: options?.extendedDurationMs ?? 2500,
+      brokenTilesetName: options?.brokenTilesetName,
+      brokenTileLocalId: options?.brokenTileLocalId
     });
     trapMock.components.set(TrapComponent, trap);
 
@@ -293,5 +302,40 @@ describe("TrapComponent and concealment helpers", () => {
     ticks.next(1);
     expect(trap.getState()).toBe("expired");
     expect(trapMock.destroyActorSilently).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces broken tile, emits TriggeredEvent before silent cleanup, and skips spear SFX when configured for ThinIcePiranhasTrap", () => {
+    const replaceSpy = jest.spyOn(trapTileReplacement, "replaceMapTileWithTilesetTile").mockReturnValue(true);
+    const { scene, ticks, enemyCandidates, tileByActor, playSpatialAudioSprite, trapMock, trap } = setupHarness({
+      extendedDurationMs: 0,
+      brokenTilesetName: "tiles_2",
+      brokenTileLocalId: 22
+    });
+    const eventsOrder: string[] = [];
+    let capturedPayload: TrapTriggeredEventPayload | undefined;
+    trapMock.actor.on(TrapComponent.TriggeredEvent, (payload: TrapTriggeredEventPayload) => {
+      capturedPayload = payload;
+      eventsOrder.push("triggered-event");
+    });
+    trapMock.destroyActorSilently.mockImplementation(() => {
+      eventsOrder.push("destroy-silently");
+    });
+
+    const groundEnemy = createMockActor({ id: "unit-ice", owner: 2, scene, isUnit: true });
+    tileByActor.set(groundEnemy.actor, [{ x: 5, y: 5 }]);
+    enemyCandidates.push(groundEnemy.actor);
+
+    ticks.next(1);
+
+    expect(trap.getState()).toBe("expired");
+    expect(replaceSpy).toHaveBeenCalledWith({}, { x: 5, y: 5 }, "tiles_2", 22);
+    expect(groundEnemy.takeDamage).toHaveBeenCalledWith(80, DamageType.Physical, trapMock.actor);
+    expect(playSpatialAudioSprite).not.toHaveBeenCalled();
+    expect(capturedPayload).toMatchObject({
+      tile: { x: 5, y: 5 },
+      tileReplaced: true,
+      damagedActorIds: ["unit-ice"]
+    });
+    expect(eventsOrder).toEqual(["triggered-event", "destroy-silently"]);
   });
 });
