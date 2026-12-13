@@ -18,6 +18,8 @@ import { Subscription } from "rxjs";
 import { OptionsService } from "../options/options.service";
 import { AchievementService } from "../../services/achievement/achievement.service";
 import { GameSaveService } from "../../services/game-save/game-save.service";
+import { environment } from "@fuzzy-waddle/environments/environment";
+import { DebugToolsPanelComponent } from "../debug-tools/debug-tools-panel.component";
 import type { Game, Types } from "phaser";
 import {
   clearMultiplayerBrowserTestHost,
@@ -27,11 +29,12 @@ import {
 
 @Component({
   templateUrl: "./probable-waffle-game.component.html",
-  imports: [GameContainerComponent],
+  imports: [GameContainerComponent, DebugToolsPanelComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: AngularHost.contentFlexFullHeight
 })
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
+  protected readonly showDebugTools = !environment.production;
   protected gameConfig?: Types.Core.GameConfig;
   protected gameData?: BaseGameData<
     ProbableWaffleCommunicatorService,

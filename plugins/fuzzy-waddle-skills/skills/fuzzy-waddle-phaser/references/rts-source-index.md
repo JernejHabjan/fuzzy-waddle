@@ -25,7 +25,7 @@ All paths in the following table are relative to libs/games/probable-waffle/phas
 | Tactical squads, combat estimates and support       | player/ai-controller/observation/catalog/ai-observation-combat-profile.ts ; player/ai-controller/player-ai-controller.ts                                  |
 | Adaptive counters, research and archetype rationale | player/ai-controller/observation/ai-observation-context.ts ; player/ai-controller/player-ai-controller.ts                                         |
 | AI decision history and read-only debugging       | player/ai-controller/player-ai-controller.ts ; prefabs/gui/debug/ai-controller/                                                                                      |
-| In-game AI panel                                    | prefabs/gui/debug/ai-controller/AiControllerDebugPanel.ts                                                                                       |
+| In-game AI panel                                    | world/services/debug/debug-tools-ai-inspector.ts                                                                                                |
 
 Cross-library paths (repository-relative):
 

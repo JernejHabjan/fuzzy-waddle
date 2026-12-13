@@ -151,6 +151,13 @@ export class CampaignMissionDirector {
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
   }
 
+  /** Marks campaign reward eligibility as invalidated when a development debug cheat mutates mission state. */
+  invalidateRewardsForDebug(reason: string): void {
+    if (environment.production) return;
+    this.runtime.invalidateRewardIntegrity(reason);
+    this.syncGameState();
+  }
+
   /** Documents the start after actor indexing member and its declared contract at this boundary. */
   startAfterActorIndexing(): void {
     if (this.started) return;
