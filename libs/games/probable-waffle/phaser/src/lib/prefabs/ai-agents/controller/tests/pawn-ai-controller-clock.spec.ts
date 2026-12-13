@@ -10,16 +10,21 @@ import { getActorComponent } from "../../../../data/actor-component";
 import { DebuggingService } from "../../../../world/services/DebuggingService";
 import { SimulationPauseReason, SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { HealthComponent } from "../../../../entity/components/combat/components/health-component";
+import { OrderData } from "../../../../ai/OrderData";
+import { OrderType } from "../../../../ai/order-type";
 
 jest.mock("../../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
 jest.mock("../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../behaviors/player-pawn-ai-controller.mdsl.ts", () => ({
   __esModule: true,
-  PlayerPawnAiControllerMdsl: "root { sequence { wait [250] action [Succeed] } }"
+  PlayerPawnAiControllerMdsl: "root { sequence { wait [250] action [Succeed] } }",
+  get PlayerPawnIdleMdsl(): string {
+    return this.PlayerPawnAiControllerMdsl;
+  }
 }));
 
 /** The test-owned module accepts authored trees; production composes its shared native branches. */
-const treeDefinition: { readonly PlayerPawnAiControllerMdsl: string } = definition;
+const treeDefinition: { readonly PlayerPawnAiControllerMdsl: string; readonly PlayerPawnIdleMdsl: string } = definition;
 
 /** Real controller, tick service, native GameObject and installed tree; authored MDSL isolates WAIT timing. */
 function fixture(stepInterval?: number, fallback = false) {
@@ -137,6 +142,22 @@ describe("PawnAiController simulation WAIT clock", () => {
       "root { sequence { wait [5] action [Succeed] } }"
     );
     const f = fixture();
+    f.advance(2);
+    expect(f.completed).toHaveBeenCalledTimes(1);
+  });
+
+  it("finishes a running idle action before stepping a queued order", () => {
+    jest.replaceProperty(treeDefinition, "PlayerPawnAiControllerMdsl", "root { action [Succeed] }");
+    jest.spyOn(treeDefinition, "PlayerPawnIdleMdsl", "get").mockReturnValue("root { action [Fail] }");
+    const idle = jest.spyOn(PlayerPawnAiControllerAgent.prototype, "Fail").mockReturnValue(State.RUNNING);
+    const f = fixture();
+    f.advance(2);
+    expect(idle).toHaveBeenCalledTimes(1);
+    f.controller.blackboard.addOrder(new OrderData(OrderType.Stop, {}));
+    idle.mockReturnValue(State.SUCCEEDED);
+    f.advance(2);
+    expect(idle).toHaveBeenCalledTimes(2);
+    expect(f.completed).not.toHaveBeenCalled();
     f.advance(2);
     expect(f.completed).toHaveBeenCalledTimes(1);
   });
