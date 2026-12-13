@@ -23,7 +23,7 @@ import { getActorComponent } from "../../../data/actor-component";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
 import { isGameObjectActiveInActiveScene, onObjectReady } from "../../../data/game-object-helper";
 import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../../library/tile-under-object";
-import { registerDynamicFootprintComponent } from "../../../library/dynamic-footprint-registry";
+import { ActorFootprintChangedEvent, registerDynamicFootprintComponent } from "../../../library/dynamic-footprint-registry";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
@@ -70,6 +70,7 @@ export class GateComponent {
   setOrientation(orientation: GateOrientation): void {
     if (this.machine.getOrientation() === orientation) return;
     this.machine.setOrientation(orientation);
+    this.gameObject.emit(ActorFootprintChangedEvent, this.gameObject);
     this.gameObject.emit(GateComponent.StateChangedEvent, this.getData());
     if (this.initialized) {
       this.emitNavigationUpdate();
@@ -128,7 +129,11 @@ export class GateComponent {
   }
 
   setData(data: Partial<GateComponentData>): void {
+    const previousOrientation = this.machine.getOrientation();
     this.machine.setData(data);
+    if (this.machine.getOrientation() !== previousOrientation) {
+      this.gameObject.emit(ActorFootprintChangedEvent, this.gameObject);
+    }
     this.gameObject.emit(GateComponent.StateChangedEvent, this.getData());
     if (this.initialized) {
       this.emitNavigationUpdate();
@@ -220,7 +225,7 @@ export class GateComponent {
     const gateTeam = teamByPlayer.get(gateOwner);
 
     const radiusSq = this.gateDefinition.detectRadiusTiles * this.gateDefinition.detectRadiusTiles;
-    const enemies = actorIndex.getEnemyCandidates(this.gameObject);
+    const enemies = actorIndex.getEnemyCandidates(this.gameObject, this.gateDefinition.detectRadiusTiles);
     for (const enemy of enemies) {
       if (!enemy.active) continue;
       // Ignore static buildings; only mobile actors approaching the gate trigger auto-close.

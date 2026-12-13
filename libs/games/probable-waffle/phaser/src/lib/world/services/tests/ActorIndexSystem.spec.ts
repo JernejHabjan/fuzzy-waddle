@@ -8,6 +8,9 @@ import { RepresentableComponent } from "../../../entity/components/representable
 import { VisionComponent } from "../../../entity/components/vision-component";
 import { ActorIndexSystem } from "../ActorIndexSystem";
 import { NavigationService } from "../navigation.service";
+import { TilemapComponent } from "../../tilemap/tilemap.component";
+import * as tileUnderObject from "../../../library/tile-under-object";
+import { ActorFootprintChangedEvent } from "../../../library/dynamic-footprint-registry";
 
 describe("ActorIndexSystem ownership conversion", () => {
   it("moves the actor between owner indexes and emits deterministic conversion context", () => {
@@ -110,6 +113,68 @@ describe("ActorIndexSystem ownership conversion", () => {
     mobile.x = 3;
     mobile.emit(RepresentableComponent.LogicalPositionChangedEvent, mobile);
     expect(vision.getVisibleEnemies()).toEqual([plain, mobile]);
+  });
+
+  it("reuses multi-tile occupancy and refreshes it on movement, components, and destruction", () => {
+    Phaser.GameObjects.Events = { DESTROY: "destroy" } as typeof Phaser.GameObjects.Events;
+    const services: unknown[] = [];
+    const tilemap = Object.assign(Object.create(TilemapComponent.prototype), { tilemap: {} });
+    const scene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
+      events: { once: jest.fn() },
+      baseGameData: { communicator: {} },
+      scene: { scene: {}, isActive: () => true },
+      getSceneGameData: () => ({ services, components: [tilemap] })
+    }) as ProbableWaffleScene;
+    const index = new ActorIndexSystem(scene);
+    services.push(index);
+
+    const makeActor = (id: string, tracked: boolean) => {
+      const components: ActorData["components"] = new Map([[IdComponent, { id }]]);
+      if (tracked) components.set(RepresentableComponent, {});
+      const data = new ActorData(components, new Map());
+      const actor = Object.assign(new Phaser.Events.EventEmitter(), {
+        scene,
+        name: ObjectNames.TivaraWorker,
+        active: true,
+        x: 1,
+        width: tracked ? 2 : 1,
+        getData: (key: string) => (key === ActorDataKey ? data : undefined)
+      });
+      index.registerActor(actor as unknown as Phaser.GameObjects.GameObject);
+      return actor;
+    };
+    const tracked = makeActor("tracked", true);
+    const plain = makeActor("plain", false);
+    const read = jest.spyOn(tileUnderObject, "getTileCoordsUnderObject").mockImplementation((_map, actor) => {
+      const { x, width } = actor as unknown as { x: number; width: number };
+      return Array.from({ length: width }, (_, offset) => ({ x: x + offset, y: 1 }));
+    });
+    const at = (...xs: number[]) =>
+      index.getActiveActorsAtTiles(
+        xs.map((x) => ({ x, y: 1 })),
+        () => true
+      );
+    try {
+      expect(at(1, 2)).toEqual(new Set([tracked, plain]));
+      expect(at(2)).toEqual(new Set([tracked]));
+      expect(read.mock.calls.filter(([, actor]) => actor === (tracked as unknown))).toHaveLength(1);
+
+      tracked.x = 5;
+      tracked.emit(RepresentableComponent.LogicalPositionChangedEvent, tracked);
+      plain.x = 2;
+      expect(at(1, 2)).toEqual(new Set([plain]));
+      expect(at(6)).toEqual(new Set([tracked]));
+      tracked.width = 1;
+      tracked.emit(ActorDataChangedEvent);
+      expect(at(6)).toEqual(new Set());
+      tracked.width = 3;
+      tracked.emit(ActorFootprintChangedEvent, tracked);
+      expect(at(7)).toEqual(new Set([tracked]));
+      tracked.emit(Phaser.GameObjects.Events.DESTROY);
+      expect(at(5)).toEqual(new Set());
+    } finally {
+      read.mockRestore();
+    }
   });
 
   it("emits actorMoved only on tile crossings and emits component/appearance hooks for indexed actors", () => {

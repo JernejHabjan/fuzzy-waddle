@@ -7,6 +7,8 @@ import type { NavigationHeightGraph } from "./navigation-height-graph";
 /** Owns native ground EasyStar queries and a one-second cache whose routes are isolated from movement consumers. */
 export class GroundNavigationPathfinder {
   private readonly easyStar = new EasyStar();
+  private grid: number[][] = [];
+  private blockerEngine?: EasyStar;
   // Movement consumes paths with shift(); cached routes must retain their original tiles for later range probes.
   private readonly pathCache = new Map<
     string,
@@ -99,23 +101,71 @@ export class GroundNavigationPathfinder {
     navigationGrid: number[][],
     useHeightGraphDirections: boolean
   ): Promise<Vector2Simple[] | null> {
-    const query = this.provenance.query("ground_overlay", fromTileXY, toTileXY, "bypass", null);
-    const easyStar = new EasyStar();
-    easyStar.enableSync();
-    easyStar.setGrid(navigationGrid);
-    easyStar.setAcceptableTiles([0]);
-    easyStar.enableDiagonals();
+    const easyStar = this.createOverlayEngine(navigationGrid);
     if (useHeightGraphDirections) {
       // Reapply static directed height edges against this temporary grid so
       // dynamic blockers cannot re-enable invalid wall/stairs transitions.
       this.heightGraph.configureOverlay(easyStar, navigationGrid);
     }
+    return this.runOverlayQuery(easyStar, fromTileXY, toTileXY);
+  }
+
+  /** Reuses the current topology while applying live blockers for a single synchronous search. */
+  findPathWithBlockers(
+    from: Vector2Simple,
+    to: Vector2Simple,
+    blockedKeys: ReadonlySet<string>
+  ): Promise<Vector2Simple[] | null> {
+    if (this.grid[from.y]?.[from.x] !== 0) {
+      // EasyStar can start on a blocked tile. Keep the original direction filtering for that edge case.
+      const overlay = this.grid.map((row, y) => row.map((tile, x) => (blockedKeys.has(`${x},${y}`) ? 1 : tile)));
+      return this.findPathWithGrid(from, to, overlay, true);
+    }
+
+    if (!this.blockerEngine) {
+      const engine = this.createOverlayEngine(this.grid);
+      this.heightGraph.configureOverlay(engine, this.grid);
+      this.blockerEngine = engine;
+    }
+    // From an open start no visited node can be an avoided tile, so static directional conditions
+    // and a per-request avoid list admit the same edges as filtering directions against the overlay.
+    return this.runOverlayQuery(this.blockerEngine, from, to, blockedKeys);
+  }
+
+  private createOverlayEngine(grid: number[][]): EasyStar {
+    const engine = new EasyStar();
+    engine.enableSync();
+    engine.setGrid(grid);
+    engine.setAcceptableTiles([0]);
+    engine.enableDiagonals();
+    return engine;
+  }
+
+  private runOverlayQuery(
+    easyStar: EasyStar,
+    from: Vector2Simple,
+    to: Vector2Simple,
+    blockedKeys?: ReadonlySet<string>
+  ): Promise<Vector2Simple[] | null> {
+    const query = this.provenance.query("ground_overlay", from, to, "bypass", null);
     return new Promise((resolve) => {
-      easyStar.findPath(fromTileXY.x, fromTileXY.y, toTileXY.x, toTileXY.y, (path) => {
-        this.provenance.completed(query);
-        resolve(!path ? null : path.length === 0 ? [] : path);
-      });
-      easyStar.calculate();
+      try {
+        for (const key of blockedKeys ?? []) {
+          const separator = key.indexOf(",");
+          easyStar.avoidAdditionalPoint(Number(key.slice(0, separator)), Number(key.slice(separator + 1)));
+        }
+        easyStar.findPath(from.x, from.y, to.x, to.y, (path) => {
+          this.provenance.completed(query);
+          resolve(path ?? null);
+        });
+        easyStar.calculate();
+      } catch (error) {
+        // A failed native search can leave pending work in the engine's queue.
+        if (blockedKeys && this.blockerEngine === easyStar) this.blockerEngine = undefined;
+        throw error;
+      } finally {
+        if (blockedKeys) easyStar.stopAvoidingAllAdditionalPoints();
+      }
     });
   }
 
@@ -129,6 +179,8 @@ export class GroundNavigationPathfinder {
 
   /** Configures the already-built grid and graph; the scene owner clears caches after the complete setup. */
   setup(grid: number[][]) {
+    this.grid = grid;
+    this.blockerEngine = undefined;
     this.easyStar.setGrid(grid);
     this.easyStar.setAcceptableTiles([0]);
     this.easyStar.enableDiagonals();

@@ -3,6 +3,7 @@ import { BOTTOM, RIGHT, js as EasyStar } from "easystarjs";
 import { NavigablePathDirection } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-path-direction";
 import { HeightNavigationGraphBuilder, type HeightNavigationGraph } from "../height-navigation-graph-builder";
 import { NavigationHeightGraph } from "../navigation-height-graph";
+import { GroundNavigationPathfinder } from "../ground-navigation-pathfinder";
 
 /** Synthetic directed graph exercises mirroring/traversal; actual map construction remains separate evidence. */
 function fixture() {
@@ -57,5 +58,38 @@ describe("native directed graph ownership", () => {
     expect(f.graph.edgesByTileKey.get("0,0")).toHaveLength(2);
     expect(f.grid).toEqual([[0, 0], [0]]);
     expect(f.height.directionalConditions.size).toBe(0);
+  });
+
+  it("matches the painted grid while clearing blockers between back-to-back native searches", async () => {
+    const f = fixture();
+    const paths = new GroundNavigationPathfinder(f.height, false, () => undefined);
+    const rebuild = (grid: number[][]) => {
+      f.height.build(grid);
+      paths.setup(grid);
+    };
+    // At (0,0) the mocked graph admits arrivals from the right and below.
+    const from = f.right;
+    const to = f.down;
+    f.graph.edgesByTileKey.set("0,1", [
+      { from: to, to: f.start, direction: NavigablePathDirection.Top, enterHeight: 64, exitHeight: 0 }
+    ]);
+    const grid = [
+      [0, 0],
+      [0, 1]
+    ];
+    rebuild(grid);
+    const expected = await paths.findPathWithGrid(from, to, grid, true);
+    expect(expected).toEqual([from, f.start, to]);
+
+    const blocked = paths.findPathWithBlockers(from, to, new Set(["0,0"]));
+    const unblocked = paths.findPathWithBlockers(from, to, new Set());
+    await expect(blocked).resolves.toBeNull();
+    await expect(unblocked).resolves.toEqual(expected);
+
+    rebuild([
+      [1, 0],
+      [0, 1]
+    ]);
+    await expect(paths.findPathWithBlockers(from, to, new Set())).resolves.toBeNull();
   });
 });
