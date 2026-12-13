@@ -8,7 +8,7 @@ import { ActorIndexSystem } from "../world/services/ActorIndexSystem";
 import { SimulationTickService } from "../world/services/simulation-tick.service";
 import type { Subscription } from "rxjs";
 import type { PatrolOrderState } from "./patrol-order-state";
-import type { GameCommandExecution } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ResourceType, type GameCommandExecution } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 
 export class OrderData {
@@ -20,6 +20,8 @@ export class OrderData {
       /** Selection for a queued air formation, resolved only when this order becomes active. */
       pendingAirFormationActorIds?: readonly ActorId[];
       targetGameObjectId?: string;
+      /** Gather target retained while the order's active target is a drop-off building. */
+      gatherResume?: { sourceId?: ActorId; resourceType: ResourceType };
       patrol?: PatrolOrderState;
       /** Tile where the current AI pursuit target was first acquired. */
       pursuitTargetOrigin?: Vector3Simple;
@@ -43,6 +45,7 @@ export class OrderData {
         targetGameObjectId: order.data.targetGameObject
           ? getActorComponent(order.data.targetGameObject, IdComponent)?.id
           : order.data.targetGameObjectId,
+        ...(order.data.gatherResume ? { gatherResume: { ...order.data.gatherResume } } : {}),
         ...(order.data.pursuitTargetOrigin ? { pursuitTargetOrigin: { ...order.data.pursuitTargetOrigin } } : {}),
         ...(order.data.pursuitReleasedTargetActorId
           ? { pursuitReleasedTargetActorId: order.data.pursuitReleasedTargetActorId }
@@ -54,20 +57,7 @@ export class OrderData {
 
   static mapFromRecordToOrderDataClass(record: Record<string, any>, scene: Phaser.Scene): OrderData {
     const orderType = record.orderType as OrderType;
-    const data: {
-      targetGameObject?: Phaser.GameObjects.GameObject;
-      targetTileLocation?: Vector3Simple;
-      pendingAirFormationActorIds?: readonly ActorId[];
-      targetGameObjectId?: string;
-      patrol?: PatrolOrderState;
-      pursuitTargetOrigin?: Vector3Simple;
-      pursuitReleasedTargetActorId?: string;
-      commandContext?: {
-        execution: GameCommandExecution;
-        playerNumber: PlayerNumber;
-        actorIds: readonly ActorId[];
-      };
-    } = {};
+    const data: OrderData["data"] = {};
     if (orderType === OrderType.Patrol && record.data?.patrol) data.patrol = structuredClone(record.data.patrol);
     if (record.data?.targetTileLocation) {
       data.targetTileLocation = record.data.targetTileLocation as Vector3Simple;
@@ -85,6 +75,13 @@ export class OrderData {
       data.targetGameObjectId = targetGameObjectId;
       // Fixes desync from wall-clock restore ordering by resolving actor references on simulation ticks.
       OrderData.resolveTargetGameObjectDeterministic(scene, data, targetGameObjectId);
+    }
+    const gatherResume = record.data?.gatherResume;
+    if (orderType === OrderType.ReturnResources && Object.values(ResourceType).includes(gatherResume?.resourceType)) {
+      data.gatherResume = {
+        resourceType: gatherResume.resourceType,
+        ...(typeof gatherResume.sourceId === "string" ? { sourceId: gatherResume.sourceId } : {})
+      };
     }
     if (record.data?.pursuitTargetOrigin) {
       data.pursuitTargetOrigin = record.data.pursuitTargetOrigin as Vector3Simple;

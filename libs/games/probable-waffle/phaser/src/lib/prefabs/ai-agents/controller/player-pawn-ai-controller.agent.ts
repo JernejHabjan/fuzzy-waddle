@@ -269,8 +269,8 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.resources.HasHarvestComponent();
   }
 
-  GatherCapacityFull(): boolean {
-    return this.resources.GatherCapacityFull();
+  NeedsGatherDropOff(): boolean {
+    return this.resources.NeedsGatherDropOff();
   }
 
   HasCarriedResources(): boolean {

@@ -67,7 +67,7 @@ export interface IPlayerPawnControllerAgent {
   AnyHighValueResourceVisible(): boolean;
   GatherHighValueResource(): State;
   HasHarvestComponent(): boolean;
-  GatherCapacityFull(): boolean;
+  NeedsGatherDropOff(): boolean;
   /** Cargo presence is independent of current pack capacity, particularly after restore or balance changes. */
   HasCarriedResources(): boolean;
 

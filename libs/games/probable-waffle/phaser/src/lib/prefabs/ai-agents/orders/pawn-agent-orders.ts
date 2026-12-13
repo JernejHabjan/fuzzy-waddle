@@ -20,6 +20,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { classifyPlayerPawnOrderTerminalOutcome } from "./player-pawn-order-terminal-outcome";
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 
 /** Owns native queue selection, stop cleanup and terminal reporting. No state is copied from the shared blackboard.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -73,8 +74,11 @@ export class PawnAgentOrders {
           getActorComponent(target, ContainerComponent)?.cancelBoardingRequest(this.gameObject);
         }
       }
-      // Unassign from any farm being tended
-      const tendableTarget = currentOrder.data.targetGameObject;
+      // The order points at the drain during delivery, but may still own a tender slot at the field.
+      const gatherSourceId = currentOrder.data.gatherResume?.sourceId;
+      const tendableTarget = gatherSourceId
+        ? getSceneService(this.gameObject.scene, ActorIndexSystem)?.getActorById(gatherSourceId)
+        : currentOrder.data.targetGameObject;
       if (tendableTarget) {
         getActorComponent(tendableTarget, TendableComponent)?.unassignTender(this.gameObject);
       }
