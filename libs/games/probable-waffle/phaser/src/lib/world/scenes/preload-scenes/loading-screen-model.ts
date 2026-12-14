@@ -195,7 +195,7 @@ function buildPlayerCards(
       colorHex: color.hex,
       colorCss: color.css,
       avatarSeed,
-      avatarTextureKey: `loading-avatar-p${playerNumber}`,
+      avatarTextureKey: `loading-avatar-${encodeURIComponent(avatarSeed)}`,
       readyKey
     });
   }

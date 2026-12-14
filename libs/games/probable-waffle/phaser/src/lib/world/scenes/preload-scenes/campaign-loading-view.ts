@@ -149,10 +149,12 @@ export class CampaignLoadingView {
     const headerY = Math.max(24, Math.round(height * 0.06));
 
     this.badgeText.setPosition(startX, headerY);
+    this.titleText.setWordWrapWidth(contentWidth, true);
     this.titleText.setPosition(startX, headerY + 20);
-    this.subtitleText.setPosition(startX, headerY + 66);
+    this.subtitleText.setWordWrapWidth(contentWidth, true);
+    this.subtitleText.setPosition(startX, this.titleText.y + this.titleText.height + 6);
 
-    const bodyTop = headerY + 104;
+    const bodyTop = Math.max(headerY + 104, this.subtitleText.y + this.subtitleText.height + 16);
     const footerReserved = 108;
     const bodyHeight = Math.max(220, height - bodyTop - footerReserved);
     const gap = 24;
@@ -181,13 +183,30 @@ export class CampaignLoadingView {
     this.briefingBodyText.setPosition(rightX + pad, bodyTop + pad + 26);
 
     let cursorY = this.briefingBodyText.y + this.briefingBodyText.height + 24;
+    const panelBottom = bodyTop + bodyHeight - pad;
     if (this.objectivesHeaderText) {
-      this.objectivesHeaderText.setPosition(rightX + pad, cursorY);
-      cursorY += 24;
+      if (cursorY + 24 > panelBottom) {
+        this.briefingBodyText.setFontSize(15);
+        cursorY = this.briefingBodyText.y + this.briefingBodyText.height + 16;
+      } else {
+        this.briefingBodyText.setFontSize(18);
+      }
+
+      const showObjectives = cursorY + 20 <= panelBottom;
+      this.objectivesHeaderText.setVisible(showObjectives);
+      if (showObjectives) {
+        this.objectivesHeaderText.setPosition(rightX + pad, cursorY);
+        cursorY += 24;
+      }
       for (const objectiveText of this.objectiveTexts) {
         objectiveText.setWordWrapWidth(textWrapWidth, true);
-        objectiveText.setPosition(rightX + pad, cursorY);
-        cursorY += objectiveText.height + 8;
+        if (showObjectives && cursorY + objectiveText.height <= panelBottom) {
+          objectiveText.setVisible(true);
+          objectiveText.setPosition(rightX + pad, cursorY);
+          cursorY += objectiveText.height + 8;
+        } else {
+          objectiveText.setVisible(false);
+        }
       }
     }
 
@@ -211,6 +230,10 @@ export class CampaignLoadingView {
     this.continueBg.lineStyle(2, 0xfbbf24, 0.95);
     this.continueBg.strokeRoundedRect(-buttonWidth / 2, -buttonHeight / 2, buttonWidth, buttonHeight, 8);
     this.continueHitZone.setSize(buttonWidth, buttonHeight);
+    const hitArea = this.continueHitZone.input?.hitArea;
+    if (hitArea instanceof Phaser.Geom.Rectangle) {
+      hitArea.setSize(buttonWidth, buttonHeight);
+    }
   }
 
   /** Disposes all display objects and tweens owned by this view. */

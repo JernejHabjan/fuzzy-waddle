@@ -151,7 +151,7 @@ describe("loading-screen-model", () => {
     expect(p1?.factionName).toBe("Tivara");
     expect(p1?.playerPosition).toBe(0);
     expect(p1?.readyKey).toBe("user:user-alpha");
-    expect(p1?.avatarTextureKey).toBe("loading-avatar-p1");
+    expect(p1?.avatarTextureKey).toBe("loading-avatar-user-alpha");
 
     expect(p2?.displayName).toBe("AI (Hard)");
     expect(p2?.factionName).toBe("Skaduwee");

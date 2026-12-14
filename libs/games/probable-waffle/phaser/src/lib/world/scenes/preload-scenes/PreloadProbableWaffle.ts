@@ -64,10 +64,16 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
   private readonly loadingSubscriptions: Subscription[] = [];
   private hasStartedMapScene = false;
   private awaitingCampaignContinue = false;
+  private isWaitingForPeers = false;
+  private isStartingMatch = false;
+  private launchedMapSceneKey?: string;
 
   override preload() {
     this.hasStartedMapScene = false;
     this.awaitingCampaignContinue = false;
+    this.isWaitingForPeers = false;
+    this.isStartingMatch = false;
+    this.launchedMapSceneKey = undefined;
 
     const mapInfo = this.mapInfo;
     if (!mapInfo?.loader) {
@@ -92,6 +98,10 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanupLoadingScreen, this);
     this.loadingSubscriptions.push(this.onResize.subscribe(() => this.center()));
     this.load.on(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
+
+    if (this.loadingModel.isNetworkedMultiplayer) {
+      this.subscribeToPeerReadiness();
+    }
 
     this.center();
 
@@ -155,9 +165,33 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.startMapScene();
   }
 
+  private subscribeToPeerReadiness(): void {
+    const communicator = getCommunicator(this);
+    if (!communicator.playerChanged) {
+      return;
+    }
+    this.loadingSubscriptions.push(
+      communicator.playerChanged.on.subscribe((event) => {
+        if (event.property !== ReadyBarrier.READY_PROPERTY) return;
+        const key = event.emitterUserId
+          ? `user:${event.emitterUserId}`
+          : event.data.playerNumber !== undefined
+            ? `player:${event.data.playerNumber}`
+            : null;
+        if (!key) return;
+        this.matchView?.setPlayerReady(key);
+        if (this.isWaitingForPeers) {
+          this.updateMultiplayerWaitingLabel();
+        }
+      })
+    );
+  }
+
   private enterMultiplayerSyncWait(): void {
+    const communicator = getCommunicator(this);
     const currentSessionState = this.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState;
     if (
+      !communicator.gameInstanceMetadataChanged ||
       currentSessionState === GameSessionState.InProgress ||
       currentSessionState === GameSessionState.ToScoreScreen ||
       currentSessionState === GameSessionState.Stopped
@@ -166,49 +200,39 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
       return;
     }
 
+    this.isWaitingForPeers = true;
+    this.isStartingMatch = currentSessionState === GameSessionState.StartingTheGame;
+
     const localReadyKey = this.getLocalReadyKey();
     if (localReadyKey) {
       this.matchView?.setPlayerReady(localReadyKey);
     }
     this.updateMultiplayerWaitingLabel();
 
-    const communicator = getCommunicator(this);
-    if (communicator.playerChanged) {
-      this.loadingSubscriptions.push(
-        communicator.playerChanged.on.subscribe((event) => {
-          if (event.property !== ReadyBarrier.READY_PROPERTY) return;
-          const key = event.emitterUserId
-            ? `user:${event.emitterUserId}`
-            : event.data.playerNumber !== undefined
-              ? `player:${event.data.playerNumber}`
-              : null;
-          if (!key) return;
-          this.matchView?.setPlayerReady(key);
+    this.loadingSubscriptions.push(
+      communicator.gameInstanceMetadataChanged.on.subscribe((event) => {
+        if (event.property !== "sessionState") return;
+        if (event.data.sessionState === GameSessionState.StartingTheGame) {
+          this.isStartingMatch = true;
           this.updateMultiplayerWaitingLabel();
-        })
-      );
-    }
-
-    if (communicator.gameInstanceMetadataChanged) {
-      this.loadingSubscriptions.push(
-        communicator.gameInstanceMetadataChanged.on.subscribe((event) => {
-          if (event.property !== "sessionState") return;
-          if (
-            event.data.sessionState === GameSessionState.InProgress ||
-            event.data.sessionState === GameSessionState.ToScoreScreen ||
-            event.data.sessionState === GameSessionState.Stopped
-          ) {
-            this.scene.stop();
-          }
-        })
-      );
-    }
+          return;
+        }
+        if (
+          event.data.sessionState === GameSessionState.InProgress ||
+          event.data.sessionState === GameSessionState.ToScoreScreen ||
+          event.data.sessionState === GameSessionState.Stopped
+        ) {
+          this.scene.stop();
+        }
+      })
+    );
 
     // Launch the map scene behind PreloadProbableWaffle so ReadyBarrier runs while the loading screen stays visible.
     this.hasStartedMapScene = true;
-    const mapScene = this.scene.get(this.mapInfo.loader.mapSceneKey);
+    this.launchedMapSceneKey = this.mapInfo.loader.mapSceneKey;
+    const mapScene = this.scene.get(this.launchedMapSceneKey);
     mapScene?.events.once(Phaser.Scenes.Events.CREATE, this.keepOnTop, this);
-    this.scene.launch(this.mapInfo.loader.mapSceneKey);
+    this.scene.launch(this.launchedMapSceneKey);
     this.keepOnTop();
   }
 
@@ -220,7 +244,8 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     if (!this.matchView) return;
     const ready = this.matchView.readyHumanCount;
     const total = this.matchView.totalHumanCount;
-    const label = total > 1 ? `Waiting for players (${ready}/${total})...` : "Starting match...";
+    const label =
+      this.isStartingMatch || total <= 1 ? "Starting match..." : `Waiting for players (${ready}/${total})...`;
     this.loadingText.setText(label);
     this.loadingText.x = Math.round(this.cameras.main.width / 2 - this.loadingText.width / 2);
   }
@@ -249,9 +274,11 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
 
   private cleanupLoadingScreen(): void {
     this.awaitingCampaignContinue = false;
-    const mapSceneKey = this.mapInfo?.loader?.mapSceneKey;
-    if (mapSceneKey) {
-      this.scene.get(mapSceneKey)?.events.off(Phaser.Scenes.Events.CREATE, this.keepOnTop, this);
+    this.isWaitingForPeers = false;
+    this.isStartingMatch = false;
+    if (this.launchedMapSceneKey) {
+      this.scene.get(this.launchedMapSceneKey)?.events.off(Phaser.Scenes.Events.CREATE, this.keepOnTop, this);
+      this.launchedMapSceneKey = undefined;
     }
     this.load.off(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
     this.input.keyboard?.off("keydown-SPACE", this.handleContinuePressed, this);

@@ -20,6 +20,7 @@ interface PlayerRowRenderNodes {
  * projected player start positions, and player cards (name, avatar, faction, color, ready state).
  */
 export class MatchLoadingView {
+  private readonly inputBlocker: Phaser.GameObjects.Zone;
   private readonly backdrop: Phaser.GameObjects.Graphics;
   private readonly panelGraphics: Phaser.GameObjects.Graphics;
   private readonly mapPreview: LoadingMapPreview;
@@ -35,6 +36,7 @@ export class MatchLoadingView {
     private readonly scene: Phaser.Scene,
     private readonly model: LoadingScreenModel
   ) {
+    this.inputBlocker = scene.add.zone(0, 0, 1, 1).setOrigin(0, 0).setInteractive();
     this.backdrop = scene.add.graphics();
     this.panelGraphics = scene.add.graphics();
     this.mapPreview = new LoadingMapPreview(scene, model, true);
@@ -100,6 +102,13 @@ export class MatchLoadingView {
 
   /** Positions panels, map preview, and player roster for the current viewport size. */
   layout(width: number, height: number): void {
+    this.inputBlocker.setPosition(0, 0);
+    this.inputBlocker.setSize(width, height);
+    const hitArea = this.inputBlocker.input?.hitArea;
+    if (hitArea instanceof Phaser.Geom.Rectangle) {
+      hitArea.setSize(width, height);
+    }
+
     this.backdrop.clear();
     this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x131c2e, 0x131c2e, 1);
     this.backdrop.fillRect(0, 0, width, height);
@@ -139,11 +148,9 @@ export class MatchLoadingView {
     const listTop = bodyTop + rosterPad + 24;
     const availableListHeight = Math.max(80, bodyHeight - rosterPad * 2 - 24);
     const rowCount = Math.max(1, this.playerRows.length);
-    const rowGap = 8;
-    const rowHeight = Math.max(
-      46,
-      Math.min(64, Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount))
-    );
+    const rowGap = rowCount > 6 ? 4 : 8;
+    const fittedHeight = Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount);
+    const rowHeight = Math.max(32, Math.min(64, fittedHeight));
     const rowWidth = rightWidth - rosterPad * 2;
 
     this.playerRows.forEach((row, index) => {
@@ -253,7 +260,7 @@ export class MatchLoadingView {
     row.bg.fillRoundedRect(0, 0, 6, height, { tl: 8, bl: 8, tr: 0, br: 0 });
 
     // Avatar frame
-    const avatarSize = Math.min(38, height - 12);
+    const avatarSize = Math.max(22, Math.min(38, height - 10));
     const avatarCenterX = 14 + avatarSize / 2;
     const avatarCenterY = height / 2;
     row.bg.fillStyle(0x0f172a, 1);
@@ -268,16 +275,37 @@ export class MatchLoadingView {
       row.avatarInitials.setPosition(avatarCenterX, avatarCenterY);
     }
 
+    const compact = height < 44;
     const textX = 14 + avatarSize + 12;
-    row.nameText.setPosition(textX, Math.max(6, Math.round(height * 0.16)));
-    row.metaText.setPosition(textX, Math.round(height * 0.56));
-
     const rightEdge = width - 14;
+    const rightColumnWidth = Math.max(row.factionText.width, row.statusText?.width ?? 0);
+    const maxTextWidth = Math.max(60, rightEdge - rightColumnWidth - 16 - textX);
+
+    row.nameText.setFontSize(compact ? 13 : 16);
+    this.fitSingleLineText(row.nameText, row.card.displayName, maxTextWidth);
+    row.nameText.setPosition(textX, compact ? Math.round(height * 0.1) : Math.max(6, Math.round(height * 0.16)));
+
+    row.metaText.setFontSize(compact ? 11 : 12);
+    row.metaText.setPosition(textX, compact ? Math.round(height * 0.54) : Math.round(height * 0.56));
+    row.metaText.setCrop(0, 0, maxTextWidth, row.metaText.height);
+
     if (row.statusText) {
       row.factionText.setPosition(rightEdge, Math.round(height * 0.34));
       row.statusText.setPosition(rightEdge, Math.round(height * 0.7));
     } else {
       row.factionText.setPosition(rightEdge, Math.round(height * 0.5));
+    }
+  }
+
+  private fitSingleLineText(textObj: Phaser.GameObjects.Text, fullText: string, maxWidth: number): void {
+    textObj.setText(fullText);
+    if (textObj.width <= maxWidth || fullText.length <= 3) {
+      return;
+    }
+    let truncated = fullText;
+    while (truncated.length > 3 && textObj.width > maxWidth) {
+      truncated = truncated.slice(0, -1);
+      textObj.setText(`${truncated}…`);
     }
   }
 
@@ -295,6 +323,7 @@ export class MatchLoadingView {
   /** Destroys all display objects owned by this view. */
   destroy(): void {
     this.mapPreview.destroy();
+    this.inputBlocker.destroy();
     this.backdrop.destroy();
     this.panelGraphics.destroy();
     this.badgeText.destroy();

@@ -207,8 +207,48 @@ describe("PreloadProbableWaffle", () => {
 
     metadataChanged$.next({
       property: "sessionState",
+      data: { sessionState: GameSessionState.StartingTheGame }
+    });
+    expect(loadingText.setText).toHaveBeenLastCalledWith("Starting match...");
+    expect(scene.scene.stop).not.toHaveBeenCalled();
+
+    metadataChanged$.next({
+      property: "sessionState",
       data: { sessionState: GameSessionState.InProgress }
     });
     expect(scene.scene.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("captures peer ready signals received during preload before create runs", () => {
+    const { scene, playerChanged$, loadingText } = createHarness(
+      ProbableWaffleGameInstanceType.SelfHosted,
+      GameSessionState.MovingPlayersToGame
+    );
+
+    scene.preload();
+    playerChanged$.next({
+      property: ReadyBarrier.READY_PROPERTY,
+      emitterUserId: "user-2",
+      data: { playerNumber: 2 }
+    });
+    scene.create();
+
+    expect(loadingText.setText).toHaveBeenLastCalledWith("Waiting for players (2/2)...");
+  });
+
+  it("falls back to starting the map scene when multiplayer metadata events are unavailable", () => {
+    const { scene, mapInfo } = createHarness(
+      ProbableWaffleGameInstanceType.SelfHosted,
+      GameSessionState.MovingPlayersToGame
+    );
+    const comm = { playerChanged: undefined, gameInstanceMetadataChanged: undefined };
+    scene["communicator"] = comm;
+    (scene.baseGameData as unknown as { communicator: unknown }).communicator = comm;
+
+    scene.preload();
+    scene.create();
+
+    expect(scene.scene.start).toHaveBeenCalledWith(mapInfo.loader.mapSceneKey);
+    expect(scene.scene.launch).not.toHaveBeenCalled();
   });
 });

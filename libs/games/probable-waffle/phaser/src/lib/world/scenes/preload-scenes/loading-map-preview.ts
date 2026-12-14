@@ -91,6 +91,7 @@ export class LoadingMapPreview {
 
     if (!this.mapImage) {
       this.fallbackText?.setPosition(width / 2, height / 2);
+      this.markerLabels.forEach((entry) => entry.text.setVisible(false));
       return;
     }
 
@@ -98,6 +99,7 @@ export class LoadingMapPreview {
     const sourceHeight = this.mapImage.height;
     const previewLayout = computeMapPreviewLayout(innerWidth, innerHeight, sourceWidth, sourceHeight);
     if (!previewLayout) {
+      this.markerLabels.forEach((entry) => entry.text.setVisible(false));
       return;
     }
 
