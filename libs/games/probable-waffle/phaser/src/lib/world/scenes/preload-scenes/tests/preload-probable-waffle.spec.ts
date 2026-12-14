@@ -1,0 +1,214 @@
+import Phaser from "phaser";
+import { Subject } from "rxjs";
+import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
+import {
+  FactionType,
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleLevels,
+  ProbableWaffleMapEnum,
+  ProbableWafflePlayerType
+} from "@fuzzy-waddle/probable-waffle-protocol";
+import { ReadyBarrier } from "../../../services/multiplayer/ready-barrier.service";
+import PreloadProbableWaffle from "../PreloadProbableWaffle";
+
+jest.mock("../campaign-loading-view", () => ({
+  CampaignLoadingView: jest.fn().mockImplementation(() => ({
+    layout: jest.fn(),
+    showContinuePrompt: jest.fn(),
+    destroy: jest.fn()
+  }))
+}));
+
+jest.mock("../match-loading-view", () => ({
+  MatchLoadingView: jest.fn().mockImplementation(() => {
+    const ready = new Set<string>();
+    return {
+      layout: jest.fn(),
+      setPlayerReady: jest.fn((key: string) => ready.add(key)),
+      get readyHumanCount() {
+        return ready.size;
+      },
+      totalHumanCount: 2,
+      destroy: jest.fn()
+    };
+  })
+}));
+
+function createHarness(
+  type: ProbableWaffleGameInstanceType,
+  sessionState: GameSessionState = GameSessionState.MovingPlayersToGame
+) {
+  const mapInfo = ProbableWaffleLevels[ProbableWaffleMapEnum.RiverCrossing];
+  const playerChanged$ = new Subject<{ property: string; emitterUserId?: string; data: { playerNumber?: number } }>();
+  const metadataChanged$ = new Subject<{ property: string; data: { sessionState?: GameSessionState } }>();
+  const keyboardHandlers = new Map<string, () => void>();
+  const sceneEventHandlers = new Map<string, () => void>();
+
+  const scene = Object.create(PreloadProbableWaffle.prototype) as PreloadProbableWaffle & Record<string, unknown>;
+  const makeBar = () => ({
+    x: 0,
+    y: 0,
+    width: 256,
+    height: 20,
+    setDepth: jest.fn(),
+    setVisible: jest.fn()
+  });
+  const loadingText = {
+    x: 0,
+    y: 0,
+    width: 120,
+    height: 24,
+    setDepth: jest.fn(),
+    setFontSize: jest.fn(),
+    setVisible: jest.fn(),
+    setText: jest.fn()
+  };
+
+  Object.assign(scene, {
+    loadingSubscriptions: [],
+    onResize: new Subject<void>(),
+    communicator: {
+      playerChanged: { on: playerChanged$ },
+      gameInstanceMetadataChanged: { on: metadataChanged$ }
+    },
+    hasStartedMapScene: false,
+    awaitingCampaignContinue: false,
+    cameras: { main: { width: 1280, height: 720, centerX: 640, centerY: 360 } },
+    events: {
+      once: jest.fn((event: string, fn: () => void) => sceneEventHandlers.set(event, fn)),
+      emit: jest.fn()
+    },
+    scale: { on: jest.fn(), off: jest.fn() },
+    load: { on: jest.fn(), off: jest.fn(), pack: jest.fn() },
+    input: {
+      keyboard: {
+        once: jest.fn((event: string, fn: () => void) => keyboardHandlers.set(event, fn)),
+        off: jest.fn((event: string) => keyboardHandlers.delete(event))
+      }
+    },
+    scene: {
+      start: jest.fn(),
+      launch: jest.fn(),
+      stop: jest.fn(),
+      bringToTop: jest.fn(),
+      get: jest.fn().mockReturnValue({ events: { once: jest.fn(), off: jest.fn() } })
+    },
+    data: {
+      get: jest.fn().mockReturnValue({
+        baseGameData: {
+          communicator: {
+            playerChanged: { on: playerChanged$ },
+            gameInstanceMetadataChanged: { on: metadataChanged$ }
+          }
+        }
+      })
+    },
+    baseGameData: {
+      communicator: {
+        playerChanged: { on: playerChanged$ },
+        gameInstanceMetadataChanged: { on: metadataChanged$ }
+      },
+      gameInstance: {
+        data: { gameModeData: { map: ProbableWaffleMapEnum.RiverCrossing } },
+        gameInstanceMetadata: {
+          data: {
+            gameInstanceId: "game-1",
+            type,
+            sessionState
+          }
+        },
+        players: [
+          {
+            playerNumber: 1,
+            playerController: {
+              data: {
+                userId: "user-1",
+                playerDefinition: {
+                  player: { playerNumber: 1, playerName: "Host", playerPosition: 0, joined: true },
+                  playerType: ProbableWafflePlayerType.Human,
+                  factionType: FactionType.Tivara
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    editorCreate: jest.fn(() => {
+      scene["progressBar"] = makeBar();
+      scene["progressBarBg"] = makeBar();
+      scene["loadingText"] = loadingText;
+    })
+  });
+
+  Object.defineProperty(scene, "mapInfo", { value: mapInfo, configurable: true });
+  Object.defineProperty(scene, "userId", { value: "user-1", configurable: true });
+  Object.defineProperty(scene, "playerOrNull", { value: { playerNumber: 1 }, configurable: true });
+
+  return { scene, mapInfo, playerChanged$, metadataChanged$, keyboardHandlers, sceneEventHandlers, loadingText };
+}
+
+describe("PreloadProbableWaffle", () => {
+  beforeAll(() => {
+    const phaserMock = Phaser as unknown as {
+      Loader?: { Events?: { PROGRESS: string } };
+      Scenes?: { Events?: { CREATE?: string; SHUTDOWN?: string } };
+    };
+    phaserMock.Loader = phaserMock.Loader ?? { Events: { PROGRESS: "progress" } };
+    phaserMock.Loader.Events = phaserMock.Loader.Events ?? { PROGRESS: "progress" };
+    if (phaserMock.Scenes?.Events) {
+      phaserMock.Scenes.Events.CREATE = phaserMock.Scenes.Events.CREATE ?? "create";
+    }
+  });
+
+  it("starts the map scene immediately in skirmish mode", () => {
+    const { scene, mapInfo } = createHarness(ProbableWaffleGameInstanceType.Skirmish);
+
+    scene.preload();
+    scene.create();
+
+    expect(scene.scene.start).toHaveBeenCalledWith(mapInfo.loader.mapSceneKey);
+  });
+
+  it("holds campaign missions until Space is pressed to continue", () => {
+    const { scene, mapInfo, keyboardHandlers } = createHarness(ProbableWaffleGameInstanceType.Campaign);
+
+    scene.preload();
+    scene.create();
+
+    expect(scene.scene.start).not.toHaveBeenCalled();
+    const spaceHandler = keyboardHandlers.get("keydown-SPACE");
+    expect(spaceHandler).toBeDefined();
+
+    spaceHandler?.call(scene);
+    expect(scene.scene.start).toHaveBeenCalledTimes(1);
+    expect(scene.scene.start).toHaveBeenCalledWith(mapInfo.loader.mapSceneKey);
+  });
+
+  it("keeps multiplayer loading screen on top while waiting for peers and stops on InProgress", () => {
+    const { scene, mapInfo, playerChanged$, metadataChanged$, loadingText } = createHarness(
+      ProbableWaffleGameInstanceType.SelfHosted,
+      GameSessionState.MovingPlayersToGame
+    );
+
+    scene.preload();
+    scene.create();
+
+    expect(scene.scene.launch).toHaveBeenCalledWith(mapInfo.loader.mapSceneKey);
+    expect(scene.scene.bringToTop).toHaveBeenCalledWith("PreloadProbableWaffle");
+    expect(scene.scene.stop).not.toHaveBeenCalled();
+
+    playerChanged$.next({
+      property: ReadyBarrier.READY_PROPERTY,
+      emitterUserId: "user-2",
+      data: { playerNumber: 2 }
+    });
+    expect(loadingText.setText).toHaveBeenLastCalledWith("Waiting for players (2/2)...");
+
+    metadataChanged$.next({
+      property: "sessionState",
+      data: { sessionState: GameSessionState.InProgress }
+    });
+    expect(scene.scene.stop).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,0 +1,307 @@
+import Phaser from "phaser";
+import { FactionType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { LoadingMapPreview } from "./loading-map-preview";
+import type { LoadingPlayerCard, LoadingScreenModel } from "./loading-screen-model";
+
+interface PlayerRowRenderNodes {
+  readonly card: LoadingPlayerCard;
+  readonly container: Phaser.GameObjects.Container;
+  readonly bg: Phaser.GameObjects.Graphics;
+  readonly avatarImage?: Phaser.GameObjects.Image;
+  readonly avatarInitials?: Phaser.GameObjects.Text;
+  readonly nameText: Phaser.GameObjects.Text;
+  readonly metaText: Phaser.GameObjects.Text;
+  readonly factionText: Phaser.GameObjects.Text;
+  readonly statusText?: Phaser.GameObjects.Text;
+}
+
+/**
+ * Renders the skirmish, multiplayer, and replay loading screen with map info,
+ * projected player start positions, and player cards (name, avatar, faction, color, ready state).
+ */
+export class MatchLoadingView {
+  private readonly backdrop: Phaser.GameObjects.Graphics;
+  private readonly panelGraphics: Phaser.GameObjects.Graphics;
+  private readonly mapPreview: LoadingMapPreview;
+  private readonly badgeText: Phaser.GameObjects.Text;
+  private readonly titleText: Phaser.GameObjects.Text;
+  private readonly dimensionsText: Phaser.GameObjects.Text;
+  private readonly mapDescText: Phaser.GameObjects.Text;
+  private readonly playersHeaderText: Phaser.GameObjects.Text;
+  private readonly playerRows: PlayerRowRenderNodes[] = [];
+  private readonly readyKeys = new Set<string>();
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly model: LoadingScreenModel
+  ) {
+    this.backdrop = scene.add.graphics();
+    this.panelGraphics = scene.add.graphics();
+    this.mapPreview = new LoadingMapPreview(scene, model, true);
+
+    this.badgeText = scene.add.text(0, 0, model.modeBadge, {
+      fontFamily: "sans-serif",
+      fontSize: "13px",
+      fontStyle: "bold",
+      color: model.isNetworkedMultiplayer ? "#38bdf8" : "#fbbf24"
+    });
+
+    this.titleText = scene.add.text(0, 0, model.mapName, {
+      fontFamily: "disposabledroid, sans-serif",
+      fontSize: "38px",
+      color: "#f8fafc"
+    });
+
+    this.dimensionsText = scene.add.text(0, 0, model.mapDimensionsLabel, {
+      fontFamily: "sans-serif",
+      fontSize: "15px",
+      color: "#94a3b8"
+    });
+
+    this.mapDescText = scene.add.text(0, 0, model.mapDescription, {
+      fontFamily: "sans-serif",
+      fontSize: "15px",
+      color: "#cbd5e1",
+      lineSpacing: 4
+    });
+
+    this.playersHeaderText = scene.add.text(0, 0, `PLAYERS (${model.players.length})`, {
+      fontFamily: "sans-serif",
+      fontSize: "13px",
+      fontStyle: "bold",
+      color: "#94a3b8"
+    });
+
+    for (const card of model.players) {
+      this.playerRows.push(this.createPlayerRow(card));
+    }
+  }
+
+  /** Marks a multiplayer participant as loaded and updates their card badge. */
+  setPlayerReady(readyKey: string): void {
+    this.readyKeys.add(readyKey);
+    for (const row of this.playerRows) {
+      if (row.card.readyKey === readyKey && row.statusText) {
+        row.statusText.setText("READY");
+        row.statusText.setColor("#4ade80");
+      }
+    }
+  }
+
+  /** Returns the number of human players marked ready so far. */
+  get readyHumanCount(): number {
+    return this.playerRows.filter((row) => row.card.isHuman && this.readyKeys.has(row.card.readyKey)).length;
+  }
+
+  /** Returns total expected human players in this match. */
+  get totalHumanCount(): number {
+    return this.playerRows.filter((row) => row.card.isHuman).length;
+  }
+
+  /** Positions panels, map preview, and player roster for the current viewport size. */
+  layout(width: number, height: number): void {
+    this.backdrop.clear();
+    this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x131c2e, 0x131c2e, 1);
+    this.backdrop.fillRect(0, 0, width, height);
+
+    const outerMarginX = Math.max(24, Math.min(72, Math.round(width * 0.055)));
+    const contentWidth = Math.min(1180, width - outerMarginX * 2);
+    const startX = Math.round((width - contentWidth) / 2);
+    const headerY = Math.max(22, Math.round(height * 0.05));
+
+    this.badgeText.setPosition(startX, headerY);
+    this.titleText.setPosition(startX, headerY + 18);
+    this.dimensionsText.setPosition(startX, headerY + 62);
+
+    const bodyTop = headerY + 96;
+    const footerReserved = 104;
+    const bodyHeight = Math.max(220, height - bodyTop - footerReserved);
+    const gap = 24;
+    const leftWidth = Math.round(contentWidth * 0.45);
+    const rightWidth = contentWidth - leftWidth - gap;
+    const rightX = startX + leftWidth + gap;
+
+    this.panelGraphics.clear();
+    this.panelGraphics.fillStyle(0x111827, 0.86);
+    this.panelGraphics.fillRoundedRect(rightX, bodyTop, rightWidth, bodyHeight, 10);
+    this.panelGraphics.lineStyle(1.5, 0x334155, 0.9);
+    this.panelGraphics.strokeRoundedRect(rightX, bodyTop, rightWidth, bodyHeight, 10);
+
+    const mapPreviewHeight = Math.max(150, Math.min(Math.round(bodyHeight * 0.72), bodyHeight - 64));
+    this.mapPreview.layout(startX, bodyTop, leftWidth, mapPreviewHeight);
+
+    this.mapDescText.setWordWrapWidth(leftWidth - 8, true);
+    this.mapDescText.setPosition(startX + 4, bodyTop + mapPreviewHeight + 12);
+
+    const rosterPad = 16;
+    this.playersHeaderText.setPosition(rightX + rosterPad, bodyTop + rosterPad);
+
+    const listTop = bodyTop + rosterPad + 24;
+    const availableListHeight = Math.max(80, bodyHeight - rosterPad * 2 - 24);
+    const rowCount = Math.max(1, this.playerRows.length);
+    const rowGap = 8;
+    const rowHeight = Math.max(
+      46,
+      Math.min(64, Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount))
+    );
+    const rowWidth = rightWidth - rosterPad * 2;
+
+    this.playerRows.forEach((row, index) => {
+      const rowY = listTop + index * (rowHeight + rowGap);
+      this.layoutPlayerRow(row, rightX + rosterPad, rowY, rowWidth, rowHeight);
+    });
+  }
+
+  private createPlayerRow(card: LoadingPlayerCard): PlayerRowRenderNodes {
+    const container = this.scene.add.container(0, 0);
+    const bg = this.scene.add.graphics();
+    container.add(bg);
+
+    let avatarImage: Phaser.GameObjects.Image | undefined;
+    let avatarInitials: Phaser.GameObjects.Text | undefined;
+
+    if (this.scene.textures.exists(card.avatarTextureKey)) {
+      avatarImage = this.scene.add.image(0, 0, card.avatarTextureKey).setOrigin(0.5, 0.5);
+      container.add(avatarImage);
+    } else {
+      const initials = card.isAi ? "AI" : card.displayName.slice(0, 2).toUpperCase();
+      avatarInitials = this.scene.add
+        .text(0, 0, initials, {
+          fontFamily: "sans-serif",
+          fontSize: "14px",
+          fontStyle: "bold",
+          color: "#f8fafc"
+        })
+        .setOrigin(0.5, 0.5);
+      container.add(avatarInitials);
+    }
+
+    const nameText = this.scene.add.text(0, 0, card.displayName, {
+      fontFamily: "sans-serif",
+      fontSize: "16px",
+      fontStyle: "bold",
+      color: "#f8fafc"
+    });
+
+    const metaParts: string[] = [];
+    if (card.team !== undefined) {
+      metaParts.push(`Team ${card.team}`);
+    }
+    if (card.playerPosition !== undefined) {
+      metaParts.push(`Start #${card.playerNumber}`);
+    }
+    if (card.isAi) {
+      metaParts.push("Bot");
+    }
+    const metaText = this.scene.add.text(0, 0, metaParts.join("  •  "), {
+      fontFamily: "sans-serif",
+      fontSize: "12px",
+      color: "#94a3b8"
+    });
+
+    const factionColor = this.resolveFactionAccentCss(card.factionType);
+    const factionText = this.scene.add
+      .text(0, 0, card.factionName.toUpperCase(), {
+        fontFamily: "sans-serif",
+        fontSize: "12px",
+        fontStyle: "bold",
+        color: factionColor
+      })
+      .setOrigin(1, 0.5);
+
+    container.add([nameText, metaText, factionText]);
+
+    let statusText: Phaser.GameObjects.Text | undefined;
+    if (this.model.isNetworkedMultiplayer && card.isHuman) {
+      const isReady = this.readyKeys.has(card.readyKey);
+      statusText = this.scene.add
+        .text(0, 0, isReady ? "READY" : "LOADING", {
+          fontFamily: "sans-serif",
+          fontSize: "11px",
+          fontStyle: "bold",
+          color: isReady ? "#4ade80" : "#94a3b8"
+        })
+        .setOrigin(1, 0.5);
+      container.add(statusText);
+    }
+
+    return {
+      card,
+      container,
+      bg,
+      avatarImage,
+      avatarInitials,
+      nameText,
+      metaText,
+      factionText,
+      statusText
+    };
+  }
+
+  private layoutPlayerRow(row: PlayerRowRenderNodes, x: number, y: number, width: number, height: number): void {
+    row.container.setPosition(x, y);
+    row.bg.clear();
+
+    // Card background
+    row.bg.fillStyle(0x1e293b, 0.9);
+    row.bg.fillRoundedRect(0, 0, width, height, 8);
+    row.bg.lineStyle(1, 0x334155, 0.85);
+    row.bg.strokeRoundedRect(0, 0, width, height, 8);
+
+    // Player color accent bar on the left
+    row.bg.fillStyle(row.card.colorHex, 1);
+    row.bg.fillRoundedRect(0, 0, 6, height, { tl: 8, bl: 8, tr: 0, br: 0 });
+
+    // Avatar frame
+    const avatarSize = Math.min(38, height - 12);
+    const avatarCenterX = 14 + avatarSize / 2;
+    const avatarCenterY = height / 2;
+    row.bg.fillStyle(0x0f172a, 1);
+    row.bg.fillRoundedRect(avatarCenterX - avatarSize / 2, avatarCenterY - avatarSize / 2, avatarSize, avatarSize, 6);
+    row.bg.lineStyle(1.5, row.card.colorHex, 0.9);
+    row.bg.strokeRoundedRect(avatarCenterX - avatarSize / 2, avatarCenterY - avatarSize / 2, avatarSize, avatarSize, 6);
+
+    if (row.avatarImage) {
+      row.avatarImage.setPosition(avatarCenterX, avatarCenterY);
+      row.avatarImage.setDisplaySize(avatarSize - 4, avatarSize - 4);
+    } else if (row.avatarInitials) {
+      row.avatarInitials.setPosition(avatarCenterX, avatarCenterY);
+    }
+
+    const textX = 14 + avatarSize + 12;
+    row.nameText.setPosition(textX, Math.max(6, Math.round(height * 0.16)));
+    row.metaText.setPosition(textX, Math.round(height * 0.56));
+
+    const rightEdge = width - 14;
+    if (row.statusText) {
+      row.factionText.setPosition(rightEdge, Math.round(height * 0.34));
+      row.statusText.setPosition(rightEdge, Math.round(height * 0.7));
+    } else {
+      row.factionText.setPosition(rightEdge, Math.round(height * 0.5));
+    }
+  }
+
+  private resolveFactionAccentCss(factionType: FactionType | undefined): string {
+    switch (factionType) {
+      case FactionType.Tivara:
+        return "#fbbf24";
+      case FactionType.Skaduwee:
+        return "#38bdf8";
+      default:
+        return "#cbd5e1";
+    }
+  }
+
+  /** Destroys all display objects owned by this view. */
+  destroy(): void {
+    this.mapPreview.destroy();
+    this.backdrop.destroy();
+    this.panelGraphics.destroy();
+    this.badgeText.destroy();
+    this.titleText.destroy();
+    this.dimensionsText.destroy();
+    this.mapDescText.destroy();
+    this.playersHeaderText.destroy();
+    this.playerRows.forEach((row) => row.container.destroy(true));
+  }
+}

@@ -5,7 +5,14 @@ import Phaser from "phaser";
 
 import PreloadBarUpdaterScript from "@fuzzy-waddle/platform-game-host/phaser/script-nodes/PreloadBarUpdaterScript";
 /* START-USER-IMPORTS */
+import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
+import type { Subscription } from "rxjs";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
+import { getCommunicator } from "../../../data/scene-data";
+import { ReadyBarrier } from "../../services/multiplayer/ready-barrier.service";
+import { CampaignLoadingView } from "./campaign-loading-view";
+import { buildLoadingScreenModel, type LoadingScreenModel } from "./loading-screen-model";
+import { MatchLoadingView } from "./match-loading-view";
 /* END-USER-IMPORTS */
 
 export default class PreloadProbableWaffle extends ProbableWaffleScene {
@@ -51,17 +58,43 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
 
   /* START-USER-CODE */
 
-  // Write your code here
+  private loadingModel?: LoadingScreenModel;
+  private campaignView?: CampaignLoadingView;
+  private matchView?: MatchLoadingView;
+  private readonly loadingSubscriptions: Subscription[] = [];
+  private hasStartedMapScene = false;
+  private awaitingCampaignContinue = false;
 
   override preload() {
-    this.editorCreate();
-    this.center();
+    this.hasStartedMapScene = false;
+    this.awaitingCampaignContinue = false;
+
     const mapInfo = this.mapInfo;
     if (!mapInfo?.loader) {
       throw new Error(
         "Probable Waffle cannot preload because the game instance has no valid map. Configure gameMode.map before navigating to the game."
       );
     }
+
+    this.loadingModel = buildLoadingScreenModel(this.baseGameData.gameInstance, mapInfo);
+    if (this.loadingModel.mode === "campaign") {
+      this.campaignView = new CampaignLoadingView(this, this.loadingModel);
+    } else {
+      this.matchView = new MatchLoadingView(this, this.loadingModel);
+    }
+
+    this.editorCreate();
+    this.progressBarBg.setDepth(10);
+    this.progressBar.setDepth(11);
+    this.loadingText.setDepth(12);
+    this.loadingText.setFontSize(22);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanupLoadingScreen, this);
+    this.loadingSubscriptions.push(this.onResize.subscribe(() => this.center()));
+    this.load.on(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
+
+    this.center();
+
     this.load.pack("asset-pack", "assets/probable-waffle/asset-packers/asset-pack-probable-waffle.json");
     this.load.pack(
       "asset-pack-map",
@@ -70,17 +103,164 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
   }
 
   center() {
-    this.progressBar.x = this.cameras.main.centerX - this.progressBar.width / 2;
-    this.progressBar.y = this.cameras.main.centerY - this.progressBar.height / 2;
-    this.progressBarBg.x = this.cameras.main.centerX - this.progressBarBg.width / 2;
-    this.progressBarBg.y = this.cameras.main.centerY - this.progressBarBg.height / 2;
-    // set loading text above progress bar on y
-    this.loadingText.x = this.cameras.main.centerX - this.loadingText.width / 2;
-    this.loadingText.y = this.progressBar.y - this.loadingText.height - 10;
+    const width = this.cameras.main.width;
+    const height = this.cameras.main.height;
+
+    this.campaignView?.layout(width, height);
+    this.matchView?.layout(width, height);
+
+    const barWidth = this.progressBarBg.width;
+    const barHeight = this.progressBarBg.height;
+    const barX = Math.round(width / 2 - barWidth / 2);
+    const barY = Math.round(height - barHeight - 28);
+
+    this.progressBar.x = barX;
+    this.progressBar.y = barY;
+    this.progressBarBg.x = barX;
+    this.progressBarBg.y = barY;
+
+    this.loadingText.x = Math.round(width / 2 - this.loadingText.width / 2);
+    this.loadingText.y = barY - this.loadingText.height - 8;
   }
 
   override create() {
+    const model = this.loadingModel;
+    if (model?.requiresContinueToStart && this.campaignView) {
+      this.enterCampaignContinueGate();
+      return;
+    }
+
+    if (model?.isNetworkedMultiplayer && this.matchView) {
+      this.enterMultiplayerSyncWait();
+      return;
+    }
+
+    this.startMapScene();
+  }
+
+  private enterCampaignContinueGate(): void {
+    this.awaitingCampaignContinue = true;
+    this.progressBar.setVisible(false);
+    this.progressBarBg.setVisible(false);
+    this.loadingText.setVisible(false);
+    this.campaignView?.showContinuePrompt(() => this.handleContinuePressed());
+    this.input.keyboard?.once("keydown-SPACE", this.handleContinuePressed, this);
+  }
+
+  private handleContinuePressed(): void {
+    if (!this.awaitingCampaignContinue) {
+      return;
+    }
+    this.awaitingCampaignContinue = false;
+    this.startMapScene();
+  }
+
+  private enterMultiplayerSyncWait(): void {
+    const currentSessionState = this.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState;
+    if (
+      currentSessionState === GameSessionState.InProgress ||
+      currentSessionState === GameSessionState.ToScoreScreen ||
+      currentSessionState === GameSessionState.Stopped
+    ) {
+      this.startMapScene();
+      return;
+    }
+
+    const localReadyKey = this.getLocalReadyKey();
+    if (localReadyKey) {
+      this.matchView?.setPlayerReady(localReadyKey);
+    }
+    this.updateMultiplayerWaitingLabel();
+
+    const communicator = getCommunicator(this);
+    if (communicator.playerChanged) {
+      this.loadingSubscriptions.push(
+        communicator.playerChanged.on.subscribe((event) => {
+          if (event.property !== ReadyBarrier.READY_PROPERTY) return;
+          const key = event.emitterUserId
+            ? `user:${event.emitterUserId}`
+            : event.data.playerNumber !== undefined
+              ? `player:${event.data.playerNumber}`
+              : null;
+          if (!key) return;
+          this.matchView?.setPlayerReady(key);
+          this.updateMultiplayerWaitingLabel();
+        })
+      );
+    }
+
+    if (communicator.gameInstanceMetadataChanged) {
+      this.loadingSubscriptions.push(
+        communicator.gameInstanceMetadataChanged.on.subscribe((event) => {
+          if (event.property !== "sessionState") return;
+          if (
+            event.data.sessionState === GameSessionState.InProgress ||
+            event.data.sessionState === GameSessionState.ToScoreScreen ||
+            event.data.sessionState === GameSessionState.Stopped
+          ) {
+            this.scene.stop();
+          }
+        })
+      );
+    }
+
+    // Launch the map scene behind PreloadProbableWaffle so ReadyBarrier runs while the loading screen stays visible.
+    this.hasStartedMapScene = true;
+    const mapScene = this.scene.get(this.mapInfo.loader.mapSceneKey);
+    mapScene?.events.once(Phaser.Scenes.Events.CREATE, this.keepOnTop, this);
+    this.scene.launch(this.mapInfo.loader.mapSceneKey);
+    this.keepOnTop();
+  }
+
+  private keepOnTop(): void {
+    this.scene.bringToTop("PreloadProbableWaffle");
+  }
+
+  private updateMultiplayerWaitingLabel(): void {
+    if (!this.matchView) return;
+    const ready = this.matchView.readyHumanCount;
+    const total = this.matchView.totalHumanCount;
+    const label = total > 1 ? `Waiting for players (${ready}/${total})...` : "Starting match...";
+    this.loadingText.setText(label);
+    this.loadingText.x = Math.round(this.cameras.main.width / 2 - this.loadingText.width / 2);
+  }
+
+  private getLocalReadyKey(): string | null {
+    if (this.userId) {
+      return `user:${this.userId}`;
+    }
+    const playerNumber = this.playerOrNull?.playerNumber;
+    return playerNumber !== undefined ? `player:${playerNumber}` : null;
+  }
+
+  private startMapScene(): void {
+    if (this.hasStartedMapScene) {
+      return;
+    }
+    this.hasStartedMapScene = true;
     this.scene.start(this.mapInfo.loader.mapSceneKey);
+  }
+
+  private handleLoadProgress(value: number): void {
+    const percent = Math.round(value * 100);
+    this.loadingText.setText(`Loading... ${percent}%`);
+    this.loadingText.x = Math.round(this.cameras.main.width / 2 - this.loadingText.width / 2);
+  }
+
+  private cleanupLoadingScreen(): void {
+    this.awaitingCampaignContinue = false;
+    const mapSceneKey = this.mapInfo?.loader?.mapSceneKey;
+    if (mapSceneKey) {
+      this.scene.get(mapSceneKey)?.events.off(Phaser.Scenes.Events.CREATE, this.keepOnTop, this);
+    }
+    this.load.off(Phaser.Loader.Events.PROGRESS, this.handleLoadProgress, this);
+    this.input.keyboard?.off("keydown-SPACE", this.handleContinuePressed, this);
+    this.loadingSubscriptions.forEach((subscription) => subscription.unsubscribe());
+    this.loadingSubscriptions.length = 0;
+    this.campaignView?.destroy();
+    this.campaignView = undefined;
+    this.matchView?.destroy();
+    this.matchView = undefined;
   }
 
   /* END-USER-CODE */
