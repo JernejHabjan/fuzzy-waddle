@@ -177,6 +177,13 @@ export class SpellCastingSystem {
     return targeting.mode !== "teleport" || !!resolveTeleportLanding(this.gameObject, tile);
   }
 
+  /** Checks whether an actor can receive the spell's effects before autocast aims at its tile. */
+  canAffectTarget(spellType: SpellType, actor: Phaser.GameObjects.GameObject): boolean {
+    const targeting = spellDefinitions[spellType]?.targeting;
+    if (targeting?.mode === "self") return actor === this.gameObject;
+    return !!(targeting && "filter" in targeting && targeting.filter && this.canAffectActor(actor, targeting.filter));
+  }
+
   /** Keeps the origin, width and reach identical between the reticle and damage resolution. */
   getLinePreview(spellType: SpellType, tile: Vector2Simple) {
     const targeting = spellDefinitions[spellType]?.targeting;

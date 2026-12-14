@@ -18,12 +18,13 @@ import { SimulationTickService } from "../../world/services/simulation-tick.serv
 import { getPlayerRelation } from "../../data/player-relation";
 import { isActorUntargetableByEnemy } from "../components/building/trap-visibility.helper";
 
+const ZONE_LOOP_CONFIG = { loop: true, volume: 50 };
+
 interface ZoneVisual {
   zoneId: string;
   graphics: Phaser.GameObjects.Graphics;
   pulseTimer: Phaser.Time.TimerEvent;
   animSprite?: Phaser.GameObjects.Sprite;
-  loopVolume?: number;
   loopingSound?: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null;
 }
 
@@ -143,10 +144,10 @@ export class AoeZoneManager {
     // Iterate through all game objects that have health (are units/buildings)
     for (const gameObject of this.scene.children.list) {
       const healthComponent = getActorComponent(gameObject, HealthComponent);
-      if (!healthComponent || !healthComponent.alive) continue;
+      if (gameObject.active === false || !healthComponent?.alive) continue;
 
       // Get actor position
-      const actorWorldTransform = getActorComponent(gameObject, RepresentableComponent)!.logicalWorldTransform;
+      const actorWorldTransform = getActorComponent(gameObject, RepresentableComponent)?.logicalWorldTransform;
       if (!actorWorldTransform) continue;
 
       // Check if within radius
@@ -185,11 +186,7 @@ export class AoeZoneManager {
     }
 
     // The local drawing origin is also the spatial audio source.
-    const cues = zone.sounds;
-    const config = { loop: true, volume: 50 };
-    const loopingSound = cues?.loopSprite
-      ? this.audioService?.playSpatialAudioSprite(graphics, cues.loopSprite.key, cues.loopSprite.spriteName, config)
-      : cues?.loop && this.audioService?.playSpatialAudio(graphics, cues.loop, config);
+    const loopingSound = this.playZoneLoop(graphics, zone.sounds);
 
     // Create pulse animation
     const pulseTimer = this.scene.time.addEvent({
@@ -203,9 +200,24 @@ export class AoeZoneManager {
       graphics,
       pulseTimer,
       animSprite,
-      loopingSound: loopingSound || undefined,
-      loopVolume: loopingSound ? loopingSound.volume : undefined
+      loopingSound
     });
+  }
+
+  /** Older saves may reference cues that are unavailable in the current asset pack. */
+  private playZoneLoop(graphics: Phaser.GameObjects.Graphics, cues: AoeZoneData["sounds"]) {
+    if (!this.audioService || !cues) return undefined;
+    const sprite = cues.loopSprite;
+    if (sprite && this.scene.cache.audio.exists(sprite.key)) {
+      const data = this.scene.cache.json.get(sprite.key);
+      if (data?.spritemap?.[sprite.spriteName]) {
+        return this.audioService.playSpatialAudioSprite(graphics, sprite.key, sprite.spriteName, ZONE_LOOP_CONFIG);
+      }
+    }
+    if (cues.loop && this.scene.cache.audio.exists(cues.loop)) {
+      return this.audioService.playSpatialAudio(graphics, cues.loop, ZONE_LOOP_CONFIG);
+    }
+    return undefined;
   }
 
   private createZoneAnimation(zone: AoeZoneData): Phaser.GameObjects.Sprite | undefined {
@@ -297,8 +309,9 @@ export class AoeZoneManager {
       if (visual.animSprite) {
         visual.animSprite.setAlpha(0.7 * alpha);
       }
-      if (visual.loopingSound && visual.loopVolume !== undefined) {
-        visual.loopingSound.setVolume(visual.loopVolume * Math.max(0, alpha));
+      if (visual.loopingSound) {
+        const volume = this.audioService?.getSpatialSfxConfig(visual.graphics, ZONE_LOOP_CONFIG)?.volume ?? 0;
+        visual.loopingSound.setVolume(volume * Math.max(0, alpha));
       }
     }
   }
@@ -353,7 +366,7 @@ export class AoeZoneManager {
     for (const zone of zones) {
       const restoredZone = {
         ...structuredClone(zone),
-        lastTickTime: getSimulationNow(this.scene)
+        lastTickTime: zone.lastTickTime ?? getSimulationNow(this.scene)
       };
       const effect = restoredZone.effectWhileInside;
       // Saves made before Firestorm forwarded its damage type restored this effect as physical.

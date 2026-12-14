@@ -21,7 +21,7 @@ jest.mock("../../../data/game-object-helper", () => ({
 }));
 jest.mock("../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
 
-function setupZone() {
+function setupZone(hasCue = true) {
   const events = new Phaser.Events.EventEmitter();
   const graphics = {
     setPosition: jest.fn().mockReturnThis(),
@@ -36,9 +36,14 @@ function setupZone() {
   const timer = { destroy: jest.fn() };
   const sound = { stop: jest.fn(), destroy: jest.fn(), setVolume: jest.fn(), volume: 0.3 };
   const playSpatialAudioSprite = jest.fn(() => sound);
+  const getSpatialSfxConfig = jest.fn(() => ({ volume: 0.3 }));
   const actors: Phaser.GameObjects.GameObject[] = [];
   const scene = {
     events,
+    cache: {
+      audio: { exists: () => true },
+      json: { get: () => ({ spritemap: hasCue ? { "fire-loop": { start: 0, end: 1 } } : {} }) }
+    },
     add: { graphics: () => graphics },
     time: { addEvent: () => timer },
     children: { list: actors }
@@ -46,7 +51,7 @@ function setupZone() {
   const tick$ = new Subject<number>();
   const clock = { tick$, currentTick: 0 };
   jest.mocked(getSceneService).mockImplementation((_scene, token) => {
-    if (token === AudioService) return { playSpatialAudioSprite } as never;
+    if (token === AudioService) return { playSpatialAudioSprite, getSpatialSfxConfig } as never;
     if (token === SimulationTickService) return clock as never;
     return undefined;
   });
@@ -62,7 +67,19 @@ function setupZone() {
     sounds: { loopSprite: { key: "shared", spriteName: "fire-loop" } },
     sourcePlayerId: 1
   });
-  return { manager, id, timer, graphics, sound, playSpatialAudioSprite, events, tick$, clock, actors };
+  return {
+    manager,
+    id,
+    timer,
+    graphics,
+    sound,
+    playSpatialAudioSprite,
+    getSpatialSfxConfig,
+    events,
+    tick$,
+    clock,
+    actors
+  };
 }
 
 describe("persistent zone feedback", () => {
@@ -82,6 +99,26 @@ describe("persistent zone feedback", () => {
     expect(h.timer.destroy).toHaveBeenCalledTimes(1);
     expect(h.graphics.destroy).toHaveBeenCalledTimes(1);
     expect(h.manager.getData()).toEqual([]);
+  });
+
+  it("runs zones even when a configured sprite marker is missing", () => {
+    const h = setupZone(false);
+    expect(h.manager.getData()).toHaveLength(1);
+    expect(h.playSpatialAudioSprite).not.toHaveBeenCalled();
+    h.tick$.next(1);
+    expect(h.manager.getData()).toEqual([]);
+  });
+
+  it("honors a mute change during the zone's fade", () => {
+    const h = setupZone();
+    const [zone] = h.manager.getData();
+    h.manager.setData([{ ...zone!, duration: 1000, remainingTime: 150 }]);
+
+    h.tick$.next(1);
+    expect(h.sound.setVolume).toHaveBeenLastCalledWith(0.15);
+    h.getSpatialSfxConfig.mockReturnValue({ volume: 0 });
+    h.tick$.next(2);
+    expect(h.sound.setVolume).toHaveBeenLastCalledWith(0);
   });
 
   it("keeps a Healing Rain status alive through its first tick even if the actor updates immediately", () => {
@@ -123,6 +160,20 @@ describe("persistent zone feedback", () => {
         tickInterval: 1000
       })
     );
+  });
+
+  it("continues a restored zone's tick schedule from its saved tick", () => {
+    const h = setupZone();
+    const [zone] = h.manager.getData();
+    h.clock.currentTick = 15; // 750 ms into the first 1000 ms interval
+    h.manager.setData([{ ...zone!, remainingTime: 3000 }]);
+
+    h.clock.currentTick = 19;
+    h.tick$.next(19);
+    expect(h.manager.getData()[0]?.lastTickTime).toBe(0);
+    h.clock.currentTick = 20;
+    h.tick$.next(20);
+    expect(h.manager.getData()[0]?.lastTickTime).toBe(1000);
   });
 
   it("repairs Firestorm damage type in a saved zone created before the fix", () => {

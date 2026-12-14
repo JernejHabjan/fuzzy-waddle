@@ -139,7 +139,12 @@ export class AudioService {
         });
         return null;
       } else {
-        sound.play(key);
+        // Phaser takes audio-sprite looping from the marker unless play receives an override.
+        if (soundConfig.loop === true) {
+          sound.play(key, { loop: true });
+        } else {
+          sound.play(key);
+        }
         sound.once(Phaser.Sound.Events.COMPLETE, () => {
           additionalConfig?.onComplete?.();
           sound.destroy();

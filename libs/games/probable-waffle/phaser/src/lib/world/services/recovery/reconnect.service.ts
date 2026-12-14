@@ -410,10 +410,10 @@ export class ReconnectService {
         gameStateData.aoeZones = structuredClone(snapshot.aoeZones ?? []);
       }
       getSceneService(scene, SummonExpiryService)?.setData(snapshot.summonExpiries ?? []);
-      getSceneService(scene, AoeZoneManager)?.setData(snapshot.aoeZones ?? []);
 
       // Advance sim clock to match the snapshot so command sequences stay coherent.
       simTick?.fastForwardTo(snapshot.tick);
+      getSceneService(scene, AoeZoneManager)?.setData(snapshot.aoeZones ?? []);
       commandBus?.resetAfterSnapshot(
         snapshot.tick,
         (response.commandTail ?? []).map((batch) => ({

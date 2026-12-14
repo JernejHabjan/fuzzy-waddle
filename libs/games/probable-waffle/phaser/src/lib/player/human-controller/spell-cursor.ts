@@ -44,7 +44,7 @@ export class SpellCursor {
     this.scene.input.on(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
     this.scene.input.on(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
     this.scene.input.on(Input.Events.GAME_OUT, this.handleGameOut, this);
-    this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.refreshLinePreview, this);
+    this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.refreshAdvancedPreview, this);
     scene.onShutdown.subscribe(() => this.destroy());
     this.subscribeToCancelAction();
     this.subscribeToExternalModalEvents();
@@ -55,6 +55,7 @@ export class SpellCursor {
     this.externalModalSubscription = this.scene.communicator.allScenes.subscribe((event) => {
       if (event.name === "external-modal-opened") {
         this.externalModalOpen = true;
+        this.deactivate();
       } else if (event.name === "external-modal-closed") {
         this.externalModalOpen = false;
       }
@@ -71,6 +72,7 @@ export class SpellCursor {
   }
 
   activate(spellType: SpellType): void {
+    if (this.externalModalOpen) return;
     if (this.spellType) {
       this.deactivate();
     }
@@ -110,9 +112,6 @@ export class SpellCursor {
   }
 
   deactivate(): void {
-    // Don't process keyboard events if external modal is open
-    if (this.externalModalOpen) return;
-
     this.spellType = undefined;
     this.selectedCasters = [];
 
@@ -162,8 +161,10 @@ export class SpellCursor {
     this.rangeCircle.setVisible(false);
   }
 
-  private refreshLinePreview(): void {
-    if (this.spellType && spellDefinitions[this.spellType].targeting.mode === "line") {
+  private refreshAdvancedPreview(): void {
+    if (!this.spellType) return;
+    const { mode } = spellDefinitions[this.spellType].targeting;
+    if (mode === "line" || mode === "teleport") {
       this.handlePointerMove(this.scene.input.activePointer);
     }
   }
@@ -222,7 +223,7 @@ export class SpellCursor {
   }
 
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
-    if (!this.isCasting || !this.spellType || pointer.button !== 0) return;
+    if (!this.spellType || this.externalModalOpen || pointer.button !== 0) return;
 
     // convert pointerXY to worldXY including camera zoom
     const worldPosition = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -309,7 +310,7 @@ export class SpellCursor {
     this.scene.input.off(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
     this.scene.input.off(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
     this.scene.input.off(Input.Events.GAME_OUT, this.handleGameOut, this);
-    this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.refreshLinePreview, this);
+    this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.refreshAdvancedPreview, this);
     this.escKey?.destroy();
     this.externalModalSubscription?.unsubscribe();
   }
