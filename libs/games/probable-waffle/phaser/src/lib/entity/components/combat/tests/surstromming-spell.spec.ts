@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import Phaser from "phaser";
-import { DamageType, ObjectNames, SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { DamageType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProjectileType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/projectile-type";
 import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import { spellDefinitions } from "../spell-definitions";
@@ -17,11 +17,11 @@ describe("Surströmming spell and Skaduwee unit wiring", () => {
     expect(spell.name).toBe("Surströmming");
     expect(spell.requiresResearch).toBeUndefined();
     expect(spell.autocastDefault).toBe(false);
-    expect(spell.targetType).toBe(SpellTargetType.Ground);
-    expect(spell.aoeRadius).toBeGreaterThan(0);
-    expect(spell.targetEnemies).toBe(true);
-    expect(spell.targetAllies).toBe(false);
-    expect(spell.targetSelf).toBe(false);
+    expect(spell.targeting).toMatchObject({
+      mode: "circle",
+      radius: 2,
+      filter: { enemies: true, allies: false, self: false }
+    });
     expect(spell.damageType).toBe(DamageType.Poison);
     expect(spell.instantDamage).toBeGreaterThan(0);
     expect(spell.dotDamage).toBeGreaterThan(0);

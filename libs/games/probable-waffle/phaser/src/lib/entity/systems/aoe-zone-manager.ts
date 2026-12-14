@@ -1,4 +1,5 @@
-import { type AoeZoneData, type StatusEffectData } from "@fuzzy-waddle/probable-waffle-protocol";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
+import { type AoeZoneData, DamageType, type StatusEffectData } from "@fuzzy-waddle/probable-waffle-protocol";
 import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { Subscription } from "rxjs";
 import { onSceneInitialized } from "../../data/game-object-helper";
@@ -22,6 +23,7 @@ interface ZoneVisual {
   graphics: Phaser.GameObjects.Graphics;
   pulseTimer: Phaser.Time.TimerEvent;
   animSprite?: Phaser.GameObjects.Sprite;
+  loopVolume?: number;
   loopingSound?: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null;
 }
 
@@ -121,17 +123,16 @@ export class AoeZoneManager {
         continue;
       }
 
-      // Apply effect while inside
-      if (zone.effectWhileInside) {
-        const statusEffectComponent = getActorComponent(actor, StatusEffectComponent);
-        if (statusEffectComponent) {
-          const effect: StatusEffectData = {
-            ...zone.effectWhileInside,
-            sourceActorId: undefined // Zone is the source
-          };
-          statusEffectComponent.applyEffect(effect);
-        }
-      }
+      const zoneEffect = zone.effectWhileInside;
+      if (!zoneEffect) continue;
+      const status = getActorComponent(actor, StatusEffectComponent);
+      // The actor can update on the same tick the zone applies the effect. Leave enough time for its first pulse.
+      const duration = Math.max(
+        zoneEffect.duration,
+        (zoneEffect.tickInterval ?? 0) + SimulationTickService.TICK_INTERVAL_MS
+      );
+      const effect: StatusEffectData = { ...zoneEffect, duration, remainingTime: duration, sourceActorId: undefined };
+      status?.applyEffect(effect);
     }
   }
 
@@ -171,17 +172,11 @@ export class AoeZoneManager {
   }
 
   private createZoneVisual(zone: AoeZoneData): void {
-    const graphics = this.scene.add.graphics();
+    const graphics = this.scene.add.graphics().setPosition(zone.worldPosition.x, zone.worldPosition.y);
     const radiusInPixels = this.getRadiusInPixels(zone.radius);
 
     // Draw zone ellipse (for isometric perspective)
-    this.drawZoneCircle(
-      graphics,
-      zone.worldPosition.x,
-      zone.worldPosition.y,
-      radiusInPixels,
-      zone.tintColor ?? 0xffffff
-    );
+    this.drawZoneCircle(graphics, radiusInPixels, zone.tintColor ?? 0xffffff);
 
     // Create animated sprite effect if visualEffect is defined
     let animSprite: Phaser.GameObjects.Sprite | undefined;
@@ -189,13 +184,12 @@ export class AoeZoneManager {
       animSprite = this.createZoneAnimation(zone);
     }
 
-    // Play looping sound if defined (using spatial audio based on zone position)
-    let loopingSound: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null =
-      null;
-    if (zone.sounds?.loop && this.audioService) {
-      // Use the graphics object as the spatial position source
-      loopingSound = this.audioService.playSpatialAudio(graphics, zone.sounds.loop, { loop: true, volume: 50 });
-    }
+    // The local drawing origin is also the spatial audio source.
+    const cues = zone.sounds;
+    const config = { loop: true, volume: 50 };
+    const loopingSound = cues?.loopSprite
+      ? this.audioService?.playSpatialAudioSprite(graphics, cues.loopSprite.key, cues.loopSprite.spriteName, config)
+      : cues?.loop && this.audioService?.playSpatialAudio(graphics, cues.loop, config);
 
     // Create pulse animation
     const pulseTimer = this.scene.time.addEvent({
@@ -209,7 +203,8 @@ export class AoeZoneManager {
       graphics,
       pulseTimer,
       animSprite,
-      loopingSound
+      loopingSound: loopingSound || undefined,
+      loopVolume: loopingSound ? loopingSound.volume : undefined
     });
   }
 
@@ -252,13 +247,7 @@ export class AoeZoneManager {
     return sprite;
   }
 
-  private drawZoneCircle(
-    graphics: Phaser.GameObjects.Graphics,
-    x: number,
-    y: number,
-    radius: number,
-    color: number
-  ): void {
+  private drawZoneCircle(graphics: Phaser.GameObjects.Graphics, radius: number, color: number): void {
     graphics.clear();
 
     // Draw filled semi-transparent ellipse for isometric perspective
@@ -267,11 +256,11 @@ export class AoeZoneManager {
     const ellipseHeight = radius * 2 * 0.5; // Compressed for isometric
 
     graphics.fillStyle(color, 0.2);
-    graphics.fillEllipse(x, y, ellipseWidth, ellipseHeight);
+    graphics.fillEllipse(0, 0, ellipseWidth, ellipseHeight);
 
     // Draw border
     graphics.lineStyle(2, color, 0.6);
-    graphics.strokeEllipse(x, y, ellipseWidth, ellipseHeight);
+    graphics.strokeEllipse(0, 0, ellipseWidth, ellipseHeight);
   }
 
   private pulseZone(zoneId: string): void {
@@ -284,25 +273,13 @@ export class AoeZoneManager {
 
     // Create pulse effect by briefly increasing radius
     const pulseRadius = radiusInPixels * 1.1;
-    this.drawZoneCircle(
-      visual.graphics,
-      zone.worldPosition.x,
-      zone.worldPosition.y,
-      pulseRadius,
-      zone.tintColor ?? 0xffffff
-    );
+    this.drawZoneCircle(visual.graphics, pulseRadius, zone.tintColor ?? 0xffffff);
 
     // Return to normal after short delay
     // Intentional wall-clock timer: pulse redraw is visual-only feedback.
     this.scene.time.delayedCall(100, () => {
       if (visual.graphics.active) {
-        this.drawZoneCircle(
-          visual.graphics,
-          zone.worldPosition.x,
-          zone.worldPosition.y,
-          radiusInPixels,
-          zone.tintColor ?? 0xffffff
-        );
+        this.drawZoneCircle(visual.graphics, radiusInPixels, zone.tintColor ?? 0xffffff);
       }
     });
   }
@@ -320,12 +297,8 @@ export class AoeZoneManager {
       if (visual.animSprite) {
         visual.animSprite.setAlpha(0.7 * alpha);
       }
-      // Fade out the looping sound
-      if (visual.loopingSound && !visual.loopingSound.isPaused && this.audioService) {
-        // Only start fading if we haven't already started
-        if (visual.loopingSound.volume > 0.01) {
-          this.audioService.fadeOut(visual.loopingSound, fadeThreshold);
-        }
+      if (visual.loopingSound && visual.loopVolume !== undefined) {
+        visual.loopingSound.setVolume(visual.loopVolume * Math.max(0, alpha));
       }
     }
   }
@@ -382,6 +355,11 @@ export class AoeZoneManager {
         ...structuredClone(zone),
         lastTickTime: getSimulationNow(this.scene)
       };
+      const effect = restoredZone.effectWhileInside;
+      // Saves made before Firestorm forwarded its damage type restored this effect as physical.
+      if (restoredZone.spellType === SpellType.Firestorm && effect && effect.damageType === undefined) {
+        effect.damageType = DamageType.Fire;
+      }
       this.activeZones.push(restoredZone);
       this.createZoneVisual(restoredZone);
     }

@@ -1,3 +1,4 @@
+import { spellIcons } from "../combat/spell-icons";
 import type { ResearchData } from "./research-data";
 import { SpellType } from "../combat/spell-type";
 import { ObjectNames, ResearchType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -10,7 +11,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.Snowstorm,
     cost: { [ResourceType.Minerals]: 100, [ResourceType.Wood]: 50 },
     researchTime: 30000,
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" },
+    icon: spellIcons.snowstorm,
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },
@@ -22,7 +23,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.Firestorm,
     cost: { [ResourceType.Minerals]: 150, [ResourceType.Wood]: 75 },
     researchTime: 45000,
-    icon: { key: "factions", frame: "spell_icons/firestorm.png" },
+    icon: spellIcons.firestorm,
     requiredBuilding: ObjectNames.AnkGuard,
     refundFactor: 0.5
   },
@@ -34,7 +35,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.FrostNova,
     cost: { [ResourceType.Minerals]: 75, [ResourceType.Wood]: 25 },
     researchTime: 20000,
-    icon: { key: "factions", frame: "spell_icons/frost_nova.png" },
+    icon: spellIcons.frostNova,
     requiredBuilding: ObjectNames.AnkGuard,
     refundFactor: 0.5
   },
@@ -46,7 +47,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.BansheeTeleport,
     cost: { [ResourceType.Minerals]: 150, [ResourceType.Wood]: 75 },
     researchTime: 45000,
-    icon: { key: "factions", frame: "spell_icons/firestorm.png" }, // todo
+    icon: spellIcons.phaseShift,
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },
@@ -58,7 +59,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.WendigoBranches,
     cost: { [ResourceType.Minerals]: 75, [ResourceType.Wood]: 25 },
     researchTime: 20000,
-    icon: { key: "factions", frame: "spell_icons/frost_nova.png" }, // todo
+    icon: spellIcons.livingBranches,
     requiredBuilding: ObjectNames.InfantryInn, // todo also ankguard
     refundFactor: 0.5
   },
@@ -70,7 +71,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingLight,
     cost: { [ResourceType.Minerals]: 50, [ResourceType.Stone]: 25 },
     researchTime: 20000,
-    icon: { key: "factions", frame: "spell_icons/healing_light.png" },
+    icon: spellIcons.healingLight,
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },
@@ -82,7 +83,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingRain,
     cost: { [ResourceType.Minerals]: 125, [ResourceType.Stone]: 50 },
     researchTime: 40000,
-    icon: { key: "factions", frame: "spell_icons/healing_rain.png" },
+    icon: spellIcons.healingRain,
     requiredBuilding: ObjectNames.AnkGuard,
     refundFactor: 0.5
   },
@@ -94,7 +95,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingTotem,
     cost: { [ResourceType.Minerals]: 100, [ResourceType.Wood]: 100 },
     researchTime: 35000,
-    icon: { key: "factions", frame: "spell_icons/healing_totem.png" },
+    icon: spellIcons.healingTotem,
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },

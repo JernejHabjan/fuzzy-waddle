@@ -1,31 +1,20 @@
-import { SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { spellDefinitions } from "../../../../entity/components/combat/spell-definitions";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import { autocastTargetRelation } from "../pawn-agent-spells";
 
 describe("pawn spell autocast target metadata", () => {
-  it("maps actor-target spells through their allowed relation", () => {
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.Actor, targetAllies: true, targetEnemies: false, targetSelf: true
-    })).toBe("ally");
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.Actor, targetAllies: false, targetEnemies: true, targetSelf: false
-    })).toBe("enemy");
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.Actor, targetAllies: false, targetEnemies: false, targetSelf: true
-    })).toBe("self");
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.Actor, targetAllies: false, targetEnemies: false, targetSelf: false
-    })).toBeNull();
+  it.each([
+    [SpellType.HealingLight, "ally"],
+    [SpellType.Snowstorm, "enemy"],
+    [SpellType.HealingRain, "ally"],
+    [SpellType.WendigoBranches, "enemy"],
+    [SpellType.BansheeTeleport, null],
+    [SpellType.HealingTotem, null]
+  ] as const)("chooses candidates for %s", (spell, relation) => {
+    expect(autocastTargetRelation(spellDefinitions[spell])).toBe(relation);
   });
 
-  it("preserves the dedicated target types", () => {
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.FriendlyUnit, targetAllies: true, targetEnemies: false, targetSelf: false
-    })).toBe("ally");
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.Ground, targetAllies: false, targetEnemies: true, targetSelf: false
-    })).toBe("enemy");
-    expect(autocastTargetRelation({
-      targetType: SpellTargetType.Self, targetAllies: false, targetEnemies: false, targetSelf: true
-    })).toBe("self");
+  it("uses the caster for an explicit self cast", () => {
+    expect(autocastTargetRelation({ targeting: { mode: "self" } })).toBe("self");
   });
 });

@@ -11,7 +11,6 @@ import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { SpellComponent } from "../../../entity/components/combat/components/spell-component";
-import { SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { SpellData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-data";
 
 import type { AiDecisionIdentity } from "../decision/ai-decision-identity";
@@ -24,7 +23,8 @@ function dispatchEconomicOrMovementIntent(
   commandBus: CommandBusService,
   decisionIdentity?: AiDecisionIdentity
 ): boolean {
-  const dispatch = (command: GameCommandInput) => dispatchAiIntentCommand(scene, commandBus, command, intent, decisionIdentity);
+  const dispatch = (command: GameCommandInput) =>
+    dispatchAiIntentCommand(scene, commandBus, command, intent, decisionIdentity);
   if (intent.kind === "assign_gatherers") {
     const actors = actorIndex.getActorsByIds([...intent.actorIds]);
     if (
@@ -126,7 +126,8 @@ function dispatchCombatOrControlIntent(
   commandBus: CommandBusService,
   decisionIdentity?: AiDecisionIdentity
 ): void {
-  const dispatch = (command: GameCommandInput) => dispatchAiIntentCommand(scene, commandBus, command, intent, decisionIdentity);
+  const dispatch = (command: GameCommandInput) =>
+    dispatchAiIntentCommand(scene, commandBus, command, intent, decisionIdentity);
   if (intent.kind === "attack") {
     const actors = actorIndex.getActorsByIds([...intent.actorIds]);
     if (actors.length === intent.actorIds.length)
@@ -185,16 +186,15 @@ function dispatchCombatOrControlIntent(
       });
     return;
   }
-  if (intent.kind === "concede")
-    dispatch({ type: "CONCEDE", playerNumber, actorIds: [], reason: intent.reason });
+  if (intent.kind === "concede") dispatch({ type: "CONCEDE", playerNumber, actorIds: [], reason: intent.reason });
 }
 
 /** Ground spells use their selected tile even when the tactical target is an actor standing there. */
 export function castTargetObjectId(
-  spell: Pick<SpellData, "targetType">,
+  spell: { targeting: Pick<SpellData["targeting"], "mode"> },
   targetActorId: string | null | undefined
 ): string | undefined {
-  return spell.targetType === SpellTargetType.Actor ? targetActorId ?? undefined : undefined;
+  return spell.targeting.mode === "unit" ? (targetActorId ?? undefined) : undefined;
 }
 
 /** Translates accepted macro, transport, tactical attack, recovery, healing and manual spell intents through the shared player command authority. */
@@ -208,7 +208,8 @@ export function dispatchAiIntents(
   const commandBus = getSceneService(scene, CommandBusService);
   if (!actorIndex || !commandBus) return;
   for (const intent of intents) {
-    if (dispatchEconomicOrMovementIntent(scene, intent, playerNumber, actorIndex, commandBus, decisionIdentity)) continue;
+    if (dispatchEconomicOrMovementIntent(scene, intent, playerNumber, actorIndex, commandBus, decisionIdentity))
+      continue;
     dispatchCombatOrControlIntent(scene, intent, playerNumber, actorIndex, commandBus, decisionIdentity);
   }
 }

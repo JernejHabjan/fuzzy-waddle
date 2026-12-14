@@ -1,8 +1,9 @@
+import { spellIcons } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-icons";
 import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import type { SpellData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-data";
 import { ProjectileType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/projectile-type";
 import { AnimationType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/animation/animation-type";
-import { DamageType, ObjectNames, ResearchType, SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { DamageType, ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { BansheeAnimationTypes } from "../../../prefabs/characters/mobs/banshee/anims-banshee";
 import { MedusaAnimationTypes } from "../../../prefabs/characters/mobs/medusa/anims-medusa";
 import { WendigoAnimationTypes } from "../../../prefabs/characters/mobs/forest_wendigo/anims-forest_wendigo";
@@ -26,12 +27,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Snowstorm",
     description: "Freezes enemies in an area, dealing frost damage over time",
     cooldown: 30000,
-    range: 8,
-    aoeRadius: 3,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 8, radius: 3, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Frost,
     instantDamage: 5,
     dotDamage: 2,
@@ -52,7 +48,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: frostCastSound, impact: frostImpactSound },
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" },
+    icon: spellIcons.snowstorm,
     autocastDefault: true,
     requiresResearch: ResearchType.SnowstormSpell
   },
@@ -63,12 +59,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Firestorm",
     description: "Creates a burning zone that damages enemies who enter or remain inside",
     cooldown: 45000,
-    range: 10,
-    aoeRadius: 4,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 10, radius: 4, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Fire,
     tintColor: 0xff6600,
     persistentZone: {
@@ -81,7 +72,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     dotDuration: 2000,
     castAnimation: AnimationType.Cast,
     sounds: { cast: fireCastSound },
-    icon: { key: "factions", frame: "spell_icons/firestorm.png" },
+    icon: spellIcons.firestorm,
     autocastDefault: false,
     requiresResearch: ResearchType.FirestormSpell
   },
@@ -92,12 +83,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Frost Nova",
     description: "Slows all enemies in an area by 50% for 4 seconds",
     cooldown: 20000,
-    range: 6,
-    aoeRadius: 3,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 6, radius: 3, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Frost,
     instantDamage: 3,
     slowDuration: 4000,
@@ -110,7 +96,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: frostCastSound, impact: frostImpactSound },
-    icon: { key: "factions", frame: "spell_icons/frost_nova.png" },
+    icon: spellIcons.frostNova,
     autocastDefault: true,
     requiresResearch: ResearchType.FrostNovaSpell
   },
@@ -121,12 +107,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Surströmming",
     description: "Hurls a notoriously foul fermented fish, stunning enemies and poisoning them in a small area",
     cooldown: 30000,
-    range: 6,
-    aoeRadius: 2,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 6, radius: 2, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Poison,
     instantDamage: 6,
     dotDamage: 2,
@@ -155,17 +136,12 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Healing Light",
     description: "Instantly restores 30 health to a friendly unit",
     cooldown: 15000,
-    range: 6,
-    aoeRadius: 0,
-    targetType: SpellTargetType.Actor,
-    targetAllies: true,
-    targetEnemies: false,
-    targetSelf: true,
+    targeting: { mode: "unit", range: 6, filter: { allies: true, enemies: false, self: true } },
     instantHeal: 30,
     tintColor: 0x00ff88,
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound, impact: healSound },
-    icon: { key: "factions", frame: "spell_icons/healing_light.png" },
+    icon: spellIcons.healingLight,
     autocastDefault: true,
     requiresResearch: ResearchType.HealingLightSpell
   },
@@ -176,12 +152,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Healing Rain",
     description: "Creates a healing zone that restores health to allies inside",
     cooldown: 60000,
-    range: 8,
-    aoeRadius: 4,
-    targetType: SpellTargetType.Ground,
-    targetAllies: true,
-    targetEnemies: false,
-    targetSelf: true,
+    targeting: { mode: "circle", range: 8, radius: 4, filter: { allies: true, enemies: false, self: true } },
     tintColor: 0x00ff88,
     persistentZone: {
       duration: 10000,
@@ -193,7 +164,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     hotDuration: 0,
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound },
-    icon: { key: "factions", frame: "spell_icons/healing_rain.png" },
+    icon: spellIcons.healingRain,
     autocastDefault: false,
     requiresResearch: ResearchType.HealingRainSpell
   },
@@ -204,12 +175,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Healing Totem",
     description: "Summons a totem that heals nearby allies for 20 seconds",
     cooldown: 90000,
-    range: 5,
-    aoeRadius: 0,
-    targetType: SpellTargetType.Ground,
-    targetAllies: true,
-    targetEnemies: false,
-    targetSelf: false,
+    targeting: { mode: "point", range: 5 },
     tintColor: 0x00ff88,
     spawnPrefab: {
       prefabName: ObjectNames.HealingTotem,
@@ -218,7 +184,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound },
-    icon: { key: "factions", frame: "spell_icons/healing_totem.png" },
+    icon: spellIcons.healingTotem,
     autocastDefault: false,
     requiresResearch: ResearchType.HealingTotemSpell
   },
@@ -229,18 +195,13 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Gaze",
     description: "Turns the target to stone, stunning it for a long duration.",
     cooldown: 30000,
-    range: 8,
-    aoeRadius: 6,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 8, radius: 6, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Physical, // todo?
     instantDamage: 2,
     stunDuration: 30000,
     tintColor: 0x6666ff,
     castAnimation: MedusaAnimationTypes.GazeAttack,
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // todo
+    icon: spellIcons.gaze,
     autocastDefault: true
   },
 
@@ -250,35 +211,24 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Scream",
     description: "Stun enemies in an area",
     cooldown: 30000,
-    range: 8,
-    aoeRadius: 6,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 8, radius: 6, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Physical, // todo?
     instantDamage: 2,
     stunDuration: 5000,
     tintColor: 0x6666ff,
     castAnimation: BansheeAnimationTypes.Scream,
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // todo
+    icon: spellIcons.scream,
     autocastDefault: true
   },
   // ========== BANSHEE TELEPORT ==========
   [SpellType.BansheeTeleport]: {
-    // TODO MAKE IT ACTUALLY TELEPORT AND PLAY BANSHEE APPEAR AT ARRIVAL POINT
     type: SpellType.BansheeTeleport,
     name: "Phase Shift",
     description: "The banshee instantly slips through the spirit realm, reappearing at a nearby target location.",
     cooldown: 30000,
-    range: 8,
-    aoeRadius: 6, // TODO MAKE NULLABLE
-    targetType: SpellTargetType.Ground, // TODO MAKE NULLABLE
-    targetAllies: false, // TODO MAKE NULLABLE
-    targetEnemies: false, // TODO MAKE NULLABLE
-    targetSelf: false, // TODO MAKE NULLABLE
+    targeting: { mode: "teleport", range: 8, arrivalAnimation: BansheeAnimationTypes.Appear },
     castAnimation: BansheeAnimationTypes.Disappear,
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // todo
+    icon: spellIcons.phaseShift,
     autocastDefault: false,
     requiresResearch: ResearchType.BansheeTeleport
   },
@@ -288,16 +238,16 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Living Branches",
     description: "Living branches erupt from the ground in a straight line, damaging all enemies in their path.",
     cooldown: 20000,
-    range: 6,
-    aoeRadius: 3, // todo should be straight line
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: {
+      mode: "line",
+      length: 6,
+      width: 1,
+      filter: { allies: false, enemies: true, self: false, domains: ["land", "water"] }
+    },
     damageType: DamageType.Physical,
     instantDamage: 20,
     castAnimation: WendigoAnimationTypes.CastBranch,
-    icon: { key: "factions", frame: "spell_icons/frost_nova.png" }, // todo
+    icon: spellIcons.livingBranches,
     autocastDefault: true,
     requiresResearch: ResearchType.WendigoBranches
   },
@@ -307,18 +257,13 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     name: "Stomp",
     description: "Stun enemies in an area",
     cooldown: 30000,
-    range: 8,
-    aoeRadius: 6,
-    targetType: SpellTargetType.Ground,
-    targetAllies: false,
-    targetEnemies: true,
-    targetSelf: false,
+    targeting: { mode: "circle", range: 8, radius: 6, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Physical, // todo?
     instantDamage: 2,
     stunDuration: 5000,
     tintColor: 0x6666ff,
     castAnimation: WendigoAnimationTypes.Stomp,
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // todo
+    icon: spellIcons.stomp,
     autocastDefault: true
   }
 };

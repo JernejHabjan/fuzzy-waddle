@@ -21,10 +21,9 @@ import { OwnerComponent } from "../../entity/components/owner-component";
 import { Subscription } from "rxjs";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
+import { NavigationService } from "../../world/services/navigation.service";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
-import { SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
-import { getPlayerRelation } from "../../data/player-relation";
-import { getGameObjectRenderedTransform } from "../../data/game-object-helper";
+import { getGameObjectCurrentTile, getGameObjectRenderedTransform } from "../../data/game-object-helper";
 
 export class SpellCursor {
   private aoeCircle?: GameObjects.Graphics;
@@ -45,6 +44,7 @@ export class SpellCursor {
     this.scene.input.on(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
     this.scene.input.on(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
     this.scene.input.on(Input.Events.GAME_OUT, this.handleGameOut, this);
+    this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.refreshLinePreview, this);
     scene.onShutdown.subscribe(() => this.destroy());
     this.subscribeToCancelAction();
     this.subscribeToExternalModalEvents();
@@ -91,8 +91,10 @@ export class SpellCursor {
     this.aoeCircle = this.scene.add.graphics().setDepth(1000).setVisible(false);
 
     // Create range circle (optional - shows max range)
-    if (spellData.range > 0) {
-      this.createRangeCircle(spellData.range, spellData.tintColor ?? 0x6666ff);
+    const { targeting } = spellData;
+    if (targeting.mode !== "self" && targeting.mode !== "line") {
+      const range = targeting.mode === "teleport" ? targeting.range / Math.SQRT2 : targeting.range;
+      this.createRangeCircle(range, spellData.tintColor ?? 0x6666ff);
     }
 
     // Sync reticle immediately so hotkey activation displays targeting feedback before the mouse moves
@@ -160,8 +162,14 @@ export class SpellCursor {
     this.rangeCircle.setVisible(false);
   }
 
+  private refreshLinePreview(): void {
+    if (this.spellType && spellDefinitions[this.spellType].targeting.mode === "line") {
+      this.handlePointerMove(this.scene.input.activePointer);
+    }
+  }
+
   private handlePointerMove(pointer: Phaser.Input.Pointer): void {
-    if (!this.spellType || !this.aoeCircle) return;
+    if (!this.spellType || !this.aoeCircle || this.externalModalOpen) return;
 
     const worldPosition = this.scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const clickedTileXY = IsoHelper.isometricWorldToTileXY(this.scene, worldPosition.x, worldPosition.y, false);
@@ -173,13 +181,18 @@ export class SpellCursor {
 
     const spellData = spellDefinitions[this.spellType];
     const casters = this.findReadyCasters(clickedTileXYZ, this.spellType);
-    const nearestCaster = casters[0];
-    const isInRange = nearestCaster?.system.isInRange(this.spellType, clickedTileXYZ) ?? false;
-    const previewPosition = spellData.spawnPrefab
+    const validCasters = casters.filter(({ valid }) => valid);
+    const nearestCaster = validCasters[0] ?? casters[0];
+    const { targeting } = spellData;
+    const tileCenter = spellData.spawnPrefab
       ? IsoHelper.isometricTileToWorldXY(this.scene, clickedTileXYZ.x, clickedTileXYZ.y)
-      : worldPosition;
-    this.aoeCircle.setPosition(previewPosition.x, previewPosition.y);
-    this.aoeCircle.setVisible(true);
+      : getSceneService(this.scene, NavigationService)?.getTileWorldCenter(clickedTileXYZ);
+    const center =
+      targeting.mode === "self" && nearestCaster
+        ? getGameObjectRenderedTransform(nearestCaster.actor)
+        : (tileCenter ?? worldPosition);
+    if (!center) return;
+    this.aoeCircle.setPosition(0, 0).setVisible(true).clear();
 
     if (this.rangeCircle) {
       const position = nearestCaster && getGameObjectRenderedTransform(nearestCaster.actor);
@@ -187,13 +200,25 @@ export class SpellCursor {
       this.rangeCircle.setVisible(!!position);
     }
 
-    const color = isInRange ? (spellData.tintColor ?? 0x6666ff) : 0xff0000;
-    const radiusPixels = (spellData.spawnPrefab ? 0.5 : spellData.aoeRadius) * TilemapComponent.tileWidth;
-    this.aoeCircle.clear();
-    this.aoeCircle.fillStyle(color, 0.2);
-    this.aoeCircle.fillEllipse(0, 0, radiusPixels * 2, radiusPixels);
-    this.aoeCircle.lineStyle(2, color, 0.6);
-    this.aoeCircle.strokeEllipse(0, 0, radiusPixels * 2, radiusPixels);
+    const color = validCasters.length ? (spellData.tintColor ?? 0x6666ff) : 0xff0000;
+    this.aoeCircle.fillStyle(color, 0.2).lineStyle(2, color, 0.6);
+    if (targeting.mode === "line") {
+      const previewCasters = validCasters.length ? validCasters : casters.slice(0, 1);
+      for (const { system } of previewCasters) {
+        const line = system.getLinePreview(this.spellType, clickedTileXYZ);
+        if (!line) continue;
+        const points = line.corners.map(({ x, y }) => new Phaser.Math.Vector2(x, y));
+        this.aoeCircle.fillPoints(points, true);
+        this.aoeCircle.strokePoints(points, true);
+      }
+      return;
+    }
+
+    const tileWidth = TilemapComponent.tileWidth;
+    const diameter = targeting.mode === "circle" ? targeting.radius * tileWidth * 2 : tileWidth;
+    const height = targeting.mode === "circle" ? diameter : diameter / 2;
+    this.aoeCircle.fillEllipse(center.x, center.y, diameter, height);
+    this.aoeCircle.strokeEllipse(center.x, center.y, diameter, height);
   }
 
   private handlePointerDown(pointer: Phaser.Input.Pointer): void {
@@ -211,27 +236,23 @@ export class SpellCursor {
 
     const spellType = this.spellType;
     const spellData = spellDefinitions[spellType];
-    const casters = this.findReadyCasters(clickedTileXYZ, spellType).filter(({ system }) =>
-      system.isInRange(spellType, clickedTileXYZ)
-    );
+    const casters = this.findReadyCasters(clickedTileXYZ, spellType).filter(({ valid }) => valid);
     if (casters.length === 0) return;
 
-    // A summon places one prefab. Other spells keep multi-caster casting.
+    // A summon or blink claims a single destination. Other spells keep multi-caster casting.
     const commandBus = getSceneService(this.scene, CommandBusService);
     const playerNumber = getCurrentPlayerNumber(this.scene);
     if (!commandBus || playerNumber === undefined) return;
     let castSuccess = false;
-    for (const { actorId } of spellData.spawnPrefab ? casters.slice(0, 1) : casters) {
+    const singleCaster = spellData.spawnPrefab || spellData.targeting.mode === "teleport";
+    for (const { actorId, targetObjectId, tile } of singleCaster ? casters.slice(0, 1) : casters) {
       const receipt = commandBus.dispatch({
         type: "CAST_SPELL",
         playerNumber,
         actorIds: [actorId],
         spellType,
-        targetObjectId:
-          spellData.targetType === SpellTargetType.Self
-            ? actorId
-            : this.getTargetObjectId(clickedTileXYZ, spellData, playerNumber),
-        tileVec3: clickedTileXYZ
+        ...(targetObjectId ? { targetObjectId } : {}),
+        tileVec3: tile
       });
       if (receipt.status === "dispatched") castSuccess = true;
     }
@@ -249,27 +270,14 @@ export class SpellCursor {
     }
   }
 
-  private getTargetObjectId(
-    tileXYZ: Vector3Simple,
-    spellData: (typeof spellDefinitions)[SpellType],
-    casterOwner: number
-  ): string | undefined {
-    if (spellData.targetType === SpellTargetType.Ground) return undefined;
+  private getTargetObjectId(tile: Vector3Simple, spellType: SpellType, system: SpellCastingSystem): string | undefined {
+    if (spellDefinitions[spellType].targeting.mode !== "unit") return undefined;
     return getSceneService(this.scene, ActorIndexSystem)
-      ?.getActorsAtTile(tileXYZ)
-      .filter((actor) => {
-        const relation = getPlayerRelation(
-          this.scene,
-          casterOwner,
-          getActorComponent(actor, OwnerComponent)?.getOwner()
-        );
-        return spellData.targetType === SpellTargetType.EnemyUnit
-          ? relation === "enemy"
-          : relation === "self" || relation === "ally";
-      })
+      ?.getActorsAtTile(tile)
       .map((actor) => getActorComponent(actor, IdComponent)?.id)
       .filter((id): id is string => !!id)
-      .sort((left, right) => left.localeCompare(right))[0];
+      .sort((left, right) => left.localeCompare(right))
+      .find((id) => system.isValidTarget(spellType, tile, id));
   }
 
   /** Rechecks readiness for the preview and click, including when Shift keeps targeting open. */
@@ -285,7 +293,13 @@ export class SpellCursor {
         const system = getActorSystem(actor, SpellCastingSystem);
         if (!actorId || !system?.canCastSpell(spellType)) return [];
         const distance = DistanceHelper.getTileDistanceBetweenGameObjectAndTile(actor, tileXYZ);
-        return distance === null ? [] : [{ actor, actorId, system, distance }];
+        if (distance === null) return [];
+        const selfTile =
+          spellDefinitions[spellType].targeting.mode === "self" ? getGameObjectCurrentTile(actor) : undefined;
+        const tile = selfTile ? { ...selfTile, z: 0 } : tileXYZ;
+        const targetObjectId = this.getTargetObjectId(tile, spellType, system);
+        const valid = system.isValidTarget(spellType, tile, targetObjectId);
+        return [{ actor, actorId, system, distance, tile, targetObjectId, valid }];
       })
       .sort((left, right) => left.distance - right.distance || left.actorId.localeCompare(right.actorId));
   }
@@ -295,6 +309,7 @@ export class SpellCursor {
     this.scene.input.off(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
     this.scene.input.off(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
     this.scene.input.off(Input.Events.GAME_OUT, this.handleGameOut, this);
+    this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.refreshLinePreview, this);
     this.escKey?.destroy();
     this.externalModalSubscription?.unsubscribe();
   }

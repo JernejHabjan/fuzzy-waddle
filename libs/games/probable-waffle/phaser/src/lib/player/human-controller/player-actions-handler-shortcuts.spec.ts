@@ -152,7 +152,7 @@ it("places one Healing Totem from the closest ready caster", () => {
       [IdComponent, { id }],
       [OwnerComponent, { getOwner: () => 1 }]
     ]);
-    const systems = new Map([[SpellCastingSystem, { canCastSpell: () => ready, isInRange: () => true }]]);
+    const systems = new Map([[SpellCastingSystem, { canCastSpell: () => ready, isValidTarget: () => true }]]);
     return {
       active: true,
       getData: (key: string) => (key === ActorDataKey ? { components, systems } : undefined)

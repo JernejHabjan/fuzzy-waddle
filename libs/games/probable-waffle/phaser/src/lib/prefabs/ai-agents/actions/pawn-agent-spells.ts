@@ -4,7 +4,6 @@ import { getActorComponent } from "../../../data/actor-component";
 import { VisionComponent } from "../../../entity/components/vision-component";
 import { getActorSystem } from "../../../data/actor-system";
 import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { SpellData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-data";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { SpellComponent } from "../../../entity/components/combat/components/spell-component";
@@ -139,6 +138,8 @@ export class PawnAgentSpells {
       }
 
       if (!targetPosition) continue;
+      const unitTargetId = spellData.targeting.mode === "unit" ? targetObjectId : undefined;
+      if (!spellCastingSystem.isValidTarget(spellType, targetPosition, unitTargetId)) continue;
 
       // Cast the spell
       const commandBus = getSceneService(this.gameObject.scene, CommandBusService);
@@ -150,7 +151,7 @@ export class PawnAgentSpells {
         playerNumber: ownerId,
         actorIds: [actorId],
         spellType,
-        ...(spellData.targetType !== SpellTargetType.Ground && targetObjectId ? { targetObjectId } : {}),
+        ...(unitTargetId ? { targetObjectId: unitTargetId } : {}),
         tileVec3: targetPosition
       });
       if (receipt.status === "dispatched") {
@@ -163,24 +164,12 @@ export class PawnAgentSpells {
 
 }
 
-export function autocastTargetRelation(
-  spellData: Pick<SpellData, "targetType" | "targetAllies" | "targetEnemies" | "targetSelf">
-): "enemy" | "ally" | "self" | null {
-  if (spellData.targetType === SpellTargetType.Actor) {
-    if (spellData.targetEnemies) return "enemy";
-    if (spellData.targetAllies) return "ally";
-    if (spellData.targetSelf) return "self";
-    return null;
-  }
-  switch (spellData.targetType) {
-    case SpellTargetType.Ground:
-    case SpellTargetType.EnemyUnit:
-      return "enemy";
-    case SpellTargetType.FriendlyUnit:
-      return "ally";
-    case SpellTargetType.Self:
-      return "self";
-    default:
-      return null;
-  }
+/** Autocast chooses a candidate from vision. Shared target validation still decides whether it can cast. */
+export function autocastTargetRelation(spellData: Pick<SpellData, "targeting">): "enemy" | "ally" | "self" | null {
+  const { targeting } = spellData;
+  if (targeting.mode === "teleport") return null;
+  if (targeting.mode === "self") return "self";
+  if (targeting.filter?.enemies) return "enemy";
+  if (targeting.filter?.allies) return "ally";
+  return targeting.filter?.self ? "self" : null;
 }
