@@ -41,6 +41,8 @@ import { MovementSystem } from "./movement.system";
 import { canUseStandingOrder, getPatrolStartTile } from "./standing-order-target";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { MoatComponent } from "../components/building/moat-component";
+import { TunnelHoleComponent } from "../components/building/tunnel-hole-component";
+import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
 
 export class ActionSystem {
   private commandBusSubscription?: Subscription;
@@ -107,6 +109,10 @@ export class ActionSystem {
   }
 
   private getActorActionValidationError(cmd: ActorActionCommand): GameCommandOutcomeReason | null {
+    const selfId = getActorComponent(this.gameObject, IdComponent)?.id;
+    if (selfId && getSceneService(this.gameObject.scene, TunnelNetworkService)?.isBadgerDigging(selfId)) {
+      return "unsupported_action";
+    }
     if (cmd.orderType === OrderType.Patrol || cmd.orderType === OrderType.HoldPosition) {
       if (!canUseStandingOrder(this.gameObject)) return "unsupported_action";
       if (cmd.queue || cmd.targetObjectIds !== undefined) return "invalid_target";
@@ -184,6 +190,11 @@ export class ActionSystem {
           : null;
       case OrderType.EnterContainer:
         if (!target || !allied || !getActorComponent(this.gameObject, ContainableComponent)) return "invalid_target";
+        if (getActorComponent(target, TunnelHoleComponent)) {
+          const tunnelNetwork = getSceneService(this.gameObject.scene, TunnelNetworkService);
+          const available = tunnelNetwork?.getAvailableCapacityAtArrival(target) ?? 0;
+          return available > 0 ? null : "capacity_full";
+        }
         return getActorComponent(target, ContainerComponent)?.canLoadGameObject(this.gameObject)
           ? null
           : "capacity_full";
@@ -291,6 +302,31 @@ export class ActionSystem {
     }
 
     if (!action) return false;
+
+    // If this unit is already garrisoned in a tunnel hole and ordered to enter another allied tunnel hole,
+    // immediately start underground transit when not queued behind another active order.
+    if (action.orderType === OrderType.EnterContainer && action.data.targetGameObject) {
+      const currentContainer = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner();
+      const targetHole = action.data.targetGameObject;
+      if (
+        currentContainer &&
+        currentContainer !== targetHole &&
+        getActorComponent(currentContainer, TunnelHoleComponent) &&
+        getActorComponent(targetHole, TunnelHoleComponent) &&
+        (!queue || !payerPawnAiController.blackboard.getCurrentOrder())
+      ) {
+        const dispatched = getSceneService(this.gameObject.scene, TunnelNetworkService)?.dispatchUnitsFromHole(
+          currentContainer,
+          targetHole,
+          [this.gameObject]
+        );
+        if (dispatched) {
+          this.playOrderSound(action);
+          return true;
+        }
+        return false;
+      }
+    }
 
     if (this.displayDebugInfo && !environment.production) {
       console.log("ActionSystem: action", action);

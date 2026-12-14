@@ -320,5 +320,23 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     castAnimation: WendigoAnimationTypes.Stomp,
     icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // todo
     autocastDefault: true
+  },
+
+  // ========== DIG TUNNEL - Tunneling Badger ==========
+  [SpellType.DigTunnel]: {
+    type: SpellType.DigTunnel,
+    name: "Dig Tunnel",
+    description: "Digs an underground tunnel from the badger's current tile to a target land tile, creating two linked holes.",
+    cooldown: 1000,
+    range: 120,
+    aoeRadius: 1,
+    targetType: SpellTargetType.Ground,
+    targetAllies: false,
+    targetEnemies: false,
+    targetSelf: false,
+    tintColor: 0xd99b43,
+    castAnimation: "burrow",
+    icon: { key: "animals_2", frame: "badger/burrow/se/19.png" },
+    autocastDefault: false
   }
 };

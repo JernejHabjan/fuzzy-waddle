@@ -56,6 +56,8 @@ import { DrawbridgeComponent } from "../entity/components/building/drawbridge-co
 import { createDrawbridgeSnappable } from "../entity/components/building/drawbridge-placement-helper";
 import { SnappableComponent } from "../entity/components/building/snappable-component";
 import { MoatComponent } from "../entity/components/building/moat-component";
+import { TunnelHoleComponent } from "../entity/components/building/tunnel-hole-component";
+import { TunnelTransitGroupComponent } from "../entity/components/building/tunnel-transit-group-component";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
  * storage boundaries do not drift into an unconstrained primitive.
@@ -248,7 +250,11 @@ function gatherCompletedActorData(actor: Phaser.GameObjects.GameObject): { compo
       : []),
     ...(componentDefinitions?.aiControlled ? [new PawnAiController(actor, componentDefinitions.aiControlled)] : []),
     ...(componentDefinitions?.level ? [new LevelComponent(actor, componentDefinitions.level)] : []),
-    ...(componentDefinitions?.tendable ? [new TendableComponent(actor, componentDefinitions.tendable)] : [])
+    ...(componentDefinitions?.tendable ? [new TendableComponent(actor, componentDefinitions.tendable)] : []),
+    ...(componentDefinitions?.tunnelHole ? [new TunnelHoleComponent(actor, componentDefinitions.tunnelHole)] : []),
+    ...(componentDefinitions?.tunnelTransitGroup
+      ? [new TunnelTransitGroupComponent(actor, componentDefinitions.tunnelTransitGroup)]
+      : [])
   ];
 
   const systemDefinitions = definition.systems;

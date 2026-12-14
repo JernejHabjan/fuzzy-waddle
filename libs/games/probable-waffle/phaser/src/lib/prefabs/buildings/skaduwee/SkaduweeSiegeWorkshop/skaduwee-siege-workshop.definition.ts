@@ -64,7 +64,8 @@ export const skaduweeSiegeWorkshopDefinition = {
         ObjectNames.Catapult,
         ObjectNames.Ballista,
         ObjectNames.Cannon,
-        ObjectNames.HeavyCatapult
+        ObjectNames.HeavyCatapult,
+        ObjectNames.TunnelingBadger
       ]
     },
     queue: {

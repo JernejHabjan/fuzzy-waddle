@@ -133,6 +133,9 @@ import GroundTurnip from "../prefabs/outside/crops/ground/turnip/GroundTurnip";
 import Corpy from "../prefabs/characters/mobs/corpy/Corpy";
 import type { ActorMap } from "./actor-map";
 import { environmentActorPrefabs } from "./actor-environment-prefabs";
+import TunnelingBadger from "../prefabs/characters/shared/TunnelingBadger/TunnelingBadger";
+import BadgerTunnelHole from "../prefabs/buildings/shared/BadgerTunnelHole/BadgerTunnelHole";
+import TunnelTransitGroup from "../prefabs/characters/shared/TunnelTransitGroup/TunnelTransitGroup";
 
 const animals: ActorMap = {
   [ObjectNames.Hedgehog]: Hedgehog,
@@ -314,7 +317,10 @@ const resources: ActorMap = {
 };
 
 const spells: ActorMap = {
-  [ObjectNames.HealingTotem]: HealingTotem
+  [ObjectNames.HealingTotem]: HealingTotem,
+  [ObjectNames.TunnelingBadger]: TunnelingBadger,
+  [ObjectNames.BadgerTunnelHole]: BadgerTunnelHole,
+  [ObjectNames.TunnelTransitGroup]: TunnelTransitGroup
 };
 
 export const actorPrefabs: ActorMap = {
