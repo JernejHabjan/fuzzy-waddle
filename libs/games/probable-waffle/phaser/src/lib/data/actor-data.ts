@@ -56,6 +56,7 @@ import { DrawbridgeComponent } from "../entity/components/building/drawbridge-co
 import { createDrawbridgeSnappable } from "../entity/components/building/drawbridge-placement-helper";
 import { SnappableComponent } from "../entity/components/building/snappable-component";
 import { MoatComponent } from "../entity/components/building/moat-component";
+import { TerritoryEmitterComponent } from "../entity/components/building/territory-emitter-component";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
  * storage boundaries do not drift into an unconstrained primitive.
@@ -123,6 +124,8 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.trap) getActorComponent(actor, TrapComponent)?.setData(actorDefinition.trap);
   if (actorDefinition.snappable) getActorComponent(actor, SnappableComponent)?.setData(actorDefinition.snappable);
   if (actorDefinition.moat) getActorComponent(actor, MoatComponent)?.setData(actorDefinition.moat);
+  if (actorDefinition.territoryEmitter)
+    getActorComponent(actor, TerritoryEmitterComponent)?.setData(actorDefinition.territoryEmitter);
   if (actorDefinition.resourceDrain)
     getActorComponent(actor, ResourceDrainComponent)?.setData(actorDefinition.resourceDrain);
   if (actorDefinition.resourceSource)
@@ -200,6 +203,9 @@ function gatherConstructingActorData(actor: Phaser.GameObjects.GameObject): { co
       ? [new ConstructionSiteComponent(actor, componentDefinitions.constructable)]
       : []),
     ...(componentDefinitions?.trap ? [new TrapComponent(actor, componentDefinitions.trap)] : []),
+    ...(componentDefinitions?.territoryEmitter
+      ? [new TerritoryEmitterComponent(actor, componentDefinitions.territoryEmitter)]
+      : []),
     ...(componentDefinitions?.production ? [new ProductionComponent(actor, componentDefinitions.production)] : []),
     ...(componentDefinitions?.research ? [new ResearchComponent(actor, componentDefinitions.research)] : []),
     ...(componentDefinitions?.selectable ? [new SelectableComponent(actor, componentDefinitions.selectable)] : []),

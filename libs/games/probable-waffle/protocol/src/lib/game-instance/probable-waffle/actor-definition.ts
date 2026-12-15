@@ -31,6 +31,7 @@ import type {
   SpellComponentData,
   StatusEffectComponentData,
   TendableComponentData,
+  TerritoryEmitterComponentData,
   TrapComponentData,
   VisionComponentData,
   NavigableComponentData
@@ -49,6 +50,8 @@ export interface ActorDefinition {
   snappable?: SnappableComponentData;
   /** Persisted moat dig state and original terrain tile index. */
   moat?: Partial<MoatComponentData>;
+  /** Persisted faction territory emitter radius and claim ordering. */
+  territoryEmitter?: Partial<TerritoryEmitterComponentData>;
   [key: string]: unknown;
   /** Reserved air destination in tile coordinates; null means no reservation in this snapshot. */
   airDestination?: Vector3Simple | null;

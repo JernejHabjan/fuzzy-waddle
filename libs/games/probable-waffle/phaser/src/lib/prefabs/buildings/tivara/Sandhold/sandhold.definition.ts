@@ -37,7 +37,8 @@ export const sandholdDefinition = {
         "Main base of operations",
         "Trains workers for economy",
         "Collects and stores resources",
-        "Provides housing for units"
+        "Provides housing for units",
+        "Spreads Tivara sand territory outward"
       ],
       portraitAnimation: {
         idle: ANIM_BUILDING_ICON_ANIMS_TIVARA_SANDHOLD_IDLE,
@@ -98,6 +99,13 @@ export const sandholdDefinition = {
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition
+    },
+    territoryEmitter: {
+      biome: "sand",
+      radius: 7,
+      spreadRateTilesPerSecond: 1.5,
+      recedeRateTilesPerSecond: 1.8,
+      constructionSeedRadius: 1.5
     }
   },
   meta: {

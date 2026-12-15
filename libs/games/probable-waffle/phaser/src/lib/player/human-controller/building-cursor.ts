@@ -17,7 +17,7 @@ import { getCurrentPlayerNumber, getPlayer } from "../../data/scene-data";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
 import { Subscription } from "rxjs";
-import { TilemapComponent } from "../../world/tilemap/tilemap.component";
+import { TilemapComponent, MAP_RENDER_DEPTH } from "../../world/tilemap/tilemap.component";
 import { getActorComponent } from "../../data/actor-component";
 import { ConstructionGameObjectInterfaceComponent } from "../../entity/components/construction/construction-game-object-interface-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
@@ -46,11 +46,16 @@ import { GateComponent } from "../../entity/components/building/gate-component";
 import { SnappableComponent } from "../../entity/components/building/snappable-component";
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
+import type { TerritoryPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/territory-placement-rule";
+import { TerritoryService } from "../../world/services/territory/territory.service";
 import {
   canActorsCoexistOnConstructionTile,
   createNavigationTerrainProbe,
+  createTerritoryPlacementProbe,
   isConstructionFootprintValidForRule,
-  isConstructionTileEligibleForRule
+  isConstructionTileEligibleForRule,
+  isTerritoryPlacementValid,
+  isTileEligibleForTerritoryRule
 } from "../../entity/components/construction/construction-placement-validator";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
@@ -59,6 +64,7 @@ type Vector2 = Phaser.Math.Vector2;
 
 export class BuildingCursor {
   placementGrid?: GameObjects.Graphics;
+  private territoryOverlayGraphics?: GameObjects.Graphics;
   private building?: GameObjects.GameObject;
   private pointerLocation?: Vector2Simple;
   private attackRangeCircle?: GameObjects.Graphics;
@@ -465,7 +471,8 @@ export class BuildingCursor {
     trackActorsToMove: boolean = false,
     placementRule: ConstructionPlacementRule = "ground",
     singleTilePreview: boolean = false,
-    placingObjectName?: ObjectNames
+    placingObjectName?: ObjectNames,
+    territoryRule: TerritoryPlacementRule = "none"
   ): boolean {
     if (!this.tileMapComponent || !this.navigationService || !this.fogOfWarComponent) return false;
 
@@ -484,10 +491,22 @@ export class BuildingCursor {
       : isConstructionFootprintValidForRule(tiles, placementRule, terrainProbe);
     if (!terrainValid) return false;
 
+    // 2b. Check Allied Territory Rule (shared team Sand/Snow, or edge-chaining for Olival/Emberstone)
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
+    if (territoryRule !== "none") {
+      const territoryProbe = createTerritoryPlacementProbe(
+        getSceneService(this.scene, TerritoryService),
+        currentPlayerNumber
+      );
+      const territoryValid = singleTilePreview
+        ? tiles.every((tile) => isTileEligibleForTerritoryRule(tile, territoryRule, territoryProbe))
+        : isTerritoryPlacementValid(tiles, territoryRule, territoryProbe);
+      if (!territoryValid) return false;
+    }
+
     // 3. Check for collisions with other actors. Owned mobile actors can be
     // ignored here because placement will order them to move before commit.
     // Enemy concealed traps are also ignored so cursor sweeping never reveals them.
-    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
     const objectsToIgnore = new Set<GameObjects.GameObject>(ignoreGameObjects);
     const children = this.actorIndex.getAllIdActors().filter((c) => {
       if (objectsToIgnore.has(c)) return false;
@@ -545,8 +564,9 @@ export class BuildingCursor {
 
     // Create the list of objects to ignore (don't collide with self or with objects in the ignore list)
     const objectsToIgnore = [building, ...ignoreGameObjects];
-    const placementRule =
-      getPwActorDefinition(building.name as ObjectNames, null)?.components?.constructable?.placementRule ?? "ground";
+    const constructableDef = getPwActorDefinition(building.name as ObjectNames, null)?.components?.constructable;
+    const placementRule = constructableDef?.placementRule ?? "ground";
+    const territoryRule = constructableDef?.territoryPlacement ?? "none";
 
     return this._canPlaceAt(
       tilesUnderBuilding,
@@ -554,7 +574,8 @@ export class BuildingCursor {
       trackActorsToMove,
       placementRule,
       false,
-      building.name as ObjectNames
+      building.name as ObjectNames,
+      territoryRule
     );
   }
 
@@ -589,9 +610,11 @@ export class BuildingCursor {
     const outerRangeX = innerRangeX + 2; // 2 tiles beyond
     const outerRangeY = innerRangeY + 2; // 2 tiles beyond
 
-    const placementRule =
-      getPwActorDefinition(this.building.name as ObjectNames, null)?.components?.constructable?.placementRule ??
-      "ground";
+    const constructableDef = getPwActorDefinition(this.building.name as ObjectNames, null)?.components?.constructable;
+    const placementRule = constructableDef?.placementRule ?? "ground";
+    const territoryRule = constructableDef?.territoryPlacement ?? "none";
+
+    this.drawAlliedTerritoryOverlay(location, territoryRule);
 
     // Helper function to check if a specific tile position is occupied
     const isTileOccupied = (worldX: number, worldY: number): boolean => {
@@ -604,7 +627,15 @@ export class BuildingCursor {
       tileCoord.y = Math.ceil(tileCoord.y);
 
       const ignoreList = [this.building!, ...this.spawnedCursorGameObjects];
-      return !this._canPlaceAt([tileCoord], ignoreList, false, placementRule, true, this.building!.name as ObjectNames);
+      return !this._canPlaceAt(
+        [tileCoord],
+        ignoreList,
+        false,
+        placementRule,
+        true,
+        this.building!.name as ObjectNames,
+        territoryRule
+      );
     };
 
     const drawDiamond = (isoX: number, isoY: number, color: number, fill: boolean, outline: boolean) => {
@@ -725,9 +756,59 @@ export class BuildingCursor {
     this.attackRangeCircle = attackRangeGraphics;
   }
 
+  private drawAlliedTerritoryOverlay(location: Vector2Simple, territoryRule: TerritoryPlacementRule): void {
+    if (territoryRule === "none") {
+      this.territoryOverlayGraphics?.clear();
+      return;
+    }
+    const territoryService = getSceneService(this.scene, TerritoryService);
+    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
+    if (!territoryService || currentPlayerNumber === undefined || !this.tileMapComponent || !this.fogOfWarComponent) {
+      this.territoryOverlayGraphics?.clear();
+      return;
+    }
+
+    const overlay = this.territoryOverlayGraphics ?? this.scene.add.graphics();
+    overlay.setDepth(MAP_RENDER_DEPTH.fog - 0.2);
+    overlay.clear();
+
+    const centerTile = IsoHelper.isometricWorldToTileXY(this.scene, location.x, location.y, false);
+    const cx = Math.round(centerTile.x);
+    const cy = Math.round(centerTile.y);
+    const scanRadius = 10;
+    const halfW = this.tileSize / 2;
+    const halfH = this.tileSize / 4;
+
+    overlay.fillStyle(0x34d399, 0.14);
+    overlay.lineStyle(1, 0x34d399, 0.35);
+    for (let y = Math.max(0, cy - scanRadius); y <= Math.min(territoryService.grid.height - 1, cy + scanRadius); y++) {
+      for (let x = Math.max(0, cx - scanRadius); x <= Math.min(territoryService.grid.width - 1, cx + scanRadius); x++) {
+        if (this.fogOfWarComponent.getTileVisibility(x, y) !== "visible") continue;
+        if (!territoryService.isTileInAlliedTerritory({ x, y }, currentPlayerNumber)) continue;
+        const world = IsoHelper.isometricTileToWorldXY(this.scene, x, y);
+        const diamond = new Phaser.Geom.Polygon([
+          world.x,
+          world.y - halfH,
+          world.x + halfW,
+          world.y,
+          world.x,
+          world.y + halfH,
+          world.x - halfW,
+          world.y
+        ]);
+        overlay.fillPoints(diamond.points, true);
+        overlay.strokePoints(diamond.points, true);
+      }
+    }
+    this.territoryOverlayGraphics = overlay;
+  }
+
   private clearGraphics() {
     if (this.placementGrid) {
       this.placementGrid.clear();
+    }
+    if (this.territoryOverlayGraphics) {
+      this.territoryOverlayGraphics.clear();
     }
     if (this.attackRangeCircle) {
       this.attackRangeCircle.clear();
@@ -1044,6 +1125,8 @@ export class BuildingCursor {
     this.rotateKey?.off(Phaser.Input.Keyboard.Events.DOWN, this.onRotateKeyDown, this);
     this.shiftKey?.destroy();
     this.rotateKey?.destroy();
+    this.territoryOverlayGraphics?.destroy();
+    this.territoryOverlayGraphics = undefined;
     this.externalModalSubscription?.unsubscribe();
     this.startPlacingSubscription.unsubscribe();
     this.stopPlacingSubscription.unsubscribe();

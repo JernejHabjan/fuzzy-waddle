@@ -6,6 +6,7 @@ import { CommandBusService } from "../multiplayer/command-bus.service";
 import { SimulationTickService } from "../simulation-tick.service";
 import { projectAiControllerContinuation } from "./ai-controller-continuation-projection";
 import { SummonExpiryService } from "../../../entity/systems/summon-expiry.service";
+import { TerritoryService } from "../territory/territory.service";
 import { AoeZoneManager } from "../../../entity/systems/aoe-zone-manager";
 import { ActorIndexSystem } from "../ActorIndexSystem";
 import { getActorComponent } from "../../../data/actor-component";
@@ -120,7 +121,8 @@ export class StateHashProjection {
           spell: actor.spell ?? null,
           statusEffects: actor.statusEffects ?? null,
           tendable: actor.tendable ?? null,
-          convertible: actor.convertible ?? null
+          convertible: actor.convertible ?? null,
+          territoryEmitter: actor.territoryEmitter ?? null
         };
         return { actorId: id, digest: actorDigest, aiState };
       });
@@ -186,7 +188,10 @@ export class StateHashProjection {
         this.toStableSerializable(
           getSceneService(scene, SummonExpiryService)?.getData() ?? gameState?.summonExpiries ?? []
         )
-      )
+      ),
+      ...(getSceneService(scene, TerritoryService)
+        ? { territory: getSceneService(scene, TerritoryService)!.getCanonicalDigest() }
+        : {})
     };
   }
 

@@ -36,7 +36,8 @@ export const frostForgeDefinition = {
         "Main base of operations",
         "Trains workers for economy",
         "Collects and stores resources",
-        "Provides housing for units"
+        "Provides housing for units",
+        "Spreads Skaduwee snow territory outward"
       ],
       portraitAnimation: {
         idle: ANIM_BUILDING_ICON_ANIMS_SKADUWEE_FROST_FORGE,
@@ -80,6 +81,13 @@ export const frostForgeDefinition = {
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition
+    },
+    territoryEmitter: {
+      biome: "snow",
+      radius: 7,
+      spreadRateTilesPerSecond: 1.5,
+      recedeRateTilesPerSecond: 1.8,
+      constructionSeedRadius: 1.5
     }
   },
   meta: {
