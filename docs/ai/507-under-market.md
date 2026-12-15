@@ -1,6 +1,6 @@
 # The Market Below
 
-[Issue #507](https://github.com/JernejHabjan/fuzzy-waddle/issues/507) · Design proposal · Implementation deferred · Based on 5b1504257
+[Issue #507](https://github.com/JernejHabjan/fuzzy-waddle/issues/507) · Campaign brief
 
 **Portal copy** — Three market stalls have vanished. The well is taking orders. Grab your lunch and go downstairs.
 
@@ -28,7 +28,7 @@ and a new neighbour. The mystery is why the people downstairs thought they had b
 One 80 × 60 surface map on a proposed 16 px grid. North is up. Coordinates are tile centres from the top left.
 Each line is a traversable path. The south loop is open from the start. The north path opens from below after the archive.
 
-~~~text
+```text
                   Mushroom Common (40,8)
                 /      ogre picnic       \
       Old Steps (14,14)               East Gate (66,14)
@@ -51,7 +51,7 @@ Each line is a traversable path. The south loop is open from the start. The nort
   C  Well landing ─── Underground square ── Dispatch hall
                             |                    |
                        Guest tables ──── return stairs to well
-~~~
+```
 
 - **Square** — Two rows of three stalls at x 32, 44, 52 and y 36, 44. Leave a broad east–west aisle.
   Keep the centre path to the well clear. North row holds bakery, produce and books.
@@ -109,13 +109,13 @@ The floor is beginning to buckle. Get the parcels off his back before the next c
 
 ## People worth coming back for
 
-| Person | Interaction | Visible payoff |
-| --- | --- | --- |
-| Bea, baker | Choose apple bread or pepper toast before each outing. | One extra heart for the outing or a stronger first hit after a dodge. Her counter displays the choice. |
-| Till, mimic | Ask him to guard the tips or run lost property. | He spits out a daily special after each outing or gives a clue to a missed chest. No real-time wait. |
-| Nib, goblin | Expose the misleading signs or offer to draw him a proper advert. | Straight signs and a shortcut marker, or a tea stand in the woods with a free refill. |
-| Dot, librarian | Bring her the bookmark or a pressed flower from the Common. | She reads monster tells aloud on request and writes them into the pocket map. |
-| Wick, wizard | Show him the poster. Choose “One loaf at a time” or “Teach the shops to walk home.” | The first festival delivery is a loaf or a whole stall that promptly vanishes again. |
+| Person         | Interaction                                                                         | Visible payoff                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Bea, baker     | Choose apple bread or pepper toast before each outing.                              | One extra heart for the outing or a stronger first hit after a dodge. Her counter displays the choice. |
+| Till, mimic    | Ask him to guard the tips or run lost property.                                     | He spits out a daily special after each outing or gives a clue to a missed chest. No real-time wait.   |
+| Nib, goblin    | Expose the misleading signs or offer to draw him a proper advert.                   | Straight signs and a shortcut marker, or a tea stand in the woods with a free refill.                  |
+| Dot, librarian | Bring her the bookmark or a pressed flower from the Common.                         | She reads monster tells aloud on request and writes them into the pocket map.                          |
+| Wick, wizard   | Show him the poster. Choose “One loaf at a time” or “Teach the shops to walk home.” | The first festival delivery is a loaf or a whole stall that promptly vanishes again.                   |
 
 Keep exchanges to two short lines per page. Pause danger during dialogue. Show what a choice changes before confirming.
 Each character remembers one decision. On repeat visits, offer a one-line reaction and immediate access to their service.
@@ -130,23 +130,23 @@ and festival decorations. No mandatory grinding, timed errands or permanent loss
 
 Proposed timings are starting points for playtesting. Enemy contact alone is harmless. Only a committed attack deals damage.
 
-| Moment | What the player sees and hears | What the player can do |
-| --- | --- | --- |
-| Warning | Slime squashes over a dotted ring, bat folds wings beside a dashed lane, Bram stamps beside broad stripes. Distinct cue for each. | Allow roughly 650 ms for common attacks and 1 s for Bram. Lock aim before impact. |
-| Swing connects | Brief white outline, impact spark, solid thump, health bar drains with a trailing segment. A miss only swishes. | Queue the next swing in the last 120 ms of recovery. Hold to repeat. |
-| Successful dodge | Short afterimage and soft chime when danger passes through. Dodge icon refills clockwise. | About 200 ms of protection, 800 ms cooldown. No directional input means dodge away from danger. |
-| Player hit | One heart cracks, a wedge points at the source, short recoil and low sound. Pulsing outline during 900 ms grace. | Recover control quickly. A lingering hazard cannot drain all hearts in one overlap. |
-| Stagger or clear | Stars and a broken meter signal stagger. Bay lights, remaining parcel count and a bell mark a delivery. | Attack during recovery or move to the next bay. A cleared room stays quiet on the return trip. |
+| Moment           | What the player sees and hears                                                                                                    | What the player can do                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Warning          | Slime squashes over a dotted ring, bat folds wings beside a dashed lane, Bram stamps beside broad stripes. Distinct cue for each. | Allow roughly 650 ms for common attacks and 1 s for Bram. Lock aim before impact.               |
+| Swing connects   | Brief white outline, impact spark, solid thump, health bar drains with a trailing segment. A miss only swishes.                   | Queue the next swing in the last 120 ms of recovery. Hold to repeat.                            |
+| Successful dodge | Short afterimage and soft chime when danger passes through. Dodge icon refills clockwise.                                         | About 200 ms of protection, 800 ms cooldown. No directional input means dodge away from danger. |
+| Player hit       | One heart cracks, a wedge points at the source, short recoil and low sound. Pulsing outline during 900 ms grace.                  | Recover control quickly. A lingering hazard cannot drain all hearts in one overlap.             |
+| Stagger or clear | Stars and a broken meter signal stagger. Bay lights, remaining parcel count and a bell mark a delivery.                           | Attack during recovery or move to the next bay. A cleared room stays quiet on the return trip.  |
 
 Offer reduced motion, no flashes, independent sound controls and optional vibration where available. Always retain shapes,
 health changes and timing cues when muted. Avoid screen shake by default. No damage from enemies outside the visible arena.
 
-| Action | Desktop | Touch |
-| --- | --- | --- |
-| Move and aim | WASD or arrows. Mouse aims, keyboard alone uses facing and nearby targets. | Floating left stick. Highlight nearest target in the facing cone. Drag attack to override, release to strike. |
-| Swing, dodge, pulse | Left click or J, Space, K | Large attack button, adjacent dodge and pulse. Movement remains active while pressing any action. |
-| Talk, use, heal | E for labelled action, Q for tea | Separate contextual prompt and tea button. No menu opens from attack. |
-| Map and pause | M and Esc | Tap map or pause at the top edge. |
+| Action              | Desktop                                                                    | Touch                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Move and aim        | WASD or arrows. Mouse aims, keyboard alone uses facing and nearby targets. | Floating left stick. Highlight nearest target in the facing cone. Drag attack to override, release to strike. |
+| Swing, dodge, pulse | Left click or J, Space, K                                                  | Large attack button, adjacent dodge and pulse. Movement remains active while pressing any action.             |
+| Talk, use, heal     | E for labelled action, Q for tea                                           | Separate contextual prompt and tea button. No menu opens from attack.                                         |
+| Map and pause       | M and Esc                                                                  | Tap map or pause at the top edge.                                                                             |
 
 Keep touch targets at least 48 CSS px, clear of device cutouts. Landscape puts controls in the corners. Portrait reserves
 a lower control strip and fits the active fight above it. Shorten visible encounters or adjust framing before shrinking cues.
@@ -158,40 +158,28 @@ Inventory from the five Downloads archives linked in #507. The issue records pur
 Confirm the shipped credits and distribution terms before importing. Archive names establish available subjects.
 Frame alignment, facing directions and palette compatibility still need a visual pass.
 
-| Archive | Planned use |
-| --- | --- |
-| RPG - pixel asset pack.zip | Primary grass, well, six stands, houses, two entrances, 13 NPCs, mimic, goblin, library, knight statues. Elf and mage can be festival visitors. |
-| RPG Asset pack.rar | Directional knight, slime, bat and skeleton. Furnished inn and study, stairs, animated doors and traps. |
-| icon pack.zip | Bread, apple, tea, maps, books, equipment and quest rewards. Use icons alongside text. |
-| wizard spritesheets.zip | Wick and his spell warnings, fire walls and circles. |
-| small monsters 1 - spritesheets.zip | Archer beast and ogre. Reserve the dog for an optional lost-pet errand. |
+| Archive                             | Planned use                                                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| RPG - pixel asset pack.zip          | Primary grass, well, six stands, houses, two entrances, 13 NPCs, mimic, goblin, library, knight statues. Elf and mage can be festival visitors. |
+| RPG Asset pack.rar                  | Directional knight, slime, bat and skeleton. Furnished inn and study, stairs, animated doors and traps.                                         |
+| icon pack.zip                       | Bread, apple, tea, maps, books, equipment and quest rewards. Use icons alongside text.                                                          |
+| wizard spritesheets.zip             | Wick and his spell warnings, fire walls and circles.                                                                                            |
+| small monsters 1 - spritesheets.zip | Archer beast and ogre. Reserve the dog for an optional lost-pet errand.                                                                         |
 
 Start with native-size sheets. Compare actual character footprints on the grass and stone tiles before mixing packs.
 Keep larger side-facing enemies in horizontal lanes if needed. Use existing props and icon overlays for deliveries.
 Budget separately for sound, music, floor warnings, the pocket map illustration and refreshed portal art.
 
-## Future delivery order
+## Implementation and verification
 
-All work below is unstarted. Build one playable outing first. Expand only once it reads well on a phone.
-Paths below are relative to `libs/games/dungeon-crawler/gameplay/src/lib/` unless fully qualified.
+The existing `/dungeon-crawler` route hosts the campaign. Its Phaser scene, authored rooms, story, combat and
+local checkpoint schema live under `libs/games/dungeon-crawler/gameplay/src/lib/market/`.
 
-1. **First delivery** — Start with a scale board and a paper layout of the well, Bea's stall and pantry.
-   Use `game-config.ts`, `scenes/DungeonPreloader.ts`, `assets.ts` and the existing Tiled map under
-   `../metadata/dungeon-crawler/` as references. Add a surface map, pantry and named door destinations.
-   Replace the two-lizard victory condition in `scenes/Dungeon.ts` for this outing. Keep the existing game host.
-   Acceptance requires walking out, resolving Till both ways on separate runs and returning to a functioning bakery.
-2. **Controls and combat** — Alongside the first outing, move shared action timing and damage decisions out of
-   `characters/Faune.ts` and scene callbacks into testable gameplay rules. Route keyboard and touch through the same actions.
-   Use `scenes/DungeonUi.ts` and `events/EventCenter.ts` for feedback. Dispose listeners, timers, colliders and pointers
-   on exit. Check warning timing, hit immunity and repeated restarts. Finish A keyboard-only and on a real phone muted.
-3. **Persistent village** — After A works, add local versioned saves for stable quest IDs, choices, rewards, equipment,
-   opened doors and last safe entrance. Save on choices, hand-ins and transitions. Defeat retries the room with supplies.
-   Reload before and after each hand-in to rule out duplicate rewards or lost progress. Then add B and its two paths.
-4. **Festival and release** — Add C, both endings and postgame visits. Check every bay by charge and stagger, both
-   orientations, a narrow desktop window, pause/resume and muted reduced-motion play. Refresh the card and banner in
-   `apps/portal/src/app/home/page/home-page.component.ts` and its referenced assets. Preserve the route in
-   `apps/portal/src/app/app.routes.ts`. Update affected portal tests and keep the interface host smoke test passing.
+- Cover both Till resolutions, both library routes, all three unloading bays and both festival venues. Confirm shops return
+  and their services work after reload.
+- Check warning timing, hit immunity, defeat retries and repeated restarts. Change rooms and reload around each hand-in
+  to check for duplicate rewards or lost progress.
+- Play with keyboard, mouse and touch. Cover portrait, landscape, narrow desktop, lost focus, muted play and reduced motion.
+- Verify the portal card and the existing route and host.
 
-Future verification should cover gameplay rules, map connectivity, save round trips, portal integration and device play.
-No gameplay changes, asset imports, checks or publication are part of this design request. Multiplayer, procedural floors,
-additional playable classes and a second campaign are outside the first release.
+Multiplayer, procedural floors, additional playable classes and a second campaign are outside the first release.
