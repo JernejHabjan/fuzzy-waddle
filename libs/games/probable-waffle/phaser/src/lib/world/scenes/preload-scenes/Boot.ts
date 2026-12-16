@@ -40,8 +40,11 @@ export class Boot extends ProbableWaffleScene {
       if (!dataUri) {
         continue;
       }
-      if (dataUri.startsWith("data:image/svg+xml")) {
-        this.load.svg(player.avatarTextureKey, dataUri, { width: 64, height: 64 });
+      if (dataUri.toLowerCase().startsWith("data:image/svg+xml")) {
+        const svgDataUri = toPhaserSvgDataUri(dataUri);
+        if (svgDataUri) {
+          this.load.svg(player.avatarTextureKey, svgDataUri, { width: 64, height: 64 });
+        }
       } else {
         this.load.image(player.avatarTextureKey, dataUri);
       }
@@ -54,5 +57,46 @@ export class Boot extends ProbableWaffleScene {
     } catch {
       return undefined;
     }
+  }
+}
+
+export function toPhaserSvgDataUri(dataUri: string): string | undefined {
+  const commaIndex = dataUri.indexOf(",");
+  if (commaIndex === -1) {
+    return undefined;
+  }
+
+  const header = dataUri.slice(0, commaIndex).toLowerCase();
+  if (!header.startsWith("data:image/svg+xml")) {
+    return undefined;
+  }
+
+  const payload = dataUri.slice(commaIndex + 1);
+  if (header.includes(";base64")) {
+    const trimmed = payload.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+    try {
+      atob(trimmed);
+      return `data:image/svg+xml;base64,${trimmed}`;
+    } catch {
+      return undefined;
+    }
+  }
+
+  try {
+    const decodedSvg = decodeURIComponent(payload);
+    if (!decodedSvg) {
+      return undefined;
+    }
+    const bytes = new TextEncoder().encode(decodedSvg);
+    let binary = "";
+    for (const byte of bytes) {
+      binary += String.fromCharCode(byte);
+    }
+    return `data:image/svg+xml;base64,${btoa(binary)}`;
+  } catch {
+    return undefined;
   }
 }
