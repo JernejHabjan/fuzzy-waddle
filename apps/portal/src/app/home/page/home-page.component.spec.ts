@@ -65,6 +65,17 @@ describe("HomePageComponent", () => {
       expect.arrayContaining([expect.objectContaining({ name: "Trump Defense 2016", route: "trump-defense" })])
     );
   });
+
+  it("offers The Market Below in the existing Dungeon Crawler slot", () => {
+    const market = component.displayGames.find(({ route }) => route === "dungeon-crawler");
+    expect(market).toEqual({
+      name: "The Market Below",
+      description: "Three market stalls have vanished. The well is taking orders. Grab your lunch and go downstairs.",
+      image: "dungeon-crawler.webp",
+      bannerImage: "dungeon-crawler-banner.webp",
+      route: "dungeon-crawler"
+    });
+  });
   it("renders account restrictions after the profile loads", async () => {
     jest.spyOn(TestBed.inject(AuthService), "isAuthenticated", "get").mockReturnValueOnce(true);
     const profileService = TestBed.inject(CurrentUserProfileService);
