@@ -19,6 +19,7 @@ import { GateComponent } from "../entity/components/building/gate-component";
 import { TrapComponent } from "../entity/components/building/trap-component";
 import { SnappableComponent } from "../entity/components/building/snappable-component";
 import { MoatComponent } from "../entity/components/building/moat-component";
+import { TerritoryEmitterComponent } from "../entity/components/building/territory-emitter-component";
 import { ResourceDrainComponent } from "../entity/components/resource/resource-drain-component";
 import { ResourceSourceComponent } from "../entity/components/resource/resource-source-component";
 import { ProductionComponent } from "../entity/components/production/production-component";
@@ -71,6 +72,7 @@ export class ActorManager {
       trap: getActorComponent(actor, TrapComponent)?.getData(),
       snappable: getActorComponent(actor, SnappableComponent)?.getData(),
       moat: getActorComponent(actor, MoatComponent)?.getData(),
+      territoryEmitter: getActorComponent(actor, TerritoryEmitterComponent)?.getData(),
       resourceDrain: getActorComponent(actor, ResourceDrainComponent)?.getData(),
       resourceSource: getActorComponent(actor, ResourceSourceComponent)?.getData(),
       production: getActorComponent(actor, ProductionComponent)?.getData(),

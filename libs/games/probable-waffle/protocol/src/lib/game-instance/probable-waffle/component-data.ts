@@ -956,3 +956,15 @@ export interface MoatComponentData {
   originalTileIndex?: number;
   refillProgressMs?: number;
 }
+
+/** Biome ground painted outward by a faction territory emitter. */
+export type TerritoryBiome = "sand" | "snow";
+
+/**
+ * Serializable territory emitter spread state persisted across save/load and host snapshots.
+ */
+export interface TerritoryEmitterComponentData {
+  currentRadius?: number;
+  settled?: boolean;
+  claimOrder?: number;
+}
