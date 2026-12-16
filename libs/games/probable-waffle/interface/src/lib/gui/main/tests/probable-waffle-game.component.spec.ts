@@ -12,6 +12,8 @@ import { GameSaveServiceStub } from "../../../services/game-save/game-save.servi
 import type Phaser from "phaser";
 import { OptionsService } from "../../options/options.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
+import { avatarProviderServiceStub } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service.stub";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import {
@@ -37,7 +39,8 @@ describe("ProbableWaffleGameComponent", () => {
         { provide: AchievementService, useValue: achievementServiceStub },
         { provide: GameSaveService, useValue: new GameSaveServiceStub() },
         { provide: OptionsService, useValue: optionsService },
-        { provide: AuthService, useValue: { userId: null } }
+        { provide: AuthService, useValue: { userId: null } },
+        { provide: AvatarProviderService, useValue: avatarProviderServiceStub }
       ],
       imports: [ProbableWaffleGameComponent]
     })

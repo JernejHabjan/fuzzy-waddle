@@ -6,10 +6,11 @@ import {
   type OnInit,
   ChangeDetectionStrategy
 } from "@angular/core";
-import { ProbableWaffleGameInstance, ProbableWaffleUserInfo } from "@fuzzy-waddle/probable-waffle-protocol";
-import { type BaseGameData } from "@fuzzy-waddle/platform-game-host/phaser/game/base-game-data";
+import { ProbableWaffleUserInfo } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProbableWaffleCommunicatorService } from "../../communicators/probable-waffle-communicator.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
+import type { ProbableWaffleGameData } from "@fuzzy-waddle/probable-waffle-phaser/core/probable-waffle-game-data";
 import { probableWaffleGameConfig } from "@fuzzy-waddle/probable-waffle-phaser/world/const/game-config";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 import { GameContainerComponent } from "@fuzzy-waddle/platform-game-host/game-container/game-container.component";
@@ -36,15 +37,12 @@ import {
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected readonly showDebugTools = !environment.production;
   protected gameConfig?: Types.Core.GameConfig;
-  protected gameData?: BaseGameData<
-    ProbableWaffleCommunicatorService,
-    ProbableWaffleGameInstance,
-    ProbableWaffleUserInfo
-  >;
+  protected gameData?: ProbableWaffleGameData;
 
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly communicatorService = inject(ProbableWaffleCommunicatorService);
   private readonly authService = inject(AuthService);
+  private readonly avatarProviderService = inject(AvatarProviderService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly optionsService = inject(OptionsService);
   private readonly achievementService = inject(AchievementService);
@@ -101,7 +99,8 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
       gameInstance,
       communicator: this.communicatorService,
       components: [this.optionsService, this.achievementService, this.gameSaveService],
-      user: new ProbableWaffleUserInfo(this.authService.userId, this.gameInstanceClientService.currentPlayerNumber)
+      user: new ProbableWaffleUserInfo(this.authService.userId, this.gameInstanceClientService.currentPlayerNumber),
+      avatarProvider: this.avatarProviderService
     } as const;
   }
   ngOnDestroy(): void {
