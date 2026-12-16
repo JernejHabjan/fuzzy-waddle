@@ -35,7 +35,7 @@ export class TunnelTransitGroupComponent {
     public readonly gameObject: Phaser.GameObjects.GameObject,
     definition?: TunnelTransitGroupDefinition
   ) {
-    this.tileMoveDurationMs = definition?.tileMoveDurationMs ?? 260;
+    this.tileMoveDurationMs = definition?.tileMoveDurationMs ?? 1040;
   }
 
   addPassenger(unit: Phaser.GameObjects.GameObject): void {

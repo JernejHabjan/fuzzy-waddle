@@ -35,7 +35,7 @@ export const tunnelTransitGroupDefinition = {
       }
     },
     tunnelTransitGroup: {
-      tileMoveDurationMs: 260
+      tileMoveDurationMs: 1040
     },
     selectable: {}
   }

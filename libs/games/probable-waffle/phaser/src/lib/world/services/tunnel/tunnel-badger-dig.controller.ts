@@ -21,7 +21,7 @@ import {
   syncActorPositionAlongPath
 } from "./tunnel-network-actor-helpers";
 
-const DEFAULT_BADGER_DIG_TILE_DURATION_MS = 280;
+const DEFAULT_BADGER_DIG_TILE_DURATION_MS = 1680;
 
 /**
  * Tracks active TunnelingBadger dig operations from entrance hole creation

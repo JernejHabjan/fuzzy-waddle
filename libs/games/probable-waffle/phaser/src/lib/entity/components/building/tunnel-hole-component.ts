@@ -27,7 +27,7 @@ export class TunnelHoleComponent {
     public readonly gameObject: Phaser.GameObjects.GameObject,
     definition?: TunnelHoleDefinition
   ) {
-    this.transitTileDurationMs = definition?.transitTileDurationMs ?? 260;
+    this.transitTileDurationMs = definition?.transitTileDurationMs ?? 1040;
     if (typeof gameObject.scene?.time?.delayedCall === "function") {
       onObjectReady(gameObject, this.init, this);
     }

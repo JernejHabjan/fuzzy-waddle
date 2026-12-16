@@ -249,8 +249,8 @@ describe("TunnelNetworkService", () => {
     expect(holesAfterStart).toHaveLength(1);
     expect(badger.active).toBe(true);
 
-    // Advance enough ticks (2 tiles * 280ms / 50ms = 12 ticks)
-    stepTicks(15);
+    // Advance enough ticks (2 tiles * 1680ms / 50ms = 68 ticks)
+    stepTicks(70);
 
     const holesAfterFinish = Array.from(actorsById.values()).filter((a) => a.name === ObjectNames.BadgerTunnelHole);
     expect(holesAfterFinish).toHaveLength(2);

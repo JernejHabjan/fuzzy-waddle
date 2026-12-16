@@ -48,7 +48,7 @@ export const badgerTunnelHoleDefinition = {
       capacity: 8
     },
     tunnelHole: {
-      transitTileDurationMs: 260
+      transitTileDurationMs: 1040
     },
     selectable: {}
   }
