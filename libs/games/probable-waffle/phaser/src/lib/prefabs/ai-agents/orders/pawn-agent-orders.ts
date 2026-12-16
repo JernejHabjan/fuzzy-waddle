@@ -21,6 +21,9 @@ import { CommandBusService } from "../../../world/services/multiplayer/command-b
 import { classifyPlayerPawnOrderTerminalOutcome } from "./player-pawn-order-terminal-outcome";
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { TunnelHoleComponent } from "../../../entity/components/building/tunnel-hole-component";
+import { TunnelTransitGroupComponent } from "../../../entity/components/building/tunnel-transit-group-component";
+import { TunnelNetworkService } from "../../../world/services/tunnel-network.service";
 
 /** Owns native queue selection, stop cleanup and terminal reporting. No state is copied from the shared blackboard.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -38,8 +41,37 @@ export class PawnAgentOrders {
   }
 
   AssignNextOrderFromQueue() {
+    const containerOwner = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner?.();
+    // Pause queued order execution while the unit is moving underground in a TunnelTransitGroup.
+    if (containerOwner && getActorComponent(containerOwner, TunnelTransitGroupComponent)) {
+      return State.FAILED;
+    }
+
     const playerOrder = this.blackboard.peekNextPlayerOrder();
     if (!playerOrder) return State.FAILED;
+
+    // If garrisoned in a tunnel hole and the next queued order targets another allied tunnel hole,
+    // transfer the unit into underground transit instead of running land-boarding logic.
+    if (
+      containerOwner &&
+      getActorComponent(containerOwner, TunnelHoleComponent) &&
+      playerOrder.orderType === OrderType.EnterContainer &&
+      playerOrder.data.targetGameObject &&
+      playerOrder.data.targetGameObject !== containerOwner &&
+      getActorComponent(playerOrder.data.targetGameObject, TunnelHoleComponent)
+    ) {
+      this.blackboard.pullNextPlayerOrder();
+      const dispatched = getSceneService(this.gameObject.scene, TunnelNetworkService)?.dispatchUnitsFromHole(
+        containerOwner,
+        playerOrder.data.targetGameObject,
+        [this.gameObject]
+      );
+      if (!dispatched) {
+        this.blackboard.resetAll();
+      }
+      return State.FAILED;
+    }
+
     this.blackboard.setCurrentOrder(playerOrder);
     // Cancel any pending boarding request when starting a non-boarding order
     if (playerOrder.orderType !== OrderType.EnterContainer) {

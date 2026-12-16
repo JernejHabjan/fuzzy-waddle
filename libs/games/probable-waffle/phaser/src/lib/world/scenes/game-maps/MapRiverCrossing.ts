@@ -191,6 +191,7 @@ import Moat from "../../../prefabs/buildings/shared/moat/Moat";
 import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge";
 import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 import ThinIcePiranhasTrap from "../../../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
+import TunnelingBadger from "../../../prefabs/characters/shared/TunnelingBadger/TunnelingBadger";
 /* START-USER-IMPORTS */
 import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
@@ -1685,6 +1686,14 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const thinIcePiranhasTrap_2 = new ThinIcePiranhasTrap(this, 496, 1096);
     this.add.existing(thinIcePiranhasTrap_2);
 
+    // tunnelingBadger_1
+    const tunnelingBadger_1 = new TunnelingBadger(this, -448, 880);
+    this.add.existing(tunnelingBadger_1);
+
+    // tunnelingBadger_2
+    const tunnelingBadger_2 = new TunnelingBadger(this, 960, 1016);
+    this.add.existing(tunnelingBadger_2);
+
     // snowWeatherArea (components)
     const snowWeatherAreaEditorWeatherArea = new EditorWeatherArea(snowWeatherArea);
     snowWeatherAreaEditorWeatherArea.areaId = "snow";
@@ -2587,6 +2596,14 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // thinIcePiranhasTrap_2 (components)
     const thinIcePiranhasTrap_2EditorOwner = new EditorOwner(thinIcePiranhasTrap_2);
     thinIcePiranhasTrap_2EditorOwner.owner_id = "1";
+
+    // tunnelingBadger_1 (components)
+    const tunnelingBadger_1EditorOwner = new EditorOwner(tunnelingBadger_1);
+    tunnelingBadger_1EditorOwner.owner_id = "1";
+
+    // tunnelingBadger_2 (components)
+    const tunnelingBadger_2EditorOwner = new EditorOwner(tunnelingBadger_2);
+    tunnelingBadger_2EditorOwner.owner_id = "2";
 
     this.tilemap = tilemap;
 

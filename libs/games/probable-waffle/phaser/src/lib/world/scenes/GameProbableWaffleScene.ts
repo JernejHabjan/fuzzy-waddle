@@ -39,6 +39,7 @@ import { DebugToolsService } from "../services/debug/debug-tools.service";
 import { SpellCursor } from "../../player/human-controller/spell-cursor";
 import { AoeZoneManager } from "../../entity/systems/aoe-zone-manager";
 import { SummonExpiryService } from "../../entity/systems/summon-expiry.service";
+import { TunnelNetworkService } from "../services/tunnel-network.service";
 import { CommandBusService } from "../services/multiplayer/command-bus.service";
 import { SharedCommandApplicationService } from "../services/multiplayer/shared-command-application.service";
 import { SimulationPauseReason, SimulationTickService } from "../services/simulation-tick.service";
@@ -155,6 +156,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new SpellCursor(this),
       new AoeZoneManager(this),
       new SummonExpiryService(this),
+      new TunnelNetworkService(this),
       new PauseSyncService(this),
       snapshotService
     );

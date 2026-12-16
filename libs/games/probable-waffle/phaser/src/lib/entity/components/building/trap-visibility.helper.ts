@@ -4,6 +4,7 @@ import type { TrapState } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../../data/actor-component";
 import { arePlayersAllied } from "../../../data/player-relation";
 import { OwnerComponent } from "../owner-component";
+import { TunnelTransitGroupComponent } from "./tunnel-transit-group-component";
 
 /** Scene event emitted whenever a trap's visibility or concealment state changes. */
 export const TRAP_VISIBILITY_CHANGED_EVENT = "trap-visibility-changed";
@@ -67,7 +68,14 @@ export function isActorConcealedFromPlayer(
   actor: Phaser.GameObjects.GameObject,
   viewerPlayerNumber: PlayerNumber | undefined
 ): boolean {
+  if (actor.getData?.("tunnelDigging") === true) {
+    return true;
+  }
   if (viewerPlayerNumber === undefined) return false;
+  if (getActorComponent(actor, TunnelTransitGroupComponent)) {
+    const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
+    return owner !== undefined && !arePlayersAllied(actor.scene, viewerPlayerNumber, owner);
+  }
   const trap = getConcealableTrapComponent(actor);
   if (!trap || !trap.isConcealedFromEnemies()) return false;
   const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
@@ -85,7 +93,14 @@ export function isActorUntargetableByEnemy(
   actor: Phaser.GameObjects.GameObject,
   viewerPlayerNumber: PlayerNumber | undefined
 ): boolean {
+  if (actor.getData?.("tunnelDigging") === true) {
+    return true;
+  }
   if (viewerPlayerNumber === undefined) return false;
+  if (getActorComponent(actor, TunnelTransitGroupComponent)) {
+    const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
+    return owner !== undefined && !arePlayersAllied(actor.scene, viewerPlayerNumber, owner);
+  }
   const trap = getConcealableTrapComponent(actor);
   if (!trap || !trap.isConstructed()) return false;
   const owner = getActorComponent(actor, OwnerComponent)?.getOwner();

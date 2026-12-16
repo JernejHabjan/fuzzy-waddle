@@ -29,6 +29,8 @@ import { ContainableComponent } from "../../entity/components/building/containab
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
+import { TunnelHoleComponent } from "../../entity/components/building/tunnel-hole-component";
+import { TunnelTransitGroupComponent } from "../../entity/components/building/tunnel-transit-group-component";
 
 export class GameObjectSelectionHandler {
   private readonly debug = false;
@@ -256,7 +258,11 @@ export class GameObjectSelectionHandler {
     const selectedActorsGameObjects = this.getActorsByIds(selectedActors);
     // noinspection UnnecessaryLocalVariableJS
     const movableActors = selectedActorsGameObjects.filter(
-      (actor) => !!getActorSystem(actor, MovementSystem) || !!getActorComponent(actor, ProductionComponent)
+      (actor) =>
+        !!getActorSystem(actor, MovementSystem) ||
+        !!getActorComponent(actor, ProductionComponent) ||
+        !!getActorComponent(actor, TunnelHoleComponent) ||
+        !!getActorComponent(actor, TunnelTransitGroupComponent)
     );
     return movableActors;
   }
