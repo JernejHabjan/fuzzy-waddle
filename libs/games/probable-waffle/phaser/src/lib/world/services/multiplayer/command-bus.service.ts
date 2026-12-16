@@ -59,7 +59,7 @@ export class CommandBusService {
       (command, index) => this.authority.emitForApplication(command, index),
       (...args) => this.authority.reportOutcome(...args),
       (batch) => this.emitRecordedBatch(batch),
-      (state) => this.authority.restoreAuthorityState(state)
+      (state) => this.authority.restoreAuthorityState(state, this.transport.localPlayerNumber)
     );
     this.authority = new CommandAuthority(
       scene,

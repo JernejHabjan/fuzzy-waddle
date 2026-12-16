@@ -4,6 +4,7 @@ import { BehaviorSubject, filter, take } from "rxjs";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { onSceneInitialized } from "../../data/game-object-helper";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
+import { TERRAIN_TILES_CHANGED_EVENT } from "../../world/services/territory/territory-events";
 import RockPiles1 from "./nature/rock_piles/RockPiles1";
 import RockPiles2 from "./nature/rock_piles/RockPiles2";
 import RockPiles3 from "./nature/rock_piles/RockPiles3";
@@ -60,7 +61,9 @@ function setupPlacement(
   const tilemap = { layers: [], getTileAtWorldXY };
   const component = new TilemapComponent(tilemap as unknown as Phaser.Tilemaps.Tilemap);
   const components = options.creating ? [] : [component];
+  const events = new EventEmitter();
   const scene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
+    events,
     getSceneGameData: () => ({ components })
   });
   const initialized = new BehaviorSubject(!options.creating);
@@ -88,7 +91,7 @@ function setupPlacement(
     initialized.next(true);
   };
   add();
-  return { scene, image, getTileAtWorldXY, add, initialize };
+  return { scene, events, image, getTileAtWorldXY, add, initialize };
 }
 
 describe("terrain scenery placement", () => {
@@ -161,5 +164,18 @@ describe("terrain scenery placement", () => {
 
     add();
     expect(image.frame.name).toBe(snowRock);
+  });
+
+  it("reacts live when terrain tiles change to snow and back to grass after placement", () => {
+    const { events, image, getTileAtWorldXY } = setupPlacement({ terrain: "grass" });
+    expect(image.frame.name).toBe(rock);
+
+    getTileAtWorldXY.mockReturnValue({ properties: { terrainType: "snow" } });
+    events.emit(TERRAIN_TILES_CHANGED_EVENT, { tiles: [{ x: 0, y: 0, biome: "snow" }] });
+    expect(image.frame.name).toBe(snowRock);
+
+    getTileAtWorldXY.mockReturnValue({ properties: { terrainType: "grass" } });
+    events.emit(TERRAIN_TILES_CHANGED_EVENT, { tiles: [{ x: 0, y: 0, biome: null }] });
+    expect(image.frame.name).toBe(rock);
   });
 });

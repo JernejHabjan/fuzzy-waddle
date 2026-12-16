@@ -57,6 +57,8 @@ import { PauseSyncService } from "../services/multiplayer/pause-sync.service";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
 import { WeatherService } from "../services/weather/weather.service";
+import { TerritoryService } from "../services/territory/territory.service";
+import { TerritoryVisualRenderer } from "../services/territory/territory-visual-renderer";
 import { MovementOccupancyService } from "../services/movement-occupancy.service";
 import { NavigationDebugService } from "../services/navigation-debug.service";
 import { CampaignMissionDirector } from "../../campaign/campaign-mission-director";
@@ -159,6 +161,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       snapshotService
     );
     this.sceneGameData.services.push(
+      new TerritoryService(this, this.tilemap),
       new SharedCommandApplicationService(this, (playerNumber) =>
         gameModeConditionChecker.applyConcession(playerNumber)
       )
@@ -185,6 +188,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
     this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
+    this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
     this.sceneGameData.services.push(new WeatherService(this));
 
     creator.initInitialActors();

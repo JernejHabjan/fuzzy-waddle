@@ -39,6 +39,7 @@ import type { DrawbridgeDefinition } from "@fuzzy-waddle/probable-waffle-gamepla
 import type { MoatDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/moat-definition";
 import type { TunnelHoleDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/tunnel-hole-definition";
 import type { TunnelTransitGroupDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/tunnel-transit-group-definition";
+import type { TerritoryEmitterDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/territory-emitter-definition";
 
 // Extract components definition to reuse in both PrefabDefinition and LevelOverrides
 export type ComponentsDefinition = Partial<{
@@ -126,6 +127,8 @@ export type ComponentsDefinition = Partial<{
   tunnelHole: TunnelHoleDefinition;
   /** Selectable underground marker carrying allied units between tunnel holes. */
   tunnelTransitGroup: TunnelTransitGroupDefinition;
+  /** Projects faction Sand/Snow territory outward and recedes it when destroyed. */
+  territoryEmitter: TerritoryEmitterDefinition;
 }>;
 
 // Extract systems definition to reuse in both PrefabDefinition and LevelOverrides

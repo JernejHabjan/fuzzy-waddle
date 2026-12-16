@@ -5,7 +5,7 @@ import { CursorHandler, CursorType } from "./cursor.handler";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { canActorTraverseTile, getGameObjectCurrentTile, isWaterUnit } from "../../data/game-object-helper";
-import { getCurrentPlayerNumber, listenToSelectionEvents } from "../../data/scene-data";
+import { getCurrentPlayerNumber, isSnapshotApplyInProgress, listenToSelectionEvents } from "../../data/scene-data";
 import { SingleSelectionHandler } from "./single-selection.handler";
 import { MinimapSignalController } from "./minimap-signal-controller";
 import { BehaviorSubject, Subscription } from "rxjs";
@@ -76,13 +76,14 @@ export class PlayerActionsHandler {
 
     // Listen to selection changes to track primary selection deterministically
     this.selectionChangedSubscription = listenToSelectionEvents(this.scene)?.subscribe(() => {
+      const restoringSelection = isSnapshotApplyInProgress(this.scene);
       // wait so that any tab changes are processed first
       setTimeout(() => {
         const { selectedActors, primaryActor } = getPrimarySelectedActor(this.scene);
         this.currentSelectedActors = selectedActors;
         this.primarySelectedActor = primaryActor;
         // reset on selection change
-        this.setBuildingMode(false);
+        if (!restoringSelection) this.setBuildingMode(false);
       }, 0);
     });
 

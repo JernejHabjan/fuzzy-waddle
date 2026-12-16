@@ -4,6 +4,7 @@ import { onSceneInitialized } from "../../data/game-object-helper";
 import { TerrainType } from "../../world/services/navigation-terrain-type";
 import { getSceneComponent } from "../../world/services/scene-component-helpers";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
+import { TERRAIN_TILES_CHANGED_EVENT } from "../../world/services/territory/territory-events";
 
 /** Apply a prefab's frame pair at its ground anchor each time it joins the display list. */
 export function applyTerrainSceneryOnPlacement(
@@ -41,5 +42,14 @@ export function applyTerrainSceneryOnPlacement(
   image.on(Phaser.GameObjects.Events.ADDED_TO_SCENE, () => {
     if (sceneInitialized) applyVariant();
   });
-  image.once(Phaser.GameObjects.Events.DESTROY, () => initialization.unsubscribe());
+
+  const handleTerrainTilesChanged = () => {
+    if (sceneInitialized && image.displayList) applyVariant();
+  };
+  scene.events?.on(TERRAIN_TILES_CHANGED_EVENT, handleTerrainTilesChanged);
+
+  image.once(Phaser.GameObjects.Events.DESTROY, () => {
+    initialization.unsubscribe();
+    scene.events?.off(TERRAIN_TILES_CHANGED_EVENT, handleTerrainTilesChanged);
+  });
 }

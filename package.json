@@ -185,7 +185,6 @@
     "jest-util": "~30.2.0",
     "lint-staged": "^16.2.4",
     "nx": "24.1.1",
-    "nx-cloud": "19.1.5",
     "phaser-asset-pack-hashing": "^1.0.6",
     "prettier": "^3.6.2",
     "source-map-explorer": "^2.5.3",

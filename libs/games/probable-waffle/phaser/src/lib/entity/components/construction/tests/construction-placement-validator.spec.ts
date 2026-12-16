@@ -1,7 +1,10 @@
 import {
   createNavigationTerrainProbe,
+  createTerritoryPlacementProbe,
   isConstructionFootprintValidForRule,
   isConstructionTileEligibleForRule,
+  isTerritoryPlacementValid,
+  isTileEligibleForTerritoryRule,
   type ConstructionTerrainProbe
 } from "../construction-placement-validator";
 import { TerrainType } from "../../../../world/services/navigation-terrain-type";
@@ -136,5 +139,45 @@ describe("construction-placement-validator", () => {
         p
       )
     ).toBe(false);
+  });
+
+  it("enforces alliedTerritory and alliedTerritoryEdge rules while treating none and missing service as unrestricted", () => {
+    const probe = createTerritoryPlacementProbe(
+      {
+        isTileInAlliedTerritory: (t) => t.x >= 2 && t.x <= 4 && t.y === 2,
+        isTileTouchingAlliedTerritory: (t) => t.x >= 1 && t.x <= 5 && t.y >= 1 && t.y <= 3
+      },
+      1
+    );
+
+    expect(isTerritoryPlacementValid([{ x: 9, y: 9 }], "none", probe)).toBe(true);
+    expect(
+      isTerritoryPlacementValid(
+        [
+          { x: 2, y: 2 },
+          { x: 3, y: 2 }
+        ],
+        "alliedTerritory",
+        probe
+      )
+    ).toBe(true);
+    expect(
+      isTerritoryPlacementValid(
+        [
+          { x: 4, y: 2 },
+          { x: 5, y: 2 }
+        ],
+        "alliedTerritory",
+        probe
+      )
+    ).toBe(false);
+    // Creep-tumor edge-chaining accepts footprints touching allied territory
+    expect(isTerritoryPlacementValid([{ x: 5, y: 2 }], "alliedTerritoryEdge", probe)).toBe(true);
+    expect(isTerritoryPlacementValid([{ x: 8, y: 8 }], "alliedTerritoryEdge", probe)).toBe(false);
+    expect(isTileEligibleForTerritoryRule({ x: 5, y: 2 }, "alliedTerritoryEdge", probe)).toBe(true);
+
+    // Absent territory service keeps legacy fixtures unrestricted
+    const fallbackProbe = createTerritoryPlacementProbe(undefined, 1);
+    expect(isTerritoryPlacementValid([{ x: 9, y: 9 }], "alliedTerritory", fallbackProbe)).toBe(true);
   });
 });

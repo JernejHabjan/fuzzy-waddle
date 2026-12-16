@@ -267,6 +267,10 @@ export interface AiObservedMap {
     /** Visible stationary blockers used when checking whether construction preserves ground access. */
     readonly staticBlocked?: boolean;
     readonly groundAccessNodeId?: AiAccessNodeId;
+    /** Allied faction territory coverage projected when TerritoryService is active. */
+    readonly inAlliedTerritory?: boolean;
+    /** True when cell lies inside or adjacent to non-contested allied territory (Creep Tumor chaining). */
+    readonly touchingAlliedTerritory?: boolean;
   }[];
   readonly tacticalCells?: readonly {
     readonly tileKey: string;

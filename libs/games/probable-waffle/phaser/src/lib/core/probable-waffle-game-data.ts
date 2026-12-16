@@ -1,5 +1,6 @@
 import { ProbableWaffleGameInstance, ProbableWaffleUserInfo } from "@fuzzy-waddle/probable-waffle-protocol";
 import { type BaseGameData } from "@fuzzy-waddle/platform-game-host/phaser/game/base-game-data";
+import type { AvatarProviderPort } from "./ports/avatar-provider";
 import type { ProbableWaffleCommunicatorServiceInterface } from "./ports/probable-waffle-communicator";
 
 export type ProbableWaffleGameData = BaseGameData<
@@ -11,4 +12,6 @@ export type ProbableWaffleGameData = BaseGameData<
   observerAfterDefeat?: boolean;
   /** Prevents commands while an eliminated player chooses whether to keep watching. */
   inputRevoked?: boolean;
+  /** Optional host-provided avatar generator used by loading screens to render player portraits. */
+  avatarProvider?: AvatarProviderPort;
 };

@@ -1,0 +1,31 @@
+import { toPhaserSvgDataUri } from "../Boot";
+
+describe("toPhaserSvgDataUri", () => {
+  it("converts utf8 URL-encoded SVG data URIs (such as DiceBear output) to base64 for Phaser XHRLoader", () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16"/></svg>';
+    const utf8DataUri = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+
+    const converted = toPhaserSvgDataUri(utf8DataUri);
+
+    expect(converted).toBeDefined();
+    expect(converted?.startsWith("data:image/svg+xml;base64,")).toBe(true);
+    const base64Payload = converted?.split(";base64,").pop() ?? "";
+    expect(atob(base64Payload)).toBe(svg);
+  });
+
+  it("preserves valid base64 SVG data URIs and normalizes header casing", () => {
+    const svg = "<svg></svg>";
+    const base64DataUri = `DATA:image/svg+xml;BASE64,${btoa(svg)}`;
+
+    const converted = toPhaserSvgDataUri(base64DataUri);
+
+    expect(converted).toBe(`data:image/svg+xml;base64,${btoa(svg)}`);
+  });
+
+  it("returns undefined for malformed SVG data URIs", () => {
+    expect(toPhaserSvgDataUri("data:image/svg+xml;utf8,%E0%A4%A")).toBeUndefined();
+    expect(toPhaserSvgDataUri("data:image/svg+xml;base64,not valid base64!!!")).toBeUndefined();
+    expect(toPhaserSvgDataUri("data:image/svg+xml")).toBeUndefined();
+    expect(toPhaserSvgDataUri("data:image/png;base64,AAAA")).toBeUndefined();
+  });
+});
