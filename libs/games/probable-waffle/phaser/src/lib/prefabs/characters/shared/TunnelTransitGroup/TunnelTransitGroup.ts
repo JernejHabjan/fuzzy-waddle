@@ -29,7 +29,6 @@ export default class TunnelTransitGroup extends Phaser.GameObjects.Container {
     this.drawMarker();
     this.add([this.circleGraphics, this.countLabel]);
 
-    this.setSize(34, 34);
     this.setInteractive(new Phaser.Geom.Circle(0, 0, 17), Phaser.Geom.Circle.Contains);
   }
 

@@ -306,8 +306,13 @@ export class ActionSystem {
     // If this unit is already garrisoned in a tunnel hole and ordered to enter another allied tunnel hole,
     // immediately start underground transit when not queued behind another active order.
     if (action.orderType === OrderType.EnterContainer && action.data.targetGameObject) {
-      const currentContainer = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner();
       const targetHole = action.data.targetGameObject;
+      if (getActorComponent(targetHole, TunnelHoleComponent)) {
+        const available =
+          getSceneService(this.gameObject.scene, TunnelNetworkService)?.getAvailableCapacityAtArrival(targetHole) ?? 0;
+        if (available <= 0) return false;
+      }
+      const currentContainer = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner();
       if (
         currentContainer &&
         currentContainer !== targetHole &&

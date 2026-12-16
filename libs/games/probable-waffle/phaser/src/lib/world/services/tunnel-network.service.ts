@@ -8,8 +8,9 @@ import {
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../data/actor-component";
-import { getGameObjectCurrentTile } from "../../data/game-object-helper";
+import { getGameObjectCurrentTile, onSceneInitialized } from "../../data/game-object-helper";
 import { arePlayersAllied } from "../../data/player-relation";
+import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { getSceneService } from "./scene-component-helpers";
 import { SimulationTickService } from "./simulation-tick.service";
 import { ActorIndexSystem } from "./ActorIndexSystem";
@@ -27,6 +28,7 @@ import { OrderType } from "../../ai/order-type";
 import { canPlayerUseTunnelHole, findTunnelPath, isTunnelableLandTile } from "./tunnel/tunnel-network-actor-helpers";
 import { TunnelBadgerDigController } from "./tunnel/tunnel-badger-dig.controller";
 import { TunnelTransitController } from "./tunnel/tunnel-transit.controller";
+import { TunnelNetworkOverlayController } from "./tunnel/tunnel-network-overlay.controller";
 
 /**
  * Scene service facade for the shared allied badger tunnel network.
@@ -36,23 +38,38 @@ import { TunnelTransitController } from "./tunnel/tunnel-transit.controller";
 export class TunnelNetworkService {
   private readonly digController: TunnelBadgerDigController;
   private readonly transitController: TunnelTransitController;
+  private readonly overlayController: TunnelNetworkOverlayController;
+  private initSubscription?: Subscription;
   private tickSubscription?: Subscription;
   private commandSubscription?: Subscription;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.digController = new TunnelBadgerDigController(scene);
     this.transitController = new TunnelTransitController(scene);
-    this.tickSubscription = getSceneService(scene, SimulationTickService)?.tick$.subscribe(() =>
-      this.onSimulationTick()
-    );
-    this.commandSubscription = getSceneService(scene, CommandBusService)?.command$.subscribe((cmd) => {
-      if (cmd.type === ProbableWaffleGameCommandTypes.ActorAction) {
-        this.handleActorActionCommand(cmd);
-      } else if (cmd.type === ProbableWaffleGameCommandTypes.Move) {
-        this.handleMoveCommand(cmd);
-      }
-    });
+    this.overlayController = new TunnelNetworkOverlayController(scene);
+    this.bindSceneServices();
+    if (scene instanceof ProbableWaffleScene && scene.getSceneGameData().initializers?.sceneInitialized) {
+      this.initSubscription = onSceneInitialized(scene, this.bindSceneServices, this);
+    }
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+  }
+
+  private bindSceneServices(): void {
+    this.overlayController.bind();
+    if (!this.tickSubscription) {
+      this.tickSubscription = getSceneService(this.scene, SimulationTickService)?.tick$.subscribe(() =>
+        this.onSimulationTick()
+      );
+    }
+    if (!this.commandSubscription) {
+      this.commandSubscription = getSceneService(this.scene, CommandBusService)?.command$.subscribe((cmd) => {
+        if (cmd.type === ProbableWaffleGameCommandTypes.ActorAction) {
+          this.handleActorActionCommand(cmd);
+        } else if (cmd.type === ProbableWaffleGameCommandTypes.Move) {
+          this.handleMoveCommand(cmd);
+        }
+      });
+    }
   }
 
   isTunnelableLandTile(tile: Vector2Simple): boolean {
@@ -72,7 +89,9 @@ export class TunnelNetworkService {
   }
 
   startBadgerDig(badger: Phaser.GameObjects.GameObject, targetTile: Vector2Simple): boolean {
-    return this.digController.startBadgerDig(badger, targetTile);
+    const started = this.digController.startBadgerDig(badger, targetTile);
+    if (started) this.overlayController.refresh();
+    return started;
   }
 
   getIncomingReservedCount(holeId: string, excludeGroupId?: string): number {
@@ -128,13 +147,15 @@ export class TunnelNetworkService {
     if (destroyedHoleId) {
       this.transitController.handleTransitGroupsTargetingDestroyedHole(destroyedHoleId);
     }
+    this.overlayController.refresh();
 
     return true;
   }
 
   private onSimulationTick(): void {
     const dt = SimulationTickService.TICK_INTERVAL_MS;
-    this.digController.stepActiveDigs(dt);
+    const completedDig = this.digController.stepActiveDigs(dt);
+    if (completedDig) this.overlayController.refresh();
     this.transitController.stepActiveTransitGroups(dt);
   }
 
@@ -218,8 +239,10 @@ export class TunnelNetworkService {
   }
 
   private destroy(): void {
+    this.initSubscription?.unsubscribe();
     this.tickSubscription?.unsubscribe();
     this.commandSubscription?.unsubscribe();
+    this.overlayController.destroy();
     this.digController.clear();
     this.transitController.clear();
   }

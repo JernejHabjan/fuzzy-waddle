@@ -131,6 +131,9 @@ export function syncActorPositionAlongPath(
   const representable = getActorComponent(actor, RepresentableComponent);
   const z = representable?.logicalWorldTransform.z ?? 0;
   if (translate) {
+    if (fromWorld.x !== toWorld.x || fromWorld.y !== toWorld.y) {
+      translate.turnTowardsPosition?.(toWorld);
+    }
     translate.moveActorToLogicalPosition({ x, y, z });
   } else if (representable) {
     representable.logicalWorldTransform = { x, y, z };

@@ -68,6 +68,9 @@ export function isActorConcealedFromPlayer(
   actor: Phaser.GameObjects.GameObject,
   viewerPlayerNumber: PlayerNumber | undefined
 ): boolean {
+  if (actor.getData?.("tunnelDigging") === true) {
+    return true;
+  }
   if (viewerPlayerNumber === undefined) return false;
   if (getActorComponent(actor, TunnelTransitGroupComponent)) {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
@@ -90,6 +93,9 @@ export function isActorUntargetableByEnemy(
   actor: Phaser.GameObjects.GameObject,
   viewerPlayerNumber: PlayerNumber | undefined
 ): boolean {
+  if (actor.getData?.("tunnelDigging") === true) {
+    return true;
+  }
   if (viewerPlayerNumber === undefined) return false;
   if (getActorComponent(actor, TunnelTransitGroupComponent)) {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
