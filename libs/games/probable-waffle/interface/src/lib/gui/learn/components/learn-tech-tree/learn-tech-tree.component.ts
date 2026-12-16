@@ -82,10 +82,10 @@ export class LearnTechTreeComponent {
 
   /** Formatted zoom percentage label (e.g. `100%`). */
   protected readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
-  /** CSS transform applied to the pannable/zoomable progression tree stage. */
+  /** CSS transform applied to the pannable/zoomable progression tree stage (2D translate keeps zoomed text crisp). */
   protected readonly stageTransform = computed(() => {
     const { x, y } = this.pan();
-    return `translate3d(${x}px, ${y}px, 0) scale(${this.zoom()})`;
+    return `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${this.zoom()})`;
   });
 
   private dragPointerId: number | null = null;
@@ -299,10 +299,14 @@ export class LearnTechTreeComponent {
 
   /** Begins tracking a potential drag-to-pan gesture on primary pointer down. */
   protected onCanvasPointerDown(event: PointerEvent): void {
-    if (event.button !== 0 || this.dragPointerId !== null) {
+    if (event.button !== 0) {
+      return;
+    }
+    if (this.dragPointerId !== null && this.dragPointerId !== event.pointerId) {
       return;
     }
     this.clearSuppressResetTimer();
+    this.isDragging.set(false);
     this.dragPointerId = event.pointerId;
     this.dragStartClientX = event.clientX;
     this.dragStartClientY = event.clientY;
@@ -314,6 +318,10 @@ export class LearnTechTreeComponent {
   /** Updates clamped pan offset once pointer movement exceeds the drag threshold. */
   protected onCanvasPointerMove(event: PointerEvent): void {
     if (this.dragPointerId !== event.pointerId) {
+      return;
+    }
+    if (event.pointerType === "mouse" && (event.buttons & 1) === 0) {
+      this.endDrag(event.currentTarget as HTMLElement | null, event.pointerId);
       return;
     }
     const dx = event.clientX - this.dragStartClientX;
@@ -328,14 +336,11 @@ export class LearnTechTreeComponent {
       (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
     }
 
-    const clampedX = Math.max(
-      -LearnTechTreeComponent.MAX_PAN_X,
-      Math.min(LearnTechTreeComponent.MAX_PAN_X, this.dragStartPanX + dx)
-    );
-    const clampedY = Math.max(
-      -LearnTechTreeComponent.MAX_PAN_Y,
-      Math.min(LearnTechTreeComponent.MAX_PAN_Y, this.dragStartPanY + dy)
-    );
+    const zoomScale = Math.max(1, this.zoom());
+    const maxPanX = Math.round(LearnTechTreeComponent.MAX_PAN_X * zoomScale);
+    const maxPanY = Math.round(LearnTechTreeComponent.MAX_PAN_Y * zoomScale);
+    const clampedX = Math.max(-maxPanX, Math.min(maxPanX, this.dragStartPanX + dx));
+    const clampedY = Math.max(-maxPanY, Math.min(maxPanY, this.dragStartPanY + dy));
     this.pan.set({ x: clampedX, y: clampedY });
   }
 
@@ -344,19 +349,15 @@ export class LearnTechTreeComponent {
     if (this.dragPointerId !== event.pointerId) {
       return;
     }
-    if (this.isDragging()) {
-      (event.currentTarget as HTMLElement | null)?.releasePointerCapture?.(event.pointerId);
-      this.isDragging.set(false);
-    }
-    this.dragPointerId = null;
+    this.endDrag(event.currentTarget as HTMLElement | null, event.pointerId);
+  }
 
-    if (this.suppressNextClick) {
-      this.clearSuppressResetTimer();
-      this.suppressResetTimer = setTimeout(() => {
-        this.suppressNextClick = false;
-        this.suppressResetTimer = null;
-      }, 0);
+  /** Cleans up drag state if the browser releases pointer capture unexpectedly. */
+  protected onCanvasLostPointerCapture(event: PointerEvent): void {
+    if (this.dragPointerId !== event.pointerId) {
+      return;
     }
+    this.endDrag(null, event.pointerId);
   }
 
   /** Cancels accidental click events immediately after a drag gesture. */
@@ -388,6 +389,22 @@ export class LearnTechTreeComponent {
       LearnTechTreeComponent.MAX_ZOOM,
       Math.max(LearnTechTreeComponent.MIN_ZOOM, Math.round(value * 100) / 100)
     );
+  }
+
+  private endDrag(target: HTMLElement | null, pointerId: number): void {
+    if (this.isDragging()) {
+      target?.releasePointerCapture?.(pointerId);
+      this.isDragging.set(false);
+    }
+    this.dragPointerId = null;
+
+    if (this.suppressNextClick) {
+      this.clearSuppressResetTimer();
+      this.suppressResetTimer = setTimeout(() => {
+        this.suppressNextClick = false;
+        this.suppressResetTimer = null;
+      }, 0);
+    }
   }
 
   private clearSuppressResetTimer(): void {

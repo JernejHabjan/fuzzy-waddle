@@ -157,7 +157,7 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  overflow: hidden;
+  overflow: clip;
   min-height: 580px;
   padding: 0.75rem 0.4rem 1.25rem;
   border-radius: 0.65rem;
@@ -173,10 +173,10 @@
 }
 
 .tree-canvas-stage {
+  flex: none;
   width: max-content;
   min-width: 100%;
   transform-origin: center top;
-  will-change: transform;
 }
 
 /* Hierarchical top-down CSS tree with orthogonal connectors and arrowheads. */

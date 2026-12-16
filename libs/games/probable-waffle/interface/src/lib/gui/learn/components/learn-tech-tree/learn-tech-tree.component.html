@@ -56,6 +56,7 @@
           (pointermove)="onCanvasPointerMove($event)"
           (pointerup)="onCanvasPointerUp($event)"
           (pointercancel)="onCanvasPointerUp($event)"
+          (lostpointercapture)="onCanvasLostPointerCapture($event)"
           (click)="onCanvasClickCapture($event)"
         >
           <div class="tree-canvas-stage" [style.transform]="stageTransform()">
