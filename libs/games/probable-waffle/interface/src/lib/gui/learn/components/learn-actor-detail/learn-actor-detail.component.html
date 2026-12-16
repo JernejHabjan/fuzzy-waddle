@@ -1,0 +1,626 @@
+<article class="detail-panel" [attr.aria-label]="actor().name + ' details'">
+  <header class="detail-header">
+    <div class="detail-portrait">
+      @if (actor().sprite; as sprite) {
+        <fuzzy-waddle-atlas-sprite
+          [atlasKey]="sprite.atlasKey"
+          [spriteName]="sprite.frame"
+          [width]="76"
+          [height]="76"
+          [preserveAspect]="true"
+          [fallbackLabel]="actor().name"
+        />
+      } @else {
+        <span class="portrait-placeholder" aria-hidden="true">{{ actor().name.slice(0, 2) }}</span>
+      }
+    </div>
+
+    <div class="detail-title-group">
+      <div class="detail-badges">
+        <span class="badge-pill badge-kind">{{ actor().kind === "unit" ? "Unit" : "Building" }}</span>
+        @if (actor().unitRole) {
+          <span class="badge-pill badge-role">{{ actor().unitRole }}</span>
+        } @else {
+          <span class="badge-pill badge-role">{{ actor().categoryLabel }}</span>
+        }
+        @if (actor().isMainBuilding) {
+          <span class="badge-pill badge-accent">Main Hall</span>
+        }
+        @if (actor().isShared) {
+          <span class="badge-pill badge-muted">Shared</span>
+        }
+        @if (actor().physicalTypeLabel) {
+          <span class="badge-pill badge-muted">{{ actor().physicalTypeLabel }}</span>
+        }
+        @if (actor().movementDomain !== "stationary") {
+          <span class="badge-pill badge-domain">{{ actor().movementDomain }}</span>
+        }
+      </div>
+
+      <h2 class="detail-name">{{ actor().name }}</h2>
+
+      @if (actor().description) {
+        <p class="detail-description">{{ actor().description }}</p>
+      }
+    </div>
+  </header>
+
+  @if (actor().tooltipHighlights.length > 0) {
+    <ul class="highlight-list">
+      @for (point of actor().tooltipHighlights; track $index) {
+        <li>{{ point }}</li>
+      }
+    </ul>
+  }
+
+  @if (availableLevels().length > 1) {
+    <div class="level-switcher" role="group" aria-label="Unit rank level preview">
+      <span class="level-switcher-label">Rank Preview:</span>
+      <div class="level-buttons">
+        @for (level of availableLevels(); track level) {
+          <button
+            type="button"
+            class="level-btn"
+            [class.active]="selectedLevel() === level"
+            [attr.aria-pressed]="selectedLevel() === level"
+            (click)="setLevel(level)"
+          >
+            {{ formatRankLabel(level) }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Core stats strip -->
+  <section class="detail-section">
+    <h3 class="section-heading">Core Attributes</h3>
+    <div class="stats-grid">
+      @if (activeLevelSnapshot(); as snapshot) {
+        @if (snapshot.maxHealth > 0) {
+          <div class="stat-tile">
+            <span class="stat-label">Health</span>
+            <span class="stat-value stat-hp">{{ snapshot.maxHealth }}</span>
+          </div>
+        }
+        @if (snapshot.maxArmour > 0) {
+          <div class="stat-tile">
+            <span class="stat-label">Armor</span>
+            <span class="stat-value stat-armor">{{ snapshot.maxArmour }}</span>
+          </div>
+        }
+      }
+
+      @if (actor().healthRegenPerSec !== null) {
+        <div class="stat-tile">
+          <span class="stat-label">Regen</span>
+          <span class="stat-value">+{{ actor().healthRegenPerSec }}/s</span>
+        </div>
+      }
+
+      @if (actor().visionRange !== null) {
+        <div class="stat-tile">
+          <span class="stat-label">Vision</span>
+          <span class="stat-value">{{ actor().visionRange }} tiles</span>
+        </div>
+      }
+
+      @if (actor().moveSpeedLabel) {
+        <div class="stat-tile">
+          <span class="stat-label">Speed</span>
+          <span class="stat-value">{{ actor().moveSpeedLabel }}</span>
+        </div>
+      }
+
+      @if (actor().productionTimeMs !== null) {
+        <div class="stat-tile">
+          <span class="stat-label">{{ actor().kind === "unit" ? "Train Time" : "Build Time" }}</span>
+          <span class="stat-value">{{ formatSeconds(actor().productionTimeMs) }}</span>
+        </div>
+      }
+
+      @if (actor().housingCost > 0) {
+        <div class="stat-tile">
+          <span class="stat-label">Housing Cost</span>
+          <span class="stat-value">{{ actor().housingCost }}</span>
+        </div>
+      }
+
+      @if (actor().housingProvided > 0) {
+        <div class="stat-tile">
+          <span class="stat-label">Housing Supply</span>
+          <span class="stat-value stat-accent">+{{ actor().housingProvided }}</span>
+        </div>
+      }
+
+      @if ((activeLevelSnapshot()?.containerCapacity ?? actor().containerCapacity) > 0) {
+        <div class="stat-tile">
+          <span class="stat-label">{{ actor().kind === "unit" ? "Transport Slots" : "Garrison Slots" }}</span>
+          <span class="stat-value">{{ activeLevelSnapshot()?.containerCapacity ?? actor().containerCapacity }}</span>
+        </div>
+      }
+    </div>
+
+    @if (actor().costs.length > 0) {
+      <div class="cost-row">
+        <span class="cost-row-label">Cost:</span>
+        @for (cost of actor().costs; track cost.resource) {
+          <span class="resource-chip" [attr.data-resource]="cost.resource"> {{ cost.amount }} {{ cost.label }} </span>
+        }
+        @if (actor().refundPercent !== null) {
+          <span class="cost-refund-note">({{ actor().refundPercent }}% cancel refund)</span>
+        }
+      </div>
+    }
+
+    @if (
+      actor().placementRule ||
+      actor().canBeDragPlaced ||
+      actor().resourceDropOffTypes.length > 0 ||
+      actor().gathererSummary ||
+      actor().specialTraits.length > 0
+    ) {
+      <ul class="trait-list">
+        @if (actor().placementRule) {
+          <li><strong>Placement:</strong> {{ actor().placementRule }}</li>
+        }
+        @if (actor().canBeDragPlaced) {
+          <li><strong>Drag-Placeable:</strong> Click and drag to lay out contiguous segments.</li>
+        }
+        @if (actor().resourceDropOffTypes.length > 0) {
+          <li><strong>Resource Drop-off:</strong> {{ formatDropOffList(actor().resourceDropOffTypes) }}</li>
+        }
+        @if (actor().gathererSummary) {
+          <li><strong>Gathering:</strong> {{ actor().gathererSummary }}</li>
+        }
+        @for (trait of actor().specialTraits; track $index) {
+          <li>{{ trait }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <!-- Weapons & combat -->
+  @if (activeLevelSnapshot()?.attacks?.length) {
+    <section class="detail-section">
+      <h3 class="section-heading">Weapons & Combat</h3>
+      <div class="weapon-list">
+        @for (weapon of activeLevelSnapshot()!.attacks; track weapon.name + "-" + $index) {
+          <div class="weapon-card">
+            <div class="weapon-header">
+              <strong class="weapon-name">{{ weapon.name }}</strong>
+              <div class="weapon-tags">
+                <span class="weapon-tag" [attr.data-damage-type]="weapon.damageTypeLabel.toLowerCase()">
+                  {{ weapon.damageTypeLabel }}
+                </span>
+                @if (weapon.canTargetAir) {
+                  <span class="weapon-tag tag-antiair">Anti-Air</span>
+                } @else {
+                  <span class="weapon-tag tag-ground">Ground Only</span>
+                }
+                @if (weapon.isParabolic) {
+                  <span class="weapon-tag tag-siege">Parabolic Arc</span>
+                }
+                @if (weapon.meleeAoe) {
+                  <span class="weapon-tag tag-siege">Cleave {{ weapon.meleeAoe.angleDegrees }}°</span>
+                }
+              </div>
+            </div>
+
+            <div class="weapon-metrics">
+              <span
+                ><strong>{{ weapon.damage }}</strong> dmg</span
+              >
+              <span
+                ><strong>{{ weapon.dps }}</strong> DPS</span
+              >
+              <span
+                >Cooldown <strong>{{ formatSeconds(weapon.cooldownMs) }}</strong></span
+              >
+              <span>
+                Range
+                <strong>
+                  @if (weapon.minRange > 0) {
+                    {{ weapon.minRange }}–{{ weapon.range }}
+                  } @else {
+                    {{ weapon.range }}
+                  }
+                </strong>
+                tiles
+              </span>
+              @if (weapon.highGroundRangeBonus > 0) {
+                <span class="metric-bonus"
+                  >High Ground <strong>+{{ weapon.highGroundRangeBonus }}</strong> range</span
+                >
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Tactical matchups: Strong Against / Weak Against -->
+  @if (actor().strongAgainst.length > 0 || actor().weakAgainst.length > 0) {
+    <section class="detail-section">
+      <h3 class="section-heading">Tactical Matchups</h3>
+      <div class="matchup-grid">
+        <div class="matchup-column matchup-strong">
+          <h4 class="matchup-heading">Strong Against</h4>
+          @if (actor().strongAgainst.length === 0) {
+            <p class="empty-note">Support or utility role without dedicated combat counters.</p>
+          } @else {
+            @for (match of actor().strongAgainst; track match.summary) {
+              <div class="matchup-item">
+                <div class="matchup-summary">{{ match.summary }}</div>
+                <p class="matchup-reason">{{ match.reason }}</p>
+                @if (match.targetActorIds.length > 0) {
+                  <div class="chip-list">
+                    @for (targetId of match.targetActorIds; track targetId) {
+                      @if (getActorEntry(targetId); as target) {
+                        <button type="button" class="actor-chip" (click)="navigateToActor(target.id)">
+                          @if (target.sprite; as sprite) {
+                            <fuzzy-waddle-atlas-sprite
+                              [atlasKey]="sprite.atlasKey"
+                              [spriteName]="sprite.frame"
+                              [width]="20"
+                              [height]="20"
+                              [preserveAspect]="true"
+                              [fallbackLabel]="target.name"
+                            />
+                          }
+                          <span>{{ target.name }}</span>
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+
+        <div class="matchup-column matchup-weak">
+          <h4 class="matchup-heading">Weak Against</h4>
+          @if (actor().weakAgainst.length === 0) {
+            <p class="empty-note">No major structural combat vulnerabilities recorded.</p>
+          } @else {
+            @for (match of actor().weakAgainst; track match.summary) {
+              <div class="matchup-item">
+                <div class="matchup-summary">{{ match.summary }}</div>
+                <p class="matchup-reason">{{ match.reason }}</p>
+                @if (match.targetActorIds.length > 0) {
+                  <div class="chip-list">
+                    @for (targetId of match.targetActorIds; track targetId) {
+                      @if (getActorEntry(targetId); as target) {
+                        <button type="button" class="actor-chip" (click)="navigateToActor(target.id)">
+                          @if (target.sprite; as sprite) {
+                            <fuzzy-waddle-atlas-sprite
+                              [atlasKey]="sprite.atlasKey"
+                              [spriteName]="sprite.frame"
+                              [width]="20"
+                              [height]="20"
+                              [preserveAspect]="true"
+                              [fallbackLabel]="target.name"
+                            />
+                          }
+                          <span>{{ target.name }}</span>
+                        </button>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- Active abilities & spells (for units) -->
+  @if (actorSpells().length > 0) {
+    <section class="detail-section">
+      <h3 class="section-heading">Abilities & Spells</h3>
+      <div class="card-stack">
+        @for (spell of actorSpells(); track spell.id) {
+          <div class="sub-card">
+            <div class="sub-card-head">
+              @if (spell.icon; as icon) {
+                <fuzzy-waddle-atlas-sprite
+                  [atlasKey]="icon.atlasKey"
+                  [spriteName]="icon.frame"
+                  [width]="36"
+                  [height]="36"
+                  [preserveAspect]="true"
+                  [fallbackLabel]="spell.name"
+                />
+              }
+              <div class="sub-card-title-wrap">
+                <div class="sub-card-title-row">
+                  <strong>{{ spell.name }}</strong>
+                  @if (spell.requiresResearch) {
+                    <span class="mini-tag tag-research">Requires Research</span>
+                  } @else {
+                    <span class="mini-tag tag-innate">Innate</span>
+                  }
+                  @if (spell.autocastDefault) {
+                    <span class="mini-tag tag-muted">Autocast</span>
+                  }
+                </div>
+                <p class="sub-card-desc">{{ spell.description }}</p>
+              </div>
+            </div>
+
+            <div class="effect-row">
+              <span
+                >Cooldown: <strong>{{ formatSeconds(spell.cooldownMs) }}</strong></span
+              >
+              <span
+                >Range: <strong>{{ spell.range }}</strong> tiles</span
+              >
+              @if (spell.aoeRadius > 0) {
+                <span
+                  >Radius: <strong>{{ spell.aoeRadius }}</strong> tiles</span
+                >
+              }
+              <span>{{ spell.targetSummary }}</span>
+              @for (badge of spell.effectBadges; track $index) {
+                <span class="effect-pill">{{ badge }}</span>
+              }
+            </div>
+
+            @if (spell.researchedAtBuildingIds.length > 0) {
+              <div class="inline-links">
+                <span class="inline-links-label">Researched at:</span>
+                @for (buildingId of spell.researchedAtBuildingIds; track buildingId) {
+                  @if (getActorEntry(buildingId); as b) {
+                    <button type="button" class="actor-chip" (click)="navigateToActor(b.id)">{{ b.name }}</button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Unit upgrades (rank upgrades & spell research) -->
+  @if (actorUpgrades().length > 0) {
+    <section class="detail-section">
+      <h3 class="section-heading">Available Upgrades</h3>
+      <div class="card-stack">
+        @for (upgrade of actorUpgrades(); track upgrade.id) {
+          <div class="sub-card">
+            <div class="sub-card-head">
+              @if (upgrade.icon; as icon) {
+                <fuzzy-waddle-atlas-sprite
+                  [atlasKey]="icon.atlasKey"
+                  [spriteName]="icon.frame"
+                  [width]="36"
+                  [height]="36"
+                  [preserveAspect]="true"
+                  [fallbackLabel]="upgrade.name"
+                />
+              }
+              <div class="sub-card-title-wrap">
+                <div class="sub-card-title-row">
+                  <strong>{{ upgrade.name }}</strong>
+                  <span class="mini-tag tag-research">
+                    {{ upgrade.kind === "unit-upgrade" ? "Rank Upgrade" : "Spell Unlock" }}
+                  </span>
+                </div>
+                <p class="sub-card-desc">{{ upgrade.description }}</p>
+              </div>
+            </div>
+
+            @if (upgrade.statChanges.length > 0) {
+              <div class="delta-row">
+                @for (delta of upgrade.statChanges; track $index) {
+                  <span class="delta-pill">{{ delta }}</span>
+                }
+              </div>
+            }
+
+            <div class="cost-row compact">
+              @for (cost of upgrade.costs; track cost.resource) {
+                <span class="resource-chip" [attr.data-resource]="cost.resource">
+                  {{ cost.amount }} {{ cost.label }}
+                </span>
+              }
+              <span class="cost-refund-note">Research: {{ formatSeconds(upgrade.researchTimeMs) }}</span>
+            </div>
+
+            @if (upgrade.researchedAtBuildingIds.length > 0) {
+              <div class="inline-links">
+                <span class="inline-links-label">Researched at:</span>
+                @for (buildingId of upgrade.researchedAtBuildingIds; track buildingId) {
+                  @if (getActorEntry(buildingId); as b) {
+                    <button type="button" class="actor-chip" (click)="navigateToActor(b.id)">{{ b.name }}</button>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Building production: units trained -->
+  @if (actor().producesUnitIds.length > 0) {
+    <section class="detail-section">
+      <h3 class="section-heading">Trains Units</h3>
+      <div class="chip-grid">
+        @for (unitId of actor().producesUnitIds; track unitId) {
+          @if (getActorEntry(unitId); as unit) {
+            <button type="button" class="linked-entity-card" (click)="navigateToActor(unit.id)">
+              @if (unit.sprite; as sprite) {
+                <fuzzy-waddle-atlas-sprite
+                  [atlasKey]="sprite.atlasKey"
+                  [spriteName]="sprite.frame"
+                  [width]="36"
+                  [height]="36"
+                  [preserveAspect]="true"
+                  [fallbackLabel]="unit.name"
+                />
+              }
+              <div class="linked-entity-copy">
+                <strong>{{ unit.name }}</strong>
+                <span>{{ unit.unitRole ?? "unit" }} • {{ unit.maxHealth ?? 0 }} HP</span>
+              </div>
+            </button>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Building research options -->
+  @if (buildingResearches().length > 0) {
+    <section class="detail-section">
+      <h3 class="section-heading">Researches Upgrades & Abilities</h3>
+      <div class="card-stack">
+        @for (upgrade of buildingResearches(); track upgrade.id) {
+          <div class="sub-card">
+            <div class="sub-card-head">
+              @if (upgrade.icon; as icon) {
+                <fuzzy-waddle-atlas-sprite
+                  [atlasKey]="icon.atlasKey"
+                  [spriteName]="icon.frame"
+                  [width]="34"
+                  [height]="34"
+                  [preserveAspect]="true"
+                  [fallbackLabel]="upgrade.name"
+                />
+              }
+              <div class="sub-card-title-wrap">
+                <div class="sub-card-title-row">
+                  <strong>{{ upgrade.name }}</strong>
+                  @if (upgrade.unlocksSpellId) {
+                    <span class="mini-tag tag-research">Unlocks {{ getSpellName(upgrade.unlocksSpellId) }}</span>
+                  } @else if (upgrade.targetLevel) {
+                    <span class="mini-tag tag-research">Level {{ upgrade.targetLevel }}</span>
+                  }
+                </div>
+                <p class="sub-card-desc">{{ upgrade.description }}</p>
+              </div>
+            </div>
+
+            @if (upgrade.statChanges.length > 0) {
+              <div class="delta-row">
+                @for (delta of upgrade.statChanges; track $index) {
+                  <span class="delta-pill">{{ delta }}</span>
+                }
+              </div>
+            }
+
+            <div class="cost-row compact">
+              @for (cost of upgrade.costs; track cost.resource) {
+                <span class="resource-chip" [attr.data-resource]="cost.resource">
+                  {{ cost.amount }} {{ cost.label }}
+                </span>
+              }
+              <span class="cost-refund-note">{{ formatSeconds(upgrade.researchTimeMs) }}</span>
+              @if (upgrade.targetUnitId) {
+                @if (getActorEntry(upgrade.targetUnitId); as unit) {
+                  <button type="button" class="actor-chip" (click)="navigateToActor(unit.id)">
+                    Inspect {{ unit.name }}
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Worker build list -->
+  @if (actor().constructsBuildingIds.length > 0) {
+    <section class="detail-section">
+      <h3 class="section-heading">Can Construct ({{ actor().constructsBuildingIds.length }} Structures)</h3>
+      <div class="chip-list">
+        @for (buildingId of actor().constructsBuildingIds; track buildingId) {
+          @if (getActorEntry(buildingId); as building) {
+            <button type="button" class="actor-chip" (click)="navigateToActor(building.id)">
+              @if (building.sprite; as sprite) {
+                <fuzzy-waddle-atlas-sprite
+                  [atlasKey]="sprite.atlasKey"
+                  [spriteName]="sprite.frame"
+                  [width]="20"
+                  [height]="20"
+                  [preserveAspect]="true"
+                  [fallbackLabel]="building.name"
+                />
+              }
+              <span>{{ building.name }}</span>
+            </button>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Tech dependencies & relationships -->
+  @if (
+    actor().producedByBuildingIds.length > 0 ||
+    actor().prerequisitesAllOf.length > 0 ||
+    actor().prerequisitesAnyOf.length > 0 ||
+    actor().unlocksActorIds.length > 0
+  ) {
+    <section class="detail-section">
+      <h3 class="section-heading">Tech Tree Links</h3>
+      <div class="links-stack">
+        @if (actor().producedByBuildingIds.length > 0) {
+          <div class="inline-links">
+            <span class="inline-links-label">Trained at:</span>
+            @for (producerId of actor().producedByBuildingIds; track producerId) {
+              @if (getActorEntry(producerId); as producer) {
+                <button type="button" class="actor-chip" (click)="navigateToActor(producer.id)">
+                  {{ producer.name }}
+                </button>
+              }
+            }
+          </div>
+        }
+
+        @if (actor().prerequisitesAllOf.length > 0) {
+          <div class="inline-links">
+            <span class="inline-links-label">Requires:</span>
+            @for (reqId of actor().prerequisitesAllOf; track reqId) {
+              @if (getActorEntry(reqId); as req) {
+                <button type="button" class="actor-chip" (click)="navigateToActor(req.id)">{{ req.name }}</button>
+              }
+            }
+          </div>
+        }
+
+        @for (group of actor().prerequisitesAnyOf; track $index) {
+          <div class="inline-links">
+            <span class="inline-links-label">Requires any of:</span>
+            @for (reqId of group; track reqId) {
+              @if (getActorEntry(reqId); as req) {
+                <button type="button" class="actor-chip" (click)="navigateToActor(req.id)">{{ req.name }}</button>
+              }
+            }
+          </div>
+        }
+
+        @if (actor().unlocksActorIds.length > 0) {
+          <div class="inline-links">
+            <span class="inline-links-label">Unlocks:</span>
+            @for (unlockId of actor().unlocksActorIds; track unlockId) {
+              @if (getActorEntry(unlockId); as unlocked) {
+                <button type="button" class="actor-chip" (click)="navigateToActor(unlocked.id)">
+                  {{ unlocked.name }}
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+    </section>
+  }
+</article>
