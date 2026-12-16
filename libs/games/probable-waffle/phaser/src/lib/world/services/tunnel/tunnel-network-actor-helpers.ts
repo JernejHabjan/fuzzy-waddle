@@ -135,6 +135,7 @@ export function syncActorPositionAlongPath(
       translate.turnTowardsPosition?.(toWorld);
     }
     translate.moveActorToLogicalPosition({ x, y, z });
+    DepthHelper.setActorDepth(actor);
   } else if (representable) {
     representable.logicalWorldTransform = { x, y, z };
     const positioned = actor as unknown as { setPosition?: (px: number, py: number) => void };

@@ -34,6 +34,9 @@ export const tunnelTransitGroupDefinition = {
         origin: { x: 0.5, y: 0.5 }
       }
     },
+    translatable: {
+      tileMoveDuration: 1040
+    },
     tunnelTransitGroup: {
       tileMoveDurationMs: 1040
     },
