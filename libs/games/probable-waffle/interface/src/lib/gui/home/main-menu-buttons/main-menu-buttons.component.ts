@@ -22,6 +22,7 @@ export class MainMenuButtonsComponent implements OnInit {
   protected readonly enabledLoadGame = true;
   protected readonly enabledMatchHistory = true; // finished in #588
   protected readonly enabledCampaign = !environment.production;
+  protected readonly enabledLearn = true;
   protected readonly enabledProgress = true; // finished in #414
   protected readonly enabledOptions = true;
 

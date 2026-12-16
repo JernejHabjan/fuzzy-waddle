@@ -32,6 +32,12 @@
           <span class="menu-button-text">Skirmish</span>
           <span class="menu-button-description">Custom battles</span>
         </button>
+        @if (enabledLearn) {
+          <button class="menu-button" routerLink="learn">
+            <span class="menu-button-text">Learn</span>
+            <span class="menu-button-description">Factions, tech trees & guide</span>
+          </button>
+        }
       </div>
     </div>
 

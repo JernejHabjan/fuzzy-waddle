@@ -50,6 +50,10 @@ export const probableWaffleRoutes = [
             loadComponent: () => import("./gui/skirmish/skirmish.component").then((m) => m.SkirmishComponent)
           },
           {
+            path: "learn",
+            loadComponent: () => import("./gui/learn/learn.component").then((m) => m.LearnComponent)
+          },
+          {
             path: "instant-game",
             loadComponent: () =>
               import("./gui/instant-game/instant-game.component").then((m) => m.InstantGameComponent),

@@ -1,0 +1,540 @@
+/* Root wrapper for the faction Tech Tree board. */
+.tech-tree-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Toolbar containing branch filter buttons and highlight legend. */
+.tech-tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.branch-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Filter pill for core/military/economy/defense tech lanes. */
+.branch-btn {
+  min-block-size: 32px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 85, 52, 0.52);
+  background: rgba(16, 19, 23, 0.85);
+  color: var(--aota-muted, #c8b89b);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &.active {
+    background: rgba(240, 196, 107, 0.2);
+    border-color: var(--aota-gold, #f0c46b);
+    color: var(--aota-gold, #f0c46b);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+/* Color key explaining selected, prerequisite, and unlocked highlights. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  font-size: 0.8rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.dot-selected {
+  background: var(--aota-gold, #f0c46b);
+}
+
+.dot-prereq {
+  background: var(--aota-ember, #d96a3f);
+}
+
+.dot-unlock {
+  background: var(--aota-teal, #34a9a1);
+}
+
+/* Framed tree canvas with subtle grid backdrop. */
+.tree-board {
+  --tree-line: rgba(182, 148, 92, 0.46);
+  --tree-stem: 18px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 0.8rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(111, 85, 52, 0.45);
+  background: radial-gradient(circle at top center, rgba(240, 196, 107, 0.07), transparent 55%), rgba(14, 18, 22, 0.86);
+}
+
+.tree-canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.canvas-hint {
+  font-size: 0.74rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.zoom-btn,
+.zoom-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 28px;
+  padding: 0.12rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(111, 85, 52, 0.55);
+  background: rgba(16, 19, 23, 0.9);
+  color: var(--aota-text, #f5ecd9);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--aota-gold, #f0c46b);
+    color: var(--aota-gold, #f0c46b);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+.zoom-btn {
+  min-inline-size: 28px;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.zoom-reset-btn {
+  min-inline-size: 54px;
+}
+
+.tree-canvas-viewport {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: clip;
+  min-height: 580px;
+  padding: 0.75rem 0.4rem 1.25rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(111, 85, 52, 0.26);
+  background: rgba(10, 13, 17, 0.45);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+
+  &.is-dragging {
+    cursor: grabbing;
+  }
+}
+
+.tree-canvas-stage {
+  flex: none;
+  width: max-content;
+  min-width: 100%;
+  transform-origin: center top;
+}
+
+/* Hierarchical top-down CSS tree with orthogonal connectors and arrowheads. */
+.tree-roots,
+.tree-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: max-content;
+  min-width: 100%;
+}
+
+.tree-roots {
+  gap: 1.25rem;
+}
+
+.tree-root-item,
+.tree-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.tree-node-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+
+  &.has-children {
+    padding-bottom: var(--tree-stem);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 2px;
+      height: var(--tree-stem);
+      transform: translateX(-50%);
+      background: var(--tree-line);
+      transition: background-color 0.15s ease;
+    }
+
+    &.stem-unlock::after {
+      background: var(--aota-teal, #34a9a1);
+    }
+  }
+}
+
+.tree-branch {
+  --branch-line: var(--tree-line);
+  padding: var(--tree-stem) 0.32rem 0;
+
+  /* Horizontal rail linking sibling branches */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--tree-line);
+  }
+
+  /* Vertical drop line from horizontal rail into child card */
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: var(--tree-stem);
+    transform: translateX(-50%);
+    background: var(--branch-line);
+    transition: background-color 0.15s ease;
+  }
+
+  &:first-child::before {
+    left: 50%;
+  }
+
+  &:last-child::before {
+    right: 50%;
+  }
+
+  &:only-child::before {
+    display: none;
+  }
+
+  &.edge-unlock {
+    --branch-line: var(--aota-teal, #34a9a1);
+  }
+
+  &.edge-prereq {
+    --branch-line: var(--aota-ember, #d96a3f);
+  }
+
+  /* Small arrowhead indicator at the top of each child node */
+  > .tree-node-wrap::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--branch-line);
+    pointer-events: none;
+  }
+}
+
+/* Individual building node inside the tech tree. */
+.tech-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 170px;
+  padding: 0.5rem 0.55rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(111, 85, 52, 0.46);
+  background: rgba(25, 31, 38, 0.96);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+
+  &.is-compact {
+    width: 162px;
+  }
+
+  &[data-branch="core"] {
+    border-top: 3px solid rgba(240, 196, 107, 0.75);
+  }
+
+  &[data-branch="military"] {
+    border-top: 3px solid rgba(217, 106, 63, 0.75);
+  }
+
+  &[data-branch="economy"] {
+    border-top: 3px solid rgba(141, 201, 107, 0.75);
+  }
+
+  &[data-branch="defense"] {
+    border-top: 3px solid rgba(99, 164, 217, 0.75);
+  }
+
+  &.is-selected {
+    border-color: var(--aota-gold, #f0c46b);
+    box-shadow: 0 0 0 2px rgba(240, 196, 107, 0.32);
+  }
+
+  &.is-prereq {
+    border-color: var(--aota-ember, #d96a3f);
+    box-shadow: 0 0 0 2px rgba(217, 106, 63, 0.28);
+  }
+
+  &.is-unlock {
+    border-color: var(--aota-teal, #34a9a1);
+    box-shadow: 0 0 0 2px rgba(52, 169, 161, 0.28);
+  }
+}
+
+/* Building selector header button inside a tech node. */
+.tech-node-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 4px;
+    border-radius: 0.45rem;
+  }
+}
+
+.tech-node-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(240, 196, 107, 0.28);
+  background: rgba(12, 15, 19, 0.88);
+}
+
+.tech-node-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.node-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.node-tier-pill {
+  padding: 0.05rem 0.32rem;
+  border-radius: 0.3rem;
+  background: rgba(240, 196, 107, 0.16);
+  color: var(--aota-gold, #f0c46b);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.node-branch-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.node-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  color: var(--aota-text, #f5ecd9);
+}
+
+/* Unit/upgrade sub-lists inside a tree node. */
+.node-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid rgba(111, 85, 52, 0.26);
+}
+
+.node-sub-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.node-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+}
+
+.node-unit-chip,
+.node-upgrade-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-block-size: 21px;
+  padding: 0.08rem 0.36rem;
+  border-radius: 0.35rem;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+.node-unit-chip {
+  border: 1px solid rgba(52, 169, 161, 0.42);
+  background: rgba(52, 169, 161, 0.14);
+  color: #ccf7f3;
+
+  &.active {
+    background: rgba(240, 196, 107, 0.24);
+    border-color: var(--aota-gold, #f0c46b);
+    color: var(--aota-gold, #f0c46b);
+  }
+}
+
+.node-upgrade-chip {
+  border: 1px solid rgba(240, 196, 107, 0.34);
+  background: rgba(240, 196, 107, 0.1);
+  color: var(--aota-gold, #f0c46b);
+}
+
+/* Independent Fortifications & Traps category board. */
+.board-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.45rem;
+  background: rgba(99, 164, 217, 0.18);
+  border: 1px solid rgba(99, 164, 217, 0.45);
+  color: #a8d4fa;
+  font-family: "Cinzel", serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.board-title {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 0.96rem;
+  color: var(--aota-text, #f5ecd9);
+}
+
+.board-note {
+  font-size: 0.78rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.defense-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.defense-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.defense-group-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.defense-nodes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--aota-muted, #c8b89b);
+}

@@ -71,9 +71,9 @@ describe("MainMenuButtonsComponent", () => {
     isDesktopSignInPending.set(true);
     fixture.detectChanges();
 
-    const cancelButton = Array.from(fixture.nativeElement.querySelectorAll("button") as NodeListOf<HTMLButtonElement>).find(
-      (button) => button.textContent?.includes("Cancel Sign In")
-    );
+    const cancelButton = Array.from(
+      fixture.nativeElement.querySelectorAll("button") as NodeListOf<HTMLButtonElement>
+    ).find((button) => button.textContent?.includes("Cancel Sign In"));
     expect(cancelButton).toBeTruthy();
 
     cancelButton?.click();
@@ -90,5 +90,13 @@ describe("MainMenuButtonsComponent", () => {
     const profileLink = fixture.nativeElement.querySelector("a.menu-button") as HTMLAnchorElement | null;
     expect(profileLink?.getAttribute("href")).toBe("/aota/profile");
     expect(profileLink?.textContent).toContain("View profile");
+  });
+
+  it("exposes a Learn button linking to the codex route", () => {
+    const learnButton = Array.from(
+      fixture.nativeElement.querySelectorAll("button.menu-button") as NodeListOf<HTMLButtonElement>
+    ).find((button) => button.textContent?.includes("Learn"));
+    expect(learnButton).toBeTruthy();
+    expect(learnButton?.getAttribute("routerLink")).toBe("learn");
   });
 });
