@@ -30,8 +30,10 @@ export function resetCommandLockstep(
     .filter((batch) => !commandTailLookup.has(`${batch.tick}:${batch.playerNumber}`));
   transport.buffer.clear();
   transport.pendingOutbound.clear();
-  transport.sentTransportSequenceByTick.clear();
-  transport.sentCommandsByTick.clear();
+  // Keep in-flight batches available to the echo handler, including rejection outcomes.
+  for (const tick of transport.sentCommandsByTick.keys()) {
+    if (tick <= snapshotTick) transport.sentCommandsByTick.delete(tick);
+  }
   transport.roundTripTimeMs$.next(null);
   transport.diagnostics.clearPendingStallLog();
   transport.diagnostics.stallSignature = null;
@@ -71,9 +73,10 @@ export function resetCommandLockstep(
     );
   }
   transport.lastSentExecutionTick = resetBaselineTick;
-  // Re-time delivery, never restamp identity or charge/effect. Seed heartbeats precede this fresh unsent slot.
+  const inputHorizon = snapshotTick + CommandLockstep.INPUT_DELAY_TICKS;
+  // Re-time delivery without changing identity. Keep the next unsent slot open for input.
   if (unsent.length) {
-    const tick = resetBaselineTick + CommandLockstep.INPUT_DELAY_TICKS + 1;
+    const tick = Math.max(resetBaselineTick, inputHorizon) + 1;
     transport.pendingOutbound.set(
       tick,
       unsent.map((command) => ({ ...command, tick }))
@@ -109,7 +112,7 @@ export function resetCommandLockstep(
   }
 
   if (transport.localPlayerNumber !== null) {
-    for (let tick = resetBaselineTick + 1; tick <= resetBaselineTick + CommandLockstep.INPUT_DELAY_TICKS; tick++) {
+    for (let tick = resetBaselineTick + 1; tick <= inputHorizon; tick++) {
       // Same as seedInitialTicks: directly commit here so the barrier doesn't
       // stall before the server echo arrives.  Re-commit on echo is harmless.
       transport.buffer.commit(tick, transport.localPlayerNumber, []);

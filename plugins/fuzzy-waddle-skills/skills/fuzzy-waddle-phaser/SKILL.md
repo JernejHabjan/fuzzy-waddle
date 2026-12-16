@@ -7,6 +7,8 @@ description: Implement or review Fuzzy Waddle Phaser gameplay, scenes, entities 
 
 Read [RTS source routes](./references/rts-source-index.md) for Probable Waffle work. For another game, use the repo source index and its existing neighbours. Read package.json for the installed Phaser major; the former phaser3 skill name and apps/client paths are historical, not implementation guidance. No framework migration is implied.
 
+For a manual Probable Waffle multiplayer check without Supabase or other players, use the [local two-player walkthrough](./references/local-multiplayer.md).
+
 ## Runtime rules
 
 - Keep pure gameplay/contracts separate from Phaser adapters and presentation. Follow existing scene/system/service ownership before adding another manager or shared abstraction.

@@ -112,16 +112,29 @@ describe("command relay ownership after extraction", () => {
     f.scene.events.emit("shutdown");
     now.mockRestore();
   });
-  it("keeps snapshot reseeding above the already sent frontier and disposes receive/stall ownership", () => {
+  it("does not grow the send frontier when a correction repeats", () => {
     const f = setup();
-    f.transport.lastSentExecutionTick = 7;
-    f.transport.resetAfterSnapshot(2);
-    expect(f.sent.slice(-2).map((event) => event.tick)).toEqual([8, 9]);
-    expect(f.transport.buffer.hasPlayerCommit(8, 2)).toBe(true);
+    f.clock.currentTick = 2;
+    f.transport.lastSentExecutionTick = 4;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      f.transport.resetAfterSnapshot(2);
+    }
+    expect(f.sent.map((event) => event.tick)).toEqual([1, 2]);
+    expect(f.transport.lastSentExecutionTick).toBe(4);
     f.transport.destroy();
     f.scene.events.emit("shutdown");
     expect(f.incoming.observers).toHaveLength(0);
     expect(f.transport.diagnostics.stallLogTimer).toBeNull();
+  });
+
+  it("only seeds uncovered slots up to the snapshot input horizon", () => {
+    const f = setup();
+    f.transport.lastSentExecutionTick = 3;
+    f.transport.resetAfterSnapshot(2);
+    expect(f.sent.map((event) => event.tick)).toEqual([1, 2, 4]);
+    expect(f.transport.buffer.hasPlayerCommit(4, 2)).toBe(true);
+    f.transport.destroy();
+    f.scene.events.emit("shutdown");
   });
 });
 
