@@ -2,6 +2,7 @@ import { FogOfWarComponent, FogOfWarMode } from "../fog-of-war.component";
 import { FogOfWarViewport } from "../fog-of-war/fog-of-war-viewport";
 import * as actorComponents from "../../../data/actor-component";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { OwnerComponent } from "../../../entity/components/owner-component";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { VisionComponent } from "../../../entity/components/vision-component";
@@ -222,4 +223,38 @@ it("reveals the spectator map without changing logical vision sets", () => {
   expect(f.fog.getTileVisibility(0, 0)).toBe("visible");
   expect([...f.visible]).toEqual([42]);
   expect([...f.explored]).toEqual([42, 43]);
+});
+
+it("rescans a same-ID replacement synchronously and preserves explored tiles", () => {
+  const { fog, explored } = fixture();
+  const oldActor = { active: false };
+  const replacement = { active: true };
+  const playerActors = new Map([["reused-id", oldActor]]);
+  const visionTilesCache = new Map([["old-vision", new Set([42])]]);
+  const actorPositionCache = new Map([["reused-id", { x: 1, y: 1 }]]);
+  const lookup = jest
+    .spyOn(actorComponents, "getActorComponent")
+    .mockImplementation((actor, component) =>
+      actor === replacement && component === IdComponent ? ({ id: "reused-id" } as never) : undefined
+    );
+  const update = jest.spyOn(fog, "updateFogOfWar").mockImplementation(() => {
+    Reflect.get(fog, "updatePlayerActorsIfNeeded").call(fog);
+  });
+  Object.assign(fog, {
+    playerActors,
+    visionTilesCache,
+    actorPositionCache,
+    actorIndex: { getAllIdActors: () => [replacement] }
+  });
+  try {
+    fog.refreshAfterSnapshot();
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(playerActors.get("reused-id")).toBe(replacement);
+    expect(visionTilesCache.size).toBe(0);
+    expect(actorPositionCache.size).toBe(0);
+    expect([...explored]).toEqual([42, 43]);
+  } finally {
+    update.mockRestore();
+    lookup.mockRestore();
+  }
 });

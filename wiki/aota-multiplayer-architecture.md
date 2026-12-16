@@ -154,18 +154,17 @@ Snapshots omit local actor visibility and carry deterministic random state, scor
 
 ## 8. Desync detection and correction
 
-1. Every second (20 ticks), each client emits deterministic state hash.
-2. Host compares remote hash vs local hash.
+1. Every 20 ticks, each client emits a state hash after the tick's synchronous simulation updates.
+2. The host compares each player's hash with its own for the same tick. The guest compares against the host. A report that arrives early waits for the matching local tick. Duplicate reports and reports older than the last comparison cannot change the active desync state.
 3. On mismatch:
 
-- host sends correction snapshot to the divergent player
-- receiver reconciles actors in place by authoritative actor id
-- missing actors are created, extra actors are destroyed, matching actors are updated
-- player resources, control groups, research, tick baseline, and command buffer are reset to the host baseline
+- The host sends a targeted correction snapshot.
+- If the snapshot predates the guest's completed tick, the guest briefly holds that tick and requests a fresh snapshot. A timeout releases the hold.
+- The guest checks actor identities and construction lifecycle before mutating actors. Compatible actors stay in place. Structural differences use a single rebuild.
+- The guest restores the tick, resources, research, command authority and authoritative command tail. It fills uncovered heartbeat slots up to the normal input horizon and keeps gameplay input gated on server echo.
+- The guest reapplies local fog and binds its own selection and control groups to surviving actors before presentation resumes.
 
-4. If mismatch persists, the host keeps retrying correction snapshots and logs the cause with hash diagnostics.
-
-Desync correction intentionally avoids whole-scene restore for matching actors because full rebuilds cause visible twitching and can hide the specific actor/state that diverged.
+4. If mismatch persists, the host retries correction and logs the mismatch with hash diagnostics.
 
 ### Payload policy
 
