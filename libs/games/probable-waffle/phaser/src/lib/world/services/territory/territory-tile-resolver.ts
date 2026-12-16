@@ -6,6 +6,9 @@ import {
   THIN_ICE_BROKEN_TILESET_NAME
 } from "../../../prefabs/buildings/skaduwee/ThinIcePiranhasTrap/thin-ice-piranhas-trap.definition";
 
+/** Default ground layer name used across Probable Waffle maps. */
+export const DEFAULT_TERRITORY_GROUND_LAYER = "TileMap_level_1";
+
 /** Default solid sand & snow local IDs in tiles.tsx (firstgid = 1 -> GIDs 11 and 60). */
 const PREFERRED_SAND_LOCAL_ID = 10;
 const PREFERRED_SNOW_LOCAL_ID = 59;
@@ -13,7 +16,16 @@ const PREFERRED_SNOW_LOCAL_ID = 59;
 export interface ResolvedBiomeTiles {
   readonly sandGid: number | undefined;
   readonly snowGid: number | undefined;
+  readonly tilesetFirstGid: number | undefined;
+  readonly supportsSandWang: boolean;
   readonly brokenIceGid: number | undefined;
+}
+
+/** Resolves the authoritative ground tilemap layer identifier. */
+export function resolveTerritoryGroundLayer(tilemap: Phaser.Tilemaps.Tilemap): string | number {
+  const named = typeof tilemap.getLayer === "function" ? tilemap.getLayer(DEFAULT_TERRITORY_GROUND_LAYER) : null;
+  if (named?.name) return named.name;
+  return tilemap.layers?.[0]?.name ?? 0;
 }
 
 /**
@@ -23,6 +35,8 @@ export function resolveTerritoryBiomeTiles(tilemap: Phaser.Tilemaps.Tilemap): Re
   const tilesets = tilemap.tilesets ?? [];
   let sandGid: number | undefined;
   let snowGid: number | undefined;
+  let tilesetFirstGid: number | undefined;
+  let supportsSandWang = false;
   let brokenIceGid: number | undefined;
 
   for (const tileset of tilesets) {
@@ -34,6 +48,9 @@ export function resolveTerritoryBiomeTiles(tilemap: Phaser.Tilemaps.Tilemap): Re
 
     if (sandGid === undefined && tileProps[PREFERRED_SAND_LOCAL_ID]?.terrainType === TerrainType.Sand) {
       sandGid = tileset.firstgid + PREFERRED_SAND_LOCAL_ID;
+      tilesetFirstGid = tileset.firstgid;
+      // Only enable full tiles.tsx wang transitions when the tileset carries the standard grass/sand transitions.
+      supportsSandWang = tileset.name === "tiles" && (tileset.total === undefined || tileset.total >= 251);
     }
     if (snowGid === undefined && tileProps[PREFERRED_SNOW_LOCAL_ID]?.terrainType === TerrainType.Snow) {
       snowGid = tileset.firstgid + PREFERRED_SNOW_LOCAL_ID;
@@ -50,6 +67,7 @@ export function resolveTerritoryBiomeTiles(tilemap: Phaser.Tilemaps.Tilemap): Re
         if (!Number.isFinite(numericLocalId)) continue;
         if (sandGid === undefined && props?.terrainType === TerrainType.Sand) {
           sandGid = tileset.firstgid + numericLocalId;
+          tilesetFirstGid ??= tileset.firstgid;
         }
         if (snowGid === undefined && props?.terrainType === TerrainType.Snow) {
           snowGid = tileset.firstgid + numericLocalId;
@@ -58,7 +76,7 @@ export function resolveTerritoryBiomeTiles(tilemap: Phaser.Tilemaps.Tilemap): Re
     }
   }
 
-  return { sandGid, snowGid, brokenIceGid };
+  return { sandGid, snowGid, tilesetFirstGid, supportsSandWang, brokenIceGid };
 }
 
 /** Converts a territory biome to its corresponding runtime TerrainType. */

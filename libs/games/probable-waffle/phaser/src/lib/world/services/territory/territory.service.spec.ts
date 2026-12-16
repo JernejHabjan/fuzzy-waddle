@@ -220,4 +220,42 @@ describe("TerritoryService", () => {
     expect(alliedConstructing.heal).not.toHaveBeenCalled();
     expect(enemyFinished.heal).not.toHaveBeenCalled();
   });
+
+  it("applies native Sand wangset border transitions against Grass, resets stale tint, and restores tint on recession", () => {
+    const f = createTerritorySceneFixture();
+    // Simulate a stale tile tint (like legacy TileMapTintComponent) before territory claims the tile.
+    (f.tiles[5]![4] as { tint?: number }).tint = 0x7eb3cb;
+
+    f.service.registerEmitter({
+      id: "olival-wang",
+      ownerPlayerNumber: 1,
+      biome: "sand",
+      centerX: 4.5,
+      centerY: 5.5,
+      maxRadius: 2.5,
+      currentRadius: 2.5,
+      targetRadius: 2.5,
+      spreadRateTilesPerSecond: 1.4,
+      recedeRateTilesPerSecond: 1.8
+    });
+
+    // Interior sand tile clears stale tint to 0xffffff
+    expect((f.tiles[5]![4] as { tint?: number }).tint).toBe(0xffffff);
+    // At least one Sand border tile touching Grass uses a tiles.tsx Sand<->Grass wang transition GID (> 140)
+    const sandIndices: number[] = [];
+    for (let y = 0; y < 12; y++) {
+      for (let x = 0; x < 12; x++) {
+        if (f.tiles[y]![x]!.properties.terrainType === TerrainType.Sand) {
+          sandIndices.push(f.tiles[y]![x]!.index);
+        }
+      }
+    }
+    expect(sandIndices.some((gid) => gid > 140)).toBe(true);
+
+    // Removing emitter restores original tile index, terrainType, and original tint
+    f.service.removeEmitterImmediate("olival-wang");
+    expect(f.tiles[5]![4]!.index).toBe(12);
+    expect(f.tiles[5]![4]!.properties.terrainType).toBe(TerrainType.Grass);
+    expect((f.tiles[5]![4] as { tint?: number }).tint).toBe(0x7eb3cb);
+  });
 });

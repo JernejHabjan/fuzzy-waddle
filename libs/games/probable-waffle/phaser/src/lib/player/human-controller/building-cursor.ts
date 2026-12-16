@@ -779,12 +779,15 @@ export class BuildingCursor {
     const halfW = this.tileSize / 2;
     const halfH = this.tileSize / 4;
 
-    overlay.fillStyle(0x34d399, 0.14);
-    overlay.lineStyle(1, 0x34d399, 0.35);
     for (let y = Math.max(0, cy - scanRadius); y <= Math.min(territoryService.grid.height - 1, cy + scanRadius); y++) {
       for (let x = Math.max(0, cx - scanRadius); x <= Math.min(territoryService.grid.width - 1, cx + scanRadius); x++) {
         if (this.fogOfWarComponent.getTileVisibility(x, y) !== "visible") continue;
-        if (!territoryService.isTileInAlliedTerritory({ x, y }, currentPlayerNumber)) continue;
+        const inInterior = territoryService.isTileInAlliedTerritory({ x, y }, currentPlayerNumber);
+        const inChainingEdge =
+          !inInterior &&
+          territoryRule === "alliedTerritoryEdge" &&
+          territoryService.isTileTouchingAlliedTerritory({ x, y }, currentPlayerNumber);
+        if (!inInterior && !inChainingEdge) continue;
         const world = IsoHelper.isometricTileToWorldXY(this.scene, x, y);
         const diamond = new Phaser.Geom.Polygon([
           world.x,
@@ -796,8 +799,18 @@ export class BuildingCursor {
           world.x - halfW,
           world.y
         ]);
-        overlay.fillPoints(diamond.points, true);
-        overlay.strokePoints(diamond.points, true);
+        if (inInterior) {
+          overlay.fillStyle(0x34d399, 0.14);
+          overlay.lineStyle(1, 0x34d399, 0.35);
+          overlay.fillPoints(diamond.points, true);
+          overlay.strokePoints(diamond.points, true);
+        } else {
+          // Highlight the 1-tile outer rim where Creep-Tumor extenders (Olival / Emberstone) can chain outward.
+          overlay.fillStyle(0x38bdf8, 0.12);
+          overlay.lineStyle(1.5, 0x38bdf8, 0.55);
+          overlay.fillPoints(diamond.points, true);
+          overlay.strokePoints(diamond.points, true);
+        }
       }
     }
     this.territoryOverlayGraphics = overlay;

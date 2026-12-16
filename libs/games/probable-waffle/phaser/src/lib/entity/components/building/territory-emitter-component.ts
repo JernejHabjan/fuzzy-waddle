@@ -7,7 +7,7 @@ import {
 import type { TerritoryEmitterDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/territory-emitter-definition";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../data/actor-component";
-import { getGameObjectCurrentTile, onSceneInitialized } from "../../../data/game-object-helper";
+import { getGameObjectCurrentTile, onObjectReady } from "../../../data/game-object-helper";
 import { HealthComponent } from "../combat/components/health-component";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { OwnerComponent } from "../owner-component";
@@ -23,10 +23,10 @@ const DEFAULT_CONSTRUCTION_SEED_RADIUS = 1.0;
  * (`Sandhold`, `Olival`, `FrostForge`, `Emberstone`) and recedes it on destruction.
  */
 export class TerritoryEmitterComponent {
-  private initSubscription?: Subscription;
   private constructionSubscription?: Subscription;
   private emitterId?: string;
   private savedData?: Partial<TerritoryEmitterComponentData>;
+  private attached = false;
   private registered = false;
   private receding = false;
 
@@ -34,14 +34,12 @@ export class TerritoryEmitterComponent {
     private readonly gameObject: Phaser.GameObjects.GameObject,
     public readonly definition: TerritoryEmitterDefinition
   ) {
-    this.initSubscription = onSceneInitialized(
-      this.gameObject.scene,
-      () => this.attachToTerritoryService(),
-      this.gameObject
-    );
+    // Wait until both scene initialization and ADDED_TO_SCENE complete so sibling components
+    // (OwnerComponent, ConstructionSiteComponent, IdComponent, RepresentableComponent) are attached.
+    onObjectReady(this.gameObject, this.attachToTerritoryService, this, null);
 
-    this.gameObject.once(HealthComponent.KilledEvent, this.handleKilled, this);
-    this.gameObject.once(Phaser.GameObjects.Events.DESTROY, this.handleDestroy, this);
+    this.gameObject.once(HealthComponent.KilledEvent, this.handleKilled);
+    this.gameObject.once(Phaser.GameObjects.Events.DESTROY, this.handleDestroy);
   }
 
   getData(): TerritoryEmitterComponentData {
@@ -71,8 +69,9 @@ export class TerritoryEmitterComponent {
   }
 
   private attachToTerritoryService(): void {
-    if (!this.gameObject.active || !this.gameObject.scene) return;
+    if (this.attached || this.receding || !this.gameObject.active || !this.gameObject.scene) return;
     if (getActorComponent(this.gameObject, HealthComponent)?.killed) return;
+    this.attached = true;
 
     const construction = getActorComponent(this.gameObject, ConstructionSiteComponent);
     const constructionState = construction?.getData().state;
@@ -153,17 +152,15 @@ export class TerritoryEmitterComponent {
     this.constructionSubscription = undefined;
   }
 
-  private handleKilled(): void {
+  private readonly handleKilled = (): void => {
     this.beginReceding();
-  }
+  };
 
-  private handleDestroy(): void {
-    this.initSubscription?.unsubscribe();
-    this.initSubscription = undefined;
+  private readonly handleDestroy = (): void => {
     this.constructionSubscription?.unsubscribe();
     this.constructionSubscription = undefined;
     this.beginReceding();
-  }
+  };
 
   private beginReceding(): void {
     if (this.receding || !this.emitterId || !this.gameObject.scene) return;

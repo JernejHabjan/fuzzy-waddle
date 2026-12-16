@@ -26,9 +26,11 @@ import {
 import {
   isTileConvertibleForTerritory,
   resolveTerritoryBiomeTiles,
+  resolveTerritoryGroundLayer,
   territoryBiomeToTerrainType,
   type ResolvedBiomeTiles
 } from "./territory-tile-resolver";
+import { resolveSandWangLocalId } from "./territory-wang-resolver";
 
 /** Deterministic allied territory gameplay buffs. */
 export const ALLIED_TERRITORY_BUILD_SPEED_MULTIPLIER = 1.2;
@@ -37,22 +39,24 @@ export const ALLIED_TERRITORY_STRUCTURE_REGEN_PER_SECOND = 2;
 
 const TICKS_PER_SECOND = Math.round(1000 / SimulationTickService.TICK_INTERVAL_MS);
 const TICK_DELTA_SECONDS = SimulationTickService.TICK_INTERVAL_MS / 1000;
-const INTERIOR_SWAP_COVERAGE = 0.78;
+const DEFAULT_TILE_TINT = 0xffffff;
 
 interface OriginalTileSnapshot {
   readonly index: number;
+  readonly tint: number;
   readonly properties: Record<string, unknown>;
 }
 
 /**
  * Authoritative scene service managing faction territory (Sand for Tivara, Snow for Skaduwee):
  * - Fixed-tick deterministic expansion/recession via {@link TerritoryGrid}
- * - Native tilemap interior swapping with lossless restoration of original map tiles
+ * - Native tilemap tile swapping (with Sand wangset corner stitching) and lossless tile restoration
  * - Allied territory placement queries & deterministic home-ground buffs
  */
 export class TerritoryService {
   readonly grid: TerritoryGrid;
   private readonly biomeTiles: ResolvedBiomeTiles;
+  private readonly groundLayer: string | number;
   private readonly originalTiles = new Map<number, OriginalTileSnapshot>();
   private readonly swappedTiles = new Set<number>();
   private tickSubscription?: Subscription;
@@ -63,8 +67,9 @@ export class TerritoryService {
     private readonly tilemap: Phaser.Tilemaps.Tilemap
   ) {
     this.biomeTiles = resolveTerritoryBiomeTiles(tilemap);
+    this.groundLayer = resolveTerritoryGroundLayer(tilemap);
     this.grid = new TerritoryGrid(tilemap.width, tilemap.height, (x, y) => {
-      const tile = this.tilemap.getTileAt(x, y, false, 0);
+      const tile = this.getGroundTileAt(x, y);
       return isTileConvertibleForTerritory(tile, this.biomeTiles.brokenIceGid);
     });
 
@@ -159,10 +164,11 @@ export class TerritoryService {
   private applyTileChanges(changes: readonly TerritoryTileChange[]): void {
     if (changes.length === 0) return;
     const notifications: TerrainTileChangeNotification[] = [];
+    const sandRestitchCoords = new Set<number>();
 
     for (const change of changes) {
       const key = change.y * this.tilemap.width + change.x;
-      const currentTile = this.tilemap.getTileAt(change.x, change.y, false, 0);
+      const currentTile = this.getGroundTileAt(change.x, change.y);
       if (!currentTile) continue;
 
       if (!isTileConvertibleForTerritory(currentTile, this.biomeTiles.brokenIceGid)) {
@@ -175,22 +181,17 @@ export class TerritoryService {
       if (change.nextBiome && !change.nextContested) {
         this.ensureOriginalSnapshot(key, currentTile);
         const targetTerrain = territoryBiomeToTerrainType(change.nextBiome);
-        const shouldSwapVisualTile = change.coverage >= INTERIOR_SWAP_COVERAGE;
+        const targetGid = change.nextBiome === "sand" ? this.biomeTiles.sandGid : this.biomeTiles.snowGid;
 
-        if (shouldSwapVisualTile) {
-          const targetGid = change.nextBiome === "sand" ? this.biomeTiles.sandGid : this.biomeTiles.snowGid;
-          if (targetGid !== undefined && currentTile.index !== targetGid) {
-            const replaced = this.replaceTileIndex(currentTile, change.x, change.y, targetGid);
-            replaced.properties = { ...(replaced.properties ?? {}), terrainType: targetTerrain };
-          } else {
-            currentTile.properties = { ...(currentTile.properties ?? {}), terrainType: targetTerrain };
-          }
-          this.swappedTiles.add(key);
-        } else {
-          // Frontier tile: update logical terrainType immediately while feathered overlay renders transition.
-          currentTile.properties = { ...(currentTile.properties ?? {}), terrainType: targetTerrain };
-        }
+        const updatedTile =
+          targetGid !== undefined && currentTile.index !== targetGid
+            ? this.replaceTileIndex(currentTile, change.x, change.y, targetGid)
+            : currentTile;
+        updatedTile.properties = { ...(updatedTile.properties ?? {}), terrainType: targetTerrain };
+        updatedTile.tint = DEFAULT_TILE_TINT;
+        this.swappedTiles.add(key);
 
+        this.queueSandRestitchNeighbors(change.x, change.y, sandRestitchCoords);
         notifications.push({
           x: change.x,
           y: change.y,
@@ -200,6 +201,7 @@ export class TerritoryService {
         });
       } else {
         const restoredTerrain = this.restoreOriginalTile(key, change.x, change.y, currentTile);
+        this.queueSandRestitchNeighbors(change.x, change.y, sandRestitchCoords);
         notifications.push({
           x: change.x,
           y: change.y,
@@ -210,8 +212,50 @@ export class TerritoryService {
       }
     }
 
+    if (this.biomeTiles.supportsSandWang && this.biomeTiles.tilesetFirstGid !== undefined) {
+      this.restitchSandWangTiles(sandRestitchCoords);
+    }
+
     if (notifications.length > 0) {
       this.scene.events.emit(TERRAIN_TILES_CHANGED_EVENT, { tiles: notifications });
+    }
+  }
+
+  private queueSandRestitchNeighbors(cx: number, cy: number, target: Set<number>): void {
+    if (!this.biomeTiles.supportsSandWang) return;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= this.tilemap.width || ny >= this.tilemap.height) continue;
+        target.add(ny * this.tilemap.width + nx);
+      }
+    }
+  }
+
+  private restitchSandWangTiles(tileKeys: ReadonlySet<number>): void {
+    const firstGid = this.biomeTiles.tilesetFirstGid;
+    if (firstGid === undefined) return;
+    const getTerrainAt = (tx: number, ty: number): TerrainType | undefined => {
+      if (tx < 0 || ty < 0 || tx >= this.tilemap.width || ty >= this.tilemap.height) return undefined;
+      return this.getGroundTileAt(tx, ty)?.properties?.terrainType as TerrainType | undefined;
+    };
+
+    for (const key of tileKeys) {
+      if (!this.swappedTiles.has(key)) continue;
+      const x = key % this.tilemap.width;
+      const y = Math.floor(key / this.tilemap.width);
+      const state = this.grid.getTileState(x, y);
+      if (!state || state.contested || state.biome !== "sand") continue;
+
+      const tile = this.getGroundTileAt(x, y);
+      if (!tile) continue;
+      const desiredGid = firstGid + resolveSandWangLocalId(x, y, getTerrainAt);
+      if (tile.index !== desiredGid) {
+        const replaced = this.replaceTileIndex(tile, x, y, desiredGid);
+        replaced.properties = { ...(replaced.properties ?? {}), terrainType: territoryBiomeToTerrainType("sand") };
+        replaced.tint = DEFAULT_TILE_TINT;
+      }
     }
   }
 
@@ -219,6 +263,7 @@ export class TerritoryService {
     if (this.originalTiles.has(key)) return;
     this.originalTiles.set(key, {
       index: tile.index,
+      tint: tile.tint ?? DEFAULT_TILE_TINT,
       properties: { ...(tile.properties ?? {}) }
     });
   }
@@ -239,9 +284,14 @@ export class TerritoryService {
       tile = this.replaceTileIndex(tile, x, y, original.index);
     }
     tile.properties = { ...original.properties };
+    tile.tint = original.tint;
     this.swappedTiles.delete(key);
     this.originalTiles.delete(key);
     return tile.properties?.terrainType as TerrainType | undefined;
+  }
+
+  private getGroundTileAt(x: number, y: number): Phaser.Tilemaps.Tile | null {
+    return this.tilemap.getTileAt(x, y, false, this.groundLayer);
   }
 
   private replaceTileIndex(
@@ -251,7 +301,7 @@ export class TerritoryService {
     targetIndex: number
   ): Phaser.Tilemaps.Tile {
     if (typeof this.tilemap.putTileAt === "function") {
-      const replaced = this.tilemap.putTileAt(targetIndex, x, y, false, 0);
+      const replaced = this.tilemap.putTileAt(targetIndex, x, y, false, this.groundLayer);
       if (replaced) return replaced;
     }
     currentTile.index = targetIndex;
