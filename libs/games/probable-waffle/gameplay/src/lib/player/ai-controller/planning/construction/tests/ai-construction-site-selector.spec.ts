@@ -1,7 +1,11 @@
 import { createAiProductionPolicyFixture } from "../../../testing/fixtures/production/ai-production-policy-fixture";
 import { createAiTestOwnedActor } from "../../../testing/fixtures/coordination/ai-test-fixtures";
 import type { AiFortificationState } from "../../../contracts/state/ai-fortification-state";
-import { aiFortificationGateClearanceFilter, selectConstructionPosition } from "../ai-construction-site-selector";
+import {
+  aiFortificationGateClearanceFilter,
+  aiTerritoryPlacementFilter,
+  selectConstructionPosition
+} from "../ai-construction-site-selector";
 import { reachableAiConstructionTiles } from "../ai-producer-safety";
 
 describe("construction travel ordering", () => {
@@ -103,5 +107,83 @@ describe("construction travel ordering", () => {
     expect(accepts(gateCell)).toBe(false);
     expect(accepts(clearanceCell)).toBe(false);
     expect(accepts(outsideCell)).toBe(true);
+  });
+
+  it("filters construction candidates by alliedTerritory and alliedTerritoryEdge when territory facts are observed", () => {
+    const base = createAiProductionPolicyFixture().observation;
+    const builder = base.actors.find((actor) => actor.actorId === "worker-1");
+    if (!builder || !base.map) throw new Error("construction_fixture_missing");
+
+    const cells = [
+      {
+        tileKey: "1,0",
+        position: { x: 1, y: 0, z: 0 },
+        groundPassable: true,
+        waterPassable: false,
+        elevation: 0,
+        observedBlocked: false,
+        inAlliedTerritory: false,
+        touchingAlliedTerritory: false
+      },
+      {
+        tileKey: "2,0",
+        position: { x: 2, y: 0, z: 0 },
+        groundPassable: true,
+        waterPassable: false,
+        elevation: 0,
+        observedBlocked: false,
+        inAlliedTerritory: false,
+        touchingAlliedTerritory: true
+      },
+      {
+        tileKey: "3,0",
+        position: { x: 3, y: 0, z: 0 },
+        groundPassable: true,
+        waterPassable: false,
+        elevation: 0,
+        observedBlocked: false,
+        inAlliedTerritory: true,
+        touchingAlliedTerritory: true
+      }
+    ];
+    const observation = { ...base, map: { ...base.map, constructionCells: cells } };
+
+    // alliedTerritory selects only (3,0)
+    expect(
+      selectConstructionPosition(
+        observation,
+        builder,
+        0,
+        0,
+        new Set(),
+        0,
+        aiTerritoryPlacementFilter("alliedTerritory")
+      )
+    ).toEqual({ x: 3, y: 0, z: 0 });
+
+    // alliedTerritoryEdge accepts edge tile (2,0) even when interior tile (3,0) is already reserved
+    expect(
+      selectConstructionPosition(
+        observation,
+        builder,
+        0,
+        0,
+        new Set(["3,0"]),
+        0,
+        aiTerritoryPlacementFilter("alliedTerritoryEdge")
+      )
+    ).toEqual({ x: 2, y: 0, z: 0 });
+    // Out-of-territory tile (1,0) is rejected by alliedTerritoryEdge
+    expect(
+      selectConstructionPosition(
+        observation,
+        builder,
+        0,
+        0,
+        new Set(["2,0", "3,0"]),
+        0,
+        aiTerritoryPlacementFilter("alliedTerritoryEdge")
+      )
+    ).toBeUndefined();
   });
 });

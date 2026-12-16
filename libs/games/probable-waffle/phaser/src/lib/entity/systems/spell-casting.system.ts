@@ -53,6 +53,7 @@ import { createSpellLine } from "./spell-line";
 import { playTeleportDeparture, relocateSpellCaster, resolveTeleportLanding } from "./spell-teleport";
 import type { SpellTargetFilter } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-targeting";
 import { OrderType } from "../../ai/order-type";
+import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
 
 export class SpellCastingSystem {
   private spellComponent?: SpellComponent;
@@ -519,6 +520,13 @@ export class SpellCastingSystem {
     command?: CastSpellCommand,
     targetObjectId?: string
   ): boolean {
+    if (spellData.type === SpellType.DigTunnel) {
+      return (
+        getSceneService(this.gameObject.scene, TunnelNetworkService)?.startBadgerDig(this.gameObject, targetPosition) ??
+        false
+      );
+    }
+
     // Handle persistent zone spells
     if (spellData.persistentZone) {
       return this.createPersistentZone(spellData, targetPosition);

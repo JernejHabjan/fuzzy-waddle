@@ -32,8 +32,11 @@ import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definit
 import {
   canActorsCoexistOnConstructionTile,
   createNavigationTerrainProbe,
-  isConstructionFootprintValidForRule
+  createTerritoryPlacementProbe,
+  isConstructionFootprintValidForRule,
+  isTerritoryPlacementValid
 } from "../../../entity/components/construction/construction-placement-validator";
+import { TerritoryService } from "../territory/territory.service";
 import { isActorConcealedFromPlayer } from "../../../entity/components/building/trap-visibility.helper";
 import { validateDrawbridgeCommandAttachment } from "../../../entity/components/building/drawbridge-placement-helper";
 
@@ -170,10 +173,13 @@ export function applySharedConstructionCommand(
     );
   });
   const placementRule = actorDef?.components?.constructable?.placementRule ?? "ground";
+  const territoryRule = actorDef?.components?.constructable?.territoryPlacement ?? "none";
+  const territoryProbe = createTerritoryPlacementProbe(getSceneService(scene, TerritoryService), command.playerNumber);
   const illegal =
     footprint.length === 0 ||
     !navigation ||
     !isConstructionFootprintValidForRule(footprint, placementRule, createNavigationTerrainProbe(navigation, true)) ||
+    !isTerritoryPlacementValid(footprint, territoryRule, territoryProbe) ||
     hasCollision;
   emitConstructionPlacement(scene, command, site, footprint, !illegal, observedAdmissionCost);
   if (illegal) {

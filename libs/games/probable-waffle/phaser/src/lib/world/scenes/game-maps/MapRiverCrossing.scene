@@ -5106,6 +5106,36 @@
             "EditorOwner.owner_id": "1",
             "x": 496,
             "y": 1096
+        },
+        {
+            "prefabId": "a7d4e910-8b23-4c61-9f12-100000000001",
+            "id": "a7d4e910-8b23-4c61-9f12-200000000001",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tunnelingBadger_1",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": -448,
+            "y": 880
+        },
+        {
+            "prefabId": "a7d4e910-8b23-4c61-9f12-100000000001",
+            "id": "a7d4e910-8b23-4c61-9f12-200000000002",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "tunnelingBadger_2",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "2",
+            "x": 960,
+            "y": 1016
         }
     ],
     "plainObjects": [

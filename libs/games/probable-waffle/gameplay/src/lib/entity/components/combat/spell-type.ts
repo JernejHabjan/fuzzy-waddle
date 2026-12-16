@@ -17,5 +17,8 @@ export enum SpellType {
   HealingRain = "healingRain", // AOE heal over time zone
 
   // Summon spells
-  HealingTotem = "healingTotem" // Spawns healing totem prefab
+  HealingTotem = "healingTotem", // Spawns healing totem prefab
+
+  // Utility / transport abilities
+  DigTunnel = "digTunnel" // TunnelingBadger digs a tunnel entrance at current tile and exit at target tile
 }

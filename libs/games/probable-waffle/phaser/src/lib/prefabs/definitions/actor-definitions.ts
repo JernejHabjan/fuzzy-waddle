@@ -30,6 +30,9 @@ import { owleryDefinition } from "../buildings/skaduwee/Owlery/owlery.definition
 import { hedgehogDefinition } from "../animals/hedgehog/hedgehog.definition";
 import { sheepDefinition } from "../animals/sheep/sheep.definition";
 import { badgerDefinition } from "../animals/badger/badger.definition";
+import { tunnelingBadgerDefinition } from "../characters/shared/TunnelingBadger/tunneling-badger.definition";
+import { badgerTunnelHoleDefinition } from "../buildings/shared/BadgerTunnelHole/badger-tunnel-hole.definition";
+import { tunnelTransitGroupDefinition } from "../characters/shared/TunnelTransitGroup/tunnel-transit-group.definition";
 import { tivaraSlingshotFemaleDefinition } from "../characters/tivara/tivara-slingshot-female/tivara-slingshot-female.definition";
 import { skaduweeOwlDefinition } from "../characters/skaduwee/skaduwee-owl/skaduwee-owl.definition";
 import { skaduweeRangedFemaleDefinition } from "../characters/skaduwee/skaduwee-ranged-female/skaduwee-ranged-female.definition";
@@ -186,6 +189,9 @@ export const pwActorDefinitions: {
   // Units - mobs and generic
   GeneralWarrior: generalWarriorDefinition,
   CommonBoat: commonBoatDefinition,
+  TunnelingBadger: tunnelingBadgerDefinition,
+  BadgerTunnelHole: badgerTunnelHoleDefinition,
+  TunnelTransitGroup: tunnelTransitGroupDefinition,
   VikingBoat: vikingBoatDefinition,
   Catapult: catapultDefinition,
   HeavyCatapult: heavyCatapultDefinition,

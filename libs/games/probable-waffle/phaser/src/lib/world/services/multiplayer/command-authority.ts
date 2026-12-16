@@ -320,9 +320,14 @@ export class CommandAuthority {
     };
   }
 
-  restoreAuthorityState(state: GameCommandAuthorityState): void {
+  restoreAuthorityState(state: GameCommandAuthorityState, localPlayerNumber?: number | null): void {
     if (state.schemaVersion !== 1) throw new Error(`Unsupported command authority schema: ${state.schemaVersion}`);
     if (state.authorityEpoch < this.authorityEpoch) return;
+    // A same-epoch host snapshot cannot see the guest's pending or in-flight allocations.
+    const localNextSequence =
+      localPlayerNumber != null && state.authorityEpoch === this.authorityEpoch
+        ? this.nextSequenceByPlayer.get(localPlayerNumber)
+        : undefined;
     this.authorityEpoch = state.authorityEpoch;
     this.nextSequenceByPlayer.clear();
     for (const [playerNumber, sequence] of Object.entries(state.nextSequenceByPlayer)) {
@@ -334,6 +339,12 @@ export class CommandAuthority {
       this.nextSequenceByPlayer.set(
         Number(playerNumber),
         Math.max(this.nextSequenceByPlayer.get(Number(playerNumber)) ?? 0, sequence + 1)
+      );
+    }
+    if (localPlayerNumber != null && localNextSequence !== undefined) {
+      this.nextSequenceByPlayer.set(
+        localPlayerNumber,
+        Math.max(localNextSequence, this.nextSequenceByPlayer.get(localPlayerNumber) ?? 0)
       );
     }
     this.processedCommandIds.clear();

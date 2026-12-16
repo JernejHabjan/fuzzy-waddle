@@ -64,7 +64,8 @@ export const skaduweeSiegeWorkshopDefinition = {
         ObjectNames.Catapult,
         ObjectNames.Ballista,
         ObjectNames.Cannon,
-        ObjectNames.HeavyCatapult
+        ObjectNames.HeavyCatapult,
+        ObjectNames.TunnelingBadger
       ]
     },
     queue: {
@@ -74,7 +75,8 @@ export const skaduweeSiegeWorkshopDefinition = {
     selectable: {},
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritory"
     }
   }
 } satisfies PrefabDefinition;

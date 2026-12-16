@@ -39,6 +39,7 @@ import { DebugToolsService } from "../services/debug/debug-tools.service";
 import { SpellCursor } from "../../player/human-controller/spell-cursor";
 import { AoeZoneManager } from "../../entity/systems/aoe-zone-manager";
 import { SummonExpiryService } from "../../entity/systems/summon-expiry.service";
+import { TunnelNetworkService } from "../services/tunnel-network.service";
 import { CommandBusService } from "../services/multiplayer/command-bus.service";
 import { SharedCommandApplicationService } from "../services/multiplayer/shared-command-application.service";
 import { SimulationPauseReason, SimulationTickService } from "../services/simulation-tick.service";
@@ -56,6 +57,8 @@ import { PauseSyncService } from "../services/multiplayer/pause-sync.service";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
 import { WeatherService } from "../services/weather/weather.service";
+import { TerritoryService } from "../services/territory/territory.service";
+import { TerritoryVisualRenderer } from "../services/territory/territory-visual-renderer";
 import { MovementOccupancyService } from "../services/movement-occupancy.service";
 import { NavigationDebugService } from "../services/navigation-debug.service";
 import { CampaignMissionDirector } from "../../campaign/campaign-mission-director";
@@ -153,10 +156,12 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new SpellCursor(this),
       new AoeZoneManager(this),
       new SummonExpiryService(this),
+      new TunnelNetworkService(this),
       new PauseSyncService(this),
       snapshotService
     );
     this.sceneGameData.services.push(
+      new TerritoryService(this, this.tilemap),
       new SharedCommandApplicationService(this, (playerNumber) =>
         gameModeConditionChecker.applyConcession(playerNumber)
       )
@@ -183,6 +188,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
     this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
+    this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
     this.sceneGameData.services.push(new WeatherService(this));
 
     creator.initInitialActors();

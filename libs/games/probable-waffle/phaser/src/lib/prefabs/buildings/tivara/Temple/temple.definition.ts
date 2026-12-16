@@ -78,7 +78,8 @@ export const templeDefinition = {
     selectable: {},
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritory"
     }
   }
 } satisfies PrefabDefinition;

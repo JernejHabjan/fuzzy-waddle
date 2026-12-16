@@ -1,0 +1,154 @@
+import { type Scene } from "phaser";
+import { marketArtAnimations } from "./market-art-animations";
+
+const artDirectory = "assets/dungeon-crawler/market";
+export const marketTexture = "market-art";
+
+/** Native-scale atlas frames, with terrain at 16 px and props aligned to their bottom edge. */
+export const marketArt = {
+  grass: "grass",
+  path: "path",
+  floor: "floor",
+  wall: "wall",
+  indoors: "indoors",
+  carpet: "carpet",
+  cellarWall: "cellarWall",
+  grassDetail: "grassDetail",
+  well: "well",
+  stallBakery: "stallBakery",
+  stallProduce: "stallProduce",
+  stallBooks: "stallBooks",
+  stallTea: "stallTea",
+  stallParcels: "stallParcels",
+  stallFlowers: "stallFlowers",
+  house: "house",
+  house2: "house2",
+  entrance: "entrance",
+  entrance2: "entrance2",
+  tree: "tree",
+  pine: "pine",
+  bush: "bush",
+  flower: "flower",
+  mushroom: "mushroom",
+  sign: "sign",
+  stump: "stump",
+  gate: "gate",
+  stall: "stallBakery",
+  barrel: "barrel",
+  statue: "statue",
+  bed: "bed",
+  table: "table",
+  desk: "desk",
+  bookcase: "bookcase",
+  chair: "chair",
+  vase: "vase",
+  stair: "stair",
+  flour: "flour",
+  banner: "banner",
+  picnic: "picnic",
+  bread: "bread",
+  apple: "apple",
+  tea: "tea",
+  book: "book",
+  receipt: "receipt",
+  parcel: "parcel",
+  charm: "charm",
+  map: "map",
+  heart: "heart",
+  arrow: "arrow",
+  player: "player-idle-down-0",
+  skeleton: "skeleton-idle-down-0",
+  slime: "slime-idle-down-0",
+  bat: "bat-idle-down-0",
+  bea: "bea-idle-down-0",
+  visitor: "visitor-idle-down-0",
+  visitor2: "visitor2-idle-down-0",
+  visitor3: "visitor3-idle-down-0",
+  goblin: "goblin-idle-down-0",
+  mimic: "mimic-idle-down-0",
+  archer: "archer-idle-down-0",
+  ogre: "ogre-idle-down-0",
+  wizard: "wizard-idle-down-0",
+  torch: "torch-0",
+  door: "door-0",
+  trap: "trap-0",
+  chest: "chest-0",
+  fireWall: "fireWall-3",
+  fireCircle: "fireCircle-0"
+} as const;
+
+export type MarketArtKey = keyof typeof marketArt;
+
+/** Horizontal origin is centered. Feet and shadows sit above padding reserved for attack poses. */
+export const marketActorOriginY = {
+  player: 0.85,
+  skeleton: 0.85,
+  slime: 0.95833333,
+  bat: 0.875,
+  bea: 1,
+  visitor: 1,
+  visitor2: 1,
+  visitor3: 1,
+  goblin: 1,
+  mimic: 1,
+  archer: 0.66666667,
+  ogre: 0.66666667,
+  wizard: 0.90625
+} as const;
+
+export type MarketActorKey = keyof typeof marketActorOriginY;
+export type MarketArtDirection = "down" | "left" | "right" | "up";
+export type MarketArtAction = "idle" | "walk" | "attack";
+
+const actionsByActor: Record<MarketActorKey, readonly MarketArtAction[]> = {
+  player: ["idle", "walk", "attack"],
+  skeleton: ["idle", "walk", "attack"],
+  slime: ["idle", "walk", "attack"],
+  bat: ["idle", "walk", "attack"],
+  bea: ["idle"],
+  visitor: ["idle"],
+  visitor2: ["idle"],
+  visitor3: ["idle"],
+  goblin: ["idle", "walk"],
+  mimic: ["idle", "walk", "attack"],
+  archer: ["idle", "walk", "attack"],
+  ogre: ["idle", "walk", "attack"],
+  wizard: ["idle", "walk", "attack"]
+};
+
+export const marketEffectAnimation = {
+  torch: "market-torch",
+  door: "market-door",
+  trap: "market-trap",
+  chest: "market-chest",
+  fireWall: "market-fireWall",
+  fireCircle: "market-fireCircle"
+} as const;
+
+export function preloadMarketArt(scene: Scene): void {
+  scene.load.atlas(marketTexture, `${artDirectory}/market.png`, `${artDirectory}/market.json`);
+}
+
+/** The animation manager belongs to the game and survives scene restarts. */
+export function createMarketAnimations(scene: Scene): void {
+  for (const [stem, [frameRate, loop, sequence]] of Object.entries(marketArtAnimations)) {
+    const key = `market-${stem}`;
+    if (scene.anims.exists(key)) continue;
+    scene.anims.create({
+      key,
+      frameRate,
+      repeat: loop ? -1 : 0,
+      frames: sequence.map((index) => ({ key: marketTexture, frame: `${stem}-${index}` }))
+    });
+  }
+}
+
+/** Stationary villagers keep their directional idle when asked to move or attack. */
+export function marketAnimation(
+  actor: MarketActorKey,
+  action: MarketArtAction,
+  direction: MarketArtDirection = "down"
+): string {
+  const available = actionsByActor[actor].includes(action) ? action : "idle";
+  return `market-${actor}-${available}-${direction}`;
+}

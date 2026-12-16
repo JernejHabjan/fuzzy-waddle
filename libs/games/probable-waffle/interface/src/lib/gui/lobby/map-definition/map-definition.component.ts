@@ -10,7 +10,9 @@ import {
   ChangeDetectionStrategy
 } from "@angular/core";
 import {
+  computeMapPreviewLayout,
   GameSetupHelpers,
+  projectStartPositionsToPreview,
   type PlayerLobbyDefinition,
   type PositionPlayerDefinition,
   ProbableWaffleLevels,
@@ -203,36 +205,8 @@ export class MapDefinitionComponent implements OnInit, OnDestroy {
    */
   private get isoCoordinates(): { x: number; y: number }[] {
     const data = this.getImgDefinitions();
-    if (!data) return [];
-    const { scale, x, y, width, height } = data;
-
-    const map = this.mapData!;
-    const mapWidth = map.mapInfo.widthTiles;
-    const mapHeight = map.mapInfo.heightTiles;
-    const isoCoordinates: { x: number; y: number }[] = [];
-    map.mapInfo.startPositionsOnTile.forEach((startPosition) => {
-      const startPositionX = startPosition.x;
-      const startPositionY = startPosition.y;
-      const startPositionZ = startPosition.z;
-
-      // convert to isometric coordinates
-      const imageTileHeight = height / mapHeight;
-      const imageTileWidth = width / mapWidth;
-
-      const isoXTileXY = ((startPositionX - startPositionY) * imageTileWidth) / 2;
-      const isoYTileXY = ((startPositionX + startPositionY) * imageTileHeight) / 2 - startPositionZ * imageTileHeight;
-
-      const worldWidthHalf = (mapWidth * imageTileWidth) / 2;
-
-      const isoWorldX = worldWidthHalf + isoXTileXY + imageTileWidth / 2;
-      const isoWorldY = isoYTileXY;
-
-      const isoX = isoWorldX * scale + x;
-      const isoY = isoWorldY * scale + y;
-
-      isoCoordinates.push({ x: isoX, y: isoY });
-    });
-    return isoCoordinates;
+    if (!data || !this.mapData) return [];
+    return projectStartPositionsToPreview(this.mapData.mapInfo, data);
   }
 
   @HostListener("window:resize")
@@ -875,15 +849,13 @@ export class MapDefinitionComponent implements OnInit, OnDestroy {
    * gets canvas and image definitions - so image can be rendered on canvas correctly
    */
   private getImgDefinitions() {
-    if (!this.canvas) return;
+    if (!this.canvas || !this.img) return;
     const canvas = this.canvas.nativeElement as HTMLCanvasElement;
     const img = this.img;
 
-    // clamp image to canvas
-    const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
-    const x = canvas.width / 2 - (img.width / 2) * scale;
-    const y = canvas.height / 2 - (img.height / 2) * scale;
-    return { img, scale, x, y, width: img.width, height: img.height };
+    const layout = computeMapPreviewLayout(canvas.width, canvas.height, img.width, img.height);
+    if (!layout) return;
+    return { img, ...layout };
   }
 
   /**

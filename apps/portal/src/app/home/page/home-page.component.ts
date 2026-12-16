@@ -66,12 +66,11 @@ export class HomePageComponent implements OnInit {
       route: "fly-squasher"
     },
     {
-      name: "Dungeon Crawler",
-      description: "Creepy crawlies",
+      name: "The Market Below",
+      description: "Three market stalls have vanished. The well is taking orders. Grab your lunch and go downstairs.",
       image: "dungeon-crawler.webp",
       bannerImage: "dungeon-crawler-banner.webp",
-      route: "dungeon-crawler",
-      inDevelopment: true
+      route: "dungeon-crawler"
     },
     {
       name: "Trump Defense 2016",

@@ -3,6 +3,7 @@ import { filter, type Subscription } from "rxjs";
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import {
   getCommunicator,
+  sanitizeOwnedActorIds,
   setSnapshotApplyInProgress,
   setSnapshotApplySuppressedUntilTick
 } from "../../../data/scene-data";
@@ -17,9 +18,11 @@ import { getActorComponent } from "../../../data/actor-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { OwnerComponent } from "../../../entity/components/owner-component";
 import { getGameObjectLogicalTransform } from "../../../data/game-object-helper";
+import { ActorManager } from "../../../data/actor-manager";
 import { applyActorDefinitionToActor } from "../../../data/actor-data";
 import {
   type ActorDefinition,
+  ConstructionStateEnum,
   ProbableWaffleGatewayEvent,
   type ProbableWaffleInstanceReseedRequiredEvent,
   type ProbableWaffleSnapshotResponseEvent,
@@ -33,6 +36,7 @@ import { SummonExpiryService } from "../../../entity/systems/summon-expiry.servi
 import { AoeZoneManager } from "../../../entity/systems/aoe-zone-manager";
 import { MovementOccupancyService } from "../movement-occupancy.service";
 import { getActorSystem } from "../../../data/actor-system";
+import { FogOfWarComponent } from "../../tilemap/fog-of-war.component";
 import { MovementSystem } from "../../../entity/systems/movement.system";
 
 /**
@@ -66,8 +70,8 @@ export class ReconnectService {
   private spectatorSnapshotPending = false;
   private spectatorSnapshotTimeout?: ReturnType<typeof setTimeout>;
 
-  private static readonly AUTHORITATIVE_CORRECTION_STRUCTURAL_REBUILD_REASON =
-    "authoritative correction included structural actor churn";
+  private cancelCorrectionWait?: () => void;
+  private lastCorrection?: { host: string; tick: number };
 
   /**
    * Installs reconnect/recovery listeners and coordinates the pause/request lifecycle.
@@ -90,15 +94,17 @@ export class ReconnectService {
         if (e.targetUserId !== scene.userId || e.gameInstanceId !== scene.gameInstanceId) {
           return;
         }
+        const metadata = scene.baseGameData.gameInstance.gameInstanceMetadata.data;
+        const hostId = metadata.currentHostUserId ?? metadata.createdBy;
+        if (scene.isHost || e.emitterUserId !== hostId) return;
         if (scene.isSpectator) {
-          const metadata = scene.baseGameData.gameInstance.gameInstanceMetadata.data;
-          const hostId = metadata.currentHostUserId ?? metadata.createdBy;
           if (e.reason === "spectator-final" && e.emitterUserId === hostId) {
             this.restoreScores(scene, e);
             return;
           }
           if (!this.spectatorSnapshotPending || e.reason !== "spectator-catch-up" || e.emitterUserId !== hostId) return;
         }
+        if (e.reason === "desync-correction" && !this.acceptCorrection(scene, e)) return;
         try {
           this.applySnapshot(scene, e);
         } catch (error) {
@@ -127,6 +133,8 @@ export class ReconnectService {
       .subscribe(() => this.handleInstanceReseedRequired(scene));
 
     this.hostMigrationSub = communicator.hostMigrated?.on.subscribe(() => {
+      this.cancelCorrectionWait?.();
+      this.lastCorrection = undefined;
       if (!scene.isSpectator || !this.spectatorSnapshotPending) return;
       if (this.hostMigrationRetry) clearTimeout(this.hostMigrationRetry);
       this.hostMigrationRetry = setTimeout(() => {
@@ -240,7 +248,7 @@ export class ReconnectService {
     communicator.snapshotRequested.send({
       gameInstanceId: scene.gameInstanceId,
       emitterUserId: scene.userId,
-      reason: scene.isSpectator ? "spectator-catch-up" : reason === "reconnect" ? "reconnect" : "spectator-catch-up"
+      reason: scene.isSpectator ? "spectator-catch-up" : reason === "desync-correction" ? reason : "reconnect"
     });
   }
 
@@ -266,6 +274,38 @@ export class ReconnectService {
   private shouldHandleReconnectFlow(scene: ProbableWaffleScene): boolean {
     const sessionState = scene.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState;
     return sessionState === GameSessionState.InProgress || sessionState === GameSessionState.ToScoreScreen;
+  }
+
+  /** Hold the guest at a completed tick while the host captures an applicable correction. */
+  private acceptCorrection(scene: ProbableWaffleScene, response: ProbableWaffleSnapshotResponseEvent): boolean {
+    const { tick } = response.snapshot;
+    const host = response.emitterUserId;
+    if (!host || !Number.isSafeInteger(tick) || tick < 0) return false;
+    if (this.lastCorrection?.host === host && tick <= this.lastCorrection.tick) return false;
+    const clock = getSceneService(scene, SimulationTickService);
+    if (clock && tick < clock.currentTick) {
+      if (!this.cancelCorrectionWait) {
+        this.logger.warn(
+          `[Reconnect] Correction tick ${tick} is behind local tick ${clock.currentTick}. Requesting a fresh snapshot.`
+        );
+        clock.pauseTick(SimulationPauseReason.Desync);
+        // The first reply can still predate the held tick if the host is catching up.
+        const retry = setInterval(() => this.requestSnapshot(scene, "desync-correction"), 500);
+        const timeout = setTimeout(() => {
+          this.logger.warn("[Reconnect] Timed out waiting for an applicable correction.");
+          this.cancelCorrectionWait?.();
+        }, 3000);
+        this.cancelCorrectionWait = () => {
+          clearInterval(retry);
+          clearTimeout(timeout);
+          this.cancelCorrectionWait = undefined;
+          clock.resumeTick(SimulationPauseReason.Desync);
+        };
+        this.requestSnapshot(scene, "desync-correction");
+      }
+      return false;
+    }
+    return true;
   }
 
   /**
@@ -318,34 +358,19 @@ export class ReconnectService {
       );
 
       const currentActors = [...actorIndex.getAllIdActors()];
-      if (response.reason === "desync-correction") {
-        // In-place correction is only safe while actor identity/lifecycle stayed stable.
-        // Once correction needs create/destroy/relabel work, a full rebuild is required
-        // or old runtime references can survive and reintroduce the same desync.
-        const inPlaceResult = this.applyActorSnapshotInPlace(
-          actorIndex,
-          creator,
-          currentActors,
-          snapshot.actors as ActorDefinition[]
-        );
-        if (inPlaceResult.requiresFullRebuild) {
-          this.logger.warn(`[Reconnect] Escalating desync correction to full rebuild. reason=${inPlaceResult.reason}`);
-          this.rebuildActorsFromSnapshot(
-            actorIndex,
-            creator,
-            currentActors,
-            snapshot.actors as ActorDefinition[],
-            snapshotActorIds,
-            snapshotActorById,
-            response.reason ?? "reconnect"
-          );
-        }
-      } else {
+      const localPlayer = scene.playerOrNull;
+      const correction = response.reason === "desync-correction";
+      const localSelection = correction ? localPlayer?.getSelection().slice() : undefined;
+      const localGroups = correction ? structuredClone(localPlayer?.playerController.data.selectionGroups) : undefined;
+
+      // Tick-dependent actor setters must see the same clock as the snapshot data.
+      simTick?.fastForwardTo(snapshot.tick);
+      if (!correction || !this.applyActorSnapshotInPlace(currentActors, snapshotActorById)) {
         this.rebuildActorsFromSnapshot(
           actorIndex,
           creator,
           currentActors,
-          snapshot.actors as ActorDefinition[],
+          snapshot.actors,
           snapshotActorIds,
           snapshotActorById,
           response.reason ?? "reconnect"
@@ -375,6 +400,7 @@ export class ReconnectService {
           continue;
         }
 
+        if (correction && playerNumber === localPlayer?.playerNumber) continue;
         player.playerController.data.selectionGroups = structuredClone(selectionGroups);
         if (playerNumber === scene.playerOrNull?.playerNumber) {
           getSceneComponent(scene, SelectionGroupsComponent)?.setGroups(selectionGroups);
@@ -410,10 +436,30 @@ export class ReconnectService {
         gameStateData.aoeZones = structuredClone(snapshot.aoeZones ?? []);
       }
       getSceneService(scene, SummonExpiryService)?.setData(snapshot.summonExpiries ?? []);
-
-      // Advance sim clock to match the snapshot so command sequences stay coherent.
-      simTick?.fastForwardTo(snapshot.tick);
       getSceneService(scene, AoeZoneManager)?.setData(snapshot.aoeZones ?? []);
+
+      getSceneComponent(scene, FogOfWarComponent)?.refreshAfterSnapshot();
+      const localPlayerNumber = localPlayer?.playerNumber;
+      if (localPlayerNumber !== undefined && localSelection) {
+        getCommunicator(scene).playerChanged?.sendLocally({
+          property: "selection.set",
+          gameInstanceId: scene.gameInstanceId,
+          emitterUserId: scene.userId,
+          data: {
+            playerNumber: localPlayerNumber,
+            playerStateData: { selection: sanitizeOwnedActorIds(scene, localSelection, localPlayerNumber) }
+          }
+        });
+        if (localGroups) {
+          const groups = localGroups.map((group) => ({
+            ...group,
+            actorIds: sanitizeOwnedActorIds(scene, group.actorIds, localPlayerNumber)
+          }));
+          getSceneComponent(scene, SelectionGroupsComponent)?.setGroups(groups);
+        }
+      }
+
+      // Restore command continuations before releasing the simulation barrier.
       commandBus?.resetAfterSnapshot(
         snapshot.tick,
         (response.commandTail ?? []).map((batch) => ({
@@ -431,7 +477,8 @@ export class ReconnectService {
         this.spectatorSnapshotTimeout = undefined;
       }
       if (response.reason === "desync-correction") {
-        simTick?.resumeTick(SimulationPauseReason.Desync);
+        if (response.emitterUserId) this.lastCorrection = { host: response.emitterUserId, tick: snapshot.tick };
+        this.cancelCorrectionWait?.();
       }
 
       if (response.reason === "desync-correction") {
@@ -467,82 +514,39 @@ export class ReconnectService {
    * This avoids the visible twitch caused by destroying and rebuilding the whole scene.
    */
   private applyActorSnapshotInPlace(
-    actorIndex: ActorIndexSystem,
-    creator: SceneActorCreator,
     currentActors: readonly Phaser.GameObjects.GameObject[],
-    snapshotActors: readonly ActorDefinition[]
-  ): { requiresFullRebuild: boolean; reason?: string } {
-    // The host snapshot is authoritative on ids, names, and transforms. Applying
-    // in place avoids twitchy full-scene rebuilds while still converging every
-    // actor to the host's deterministic state.
-    const liveActorById = new Map(
-      currentActors
-        .map((actor) => [getActorComponent(actor, IdComponent)?.id, actor] as const)
-        .filter((entry): entry is [string, Phaser.GameObjects.GameObject] => !!entry[0])
-    );
-    const snapshotActorIds = new Set(
-      snapshotActors.map((actor) => actor.id?.id).filter((actorId): actorId is string => !!actorId)
-    );
-
-    let updated = 0;
-    let created = 0;
-    let destroyed = 0;
-    let replacedByNameMismatch = 0;
-    for (const snapshotActor of snapshotActors) {
-      const actorId = snapshotActor.id?.id;
-      if (!actorId) {
-        continue;
-      }
-      const liveActor = liveActorById.get(actorId);
-      if (liveActor) {
-        if (snapshotActor.name && liveActor.name !== snapshotActor.name) {
-          liveActor.destroy();
-          destroyed += 1;
-          replacedByNameMismatch += 1;
-          if (creator.createActorFromDefinition(snapshotActor)) {
-            created += 1;
-          }
-          continue;
-        }
-        applyActorDefinitionToActor(liveActor, snapshotActor);
-        updated += 1;
-      } else if (creator.createActorFromDefinition(snapshotActor)) {
-        created += 1;
-      }
+    snapshotById: ReadonlyMap<string, ActorDefinition>
+  ): boolean {
+    if (currentActors.length !== snapshotById.size) return false;
+    const ids = new Set<string>();
+    const updates: Array<{ actor: Phaser.GameObjects.GameObject; before: ActorDefinition; after: ActorDefinition }> =
+      [];
+    for (const actor of currentActors) {
+      const before = ActorManager.getActorDefinitionFromActor(actor);
+      const id = before?.id?.id;
+      const after = id ? snapshotById.get(id) : undefined;
+      if (!id || ids.has(id) || !before || !after || before.name !== after.name) return false;
+      const isFinished = (definition: ActorDefinition) =>
+        (definition.constructionSite?.state ?? ConstructionStateEnum.Finished) === ConstructionStateEnum.Finished;
+      if (isFinished(before) !== isFinished(after)) return false;
+      ids.add(id);
+      // The snapshot includes simulation state only. Cosmetic differences are not updates.
+      delete before.selected;
+      if (before.vision) delete before.vision.visibilityByCurrentPlayer;
+      if (JSON.stringify(before) !== JSON.stringify(after)) updates.push({ actor, before, after });
     }
 
-    for (const liveActor of currentActors) {
-      const liveActorId = getActorComponent(liveActor, IdComponent)?.id;
-      if (liveActorId && !snapshotActorIds.has(liveActorId)) {
-        liveActor.destroy();
-        destroyed += 1;
+    // Decide whether a rebuild is needed before creating or destroying any object.
+    for (const { actor, before, after } of updates) {
+      if (
+        JSON.stringify(before.representable) !== JSON.stringify(after.representable) ||
+        JSON.stringify(before.blackboard) !== JSON.stringify(after.blackboard)
+      ) {
+        getActorSystem(actor, MovementSystem)?.cancelMovement();
       }
+      applyActorDefinitionToActor(actor, after);
     }
-
-    const finalIds = new Set(
-      actorIndex
-        .getAllIdActors()
-        .map((actor) => getActorComponent(actor, IdComponent)?.id)
-        .filter((actorId): actorId is string => !!actorId)
-    );
-    const missing = [...snapshotActorIds].filter((actorId) => !finalIds.has(actorId));
-    if (missing.length > 0) {
-      this.logger.error(`[DESYNC] In-place correction still missing ${missing.length} actors after apply.`, missing);
-      return {
-        requiresFullRebuild: true,
-        reason: "in-place correction left authoritative actor ids missing"
-      };
-    }
-    this.logger.warn(
-      `[DESYNC] In-place host correction reconciled actors. updated=${updated} created=${created} destroyed=${destroyed}`
-    );
-    if (created > 0 || destroyed > 0 || replacedByNameMismatch > 0) {
-      return {
-        requiresFullRebuild: true,
-        reason: ReconnectService.AUTHORITATIVE_CORRECTION_STRUCTURAL_REBUILD_REASON
-      };
-    }
-    return { requiresFullRebuild: false };
+    return true;
   }
 
   /**
@@ -737,6 +741,7 @@ export class ReconnectService {
   }
 
   destroy(): void {
+    this.cancelCorrectionWait?.();
     this.snapshotSub?.unsubscribe();
     this.instanceReseedRequiredSub?.unsubscribe();
     this.hostMigrationSub?.unsubscribe();

@@ -26,6 +26,10 @@ export class SimulationTickService {
   /** Documents the following declaration and its compatibility contract. */
   readonly tick$ = new Subject<number>();
 
+  private readonly completedTick = new Subject<number>();
+  /** Observes each tick after its synchronous simulation subscribers have run. */
+  readonly completedTick$ = this.completedTick.asObservable();
+
   private accumulated = 0;
   private readonly pauseReasons = new Set<SimulationPauseReason>();
   private simulationTimeScale = 1;
@@ -51,7 +55,10 @@ export class SimulationTickService {
     }
   }
 
-  constructor(private readonly scene: Phaser.Scene, initialTick = 0) {
+  constructor(
+    private readonly scene: Phaser.Scene,
+    initialTick = 0
+  ) {
     if (!Number.isSafeInteger(initialTick) || initialTick < 0) throw new Error("invalid_initial_simulation_tick");
     // Restore before registering update consumers; absolute deadlines must never see a fresh opening clock.
     this.currentTick = initialTick;
@@ -124,6 +131,7 @@ export class SimulationTickService {
         this.loseFrontier("simulation_frontier_listener_failed");
       }
       this.tick$.next(this.currentTick);
+      this.completedTick.next(this.currentTick);
     }
   }
 
@@ -131,6 +139,7 @@ export class SimulationTickService {
     this.loseFrontier("simulation_clock_shutdown");
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.onUpdateFrameNonDeterministic, this);
     this.tick$.complete();
+    this.completedTick.complete();
     this.currentTick = 0;
     this.accumulated = 0;
     this.pauseReasons.clear();

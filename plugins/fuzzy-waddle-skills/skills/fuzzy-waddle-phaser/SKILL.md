@@ -7,6 +7,8 @@ description: Implement or review Fuzzy Waddle Phaser gameplay, scenes, entities 
 
 Read [RTS source routes](./references/rts-source-index.md) for Probable Waffle work. For another game, use the repo source index and its existing neighbours. Read package.json for the installed Phaser major; the former phaser3 skill name and apps/client paths are historical, not implementation guidance. No framework migration is implied.
 
+For a manual Probable Waffle multiplayer check without Supabase or other players, use the [local two-player walkthrough](./references/local-multiplayer.md).
+
 ## Runtime rules
 
 - Keep pure gameplay/contracts separate from Phaser adapters and presentation. Follow existing scene/system/service ownership before adding another manager or shared abstraction.
@@ -28,5 +30,11 @@ Read [RTS source routes](./references/rts-source-index.md) for Probable Waffle w
 ## Editor and validation boundaries
 
 Inspect adjacent .scene and generated sections before editing GUI/prefabs. Keep comments accurate and preserve authored/generated ownership. Use tools/phaser-editor/validate-project.mjs when editor wiring is affected, with verification authority from the task.
+
+## Placeholder / AI-generated assets
+
+- When generating temporary AI placeholder images (e.g., loading screens or backdrops) for Probable Waffle, keep them thematic pixel art, at most `1920x1080` pixels, and quantized to at most `30` colors.
+- Stamp `"AI GENERATED"` visibly in the bottom-right corner of the image itself so it is obvious in-game that the asset must be replaced.
+- List every AI-generated placeholder asset in the tracking `assets-needed` GitHub issue (currently `#951`) and add a `TODO(#951)` comment at the code reference site.
 
 Pure fixtures do not prove movement/combat/topology or multiplayer correctness. Select affected runtime tests from the repo verification routes; use the browser-playtest skill when actual game UI/playtesting is requested. The selected issue and current user scope own acceptance; the source index maps existing code.

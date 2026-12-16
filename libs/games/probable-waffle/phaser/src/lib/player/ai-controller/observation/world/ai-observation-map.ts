@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import type { ActorId, Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { ActorId, PlayerNumber, Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { AiAccessNodeId, AiObservedActor, AiObservation } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { getActorComponent } from "../../../../data/actor-component";
 import { getTileCoordsUnderObject } from "../../../../library/tile-under-object";
@@ -10,6 +10,7 @@ import { projectAiScoutCoverage, observeAiScoutSearchPoints } from "../knowledge
 import { VisionComponent } from "../../../../entity/components/vision-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import { NavigationService } from "../../../../world/services/navigation.service";
+import { TerritoryService } from "../../../../world/services/territory/territory.service";
 import { getSceneComponent, getSceneService } from "../../../../world/services/scene-component-helpers";
 import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { knownValue, unknownValue } from "../ai-observation-values";
@@ -37,10 +38,12 @@ export function projectAiObservationMap(
   },
   staticScoutSearchPoints?: NonNullable<NonNullable<AiObservation["map"]>["scoutSearchPoints"]>,
   resolveGroundNodeId: (tile: Vector2Simple) => AiAccessNodeId | undefined = () => undefined,
-  largestBuildableFootprintRadius = 0
+  largestBuildableFootprintRadius = 0,
+  playerNumber?: PlayerNumber
 ): NonNullable<AiObservation["map"]> {
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const navigation = getSceneService(scene, NavigationService);
+  const territory = playerNumber !== undefined ? getSceneService(scene, TerritoryService) : undefined;
   const dynamicObstacleActorIds = actors
     .filter((actor) => actor.visibility !== "last_seen")
     .filter((actor) => {
@@ -118,7 +121,13 @@ export function projectAiObservationMap(
         elevation: observedNavigable ? (navigation.getNavigableHeightAtTile({ x, y }) ?? 0) : 0,
         observedBlocked: terrainBlocked || occupied.has(tileKey),
         staticBlocked: staticallyOccupied.has(tileKey),
-        ...(groundAccessNodeId ? { groundAccessNodeId } : {})
+        ...(groundAccessNodeId ? { groundAccessNodeId } : {}),
+        ...(territory && playerNumber !== undefined
+          ? {
+              inAlliedTerritory: territory.isTileInAlliedTerritory({ x, y }, playerNumber),
+              touchingAlliedTerritory: territory.isTileTouchingAlliedTerritory({ x, y }, playerNumber)
+            }
+          : {})
       };
       cellCache.set(tileKey, cell);
       return cell;
