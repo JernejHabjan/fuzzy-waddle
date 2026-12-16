@@ -8,7 +8,12 @@ import {
   type ProbableWaffleGameInstance,
   type ProbableWafflePlayer
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { buildLoadingScreenModel, hslToHexColor, resolveLoadingMode } from "../loading-screen-model";
+import {
+  buildLoadingScreenModel,
+  hslToHexColor,
+  resolveLoadingMode,
+  SKIRMISH_LOADING_BACKGROUNDS
+} from "../loading-screen-model";
 
 function makePlayer(overrides: {
   playerNumber: number;
@@ -112,6 +117,10 @@ describe("loading-screen-model", () => {
     expect(model.campaign?.missionTitle).toBe("Cyclops & Sheep");
     expect(model.campaign?.briefing).toContain("Cyclops");
     expect(model.campaign?.objectiveSummaries.length).toBeGreaterThan(0);
+    expect(model.backgroundImagePath).toBe("assets/probable-waffle/campaign/chapters/two-homelands.png");
+    expect(model.backgroundTextureKey).toBe(
+      `loading-bg-${encodeURIComponent("assets/probable-waffle/campaign/chapters/two-homelands.png")}`
+    );
   });
 
   it("builds skirmish and multiplayer player cards with factions, teams, start positions, and excludes open slots", () => {
@@ -139,11 +148,13 @@ describe("loading-screen-model", () => {
       })
     ]);
 
-    const model = buildLoadingScreenModel(gameInstance, mapInfo);
+    const model = buildLoadingScreenModel(gameInstance, mapInfo, 1);
 
     expect(model.mode).toBe("multiplayer");
     expect(model.requiresContinueToStart).toBe(false);
     expect(model.isNetworkedMultiplayer).toBe(true);
+    expect(model.backgroundImagePath).toBe(SKIRMISH_LOADING_BACKGROUNDS[1]);
+    expect(model.backgroundTextureKey).toBe(`loading-bg-${encodeURIComponent(SKIRMISH_LOADING_BACKGROUNDS[1])}`);
     expect(model.players).toHaveLength(2);
 
     const [p1, p2] = model.players;

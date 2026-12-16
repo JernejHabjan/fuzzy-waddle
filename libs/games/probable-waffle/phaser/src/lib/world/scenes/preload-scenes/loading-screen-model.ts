@@ -57,10 +57,21 @@ export interface LoadingScreenModel {
   readonly mapDimensionsLabel: string;
   readonly mapThumbnailPath: string;
   readonly mapThumbnailTextureKey: string;
+  readonly backgroundImagePath: string;
+  readonly backgroundTextureKey: string;
   readonly mapInfo: ProbableWaffleMapData["mapInfo"];
   readonly players: readonly LoadingPlayerCard[];
   readonly campaign?: CampaignLoadingInfo;
 }
+
+// TODO(#951): Replace AI-generated skirmish/multiplayer loading background images with final human-authored artwork.
+export const SKIRMISH_LOADING_BACKGROUNDS: readonly [string, ...string[]] = [
+  "assets/probable-waffle/loading/skirmish-river-valley.png",
+  "assets/probable-waffle/loading/skirmish-volcanic-highlands.png",
+  "assets/probable-waffle/loading/skirmish-coastal-citadel.png"
+];
+
+const SESSION_SKIRMISH_BACKGROUND_INDEX = Math.floor(Math.random() * SKIRMISH_LOADING_BACKGROUNDS.length);
 
 /** Converts HSL (h: 0-360, s: 0-100, l: 0-100) into a 24-bit integer and CSS hex string. */
 export function hslToHexColor(hue: number, saturation: number, lightness: number): { hex: number; css: string } {
@@ -116,7 +127,8 @@ export function resolveLoadingMode(type: ProbableWaffleGameInstanceType): Loadin
 /** Builds a deterministic, Phaser-independent loading screen model from the active game instance and map. */
 export function buildLoadingScreenModel(
   gameInstance: ProbableWaffleGameInstance,
-  mapInfo: ProbableWaffleMapData
+  mapInfo: ProbableWaffleMapData,
+  skirmishBackgroundIndex: number = SESSION_SKIRMISH_BACKGROUND_INDEX
 ): LoadingScreenModel {
   const metadata = gameInstance.gameInstanceMetadata.data;
   const mode = resolveLoadingMode(metadata.type);
@@ -127,7 +139,13 @@ export function buildLoadingScreenModel(
   const gameInstanceId = metadata.gameInstanceId;
 
   const players = buildPlayerCards(gameInstance.players, maxPlayers, gameInstanceId);
-  const campaign = mode === "campaign" ? buildCampaignInfo(gameInstance, mapInfo) : undefined;
+  const campaignResult = mode === "campaign" ? buildCampaignInfo(gameInstance, mapInfo) : undefined;
+  const campaign = campaignResult?.info;
+  const normalizedIndex =
+    ((skirmishBackgroundIndex % SKIRMISH_LOADING_BACKGROUNDS.length) + SKIRMISH_LOADING_BACKGROUNDS.length) %
+    SKIRMISH_LOADING_BACKGROUNDS.length;
+  const fallbackBackground = SKIRMISH_LOADING_BACKGROUNDS[normalizedIndex] ?? SKIRMISH_LOADING_BACKGROUNDS[0];
+  const backgroundImagePath = campaignResult?.chapterArtworkPath || fallbackBackground;
 
   return {
     mode,
@@ -139,6 +157,8 @@ export function buildLoadingScreenModel(
     mapDimensionsLabel: `${mapInfo.mapInfo.widthTiles} x ${mapInfo.mapInfo.heightTiles} • ${maxPlayers} Players`,
     mapThumbnailPath: mapInfo.presentation.imagePath,
     mapThumbnailTextureKey: `loading-map-thumb-${mapInfo.id}`,
+    backgroundImagePath,
+    backgroundTextureKey: `loading-bg-${encodeURIComponent(backgroundImagePath)}`,
     mapInfo: mapInfo.mapInfo,
     players,
     campaign
@@ -259,18 +279,20 @@ function resolveDifficultyLabel(difficulty: ProbableWaffleAiDifficulty | undefin
 function buildCampaignInfo(
   gameInstance: ProbableWaffleGameInstance,
   mapInfo: ProbableWaffleMapData
-): CampaignLoadingInfo {
+): { info: CampaignLoadingInfo; chapterArtworkPath?: string } {
   const ctx = gameInstance.gameInstanceMetadata.data.campaignContext;
   if (!ctx) {
     return {
-      campaignTitle: "Campaign",
-      chapterTitle: "",
-      missionTitle: mapInfo.name,
-      environment: "",
-      factionLabel: "",
-      difficultyLabel: "Normal",
-      briefing: mapInfo.presentation.description,
-      objectiveSummaries: []
+      info: {
+        campaignTitle: "Campaign",
+        chapterTitle: "",
+        missionTitle: mapInfo.name,
+        environment: "",
+        factionLabel: "",
+        difficultyLabel: "Normal",
+        briefing: mapInfo.presentation.description,
+        objectiveSummaries: []
+      }
     };
   }
 
@@ -280,6 +302,7 @@ function buildCampaignInfo(
   let briefing = mapInfo.presentation.description;
   let objectiveSummaries: readonly string[] = [];
   let chapterTitle = "";
+  let chapterArtworkPath: string | undefined;
   let campaignTitle = "Ashes of the Ancients";
 
   try {
@@ -298,20 +321,25 @@ function buildCampaignInfo(
     const chapter = campaign.chapters.find((entry) => entry.id === ctx.chapterId);
     if (chapter) {
       chapterTitle = chapter.title;
+      // TODO(#951): Replace AI-generated campaign chapter artwork with final human-authored assets.
+      chapterArtworkPath = chapter.artwork?.desktopSrc;
     }
   } catch {
     // Keep default campaign title when registry lookup fails.
   }
 
   return {
-    campaignTitle,
-    chapterTitle,
-    missionTitle,
-    environment,
-    factionLabel,
-    difficultyLabel: capitalize(ctx.difficulty ?? "normal"),
-    briefing,
-    objectiveSummaries
+    info: {
+      campaignTitle,
+      chapterTitle,
+      missionTitle,
+      environment,
+      factionLabel,
+      difficultyLabel: capitalize(ctx.difficulty ?? "normal"),
+      briefing,
+      objectiveSummaries
+    },
+    chapterArtworkPath
   };
 }
 

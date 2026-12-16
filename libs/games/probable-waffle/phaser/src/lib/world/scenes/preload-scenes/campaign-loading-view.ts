@@ -7,6 +7,7 @@ import type { LoadingScreenModel } from "./loading-screen-model";
  * map preview, briefing text, objective summaries, and a Space-to-continue prompt.
  */
 export class CampaignLoadingView {
+  private readonly backgroundImage?: Phaser.GameObjects.Image;
   private readonly backdrop: Phaser.GameObjects.Graphics;
   private readonly panelGraphics: Phaser.GameObjects.Graphics;
   private readonly mapPreview: LoadingMapPreview;
@@ -32,6 +33,9 @@ export class CampaignLoadingView {
   ) {
     const campaign = model.campaign;
 
+    if (model.backgroundTextureKey && scene.textures.exists(model.backgroundTextureKey)) {
+      this.backgroundImage = scene.add.image(0, 0, model.backgroundTextureKey).setOrigin(0.5, 0.5);
+    }
     this.backdrop = scene.add.graphics();
     this.panelGraphics = scene.add.graphics();
     this.mapPreview = new LoadingMapPreview(scene, model, false);
@@ -140,7 +144,16 @@ export class CampaignLoadingView {
     this.lastHeight = height;
 
     this.backdrop.clear();
-    this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x131c2e, 0x131c2e, 1);
+    if (this.backgroundImage) {
+      const scale = Math.max(
+        width / Math.max(1, this.backgroundImage.width),
+        height / Math.max(1, this.backgroundImage.height)
+      );
+      this.backgroundImage.setPosition(width / 2, height / 2).setScale(scale);
+      this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x0b1220, 0x0b1220, 0.58, 0.58, 0.76, 0.76);
+    } else {
+      this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x131c2e, 0x131c2e, 1);
+    }
     this.backdrop.fillRect(0, 0, width, height);
 
     const outerMarginX = Math.max(28, Math.min(72, Math.round(width * 0.06)));
@@ -242,6 +255,7 @@ export class CampaignLoadingView {
     this.continuePulseTween = undefined;
     this.continueContainer?.destroy(true);
     this.mapPreview.destroy();
+    this.backgroundImage?.destroy();
     this.backdrop.destroy();
     this.panelGraphics.destroy();
     this.badgeText.destroy();

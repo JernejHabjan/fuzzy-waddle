@@ -21,6 +21,7 @@ interface PlayerRowRenderNodes {
  */
 export class MatchLoadingView {
   private readonly inputBlocker: Phaser.GameObjects.Zone;
+  private readonly backgroundImage?: Phaser.GameObjects.Image;
   private readonly backdrop: Phaser.GameObjects.Graphics;
   private readonly panelGraphics: Phaser.GameObjects.Graphics;
   private readonly mapPreview: LoadingMapPreview;
@@ -29,6 +30,7 @@ export class MatchLoadingView {
   private readonly dimensionsText: Phaser.GameObjects.Text;
   private readonly mapDescText: Phaser.GameObjects.Text;
   private readonly playersHeaderText: Phaser.GameObjects.Text;
+  private readonly overflowText: Phaser.GameObjects.Text;
   private readonly playerRows: PlayerRowRenderNodes[] = [];
   private readonly readyKeys = new Set<string>();
 
@@ -37,6 +39,9 @@ export class MatchLoadingView {
     private readonly model: LoadingScreenModel
   ) {
     this.inputBlocker = scene.add.zone(0, 0, 1, 1).setOrigin(0, 0).setInteractive();
+    if (model.backgroundTextureKey && scene.textures.exists(model.backgroundTextureKey)) {
+      this.backgroundImage = scene.add.image(0, 0, model.backgroundTextureKey).setOrigin(0.5, 0.5);
+    }
     this.backdrop = scene.add.graphics();
     this.panelGraphics = scene.add.graphics();
     this.mapPreview = new LoadingMapPreview(scene, model, true);
@@ -74,6 +79,14 @@ export class MatchLoadingView {
       color: "#94a3b8"
     });
 
+    this.overflowText = scene.add
+      .text(0, 0, "", {
+        fontFamily: "sans-serif",
+        fontSize: "12px",
+        color: "#94a3b8"
+      })
+      .setVisible(false);
+
     for (const card of model.players) {
       this.playerRows.push(this.createPlayerRow(card));
     }
@@ -110,7 +123,16 @@ export class MatchLoadingView {
     }
 
     this.backdrop.clear();
-    this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x131c2e, 0x131c2e, 1);
+    if (this.backgroundImage) {
+      const scale = Math.max(
+        width / Math.max(1, this.backgroundImage.width),
+        height / Math.max(1, this.backgroundImage.height)
+      );
+      this.backgroundImage.setPosition(width / 2, height / 2).setScale(scale);
+      this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x0b1220, 0x0b1220, 0.58, 0.58, 0.76, 0.76);
+    } else {
+      this.backdrop.fillGradientStyle(0x090d16, 0x090d16, 0x131c2e, 0x131c2e, 1);
+    }
     this.backdrop.fillRect(0, 0, width, height);
 
     const outerMarginX = Math.max(24, Math.min(72, Math.round(width * 0.055)));
@@ -130,12 +152,6 @@ export class MatchLoadingView {
     const rightWidth = contentWidth - leftWidth - gap;
     const rightX = startX + leftWidth + gap;
 
-    this.panelGraphics.clear();
-    this.panelGraphics.fillStyle(0x111827, 0.86);
-    this.panelGraphics.fillRoundedRect(rightX, bodyTop, rightWidth, bodyHeight, 10);
-    this.panelGraphics.lineStyle(1.5, 0x334155, 0.9);
-    this.panelGraphics.strokeRoundedRect(rightX, bodyTop, rightWidth, bodyHeight, 10);
-
     const mapPreviewHeight = Math.max(150, Math.min(Math.round(bodyHeight * 0.72), bodyHeight - 64));
     this.mapPreview.layout(startX, bodyTop, leftWidth, mapPreviewHeight);
 
@@ -143,20 +159,58 @@ export class MatchLoadingView {
     this.mapDescText.setPosition(startX + 4, bodyTop + mapPreviewHeight + 12);
 
     const rosterPad = 16;
+    const rosterHeaderHeight = 24;
     this.playersHeaderText.setPosition(rightX + rosterPad, bodyTop + rosterPad);
 
-    const listTop = bodyTop + rosterPad + 24;
-    const availableListHeight = Math.max(80, bodyHeight - rosterPad * 2 - 24);
-    const rowCount = Math.max(1, this.playerRows.length);
+    const listTop = bodyTop + rosterPad + rosterHeaderHeight;
+    const availableListHeight = Math.max(40, bodyHeight - rosterPad * 2 - rosterHeaderHeight);
+    const rowCount = this.playerRows.length;
     const rowGap = rowCount > 6 ? 4 : 8;
-    const fittedHeight = Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount);
+    const fittedHeight = rowCount > 0 ? Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount) : 48;
     const rowHeight = Math.max(32, Math.min(64, fittedHeight));
     const rowWidth = rightWidth - rosterPad * 2;
+    const naturalRowsHeight = rowCount > 0 ? rowCount * rowHeight + (rowCount - 1) * rowGap : 48;
+    const hasOverflow = naturalRowsHeight > availableListHeight;
+    const overflowFooterHeight = hasOverflow ? 22 : 0;
+    const maxListBottom = bodyTop + bodyHeight - rosterPad - overflowFooterHeight;
 
+    let visibleCount = 0;
+    let lastVisibleBottom = listTop;
     this.playerRows.forEach((row, index) => {
       const rowY = listTop + index * (rowHeight + rowGap);
-      this.layoutPlayerRow(row, rightX + rosterPad, rowY, rowWidth, rowHeight);
+      if (rowY + rowHeight <= maxListBottom) {
+        row.container.setVisible(true);
+        this.layoutPlayerRow(row, rightX + rosterPad, rowY, rowWidth, rowHeight);
+        visibleCount++;
+        lastVisibleBottom = rowY + rowHeight;
+      } else {
+        row.container.setVisible(false);
+      }
     });
+
+    const hiddenCount = rowCount - visibleCount;
+    if (hiddenCount > 0) {
+      this.overflowText
+        .setText(`+${hiddenCount} more player${hiddenCount === 1 ? "" : "s"}`)
+        .setPosition(rightX + rosterPad, lastVisibleBottom + 6)
+        .setVisible(true);
+    } else {
+      this.overflowText.setVisible(false);
+    }
+
+    const rosterPanelHeight = Math.min(
+      bodyHeight,
+      Math.max(
+        rosterPad * 2 + rosterHeaderHeight + 48,
+        (hiddenCount > 0 ? lastVisibleBottom + overflowFooterHeight : lastVisibleBottom) - bodyTop + rosterPad
+      )
+    );
+
+    this.panelGraphics.clear();
+    this.panelGraphics.fillStyle(0x111827, 0.86);
+    this.panelGraphics.fillRoundedRect(rightX, bodyTop, rightWidth, rosterPanelHeight, 10);
+    this.panelGraphics.lineStyle(1.5, 0x334155, 0.9);
+    this.panelGraphics.strokeRoundedRect(rightX, bodyTop, rightWidth, rosterPanelHeight, 10);
   }
 
   private createPlayerRow(card: LoadingPlayerCard): PlayerRowRenderNodes {
@@ -324,6 +378,7 @@ export class MatchLoadingView {
   destroy(): void {
     this.mapPreview.destroy();
     this.inputBlocker.destroy();
+    this.backgroundImage?.destroy();
     this.backdrop.destroy();
     this.panelGraphics.destroy();
     this.badgeText.destroy();
@@ -331,6 +386,7 @@ export class MatchLoadingView {
     this.dimensionsText.destroy();
     this.mapDescText.destroy();
     this.playersHeaderText.destroy();
+    this.overflowText.destroy();
     this.playerRows.forEach((row) => row.container.destroy(true));
   }
 }

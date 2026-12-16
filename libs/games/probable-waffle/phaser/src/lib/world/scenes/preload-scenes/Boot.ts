@@ -23,6 +23,9 @@ export class Boot extends ProbableWaffleScene {
     }
 
     const model = buildLoadingScreenModel(gameInstance, mapInfo);
+    if (model.backgroundImagePath && !this.textures.exists(model.backgroundTextureKey)) {
+      this.load.image(model.backgroundTextureKey, model.backgroundImagePath);
+    }
     if (model.mapThumbnailPath && !this.textures.exists(model.mapThumbnailTextureKey)) {
       this.load.image(model.mapThumbnailTextureKey, model.mapThumbnailPath);
     }
