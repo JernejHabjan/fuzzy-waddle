@@ -78,6 +78,13 @@ describe("LearnCatalogService", () => {
     expect(watchTower?.physicalType).toBe(ActorPhysicalType.Structural);
     expect(watchTower?.attacks.length).toBeGreaterThan(0);
     expect(watchTower?.navigableHeight).toBeGreaterThan(0);
+
+    const tivara = service.getFaction(FactionType.Tivara)!;
+    const stoneWallNode = tivara.techTreeTiers
+      .flatMap((tier) => tier.nodes)
+      .find((node) => node.buildingId === ObjectNames.Wall);
+    expect(stoneWallNode?.tier).toBe(1);
+    expect(stoneWallNode?.requiresAllOf).not.toContain(ObjectNames.WoodenWall);
   });
 
   it("derives meaningful combat matchups for flying, ranged, siege, and melee units", () => {

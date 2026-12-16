@@ -1,6 +1,9 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
-import { BehaviorSubject } from "rxjs";
+import { LocationStrategy } from "@angular/common";
+import { MockLocationStrategy } from "@angular/common/testing";
+import { TestBed } from "@angular/core/testing";
+import { NavigationEnd, provideRouter, Router } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
+import { filter, firstValueFrom } from "rxjs";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { AtlasService } from "../../services/atlas/atlas.service";
@@ -8,24 +11,15 @@ import { atlasServiceStub } from "../../services/atlas/atlas.service.stub";
 import { LearnComponent } from "./learn.component";
 
 describe("LearnComponent", () => {
-  let fixture: ComponentFixture<LearnComponent>;
-  let component: LearnComponent;
-  let queryParams$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let harness: RouterTestingHarness;
+  let router: Router;
+  let locationStrategy: MockLocationStrategy;
 
   beforeEach(async () => {
-    queryParams$ = new BehaviorSubject(convertToParamMap({}));
-
     await TestBed.configureTestingModule({
-      imports: [LearnComponent],
       providers: [
-        provideRouter([]),
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            queryParamMap: queryParams$.asObservable(),
-            snapshot: { queryParamMap: queryParams$.value }
-          }
-        },
+        provideRouter([{ path: "aota/learn", component: LearnComponent }]),
+        { provide: LocationStrategy, useClass: MockLocationStrategy },
         { provide: AtlasService, useValue: atlasServiceStub },
         {
           provide: AuthService,
@@ -40,108 +34,149 @@ describe("LearnComponent", () => {
       ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(LearnComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    router = TestBed.inject(Router);
+    locationStrategy = TestBed.inject(LocationStrategy) as MockLocationStrategy;
+    router.initialNavigation();
+    harness = await RouterTestingHarness.create("/aota/learn");
+    harness.detectChanges();
   });
 
-  it("creates and renders Tivara overview by default", () => {
-    expect(component).toBeTruthy();
-    const host: HTMLElement = fixture.nativeElement;
+  it("renders the generic Welcome Guide by default with no faction pre-selected and flat top nav", () => {
+    const host: HTMLElement = harness.routeNativeElement!;
     expect(host.textContent).toContain("Learn & Codex");
-    expect(host.textContent).toContain("Tivara");
-    expect(host.textContent).toContain("Sandhold");
-  });
+    expect(host.textContent).toContain("Welcome to Ashes of the Ancients");
+    expect(host.textContent).toContain("How a Match Plays Out");
+    expect(host.querySelector(".faction-switcher")).toBeNull();
+    expect(host.querySelector(".faction-subnav")).toBeNull();
 
-  it("switches factions between Tivara and Skaduwee", () => {
-    const host: HTMLElement = fixture.nativeElement;
-    const skaduweeBtn = Array.from(host.querySelectorAll<HTMLButtonElement>(".faction-pill")).find((btn) =>
-      btn.textContent?.includes("Skaduwee")
+    const navLinks = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).map((el) =>
+      el.textContent?.trim()
     );
-    expect(skaduweeBtn).toBeTruthy();
-
-    skaduweeBtn?.click();
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain("Frost Forge");
-    expect(host.textContent).toContain("Umbramancer");
+    expect(navLinks).toEqual(["Overview", "Game Mechanics", "Tivara", "Skaduwee"]);
+    expect(host.querySelector(".learn-nav-link.active")?.textContent?.trim()).toBe("Overview");
   });
 
-  it("navigates across Units, Buildings, Tech Tree, Upgrades, and Game Mechanics tabs including keyboard arrow navigation", () => {
-    const host: HTMLElement = fixture.nativeElement;
-    const tabs = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    expect(tabs.length).toBe(6);
+  it("navigates to generic Game Mechanics without selecting a faction", async () => {
+    const host: HTMLElement = harness.routeNativeElement!;
+    const mechanicsLink = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).find((el) =>
+      el.textContent?.includes("Game Mechanics")
+    );
+    expect(mechanicsLink).toBeTruthy();
 
-    // ArrowRight moves from Overview -> Tech Tree
-    tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-    fixture.detectChanges();
-    expect(tabs[1]?.getAttribute("aria-selected")).toBe("true");
+    mechanicsLink?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe("/aota/learn?section=mechanics");
+    expect(host.querySelector(".faction-subnav")).toBeNull();
+    expect(host.textContent).toContain("Core Game Mechanics");
+    expect(host.textContent).toContain("High Ground & Wall Elevation");
+  });
+
+  it("inspects Tivara and Skaduwee via flat nav links and supports browser Back history across views", async () => {
+    const host: HTMLElement = harness.routeNativeElement!;
+
+    // 1. Open Skaduwee faction
+    const skaduweeLink = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).find((el) =>
+      el.textContent?.includes("Skaduwee")
+    );
+    skaduweeLink?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe("/aota/learn?faction=skaduwee");
+    expect(host.textContent).toContain("Frost Forge");
+    expect(host.querySelector(".faction-subnav")).toBeTruthy();
+
+    // 2. Navigate to Tech Tree sub-tab
+    const techTreeLink = Array.from(host.querySelectorAll<HTMLAnchorElement>(".faction-subnav-link")).find((el) =>
+      el.textContent?.includes("Tech Tree")
+    );
+    techTreeLink?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe("/aota/learn?faction=skaduwee&tab=tech-tree");
     expect(host.querySelector("probable-waffle-learn-tech-tree")).toBeTruthy();
 
-    // Units tab
-    tabs[2]?.click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain("Anubian Mauler");
+    // 3. Navigate to Units sub-tab
+    const unitsLink = Array.from(host.querySelectorAll<HTMLAnchorElement>(".faction-subnav-link")).find((el) =>
+      el.textContent?.includes("Units")
+    );
+    unitsLink?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe("/aota/learn?faction=skaduwee&tab=units");
     expect(host.querySelector("probable-waffle-learn-actor-detail")).toBeTruthy();
 
-    // Buildings tab
-    tabs[3]?.click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain("Core & Military");
-    expect(host.textContent).toContain("Resource Gathering");
+    // 4. Verify each navigation pushed a browser history entry and popstate (Back) restores each view
+    expect(locationStrategy.urlChanges).toEqual(
+      expect.arrayContaining([
+        "/aota/learn",
+        "/aota/learn?faction=skaduwee",
+        "/aota/learn?faction=skaduwee&tab=tech-tree",
+        "/aota/learn?faction=skaduwee&tab=units"
+      ])
+    );
 
-    // Upgrades & Abilities tab
-    tabs[4]?.click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain("Researchable Upgrades & Spell Unlocks");
+    const waitNextNavigation = (): Promise<unknown> =>
+      firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
 
-    // Game Mechanics tab
-    tabs[5]?.click();
-    fixture.detectChanges();
-    expect(host.textContent).toContain("High Ground & Wall Elevation");
-    expect(host.textContent).toContain("Fortifications, Gates, Moats & Traps");
+    let navDone = waitNextNavigation();
+    locationStrategy.simulatePopState("/aota/learn?faction=skaduwee&tab=tech-tree");
+    await navDone;
+    harness.detectChanges();
+    expect(router.url).toBe("/aota/learn?faction=skaduwee&tab=tech-tree");
+
+    navDone = waitNextNavigation();
+    locationStrategy.simulatePopState("/aota/learn?faction=skaduwee");
+    await navDone;
+    harness.detectChanges();
+    expect(router.url).toBe("/aota/learn?faction=skaduwee");
+
+    navDone = waitNextNavigation();
+    locationStrategy.simulatePopState("/aota/learn");
+    await navDone;
+    harness.detectChanges();
+    expect(router.url).toBe("/aota/learn");
+    expect(host.textContent).toContain("Welcome to Ashes of the Ancients");
   });
 
-  it("filters units via the search input", () => {
-    const host: HTMLElement = fixture.nativeElement;
-    const unitsTab = Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
-      (btn) => btn.textContent?.trim() === "Units"
-    );
-    unitsTab?.click();
-    fixture.detectChanges();
-
+  it("filters units via the search input and surfaces cross-faction matches on the Welcome Guide", async () => {
+    const host: HTMLElement = harness.routeNativeElement!;
     const searchInput = host.querySelector<HTMLInputElement>("#learn-search");
     expect(searchInput).toBeTruthy();
+
     if (searchInput) {
       searchInput.value = "Catapult";
       searchInput.dispatchEvent(new Event("input"));
     }
-    fixture.detectChanges();
+    harness.detectChanges();
+
+    const results = host.querySelector(".overview-search-results");
+    expect(results?.textContent).toContain("Catapult");
+
+    await router.navigateByUrl("/aota/learn?faction=tivara&tab=units");
+    harness.detectChanges();
 
     const cards = Array.from(host.querySelectorAll(".roster-card-name")).map((el) => el.textContent?.trim());
     expect(cards.every((name) => name?.includes("Catapult"))).toBe(true);
     expect(cards.length).toBeGreaterThan(0);
   });
 
-  it("shows search matches on the Overview tab when a query is entered", () => {
-    const host: HTMLElement = fixture.nativeElement;
-    const searchInput = host.querySelector<HTMLInputElement>("#learn-search");
-    if (searchInput) {
-      searchInput.value = "Catapult";
-      searchInput.dispatchEvent(new Event("input"));
-    }
-    fixture.detectChanges();
+  it("reactively applies deep-link query params and ignores actors from a different faction", async () => {
+    await router.navigateByUrl("/aota/learn?faction=skaduwee&tab=units");
+    harness.detectChanges();
 
-    const results = host.querySelector(".overview-search-results");
-    expect(results?.textContent).toContain("Catapult");
-  });
-
-  it("reactively applies deep-link query params and selects a unit when tab=units has no actor param", () => {
-    queryParams$.next(convertToParamMap({ tab: "units", faction: "skaduwee" }));
-    fixture.detectChanges();
-
-    const host: HTMLElement = fixture.nativeElement;
+    const host: HTMLElement = harness.routeNativeElement!;
     const actorTitle = host.querySelector("probable-waffle-learn-actor-detail .detail-name")?.textContent?.trim();
     expect(actorTitle).toBe("Umbral Worker");
+
+    // Mismatched faction + foreign actor should not display the foreign faction's building
+    await router.navigateByUrl("/aota/learn?faction=tivara&tab=buildings&actor=FrostForge");
+    harness.detectChanges();
+    const fallbackTitle = host.querySelector("probable-waffle-learn-actor-detail .detail-name")?.textContent?.trim();
+    expect(fallbackTitle).toBe("Sandhold");
   });
 });

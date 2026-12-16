@@ -49,6 +49,9 @@ describe("LearnTechTreeComponent", () => {
     fixture.detectChanges();
 
     expect(host.textContent).toContain("Watch Tower");
+    expect(host.textContent).toContain("Wooden Defenses");
+    expect(host.textContent).toContain("Stone Defenses");
+    expect(host.textContent).not.toContain("Upgrades to Stone Fortifications");
     expect(host.textContent).not.toContain("Sandhold");
 
     const allButton = Array.from(host.querySelectorAll<HTMLButtonElement>(".branch-btn")).find((btn) =>
@@ -64,5 +67,50 @@ describe("LearnTechTreeComponent", () => {
     unitChip?.click();
 
     expect(emitted.length).toBe(1);
+  });
+
+  it("supports zooming via toolbar buttons/wheel and panning via pointer drag", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const resetBtn = host.querySelector<HTMLButtonElement>(".zoom-reset-btn");
+    const zoomInBtn = host.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]');
+    const viewport = host.querySelector<HTMLElement>(".tree-canvas-viewport");
+    const stage = host.querySelector<HTMLElement>(".tree-canvas-stage");
+
+    expect(resetBtn?.textContent?.trim()).toBe("85%");
+
+    zoomInBtn?.click();
+    fixture.detectChanges();
+    expect(resetBtn?.textContent?.trim()).toBe("100%");
+
+    viewport?.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, cancelable: true }));
+    fixture.detectChanges();
+    expect(resetBtn?.textContent?.trim()).toBe("90%");
+
+    viewport?.dispatchEvent(new MouseEvent("pointerdown", { button: 0, clientX: 100, clientY: 100 }));
+    viewport?.dispatchEvent(new MouseEvent("pointermove", { clientX: 140, clientY: 125 }));
+    viewport?.dispatchEvent(new MouseEvent("pointerup", { clientX: 140, clientY: 125 }));
+    fixture.detectChanges();
+    expect(stage?.style.transform).toContain("translate3d(40px, 25px, 0)");
+
+    resetBtn?.click();
+    fixture.detectChanges();
+    expect(resetBtn?.textContent?.trim()).toBe("85%");
+    expect(stage?.style.transform).toContain("translate3d(0px, 0px, 0)");
+
+    // Horizontal wheel (deltaY === 0) must not change zoom
+    viewport?.dispatchEvent(new WheelEvent("wheel", { deltaY: 0, deltaX: 50, cancelable: true }));
+    fixture.detectChanges();
+    expect(resetBtn?.textContent?.trim()).toBe("85%");
+
+    // Switching branch resets pan and zoom via linkedSignal
+    zoomInBtn?.click();
+    fixture.detectChanges();
+    expect(resetBtn?.textContent?.trim()).toBe("100%");
+    const militaryButton = Array.from(host.querySelectorAll<HTMLButtonElement>(".branch-btn")).find((btn) =>
+      btn.textContent?.includes("Military")
+    );
+    militaryButton?.click();
+    fixture.detectChanges();
+    expect(host.querySelector<HTMLButtonElement>(".zoom-reset-btn")?.textContent?.trim()).toBe("85%");
   });
 });

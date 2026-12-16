@@ -27,51 +27,65 @@
     <!-- Primary Hierarchical Progression Tree (Root -> Core, Military & Economy) -->
     @if (progressionRoots().length > 0) {
       <section class="tree-board" aria-label="Faction progression tech tree">
-        <div class="tree-scroll-viewport">
-          <ul class="tree-roots">
-            @for (rootBranch of progressionRoots(); track rootBranch.node.buildingId) {
-              <li class="tree-root-item">
-                <ng-container *ngTemplateOutlet="treeBranchTpl; context: { $implicit: rootBranch }" />
-              </li>
-            }
-          </ul>
+        <div class="tree-canvas-toolbar">
+          <span class="canvas-hint">Drag to pan • Scroll to zoom</span>
+          <div class="zoom-controls" role="group" aria-label="Tech tree zoom controls">
+            <button
+              type="button"
+              class="zoom-btn"
+              aria-label="Zoom out"
+              [disabled]="zoom() <= 0.5"
+              (click)="zoomOut()"
+            >
+              −
+            </button>
+            <button type="button" class="zoom-reset-btn" aria-label="Reset pan and zoom" (click)="resetView()">
+              {{ zoomPercent() }}%
+            </button>
+            <button type="button" class="zoom-btn" aria-label="Zoom in" [disabled]="zoom() >= 1.6" (click)="zoomIn()">
+              +
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="tree-canvas-viewport"
+          [class.is-dragging]="isDragging()"
+          (wheel)="onCanvasWheel($event)"
+          (pointerdown)="onCanvasPointerDown($event)"
+          (pointermove)="onCanvasPointerMove($event)"
+          (pointerup)="onCanvasPointerUp($event)"
+          (pointercancel)="onCanvasPointerUp($event)"
+          (click)="onCanvasClickCapture($event)"
+        >
+          <div class="tree-canvas-stage" [style.transform]="stageTransform()">
+            <ul class="tree-roots">
+              @for (rootBranch of progressionRoots(); track rootBranch.node.buildingId) {
+                <li class="tree-root-item">
+                  <ng-container *ngTemplateOutlet="treeBranchTpl; context: { $implicit: rootBranch }" />
+                </li>
+              }
+            </ul>
+          </div>
         </div>
       </section>
     }
 
-    <!-- Fortifications & Traps Subtree -->
-    @if (defenseTree(); as defense) {
-      <section class="tree-board defense-board" aria-label="Fortifications and traps tech tree">
+    <!-- Independent Fortifications & Traps Board -->
+    @if (defenseGroups().length > 0) {
+      <section class="tree-board defense-board" aria-label="Fortifications and traps">
         <header class="board-header">
           <span class="tier-badge">DEFENSE</span>
           <h3 class="board-title">Fortifications &amp; Traps</h3>
+          <span class="board-note">Built independently from your worker's Defenses menu</span>
         </header>
 
-        <div class="defense-flow">
-          @if (defense.tierOne.length > 0) {
-            <div class="defense-tier">
-              <span class="defense-tier-label">T1 • Early Defenses &amp; Traps</span>
+        <div class="defense-groups">
+          @for (group of defenseGroups(); track group.label) {
+            <div class="defense-group">
+              <span class="defense-group-label">{{ group.label }}</span>
               <div class="defense-nodes-row">
-                @for (node of defense.tierOne; track node.buildingId) {
-                  <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: node, compact: true }" />
-                }
-              </div>
-            </div>
-          }
-
-          @if (defense.tierOne.length > 0 && defense.tierTwo.length > 0) {
-            <div class="defense-connector" aria-hidden="true">
-              <span class="defense-connector-line"></span>
-              <span class="defense-connector-pill">Upgrades to Stone Fortifications</span>
-              <span class="defense-connector-arrow"></span>
-            </div>
-          }
-
-          @if (defense.tierTwo.length > 0) {
-            <div class="defense-tier">
-              <span class="defense-tier-label">T2 • Stone Fortifications</span>
-              <div class="defense-nodes-row">
-                @for (node of defense.tierTwo; track node.buildingId) {
+                @for (node of group.nodes; track node.buildingId) {
                   <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: node, compact: true }" />
                 }
               </div>

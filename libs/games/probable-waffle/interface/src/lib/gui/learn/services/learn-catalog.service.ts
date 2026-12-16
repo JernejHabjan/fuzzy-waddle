@@ -570,8 +570,7 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
         }
       }
 
-      const category = graph.categoryByBuilding.get(buildingId) ?? "";
-      const tier = category === "Stone Defenses" && maxParentTier === 0 ? 2 : maxParentTier + 1;
+      const tier = maxParentTier + 1;
 
       visiting.delete(buildingId);
       tierByBuilding.set(buildingId, tier);

@@ -11,6 +11,12 @@ import type { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/co
 /** Top-level sections inside the AOTA Learn encyclopedia. */
 export type LearnTabId = "overview" | "tech-tree" | "units" | "buildings" | "upgrades" | "mechanics";
 
+/** Sub-tabs available when inspecting a specific faction inside the Learn encyclopedia. */
+export type LearnFactionTabId = "overview" | "tech-tree" | "units" | "buildings" | "upgrades";
+
+/** Active top-level view mode in the Learn encyclopedia (`overview` welcome guide, `mechanics`, or `faction`). */
+export type LearnSectionView = "overview" | "mechanics" | "faction";
+
 /** Distinguishes trainable/mobile actors from constructible structures. */
 export type LearnActorKind = "unit" | "building";
 

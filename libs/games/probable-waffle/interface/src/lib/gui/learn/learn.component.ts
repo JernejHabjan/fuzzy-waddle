@@ -1,14 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  type ElementRef,
-  inject,
-  signal,
-  viewChildren
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { ActivatedRoute, type ParamMap } from "@angular/router";
+import { ActivatedRoute, type ParamMap, type Params, Router, RouterLink } from "@angular/router";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { FactionType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -19,30 +11,92 @@ import type {
   LearnActorEntry,
   LearnBuildingCategoryGroup,
   LearnFactionSummary,
+  LearnFactionTabId,
   LearnMechanicArticle,
+  LearnSectionView,
   LearnSpellEntry,
-  LearnTabId,
   LearnUnitRole,
   LearnUpgradeEntry
 } from "./models/learn-models";
 import { LearnCatalogService } from "./services/learn-catalog.service";
 import { formatSeconds as formatDurationSeconds } from "./services/learn-definition-formatters";
 
-interface LearnTabDefinition {
-  readonly id: LearnTabId;
+interface LearnFactionTabDefinition {
+  readonly id: LearnFactionTabId;
   readonly label: string;
+}
+
+interface WelcomeGuideStep {
+  readonly step: string;
+  readonly title: string;
+  readonly summary: string;
+}
+
+interface WelcomeGameFact {
+  readonly label: string;
+  readonly value: string;
+  readonly detail: string;
 }
 
 type LearnUnitRoleFilter = "all" | LearnUnitRole;
 type LearnUpgradeFilter = "all" | "unit-upgrade" | "spell-unlock" | "innate-spell";
 
-const VALID_TABS: readonly LearnTabDefinition[] = [
+const FACTION_TABS: readonly LearnFactionTabDefinition[] = [
   { id: "overview", label: "Faction Overview" },
   { id: "tech-tree", label: "Tech Tree" },
   { id: "units", label: "Units" },
   { id: "buildings", label: "Buildings" },
-  { id: "upgrades", label: "Upgrades & Abilities" },
-  { id: "mechanics", label: "Game Mechanics" }
+  { id: "upgrades", label: "Upgrades & Abilities" }
+];
+
+const WELCOME_GUIDE_STEPS: readonly WelcomeGuideStep[] = [
+  {
+    step: "01",
+    title: "Establish Your Economy",
+    summary:
+      "Start with your Main Hall and workers. Harvest Wood, Stone, Minerals, and Food while building houses to raise your population cap and drop-off structures near distant deposits."
+  },
+  {
+    step: "02",
+    title: "Expand & Fortify",
+    summary:
+      "Claim map control early with Watch Towers, Wooden or Stone Walls, Gates, Moats, and faction traps. Walls also create high-ground firing positions for ranged defenders."
+  },
+  {
+    step: "03",
+    title: "Climb the Tech Tree",
+    summary:
+      "Construct core military halls to unlock advanced spellcasters, siege workshops, naval docks, and rank upgrades that boost health, damage, and transport capacity."
+  },
+  {
+    step: "04",
+    title: "Scout, Counter & Conquer",
+    summary:
+      "Adapt your army composition to the opponent: pair melee frontlines with anti-air ranged units, siege engines against fortifications, and spellcasters to swing decisive battles."
+  }
+];
+
+const WELCOME_GAME_FACTS: readonly WelcomeGameFact[] = [
+  {
+    label: "Genre",
+    value: "Classic Base-Building RTS",
+    detail: "Real-time resource gathering, construction, tech progression, and tactical army micro."
+  },
+  {
+    label: "Playable Factions",
+    value: "2 Asymmetric Empires",
+    detail: "Tivara's desert legions & solar rites versus Skaduwee's frostborn vanguard & aerial scouts."
+  },
+  {
+    label: "Core Systems",
+    value: "Terrain, Siege & Magic",
+    detail: "High-ground range bonuses, navigable walls, water transports, traps, and researchable spells."
+  },
+  {
+    label: "Match Goal",
+    value: "Out-Macro & Destroy",
+    detail: "Outgrow your rivals economically and dismantle their production and stronghold."
+  }
 ];
 
 const UNIT_ROLE_FILTERS: readonly { readonly id: LearnUnitRoleFilter; readonly label: string }[] = [
@@ -65,12 +119,13 @@ const UPGRADE_FILTERS: readonly { readonly id: LearnUpgradeFilter; readonly labe
 
 /**
  * Interactive Ashes of the Ancients encyclopedia reachable from the home menu (`/aota/learn`).
- * Presents factions, units, buildings, interactive tech trees, upgrades/abilities, and core RTS mechanics
- * derived directly from live gameplay definitions via {@link LearnCatalogService}.
+ * Opens on a game-wide Welcome Guide with no faction pre-selected, separates generic Game Mechanics
+ * from faction-specific inspection, and keeps every view and entity linkable via URL query params
+ * so browser Back/Forward navigation works across the codex.
  */
 @Component({
   selector: "probable-waffle-learn",
-  imports: [HomeNavComponent, AtlasSpriteComponent, LearnActorDetailComponent, LearnTechTreeComponent],
+  imports: [RouterLink, HomeNavComponent, AtlasSpriteComponent, LearnActorDetailComponent, LearnTechTreeComponent],
   templateUrl: "./learn.component.html",
   styleUrl: "./learn.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -79,22 +134,22 @@ const UPGRADE_FILTERS: readonly { readonly id: LearnUpgradeFilter; readonly labe
 export class LearnComponent {
   private readonly catalogService = inject(LearnCatalogService);
   private readonly activatedRoute = inject(ActivatedRoute, { optional: true });
-
-  /** Tab buttons queried for roving arrow-key focus movement in the tablist. */
-  private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>("tabButton");
+  private readonly router = inject(Router, { optional: true });
 
   /** Full definition-derived catalog snapshot. */
   protected readonly catalog = this.catalogService.getCatalog();
-  protected readonly tabs = VALID_TABS;
+  protected readonly factionTabs = FACTION_TABS;
+  protected readonly welcomeSteps = WELCOME_GUIDE_STEPS;
+  protected readonly welcomeFacts = WELCOME_GAME_FACTS;
   protected readonly unitRoleFilters = UNIT_ROLE_FILTERS;
   protected readonly upgradeFilters = UPGRADE_FILTERS;
 
-  /** Currently displayed top-level encyclopedia section. */
-  protected readonly activeTab = signal<LearnTabId>("overview");
-  /** Currently inspected faction across Overview, Tech Tree, Units, Buildings, and Upgrades tabs. */
-  protected readonly selectedFactionType = signal<FactionType>(
-    this.catalog.factions[0]?.factionType ?? FactionType.Tivara
-  );
+  /** Active top-level view (`overview` welcome guide, `mechanics`, or `faction`). */
+  protected readonly activeSection = signal<LearnSectionView>("overview");
+  /** Active faction when inspecting a faction codex, or `null` on generic Overview / Game Mechanics views. */
+  protected readonly selectedFactionType = signal<FactionType | null>(null);
+  /** Active sub-tab when inspecting a faction. */
+  protected readonly activeFactionTab = signal<LearnFactionTabId>("overview");
   /** Currently inspected unit or building ID for the detail panel. */
   protected readonly selectedActorId = signal<ObjectNames | null>(null);
   /** Live search query filtering visible rosters, tech nodes, upgrades, and mechanics. */
@@ -106,10 +161,13 @@ export class LearnComponent {
   /** Active category filter inside the Game Mechanics tab (`all` or category title). */
   protected readonly selectedMechanicCategory = signal<string>("all");
 
-  /** Resolved active faction summary. */
-  protected readonly activeFaction = computed<LearnFactionSummary | undefined>(() => {
+  /** Resolved active faction summary, or `null` when no faction is selected. */
+  protected readonly activeFaction = computed<LearnFactionSummary | null>(() => {
     const type = this.selectedFactionType();
-    return this.catalog.factions.find((faction) => faction.factionType === type) ?? this.catalog.factions[0];
+    if (type === null) {
+      return null;
+    }
+    return this.catalog.factions.find((faction) => faction.factionType === type) ?? null;
   });
 
   /** Resolved currently inspected actor entry, falling back to the active faction's primary unit or main hall. */
@@ -122,7 +180,7 @@ export class LearnComponent {
     if (!faction) {
       return null;
     }
-    if (this.activeTab() === "units") {
+    if (this.activeFactionTab() === "units") {
       const firstUnit = this.filteredUnits()[0] ?? this.factionUnits()[0];
       return firstUnit ?? null;
     }
@@ -256,14 +314,14 @@ export class LearnComponent {
     });
   });
 
-  /** Signature faction units showcased on the Faction Overview tab (excluding generic workers). */
+  /** Signature faction units showcased on the Faction Overview sub-tab (excluding generic workers). */
   protected readonly featuredUnits = computed<readonly LearnActorEntry[]>(() => {
     return this.factionUnits()
       .filter((unit) => unit.unitRole !== "worker")
       .slice(0, 6);
   });
 
-  /** Signature faction core buildings showcased on the Faction Overview tab. */
+  /** Signature faction core buildings showcased on the Faction Overview sub-tab. */
   protected readonly featuredBuildings = computed<readonly LearnActorEntry[]>(() => {
     const faction = this.activeFaction();
     if (!faction) {
@@ -276,15 +334,18 @@ export class LearnComponent {
       .filter((entry): entry is LearnActorEntry => Boolean(entry));
   });
 
-  /** Matching faction units and buildings surfaced on the Overview tab when a search query is active. */
+  /** Matching actors surfaced on the Welcome Guide (across all factions) or Faction Overview when searching. */
   protected readonly overviewSearchActors = computed<readonly LearnActorEntry[]>(() => {
     const query = this.searchQuery().trim().toLowerCase();
-    const faction = this.activeFaction();
-    if (!query || !faction) {
+    if (!query) {
       return [];
     }
 
-    const ids = [...faction.unitIds, ...faction.buildingIds];
+    const faction = this.activeFaction();
+    const ids = faction
+      ? [...faction.unitIds, ...faction.buildingIds]
+      : this.catalog.factions.flatMap((entry) => [...entry.unitIds, ...entry.buildingIds]);
+
     const seen = new Set<ObjectNames>();
     const matches: LearnActorEntry[] = [];
     for (const id of ids) {
@@ -315,94 +376,75 @@ export class LearnComponent {
     }
   }
 
-  /** Switches the active Learn section tab and ensures a sensible default actor is selected. */
-  protected selectTab(tabId: LearnTabId): void {
-    this.activeTab.set(tabId);
+  /** Returns URL query params for selecting a top-level faction section. */
+  protected getFactionQueryParams(faction: LearnFactionSummary, tab: LearnFactionTabId = "overview"): Params {
+    const slug = this.getFactionSlug(faction.factionType);
+    return tab === "overview" ? { faction: slug } : { faction: slug, tab };
+  }
+
+  /** Returns URL query params for a sub-tab inside the currently selected faction. */
+  protected getActiveFactionTabQueryParams(tab: LearnFactionTabId): Params {
     const faction = this.activeFaction();
     if (!faction) {
-      return;
+      return {};
     }
-
-    const currentActor = this.selectedActor();
-    if (tabId === "units" && (!currentActor || currentActor.kind !== "unit")) {
-      const firstUnit = this.factionUnits()[0];
-      if (firstUnit) {
-        this.selectedActorId.set(firstUnit.id);
-      }
-    } else if (
-      (tabId === "buildings" || tabId === "tech-tree") &&
-      (!currentActor || currentActor.kind !== "building")
-    ) {
-      this.selectedActorId.set(faction.mainBuildingId);
-    }
+    return this.getFactionQueryParams(faction, tab);
   }
 
-  /** Handles WAI-ARIA tablist keyboard navigation (ArrowLeft, ArrowRight, Home, End). */
-  protected onTabKeydown(event: KeyboardEvent, currentIndex: number): void {
-    const tabCount = this.tabs.length;
-    let nextIndex = -1;
+  /** Returns URL query params for inspecting a specific actor (preserving current tab when requested). */
+  protected getActorQueryParams(actorId: ObjectNames, keepCurrentTab = false): Params {
+    const entry = this.catalog.actorsById[actorId];
+    if (!entry) {
+      return {};
+    }
 
-    if (event.key === "ArrowRight") {
-      nextIndex = (currentIndex + 1) % tabCount;
-    } else if (event.key === "ArrowLeft") {
-      nextIndex = (currentIndex - 1 + tabCount) % tabCount;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = tabCount - 1;
+    const currentFaction = this.selectedFactionType();
+    const resolvedFaction =
+      currentFaction !== null && entry.factionTypes.includes(currentFaction)
+        ? currentFaction
+        : (entry.factionTypes[0] ?? this.catalog.factions[0]?.factionType ?? FactionType.Tivara);
+
+    let targetTab: LearnFactionTabId;
+    if (keepCurrentTab && this.activeSection() === "faction") {
+      targetTab = this.activeFactionTab();
+    } else if (this.activeSection() === "faction" && this.activeFactionTab() === "tech-tree") {
+      targetTab = "tech-tree";
     } else {
-      return;
+      targetTab = entry.kind === "unit" ? "units" : "buildings";
     }
 
-    event.preventDefault();
-    const targetTab = this.tabs[nextIndex];
-    if (targetTab) {
-      this.selectTab(targetTab.id);
-      const button = this.tabButtons()[nextIndex]?.nativeElement;
-      button?.focus();
-      button?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-    }
+    return {
+      faction: this.getFactionSlug(resolvedFaction),
+      tab: targetTab,
+      actor: entry.id
+    };
   }
 
-  /** Switches the active faction and resets selection to a valid actor belonging to that faction. */
-  protected selectFaction(factionType: FactionType): void {
-    this.selectedFactionType.set(factionType);
-    const faction = this.catalog.factions.find((entry) => entry.factionType === factionType);
-    if (!faction) {
-      return;
-    }
-
-    const currentActor = this.selectedActor();
-    if (currentActor && currentActor.factionTypes.includes(factionType)) {
-      return;
-    }
-
-    if (this.activeTab() === "units") {
-      this.selectedActorId.set(faction.unitIds[0] ?? faction.mainBuildingId);
-    } else {
-      this.selectedActorId.set(faction.mainBuildingId);
-    }
-  }
-
-  /** Selects an actor for inspection, switching faction and tab automatically when navigating cross-references. */
+  /** Navigates via Router query params so actor inspection pushes browser history and remains linkable. */
   protected inspectActor(actorId: ObjectNames, keepCurrentTab = false): void {
     const entry = this.catalog.actorsById[actorId];
     if (!entry) {
       return;
     }
 
-    if (!entry.factionTypes.includes(this.selectedFactionType()) && entry.factionTypes.length > 0) {
-      this.selectedFactionType.set(entry.factionTypes[0]!);
+    const queryParams = this.getActorQueryParams(actorId, keepCurrentTab);
+    if (this.router && this.activatedRoute) {
+      void this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParams
+      });
+      return;
     }
 
+    const currentFaction = this.selectedFactionType();
+    const resolvedFaction =
+      currentFaction !== null && entry.factionTypes.includes(currentFaction)
+        ? currentFaction
+        : (entry.factionTypes[0] ?? FactionType.Tivara);
+    this.activeSection.set("faction");
+    this.selectedFactionType.set(resolvedFaction);
+    this.activeFactionTab.set((queryParams["tab"] as LearnFactionTabId | undefined) ?? "units");
     this.selectedActorId.set(entry.id);
-
-    if (!keepCurrentTab) {
-      const targetTab: LearnTabId = entry.kind === "unit" ? "units" : "buildings";
-      if (this.activeTab() !== "tech-tree" && this.activeTab() !== targetTab) {
-        this.activeTab.set(targetTab);
-      }
-    }
   }
 
   /** Updates the search query from the search input element. */
@@ -444,29 +486,74 @@ export class LearnComponent {
     return formatDurationSeconds(durationMs);
   }
 
-  /** Applies optional deep-link query params (`tab`, `faction`, `actor`) reactively on route updates. */
-  private applyQueryParams(params: ParamMap): void {
-    const factionParam = params.get("faction");
-    if (factionParam) {
-      const normalized = factionParam.toLowerCase();
-      const matchedFaction = this.catalog.factions.find(
+  /** Maps a faction enum value to a clean lowercase URL slug (`tivara`, `skaduwee`). */
+  protected getFactionSlug(factionType: FactionType): string {
+    const match = this.catalog.factions.find((faction) => faction.factionType === factionType);
+    return match ? match.name.toLowerCase() : String(factionType);
+  }
+
+  /** Resolves a faction from a URL slug or numeric enum string. */
+  private resolveFactionFromParam(factionParam: string | null): LearnFactionSummary | null {
+    if (!factionParam) {
+      return null;
+    }
+    const normalized = factionParam.toLowerCase();
+    return (
+      this.catalog.factions.find(
         (faction) => faction.name.toLowerCase() === normalized || String(faction.factionType) === factionParam
-      );
-      if (matchedFaction) {
-        this.selectedFactionType.set(matchedFaction.factionType);
-      }
-    }
+      ) ?? null
+    );
+  }
 
-    const tabParam = params.get("tab") as LearnTabId | null;
-    if (tabParam && VALID_TABS.some((tab) => tab.id === tabParam)) {
-      this.activeTab.set(tabParam);
-    }
-
+  /** Applies URL query params (`section`, `faction`, `tab`, `actor`) reactively so Back/Forward restores state. */
+  private applyQueryParams(params: ParamMap): void {
+    const sectionParam = params.get("section");
+    const factionParam = params.get("faction");
+    const tabParam = params.get("tab");
     const actorParam = params.get("actor") as ObjectNames | null;
-    if (actorParam && this.catalog.actorsById[actorParam]) {
-      this.inspectActor(actorParam, true);
-    } else {
+
+    const validActor = actorParam ? (this.catalog.actorsById[actorParam] ?? null) : null;
+    const matchedFaction = this.resolveFactionFromParam(factionParam);
+
+    if (sectionParam === "mechanics" || (tabParam === "mechanics" && !matchedFaction && !validActor)) {
+      this.activeSection.set("mechanics");
+      this.selectedFactionType.set(null);
+      this.activeFactionTab.set("overview");
       this.selectedActorId.set(null);
+      return;
     }
+
+    const isFactionTab = (value: string | null): value is LearnFactionTabId =>
+      value !== null && FACTION_TABS.some((tab) => tab.id === value);
+
+    if (matchedFaction || validActor || (tabParam && tabParam !== "overview" && isFactionTab(tabParam))) {
+      const resolvedFactionType =
+        matchedFaction?.factionType ??
+        validActor?.factionTypes[0] ??
+        this.catalog.factions[0]?.factionType ??
+        FactionType.Tivara;
+
+      const scopedActor =
+        validActor && validActor.factionTypes.includes(resolvedFactionType) ? validActor : null;
+
+      let resolvedTab: LearnFactionTabId = "overview";
+      if (isFactionTab(tabParam)) {
+        resolvedTab = tabParam;
+      } else if (scopedActor) {
+        resolvedTab = scopedActor.kind === "unit" ? "units" : "buildings";
+      }
+
+      this.activeSection.set("faction");
+      this.selectedFactionType.set(resolvedFactionType);
+      this.activeFactionTab.set(resolvedTab);
+      this.selectedActorId.set(scopedActor ? scopedActor.id : null);
+      return;
+    }
+
+    // Default state: Welcome Guide Overview with no faction pre-selected
+    this.activeSection.set("overview");
+    this.selectedFactionType.set(null);
+    this.activeFactionTab.set("overview");
+    this.selectedActorId.set(null);
   }
 }

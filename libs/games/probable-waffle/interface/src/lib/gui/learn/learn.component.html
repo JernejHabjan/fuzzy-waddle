@@ -2,43 +2,18 @@
 
 <main class="learn-page">
   <div class="learn-shell">
-    <!-- Top header bar with title, faction selector, and search -->
+    <!-- Top header bar with title and search -->
     <header class="learn-header">
       <div class="learn-title-block">
         <p class="learn-eyebrow">Ashes of the Ancients • Field Manual</p>
-        <h1 class="learn-title">Learn & Codex</h1>
+        <h1 class="learn-title">Learn &amp; Codex</h1>
         <p class="learn-subtitle">
-          Explore factions, units, buildings, interactive tech trees, upgrades, and combat mechanics — derived directly
-          from live game definitions.
+          Welcome guide, shared RTS game mechanics, and faction codices for units, buildings, tech trees, and upgrades —
+          derived directly from live game definitions.
         </p>
       </div>
 
       <div class="learn-controls">
-        <div class="faction-switcher" role="group" aria-label="Select faction">
-          @for (faction of catalog.factions; track faction.factionType) {
-            <button
-              type="button"
-              class="faction-pill"
-              [class.active]="selectedFactionType() === faction.factionType"
-              [attr.aria-pressed]="selectedFactionType() === faction.factionType"
-              [style.--faction-accent]="faction.accentColor"
-              (click)="selectFaction(faction.factionType)"
-            >
-              @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
-                <fuzzy-waddle-atlas-sprite
-                  [atlasKey]="sprite.atlasKey"
-                  [spriteName]="sprite.frame"
-                  [width]="26"
-                  [height]="26"
-                  [preserveAspect]="true"
-                  [fallbackLabel]="faction.name"
-                />
-              }
-              <span>{{ faction.name }}</span>
-            </button>
-          }
-        </div>
-
         <div class="search-field">
           <label class="visually-hidden" for="learn-search">Search codex</label>
           <input
@@ -56,513 +31,258 @@
       </div>
     </header>
 
-    <!-- Accessible single-row scrollable tablist -->
-    <div class="learn-tablist" role="tablist" aria-label="Learn sections">
-      @for (tab of tabs; track tab.id; let i = $index) {
-        <button
-          #tabButton
-          type="button"
-          role="tab"
-          class="learn-tab"
-          [id]="'learn-tab-' + tab.id"
-          [attr.aria-controls]="'learn-panel-' + tab.id"
-          [attr.aria-selected]="activeTab() === tab.id"
-          [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
-          (click)="selectTab(tab.id)"
-          (keydown)="onTabKeydown($event, i)"
+    <!-- Flat top-level navigation: Overview, Game Mechanics, Tivara, Skaduwee -->
+    <nav class="learn-nav" aria-label="Learn sections">
+      <a
+        class="learn-nav-link"
+        [routerLink]="[]"
+        [queryParams]="{}"
+        [class.active]="activeSection() === 'overview'"
+        [attr.aria-current]="activeSection() === 'overview' ? 'page' : null"
+      >
+        Overview
+      </a>
+
+      <a
+        class="learn-nav-link"
+        [routerLink]="[]"
+        [queryParams]="{ section: 'mechanics' }"
+        [class.active]="activeSection() === 'mechanics'"
+        [attr.aria-current]="activeSection() === 'mechanics' ? 'page' : null"
+      >
+        Game Mechanics
+      </a>
+
+      @for (faction of catalog.factions; track faction.factionType) {
+        <a
+          class="learn-nav-link learn-nav-faction"
+          [routerLink]="[]"
+          [queryParams]="getFactionQueryParams(faction)"
+          [style.--faction-accent]="faction.accentColor"
+          [class.active]="activeSection() === 'faction' && selectedFactionType() === faction.factionType"
+          [attr.aria-current]="
+            activeSection() === 'faction' && selectedFactionType() === faction.factionType ? 'page' : null
+          "
         >
-          {{ tab.label }}
-        </button>
+          @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
+            <fuzzy-waddle-atlas-sprite
+              [atlasKey]="sprite.atlasKey"
+              [spriteName]="sprite.frame"
+              [width]="22"
+              [height]="22"
+              [preserveAspect]="true"
+              [fallbackLabel]="faction.name"
+            />
+          }
+          <span>{{ faction.name }}</span>
+        </a>
       }
-    </div>
+    </nav>
 
-    <!-- Active Tab Panel -->
-    <section
-      class="learn-panel"
-      role="tabpanel"
-      tabindex="0"
-      [id]="'learn-panel-' + activeTab()"
-      [attr.aria-labelledby]="'learn-tab-' + activeTab()"
-    >
-      @switch (activeTab()) {
-        <!-- FACTION OVERVIEW -->
+    <!-- Faction sub-navigation shown only when a faction is being inspected -->
+    @if (activeSection() === "faction" && activeFaction(); as faction) {
+      <nav
+        class="faction-subnav"
+        [style.--faction-accent]="faction.accentColor"
+        [attr.aria-label]="faction.name + ' codex sections'"
+      >
+        @for (tab of factionTabs; track tab.id) {
+          <a
+            class="faction-subnav-link"
+            [routerLink]="[]"
+            [queryParams]="getActiveFactionTabQueryParams(tab.id)"
+            [class.active]="activeFactionTab() === tab.id"
+            [attr.aria-current]="activeFactionTab() === tab.id ? 'page' : null"
+          >
+            {{ tab.label }}
+          </a>
+        }
+      </nav>
+    }
+
+    <!-- Active Section Content -->
+    <section class="learn-panel" aria-live="polite">
+      @switch (activeSection()) {
+        <!-- WELCOME GUIDE & GENERIC OVERVIEW -->
         @case ("overview") {
-          @if (activeFaction(); as faction) {
-            <div class="overview-layout">
-              @if (searchQuery().trim()) {
-                <section class="overview-card overview-search-results">
-                  <div class="overview-card-head">
-                    <h3>Search Matches for "{{ searchQuery().trim() }}"</h3>
-                    <button type="button" class="text-link-btn" (click)="clearSearch()">Clear</button>
-                  </div>
-                  @if (overviewSearchActors().length > 0) {
-                    <div class="mini-roster-grid">
-                      @for (actor of overviewSearchActors(); track actor.id) {
-                        <button type="button" class="mini-entity-card" (click)="inspectActor(actor.id)">
-                          @if (actor.sprite; as sprite) {
-                            <fuzzy-waddle-atlas-sprite
-                              [atlasKey]="sprite.atlasKey"
-                              [spriteName]="sprite.frame"
-                              [width]="40"
-                              [height]="40"
-                              [preserveAspect]="true"
-                              [fallbackLabel]="actor.name"
-                            />
-                          }
-                          <div class="mini-entity-meta">
-                            <strong>{{ actor.name }}</strong>
-                            <span>{{ actor.kind === "unit" ? (actor.unitRole ?? "Unit") : actor.categoryLabel }}</span>
-                          </div>
-                        </button>
-                      }
-                    </div>
-                  } @else {
-                    <p class="empty-message">
-                      No {{ faction.name }} units or buildings match "{{ searchQuery().trim() }}". Try the Upgrades &
-                      Abilities or Game Mechanics tabs.
-                    </p>
-                  }
-                </section>
-              }
-
-              <div class="faction-hero" [style.--faction-accent]="faction.accentColor">
-                <div class="faction-hero-main">
-                  <div class="faction-hero-emblem">
-                    @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
-                      <fuzzy-waddle-atlas-sprite
-                        [atlasKey]="sprite.atlasKey"
-                        [spriteName]="sprite.frame"
-                        [width]="84"
-                        [height]="84"
-                        [preserveAspect]="true"
-                        [fallbackLabel]="faction.name"
-                      />
-                    }
-                  </div>
-                  <div class="faction-hero-copy">
-                    <span class="faction-subtitle">{{ faction.subtitle }}</span>
-                    <h2 class="faction-name">{{ faction.name }}</h2>
-                    <p class="faction-overview-text">{{ faction.overview }}</p>
-                    <ul class="faction-highlights">
-                      @for (item of faction.playstyleHighlights; track $index) {
-                        <li>{{ item }}</li>
-                      }
-                    </ul>
-                  </div>
+          <div class="overview-layout">
+            @if (searchQuery().trim()) {
+              <section class="overview-card overview-search-results">
+                <div class="overview-card-head">
+                  <h3>Search Matches for "{{ searchQuery().trim() }}"</h3>
+                  <button type="button" class="text-link-btn" (click)="clearSearch()">Clear</button>
                 </div>
-
-                <div class="faction-kpi-row">
-                  <button type="button" class="kpi-card" (click)="selectTab('units')">
-                    <span class="kpi-value">{{ faction.unitIds.length }}</span>
-                    <span class="kpi-label">Trainable Units</span>
-                  </button>
-                  <button type="button" class="kpi-card" (click)="selectTab('buildings')">
-                    <span class="kpi-value">{{ faction.buildingIds.length }}</span>
-                    <span class="kpi-label">Structures</span>
-                  </button>
-                  <button type="button" class="kpi-card" (click)="selectTab('upgrades')">
-                    <span class="kpi-value">{{ faction.upgradeIds.length }}</span>
-                    <span class="kpi-label">Research Upgrades</span>
-                  </button>
-                  <button type="button" class="kpi-card" (click)="selectTab('upgrades')">
-                    <span class="kpi-value">{{ faction.spellIds.length }}</span>
-                    <span class="kpi-label">Active Abilities</span>
-                  </button>
-                </div>
-
-                @if (faction.startingActorIds.length > 0) {
-                  <div class="starting-strip">
-                    <span class="starting-label">Starting Forces:</span>
-                    @for (actorId of faction.startingActorIds; track $index) {
-                      @if (getActor(actorId); as actor) {
-                        <button type="button" class="quick-chip" (click)="inspectActor(actor.id)">
-                          @if (actor.sprite; as sprite) {
-                            <fuzzy-waddle-atlas-sprite
-                              [atlasKey]="sprite.atlasKey"
-                              [spriteName]="sprite.frame"
-                              [width]="22"
-                              [height]="22"
-                              [preserveAspect]="true"
-                              [fallbackLabel]="actor.name"
-                            />
-                          }
-                          <span>{{ actor.name }}</span>
-                        </button>
-                      }
-                    }
-                  </div>
-                }
-              </div>
-
-              <div class="overview-columns">
-                <div class="overview-card">
-                  <div class="overview-card-head">
-                    <h3>Signature Units</h3>
-                    <button type="button" class="text-link-btn" (click)="selectTab('units')">View All Units</button>
-                  </div>
+                @if (overviewSearchActors().length > 0) {
                   <div class="mini-roster-grid">
-                    @for (unit of featuredUnits(); track unit.id) {
-                      <button type="button" class="mini-entity-card" (click)="inspectActor(unit.id)">
-                        @if (unit.sprite; as sprite) {
+                    @for (actor of overviewSearchActors(); track actor.id) {
+                      <a class="mini-entity-card" [routerLink]="[]" [queryParams]="getActorQueryParams(actor.id)">
+                        @if (actor.sprite; as sprite) {
                           <fuzzy-waddle-atlas-sprite
                             [atlasKey]="sprite.atlasKey"
                             [spriteName]="sprite.frame"
                             [width]="40"
                             [height]="40"
                             [preserveAspect]="true"
-                            [fallbackLabel]="unit.name"
+                            [fallbackLabel]="actor.name"
                           />
                         }
                         <div class="mini-entity-meta">
-                          <strong>{{ unit.name }}</strong>
-                          <span>{{ unit.unitRole ?? "unit" }} • {{ unit.maxHealth ?? 0 }} HP</span>
+                          <strong>{{ actor.name }}</strong>
+                          <span>{{ actor.kind === "unit" ? (actor.unitRole ?? "Unit") : actor.categoryLabel }}</span>
                         </div>
-                      </button>
+                      </a>
                     }
                   </div>
-                </div>
-
-                <div class="overview-card">
-                  <div class="overview-card-head">
-                    <h3>Core & Military Buildings</h3>
-                    <button type="button" class="text-link-btn" (click)="selectTab('tech-tree')">Open Tech Tree</button>
-                  </div>
-                  <div class="mini-roster-grid">
-                    @for (building of featuredBuildings(); track building.id) {
-                      <button type="button" class="mini-entity-card" (click)="inspectActor(building.id)">
-                        @if (building.sprite; as sprite) {
-                          <fuzzy-waddle-atlas-sprite
-                            [atlasKey]="sprite.atlasKey"
-                            [spriteName]="sprite.frame"
-                            [width]="40"
-                            [height]="40"
-                            [preserveAspect]="true"
-                            [fallbackLabel]="building.name"
-                          />
-                        }
-                        <div class="mini-entity-meta">
-                          <strong>{{ building.name }}</strong>
-                          <span
-                            >{{ building.producesUnitIds.length }} units •
-                            {{ building.researchesUpgradeIds.length }} research</span
-                          >
-                        </div>
-                      </button>
-                    }
-                  </div>
-                </div>
-              </div>
-            </div>
-          }
-        }
-
-        <!-- INTERACTIVE TECH TREE -->
-        @case ("tech-tree") {
-          @if (activeFaction(); as faction) {
-            <div class="split-workspace split-tech">
-              <div class="workspace-primary">
-                <probable-waffle-learn-tech-tree
-                  [faction]="faction"
-                  [catalog]="catalog"
-                  [selectedActorId]="selectedActor()?.id ?? null"
-                  [searchQuery]="searchQuery()"
-                  (selectActor)="inspectActor($event, true)"
-                />
-              </div>
-
-              @if (selectedActor(); as actor) {
-                <aside class="workspace-detail" aria-label="Selected tech tree item details">
-                  <probable-waffle-learn-actor-detail
-                    [actor]="actor"
-                    [catalog]="catalog"
-                    (selectActor)="inspectActor($event, true)"
-                  />
-                </aside>
-              }
-            </div>
-          }
-        }
-
-        <!-- UNITS ROSTER & INSPECTOR -->
-        @case ("units") {
-          <div class="split-workspace">
-            <div class="workspace-roster">
-              <div class="filter-bar" role="group" aria-label="Filter units by role">
-                @for (role of unitRoleFilters; track role.id) {
-                  <button
-                    type="button"
-                    class="filter-chip"
-                    [class.active]="selectedUnitRole() === role.id"
-                    [attr.aria-pressed]="selectedUnitRole() === role.id"
-                    (click)="setUnitRole(role.id)"
-                  >
-                    {{ role.label }}
-                  </button>
+                } @else {
+                  <p class="empty-message">
+                    No units or buildings match "{{ searchQuery().trim() }}". Try browsing
+                    <a class="inline-link" [routerLink]="[]" [queryParams]="{ section: 'mechanics' }">Game Mechanics</a
+                    >.
+                  </p>
                 }
-              </div>
+              </section>
+            }
 
-              @if (filteredUnits().length === 0) {
-                <p class="empty-message">No units match the current filter.</p>
-              } @else {
-                <div class="roster-grid">
-                  @for (unit of filteredUnits(); track unit.id) {
-                    <button
-                      type="button"
-                      class="roster-card"
-                      [class.selected]="selectedActor()?.id === unit.id"
-                      [attr.aria-pressed]="selectedActor()?.id === unit.id"
-                      (click)="inspectActor(unit.id, true)"
+            <!-- Welcome Hero -->
+            <div class="welcome-hero">
+              <div class="welcome-hero-copy">
+                <span class="welcome-eyebrow">Welcome Guide • Getting Started</span>
+                <h2 class="welcome-title">Welcome to Ashes of the Ancients</h2>
+                <p class="welcome-lead">
+                  Ashes of the Ancients is a classic base-building real-time strategy game. Start with a Main Hall and a
+                  handful of workers, harvest resources across the map, fortify chokepoints, advance through your
+                  faction's tech tree, and command combined-arms armies of infantry, ranged defenders, siege engines,
+                  naval transports, and spellcasters to defeat rival commanders.
+                </p>
+
+                <div class="welcome-actions">
+                  <a class="welcome-cta-primary" [routerLink]="[]" [queryParams]="{ section: 'mechanics' }">
+                    Explore Game Mechanics
+                  </a>
+                  @for (faction of catalog.factions; track faction.factionType) {
+                    <a
+                      class="welcome-cta-secondary"
+                      [routerLink]="[]"
+                      [queryParams]="getFactionQueryParams(faction)"
+                      [style.--faction-accent]="faction.accentColor"
                     >
-                      <div class="roster-card-icon">
-                        @if (unit.sprite; as sprite) {
+                      Inspect {{ faction.name }}
+                    </a>
+                  }
+                </div>
+              </div>
+
+              <div class="welcome-facts-grid">
+                @for (fact of welcomeFacts; track fact.label) {
+                  <div class="welcome-fact-card">
+                    <span class="welcome-fact-label">{{ fact.label }}</span>
+                    <strong class="welcome-fact-value">{{ fact.value }}</strong>
+                    <p class="welcome-fact-detail">{{ fact.detail }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- How a Match Plays Out -->
+            <section class="overview-card">
+              <div class="overview-card-head">
+                <h3>How a Match Plays Out</h3>
+                <a class="text-link-btn" [routerLink]="[]" [queryParams]="{ section: 'mechanics' }">
+                  Full Game Mechanics →
+                </a>
+              </div>
+              <div class="welcome-steps-grid">
+                @for (item of welcomeSteps; track item.step) {
+                  <article class="welcome-step-card">
+                    <span class="welcome-step-num">{{ item.step }}</span>
+                    <h4 class="welcome-step-title">{{ item.title }}</h4>
+                    <p class="welcome-step-summary">{{ item.summary }}</p>
+                  </article>
+                }
+              </div>
+            </section>
+
+            <!-- Playable Factions Chooser -->
+            <section class="overview-card">
+              <div class="overview-card-head">
+                <h3>Playable Factions — Choose One to Inspect</h3>
+                <span class="overview-head-note">Select a faction to explore its tech tree, units, and upgrades</span>
+              </div>
+
+              <div class="faction-chooser-grid">
+                @for (faction of catalog.factions; track faction.factionType) {
+                  <article class="faction-preview-card" [style.--faction-accent]="faction.accentColor">
+                    <div class="faction-preview-head">
+                      <div class="faction-preview-emblem">
+                        @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
                           <fuzzy-waddle-atlas-sprite
                             [atlasKey]="sprite.atlasKey"
                             [spriteName]="sprite.frame"
-                            [width]="48"
-                            [height]="48"
+                            [width]="56"
+                            [height]="56"
                             [preserveAspect]="true"
-                            [fallbackLabel]="unit.name"
+                            [fallbackLabel]="faction.name"
                           />
                         }
                       </div>
-                      <div class="roster-card-copy">
-                        <strong class="roster-card-name">{{ unit.name }}</strong>
-                        <span class="roster-card-meta">
-                          {{ unit.unitRole ?? "unit" }}
-                          @if (unit.maxHealth) {
-                            • {{ unit.maxHealth }} HP
-                          }
-                        </span>
-                        @if (unit.maxLevel > 1) {
-                          <span class="roster-card-badge">Up to Lv {{ unit.maxLevel }}</span>
-                        }
+                      <div class="faction-preview-titles">
+                        <span class="faction-subtitle">{{ faction.subtitle }}</span>
+                        <h4 class="faction-preview-name">{{ faction.name }}</h4>
                       </div>
-                    </button>
-                  }
-                </div>
-              }
-            </div>
+                    </div>
 
-            @if (selectedActor(); as actor) {
-              <aside class="workspace-detail" aria-label="Selected unit details">
-                <probable-waffle-learn-actor-detail
-                  [actor]="actor"
-                  [catalog]="catalog"
-                  (selectActor)="inspectActor($event)"
-                />
-              </aside>
-            }
+                    <p class="faction-preview-desc">{{ faction.overview }}</p>
+
+                    <div class="faction-preview-stats">
+                      <span><strong>{{ faction.unitIds.length }}</strong> Units</span>
+                      <span><strong>{{ faction.buildingIds.length }}</strong> Structures</span>
+                      <span><strong>{{ faction.upgradeIds.length }}</strong> Upgrades</span>
+                      <span><strong>{{ faction.spellIds.length }}</strong> Abilities</span>
+                    </div>
+
+                    <div class="faction-preview-actions">
+                      <a
+                        class="faction-inspect-btn"
+                        [routerLink]="[]"
+                        [queryParams]="getFactionQueryParams(faction)"
+                      >
+                        Inspect {{ faction.name }} →
+                      </a>
+                      <a
+                        class="quick-chip"
+                        [routerLink]="[]"
+                        [queryParams]="getFactionQueryParams(faction, 'tech-tree')"
+                      >
+                        Tech Tree
+                      </a>
+                      <a
+                        class="quick-chip"
+                        [routerLink]="[]"
+                        [queryParams]="getFactionQueryParams(faction, 'units')"
+                      >
+                        Units
+                      </a>
+                    </div>
+                  </article>
+                }
+              </div>
+            </section>
           </div>
         }
 
-        <!-- BUILDINGS ROSTER & INSPECTOR -->
-        @case ("buildings") {
-          <div class="split-workspace">
-            <div class="workspace-roster">
-              @if (filteredBuildingGroups().length === 0) {
-                <p class="empty-message">No buildings match the current search.</p>
-              } @else {
-                <div class="building-groups-stack">
-                  @for (group of filteredBuildingGroups(); track group.name) {
-                    <section class="building-group">
-                      <h3 class="group-heading">{{ group.name }}</h3>
-                      <div class="roster-grid">
-                        @for (buildingId of group.buildingIds; track buildingId) {
-                          @if (getActor(buildingId); as building) {
-                            <button
-                              type="button"
-                              class="roster-card"
-                              [class.selected]="selectedActor()?.id === building.id"
-                              [attr.aria-pressed]="selectedActor()?.id === building.id"
-                              (click)="inspectActor(building.id, true)"
-                            >
-                              <div class="roster-card-icon">
-                                @if (building.sprite; as sprite) {
-                                  <fuzzy-waddle-atlas-sprite
-                                    [atlasKey]="sprite.atlasKey"
-                                    [spriteName]="sprite.frame"
-                                    [width]="48"
-                                    [height]="48"
-                                    [preserveAspect]="true"
-                                    [fallbackLabel]="building.name"
-                                  />
-                                }
-                              </div>
-                              <div class="roster-card-copy">
-                                <strong class="roster-card-name">{{ building.name }}</strong>
-                                <span class="roster-card-meta">
-                                  @if (building.maxHealth) {
-                                    {{ building.maxHealth }} HP
-                                  }
-                                  @if (building.producesUnitIds.length > 0) {
-                                    • {{ building.producesUnitIds.length }} units
-                                  } @else if (building.housingProvided > 0) {
-                                    • +{{ building.housingProvided }} housing
-                                  }
-                                </span>
-                              </div>
-                            </button>
-                          }
-                        }
-                      </div>
-                    </section>
-                  }
-                </div>
-              }
-            </div>
-
-            @if (selectedActor(); as actor) {
-              <aside class="workspace-detail" aria-label="Selected building details">
-                <probable-waffle-learn-actor-detail
-                  [actor]="actor"
-                  [catalog]="catalog"
-                  (selectActor)="inspectActor($event)"
-                />
-              </aside>
-            }
-          </div>
-        }
-
-        <!-- UPGRADES & ABILITIES -->
-        @case ("upgrades") {
-          <div class="encyclopedia-stack">
-            <div class="filter-bar" role="group" aria-label="Filter upgrades and abilities">
-              @for (option of upgradeFilters; track option.id) {
-                <button
-                  type="button"
-                  class="filter-chip"
-                  [class.active]="selectedUpgradeFilter() === option.id"
-                  [attr.aria-pressed]="selectedUpgradeFilter() === option.id"
-                  (click)="setUpgradeFilter(option.id)"
-                >
-                  {{ option.label }}
-                </button>
-              }
-            </div>
-
-            @if (filteredUpgrades().length === 0 && filteredInnateSpells().length === 0) {
-              <p class="empty-message">No upgrades or abilities match the current filter.</p>
-            } @else {
-              @if (filteredUpgrades().length > 0) {
-                <section class="encyclopedia-section">
-                  <h2 class="section-title">Researchable Upgrades & Spell Unlocks</h2>
-                  <div class="cards-grid">
-                    @for (upgrade of filteredUpgrades(); track upgrade.id) {
-                      <article class="codex-card">
-                        <div class="codex-card-head">
-                          @if (upgrade.icon; as icon) {
-                            <fuzzy-waddle-atlas-sprite
-                              [atlasKey]="icon.atlasKey"
-                              [spriteName]="icon.frame"
-                              [width]="44"
-                              [height]="44"
-                              [preserveAspect]="true"
-                              [fallbackLabel]="upgrade.name"
-                            />
-                          }
-                          <div class="codex-card-title-group">
-                            <span class="codex-type-tag">
-                              {{ upgrade.kind === "unit-upgrade" ? "Unit Rank Upgrade" : "Spell Research" }}
-                            </span>
-                            <h3 class="codex-card-title">{{ upgrade.name }}</h3>
-                          </div>
-                        </div>
-
-                        <p class="codex-card-desc">{{ upgrade.description }}</p>
-
-                        @if (upgrade.statChanges.length > 0) {
-                          <div class="codex-deltas">
-                            @for (delta of upgrade.statChanges; track $index) {
-                              <span class="codex-delta-pill">{{ delta }}</span>
-                            }
-                          </div>
-                        }
-
-                        <div class="codex-cost-row">
-                          @for (cost of upgrade.costs; track cost.resource) {
-                            <span class="codex-resource">{{ cost.amount }} {{ cost.label }}</span>
-                          }
-                          <span class="codex-time">Time: {{ formatSeconds(upgrade.researchTimeMs) }}</span>
-                        </div>
-
-                        <div class="codex-links">
-                          @if (upgrade.targetUnitId) {
-                            @if (getActor(upgrade.targetUnitId); as unit) {
-                              <button type="button" class="quick-chip" (click)="inspectActor(unit.id)">
-                                Unit: {{ unit.name }}
-                              </button>
-                            }
-                          }
-                          @for (buildingId of upgrade.researchedAtBuildingIds; track buildingId) {
-                            @if (getActor(buildingId); as building) {
-                              <button type="button" class="quick-chip" (click)="inspectActor(building.id)">
-                                At: {{ building.name }}
-                              </button>
-                            }
-                          }
-                        </div>
-                      </article>
-                    }
-                  </div>
-                </section>
-              }
-
-              @if (filteredInnateSpells().length > 0) {
-                <section class="encyclopedia-section">
-                  <h2 class="section-title">Innate Unit Abilities</h2>
-                  <div class="cards-grid">
-                    @for (spell of filteredInnateSpells(); track spell.id) {
-                      <article class="codex-card">
-                        <div class="codex-card-head">
-                          @if (spell.icon; as icon) {
-                            <fuzzy-waddle-atlas-sprite
-                              [atlasKey]="icon.atlasKey"
-                              [spriteName]="icon.frame"
-                              [width]="44"
-                              [height]="44"
-                              [preserveAspect]="true"
-                              [fallbackLabel]="spell.name"
-                            />
-                          }
-                          <div class="codex-card-title-group">
-                            <span class="codex-type-tag tag-innate">Innate Ability</span>
-                            <h3 class="codex-card-title">{{ spell.name }}</h3>
-                          </div>
-                        </div>
-
-                        <p class="codex-card-desc">{{ spell.description }}</p>
-
-                        <div class="codex-deltas">
-                          <span class="codex-delta-pill">Cooldown {{ formatSeconds(spell.cooldownMs) }}</span>
-                          <span class="codex-delta-pill">Range {{ spell.range }}</span>
-                          @for (badge of spell.effectBadges; track $index) {
-                            <span class="codex-delta-pill">{{ badge }}</span>
-                          }
-                        </div>
-
-                        @if (spell.casterUnitIds.length > 0) {
-                          <div class="codex-links">
-                            @for (unitId of spell.casterUnitIds; track unitId) {
-                              @if (getActor(unitId); as unit) {
-                                <button type="button" class="quick-chip" (click)="inspectActor(unit.id)">
-                                  {{ unit.name }}
-                                </button>
-                              }
-                            }
-                          </div>
-                        }
-                      </article>
-                    }
-                  </div>
-                </section>
-              }
-            }
-          </div>
-        }
-
-        <!-- GAME MECHANICS GUIDE -->
+        <!-- GENERIC GAME MECHANICS GUIDE (APPLIES TO BOTH FACTIONS) -->
         @case ("mechanics") {
           <div class="encyclopedia-stack">
+            <div class="section-intro-banner">
+              <div>
+                <h2 class="section-title">Core Game Mechanics</h2>
+                <p class="section-intro-copy">
+                  Shared rules that apply to every faction and match — combat elevation, fortifications, economy,
+                  housing, naval transport, and spellcasting.
+                </p>
+              </div>
+            </div>
+
             <div class="filter-bar" role="group" aria-label="Filter game mechanics by category">
               @for (category of mechanicCategories(); track category) {
                 <button
@@ -606,7 +326,7 @@
                       <div class="codex-links">
                         @for (actorId of article.relatedActorIds; track actorId) {
                           @if (getActor(actorId); as actor) {
-                            <button type="button" class="quick-chip" (click)="inspectActor(actor.id)">
+                            <a class="quick-chip" [routerLink]="[]" [queryParams]="getActorQueryParams(actor.id)">
                               @if (actor.sprite; as sprite) {
                                 <fuzzy-waddle-atlas-sprite
                                   [atlasKey]="sprite.atlasKey"
@@ -618,7 +338,7 @@
                                 />
                               }
                               <span>{{ actor.name }}</span>
-                            </button>
+                            </a>
                           }
                         }
                       </div>
@@ -628,6 +348,510 @@
               </div>
             }
           </div>
+        }
+
+        <!-- FACTION-SPECIFIC CODEX -->
+        @case ("faction") {
+          @if (activeFaction(); as faction) {
+            @switch (activeFactionTab()) {
+              <!-- FACTION OVERVIEW -->
+              @case ("overview") {
+                <div class="overview-layout">
+                  @if (searchQuery().trim()) {
+                    <section class="overview-card overview-search-results">
+                      <div class="overview-card-head">
+                        <h3>Search Matches for "{{ searchQuery().trim() }}"</h3>
+                        <button type="button" class="text-link-btn" (click)="clearSearch()">Clear</button>
+                      </div>
+                      @if (overviewSearchActors().length > 0) {
+                        <div class="mini-roster-grid">
+                          @for (actor of overviewSearchActors(); track actor.id) {
+                            <a class="mini-entity-card" [routerLink]="[]" [queryParams]="getActorQueryParams(actor.id)">
+                              @if (actor.sprite; as sprite) {
+                                <fuzzy-waddle-atlas-sprite
+                                  [atlasKey]="sprite.atlasKey"
+                                  [spriteName]="sprite.frame"
+                                  [width]="40"
+                                  [height]="40"
+                                  [preserveAspect]="true"
+                                  [fallbackLabel]="actor.name"
+                                />
+                              }
+                              <div class="mini-entity-meta">
+                                <strong>{{ actor.name }}</strong>
+                                <span>{{ actor.kind === "unit" ? (actor.unitRole ?? "Unit") : actor.categoryLabel }}</span>
+                              </div>
+                            </a>
+                          }
+                        </div>
+                      } @else {
+                        <p class="empty-message">
+                          No {{ faction.name }} units or buildings match "{{ searchQuery().trim() }}". Try
+                          <a class="inline-link" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('upgrades')"
+                            >Upgrades &amp; Abilities</a
+                          >
+                          or
+                          <a class="inline-link" [routerLink]="[]" [queryParams]="{ section: 'mechanics' }"
+                            >Game Mechanics</a
+                          >.
+                        </p>
+                      }
+                    </section>
+                  }
+
+                  <div class="faction-hero" [style.--faction-accent]="faction.accentColor">
+                    <div class="faction-hero-main">
+                      <div class="faction-hero-emblem">
+                        @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
+                          <fuzzy-waddle-atlas-sprite
+                            [atlasKey]="sprite.atlasKey"
+                            [spriteName]="sprite.frame"
+                            [width]="84"
+                            [height]="84"
+                            [preserveAspect]="true"
+                            [fallbackLabel]="faction.name"
+                          />
+                        }
+                      </div>
+                      <div class="faction-hero-copy">
+                        <span class="faction-subtitle">{{ faction.subtitle }}</span>
+                        <h2 class="faction-name">{{ faction.name }}</h2>
+                        <p class="faction-overview-text">{{ faction.overview }}</p>
+                        <ul class="faction-highlights">
+                          @for (item of faction.playstyleHighlights; track $index) {
+                            <li>{{ item }}</li>
+                          }
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div class="faction-kpi-row">
+                      <a class="kpi-card" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('units')">
+                        <span class="kpi-value">{{ faction.unitIds.length }}</span>
+                        <span class="kpi-label">Trainable Units</span>
+                      </a>
+                      <a class="kpi-card" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('buildings')">
+                        <span class="kpi-value">{{ faction.buildingIds.length }}</span>
+                        <span class="kpi-label">Structures</span>
+                      </a>
+                      <a class="kpi-card" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('upgrades')">
+                        <span class="kpi-value">{{ faction.upgradeIds.length }}</span>
+                        <span class="kpi-label">Research Upgrades</span>
+                      </a>
+                      <a class="kpi-card" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('upgrades')">
+                        <span class="kpi-value">{{ faction.spellIds.length }}</span>
+                        <span class="kpi-label">Active Abilities</span>
+                      </a>
+                    </div>
+
+                    @if (faction.startingActorIds.length > 0) {
+                      <div class="starting-strip">
+                        <span class="starting-label">Starting Forces:</span>
+                        @for (actorId of faction.startingActorIds; track $index) {
+                          @if (getActor(actorId); as actor) {
+                            <a class="quick-chip" [routerLink]="[]" [queryParams]="getActorQueryParams(actor.id)">
+                              @if (actor.sprite; as sprite) {
+                                <fuzzy-waddle-atlas-sprite
+                                  [atlasKey]="sprite.atlasKey"
+                                  [spriteName]="sprite.frame"
+                                  [width]="22"
+                                  [height]="22"
+                                  [preserveAspect]="true"
+                                  [fallbackLabel]="actor.name"
+                                />
+                              }
+                              <span>{{ actor.name }}</span>
+                            </a>
+                          }
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  <div class="overview-columns">
+                    <div class="overview-card">
+                      <div class="overview-card-head">
+                        <h3>Signature Units</h3>
+                        <a class="text-link-btn" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('units')">
+                          View All Units
+                        </a>
+                      </div>
+                      <div class="mini-roster-grid">
+                        @for (unit of featuredUnits(); track unit.id) {
+                          <a class="mini-entity-card" [routerLink]="[]" [queryParams]="getActorQueryParams(unit.id)">
+                            @if (unit.sprite; as sprite) {
+                              <fuzzy-waddle-atlas-sprite
+                                [atlasKey]="sprite.atlasKey"
+                                [spriteName]="sprite.frame"
+                                [width]="40"
+                                [height]="40"
+                                [preserveAspect]="true"
+                                [fallbackLabel]="unit.name"
+                              />
+                            }
+                            <div class="mini-entity-meta">
+                              <strong>{{ unit.name }}</strong>
+                              <span>{{ unit.unitRole ?? "unit" }} • {{ unit.maxHealth ?? 0 }} HP</span>
+                            </div>
+                          </a>
+                        }
+                      </div>
+                    </div>
+
+                    <div class="overview-card">
+                      <div class="overview-card-head">
+                        <h3>Core &amp; Military Buildings</h3>
+                        <a
+                          class="text-link-btn"
+                          [routerLink]="[]"
+                          [queryParams]="getActiveFactionTabQueryParams('tech-tree')"
+                        >
+                          Open Tech Tree
+                        </a>
+                      </div>
+                      <div class="mini-roster-grid">
+                        @for (building of featuredBuildings(); track building.id) {
+                          <a
+                            class="mini-entity-card"
+                            [routerLink]="[]"
+                            [queryParams]="getActorQueryParams(building.id)"
+                          >
+                            @if (building.sprite; as sprite) {
+                              <fuzzy-waddle-atlas-sprite
+                                [atlasKey]="sprite.atlasKey"
+                                [spriteName]="sprite.frame"
+                                [width]="40"
+                                [height]="40"
+                                [preserveAspect]="true"
+                                [fallbackLabel]="building.name"
+                              />
+                            }
+                            <div class="mini-entity-meta">
+                              <strong>{{ building.name }}</strong>
+                              <span
+                                >{{ building.producesUnitIds.length }} units •
+                                {{ building.researchesUpgradeIds.length }} research</span
+                              >
+                            </div>
+                          </a>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- INTERACTIVE TECH TREE -->
+              @case ("tech-tree") {
+                <div class="split-workspace split-tech">
+                  <div class="workspace-primary">
+                    <probable-waffle-learn-tech-tree
+                      [faction]="faction"
+                      [catalog]="catalog"
+                      [selectedActorId]="selectedActor()?.id ?? null"
+                      [searchQuery]="searchQuery()"
+                      (selectActor)="inspectActor($event, true)"
+                    />
+                  </div>
+
+                  @if (selectedActor(); as actor) {
+                    <aside class="workspace-detail" aria-label="Selected tech tree item details">
+                      <probable-waffle-learn-actor-detail
+                        [actor]="actor"
+                        [catalog]="catalog"
+                        (selectActor)="inspectActor($event, true)"
+                      />
+                    </aside>
+                  }
+                </div>
+              }
+
+              <!-- UNITS ROSTER & INSPECTOR -->
+              @case ("units") {
+                <div class="split-workspace">
+                  <div class="workspace-roster">
+                    <div class="filter-bar" role="group" aria-label="Filter units by role">
+                      @for (role of unitRoleFilters; track role.id) {
+                        <button
+                          type="button"
+                          class="filter-chip"
+                          [class.active]="selectedUnitRole() === role.id"
+                          [attr.aria-pressed]="selectedUnitRole() === role.id"
+                          (click)="setUnitRole(role.id)"
+                        >
+                          {{ role.label }}
+                        </button>
+                      }
+                    </div>
+
+                    @if (filteredUnits().length === 0) {
+                      <p class="empty-message">No units match the current filter.</p>
+                    } @else {
+                      <div class="roster-grid">
+                        @for (unit of filteredUnits(); track unit.id) {
+                          <a
+                            class="roster-card"
+                            [routerLink]="[]"
+                            [queryParams]="getActorQueryParams(unit.id, true)"
+                            [class.selected]="selectedActor()?.id === unit.id"
+                            [attr.aria-current]="selectedActor()?.id === unit.id ? 'true' : null"
+                          >
+                            <div class="roster-card-icon">
+                              @if (unit.sprite; as sprite) {
+                                <fuzzy-waddle-atlas-sprite
+                                  [atlasKey]="sprite.atlasKey"
+                                  [spriteName]="sprite.frame"
+                                  [width]="48"
+                                  [height]="48"
+                                  [preserveAspect]="true"
+                                  [fallbackLabel]="unit.name"
+                                />
+                              }
+                            </div>
+                            <div class="roster-card-copy">
+                              <strong class="roster-card-name">{{ unit.name }}</strong>
+                              <span class="roster-card-meta">
+                                {{ unit.unitRole ?? "unit" }}
+                                @if (unit.maxHealth) {
+                                  • {{ unit.maxHealth }} HP
+                                }
+                              </span>
+                              @if (unit.maxLevel > 1) {
+                                <span class="roster-card-badge">Up to Lv {{ unit.maxLevel }}</span>
+                              }
+                            </div>
+                          </a>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  @if (selectedActor(); as actor) {
+                    <aside class="workspace-detail" aria-label="Selected unit details">
+                      <probable-waffle-learn-actor-detail
+                        [actor]="actor"
+                        [catalog]="catalog"
+                        (selectActor)="inspectActor($event)"
+                      />
+                    </aside>
+                  }
+                </div>
+              }
+
+              <!-- BUILDINGS ROSTER & INSPECTOR -->
+              @case ("buildings") {
+                <div class="split-workspace">
+                  <div class="workspace-roster">
+                    @if (filteredBuildingGroups().length === 0) {
+                      <p class="empty-message">No buildings match the current search.</p>
+                    } @else {
+                      <div class="building-groups-stack">
+                        @for (group of filteredBuildingGroups(); track group.name) {
+                          <section class="building-group">
+                            <h3 class="group-heading">{{ group.name }}</h3>
+                            <div class="roster-grid">
+                              @for (buildingId of group.buildingIds; track buildingId) {
+                                @if (getActor(buildingId); as building) {
+                                  <a
+                                    class="roster-card"
+                                    [routerLink]="[]"
+                                    [queryParams]="getActorQueryParams(building.id, true)"
+                                    [class.selected]="selectedActor()?.id === building.id"
+                                    [attr.aria-current]="selectedActor()?.id === building.id ? 'true' : null"
+                                  >
+                                    <div class="roster-card-icon">
+                                      @if (building.sprite; as sprite) {
+                                        <fuzzy-waddle-atlas-sprite
+                                          [atlasKey]="sprite.atlasKey"
+                                          [spriteName]="sprite.frame"
+                                          [width]="48"
+                                          [height]="48"
+                                          [preserveAspect]="true"
+                                          [fallbackLabel]="building.name"
+                                        />
+                                      }
+                                    </div>
+                                    <div class="roster-card-copy">
+                                      <strong class="roster-card-name">{{ building.name }}</strong>
+                                      <span class="roster-card-meta">
+                                        @if (building.maxHealth) {
+                                          {{ building.maxHealth }} HP
+                                        }
+                                        @if (building.producesUnitIds.length > 0) {
+                                          • {{ building.producesUnitIds.length }} units
+                                        } @else if (building.housingProvided > 0) {
+                                          • +{{ building.housingProvided }} housing
+                                        }
+                                      </span>
+                                    </div>
+                                  </a>
+                                }
+                              }
+                            </div>
+                          </section>
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  @if (selectedActor(); as actor) {
+                    <aside class="workspace-detail" aria-label="Selected building details">
+                      <probable-waffle-learn-actor-detail
+                        [actor]="actor"
+                        [catalog]="catalog"
+                        (selectActor)="inspectActor($event)"
+                      />
+                    </aside>
+                  }
+                </div>
+              }
+
+              <!-- UPGRADES & ABILITIES -->
+              @case ("upgrades") {
+                <div class="encyclopedia-stack">
+                  <div class="filter-bar" role="group" aria-label="Filter upgrades and abilities">
+                    @for (option of upgradeFilters; track option.id) {
+                      <button
+                        type="button"
+                        class="filter-chip"
+                        [class.active]="selectedUpgradeFilter() === option.id"
+                        [attr.aria-pressed]="selectedUpgradeFilter() === option.id"
+                        (click)="setUpgradeFilter(option.id)"
+                      >
+                        {{ option.label }}
+                      </button>
+                    }
+                  </div>
+
+                  @if (filteredUpgrades().length === 0 && filteredInnateSpells().length === 0) {
+                    <p class="empty-message">No upgrades or abilities match the current filter.</p>
+                  } @else {
+                    @if (filteredUpgrades().length > 0) {
+                      <section class="encyclopedia-section">
+                        <h2 class="section-title">Researchable Upgrades &amp; Spell Unlocks</h2>
+                        <div class="cards-grid">
+                          @for (upgrade of filteredUpgrades(); track upgrade.id) {
+                            <article class="codex-card">
+                              <div class="codex-card-head">
+                                @if (upgrade.icon; as icon) {
+                                  <fuzzy-waddle-atlas-sprite
+                                    [atlasKey]="icon.atlasKey"
+                                    [spriteName]="icon.frame"
+                                    [width]="44"
+                                    [height]="44"
+                                    [preserveAspect]="true"
+                                    [fallbackLabel]="upgrade.name"
+                                  />
+                                }
+                                <div class="codex-card-title-group">
+                                  <span class="codex-type-tag">
+                                    {{ upgrade.kind === "unit-upgrade" ? "Unit Rank Upgrade" : "Spell Research" }}
+                                  </span>
+                                  <h3 class="codex-card-title">{{ upgrade.name }}</h3>
+                                </div>
+                              </div>
+
+                              <p class="codex-card-desc">{{ upgrade.description }}</p>
+
+                              @if (upgrade.statChanges.length > 0) {
+                                <div class="codex-deltas">
+                                  @for (delta of upgrade.statChanges; track $index) {
+                                    <span class="codex-delta-pill">{{ delta }}</span>
+                                  }
+                                </div>
+                              }
+
+                              <div class="codex-cost-row">
+                                @for (cost of upgrade.costs; track cost.resource) {
+                                  <span class="codex-resource">{{ cost.amount }} {{ cost.label }}</span>
+                                }
+                                <span class="codex-time">Time: {{ formatSeconds(upgrade.researchTimeMs) }}</span>
+                              </div>
+
+                              <div class="codex-links">
+                                @if (upgrade.targetUnitId) {
+                                  @if (getActor(upgrade.targetUnitId); as unit) {
+                                    <a class="quick-chip" [routerLink]="[]" [queryParams]="getActorQueryParams(unit.id)">
+                                      Unit: {{ unit.name }}
+                                    </a>
+                                  }
+                                }
+                                @for (buildingId of upgrade.researchedAtBuildingIds; track buildingId) {
+                                  @if (getActor(buildingId); as building) {
+                                    <a
+                                      class="quick-chip"
+                                      [routerLink]="[]"
+                                      [queryParams]="getActorQueryParams(building.id)"
+                                    >
+                                      At: {{ building.name }}
+                                    </a>
+                                  }
+                                }
+                              </div>
+                            </article>
+                          }
+                        </div>
+                      </section>
+                    }
+
+                    @if (filteredInnateSpells().length > 0) {
+                      <section class="encyclopedia-section">
+                        <h2 class="section-title">Innate Unit Abilities</h2>
+                        <div class="cards-grid">
+                          @for (spell of filteredInnateSpells(); track spell.id) {
+                            <article class="codex-card">
+                              <div class="codex-card-head">
+                                @if (spell.icon; as icon) {
+                                  <fuzzy-waddle-atlas-sprite
+                                    [atlasKey]="icon.atlasKey"
+                                    [spriteName]="icon.frame"
+                                    [width]="44"
+                                    [height]="44"
+                                    [preserveAspect]="true"
+                                    [fallbackLabel]="spell.name"
+                                  />
+                                }
+                                <div class="codex-card-title-group">
+                                  <span class="codex-type-tag tag-innate">Innate Ability</span>
+                                  <h3 class="codex-card-title">{{ spell.name }}</h3>
+                                </div>
+                              </div>
+
+                              <p class="codex-card-desc">{{ spell.description }}</p>
+
+                              <div class="codex-deltas">
+                                <span class="codex-delta-pill">Cooldown {{ formatSeconds(spell.cooldownMs) }}</span>
+                                <span class="codex-delta-pill">Range {{ spell.range }}</span>
+                                @for (badge of spell.effectBadges; track $index) {
+                                  <span class="codex-delta-pill">{{ badge }}</span>
+                                }
+                              </div>
+
+                              @if (spell.casterUnitIds.length > 0) {
+                                <div class="codex-links">
+                                  @for (unitId of spell.casterUnitIds; track unitId) {
+                                    @if (getActor(unitId); as unit) {
+                                      <a
+                                        class="quick-chip"
+                                        [routerLink]="[]"
+                                        [queryParams]="getActorQueryParams(unit.id)"
+                                      >
+                                        {{ unit.name }}
+                                      </a>
+                                    }
+                                  }
+                                </div>
+                              }
+                            </article>
+                          }
+                        </div>
+                      </section>
+                    }
+                  }
+                </div>
+              }
+            }
+          }
         }
       }
     </section>
