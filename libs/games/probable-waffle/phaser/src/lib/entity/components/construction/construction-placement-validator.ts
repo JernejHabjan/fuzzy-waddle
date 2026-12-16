@@ -1,6 +1,8 @@
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { ConstructionPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/construction-placement-rule";
+import type { TerritoryPlacementRule } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/territory-placement-rule";
+import type { PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import { TerrainType } from "../../../world/services/navigation-terrain-type";
 
@@ -98,4 +100,59 @@ export function canActorsCoexistOnConstructionTile(
     (placingName === ObjectNames.Drawbridge && existingName === ObjectNames.Moat) ||
     (placingName === ObjectNames.Moat && existingName === ObjectNames.Drawbridge)
   );
+}
+
+export interface TerritoryPlacementProbe {
+  isAlliedTerritory(tile: Vector2Simple): boolean;
+  isTouchingAlliedTerritory(tile: Vector2Simple): boolean;
+}
+
+/** Single-tile eligibility check for territory placement cursor previews. */
+export function isTileEligibleForTerritoryRule(
+  tile: Vector2Simple,
+  rule: TerritoryPlacementRule = "none",
+  probe: TerritoryPlacementProbe
+): boolean {
+  if (rule === "none") return true;
+  if (rule === "alliedTerritoryEdge") return probe.isTouchingAlliedTerritory(tile);
+  return probe.isAlliedTerritory(tile);
+}
+
+/** Validates a building footprint against its allied territory requirement. */
+export function isTerritoryPlacementValid(
+  tiles: readonly Vector2Simple[],
+  rule: TerritoryPlacementRule = "none",
+  probe: TerritoryPlacementProbe
+): boolean {
+  if (rule === "none") return true;
+  if (tiles.length === 0) return false;
+  if (rule === "alliedTerritoryEdge") {
+    return tiles.some((tile) => probe.isTouchingAlliedTerritory(tile));
+  }
+  return tiles.every((tile) => probe.isAlliedTerritory(tile));
+}
+
+/**
+ * Adapts an optional TerritoryService into a TerritoryPlacementProbe.
+ * Scenes without TerritoryService (e.g., isolated test fixtures) remain unrestricted.
+ */
+export function createTerritoryPlacementProbe(
+  territory:
+    | {
+        isTileInAlliedTerritory(tile: Vector2Simple, playerNumber: PlayerNumber | undefined): boolean;
+        isTileTouchingAlliedTerritory(tile: Vector2Simple, playerNumber: PlayerNumber | undefined): boolean;
+      }
+    | undefined,
+  playerNumber: PlayerNumber | undefined
+): TerritoryPlacementProbe {
+  if (!territory || playerNumber === undefined) {
+    return {
+      isAlliedTerritory: () => true,
+      isTouchingAlliedTerritory: () => true
+    };
+  }
+  return {
+    isAlliedTerritory: (tile) => territory.isTileInAlliedTerritory(tile, playerNumber),
+    isTouchingAlliedTerritory: (tile) => territory.isTileTouchingAlliedTerritory(tile, playerNumber)
+  };
 }

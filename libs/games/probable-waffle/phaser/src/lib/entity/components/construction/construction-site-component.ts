@@ -7,7 +7,8 @@ import {
 import { HealthComponent } from "../combat/components/health-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
-import { onObjectReady } from "../../../data/game-object-helper";
+import { getGameObjectCurrentTile, onObjectReady } from "../../../data/game-object-helper";
+import { TerritoryService } from "../../../world/services/territory/territory.service";
 import { getResearchedLevelForActor } from "../../../data/actor-level-utils";
 import { BehaviorSubject, Subject, type Subscription } from "rxjs";
 import { upgradeFromConstructingToFullActorData } from "../../../data/actor-data";
@@ -143,7 +144,14 @@ export class ConstructionSiteComponent {
     const debugBoost = !environment.production
       ? (getSceneService(this.gameObject.scene, DebuggingService)?.fastProductionMultiplier ?? 1)
       : 1;
-    const speedBoost = 1.0 * debugBoost;
+    const territoryService = getSceneService(this.gameObject.scene, TerritoryService);
+    const territoryBoost = territoryService
+      ? territoryService.getBuildSpeedMultiplier(
+          getGameObjectCurrentTile(this.gameObject),
+          getActorComponent(this.gameObject, OwnerComponent)?.getOwner()
+        )
+      : 1;
+    const speedBoost = 1.0 * debugBoost * territoryBoost;
     // Unresolved saved workers cannot perform construction until their live references resolve.
     const constructionProgress =
       deltaWithTimeScale * this.constructionSiteDefinition.progressMadeAutomatically * speedBoost +
