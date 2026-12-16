@@ -17,6 +17,8 @@ import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { fenceSceneResourceHistory } from "../../../data/scene-resource-observation";
+import { TunnelHoleComponent } from "./tunnel-hole-component";
+import { TunnelNetworkService } from "../../../world/services/tunnel-network.service";
 
 /**
  * apply to resource source that needs gameObjects to enter to gather
@@ -120,6 +122,12 @@ export class ContainerComponent {
   }
 
   onKilled() {
+    if (getActorComponent(this.gameObject, TunnelHoleComponent)) {
+      const tunnelNetwork = getSceneService(this.gameObject.scene, TunnelNetworkService);
+      if (tunnelNetwork?.handleHoleDestroyed(this.gameObject)) {
+        return;
+      }
+    }
     // If this is a water unit sinking at sea, destroy contained actors silently (no animation/sfx)
     if (isWaterUnit(this.gameObject)) {
       this.destroyActorsInContainer();
@@ -154,6 +162,18 @@ export class ContainerComponent {
     this.repositionNearContainer(gameObject);
     this.setGameObjectVisible(gameObject, true);
     // Use clearContainerReference() — not leaveContainer() — to avoid infinite recursion
+    getActorComponent(gameObject, ContainableComponent)?.clearContainerReference();
+    this.containerChanged.next();
+  }
+
+  /**
+   * Removes an actor from this container without surfacing or repositioning it,
+   * used when transferring units underground into a TunnelTransitGroup.
+   */
+  detachGameObjectForTransfer(gameObject: Phaser.GameObjects.GameObject) {
+    if (!this.containedGameObjects.has(gameObject)) return;
+    fenceSceneResourceHistory(this.gameObject.scene, "resource_container_change");
+    this.containedGameObjects.delete(gameObject);
     getActorComponent(gameObject, ContainableComponent)?.clearContainerReference();
     this.containerChanged.next();
   }

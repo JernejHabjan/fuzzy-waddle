@@ -50,6 +50,7 @@ import { getPlayerRelation } from "../../data/player-relation";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { FlyingComponent } from "../components/movement/flying-component";
 import { OrderType } from "../../ai/order-type";
+import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
 
 export class SpellCastingSystem {
   private spellComponent?: SpellComponent;
@@ -456,6 +457,13 @@ export class SpellCastingSystem {
     command?: CastSpellCommand,
     targetObjectId?: string
   ): boolean {
+    if (spellData.type === SpellType.DigTunnel) {
+      return (
+        getSceneService(this.gameObject.scene, TunnelNetworkService)?.startBadgerDig(this.gameObject, targetPosition) ??
+        false
+      );
+    }
+
     // Handle persistent zone spells
     if (spellData.persistentZone) {
       return this.createPersistentZone(spellData, targetPosition);
