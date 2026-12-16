@@ -68,10 +68,10 @@ export const emberstoneDefinition = {
     },
     territoryEmitter: {
       biome: "snow",
-      radius: 5,
-      spreadRateTilesPerSecond: 1.4,
-      recedeRateTilesPerSecond: 1.8,
-      constructionSeedRadius: 1.0
+      radius: 7,
+      spreadRateTilesPerSecond: 2.0,
+      recedeRateTilesPerSecond: 2.4,
+      constructionSeedRadius: 1.5
     },
     audio: {
       sounds: {

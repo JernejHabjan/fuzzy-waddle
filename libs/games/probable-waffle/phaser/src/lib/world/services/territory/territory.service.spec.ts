@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { Subject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { ConstructionStateEnum } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
@@ -257,5 +257,64 @@ describe("TerritoryService", () => {
     expect(f.tiles[5]![4]!.index).toBe(12);
     expect(f.tiles[5]![4]!.properties.terrainType).toBe(TerrainType.Grass);
     expect((f.tiles[5]![4] as { tint?: number }).tint).toBe(0x7eb3cb);
+  });
+
+  it("binds SimulationTickService on sceneInitialized even if TerritoryService is constructed before SimulationTickService is pushed", () => {
+    const tiles = Array.from({ length: 12 }, (_row, y) =>
+      Array.from({ length: 12 }, (_col, x) => ({
+        x,
+        y,
+        index: 12,
+        tint: 0xffffff,
+        properties: { terrainType: TerrainType.Grass } as Record<string, unknown>
+      }))
+    );
+    const tilemap = {
+      width: 12,
+      height: 12,
+      tilesets: [{ name: "tiles", firstgid: 1, tileProperties: { 59: { terrainType: TerrainType.Snow } } }],
+      getTileAt: jest.fn((x: number, y: number) => tiles[y]?.[x] ?? null),
+      putTileAt: jest.fn((gid: number, x: number, y: number) => {
+        const tile = tiles[y]?.[x];
+        if (!tile) return null;
+        tile.index = gid;
+        return tile;
+      })
+    };
+    const services: unknown[] = [];
+    const sceneInitialized = new BehaviorSubject(false);
+    const scene = Object.assign(Object.create(ProbableWaffleScene.prototype), {
+      events: new EventEmitter(),
+      time: { now: 0 },
+      baseGameData: {
+        gameInstance: {
+          players: [{ playerNumber: 1, playerController: { data: { playerDefinition: { team: 1 } } } }]
+        }
+      },
+      getSceneGameData: () => ({ services, components: [], systems: [], initializers: { sceneInitialized } })
+    });
+
+    // Construct TerritoryService while services[] is still empty (same as Array.push argument evaluation).
+    const service = new TerritoryService(scene as never, tilemap as never);
+    const tick$ = new Subject<number>();
+    services.push(Object.assign(Object.create(SimulationTickService.prototype), { tick$ }), service);
+    sceneInitialized.next(true);
+
+    service.registerEmitter({
+      id: "ember-deferred",
+      ownerPlayerNumber: 1,
+      biome: "snow",
+      centerX: 5.5,
+      centerY: 5.5,
+      maxRadius: 3,
+      currentRadius: 0.25,
+      targetRadius: 3,
+      spreadRateTilesPerSecond: 1.5,
+      recedeRateTilesPerSecond: 1.8
+    });
+    expect(tiles[5]![7]!.properties.terrainType).toBe(TerrainType.Grass);
+
+    for (let tick = 1; tick <= 45; tick++) tick$.next(tick);
+    expect(tiles[5]![7]!.properties.terrainType).toBe(TerrainType.Snow);
   });
 });

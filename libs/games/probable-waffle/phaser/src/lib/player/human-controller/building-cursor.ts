@@ -775,7 +775,7 @@ export class BuildingCursor {
     const centerTile = IsoHelper.isometricWorldToTileXY(this.scene, location.x, location.y, false);
     const cx = Math.round(centerTile.x);
     const cy = Math.round(centerTile.y);
-    const scanRadius = 10;
+    const scanRadius = 14;
     const halfW = this.tileSize / 2;
     const halfH = this.tileSize / 4;
 

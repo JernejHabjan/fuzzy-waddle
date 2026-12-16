@@ -138,7 +138,6 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       simTickService,
       stateHashService,
       new NavigationService(this, this.tilemap),
-      new TerritoryService(this, this.tilemap),
       new MovementOccupancyService(this),
       new NavigationDebugService(this, this.tilemap),
       new AudioService(this),
@@ -160,6 +159,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       snapshotService
     );
     this.sceneGameData.services.push(
+      new TerritoryService(this, this.tilemap),
       new SharedCommandApplicationService(this, (playerNumber) =>
         gameModeConditionChecker.applyConcession(playerNumber)
       )

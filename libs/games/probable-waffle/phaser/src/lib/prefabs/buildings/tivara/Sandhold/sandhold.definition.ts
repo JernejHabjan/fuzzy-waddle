@@ -102,10 +102,10 @@ export const sandholdDefinition = {
     },
     territoryEmitter: {
       biome: "sand",
-      radius: 7,
-      spreadRateTilesPerSecond: 1.5,
-      recedeRateTilesPerSecond: 1.8,
-      constructionSeedRadius: 1.5
+      radius: 10,
+      spreadRateTilesPerSecond: 2.1,
+      recedeRateTilesPerSecond: 2.4,
+      constructionSeedRadius: 2.0
     }
   },
   meta: {

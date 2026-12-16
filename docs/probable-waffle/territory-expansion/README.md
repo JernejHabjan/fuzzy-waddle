@@ -6,7 +6,7 @@ Interactive preview: open [`territory-expansion-demo.html`](./territory-expansio
 
 - **Tivara (`Sandhold`, `Olival`)** spreads **Sand** territory outward.
 - **Skaduwee (`FrostForge`, `Emberstone`)** spreads **Snow** territory outward.
-- Pre-placed main bases start settled at full radius (`7` tiles). Newly constructed main bases (`7` tiles) and extenders (`Olival` / `Emberstone`, `5` tiles) seed a small radius during construction and expand organically outward on completion.
+- Pre-placed main bases start settled at full radius (`10` tiles). Newly constructed main bases (`10` tiles) and extenders (`Olival` / `Emberstone`, `7` tiles) seed a small radius during construction and expand organically outward on completion.
 - Destroying an emitter recedes its uncovered territory inward back to the map's original ground tiles without damaging already-built structures.
 - Water, moats, and triggered broken-ice trap tiles are never overwritten.
 

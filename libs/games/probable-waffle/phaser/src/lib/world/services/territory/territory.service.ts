@@ -9,7 +9,7 @@ import {
 } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { getActorComponent } from "../../../data/actor-component";
-import { getGameObjectCurrentTile } from "../../../data/game-object-helper";
+import { getGameObjectCurrentTile, onSceneInitialized } from "../../../data/game-object-helper";
 import { getPlayerTeamId } from "../../../data/player-relation";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { ConstructionSiteComponent } from "../../../entity/components/construction/construction-site-component";
@@ -60,6 +60,7 @@ export class TerritoryService {
   private readonly originalTiles = new Map<number, OriginalTileSnapshot>();
   private readonly swappedTiles = new Set<number>();
   private tickSubscription?: Subscription;
+  private initSubscription?: Subscription;
   private destroyed = false;
 
   constructor(
@@ -73,10 +74,20 @@ export class TerritoryService {
       return isTileConvertibleForTerritory(tile, this.biomeTiles.brokenIceGid);
     });
 
-    const simTick = getSceneService(scene, SimulationTickService);
-    this.tickSubscription = simTick?.tick$.subscribe((tick) => this.onSimulationTick(tick));
+    this.subscribeToSimulationTick();
+    if (!this.tickSubscription) {
+      // Guard against service registration batches where SimulationTickService is pushed in the same call.
+      this.initSubscription = onSceneInitialized(scene, () => this.subscribeToSimulationTick(), this);
+    }
     scene.events.on(NavigationService.UpdateNavigationEvent, this.onNavigationUpdated, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+  }
+
+  private subscribeToSimulationTick(): void {
+    if (this.destroyed || this.tickSubscription) return;
+    const simTick = getSceneService(this.scene, SimulationTickService);
+    if (!simTick) return;
+    this.tickSubscription = simTick.tick$.subscribe((tick) => this.onSimulationTick(tick));
   }
 
   /** Registers or updates a territory emitter and applies any immediate tile changes. */
@@ -136,6 +147,8 @@ export class TerritoryService {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.initSubscription?.unsubscribe();
+    this.initSubscription = undefined;
     this.tickSubscription?.unsubscribe();
     this.tickSubscription = undefined;
     this.scene.events.off(NavigationService.UpdateNavigationEvent, this.onNavigationUpdated, this);
