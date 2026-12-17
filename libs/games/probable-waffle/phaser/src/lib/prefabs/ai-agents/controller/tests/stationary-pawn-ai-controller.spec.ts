@@ -62,7 +62,12 @@ function createStationaryFixture() {
     cancelCurrentAttack: jest.fn()
   };
   const selfVision = {
-    getVisibleEnemies: jest.fn(() => [...visibleEnemies])
+    getVisibleEnemies: jest.fn(() =>
+      visibleEnemies.filter((enemy) => {
+        const state = enemyStates.get(enemy);
+        return enemy.active && state !== undefined && state.alive && state.owner !== selfOwner.getOwner();
+      })
+    )
   };
   const selfOwner = { getOwner: () => 2 };
 
@@ -184,16 +189,37 @@ describe("Stationary monster AI mode (#779)", () => {
     expect(f.useAttack).toHaveBeenCalledWith(second.enemy);
   });
 
-  it("clears unsupported movement orders instead of getting stuck", () => {
+  it("clears unsupported movement orders (even without target/location payload) instead of getting stuck", () => {
     const f = createStationaryFixture();
     f.controller.blackboard.addOrder(new OrderData(OrderType.Move, { targetTileLocation: { x: 4, y: 4, z: 0 } }));
 
     f.stepTicks(2);
     expect(f.controller.blackboard.getCurrentOrder()).toBeUndefined();
     expect(f.controller.blackboard.anyOrderInQueue()).toBe(false);
+
+    f.controller.blackboard.addOrder(new OrderData(OrderType.Patrol, {}));
+    f.stepTicks(2);
+    expect(f.controller.blackboard.getCurrentOrder()).toBeUndefined();
+    expect(f.controller.blackboard.anyOrderInQueue()).toBe(false);
   });
 
-  it("retaliates only when the attacker is within weapon range", () => {
+  it("handles targetless attack orders by acquiring an in-range enemy or stopping cleanly", () => {
+    const f = createStationaryFixture();
+    f.controller.blackboard.addOrder(new OrderData(OrderType.Attack, { targetTileLocation: { x: 8, y: 8, z: 0 } }));
+
+    f.stepTicks(2);
+    expect(f.controller.blackboard.getCurrentOrder()).toBeUndefined();
+    expect(f.useAttack).not.toHaveBeenCalled();
+
+    const target = f.addEnemy("enemy-in-range", 5, true);
+    f.controller.blackboard.addOrder(new OrderData(OrderType.Attack, { targetTileLocation: { x: 8, y: 8, z: 0 } }));
+
+    f.stepTicks(2);
+    expect(f.controller.blackboard.getCurrentOrder()?.data.targetGameObject).toBe(target.enemy);
+    expect(f.useAttack).toHaveBeenCalledWith(target.enemy);
+  });
+
+  it("retaliates only against active hostile attackers within weapon range", () => {
     const f = createStationaryFixture();
     const outOfRangeAttacker = f.addEnemy("sniper", 11, false);
     f.selfHealth.latestDamage = {
@@ -208,6 +234,30 @@ describe("Stationary monster AI mode (#779)", () => {
 
     outOfRangeAttacker.state.distance = 6;
     outOfRangeAttacker.state.inRange = true;
+    outOfRangeAttacker.state.owner = 2; // same owner as stationary mob
+    f.selfHealth.latestDamage = {
+      damageInitiator: outOfRangeAttacker.enemy,
+      simulationTick: f.ticks.currentTick,
+      sceneTime: 0
+    };
+
+    f.stepTicks(2);
+    expect(f.controller.blackboard.getCurrentOrder()).toBeUndefined();
+    expect(f.controller.blackboard.anyOrderInQueue()).toBe(false);
+
+    outOfRangeAttacker.state.owner = 1;
+    outOfRangeAttacker.enemy.active = false;
+    f.selfHealth.latestDamage = {
+      damageInitiator: outOfRangeAttacker.enemy,
+      simulationTick: f.ticks.currentTick,
+      sceneTime: 0
+    };
+
+    f.stepTicks(2);
+    expect(f.controller.blackboard.getCurrentOrder()).toBeUndefined();
+    expect(f.controller.blackboard.anyOrderInQueue()).toBe(false);
+
+    outOfRangeAttacker.enemy.active = true;
     f.selfHealth.latestDamage = {
       damageInitiator: outOfRangeAttacker.enemy,
       simulationTick: f.ticks.currentTick,

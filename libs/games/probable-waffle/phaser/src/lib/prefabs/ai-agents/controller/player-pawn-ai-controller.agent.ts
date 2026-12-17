@@ -51,6 +51,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.orders.OrderExistsInQueue();
   }
 
+  HasCurrentOrder() {
+    return this.orders.HasCurrentOrder();
+  }
+
   AssignNextOrderFromQueue() {
     return this.orders.AssignNextOrderFromQueue();
   }

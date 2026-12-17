@@ -77,7 +77,7 @@ root [ExecuteStationaryOrder] {
         }
         branch [StationaryAttack]
         sequence {
-            condition [TargetOrLocationExists]
+            condition [HasCurrentOrder]
             action [Stop, "Stationary - Unsupported Order"]
         }
     }

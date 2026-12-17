@@ -218,7 +218,10 @@ export class PawnAgentCombat {
       case "retaliation": {
         const healthComponent = getActorComponent(this.gameObject, HealthComponent);
         const attacker = healthComponent?.latestDamage?.damageInitiator;
-        if (!attacker) return State.FAILED;
+        if (!attacker || !attacker.active || attacker === this.gameObject) return State.FAILED;
+        const selfOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+        const attackerOwner = getActorComponent(attacker, OwnerComponent)?.getOwner();
+        if (selfOwner !== undefined && attackerOwner !== undefined && selfOwner === attackerOwner) return State.FAILED;
         const attackerHealth = getActorComponent(attacker, HealthComponent);
         if (attackerHealth && !attackerHealth.alive) return State.FAILED;
         if (!this.canAttackTarget(attacker) || !this.isInAttackRange(attacker)) return State.FAILED;

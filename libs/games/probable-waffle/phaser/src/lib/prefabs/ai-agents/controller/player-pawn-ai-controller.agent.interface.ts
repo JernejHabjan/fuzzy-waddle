@@ -8,6 +8,7 @@ export type { PlayerPawnCooldownType } from "./player-pawn-cooldown-type";
 export interface IPlayerPawnControllerAgent {
   // Player Orders and Status
   OrderExistsInQueue(): boolean;
+  HasCurrentOrder(): boolean;
   AssignNextOrderFromQueue(): State;
   PlayerOrderIs(orderType: string): boolean;
 
