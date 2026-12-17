@@ -48,6 +48,7 @@ describe("AttackComponent stationary projectile firing (#779)", () => {
     const attacker = { scene, active: true } as unknown as Phaser.GameObjects.GameObject;
     const enemy = { scene, active: true } as unknown as Phaser.GameObjects.GameObject;
     const playOrderAnimation = jest.fn();
+    const setDirection = jest.fn();
     const projectileSprite = {
       setPosition: jest.fn(),
       setOrigin: jest.fn(),
@@ -62,7 +63,7 @@ describe("AttackComponent stationary projectile firing (#779)", () => {
       remainingCooldown: 0,
       gameObject: attacker,
       actorTranslateComponent: undefined,
-      animationActorComponent: { playOrderAnimation },
+      animationActorComponent: { playOrderAnimation, setDirection },
       attackDefinition: { attacks: [flowerSpit] },
       projectileImpactTimers: new Set(),
       getAttack: jest.fn(() => flowerSpit),
@@ -81,6 +82,8 @@ describe("AttackComponent stationary projectile firing (#779)", () => {
 
     component.useAttack(enemy);
 
+    expect(setDirection).toHaveBeenCalledWith("east", false);
+    expect(setDirection.mock.invocationCallOrder[0]).toBeLessThan(playOrderAnimation.mock.invocationCallOrder[0]!);
     expect(playOrderAnimation).toHaveBeenCalledWith(OrderType.Attack, { forceRestart: true });
     expect(CancelableSimDelay).toHaveBeenCalledTimes(1);
     expect(CancelableSimDelay).toHaveBeenCalledWith(scene, flowerSpit.delays.fire, expect.any(Function));

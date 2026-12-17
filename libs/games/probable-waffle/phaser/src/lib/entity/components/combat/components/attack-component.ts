@@ -18,6 +18,7 @@ import {
 } from "../../../../data/game-object-helper";
 import { OrderType } from "../../../../ai/order-type";
 import { ActorTranslateComponent } from "../../movement/actor-translate-component";
+import { getGameObjectDirectionBetweenTiles } from "../../../systems/movement.system";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { AudioService } from "../../../../world/services/audio.service";
 import { DepthHelper } from "../../../../world/services/depth.helper";
@@ -390,7 +391,15 @@ export class AttackComponent {
   }
 
   private playSharedAttackLogic(attack: AttackData, enemy: GameObject) {
-    if (this.actorTranslateComponent) this.actorTranslateComponent.turnTowardsGameObject(enemy);
+    if (this.actorTranslateComponent) {
+      this.actorTranslateComponent.turnTowardsGameObject(enemy);
+    } else if (this.animationActorComponent) {
+      const direction = getGameObjectDirectionBetweenTiles(
+        getGameObjectLogicalTransform(this.gameObject) ?? undefined,
+        getGameObjectLogicalTransform(enemy) ?? undefined
+      );
+      if (direction) this.animationActorComponent.setDirection(direction, false);
+    }
     if (this.animationActorComponent)
       this.animationActorComponent.playOrderAnimation(OrderType.Attack, {
         forceRestart: true

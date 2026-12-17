@@ -156,11 +156,11 @@ export class AnimationActorComponent {
     });
   }
 
-  private setDirection(direction: IsoDirection) {
+  setDirection(direction: IsoDirection, restartCurrentAnimation = true) {
     if (this.currentDirection === direction) return;
     this.currentDirection = direction;
     // If there's a current animation playing, update it with the new direction
-    if (this.currentAnimation && this.sprite) {
+    if (restartCurrentAnimation && this.currentAnimation && this.sprite) {
       this.playAnimation(this.currentAnimation, {
         forceRestart: true,
         returnToIdle: this.currentAnimationReturnToIdle
