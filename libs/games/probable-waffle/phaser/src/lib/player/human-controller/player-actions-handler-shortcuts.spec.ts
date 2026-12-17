@@ -152,7 +152,7 @@ it("places one Healing Totem from the closest ready caster", () => {
       [IdComponent, { id }],
       [OwnerComponent, { getOwner: () => 1 }]
     ]);
-    const systems = new Map([[SpellCastingSystem, { canCastSpell: () => ready, isInRange: () => true }]]);
+    const systems = new Map([[SpellCastingSystem, { canCastSpell: () => ready, isValidTarget: () => true }]]);
     return {
       active: true,
       getData: (key: string) => (key === ActorDataKey ? { components, systems } : undefined)
@@ -181,6 +181,34 @@ it("places one Healing Totem from the closest ready caster", () => {
   );
   toTile.mockRestore();
   distance.mockRestore();
+});
+
+it("refreshes the Phase Shift preview while the pointer is stationary", () => {
+  const pointer = { x: 10, y: 20 };
+  const handlePointerMove = jest.fn();
+  const cursor = Object.assign(Object.create(SpellCursor.prototype), {
+    scene: { input: { activePointer: pointer } },
+    spellType: SpellType.BansheeTeleport,
+    handlePointerMove
+  }) as { refreshAdvancedPreview(): void };
+
+  cursor.refreshAdvancedPreview();
+  expect(handlePointerMove).toHaveBeenCalledWith(pointer);
+});
+
+it("blocks spell clicks during a modal while still allowing cursor teardown", () => {
+  const destroy = jest.fn();
+  const cursor = Object.assign(Object.create(SpellCursor.prototype), {
+    spellType: SpellType.BansheeTeleport,
+    externalModalOpen: true,
+    aoeCircle: { destroy }
+  }) as { isCasting: boolean; deactivate(): void; handlePointerDown(pointer: { button: number }): void };
+
+  // Input must return before using the scene or dispatching a command.
+  cursor.handlePointerDown({ button: 0 });
+  cursor.deactivate();
+  expect(cursor.isCasting).toBe(false);
+  expect(destroy).toHaveBeenCalledTimes(1);
 });
 
 describe("standing order keyboard shortcuts", () => {

@@ -66,7 +66,8 @@ export const wendigoDefinition = {
   },
   systems: {
     movement: { enabled: true },
-    action: { enabled: true }
+    action: { enabled: true },
+    spellCasting: { enabled: true }
   }
 } satisfies PrefabDefinition;
 

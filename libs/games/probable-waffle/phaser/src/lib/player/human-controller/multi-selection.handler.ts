@@ -5,6 +5,7 @@ import { type ProbableWaffleSelectionData } from "@fuzzy-waddle/probable-waffle-
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { BuildingCursor } from "./building-cursor";
+import { SpellCursor } from "./spell-cursor";
 import { MinimapSignalController } from "./minimap-signal-controller";
 
 export const MULTI_SELECTING = "multiSelecting";
@@ -78,6 +79,9 @@ export class MultiSelectionHandler {
     const minimapSignalController = getSceneService(this.probableWaffleScene, MinimapSignalController);
     if (minimapSignalController?.isArmed() || (pointer.event.altKey && minimapSignalController?.isAvailable())) return;
 
+    const spellCursor = getSceneService(this.probableWaffleScene, SpellCursor);
+    if (spellCursor?.isCasting || spellCursor?.isPointerConsumed(pointer)) return;
+
     const buildingCursor = getSceneComponent(this.probableWaffleScene, BuildingCursor);
     if (buildingCursor && buildingCursor.placingBuilding) return;
 
@@ -104,6 +108,12 @@ export class MultiSelectionHandler {
 
   private handlePointerUp(pointer: Input.Pointer) {
     if (!this.pointerWithinGame) return;
+    const spellCursor = getSceneService(this.probableWaffleScene, SpellCursor);
+    if (spellCursor?.isCasting || spellCursor?.isPointerConsumed(pointer)) {
+      this.hideSelectionRectangle();
+      this.pointerWithinGame = false;
+      return;
+    }
     const buildingCursor = getSceneComponent(this.probableWaffleScene, BuildingCursor);
     if (buildingCursor && buildingCursor.placingBuilding) return;
 

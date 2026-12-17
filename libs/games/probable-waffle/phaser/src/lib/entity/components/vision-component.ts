@@ -76,13 +76,12 @@ export class VisionComponent {
   }
 
   getClosestVisibleEnemy(): GameObject | null {
-    const visibleEnemies = this.getVisibleEnemies();
-    if (visibleEnemies.length === 0) return null;
-    // find the closest enemy
-    visibleEnemies.sort((a, b) => {
-      return this.compareActorsByDistanceThenStableKey(a, b);
-    });
-    return visibleEnemies[0]!;
+    return this.getVisibleEnemiesByDistance()[0] ?? null;
+  }
+
+  /** Orders the visible candidates deterministically for callers that may skip an ineligible target. */
+  getVisibleEnemiesByDistance(): GameObject[] {
+    return this.getVisibleEnemies().sort((a, b) => this.compareActorsByDistanceThenStableKey(a, b));
   }
 
   getVisibleFriendlies(): GameObject[] {
