@@ -72,7 +72,7 @@ export class AudioActorComponent {
     if (!playedIndexes || playedIndexes.length === 0) return null;
 
     let soundIndex = playedIndexes.pop();
-    if (soundDefinitions.length > 0 && soundIndex === this.lastPlayedSoundIndex[key]) {
+    if (soundDefinitions.length > 1 && soundIndex === this.lastPlayedSoundIndex[key] && playedIndexes.length > 0) {
       soundIndex = playedIndexes.pop();
     }
 
