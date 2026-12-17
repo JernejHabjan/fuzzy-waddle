@@ -78,6 +78,11 @@ export type ProbableWaffleMapData = {
      * {@link ProbableWaffleMapData} and must remain consistent across producers and consumers.
      */
     heightTiles: number;
+    /**
+     * Optional fallback player capacity for maps without authored Spawn prefabs (such as Sandbox).
+     * Maps with spawn points derive capacity from {@link startPositionsOnTile}.length.
+     */
+    maxPlayers?: number;
   };
   /**
    * Optional lighting value carried by {@link ProbableWaffleMapData}. Its declared type is the compatibility
@@ -85,3 +90,11 @@ export type ProbableWaffleMapData = {
    */
   lighting?: ProbableWaffleLightingConfig;
 };
+
+/** Returns the maximum supported player count for a map, falling back to `maxPlayers` when no spawn points exist. */
+export function getMapMaxPlayers(mapInfo: ProbableWaffleMapData["mapInfo"]): number {
+  if (mapInfo.startPositionsOnTile.length > 0) {
+    return mapInfo.startPositionsOnTile.length;
+  }
+  return Math.max(1, mapInfo.maxPlayers ?? 1);
+}

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { GameSetupHelpers, ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { GameSetupHelpers, getMapMaxPlayers, ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getCurrentPlayerNumber, getPlayers } from "../../data/scene-data";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
@@ -210,14 +210,9 @@ export class MinimapSignalController {
   }
 
   private resolvePlayerColor(playerNumber: number): number {
-    const totalPlayers = this.scene.mapInfo?.mapInfo?.startPositionsOnTile?.length ?? 0;
-    if (totalPlayers <= 0) return MinimapSignalController.FALLBACK_SIGNAL_COLOR;
-    const { hue, saturation, lightness } = GameSetupHelpers.getHslColorForPlayer(
-      playerNumber,
-      totalPlayers,
-      this.scene.gameInstanceId
-    );
-    return Phaser.Display.Color.HSLToColor(hue / 360, saturation / 100, lightness / 100).color;
+    const mapInfo = this.scene.mapInfo?.mapInfo;
+    if (!mapInfo) return MinimapSignalController.FALLBACK_SIGNAL_COLOR;
+    return GameSetupHelpers.getHexColorForPlayer(playerNumber, getMapMaxPlayers(mapInfo), this.scene.gameInstanceId);
   }
 
   private renderSignal(tile: Vector2Simple, playerNumber: number): void {
