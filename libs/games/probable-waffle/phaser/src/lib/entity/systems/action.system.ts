@@ -17,6 +17,7 @@ import { OrderType } from "../../ai/order-type";
 import { GathererComponent } from "../components/resource/gatherer-component";
 import { ResourceDrainComponent } from "../components/resource/resource-drain-component";
 import { OwnerComponent } from "../components/owner-component";
+import { getCurrentPlayerNumber } from "../../data/scene-data";
 import { ConstructionSiteComponent } from "../components/construction/construction-site-component";
 import { BuilderComponent } from "../components/construction/builder-component";
 import { ActorTranslateComponent } from "../components/movement/actor-translate-component";
@@ -58,12 +59,12 @@ export class ActionSystem {
   }
 
   private init() {
+    this.audioActorComponent = getActorComponent(this.gameObject, AudioActorComponent);
     if (!environment.production) {
       const aiDebuggingService = getSceneService(this.gameObject.scene, DebuggingService)!;
       this.aiDebuggingSubscription = aiDebuggingService.debugChanged.subscribe((debug) => {
         this.displayDebugInfo = debug;
       });
-      this.audioActorComponent = getActorComponent(this.gameObject, AudioActorComponent);
     }
   }
   private listenToCommandBusEvents() {
@@ -499,6 +500,9 @@ export class ActionSystem {
 
   private playOrderSound(action: OrderData) {
     if (!this.audioActorComponent) return;
+    const owner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    const currentPlayer = getCurrentPlayerNumber(this.gameObject.scene);
+    if (owner === undefined || currentPlayer === undefined || owner !== currentPlayer) return;
     this.audioActorComponent.playOrderSound(action);
   }
 }

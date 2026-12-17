@@ -80,7 +80,9 @@ export class HealthComponent {
     this.healthComponentData = initialData;
 
     this.presentation = new HealthPresentation(
-      this.gameObject, () => this.healthDefinition, () => this.healthComponentData,
+      this.gameObject,
+      () => this.healthDefinition,
+      () => this.healthComponentData,
       (visible) => this.uiComponentsVisibilityChanged.next(visible)
     );
 
@@ -92,15 +94,7 @@ export class HealthComponent {
 
   private reactToDamage(): void {
     if (this.suppressReactions) return;
-    const audio = this.audioActorComponent;
-    if (
-      this.healthDefinition.physicalState === ActorPhysicalType.Structural &&
-      audio?.audioDefinition?.sounds[SoundType.Damage]?.length
-    ) {
-      audio.playSpatialCustomSound(SoundType.Damage);
-    } else {
-      audio?.playCustomSound(SoundType.Damage);
-    }
+    this.audioActorComponent?.playSpatialCustomSound(SoundType.Damage);
     if (this.latestDamage?.damageType !== DamageType.Poison) this.presentation.reactToDamageVisually();
   }
 
@@ -121,10 +115,10 @@ export class HealthComponent {
       this.healthDefinition.maxArmour ?? 0
     );
     this.healthDefinition = { ...this.healthDefinition, maxHealth: maximumHealth, maxArmour: maximumArmour };
-    this.healthComponentData.health = currentHealth === undefined ? maximumHealth :
-      Math.max(0, Math.min(currentHealth, maximumHealth));
-    this.healthComponentData.armour = currentArmour === undefined ? maximumArmour :
-      Math.max(0, Math.min(currentArmour, maximumArmour));
+    this.healthComponentData.health =
+      currentHealth === undefined ? maximumHealth : Math.max(0, Math.min(currentHealth, maximumHealth));
+    this.healthComponentData.armour =
+      currentArmour === undefined ? maximumArmour : Math.max(0, Math.min(currentArmour, maximumArmour));
     this.initialized = true;
     this.presentation.initializeArmorFromData();
     this.animationActorComponent = getActorComponent(this.gameObject, AnimationActorComponent);
@@ -167,9 +161,10 @@ export class HealthComponent {
       simulationTick
     };
 
-    const appliedDamage = this.healthComponentData.armour > 0
-      ? this.setArmorValue(Math.max(this.healthComponentData.armour - damage, 0))
-      : this.setHealthValue(Math.max(this.healthComponentData.health - damage, 0));
+    const appliedDamage =
+      this.healthComponentData.armour > 0
+        ? this.setArmorValue(Math.max(this.healthComponentData.armour - damage, 0))
+        : this.setHealthValue(Math.max(this.healthComponentData.health - damage, 0));
 
     this.gameObject.scene.events.emit(
       ProbableWaffleSceneEventName.ScoreDamage,
@@ -255,7 +250,7 @@ export class HealthComponent {
         randomSound = SharedActorActionsSfxBodyFallSounds[randomSoundIndex]!;
         if (this.audioService)
           this.audioService.playSpatialAudioSprite(this.gameObject, randomSound.key, randomSound.spriteName);
-        if (this.audioActorComponent) this.audioActorComponent.playCustomSound(SoundType.Death);
+        if (this.audioActorComponent) this.audioActorComponent.playSpatialCustomSound(SoundType.Death);
         break;
       case ActorPhysicalType.Structural:
         const configuredSounds = this.audioActorComponent?.audioDefinition?.sounds[SoundType.Death];
@@ -365,7 +360,7 @@ export class HealthComponent {
     this.armorChanged.emit(value);
 
     if (!triggerReactions || this.suppressReactions) return appliedDamage;
-    if (this.audioActorComponent) this.audioActorComponent.playCustomSound(SoundType.Damage);
+    if (this.audioActorComponent) this.audioActorComponent.playSpatialCustomSound(SoundType.Damage);
 
     if (HealthComponent.DEBUG) console.log(`Armor changed from ${previousValue} to ${value}`);
     return appliedDamage;
