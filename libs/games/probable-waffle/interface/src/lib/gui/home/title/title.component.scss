@@ -16,9 +16,9 @@
   box-shadow: 0 24px 40px rgba(0, 0, 0, 0.26);
 }
 
-/* Pixel-art AOTA emblem displayed above the main title. */
+/* Condensed pixel-art AOTA emblem displayed above the main title. */
 .title-logo {
-  width: clamp(11rem, 22vw, 18rem);
+  width: clamp(8rem, 16vw, 13rem);
   margin: 0 auto 1.25rem;
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
   pointer-events: none;

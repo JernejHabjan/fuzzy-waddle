@@ -29,10 +29,13 @@ describe("TitleComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("renders the AOTA logo above the main heading", () => {
+  it("renders the condensed AOTA logo above the main heading", () => {
     const logo = fixture.nativeElement.querySelector("probable-waffle-aota-logo");
+    const canvas = logo?.querySelector("canvas") as HTMLCanvasElement | null;
     const heading = fixture.nativeElement.querySelector("h1.title-main");
     expect(logo).toBeTruthy();
+    expect(canvas?.width).toBe(80);
+    expect(canvas?.height).toBe(32);
     expect(heading?.textContent?.trim()).toBe("Ashes of the Ancients");
   });
 });
