@@ -57,13 +57,6 @@ export const watchTowerDefinition = {
       productionTime: 30000,
       costType: PaymentType.PayImmediately
     },
-    // note - this unit can be walked on and can not contain units
-    // container: {
-    //   capacity: 2
-    // },
-    attack: {
-      attacks: [weaponDefinitions.BowTower]
-    },
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition
