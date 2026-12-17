@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { coreConstructionSiteDefinition } from "../core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTrapSounds } from "../../../../sfx/actor-buildings-sfx";
 
 /**
  * Shared defensive Spike Trap prefab definition buildable by both Tivara and Skaduwee workers.
@@ -43,6 +45,7 @@ export const spikeTrapDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTrapSounds } },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 40,

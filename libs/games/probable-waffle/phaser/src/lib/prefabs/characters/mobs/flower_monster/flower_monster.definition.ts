@@ -6,6 +6,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { coreConstructionSiteDefinition } from "../../../buildings/shared/core-construction-site.definition";
+import { plantMobAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const flowerMonsterDefinition = {
   components: {
@@ -63,11 +64,7 @@ export const flowerMonsterDefinition = {
       ...coreConstructionSiteDefinition
     },
     animatable: { animations: ANIM_FLOWER_MONSTER_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: plantMobAudio
   },
   systems: {
     // movement: { enabled: false }, // not movable

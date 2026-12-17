@@ -5,6 +5,7 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { buildingSelectWallWoodSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const woodenWallDefinition = {
   components: {
@@ -38,7 +39,7 @@ export const woodenWallDefinition = {
       }
     },
     selectable: {},
-    audio: { sounds: { [SoundType.Death]: wallDestroyedSounds } },
+    audio: { sounds: { [SoundType.Select]: buildingSelectWallWoodSounds, [SoundType.Death]: wallDestroyedSounds } },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 200,

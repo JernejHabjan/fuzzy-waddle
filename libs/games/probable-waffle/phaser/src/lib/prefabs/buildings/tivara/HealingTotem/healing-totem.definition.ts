@@ -1,5 +1,7 @@
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTempleSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const healingTotemDefinition = {
   components: {
@@ -31,6 +33,7 @@ export const healingTotemDefinition = {
       maxHealth: 50
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTempleSounds } },
     healing: {
       healPerCooldown: 5,
       cooldown: 2000,

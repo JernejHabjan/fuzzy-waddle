@@ -16,6 +16,8 @@ import { sandWormDefinition } from "../prefabs/characters/mobs/sand_worm/sand_wo
 import { snowWendigoDefinition } from "../prefabs/characters/mobs/snow_wendigo/snow_wendigo.definition";
 import { stoneGolemDefinition } from "../prefabs/characters/mobs/stone_golem/stone_golem.definition";
 import { healingTotemDefinition } from "../prefabs/buildings/tivara/HealingTotem/healing-totem.definition";
+import { pwActorDefinitions } from "../prefabs/definitions/actor-definitions";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
 
 interface AssetPackEntry {
   type?: string;
@@ -167,6 +169,78 @@ describe("Probable Waffle asset metadata references (#778)", () => {
     for (const animKey of [EffectsAnims.ANIM_IMPACT_5, EffectsAnims.ANIM_IMPACT_10, EffectsAnims.ANIM_IMPACT_23]) {
       expect(effectAnims.has(animKey)).toBe(true);
     }
+  });
+
+  it("resolves every configured actor audio sprite and marker across all prefabs (#337)", () => {
+    const emptyAudioActors: string[] = [];
+    const unresolvedRefs: string[] = [];
+
+    for (const [actorName, def] of Object.entries(pwActorDefinitions)) {
+      const sounds = def.components?.audio?.sounds;
+      if (!sounds) continue;
+
+      const entries = Object.entries(sounds);
+      if (entries.length === 0) {
+        emptyAudioActors.push(actorName);
+        continue;
+      }
+
+      for (const [soundType, defs] of entries) {
+        if (!Array.isArray(defs)) {
+          unresolvedRefs.push(`${actorName}.${soundType} -> non-array (${typeof defs})`);
+          continue;
+        }
+        for (const sound of defs) {
+          const sprites = audioSprites.get(sound.key);
+          if (!sprites || !sprites.has(sound.spriteName)) {
+            unresolvedRefs.push(`${actorName}.${soundType} -> ${sound.key}:${sound.spriteName}`);
+          }
+        }
+      }
+    }
+
+    expect(emptyAudioActors).toEqual([]);
+    expect(unresolvedRefs).toEqual([]);
+  });
+
+  it("configures selection SFX for all selectable buildings, siege engines, boats, and mobs (#337)", () => {
+    const excludedNonInteractive = new Set([
+      "TivaraWorker",
+      "SkaduweeWorker",
+      "TunnelTransitGroup",
+      "OrchardTree",
+      "BananaTree",
+      "CoconutTree",
+      "LemonTree",
+      "PlumTree",
+      "RedAppleTree",
+      "CropsBeans",
+      "CropsCabbage",
+      "CropsCucumbers",
+      "CropsGrapes",
+      "CropsLettuce",
+      "CropsPeppers",
+      "CropsPineapple",
+      "CropsPumpkin",
+      "CropsSunflowers",
+      "CropsWheat",
+      "CropsZucchini",
+      "GroundBoletus",
+      "GroundCarrot",
+      "GroundChampignons",
+      "GroundTurnip"
+    ]);
+    const missingSelect: string[] = [];
+
+    for (const [actorName, def] of Object.entries(pwActorDefinitions)) {
+      if (!def.components?.selectable || excludedNonInteractive.has(actorName)) continue;
+      const selectSounds = def.components?.audio?.sounds?.[SoundType.Select];
+      if (!selectSounds || selectSounds.length === 0) {
+        missingSelect.push(actorName);
+      }
+    }
+
+    expect(missingSelect).toEqual([]);
   });
 
   it("resolves monster ranged weapon impact animations and SFX sprites in committed assets (#779)", () => {

@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectWallWoodSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const woodenStairsDefinition = {
   components: {
@@ -41,6 +43,7 @@ export const woodenStairsDefinition = {
       enterHeight: 0
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectWallWoodSounds } },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 200,

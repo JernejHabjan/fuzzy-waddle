@@ -8,6 +8,24 @@
         "key": "actors animals"
       },
       {
+        "jsonURL": "assets/probable-waffle/sfx/actors/buildings.json",
+        "audioURL": ["assets/probable-waffle/sfx/actors/buildings.mp3"],
+        "type": "audioSprite",
+        "key": "actors buildings"
+      },
+      {
+        "jsonURL": "assets/probable-waffle/sfx/actors/boats.json",
+        "audioURL": ["assets/probable-waffle/sfx/actors/boats.mp3"],
+        "type": "audioSprite",
+        "key": "actors boats"
+      },
+      {
+        "jsonURL": "assets/probable-waffle/sfx/actors/mobs.json",
+        "audioURL": ["assets/probable-waffle/sfx/actors/mobs.mp3"],
+        "type": "audioSprite",
+        "key": "actors mobs"
+      },
+      {
         "jsonURL": "assets/probable-waffle/sfx/actors/foliage.json",
         "audioURL": ["assets/probable-waffle/sfx/actors/foliage.mp3"],
         "type": "audioSprite",

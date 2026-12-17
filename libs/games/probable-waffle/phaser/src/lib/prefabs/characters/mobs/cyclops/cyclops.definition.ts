@@ -5,6 +5,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_CYCLOPS_DEFINITION } from "./cyclops_anim";
+import { bruteMobAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const cyclopsDefinition = {
   components: {
@@ -63,11 +64,7 @@ export const cyclopsDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_CYCLOPS_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: bruteMobAudio
   },
   systems: {
     movement: { enabled: true },

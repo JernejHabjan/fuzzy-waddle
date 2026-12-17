@@ -2,6 +2,8 @@ import { ANIM_WOLF_DEFINITION } from "./anims-wolf";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../entity/components/combat/weapon-definitions";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { wolfSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const wolfDefinition = {
   components: {
@@ -38,11 +40,7 @@ export const wolfDefinition = {
     translatable: {
       tileMoveDuration: 300
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: wolfSelectionSounds } },
     animatable: { animations: ANIM_WOLF_DEFINITION },
     attack: {
       attacks: [weaponDefinitions.WolfBite]

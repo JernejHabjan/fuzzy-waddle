@@ -6,6 +6,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
+import { spiritAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const medusaDefinition = {
   components: {
@@ -69,11 +70,7 @@ export const medusaDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_MEDUSA_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: spiritAudio
   },
   systems: {
     movement: { enabled: true },

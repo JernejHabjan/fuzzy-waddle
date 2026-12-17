@@ -1,5 +1,6 @@
 import { ANIM_SMALL_WATER_SLIME_DEFINITION } from "./anims-small_water_slime";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { waterSlimeAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const smallWaterSlimeDefinition = {
   components: {
@@ -14,11 +15,7 @@ export const smallWaterSlimeDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: waterSlimeAudio,
     animatable: { animations: ANIM_SMALL_WATER_SLIME_DEFINITION }
   },
   systems: {

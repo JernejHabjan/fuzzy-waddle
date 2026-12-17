@@ -1,5 +1,7 @@
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTunnelSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const badgerTunnelHoleDefinition = {
   components: {
@@ -50,6 +52,7 @@ export const badgerTunnelHoleDefinition = {
     tunnelHole: {
       transitTileDurationMs: 1040
     },
-    selectable: {}
+    selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTunnelSounds } }
   }
 } satisfies PrefabDefinition;

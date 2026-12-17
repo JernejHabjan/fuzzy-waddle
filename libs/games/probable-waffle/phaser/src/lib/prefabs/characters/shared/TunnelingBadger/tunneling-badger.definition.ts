@@ -5,6 +5,10 @@ import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compone
 import { ANIM_BADGER_DEFINITION } from "../../../animals/badger/anims-badger";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { badgerSelectionSounds } from "../../../../sfx/actor-animals-sfx";
+import { SharedActorActionsSfxDigTunnelSounds } from "../../../../sfx/shared-actor-actions-sfx";
+import { bruteMobAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const tunnelingBadgerDefinition = {
   components: {
@@ -75,7 +79,12 @@ export const tunnelingBadgerDefinition = {
       type: AiType.Character
     },
     audio: {
-      sounds: {}
+      sounds: {
+        [SoundType.Select]: badgerSelectionSounds,
+        [SoundType.Move]: SharedActorActionsSfxDigTunnelSounds,
+        [SoundType.Damage]: bruteMobAudio.sounds[SoundType.Damage]!,
+        [SoundType.Death]: bruteMobAudio.sounds[SoundType.Death]!
+      }
     },
     animatable: { animations: ANIM_BADGER_DEFINITION }
   },

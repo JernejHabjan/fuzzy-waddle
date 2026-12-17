@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectWallWoodSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const drawbridgeDefinition = {
   components: {
@@ -41,6 +43,7 @@ export const drawbridgeDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectWallWoodSounds } },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 400,

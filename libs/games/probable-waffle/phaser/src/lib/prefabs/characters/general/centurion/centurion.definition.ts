@@ -5,6 +5,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_CENTURION_DEFINITION } from "./centurion_anim";
+import { warriorUnitAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const centurionDefinition = {
   components: {
@@ -63,11 +64,7 @@ export const centurionDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_CENTURION_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: warriorUnitAudio
   },
   systems: {
     movement: { enabled: true },

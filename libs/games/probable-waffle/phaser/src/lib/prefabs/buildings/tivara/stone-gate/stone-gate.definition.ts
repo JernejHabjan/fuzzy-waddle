@@ -5,6 +5,7 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { buildingSelectWallStoneSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const stoneGateDefinition = {
   components: {
@@ -42,7 +43,13 @@ export const stoneGateDefinition = {
       }
     },
     selectable: {},
-    audio: { sounds: { [SoundType.Damage]: gateSplinterSounds, [SoundType.Death]: gateDestroyedSounds } },
+    audio: {
+      sounds: {
+        [SoundType.Select]: buildingSelectWallStoneSounds,
+        [SoundType.Damage]: gateSplinterSounds,
+        [SoundType.Death]: gateDestroyedSounds
+      }
+    },
     health: {
       physicalState: ActorPhysicalType.Structural,
       maxHealth: 900,

@@ -7,6 +7,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectOwlerySounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const owleryDefinition = {
   components: {
@@ -71,6 +73,7 @@ export const owleryDefinition = {
       capacityPerQueue: 5
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectOwlerySounds } },
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition,

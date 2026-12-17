@@ -1,5 +1,7 @@
 import { ANIM_PIGLET_DEFINITION } from "./anims-piglet";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { pigletSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const pigletDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const pigletDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: pigletSelectionSounds } },
     animatable: { animations: ANIM_PIGLET_DEFINITION }
   },
   systems: {
