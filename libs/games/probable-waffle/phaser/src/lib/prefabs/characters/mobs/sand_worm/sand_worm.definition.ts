@@ -40,8 +40,7 @@ export const sandWormDefinition = {
     },
     health: {
       physicalState: ActorPhysicalType.Biological,
-      maxHealth: 800,
-      healthDisplayBehavior: "onDamage"
+      maxHealth: 800
     },
     attack: {
       attacks: [weaponDefinitions.SandWormBite, weaponDefinitions.SandWormShootAcid]

@@ -409,7 +409,6 @@ export class AttackComponent {
   private spawnProjectileAndFire(attack: AttackData, enemy: GameObject) {
     const projectile = attack.projectile;
     if (!projectile) return;
-    if (!this.actorTranslateComponent) return;
     const attackerLogical = getGameObjectLogicalTransform(this.gameObject);
     const enemyLogical = getGameObjectLogicalTransform(enemy);
     if (!attackerLogical || !enemyLogical) return;

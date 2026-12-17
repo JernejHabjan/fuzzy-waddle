@@ -137,10 +137,12 @@ describe("Stationary monster AI mode (#779)", () => {
     jest.clearAllMocks();
   });
 
-  it("wires FlowerMonster, SandWorm, and WatchTower to AiType.Stationary without a movement system", () => {
+  it("wires FlowerMonster and SandWorm to AiType.Stationary with always-visible health and removes AI from WatchTower", () => {
     expect(flowerMonsterDefinition.components.aiControlled.type).toBe(AiType.Stationary);
     expect(sandWormDefinition.components.aiControlled.type).toBe(AiType.Stationary);
-    expect(watchTowerDefinition.components.aiControlled.type).toBe(AiType.Stationary);
+    expect("aiControlled" in watchTowerDefinition.components).toBe(false);
+    expect("healthDisplayBehavior" in flowerMonsterDefinition.components.health).toBe(false);
+    expect("healthDisplayBehavior" in sandWormDefinition.components.health).toBe(false);
     expect("movement" in flowerMonsterDefinition.systems).toBe(false);
     expect("movement" in sandWormDefinition.systems).toBe(false);
     expect("movement" in watchTowerDefinition.systems).toBe(false);
