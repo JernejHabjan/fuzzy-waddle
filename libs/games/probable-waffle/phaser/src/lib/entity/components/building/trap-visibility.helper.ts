@@ -4,7 +4,6 @@ import type { TrapState } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../../data/actor-component";
 import { arePlayersAllied } from "../../../data/player-relation";
 import { OwnerComponent } from "../owner-component";
-import { TunnelTransitGroupComponent } from "./tunnel-transit-group-component";
 
 /** Scene event emitted whenever a trap's visibility or concealment state changes. */
 export const TRAP_VISIBILITY_CHANGED_EVENT = "trap-visibility-changed";
@@ -21,12 +20,29 @@ export interface ConcealableTrapComponent {
 }
 
 const concealableTrapComponentTypes = new Set<new (...args: any[]) => ConcealableTrapComponent>();
+const enemyConcealedComponentTypes = new Set<new (...args: any[]) => unknown>();
 
 /**
  * Registers a trap component constructor for cross-system concealment queries.
  */
 export function registerConcealableTrapComponent(ctor: new (...args: any[]) => ConcealableTrapComponent): void {
   concealableTrapComponentTypes.add(ctor);
+}
+
+/**
+ * Registers a non-trap component constructor whose actors are concealed and
+ * untargetable to non-allied players (e.g. underground tunnel transit groups)
+ * without introducing circular module dependencies.
+ */
+export function registerEnemyConcealedComponent(ctor: new (...args: any[]) => unknown): void {
+  enemyConcealedComponentTypes.add(ctor);
+}
+
+function hasEnemyConcealedComponent(actor: Phaser.GameObjects.GameObject): boolean {
+  for (const ctor of enemyConcealedComponentTypes) {
+    if (getActorComponent(actor, ctor)) return true;
+  }
+  return false;
 }
 
 /**
@@ -72,7 +88,7 @@ export function isActorConcealedFromPlayer(
     return true;
   }
   if (viewerPlayerNumber === undefined) return false;
-  if (getActorComponent(actor, TunnelTransitGroupComponent)) {
+  if (hasEnemyConcealedComponent(actor)) {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
     return owner !== undefined && !arePlayersAllied(actor.scene, viewerPlayerNumber, owner);
   }
@@ -97,7 +113,7 @@ export function isActorUntargetableByEnemy(
     return true;
   }
   if (viewerPlayerNumber === undefined) return false;
-  if (getActorComponent(actor, TunnelTransitGroupComponent)) {
+  if (hasEnemyConcealedComponent(actor)) {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
     return owner !== undefined && !arePlayersAllied(actor.scene, viewerPlayerNumber, owner);
   }
