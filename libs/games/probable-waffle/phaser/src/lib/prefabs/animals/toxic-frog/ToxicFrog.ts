@@ -33,6 +33,7 @@ export default class ToxicFrog extends Phaser.GameObjects.Sprite {
   ) => void;
 
   private init() {
+    if (!this.active || !this.scene) return;
     this.assignType();
     this.bindClickEvent();
     this.playAnimation("idle");
@@ -66,19 +67,25 @@ export default class ToxicFrog extends Phaser.GameObjects.Sprite {
   }
 
   private playTongueCatchAnimation(onStrike: () => void, onComplete: () => void) {
-    if (!this.frogType) {
+    if (!this.frogType || !this.active) {
+      onComplete();
+      return;
+    }
+
+    const prefix = ToxicFrogAnimPrefixes[this.frogType];
+    const animKey = `${prefix}_Attack`;
+    if (!this.scene?.anims?.exists(animKey)) {
+      onStrike();
       onComplete();
       return;
     }
 
     this.clearStrikeListener();
     this.currentAction = "attack";
-    const prefix = ToxicFrogAnimPrefixes[this.frogType];
-    const animKey = `${prefix}_Attack`;
 
     let struck = false;
-    this.activeStrikeListener = (_anim, frame) => {
-      if (struck || frame.index < TOXIC_FROG_TONGUE_STRIKE_FRAME) return;
+    this.activeStrikeListener = (anim, frame) => {
+      if (struck || anim.key !== animKey || frame.index < TOXIC_FROG_TONGUE_STRIKE_FRAME) return;
       struck = true;
       this.clearStrikeListener();
       onStrike();

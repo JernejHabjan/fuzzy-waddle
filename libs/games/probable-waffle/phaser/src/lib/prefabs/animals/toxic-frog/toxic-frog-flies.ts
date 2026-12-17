@@ -242,11 +242,16 @@ export class ToxicFrogFliesController {
   }
 
   private respawnFly(fly: AmbientFlyState): void {
+    const { x: hostX, y: hostY } = this.host.getPosition();
     fly.caught = false;
     fly.respawnRemainingMs = 0;
     fly.angle = this.randomRange(0, Math.PI * 2);
     fly.baseRadius = this.randomRange(MIN_ORBIT_RADIUS_PX, MAX_ORBIT_RADIUS_PX);
     fly.orbitRadius = fly.baseRadius;
+    const x = hostX + Math.cos(fly.angle) * fly.orbitRadius;
+    const y = hostY + MOUTH_OFFSET_Y_PX + Math.sin(fly.angle) * (fly.orbitRadius * 0.45);
+    fly.sprite.setPosition(x, y);
+    fly.sprite.setDepth(this.host.getDepth() + 0.1);
     fly.sprite.setVisible(this.host.isVisible());
   }
 

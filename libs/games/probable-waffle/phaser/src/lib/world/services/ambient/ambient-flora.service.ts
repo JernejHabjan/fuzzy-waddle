@@ -7,6 +7,7 @@ import type { FogTilesVisibilityChangedEvent } from "../../tilemap/fog-of-war/fo
 import { IsoHelper } from "../../tilemap/iso-helper";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 import { NavigationService } from "../navigation.service";
+import { TerrainType } from "../navigation-terrain-type";
 import { getSceneComponent, getSceneService } from "../scene-component-helpers";
 import { TERRAIN_TILES_CHANGED_EVENT, type TerrainTilesChangedPayload } from "../territory/territory-events";
 import { resolveTerritoryGroundLayer } from "../territory/territory-tile-resolver";
@@ -94,9 +95,9 @@ export class AmbientFloraService {
     this.initSubscription = undefined;
     this.fogSubscription?.unsubscribe();
     this.fogSubscription = undefined;
-    this.scene.events.off(TERRAIN_TILES_CHANGED_EVENT, this.onTerrainTilesChanged);
-    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.onUpdate);
-    this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown);
+    this.scene?.events?.off(TERRAIN_TILES_CHANGED_EVENT, this.onTerrainTilesChanged);
+    this.scene?.events?.off(Phaser.Scenes.Events.UPDATE, this.onUpdate);
+    this.scene?.events?.off(Phaser.Scenes.Events.SHUTDOWN, this.onShutdown);
     for (const record of this.records.values()) {
       for (const sprite of record.sprites) {
         sprite.image.destroy();
@@ -140,7 +141,7 @@ export class AmbientFloraService {
         const eligible = isTileEligibleForAmbientFlowers(tile, biome, navigable);
 
         // Track tiles that are currently grass or could revert to grass once territory/buildings clear.
-        const isPotentiallyGrass = eligible || biome !== null || tile?.properties?.terrainType === "grass";
+        const isPotentiallyGrass = eligible || biome !== null || tile?.properties?.terrainType === TerrainType.Grass;
         if (!isPotentiallyGrass) continue;
 
         const explored = !fog || fog.getTileVisibility(x, y) !== "unexplored";
