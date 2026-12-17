@@ -1,14 +1,11 @@
 import Phaser from "phaser";
 import { VolumeSettings } from "../../core/volumeSettings";
-import {
-  getGameObjectRenderedTransform,
-  isGameObjectActiveInActiveScene,
-  onSceneInitialized
-} from "../../data/game-object-helper";
+import { onSceneInitialized } from "../../data/game-object-helper";
 import { getSceneExternalComponent } from "./scene-component-helpers";
 import { GameOptionsService } from "../../core/game-options.service";
 import { filter, Subscription } from "rxjs";
 import type { AdditionalAudioConfig } from "./additionalAudioConfig";
+import { SpatialAudioTracker } from "./spatial-audio-tracker";
 
 export class AudioService {
   private readonly playAudioAlsoOnBlur = true;
@@ -20,8 +17,12 @@ export class AudioService {
   private currentTrackIndex = 0;
   private volumeChangedSubscription?: Subscription;
   private destroyed = false;
+  private readonly spatialTracker: SpatialAudioTracker;
 
   constructor(private readonly scene: Phaser.Scene) {
+    this.spatialTracker = new SpatialAudioTracker(scene, (volumePercentage) =>
+      this.normalizeSfxVolume(volumePercentage)
+    );
     onSceneInitialized(this.scene, this.init, this);
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
   }
@@ -40,6 +41,8 @@ export class AudioService {
 
     this.shuffleOstQueue();
     this.scene.sound.pauseOnBlur = !this.playAudioAlsoOnBlur;
+    this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.updateSpatialAudio, this);
+    this.updateSpatialAudio();
 
     this.playMusicByShuffledPlaylist();
   }
@@ -123,37 +126,46 @@ export class AudioService {
     ) => Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null,
     key: string,
     soundConfig?: Phaser.Types.Sound.SoundConfig,
-    additionalConfig?: AdditionalAudioConfig
+    additionalConfig?: AdditionalAudioConfig,
+    useMarkerName = true
   ): Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null {
-    soundConfig = soundConfig ?? {};
-    soundConfig.volume = soundConfig.volume ?? this.sfxVolumeNormalized;
-    additionalConfig = additionalConfig ?? {};
-    additionalConfig.waitIfLockedOrGameLostFocus = additionalConfig.waitIfLockedOrGameLostFocus ?? false;
+    const resolvedSoundConfig: Phaser.Types.Sound.SoundConfig = {
+      ...(soundConfig ?? {}),
+      volume: soundConfig?.volume ?? this.sfxVolumeNormalized
+    };
+    const resolvedAdditionalConfig: AdditionalAudioConfig = {
+      ...(additionalConfig ?? {}),
+      waitIfLockedOrGameLostFocus: additionalConfig?.waitIfLockedOrGameLostFocus ?? false
+    };
 
     const play = (): Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null => {
-      const sound = addOrPlayFn(soundConfig);
+      const sound = addOrPlayFn(resolvedSoundConfig);
       if (!sound) {
         const soundManger = this.scene.sound;
         soundManger.get(key).once(Phaser.Sound.Events.COMPLETE, () => {
-          additionalConfig?.onComplete?.();
+          resolvedAdditionalConfig.onComplete?.();
         });
         return null;
       } else {
-        // Phaser takes audio-sprite looping from the marker unless play receives an override.
-        if (soundConfig.loop === true) {
-          sound.play(key, { loop: true });
+        if (useMarkerName) {
+          // Phaser takes audio-sprite looping from the marker unless play receives an override.
+          if (resolvedSoundConfig.loop === true) {
+            sound.play(key, { loop: true });
+          } else {
+            sound.play(key);
+          }
         } else {
-          sound.play(key);
+          sound.play();
         }
         sound.once(Phaser.Sound.Events.COMPLETE, () => {
-          additionalConfig?.onComplete?.();
+          resolvedAdditionalConfig.onComplete?.();
           sound.destroy();
         });
         return sound;
       }
     };
 
-    return this.playWithConfig(play, additionalConfig);
+    return this.playWithConfig(play, resolvedAdditionalConfig);
   }
 
   private playWithConfig(
@@ -184,6 +196,11 @@ export class AudioService {
     return (volumePercentage * this.sfxVolumeNormalized) / 100;
   }
 
+  private updateSpatialAudio(): void {
+    if (this.destroyed) return;
+    this.spatialTracker.update();
+  }
+
   playSpatialAudioSprite(
     gameObject: Phaser.GameObjects.GameObject,
     key: string,
@@ -192,7 +209,11 @@ export class AudioService {
     additionalConfig?: AdditionalAudioConfig
   ) {
     const adjustedSoundConfig = this.getSpatialSfxConfig(gameObject, soundConfig);
-    return this.playAudioSprite(key, spriteName, adjustedSoundConfig, additionalConfig);
+    if (!adjustedSoundConfig) return null;
+    if (this.spatialTracker.shouldCullPlayback(gameObject, adjustedSoundConfig)) return null;
+    const sound = this.playAudioSprite(key, spriteName, adjustedSoundConfig, additionalConfig);
+    this.spatialTracker.track(sound, gameObject, soundConfig?.volume);
+    return sound;
   }
 
   playSpatialAudio(
@@ -202,6 +223,20 @@ export class AudioService {
     additionalConfig?: AdditionalAudioConfig
   ) {
     const adjustedSoundConfig = this.getSpatialSfxConfig(gameObject, soundConfig);
+    if (!adjustedSoundConfig) return null;
+    if (this.spatialTracker.shouldCullPlayback(gameObject, adjustedSoundConfig)) return null;
+    const soundManager = this.scene.sound as Partial<Phaser.Sound.BaseSoundManager>;
+    if (typeof soundManager.add === "function") {
+      const sound = this.playSound(
+        (config: Phaser.Types.Sound.SoundConfig) => this.scene.sound.add(key, config),
+        key,
+        adjustedSoundConfig,
+        additionalConfig,
+        false
+      );
+      this.spatialTracker.track(sound, gameObject, soundConfig?.volume);
+      return sound;
+    }
     return this.playAudio(key, adjustedSoundConfig, additionalConfig);
   }
 
@@ -209,70 +244,7 @@ export class AudioService {
     gameObject: Phaser.GameObjects.GameObject,
     soundConfig?: Phaser.Types.Sound.SoundConfig
   ): Phaser.Types.Sound.SoundConfig | undefined {
-    const transform = getGameObjectRenderedTransform(gameObject);
-    if (!transform) return undefined;
-    if (!isGameObjectActiveInActiveScene(gameObject)) return undefined;
-    const camera = gameObject.scene.cameras.main;
-    const { x: camX, y: camY } = camera.midPoint;
-    const cameraZoom = camera.zoom;
-
-    // Adjust volume based on the zoom level
-    const minZoom = 0.5;
-    const maxZoom = 8;
-    const minVolume = 30;
-    let volume: number;
-
-    if (cameraZoom <= minZoom) {
-      volume = minVolume;
-    } else if (cameraZoom >= maxZoom) {
-      volume = 100;
-    } else {
-      volume = minVolume + ((cameraZoom - minZoom) / (maxZoom - minZoom)) * 100;
-    }
-
-    // Apply any override in soundConfig
-    if (soundConfig?.volume !== undefined) {
-      volume = (soundConfig.volume * volume) / 100;
-    }
-
-    const volumeNormalized = this.normalizeSfxVolume(volume);
-
-    // Compute source position relative to the camera center
-    const offsetX = transform.x - camX;
-    const offsetY = transform.y - camY;
-    const offsetZ = 0; // does not affect in RTS top-down view
-
-    // Shrink audible range as you zoom in:
-    // World-space viewport size = camera.width / camera.zoom
-    // Use whichever dimension is larger for maxDistance
-    const viewWidthWorld = camera.width / cameraZoom;
-    const viewHeightWorld = camera.height / cameraZoom;
-    const maxAudible = Math.max(viewWidthWorld, viewHeightWorld);
-
-    return {
-      volume: volumeNormalized,
-      source: {
-        x: offsetX,
-        y: offsetY,
-        z: offsetZ,
-        orientationX: 0,
-        orientationY: 0,
-        orientationZ: -1,
-        refDistance: 50,
-        rolloffFactor: 1,
-        // audible out to the current viewport size
-        maxDistance: maxAudible,
-        panningModel: "HRTF",
-        distanceModel: "linear",
-        coneOuterGain: 0.3
-      },
-      mute: soundConfig?.mute ?? false,
-      loop: soundConfig?.loop ?? false,
-      delay: soundConfig?.delay ?? 0,
-      detune: soundConfig?.detune ?? 0,
-      seek: soundConfig?.seek ?? 0,
-      rate: soundConfig?.rate ?? 1
-    } satisfies Phaser.Types.Sound.SoundConfig;
+    return this.spatialTracker.buildSpatialConfig(gameObject, soundConfig);
   }
 
   stopSound(key: string) {
@@ -285,6 +257,7 @@ export class AudioService {
    * @param duration Duration of fade in milliseconds
    */
   fadeOut(sound: Phaser.Sound.BaseSound, duration: number = 1000): void {
+    this.spatialTracker.untrack(sound);
     this.scene.tweens.add({
       targets: sound,
       volume: 0,
@@ -300,16 +273,20 @@ export class AudioService {
     const soundManager = this.scene.sound;
     const sounds = (soundManager as any).sounds as Phaser.Sound.HTML5AudioSound[] | Phaser.Sound.WebAudioSound[];
     for (const sound of sounds) {
-      if (!sound.isPlaying) return;
+      if (!sound.isPlaying) continue;
+      if (this.spatialTracker.applyVolumeChangeToTracked(sound)) continue;
       const isMusic = this.ost.includes(sound.key);
       const newVolume = isMusic ? this.musicVolumeNormalized : this.sfxVolumeNormalized;
       sound.setVolume(newVolume);
     }
+    this.spatialTracker.markVolumeChanged();
     console.log("Volume updated. Music:", this.musicVolumeNormalized, "SFX:", this.sfxVolumeNormalized);
   }
 
   private destroy() {
     this.destroyed = true;
+    this.scene.events.off?.(Phaser.Scenes.Events.POST_UPDATE, this.updateSpatialAudio, this);
+    this.spatialTracker.clear();
     this.volumeChangedSubscription?.unsubscribe();
     this.volumeChangedSubscription = undefined;
     const soundManager = this.scene.sound;

@@ -105,7 +105,7 @@ export class HealingComponent {
     const soundDefinitions = SharedActorActionsSfxHealSounds;
     // can be random as it doesn't need to be deterministic
     const soundDefinition = soundDefinitions[Math.floor(Math.random() * soundDefinitions.length)]!;
-    this.audioService?.playAudioSprite(soundDefinition.key, soundDefinition.spriteName);
+    this.audioService?.playSpatialAudioSprite(this.gameObject, soundDefinition.key, soundDefinition.spriteName);
   }
 
   getHealRange() {

@@ -274,7 +274,7 @@ describe("health facade and presentation", () => {
     const sound = jest.fn(),
       effect = { setDepth: jest.fn(), setScale: jest.fn(), setTint: jest.fn() };
     jest.mocked(getActorComponent).mockImplementation((_actor, token) => {
-      if (token === AudioActorComponent) return { playCustomSound: sound } as never;
+      if (token === AudioActorComponent) return { playSpatialCustomSound: sound } as never;
       if (token === ActorTranslateComponent) return { renderedTransform: { x: 12, y: 34 } } as never;
       if (token === VisionComponent) return { visibilityByCurrentPlayer: true } as never;
       return undefined;
@@ -285,6 +285,7 @@ describe("health facade and presentation", () => {
     ready(f);
     f.health.takeDamage(5, DamageType.Physical);
     expect(f.health.getData()).toEqual({ health: 100, armour: 0 });
+    expect(sound).toHaveBeenCalledWith(SoundType.Damage);
     expect(EffectsAnims.createAndPlayBloodAnimation).not.toHaveBeenCalled();
     f.health.takeDamage(5, DamageType.Poison);
     expect(EffectsAnims.createAndPlayBloodAnimation).not.toHaveBeenCalled();
@@ -304,6 +305,19 @@ describe("health facade and presentation", () => {
     expect(f.actor.clearTint).toHaveBeenCalled();
   });
 
+  it("plays spatial death voice sounds for biological actors", () => {
+    const playSpatialCustomSound = jest.fn();
+    jest
+      .mocked(getActorComponent)
+      .mockImplementation((_actor, token) =>
+        token === AudioActorComponent ? ({ playSpatialCustomSound } as never) : undefined
+      );
+    const f = fixture({ maxHealth: 100, physicalState: ActorPhysicalType.Biological });
+    ready(f);
+    f.health.killActor();
+    expect(playSpatialCustomSound).toHaveBeenCalledWith(SoundType.Death);
+  });
+
   it("uses configured spatial damage and destruction sounds for structural actors", () => {
     const playSpatialCustomSound = jest.fn();
     const playSpatialAudioSprite = jest.fn();
@@ -314,16 +328,14 @@ describe("health facade and presentation", () => {
       .mockImplementation((_scene, token) =>
         token === AudioService ? ({ playSpatialAudioSprite } as never) : undefined
       );
-    jest
-      .mocked(getActorComponent)
-      .mockImplementation((_actor, token) =>
-        token === AudioActorComponent
-          ? ({
-              playSpatialCustomSound,
-              audioDefinition: { sounds: { [SoundType.Damage]: [damage], [SoundType.Death]: [death] } }
-            } as never)
-          : undefined
-      );
+    jest.mocked(getActorComponent).mockImplementation((_actor, token) =>
+      token === AudioActorComponent
+        ? ({
+            playSpatialCustomSound,
+            audioDefinition: { sounds: { [SoundType.Damage]: [damage], [SoundType.Death]: [death] } }
+          } as never)
+        : undefined
+    );
     const f = fixture({ maxHealth: 100, physicalState: ActorPhysicalType.Structural });
     ready(f);
     f.health.takeDamage(1, DamageType.Physical);
