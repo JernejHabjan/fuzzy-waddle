@@ -136,11 +136,11 @@ export class ResourceSourceComponent {
         break;
       case ResourceType.Stone:
         texture = "outside";
-        frame = "nature/resources/stone_pile_depleted_1.png"; // todo - zip to spritesheet
+        frame = "nature/resources/stone_pile_depleted_1.png";
         break;
       case ResourceType.Minerals:
         texture = "outside";
-        frame = "nature/resources/minerals_pile_depleted_1.png"; // todo - zip to spritesheet
+        frame = "nature/resources/minerals_pile_depleted_1.png";
         break;
       case ResourceType.Food:
         // No depleted image for crops – they simply disappear when harvested

@@ -33,8 +33,8 @@ export const flowerMonsterDefinition = {
       description:
         "A rooted carnivorous plant that crushes nearby enemies and spits poisonous seeds at distant targets.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_flower_monster",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
