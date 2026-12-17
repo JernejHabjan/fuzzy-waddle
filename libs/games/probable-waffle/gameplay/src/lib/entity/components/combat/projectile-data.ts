@@ -15,6 +15,8 @@ export interface ProjectileData {
     anims: string[];
     tint?: number;
   };
+  /** Optional normalized vertical spawn height (0 = bottom of attacker bounds, 1 = top of attacker bounds). */
+  spawnHeightRatio?: number;
   // Defines how projectile spawns and moves
   spawnBehavior?: {
     // 'launch' = normal projectile from caster to target

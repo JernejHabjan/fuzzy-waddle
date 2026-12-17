@@ -18,6 +18,7 @@ import {
 } from "../../../../data/game-object-helper";
 import { OrderType } from "../../../../ai/order-type";
 import { ActorTranslateComponent } from "../../movement/actor-translate-component";
+import { getGameObjectDirectionBetweenTiles } from "../../../systems/movement.system";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { AudioService } from "../../../../world/services/audio.service";
 import { DepthHelper } from "../../../../world/services/depth.helper";
@@ -34,6 +35,7 @@ import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { CancelableSimDelay } from "../../../../world/services/simulation-time";
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { PhaserProjectileFactory } from "../../../../combat/phaser-projectile-factory";
+import type { PhaserProjectileGameObject } from "../../../../combat/phaser-projectile-game-object";
 import { applyCampaignProgressionModifiers } from "../../../../campaign/campaign-progression-modifier";
 import {
   ProjectileFiredSceneEvent,
@@ -58,7 +60,7 @@ export class AttackComponent {
   private cooldownTickSub?: Subscription;
   private simulationTickService?: SimulationTickService;
   private cooldownStartedTick: number | null = null;
-  private projectileSprite?: Phaser.GameObjects.Image;
+  private projectileSprite?: PhaserProjectileGameObject;
   private readonly projectileImpactTimers = new Set<CancelableSimDelay>();
   // track delayed fire so we can cancel before projectile spawns
   private fireTimer?: CancelableSimDelay;
@@ -389,7 +391,15 @@ export class AttackComponent {
   }
 
   private playSharedAttackLogic(attack: AttackData, enemy: GameObject) {
-    if (this.actorTranslateComponent) this.actorTranslateComponent.turnTowardsGameObject(enemy);
+    if (this.actorTranslateComponent) {
+      this.actorTranslateComponent.turnTowardsGameObject(enemy);
+    } else if (this.animationActorComponent) {
+      const direction = getGameObjectDirectionBetweenTiles(
+        getGameObjectLogicalTransform(this.gameObject) ?? undefined,
+        getGameObjectLogicalTransform(enemy) ?? undefined
+      );
+      if (direction) this.animationActorComponent.setDirection(direction, false);
+    }
     if (this.animationActorComponent)
       this.animationActorComponent.playOrderAnimation(OrderType.Attack, {
         forceRestart: true
@@ -399,7 +409,7 @@ export class AttackComponent {
 
   /**
    * Schedules one ranged attack at a simulation-aligned fire boundary, then fans out its
-   * authored salvo from the attacker’s captured logical transform. The callback rechecks
+   * authored salvo from the attackerï¿½s captured logical transform. The callback rechecks
    * scene/activity/health before spawning, so a cancelled order or dead actor cannot
    * materialize a stale projectile after the delay.
    *
@@ -408,7 +418,6 @@ export class AttackComponent {
   private spawnProjectileAndFire(attack: AttackData, enemy: GameObject) {
     const projectile = attack.projectile;
     if (!projectile) return;
-    if (!this.actorTranslateComponent) return;
     const attackerLogical = getGameObjectLogicalTransform(this.gameObject);
     const enemyLogical = getGameObjectLogicalTransform(enemy);
     if (!attackerLogical || !enemyLogical) return;
@@ -429,7 +438,11 @@ export class AttackComponent {
       const targetX = enemyLogical.x;
       const targetY = enemyLogical.y;
       const baseStartX = attackerLogical.x;
-      const baseStartY = attackerLogical.y;
+      const attackerBounds = projectile.spawnHeightRatio !== undefined ? getGameObjectBounds(this.gameObject) : null;
+      const baseStartY =
+        attackerBounds && projectile.spawnHeightRatio !== undefined
+          ? attackerBounds.bottom - attackerBounds.height * projectile.spawnHeightRatio
+          : attackerLogical.y;
 
       const salvoCount = projectile.salvo?.count ?? 1;
       const spreadPx = projectile.salvo?.spreadPx ?? 0;
@@ -475,7 +488,7 @@ export class AttackComponent {
     targetX: number,
     targetY: number,
     track: boolean
-  ): Phaser.GameObjects.Image | undefined {
+  ): PhaserProjectileGameObject | undefined {
     const projectileSprite = PhaserProjectileFactory.create(this.gameObject.scene, projectile.type);
     if (!projectileSprite) {
       console.error("Unknown projectile type", projectile.type);
@@ -543,7 +556,8 @@ export class AttackComponent {
     } else {
       if (!projectile.orientation.randomizeOrientation) {
         const currentAngle = Phaser.Math.Angle.Between(startX, startY, targetX, targetY);
-        projectileSprite.setRotation(currentAngle);
+        const orientationOffset = (projectile.orientation.pointingOrientation * Math.PI) / 180;
+        projectileSprite.setRotation(currentAngle + orientationOffset);
       }
 
       tween = this.gameObject.scene.tweens.add({
@@ -576,7 +590,7 @@ export class AttackComponent {
    * The tween only projects an already-decided attack and its completion path avoids applying a second gameplay result.
    */
   private spawnParabolicTween(
-    projectileSprite: Phaser.GameObjects.Image,
+    projectileSprite: PhaserProjectileGameObject,
     startX: number,
     startY: number,
     targetX: number,
@@ -603,7 +617,8 @@ export class AttackComponent {
         // Rotate to match trajectory tangent
         const dx = targetX - startX;
         const dy = targetY - startY + peakHeight * 4 * (2 * t - 1);
-        projectileSprite.setRotation(Math.atan2(dy, dx));
+        const orientationOffset = (projectile.orientation.pointingOrientation * Math.PI) / 180;
+        projectileSprite.setRotation(Math.atan2(dy, dx) + orientationOffset);
 
         // Cloud trail effect
         if (projectile.trailEffect) {
