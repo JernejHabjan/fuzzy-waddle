@@ -7,6 +7,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_CATAPULT_DEFINITION, ANIM_CATAPULT_DEFINITION_LEVEL_2 } from "./catapult_anims";
+import { siegeSelectSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const catapultDefinition = {
   components: {
@@ -76,7 +77,11 @@ export const catapultDefinition = {
       type: AiType.Character
     },
     audio: {
-      sounds: { [SoundType.Move]: siegeWeaponMoveSounds, [SoundType.Death]: siegeWeaponDestroyedSounds }
+      sounds: {
+        [SoundType.Select]: siegeSelectSounds,
+        [SoundType.Move]: siegeWeaponMoveSounds,
+        [SoundType.Death]: siegeWeaponDestroyedSounds
+      }
     },
     level: { level: 1, maxLevel: 2 },
     animatable: { animations: ANIM_CATAPULT_DEFINITION }

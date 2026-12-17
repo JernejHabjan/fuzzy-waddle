@@ -5,6 +5,7 @@ import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { warriorUnitAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const generalWarriorDefinition = {
   components: {
@@ -62,11 +63,7 @@ export const generalWarriorDefinition = {
     aiControlled: {
       type: AiType.Character
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: warriorUnitAudio,
     animatable: { animations: ANIM_GENERAL_WARRIOR_DEFINITION }
   },
   systems: {

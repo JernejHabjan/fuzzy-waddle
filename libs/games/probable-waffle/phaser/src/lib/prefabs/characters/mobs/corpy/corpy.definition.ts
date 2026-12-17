@@ -5,6 +5,7 @@ import { weaponDefinitions } from "../../../../entity/components/combat/weapon-d
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { corpyAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const corpyDefinition = {
   components: {
@@ -71,11 +72,7 @@ export const corpyDefinition = {
     aiControlled: {
       type: AiType.Character
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: corpyAudio,
     animatable: { animations: ANIM_CORPY_DEFINITION }
   },
   systems: {

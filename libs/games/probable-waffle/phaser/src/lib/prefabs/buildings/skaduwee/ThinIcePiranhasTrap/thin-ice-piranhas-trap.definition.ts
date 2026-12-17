@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTrapSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const THIN_ICE_BROKEN_TILE_LOCAL_ID = 22;
 export const THIN_ICE_BROKEN_TILESET_NAME = "tiles_2";
@@ -57,6 +59,7 @@ export const thinIcePiranhasTrapDefinition = {
       costType: PaymentType.PayImmediately
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTrapSounds } },
     collider: { enabled: false }, // walkable trap surface so enemy ground units step onto it
     constructable: {
       ...coreConstructionSiteDefinition,

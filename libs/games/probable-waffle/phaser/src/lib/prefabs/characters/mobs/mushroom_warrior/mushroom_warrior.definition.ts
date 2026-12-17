@@ -1,5 +1,6 @@
 import { ANIM_MUSHROOM_WARRIOR_DEFINITION } from "./anims-mushroom_warrior";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { plantMobAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const mushroomWarriorDefinition = {
   components: {
@@ -14,11 +15,7 @@ export const mushroomWarriorDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: plantMobAudio,
     animatable: { animations: ANIM_MUSHROOM_WARRIOR_DEFINITION }
   },
   systems: {

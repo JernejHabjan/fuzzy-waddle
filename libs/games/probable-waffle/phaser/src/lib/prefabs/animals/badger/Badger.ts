@@ -16,6 +16,8 @@ import type { AnimationOptions } from "@fuzzy-waddle/probable-waffle-gameplay/en
 import type { PathMoveConfig } from "@fuzzy-waddle/probable-waffle-gameplay/entity/systems/path-move-config";
 import { RandomMovementComponent } from "../../../entity/components/movement/random-movement.component";
 import type { RandomMovementDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/random-movement-definition";
+import { AudioActorComponent } from "../../../entity/components/actor-audio/audio-actor-component";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
 /* END-USER-IMPORTS */
 
 export default class Badger extends Phaser.GameObjects.Sprite {
@@ -37,6 +39,7 @@ export default class Badger extends Phaser.GameObjects.Sprite {
   override name = ObjectNames.Badger;
 
   private animationActorComponent?: AnimationActorComponent;
+  private actorAudioComponent?: AudioActorComponent;
   private actorTranslateComponent?: ActorTranslateComponent;
   private movementSystem?: MovementSystem;
   private tunneling = false;
@@ -44,6 +47,7 @@ export default class Badger extends Phaser.GameObjects.Sprite {
 
   private postSceneCreate() {
     this.animationActorComponent = getActorComponent(this, AnimationActorComponent);
+    this.actorAudioComponent = getActorComponent(this, AudioActorComponent);
     this.actorTranslateComponent = getActorComponent(this, ActorTranslateComponent);
     this.movementSystem = getActorSystem(this, MovementSystem);
 
@@ -78,7 +82,7 @@ export default class Badger extends Phaser.GameObjects.Sprite {
   }
 
   private burrow() {
-    // todo play burrow sound
+    this.actorAudioComponent?.playSpatialCustomSound(SoundType.Select);
     this.animationActorComponent?.playCustomAnimation("burrow", {
       onComplete: async () => await this.tunnel()
     } satisfies AnimationOptions);

@@ -1,5 +1,7 @@
 import { ANIM_TURKEY_DEFINITION } from "./anims-turkey";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { turkeySelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const turkeyDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const turkeyDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: turkeySelectionSounds } },
     animatable: { animations: ANIM_TURKEY_DEFINITION }
   },
   systems: {
