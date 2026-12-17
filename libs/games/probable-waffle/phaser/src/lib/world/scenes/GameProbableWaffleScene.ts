@@ -59,6 +59,7 @@ import { SceneLightingService } from "../services/lighting/scene-lighting.servic
 import { WeatherService } from "../services/weather/weather.service";
 import { TerritoryService } from "../services/territory/territory.service";
 import { TerritoryVisualRenderer } from "../services/territory/territory-visual-renderer";
+import { AmbientFloraService } from "../services/ambient/ambient-flora.service";
 import { MovementOccupancyService } from "../services/movement-occupancy.service";
 import { NavigationDebugService } from "../services/navigation-debug.service";
 import { CampaignMissionDirector } from "../../campaign/campaign-mission-director";
@@ -189,6 +190,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     }
     this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
     this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
+    this.sceneGameData.services.push(new AmbientFloraService(this, this.tilemap));
     this.sceneGameData.services.push(new WeatherService(this));
 
     creator.initInitialActors();
