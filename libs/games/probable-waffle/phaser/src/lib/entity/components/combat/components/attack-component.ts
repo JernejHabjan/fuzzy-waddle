@@ -556,7 +556,8 @@ export class AttackComponent {
     } else {
       if (!projectile.orientation.randomizeOrientation) {
         const currentAngle = Phaser.Math.Angle.Between(startX, startY, targetX, targetY);
-        projectileSprite.setRotation(currentAngle);
+        const orientationOffset = (projectile.orientation.pointingOrientation * Math.PI) / 180;
+        projectileSprite.setRotation(currentAngle + orientationOffset);
       }
 
       tween = this.gameObject.scene.tweens.add({
@@ -616,7 +617,8 @@ export class AttackComponent {
         // Rotate to match trajectory tangent
         const dx = targetX - startX;
         const dy = targetY - startY + peakHeight * 4 * (2 * t - 1);
-        projectileSprite.setRotation(Math.atan2(dy, dx));
+        const orientationOffset = (projectile.orientation.pointingOrientation * Math.PI) / 180;
+        projectileSprite.setRotation(Math.atan2(dy, dx) + orientationOffset);
 
         // Cloud trail effect
         if (projectile.trailEffect) {

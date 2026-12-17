@@ -100,4 +100,58 @@ describe("AttackComponent stationary projectile firing (#779)", () => {
     expect(DepthHelper.setActorDepth).toHaveBeenCalledWith(attacker);
     expect(emit).toHaveBeenCalledWith(ProjectileFiredSceneEvent, { attacker, target: enemy });
   });
+
+  it("applies projectile orientation.pointingOrientation offset when rotating spawned projectiles", () => {
+    const emit = jest.fn();
+    const addExisting = jest.fn();
+    const addTween = jest.fn(() => ({ stop: jest.fn() }));
+    const scene = {
+      events: { emit },
+      add: { existing: addExisting },
+      tweens: { add: addTween },
+      baseGameData: { gameInstance: { gameState: { data: {} } } }
+    };
+    const attacker = { scene, active: true } as unknown as Phaser.GameObjects.GameObject;
+    const enemy = { scene, active: true } as unknown as Phaser.GameObjects.GameObject;
+    const projectileSprite = {
+      setPosition: jest.fn(),
+      setOrigin: jest.fn(),
+      setRotation: jest.fn(),
+      destroy: jest.fn()
+    };
+
+    const bolt = {
+      ...weaponDefinitions[WeaponType.BallistaBolt],
+      projectile: {
+        ...weaponDefinitions[WeaponType.BallistaBolt].projectile,
+        orientation: { randomizeOrientation: false, pointingOrientation: 90 }
+      }
+    };
+    const component = Object.create(AttackComponent.prototype);
+    Object.assign(component, {
+      initialized: true,
+      remainingCooldown: 0,
+      gameObject: attacker,
+      actorTranslateComponent: undefined,
+      animationActorComponent: { playOrderAnimation: jest.fn(), setDirection: jest.fn() },
+      attackDefinition: { attacks: [bolt] },
+      projectileImpactTimers: new Set(),
+      getAttack: jest.fn(() => bolt),
+      playAttackSound: jest.fn()
+    });
+
+    (getActorComponent as jest.Mock).mockImplementation((_go, token) =>
+      token === HealthComponent ? { killed: false } : undefined
+    );
+    (isGameObjectActiveInActiveScene as jest.Mock).mockReturnValue(true);
+    (getGameObjectLogicalTransform as jest.Mock).mockImplementation((go) =>
+      go === attacker ? { x: 100, y: 100, z: 0 } : { x: 300, y: 100, z: 0 }
+    );
+    (PhaserProjectileFactory.create as jest.Mock).mockReturnValue(projectileSprite);
+
+    component.useAttack(enemy);
+    jest.mocked(CancelableSimDelay).mock.calls[0]![2]!();
+
+    expect(projectileSprite.setRotation).toHaveBeenCalledWith(expect.closeTo(Math.PI / 2, 5));
+  });
 });
