@@ -33,8 +33,8 @@ export const medusaDefinition = {
       description:
         "A fearsome serpent queen that overwhelms nearby enemies with venomous snakes and can paralyze a single foe with her petrifying gaze.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_medusa",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

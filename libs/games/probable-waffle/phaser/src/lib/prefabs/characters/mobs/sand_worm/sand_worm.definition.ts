@@ -33,8 +33,8 @@ export const sandWormDefinition = {
       description:
         "A colossal burrowing predator that bites nearby enemies and spits corrosive acid at distant targets.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_sand_work",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

@@ -32,8 +32,8 @@ export const earthGolemDefinition = {
       description:
         "A towering guardian formed from the earth itself, capable of withstanding tremendous punishment while crushing nearby foes.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_golems",
+        frame: "Golem1/Idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

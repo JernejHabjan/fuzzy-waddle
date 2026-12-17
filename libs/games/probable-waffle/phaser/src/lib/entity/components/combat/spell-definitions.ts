@@ -1,4 +1,3 @@
-import { spellIcons } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-icons";
 import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import type { SpellData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-data";
 import { ProjectileType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/projectile-type";
@@ -9,16 +8,31 @@ import { MedusaAnimationTypes } from "../../../prefabs/characters/mobs/medusa/an
 import { WendigoAnimationTypes } from "../../../prefabs/characters/mobs/forest_wendigo/anims-forest_wendigo";
 import { EffectsAnims } from "../../../animations/effects";
 import {
+  SharedActorActionsSfxBansheeScreamSounds,
+  SharedActorActionsSfxBansheeTeleportSounds,
+  SharedActorActionsSfxDigTunnelSounds,
   SharedActorActionsSfxFireSpellSounds,
   SharedActorActionsSfxFrostFireSounds,
   SharedActorActionsSfxFrostImpactSounds,
-  SharedActorActionsSfxHealSounds
+  SharedActorActionsSfxHealSounds,
+  SharedActorActionsSfxMedusaGazeSounds,
+  SharedActorActionsSfxSurstrommingSplatSounds,
+  SharedActorActionsSfxWendigoBranchesSounds,
+  SharedActorActionsSfxWendigoStompSounds
 } from "../../../sfx/shared-actor-actions-sfx";
 
 const frostCastSound = SharedActorActionsSfxFrostFireSounds[0]!;
 const frostImpactSound = SharedActorActionsSfxFrostImpactSounds[0]!;
 const fireCastSound = SharedActorActionsSfxFireSpellSounds[0]!;
 const healSound = SharedActorActionsSfxHealSounds[0]!;
+// TODO(#951) Replace synthesized placeholder spell SFX
+const surstrommingSplatSound = SharedActorActionsSfxSurstrommingSplatSounds[0]!;
+const medusaGazeSound = SharedActorActionsSfxMedusaGazeSounds[0]!;
+const bansheeScreamSound = SharedActorActionsSfxBansheeScreamSounds[0]!;
+const bansheeTeleportSound = SharedActorActionsSfxBansheeTeleportSounds[0]!;
+const wendigoBranchesSound = SharedActorActionsSfxWendigoBranchesSounds[0]!;
+const wendigoStompSound = SharedActorActionsSfxWendigoStompSounds[0]!;
+const digTunnelSound = SharedActorActionsSfxDigTunnelSounds[0]!;
 
 export const spellDefinitions: Record<SpellType, SpellData> = {
   // ========== SNOWSTORM - AOE Freeze + DoT ==========
@@ -48,7 +62,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: frostCastSound, impact: frostImpactSound },
-    icon: spellIcons.snowstorm,
+    icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true,
     requiresResearch: ResearchType.SnowstormSpell
   },
@@ -72,7 +86,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     dotDuration: 2000,
     castAnimation: AnimationType.Cast,
     sounds: { cast: fireCastSound },
-    icon: spellIcons.firestorm,
+    icon: { key: "factions", frame: "spell_icons/firestorm.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: false,
     requiresResearch: ResearchType.FirestormSpell
   },
@@ -97,7 +111,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: frostCastSound, impact: frostImpactSound },
-    icon: spellIcons.frostNova,
+    icon: { key: "factions", frame: "spell_icons/frost_nova.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true,
     requiresResearch: ResearchType.FrostNovaSpell
   },
@@ -127,6 +141,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
       impactAnimation: { anims: [EffectsAnims.ANIM_IMPACT_10], tint: 0x66cc33 }
     },
     castAnimation: AnimationType.Cast,
+    sounds: { impact: surstrommingSplatSound }, // TODO(#951) Replace synthesized placeholder SFX
     icon: { key: "factions", frame: "weapons/sturmstrunfung/sturmstrunfung.png" },
     autocastDefault: false
   },
@@ -142,7 +157,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     tintColor: 0x00ff88,
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound, impact: healSound },
-    icon: spellIcons.healingLight,
+    icon: { key: "factions", frame: "spell_icons/healing_light.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true,
     requiresResearch: ResearchType.HealingLightSpell
   },
@@ -165,7 +180,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     hotDuration: 0,
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound },
-    icon: spellIcons.healingRain,
+    icon: { key: "factions", frame: "spell_icons/healing_rain.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: false,
     requiresResearch: ResearchType.HealingRainSpell
   },
@@ -185,7 +200,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: healSound },
-    icon: spellIcons.healingTotem,
+    icon: { key: "factions", frame: "spell_icons/healing_totem.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: false,
     requiresResearch: ResearchType.HealingTotemSpell
   },
@@ -202,7 +217,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     stunDuration: 30000,
     tintColor: 0x8877ff,
     castAnimation: MedusaAnimationTypes.GazeAttack,
-    icon: spellIcons.gaze,
+    sounds: { cast: medusaGazeSound }, // TODO(#951) Replace synthesized placeholder SFX
+    icon: { key: "factions", frame: "spell_icons/medusa_gaze.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true
   },
 
@@ -218,7 +234,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     stunDuration: 5000,
     tintColor: 0x7799ff,
     castAnimation: BansheeAnimationTypes.Scream,
-    icon: spellIcons.scream,
+    sounds: { cast: bansheeScreamSound }, // TODO(#951) Replace synthesized placeholder SFX
+    icon: { key: "factions", frame: "spell_icons/banshee_scream.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true
   },
   // ========== BANSHEE TELEPORT ==========
@@ -229,7 +246,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     cooldown: 30000,
     targeting: { mode: "teleport", range: 8, arrivalAnimation: BansheeAnimationTypes.Appear },
     castAnimation: BansheeAnimationTypes.Disappear,
-    icon: spellIcons.phaseShift,
+    sounds: { cast: bansheeTeleportSound }, // TODO(#951) Replace synthesized placeholder SFX
+    icon: { key: "factions", frame: "spell_icons/banshee_teleport.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: false,
     requiresResearch: ResearchType.BansheeTeleport
   },
@@ -248,7 +266,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     damageType: DamageType.Physical,
     instantDamage: 20,
     castAnimation: WendigoAnimationTypes.CastBranch,
-    icon: spellIcons.livingBranches,
+    sounds: { cast: wendigoBranchesSound }, // TODO(#951) Replace synthesized placeholder SFX
+    icon: { key: "factions", frame: "spell_icons/wendigo_branches.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true,
     requiresResearch: ResearchType.WendigoBranches
   },
@@ -264,7 +283,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     stunDuration: 5000,
     tintColor: 0xc29966,
     castAnimation: WendigoAnimationTypes.Stomp,
-    icon: spellIcons.stomp,
+    sounds: { cast: wendigoStompSound }, // TODO(#951) Replace synthesized placeholder SFX
+    icon: { key: "factions", frame: "spell_icons/wendigo_stomp.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: true
   },
 
@@ -277,6 +297,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     targeting: { mode: "point", range: 120 },
     tintColor: 0xd99b43,
     castAnimation: "burrow",
+    sounds: { cast: digTunnelSound }, // TODO(#951) Replace synthesized placeholder SFX
     icon: { key: "animals_2", frame: "badger/burrow/se/19.png" },
     autocastDefault: false
   }

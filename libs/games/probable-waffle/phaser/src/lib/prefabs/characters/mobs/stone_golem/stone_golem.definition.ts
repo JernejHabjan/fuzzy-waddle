@@ -31,8 +31,8 @@ export const stoneGolemDefinition = {
       name: "Stone Golem",
       description: "A sturdy construct of enchanted stone that excels at absorbing damage and holding the front line.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_golems",
+        frame: "Golem2/Idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

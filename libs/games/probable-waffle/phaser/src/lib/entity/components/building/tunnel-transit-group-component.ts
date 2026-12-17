@@ -8,6 +8,7 @@ import { OwnerComponent } from "../owner-component";
 import { arePlayersAllied } from "../../../data/player-relation";
 import { getCurrentPlayerNumber } from "../../../data/scene-data";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
+import { registerEnemyConcealedComponent } from "./trap-visibility.helper";
 
 export interface TunnelTransitPendingSurfaceOrder {
   orderType: OrderType;
@@ -85,3 +86,5 @@ export class TunnelTransitGroupComponent {
     visibleObj.setVisible?.(visible);
   }
 }
+
+registerEnemyConcealedComponent(TunnelTransitGroupComponent);

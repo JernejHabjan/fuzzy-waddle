@@ -1,4 +1,3 @@
-import { spellIcons } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-icons";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 
@@ -22,7 +21,8 @@ export const healingTotemDefinition = {
       name: "Healing Totem",
       description: "A mystical totem that heals nearby allies",
       smallImage: {
-        ...spellIcons.healingTotem,
+        key: "factions",
+        frame: "spell_icons/healing_totem.png", // TODO(#951) Replace AI-generated placeholder icon
         origin: { x: 0.5, y: 0.6 }
       }
     },

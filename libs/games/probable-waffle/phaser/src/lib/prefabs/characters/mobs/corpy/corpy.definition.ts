@@ -37,8 +37,8 @@ export const corpyDefinition = {
         "Versatile combat creature"
       ],
       smallImage: {
-        key: "factions",
-        frame: "character_icons/tivara/alchemist.png", // todo
+        key: "animals",
+        frame: "corpy/idle/Corpio_idle_bottom_left1.png",
         origin: { x: 0.5, y: 0.5 }
       }
     },
