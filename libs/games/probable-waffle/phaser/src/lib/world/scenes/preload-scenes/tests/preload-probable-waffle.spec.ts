@@ -9,7 +9,21 @@ import {
   ProbableWafflePlayerType
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ReadyBarrier } from "../../../services/multiplayer/ready-barrier.service";
+import { AotaLogo } from "../../../../prefabs/gui/AotaLogo";
 import PreloadProbableWaffle from "../PreloadProbableWaffle";
+
+const mockAotaLogoInstance = {
+  setOrigin: jest.fn().mockReturnThis(),
+  setDepth: jest.fn().mockReturnThis(),
+  setScale: jest.fn().mockReturnThis(),
+  setPosition: jest.fn().mockReturnThis(),
+  destroy: jest.fn()
+};
+
+jest.mock("../../../../prefabs/gui/AotaLogo", () => ({
+  AOTA_LOGO_ATLAS_KEY: "gui",
+  AotaLogo: jest.fn().mockImplementation(() => mockAotaLogoInstance)
+}));
 
 jest.mock("../campaign-loading-view", () => ({
   CampaignLoadingView: jest.fn().mockImplementation(() => ({
@@ -250,5 +264,29 @@ describe("PreloadProbableWaffle", () => {
 
     expect(scene.scene.start).toHaveBeenCalledWith(mapInfo.loader.mapSceneKey);
     expect(scene.scene.launch).not.toHaveBeenCalled();
+  });
+
+  it("mounts, scales on resize, and destroys the condensed AOTA logo when gui atlas is preloaded", () => {
+    jest.clearAllMocks();
+    const { scene, sceneEventHandlers } = createHarness(ProbableWaffleGameInstanceType.Skirmish);
+    Object.assign(scene, {
+      textures: { exists: jest.fn((key: string) => key === "gui") },
+      add: { existing: jest.fn((obj: unknown) => obj) }
+    });
+
+    scene.preload();
+
+    expect(AotaLogo).toHaveBeenCalledWith(scene, 0, 0);
+    expect(mockAotaLogoInstance.setOrigin).toHaveBeenCalledWith(1, 0);
+    expect(mockAotaLogoInstance.setDepth).toHaveBeenCalledWith(12);
+    expect(mockAotaLogoInstance.setScale).toHaveBeenLastCalledWith(1.75);
+
+    (scene.cameras.main as { width: number }).width = 640;
+    scene.center();
+    expect(mockAotaLogoInstance.setScale).toHaveBeenLastCalledWith(1.25);
+
+    const shutdown = sceneEventHandlers.get(Phaser.Scenes.Events.SHUTDOWN);
+    shutdown?.call(scene);
+    expect(mockAotaLogoInstance.destroy).toHaveBeenCalledTimes(1);
   });
 });

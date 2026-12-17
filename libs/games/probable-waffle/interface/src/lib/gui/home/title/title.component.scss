@@ -16,6 +16,15 @@
   box-shadow: 0 24px 40px rgba(0, 0, 0, 0.26);
 }
 
+/* Condensed pixel-art AOTA emblem displayed above the main title. */
+.title-logo {
+  width: clamp(8rem, 16vw, 13rem);
+  margin: 0 auto 1.25rem;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  user-select: none;
+}
+
 .title-main {
   font-size: clamp(3.5rem, 7vw, 7.2rem);
   font-family: "Cinzel", $app-font-bold, serif;
