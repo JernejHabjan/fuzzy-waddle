@@ -51,6 +51,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.orders.OrderExistsInQueue();
   }
 
+  HasCurrentOrder() {
+    return this.orders.HasCurrentOrder();
+  }
+
   AssignNextOrderFromQueue() {
     return this.orders.AssignNextOrderFromQueue();
   }
@@ -161,6 +165,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.combat.AssignAttackableEnemyToCurrentOrder();
   }
 
+  AssignInRangeEnemyToCurrentOrder(): State {
+    return this.combat.AssignInRangeEnemyToCurrentOrder();
+  }
+
   CanAttackCurrentTarget() {
     return this.combat.CanAttackCurrentTarget();
   }
@@ -231,6 +239,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
 
   AssignEnemy(source: string): State {
     return this.combat.AssignEnemy(source);
+  }
+
+  AssignEnemyInRange(source: string): State {
+    return this.combat.AssignEnemyInRange(source);
   }
 
   AssignMoveRandomlyInRange(range: number) {

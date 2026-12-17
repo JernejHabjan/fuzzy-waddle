@@ -36,6 +36,7 @@ import { DepthHelper } from "../../world/services/depth.helper";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import Phaser from "phaser";
 import { PhaserProjectileFactory } from "../../combat/phaser-projectile-factory";
+import type { PhaserProjectileGameObject } from "../../combat/phaser-projectile-game-object";
 import { FogOfWarComponent } from "../../world/tilemap/fog-of-war.component";
 import type { SoundDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-definition";
 import { EffectsAnims } from "../../animations/effects";
@@ -74,7 +75,7 @@ export class SpellCastingSystem {
   private fogOfWarComponent?: FogOfWarComponent;
   private aoeZoneManager?: AoeZoneManager;
   private navigationService?: NavigationService;
-  private projectileSprite?: Phaser.GameObjects.Image;
+  private projectileSprite?: PhaserProjectileGameObject;
   private projectileTween?: Phaser.Tweens.Tween;
   private projectileRotationTween?: Phaser.Tweens.Tween;
   private commandSubscription?: Subscription;
