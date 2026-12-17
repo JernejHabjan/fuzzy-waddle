@@ -1,4 +1,33 @@
-import { toPhaserSvgDataUri } from "../Boot";
+import { Boot, toPhaserSvgDataUri } from "../Boot";
+
+describe("Boot", () => {
+  it("preloads the gui asset pack when the gui atlas is not cached yet", () => {
+    const boot = Object.create(Boot.prototype) as Boot & Record<string, unknown>;
+    const load = { pack: jest.fn(), image: jest.fn(), svg: jest.fn() };
+    const textures = { exists: jest.fn().mockReturnValue(false) };
+    Object.assign(boot, { load, textures, baseGameData: undefined });
+
+    boot.preload();
+
+    expect(load.pack).toHaveBeenCalledWith("pack", "assets/probable-waffle/asset-packers/preload-asset-pack.json");
+    expect(load.pack).toHaveBeenCalledWith(
+      "asset-pack-gui",
+      "assets/probable-waffle/asset-packers/asset-pack-probable-waffle-gui.json"
+    );
+  });
+
+  it("skips reloading the gui asset pack when the gui atlas already exists", () => {
+    const boot = Object.create(Boot.prototype) as Boot & Record<string, unknown>;
+    const load = { pack: jest.fn(), image: jest.fn(), svg: jest.fn() };
+    const textures = { exists: jest.fn((key: string) => key === "gui") };
+    Object.assign(boot, { load, textures, baseGameData: undefined });
+
+    boot.preload();
+
+    expect(load.pack).toHaveBeenCalledTimes(1);
+    expect(load.pack).toHaveBeenCalledWith("pack", "assets/probable-waffle/asset-packers/preload-asset-pack.json");
+  });
+});
 
 describe("toPhaserSvgDataUri", () => {
   it("converts utf8 URL-encoded SVG data URIs (such as DiceBear output) to base64 for Phaser XHRLoader", () => {
