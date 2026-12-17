@@ -1,4 +1,5 @@
 import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { MinimapLayout } from "./minimap-layout";
 
 /** Viewport and map dimensions required to project a map tile onto the HUD minimap. */
 export interface MinimapProjectionContext {
@@ -11,6 +12,17 @@ export interface MinimapProjectionContext {
   readonly minimapMargin: number;
   readonly mapWidthTiles: number;
   readonly mapHeightTiles: number;
+}
+
+/** Projects a tile coordinate onto its HUD minimap screen center using an existing {@link MinimapLayout}. */
+export function projectMinimapTileInLayout(
+  tile: Vector2Simple,
+  layout: Pick<MinimapLayout, "x" | "y" | "offsetX" | "pixelWidth" | "pixelHeight">
+): Vector2Simple {
+  return {
+    x: layout.x + layout.offsetX + (tile.x - tile.y) * (layout.pixelWidth / 2) + layout.pixelWidth / 2,
+    y: layout.y + (tile.x + tile.y) * (layout.pixelHeight / 2) + layout.pixelHeight / 2
+  };
 }
 
 /**
@@ -33,15 +45,12 @@ export function projectMinimapTileToScreen(
     context.sceneWidth > context.minimapSmallScreenBreakpoint ? context.minimapWidth : context.smallMinimapWidth;
   const pixelWidth = widthInPixels / context.mapWidthTiles;
   const pixelHeight = widthInPixels / 2 / context.mapHeightTiles;
-  const centerX = widthInPixels / 2 - pixelWidth / 2;
 
-  return {
-    x: context.minimapMargin + centerX + (tile.x - tile.y) * (pixelWidth / 2) + pixelWidth / 2,
-    y:
-      context.sceneHeight -
-      widthInPixels / 2 -
-      context.minimapMargin +
-      (tile.x + tile.y) * (pixelHeight / 2) +
-      pixelHeight / 2
-  };
+  return projectMinimapTileInLayout(tile, {
+    x: context.minimapMargin,
+    y: context.sceneHeight - widthInPixels / 2 - context.minimapMargin,
+    offsetX: widthInPixels / 2 - pixelWidth / 2,
+    pixelWidth,
+    pixelHeight
+  });
 }

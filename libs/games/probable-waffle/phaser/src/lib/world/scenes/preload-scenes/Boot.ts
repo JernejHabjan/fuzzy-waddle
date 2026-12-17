@@ -8,6 +8,9 @@ export class Boot extends ProbableWaffleScene {
 
   override preload(): void {
     this.load.pack("pack", "assets/probable-waffle/asset-packers/preload-asset-pack.json");
+    if (!this.textures.exists("gui")) {
+      this.load.pack("asset-pack-gui", "assets/probable-waffle/asset-packers/asset-pack-probable-waffle-gui.json");
+    }
     this.preloadLoadingScreenAssets();
   }
 
