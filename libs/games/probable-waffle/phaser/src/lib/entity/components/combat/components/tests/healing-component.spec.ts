@@ -6,6 +6,7 @@ import { DistanceHelper } from "../../../../../library/distance-helper";
 import { ActorIndexSystem } from "../../../../../world/services/ActorIndexSystem";
 import { getSceneService } from "../../../../../world/services/scene-component-helpers";
 import { SimulationTickService } from "../../../../../world/services/simulation-tick.service";
+import { AudioService } from "../../../../../world/services/audio.service";
 import { OwnerComponent } from "../../../owner-component";
 import { HealingComponent } from "../healing-component";
 import { HealthComponent } from "../health-component";
@@ -80,4 +81,36 @@ it("pulses healing on the saved cadence and stops when the totem dies", () => {
   step();
   expect(teammate.heal).toHaveBeenCalledTimes(1);
   distance.mockRestore();
+});
+
+it("plays spatial healing audio when directly healing a target", () => {
+  const playSpatialAudioSprite = jest.fn();
+  const playAudioSprite = jest.fn();
+  const targetHeal = jest.fn();
+  const scene = {};
+  const makeActor = (extra?: [unknown, unknown]) => {
+    const events = new Phaser.Events.EventEmitter();
+    const components = new Map<unknown, unknown>(extra ? [extra] : []);
+    return {
+      active: true,
+      scene,
+      once: events.once.bind(events),
+      getData: (key: string) => (key === ActorDataKey ? { components } : undefined)
+    } as unknown as Phaser.GameObjects.GameObject;
+  };
+  const healer = makeActor();
+  const target = makeActor([HealthComponent, { heal: targetHeal }]);
+  jest
+    .mocked(getSceneService)
+    .mockImplementation((_scene, service) =>
+      service === AudioService ? ({ playSpatialAudioSprite, playAudioSprite } as never) : undefined
+    );
+  jest.mocked(onObjectReady).mockImplementation((_actor, callback, context) => callback.call(context));
+
+  const component = new HealingComponent(healer, { healPerCooldown: 10, cooldown: 1000, range: 3 });
+  component.heal(target);
+
+  expect(targetHeal).toHaveBeenCalledWith(10);
+  expect(playSpatialAudioSprite).toHaveBeenCalledWith(healer, expect.any(String), expect.any(String));
+  expect(playAudioSprite).not.toHaveBeenCalled();
 });

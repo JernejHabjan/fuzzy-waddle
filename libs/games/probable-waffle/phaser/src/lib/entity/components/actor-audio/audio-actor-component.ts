@@ -101,16 +101,17 @@ export class AudioActorComponent {
         this.previousSoundType = null;
       }
     } satisfies AdditionalAudioConfig;
-    if (spatial) {
-      this.audioService.playSpatialAudioSprite(
-        this.gameObject,
-        soundDefinition.key,
-        soundDefinition.spriteName,
-        undefined,
-        additionalConfig
-      );
-    } else {
-      this.audioService.playAudioSprite(soundDefinition.key, soundDefinition.spriteName, undefined, additionalConfig);
+    const playback = spatial
+      ? this.audioService.playSpatialAudioSprite(
+          this.gameObject,
+          soundDefinition.key,
+          soundDefinition.spriteName,
+          undefined,
+          additionalConfig
+        )
+      : this.audioService.playAudioSprite(soundDefinition.key, soundDefinition.spriteName, undefined, additionalConfig);
+    if (playback === null) {
+      this.previousSoundType = null;
     }
   }
 

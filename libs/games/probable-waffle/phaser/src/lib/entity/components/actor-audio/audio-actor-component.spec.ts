@@ -77,4 +77,27 @@ describe("AudioActorComponent", () => {
       expect(["boar-selection-1", "boar-selection-2"]).toContain(call[2]);
     }
   });
+
+  it("does not lock previousSoundType when a spatial sound is culled out of range", () => {
+    mockAudioService.playSpatialAudioSprite
+      .mockReturnValueOnce(null)
+      .mockImplementationOnce(
+        (_go: unknown, _key: string, _sprite: string, _cfg: unknown, extra?: AdditionalAudioConfig) => {
+          extra?.onComplete?.();
+          return { isPlaying: true };
+        }
+      );
+
+    const gameObject = { scene: {} } as unknown as Phaser.GameObjects.GameObject;
+    const component = new AudioActorComponent(gameObject, {
+      sounds: {
+        [SoundType.Damage]: [{ key: "actors mobs", spriteName: "skeleton-damage" }]
+      }
+    });
+
+    component.playSpatialCustomSound(SoundType.Damage);
+    component.playSpatialCustomSound(SoundType.Damage);
+
+    expect(mockAudioService.playSpatialAudioSprite).toHaveBeenCalledTimes(2);
+  });
 });
