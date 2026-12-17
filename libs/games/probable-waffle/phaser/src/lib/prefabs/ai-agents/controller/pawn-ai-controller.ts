@@ -1,4 +1,5 @@
 import { PlayerPawnAiControllerMdsl, PlayerPawnIdleMdsl } from "../behaviors/player-pawn-ai-controller.mdsl";
+import { StationaryPawnAiControllerMdsl, StationaryPawnIdleMdsl } from "../behaviors/stationary-pawn-ai-controller.mdsl";
 import { BehaviourTree, type BehaviourTreeOptions } from "mistreevous";
 import Phaser from "phaser";
 import { PawnAiBlackboard } from "./pawn-ai-blackboard";
@@ -45,7 +46,13 @@ export class PawnAiController {
     } satisfies BehaviourTreeOptions;
     this.agent = new PlayerPawnAiControllerAgent(this.gameObject, this.blackboard);
     this.blackboard.cancellationHandler = () => {
-      this.agent.Stop(pawnAiDefinition.type === AiType.Character ? "Character AI Cancellation" : "Default AI Cancellation");
+      const cancellationReason =
+        pawnAiDefinition.type === AiType.Stationary
+          ? "Stationary AI Cancellation"
+          : pawnAiDefinition.type === AiType.Character
+            ? "Character AI Cancellation"
+            : "Default AI Cancellation";
+      this.agent.Stop(cancellationReason);
       this.activeTree?.reset();
     };
     this.blackboard.queuedOrderCancellationHandler = (orders) =>
@@ -115,10 +122,13 @@ export class PawnAiController {
   /** Continue a running action on its original tree, even if a command was queued while it was waiting. */
   private getTreeForStep(): BehaviourTree {
     if (this.activeTree?.isRunning()) return this.activeTree;
+    const isStationary = this.pawnAiDefinition.type === AiType.Stationary;
     if (this.blackboard.getCurrentOrder() || this.blackboard.anyOrderInQueue()) {
-      return this.orderTree ??= new BehaviourTree(PlayerPawnAiControllerMdsl, this.agent, this.options);
+      const mdsl = isStationary ? StationaryPawnAiControllerMdsl : PlayerPawnAiControllerMdsl;
+      return (this.orderTree ??= new BehaviourTree(mdsl, this.agent, this.options));
     }
-    return this.idleTree ??= new BehaviourTree(PlayerPawnIdleMdsl, this.agent, this.options);
+    const mdsl = isStationary ? StationaryPawnIdleMdsl : PlayerPawnIdleMdsl;
+    return (this.idleTree ??= new BehaviourTree(mdsl, this.agent, this.options));
   }
 
   private updateDebuggerText() {

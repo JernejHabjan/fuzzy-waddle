@@ -58,9 +58,6 @@ export const woodenTowerDefinition = {
       productionTime: 22000,
       costType: PaymentType.PayImmediately
     },
-    attack: {
-      attacks: [weaponDefinitions.BowTower]
-    },
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition

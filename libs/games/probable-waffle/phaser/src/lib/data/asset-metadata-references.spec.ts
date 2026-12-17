@@ -2,6 +2,8 @@ import * as fs from "fs";
 import * as path from "path";
 import { researchDefinitions } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/research/research-definitions";
 import { spellDefinitions } from "../entity/components/combat/spell-definitions";
+import { weaponDefinitions } from "../entity/components/combat/weapon-definitions";
+import { WeaponType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/weapon-type";
 import { EffectsAnims } from "../animations/effects";
 import { bansheeDefinition } from "../prefabs/characters/mobs/banshee/banshee.definition";
 import { corpyDefinition } from "../prefabs/characters/mobs/corpy/corpy.definition";
@@ -239,5 +241,25 @@ describe("Probable Waffle asset metadata references (#778)", () => {
     }
 
     expect(missingSelect).toEqual([]);
+  });
+
+  it("resolves monster ranged weapon impact animations and SFX sprites in committed assets (#779)", () => {
+    const rangedWeapons = [
+      weaponDefinitions[WeaponType.FlowerSpit],
+      weaponDefinitions[WeaponType.SandWormShootAcid],
+      weaponDefinitions[WeaponType.CorpyAcid]
+    ];
+    for (const weapon of rangedWeapons) {
+      for (const animKey of weapon.projectile.impactAnimation.anims) {
+        expect(effectAnims.has(animKey)).toBe(true);
+      }
+      for (const soundGroup of [weapon.sounds.preparing, weapon.sounds.fire, weapon.sounds.hit]) {
+        for (const sound of soundGroup ?? []) {
+          const sprites = audioSprites.get(sound.key);
+          expect(sprites).toBeDefined();
+          expect(sprites?.has(sound.spriteName)).toBe(true);
+        }
+      }
+    }
   });
 });
