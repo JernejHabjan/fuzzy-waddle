@@ -10,6 +10,7 @@ import type { Subscription } from "rxjs";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getCommunicator } from "../../../data/scene-data";
 import { ReadyBarrier } from "../../services/multiplayer/ready-barrier.service";
+import { AOTA_LOGO_ATLAS_KEY, AotaLogo } from "../../../prefabs/gui/AotaLogo";
 import { CampaignLoadingView } from "./campaign-loading-view";
 import { buildLoadingScreenModel, type LoadingScreenModel } from "./loading-screen-model";
 import { MatchLoadingView } from "./match-loading-view";
@@ -61,6 +62,7 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
   private loadingModel?: LoadingScreenModel;
   private campaignView?: CampaignLoadingView;
   private matchView?: MatchLoadingView;
+  private aotaLogo?: AotaLogo;
   private readonly loadingSubscriptions: Subscription[] = [];
   private hasStartedMapScene = false;
   private awaitingCampaignContinue = false;
@@ -94,6 +96,12 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.progressBar.setDepth(11);
     this.loadingText.setDepth(12);
     this.loadingText.setFontSize(22);
+
+    if (this.textures?.exists(AOTA_LOGO_ATLAS_KEY)) {
+      const initialVariant = this.cameras.main.width < 760 ? "condensed" : "normal";
+      this.aotaLogo = this.add.existing(new AotaLogo(this, 0, 0, initialVariant));
+      this.aotaLogo.setOrigin(1, 0).setDepth(12);
+    }
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanupLoadingScreen, this);
     this.loadingSubscriptions.push(this.onResize.subscribe(() => this.center()));
@@ -131,6 +139,18 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
 
     this.loadingText.x = Math.round(width / 2 - this.loadingText.width / 2);
     this.loadingText.y = barY - this.loadingText.height - 8;
+
+    if (this.aotaLogo) {
+      const outerMarginX = Math.max(24, Math.min(72, Math.round(width * 0.055)));
+      const contentWidth = Math.min(1180, width - outerMarginX * 2);
+      const rightEdge = Math.round((width + contentWidth) / 2);
+      const headerY = Math.max(22, Math.round(height * 0.05));
+      const isCompact = width < 760;
+
+      this.aotaLogo.setVariant(isCompact ? "condensed" : "normal");
+      this.aotaLogo.setScale(isCompact ? 1.25 : 1.75);
+      this.aotaLogo.setPosition(rightEdge, headerY + 4);
+    }
   }
 
   override create() {
@@ -288,6 +308,8 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.campaignView = undefined;
     this.matchView?.destroy();
     this.matchView = undefined;
+    this.aotaLogo?.destroy();
+    this.aotaLogo = undefined;
   }
 
   /* END-USER-CODE */
