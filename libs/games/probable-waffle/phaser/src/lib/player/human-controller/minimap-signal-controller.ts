@@ -212,13 +212,7 @@ export class MinimapSignalController {
   private resolvePlayerColor(playerNumber: number): number {
     const mapInfo = this.scene.mapInfo?.mapInfo;
     if (!mapInfo) return MinimapSignalController.FALLBACK_SIGNAL_COLOR;
-    const totalPlayers = getMapMaxPlayers(mapInfo);
-    const { hue, saturation, lightness } = GameSetupHelpers.getHslColorForPlayer(
-      playerNumber,
-      totalPlayers,
-      this.scene.gameInstanceId
-    );
-    return Phaser.Display.Color.HSLToColor(hue / 360, saturation / 100, lightness / 100).color;
+    return GameSetupHelpers.getHexColorForPlayer(playerNumber, getMapMaxPlayers(mapInfo), this.scene.gameInstanceId);
   }
 
   private renderSignal(tile: Vector2Simple, playerNumber: number): void {

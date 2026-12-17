@@ -1,6 +1,9 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { worldToIsometricTile } from "../../libs/games/probable-waffle/protocol/src/lib/probable-waffle/map-preview-projection.ts";
+
+export { worldToIsometricTile };
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const PHASER_SRC_ROOT = join(REPO_ROOT, "libs/games/probable-waffle/phaser/src");
@@ -11,31 +14,6 @@ const GENERATED_OUTPUT_PATH = join(
   REPO_ROOT,
   "libs/games/probable-waffle/protocol/src/lib/probable-waffle/generated-map-info.ts"
 );
-
-/**
- * Converts Phaser isometric world coordinates to tile coordinates matching
- * Phaser's IsometricWorldToTileXY (tile (0,0) top-center at x = tileWidth / 2, y = 0).
- */
-export function worldToIsometricTile(worldX, worldY, tileWidth, tileHeight) {
-  if (tileWidth <= 0 || tileHeight <= 0) {
-    throw new Error(`Invalid tile dimensions: ${tileWidth}x${tileHeight}`);
-  }
-  const halfW = tileWidth / 2;
-  const halfH = tileHeight / 2;
-  const adjustedX = worldX - halfW;
-  const tileX = (adjustedX / halfW + worldY / halfH) / 2;
-  const tileY = (worldY / halfH - adjustedX / halfW) / 2;
-  return {
-    x: roundCoord(tileX),
-    y: roundCoord(tileY),
-    z: 0
-  };
-}
-
-function roundCoord(value) {
-  const rounded = Math.round(value * 10_000) / 10_000;
-  return Object.is(rounded, -0) ? 0 : rounded;
-}
 
 function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));

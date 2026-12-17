@@ -1,11 +1,12 @@
 import type Phaser from "phaser";
 import type { PlayerNumber, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { GameSetupHelpers, getMapMaxPlayers } from "@fuzzy-waddle/probable-waffle-protocol";
+import { GameSetupHelpers, getMapMaxPlayers, worldToIsometricTile } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { getPlayerRelation } from "../../data/player-relation";
 import { getCurrentPlayerNumber } from "../../data/scene-data";
 import type HudProbableWaffle from "../../world/scenes/hud-scenes/HudProbableWaffle";
 import type { MinimapLayout } from "./minimap-layout";
+import { projectMinimapTileInLayout } from "./minimap-signal-projection";
 
 /** Duration in milliseconds that populated enemy spawn areas remain circled on the minimap at match start. */
 export const ENEMY_SPAWN_REVEAL_DURATION_MS = 30_000;
@@ -14,39 +15,6 @@ export interface EnemySpawnMinimapMarker {
   readonly playerNumber: PlayerNumber;
   readonly tile: Vector2Simple;
   readonly color: number;
-}
-
-function hslToHexColor(hueDegrees: number, saturationPercent: number, lightnessPercent: number): number {
-  const h = (((hueDegrees % 360) + 360) % 360) / 360;
-  const s = Math.max(0, Math.min(1, saturationPercent / 100));
-  const l = Math.max(0, Math.min(1, lightnessPercent / 100));
-  if (s === 0) {
-    const v = Math.round(l * 255);
-    return (v << 16) | (v << 8) | v;
-  }
-  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-  const p = 2 * l - q;
-  const hue2rgb = (t: number) => {
-    const wrapped = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
-    if (wrapped < 1 / 6) return p + (q - p) * 6 * wrapped;
-    if (wrapped < 1 / 2) return q;
-    if (wrapped < 2 / 3) return p + (q - p) * (2 / 3 - wrapped) * 6;
-    return p;
-  };
-  const r = Math.round(hue2rgb(h + 1 / 3) * 255);
-  const g = Math.round(hue2rgb(h) * 255);
-  const b = Math.round(hue2rgb(h - 1 / 3) * 255);
-  return (r << 16) | (g << 8) | b;
-}
-
-function worldToTileXY(worldX: number, worldY: number, tileWidth: number, tileHeight: number): Vector2Simple {
-  const halfW = tileWidth / 2;
-  const halfH = tileHeight / 2;
-  const adjustedX = worldX - halfW;
-  return {
-    x: (adjustedX / halfW + worldY / halfH) / 2,
-    y: (worldY / halfH - adjustedX / halfW) / 2
-  };
 }
 
 /**
@@ -82,7 +50,8 @@ export function resolveEnemySpawnMarkers(
     const worldSpawn = definition?.initialWorldLogicalSpawnPosition;
     let tile: Vector2Simple | undefined;
     if (worldSpawn && tilemap && tilemap.tileWidth > 0 && tilemap.tileHeight > 0) {
-      tile = worldToTileXY(worldSpawn.x, worldSpawn.y, tilemap.tileWidth, tilemap.tileHeight);
+      const isoTile = worldToIsometricTile(worldSpawn.x, worldSpawn.y, tilemap.tileWidth, tilemap.tileHeight);
+      tile = { x: isoTile.x, y: isoTile.y };
     } else {
       const slotIndex = definition?.player.playerPosition ?? playerNumber - 1;
       const startPos = startPositions[slotIndex];
@@ -93,12 +62,7 @@ export function resolveEnemySpawnMarkers(
 
     if (!tile) continue;
 
-    const { hue, saturation, lightness } = GameSetupHelpers.getHslColorForPlayer(
-      playerNumber,
-      maxPlayers,
-      gameInstanceId
-    );
-    const color = hslToHexColor(hue, saturation, lightness);
+    const color = GameSetupHelpers.getHexColorForPlayer(playerNumber, maxPlayers, gameInstanceId);
     markers.push({ playerNumber, tile, color });
   }
 
@@ -170,13 +134,11 @@ export class MinimapEnemySpawnOverlay {
     this.graphics.clear();
     const radius = Math.max(8, layout.widthInPixels * 0.045);
     for (const marker of markers) {
-      const screenX =
-        layout.x + layout.offsetX + (marker.tile.x - marker.tile.y) * (layout.pixelWidth / 2) + layout.pixelWidth / 2;
-      const screenY = layout.y + (marker.tile.x + marker.tile.y) * (layout.pixelHeight / 2) + layout.pixelHeight / 2;
+      const point = projectMinimapTileInLayout(marker.tile, layout);
       this.graphics.fillStyle(marker.color, 0.2);
-      this.graphics.fillCircle(screenX, screenY, radius);
+      this.graphics.fillCircle(point.x, point.y, radius);
       this.graphics.lineStyle(2, marker.color, 0.95);
-      this.graphics.strokeCircle(screenX, screenY, radius);
+      this.graphics.strokeCircle(point.x, point.y, radius);
     }
   }
 
