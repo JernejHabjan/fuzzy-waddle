@@ -4,7 +4,7 @@ import type { SpellData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/co
 import type { ConstructableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/constructable-category";
 import { getPwActorDefinition } from "@fuzzy-waddle/probable-waffle-phaser/prefabs/definitions/actor-definitions";
 import type { PrefabDefinition } from "@fuzzy-waddle/probable-waffle-phaser/prefabs/definitions/prefab-definition";
-import { DamageType, ObjectNames, ResourceType, SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { DamageType, ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type {
   LearnActorEntry,
   LearnMovementDomain,
@@ -136,11 +136,23 @@ export function buildSpellEntry(
     badges.push(`Summons ${summoned ?? spell.spawnPrefab.prefabName}${durationSuffix}`);
   }
 
+  const { targeting } = spell;
+  const filter = "filter" in targeting ? targeting.filter : undefined;
   const targets: string[] = [];
-  if (spell.targetEnemies) targets.push("Enemies");
-  if (spell.targetAllies) targets.push("Allies");
-  if (spell.targetSelf) targets.push("Self");
-  const targetMode = spell.targetType === SpellTargetType.Actor ? "Single Target" : "Ground / Area";
+  if (filter?.enemies) targets.push("Enemies");
+  if (filter?.allies) targets.push("Allies");
+  if (targeting.mode === "self" || filter?.self) targets.push("Self");
+  const targetModeLabels: Record<typeof targeting.mode, string> = {
+    unit: "Single Target",
+    point: "Ground",
+    circle: "Ground / Area",
+    line: "Line",
+    self: "Self",
+    teleport: "Teleport"
+  };
+  const targetMode = targetModeLabels[targeting.mode];
+  const range = "range" in targeting ? targeting.range : 0;
+  const aoeRadius = targeting.mode === "circle" ? targeting.radius : 0;
   const targetSummary = targets.length > 0 ? `${targetMode} (${targets.join(", ")})` : targetMode;
 
   return {
@@ -149,8 +161,8 @@ export function buildSpellEntry(
     description: spell.description,
     icon: spell.icon ? { atlasKey: spell.icon.key, frame: spell.icon.frame } : null,
     cooldownMs: spell.cooldown,
-    range: spell.range,
-    aoeRadius: spell.aoeRadius,
+    range,
+    aoeRadius,
     targetSummary,
     damageTypeLabel: spell.damageType !== undefined ? DAMAGE_TYPE_LABELS[spell.damageType] : null,
     effectBadges: badges,
