@@ -258,9 +258,20 @@ export class PawnAgentMovement {
         return State.FAILED;
       }
       // console.log("[Build] MoveToTarget: Moving to target, type=", type);
+      const isTargetUnavailable = () =>
+        !target.active ||
+        !target.scene ||
+        target.scene !== this.gameObject.scene ||
+        (getActorComponent(target, HealthComponent)?.killed ?? false);
       let nextPursuitCheckTick = clock?.currentTick ?? 0;
       const checkPursuitLeash = () => {
         if (this.blackboard.getCurrentOrder() !== currentOrder) return;
+        // A target destroyed mid-step (e.g. a collapsed tunnel hole or trapped unit) clears target.scene
+        // before the throttled check runs; stop cleanly instead of querying its detached scene.
+        if (isTargetUnavailable()) {
+          this.agent.Stop("MoveToTarget");
+          return;
+        }
         const pursuitOrigin = currentOrder.data.pursuitTargetOrigin;
         if (!pursuitOrigin) return;
         if (clock) {
@@ -291,9 +302,8 @@ export class PawnAgentMovement {
           onUpdateThrottled: () => {
             if (this.blackboard.getCurrentOrder() !== currentOrder) return;
             if (!clock) checkPursuitLeash();
-            // if the target is not alive, stop moving
-            const healthComponent = getActorComponent(target, HealthComponent);
-            if (healthComponent && healthComponent.killed && this.blackboard.getCurrentOrder() === currentOrder) {
+            // if the target is not alive or was destroyed, stop moving
+            if (this.blackboard.getCurrentOrder() === currentOrder && isTargetUnavailable()) {
               this.agent.Stop("MoveToTarget");
             }
           }
