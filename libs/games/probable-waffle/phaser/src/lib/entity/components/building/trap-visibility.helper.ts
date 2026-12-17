@@ -20,13 +20,18 @@ export interface ConcealableTrapComponent {
   getState(): TrapState;
 }
 
-const concealableTrapComponentTypes = new Set<new (...args: any[]) => ConcealableTrapComponent>();
+function getConcealableTrapComponentTypes(): Set<new (...args: any[]) => ConcealableTrapComponent> {
+  const holder = getConcealableTrapComponentTypes as typeof getConcealableTrapComponentTypes & {
+    types?: Set<new (...args: any[]) => ConcealableTrapComponent>;
+  };
+  return (holder.types ??= new Set());
+}
 
 /**
  * Registers a trap component constructor for cross-system concealment queries.
  */
 export function registerConcealableTrapComponent(ctor: new (...args: any[]) => ConcealableTrapComponent): void {
-  concealableTrapComponentTypes.add(ctor);
+  getConcealableTrapComponentTypes().add(ctor);
 }
 
 /**
@@ -35,7 +40,7 @@ export function registerConcealableTrapComponent(ctor: new (...args: any[]) => C
 export function getConcealableTrapComponent(
   actor: Phaser.GameObjects.GameObject
 ): ConcealableTrapComponent | undefined {
-  for (const ctor of concealableTrapComponentTypes) {
+  for (const ctor of getConcealableTrapComponentTypes()) {
     const component = getActorComponent(actor, ctor);
     if (component) return component;
   }

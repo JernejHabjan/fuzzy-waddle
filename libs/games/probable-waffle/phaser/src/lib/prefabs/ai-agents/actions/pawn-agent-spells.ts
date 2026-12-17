@@ -74,6 +74,17 @@ export class PawnAgentSpells {
         const tile = navigation.getCenterTileCoordUnderObject(actor);
         if (!tile) continue;
 
+        if (spell.targeting.mode === "self" && spell.targeting.radius) {
+          const casterTile = navigation.getCenterTileCoordUnderObject(this.gameObject);
+          if (!casterTile) continue;
+          if (Math.hypot(tile.x - casterTile.x, tile.y - casterTile.y) > spell.targeting.radius) continue;
+          const tileVec3 = { ...casterTile, z: 0 };
+          if (casting.isValidTarget(spellType, tileVec3)) {
+            return { spellType, tileVec3 };
+          }
+          continue;
+        }
+
         const tileVec3 = { ...tile, z: 0 };
         const targetObjectId = spell.targeting.mode === "unit" ? getActorComponent(actor, IdComponent)?.id : undefined;
         if (casting.isValidTarget(spellType, tileVec3, targetObjectId)) {
@@ -89,7 +100,11 @@ export class PawnAgentSpells {
 export function autocastTargetRelation(spellData: Pick<SpellData, "targeting">): "enemy" | "ally" | "self" | null {
   const { targeting } = spellData;
   if (targeting.mode === "teleport") return null;
-  if (targeting.mode === "self") return "self";
+  if (targeting.mode === "self") {
+    if (targeting.filter?.enemies) return "enemy";
+    if (targeting.filter?.allies) return "ally";
+    return "self";
+  }
   if (targeting.filter?.enemies) return "enemy";
   if (targeting.filter?.allies) return "ally";
   return targeting.filter?.self ? "self" : null;

@@ -141,18 +141,21 @@ export function buildSpellEntry(
   const targets: string[] = [];
   if (filter?.enemies) targets.push("Enemies");
   if (filter?.allies) targets.push("Allies");
-  if (targeting.mode === "self" || filter?.self) targets.push("Self");
+  if ((targeting.mode === "self" && !filter) || filter?.self) targets.push("Self");
   const targetModeLabels: Record<typeof targeting.mode, string> = {
     unit: "Single Target",
     point: "Ground",
     circle: "Ground / Area",
     line: "Line",
+    cone: "Cone",
     self: "Self",
     teleport: "Teleport"
   };
   const targetMode = targetModeLabels[targeting.mode];
-  const range = "range" in targeting ? targeting.range : 0;
-  const aoeRadius = targeting.mode === "circle" ? targeting.radius : 0;
+  const range =
+    "range" in targeting ? targeting.range : "length" in targeting ? targeting.length : 0;
+  const aoeRadius =
+    targeting.mode === "circle" ? targeting.radius : targeting.mode === "self" ? (targeting.radius ?? 0) : 0;
   const targetSummary = targets.length > 0 ? `${targetMode} (${targets.join(", ")})` : targetMode;
 
   return {

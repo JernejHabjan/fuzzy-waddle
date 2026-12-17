@@ -50,6 +50,16 @@ import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { FlyingComponent } from "../components/movement/flying-component";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { createSpellLine } from "./spell-line";
+import { createSpellCone } from "./spell-cone";
+import {
+  playConeWave,
+  playFrostNovaBurst,
+  playHealBurst,
+  playIsometricShockwave,
+  playLivingBranchesLine,
+  playSnowstormBlizzard,
+  playStompShockwave
+} from "./spell-vfx";
 import { playTeleportDeparture, relocateSpellCaster, resolveTeleportLanding } from "./spell-teleport";
 import type { SpellTargetFilter } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-targeting";
 import { OrderType } from "../../ai/order-type";
@@ -138,9 +148,9 @@ export class SpellCastingSystem {
   private isInRange(spellData: SpellData, targetTile: Vector3Simple): boolean {
     const { targeting } = spellData;
     if (targeting.mode === "self") return true;
-    if (targeting.mode === "line" || targeting.mode === "teleport") {
+    if (targeting.mode === "line" || targeting.mode === "cone" || targeting.mode === "teleport") {
       const origin = getGameObjectCurrentTile(this.gameObject);
-      const range = targeting.mode === "line" ? targeting.length : targeting.range;
+      const range = targeting.mode === "teleport" ? targeting.range : targeting.length;
       return !!origin && Math.hypot(targetTile.x - origin.x, targetTile.y - origin.y) <= range;
     }
     const distance = DistanceHelper.getTileDistanceBetweenGameObjectAndTile(this.gameObject, targetTile);
@@ -175,13 +185,21 @@ export class SpellCastingSystem {
         !!originTile && (originTile.x !== tile.x || originTile.y !== tile.y) && !!this.getLinePreview(spellType, tile)
       );
     }
+    if (targeting.mode === "cone") {
+      const originTile = getGameObjectCurrentTile(this.gameObject);
+      return (
+        !!originTile && (originTile.x !== tile.x || originTile.y !== tile.y) && !!this.getConePreview(spellType, tile)
+      );
+    }
     return targeting.mode !== "teleport" || !!resolveTeleportLanding(this.gameObject, tile);
   }
 
   /** Checks whether an actor can receive the spell's effects before autocast aims at its tile. */
   canAffectTarget(spellType: SpellType, actor: Phaser.GameObjects.GameObject): boolean {
     const targeting = spellDefinitions[spellType]?.targeting;
-    if (targeting?.mode === "self") return actor === this.gameObject;
+    if (targeting?.mode === "self") {
+      return targeting.filter ? this.canAffectActor(actor, targeting.filter) : actor === this.gameObject;
+    }
     return !!(targeting && "filter" in targeting && targeting.filter && this.canAffectActor(actor, targeting.filter));
   }
 
@@ -196,6 +214,24 @@ export class SpellCastingSystem {
     return createSpellLine(origin, aim, targeting.length, targeting.width, tilemap.tileWidth, tilemap.tileHeight);
   }
 
+  /** Keeps the origin, angle and reach identical between the reticle and cone resolution. */
+  getConePreview(spellType: SpellType, tile: Vector2Simple) {
+    const targeting = spellDefinitions[spellType]?.targeting;
+    if (targeting?.mode !== "cone") return undefined;
+    const origin = getGameObjectLogicalTransform(this.gameObject);
+    const aim = this.navigationService?.getTileWorldCenter(tile);
+    const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+    if (!origin || !aim || !tilemap) return undefined;
+    return createSpellCone(
+      origin,
+      aim,
+      targeting.length,
+      targeting.angleDegrees,
+      tilemap.tileWidth,
+      tilemap.tileHeight
+    );
+  }
+
   private castSpell(spellType: SpellType, targetTile: Vector3Simple, command: CastSpellCommand): boolean {
     if (!this.canCastSpell(spellType) || !this.isValidTarget(spellType, targetTile, command.targetObjectId))
       return false;
@@ -207,10 +243,18 @@ export class SpellCastingSystem {
     if (targeting.mode === "teleport") {
       const landing = resolveTeleportLanding(this.gameObject, targetTileXYZ);
       if (!landing) return false;
+      const departure = getGameObjectLogicalTransform(this.gameObject);
+      const departureTile = getGameObjectCurrentTile(this.gameObject);
       this.actorTranslateComponent?.turnTowardsPosition(landing);
       playTeleportDeparture(this.gameObject, spellData.castAnimation);
+      if (departure && departureTile && this.isTileVisible(departureTile)) {
+        playIsometricShockwave(this.gameObject.scene, departure, 0.9, 0x77ccff, { durationMs: 280 });
+      }
       this.playCastSound(spellData.sounds?.cast);
       if (!relocateSpellCaster(this.gameObject, landing)) return false;
+      if (this.isTileVisible(targetTileXYZ)) {
+        playIsometricShockwave(this.gameObject.scene, landing, 1.0, 0xaa88ff, { durationMs: 320 });
+      }
       if (targeting.arrivalAnimation) {
         this.animationActorComponent?.playCustomAnimation(targeting.arrivalAnimation, {
           forceRestart: true,
@@ -492,21 +536,101 @@ export class SpellCastingSystem {
     targetTilePosition: Vector2Simple,
     targetWorldPosition: Vector2Simple
   ): void {
+    if (!this.isTileVisible(targetTilePosition)) return;
+
+    if (spellData.type === SpellType.Snowstorm && spellData.targeting.mode === "circle") {
+      playSnowstormBlizzard(this.gameObject.scene, targetWorldPosition, spellData.targeting.radius);
+      return;
+    }
+    if (spellData.type === SpellType.FrostNova && spellData.targeting.mode === "circle") {
+      playFrostNovaBurst(this.gameObject.scene, targetWorldPosition, spellData.targeting.radius);
+      return;
+    }
+
     const impactAnimation = spellData.projectile?.impactAnimation;
-    if (!impactAnimation || !this.isTileVisible(targetTilePosition)) return;
+    if (impactAnimation) {
+      const animation = impactAnimation.anims[Math.floor(Math.random() * impactAnimation.anims.length)];
+      if (animation) {
+        const impactSprite = EffectsAnims.createAndPlayEffectAnimation(
+          this.gameObject.scene,
+          animation,
+          targetWorldPosition.x,
+          targetWorldPosition.y
+        );
+        // Impacts resolve independently of the presentation projectile's lifetime.
+        impactSprite.setDepth(targetWorldPosition.y + 1);
+        if (impactAnimation.tint !== undefined) impactSprite.setTint(impactAnimation.tint);
+      }
+    }
 
-    const animation = impactAnimation.anims[Math.floor(Math.random() * impactAnimation.anims.length)];
-    if (!animation) return;
+    if (spellData.type === SpellType.Surstromming && spellData.targeting.mode === "circle") {
+      playIsometricShockwave(
+        this.gameObject.scene,
+        targetWorldPosition,
+        spellData.targeting.radius,
+        spellData.tintColor ?? 0x66cc33,
+        { durationMs: 360 }
+      );
+    }
+  }
 
-    const impactSprite = EffectsAnims.createAndPlayEffectAnimation(
-      this.gameObject.scene,
-      animation,
-      targetWorldPosition.x,
-      targetWorldPosition.y
-    );
-    // Impacts resolve independently of the presentation projectile's lifetime.
-    impactSprite.setDepth(targetWorldPosition.y + 1);
-    if (impactAnimation.tint !== undefined) impactSprite.setTint(impactAnimation.tint);
+  /** Plays cosmetic VFX for instant (non-projectile) spells. */
+  private playInstantSpellVfx(
+    spellData: SpellData,
+    targetPosition: Vector2Simple,
+    affectedActors: Phaser.GameObjects.GameObject[]
+  ): void {
+    const casterTile = getGameObjectCurrentTile(this.gameObject);
+    const visibleAtTarget = this.isTileVisible(targetPosition);
+    const visibleAtCaster = !!casterTile && this.isTileVisible(casterTile);
+    if (!visibleAtTarget && !visibleAtCaster) return;
+
+    if (spellData.type === SpellType.WendigoBranches && spellData.targeting.mode === "line") {
+      const origin = getGameObjectLogicalTransform(this.gameObject);
+      const aim = this.navigationService?.getTileWorldCenter(targetPosition);
+      const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+      if (origin && aim && tilemap) {
+        playLivingBranchesLine(
+          this.gameObject.scene,
+          origin,
+          aim,
+          spellData.targeting.length,
+          tilemap.tileWidth,
+          tilemap.tileHeight
+        );
+      }
+      return;
+    }
+
+    if (spellData.type === SpellType.WendigoStomp && spellData.targeting.mode === "self") {
+      const origin = getGameObjectLogicalTransform(this.gameObject);
+      if (origin && visibleAtCaster) {
+        playStompShockwave(this.gameObject.scene, origin, spellData.targeting.radius ?? 3);
+      }
+      return;
+    }
+
+    if (spellData.targeting.mode === "cone") {
+      const cone = this.getConePreview(spellData.type, targetPosition);
+      if (cone) {
+        const pulses = spellData.type === SpellType.BansheeScream ? 3 : 2;
+        playConeWave(this.gameObject.scene, cone, spellData.tintColor ?? 0x8877ff, pulses);
+      }
+      return;
+    }
+
+    if (spellData.type === SpellType.HealingLight) {
+      for (const target of affectedActors) {
+        const pos = getGameObjectLogicalTransform(target);
+        if (pos) playHealBurst(this.gameObject.scene, pos, spellData.tintColor ?? 0x44ff99);
+      }
+      return;
+    }
+
+    if (spellData.type === SpellType.HealingTotem && visibleAtTarget) {
+      const pos = this.navigationService?.getTileWorldCenter(targetPosition);
+      if (pos) playIsometricShockwave(this.gameObject.scene, pos, 1.4, spellData.tintColor ?? 0x00ff88);
+    }
   }
 
   /** Treats fog absence, explored tiles, and unexplored tiles as non-visible cosmetic locations. */
@@ -534,13 +658,18 @@ export class SpellCastingSystem {
 
     // Handle spawn prefab spells
     if (spellData.spawnPrefab) {
-      return this.spawnPrefab(spellData, targetPosition, command);
+      const spawned = this.spawnPrefab(spellData, targetPosition, command);
+      if (spawned) this.playInstantSpellVfx(spellData, targetPosition, []);
+      return spawned;
     }
 
     const addressedTargetId = command?.targetObjectId ?? targetObjectId;
     const affectedActors = this.findAffectedActors(spellData, targetPosition, addressedTargetId);
     if (spellData.targeting.mode === "unit" && affectedActors.length === 0) return false;
     for (const actor of affectedActors) this.applyEffectsToActor(spellData, actor);
+    if (!spellData.projectile) {
+      this.playInstantSpellVfx(spellData, targetPosition, affectedActors);
+    }
     return true;
   }
 
@@ -550,7 +679,13 @@ export class SpellCastingSystem {
     targetObjectId?: string
   ): Phaser.GameObjects.GameObject[] {
     const { targeting } = spellData;
-    if (targeting.mode === "self") return [this.gameObject];
+    if (targeting.mode === "self") {
+      if (!targeting.radius || !targeting.filter) return [this.gameObject];
+      const originWorld =
+        getGameObjectLogicalTransform(this.gameObject) ?? this.navigationService?.getTileWorldCenter(targetPosition);
+      if (!originWorld) return [];
+      return this.findActorsInIsometricCircle(originWorld, targeting.radius, targeting.filter);
+    }
     if (targeting.mode === "teleport" || !targeting.filter) return [];
     const filter = targeting.filter;
     if (targeting.mode === "unit") {
@@ -559,24 +694,55 @@ export class SpellCastingSystem {
       return target && this.canAffectActor(target, filter) ? [target] : [];
     }
 
+    if (targeting.mode === "cone") {
+      const cone = this.getConePreview(spellData.type, targetPosition);
+      if (!cone) return [];
+      const actors = new Set<Phaser.GameObjects.GameObject>();
+      for (const actor of this.gameObject.scene.children.list) {
+        if (!this.canAffectActor(actor, filter)) continue;
+        const center = getGameObjectLogicalTransform(actor);
+        if (center && cone.contains(center)) actors.add(actor);
+      }
+      return [...actors];
+    }
+
     const targetWorld = this.navigationService?.getTileWorldCenter(targetPosition);
     if (!targetWorld) return [];
     const line = targeting.mode === "line" ? this.getLinePreview(spellData.type, targetPosition) : undefined;
     if (targeting.mode === "line" && !line) return [];
-    const radius = targeting.mode === "circle" ? targeting.radius * TilemapComponent.tileWidth : 0;
-    const actors = new Set<Phaser.GameObjects.GameObject>();
-
-    // Snowstorm exposure is membership in the impact area. Terrain and cover do not shield it.
-    for (const actor of this.gameObject.scene.children.list) {
-      if (!this.canAffectActor(actor, filter)) continue;
-      if (line) {
+    if (line) {
+      const actors = new Set<Phaser.GameObjects.GameObject>();
+      for (const actor of this.gameObject.scene.children.list) {
+        if (!this.canAffectActor(actor, filter)) continue;
         const center = getGameObjectLogicalTransform(actor);
         if (center && line.contains(center)) actors.add(actor);
-      } else {
-        const bounds = getGameObjectBounds(actor);
-        if (bounds && Math.hypot(bounds.centerX - targetWorld.x, bounds.centerY - targetWorld.y) <= radius) {
-          actors.add(actor);
-        }
+      }
+      return [...actors];
+    }
+
+    if (targeting.mode === "circle") {
+      // Snowstorm exposure is membership in the impact area. Terrain and cover do not shield it.
+      return this.findActorsInIsometricCircle(targetWorld, targeting.radius, filter);
+    }
+
+    return [];
+  }
+
+  private findActorsInIsometricCircle(
+    centerWorld: Vector2Simple,
+    radiusTiles: number,
+    filter: SpellTargetFilter
+  ): Phaser.GameObjects.GameObject[] {
+    const radiusX = radiusTiles * TilemapComponent.tileWidth;
+    const actors = new Set<Phaser.GameObjects.GameObject>();
+    for (const actor of this.gameObject.scene.children.list) {
+      if (!this.canAffectActor(actor, filter)) continue;
+      const bounds = getGameObjectBounds(actor);
+      if (!bounds) continue;
+      const dx = bounds.centerX - centerWorld.x;
+      const dy = (bounds.centerY - centerWorld.y) / 0.5;
+      if (Math.hypot(dx, dy) <= radiusX) {
+        actors.add(actor);
       }
     }
     return [...actors];

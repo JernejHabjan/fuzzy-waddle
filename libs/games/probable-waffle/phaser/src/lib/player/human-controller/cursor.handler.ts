@@ -16,6 +16,7 @@ import { canActorTraverseTile, getSelectableGameObject } from "../../data/game-o
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { PlayerActionsHandler } from "./player-actions-handler";
 import { BuildingCursor } from "./building-cursor";
+import { SpellCursor } from "./spell-cursor";
 import { MinimapSignalController } from "./minimap-signal-controller";
 import { MULTI_SELECTING } from "./multi-selection.handler";
 import { OrderType } from "../../ai/order-type";
@@ -247,6 +248,12 @@ export class CursorHandler {
     // Don't change cursor if building is being placed
     const buildingCursor = getSceneComponent(this.mainScene, BuildingCursor);
     if (buildingCursor?.placingBuilding) {
+      return;
+    }
+
+    // SpellCursor owns cursor feedback while targeting a spell
+    const spellCursor = getSceneService(this.mainScene, SpellCursor);
+    if (spellCursor?.isCasting) {
       return;
     }
 

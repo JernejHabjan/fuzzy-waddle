@@ -92,7 +92,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     projectile: {
       type: ProjectileType.FrostBoltProjectile,
       speed: 500,
-      orientation: { randomizeOrientation: false, pointingOrientation: 270 }
+      orientation: { randomizeOrientation: false, pointingOrientation: 270 },
+      impactAnimation: { anims: [EffectsAnims.ANIM_IMPACT_23], tint: 0x99ccff }
     },
     castAnimation: AnimationType.Cast,
     sounds: { cast: frostCastSound, impact: frostImpactSound },
@@ -189,33 +190,33 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     requiresResearch: ResearchType.HealingTotemSpell
   },
 
-  // ========== MEDUSA GAZE - Targeted Long Stun ==========
+  // ========== MEDUSA GAZE - Cone Petrify Stun ==========
   [SpellType.MedusaGaze]: {
     type: SpellType.MedusaGaze,
     name: "Gaze",
-    description: "Turns the target to stone, stunning it for a long duration.",
+    description: "Turns enemies in a cone to stone, stunning them for a long duration.",
     cooldown: 30000,
-    targeting: { mode: "circle", range: 8, radius: 6, filter: { allies: false, enemies: true, self: false } },
+    targeting: { mode: "cone", length: 5, angleDegrees: 60, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Physical, // todo?
     instantDamage: 2,
     stunDuration: 30000,
-    tintColor: 0x6666ff,
+    tintColor: 0x8877ff,
     castAnimation: MedusaAnimationTypes.GazeAttack,
     icon: spellIcons.gaze,
     autocastDefault: true
   },
 
-  // ========== BANSHEE SCREAM - AOE Stun ==========
+  // ========== BANSHEE SCREAM - Cone Stun ==========
   [SpellType.BansheeScream]: {
     type: SpellType.BansheeScream,
     name: "Scream",
-    description: "Stun enemies in an area",
+    description: "Unleashes a piercing scream in a cone, stunning enemies in front of the banshee.",
     cooldown: 30000,
-    targeting: { mode: "circle", range: 8, radius: 6, filter: { allies: false, enemies: true, self: false } },
+    targeting: { mode: "cone", length: 5, angleDegrees: 70, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Physical, // todo?
     instantDamage: 2,
     stunDuration: 5000,
-    tintColor: 0x6666ff,
+    tintColor: 0x7799ff,
     castAnimation: BansheeAnimationTypes.Scream,
     icon: spellIcons.scream,
     autocastDefault: true
@@ -255,13 +256,13 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
   [SpellType.WendigoStomp]: {
     type: SpellType.WendigoStomp,
     name: "Stomp",
-    description: "Stun enemies in an area",
+    description: "Stomps the ground, stunning enemies around the wendigo.",
     cooldown: 30000,
-    targeting: { mode: "circle", range: 8, radius: 6, filter: { allies: false, enemies: true, self: false } },
+    targeting: { mode: "self", radius: 3, filter: { allies: false, enemies: true, self: false } },
     damageType: DamageType.Physical, // todo?
     instantDamage: 2,
     stunDuration: 5000,
-    tintColor: 0x6666ff,
+    tintColor: 0xc29966,
     castAnimation: WendigoAnimationTypes.Stomp,
     icon: spellIcons.stomp,
     autocastDefault: true

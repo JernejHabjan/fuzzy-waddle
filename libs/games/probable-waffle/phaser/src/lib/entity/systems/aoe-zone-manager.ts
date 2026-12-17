@@ -24,6 +24,8 @@ interface ZoneVisual {
   zoneId: string;
   graphics: Phaser.GameObjects.Graphics;
   pulseTimer: Phaser.Time.TimerEvent;
+  beatCount: number;
+  fadeAlpha: number;
   animSprite?: Phaser.GameObjects.Sprite;
   loopingSound?: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound | null;
 }
@@ -150,20 +152,19 @@ export class AoeZoneManager {
       const actorWorldTransform = getActorComponent(gameObject, RepresentableComponent)?.logicalWorldTransform;
       if (!actorWorldTransform) continue;
 
-      // Check if within radius
-      const distance = Phaser.Math.Distance.Between(
-        zone.worldPosition.x,
-        zone.worldPosition.y,
-        actorWorldTransform.x,
-        actorWorldTransform.y
-      );
-
-      if (distance <= radiusInPixels) {
+      // Check if within isometric ellipse radius
+      if (this.isWithinZoneEllipse(zone.worldPosition, actorWorldTransform, radiusInPixels)) {
         actors.push(gameObject);
       }
     }
 
     return actors;
+  }
+
+  private isWithinZoneEllipse(center: Vector2Simple, point: Vector2Simple, radiusX: number): boolean {
+    const dx = point.x - center.x;
+    const dy = (point.y - center.y) / 0.5;
+    return Math.hypot(dx, dy) <= radiusX;
   }
 
   private getRadiusInPixels(radiusTiles: number): number {
@@ -174,24 +175,25 @@ export class AoeZoneManager {
 
   private createZoneVisual(zone: AoeZoneData): void {
     const graphics = this.scene.add.graphics().setPosition(zone.worldPosition.x, zone.worldPosition.y);
+    graphics.setDepth?.(Math.max(10, zone.worldPosition.y - 40));
     const radiusInPixels = this.getRadiusInPixels(zone.radius);
 
-    // Draw zone ellipse (for isometric perspective)
-    this.drawZoneCircle(graphics, radiusInPixels, zone.tintColor ?? 0xffffff);
+    // Draw feathered isometric ground glow
+    this.drawZoneCircle(graphics, radiusInPixels, zone.tintColor ?? 0xffffff, 1);
 
-    // Create animated sprite effect if visualEffect is defined
+    // Create ambient center sprite only for non-custom visual effects
     let animSprite: Phaser.GameObjects.Sprite | undefined;
-    if (zone.visualEffect) {
+    if (zone.visualEffect && zone.visualEffect !== "fire_zone_effect" && zone.visualEffect !== "healing_rain_effect") {
       animSprite = this.createZoneAnimation(zone);
     }
 
     // The local drawing origin is also the spatial audio source.
     const loopingSound = this.playZoneLoop(graphics, zone.sounds);
 
-    // Create pulse animation
+    // Drive ground pulse and ambient zone particles from one timer so teardown stays single-owner.
     const pulseTimer = this.scene.time.addEvent({
-      delay: 500,
-      callback: () => this.pulseZone(zone.id),
+      delay: 240,
+      callback: () => this.tickZoneVisual(zone.id),
       loop: true
     });
 
@@ -199,9 +201,14 @@ export class AoeZoneManager {
       zoneId: zone.id,
       graphics,
       pulseTimer,
+      beatCount: 0,
+      fadeAlpha: 1,
       animSprite,
       loopingSound
     });
+
+    // Spawn an initial burst right away so the zone reads immediately on cast.
+    this.spawnAmbientZoneEffects(zone, 1);
   }
 
   /** Older saves may reference cues that are unavailable in the current asset pack. */
@@ -259,41 +266,157 @@ export class AoeZoneManager {
     return sprite;
   }
 
-  private drawZoneCircle(graphics: Phaser.GameObjects.Graphics, radius: number, color: number): void {
+  private drawZoneCircle(
+    graphics: Phaser.GameObjects.Graphics,
+    radius: number,
+    color: number,
+    pulseScale = 1
+  ): void {
     graphics.clear();
 
-    // Draw filled semi-transparent ellipse for isometric perspective
-    // Isometric view compresses the vertical axis by ~0.5
-    const ellipseWidth = radius * 2;
-    const ellipseHeight = radius * 2 * 0.5; // Compressed for isometric
+    const outerWidth = radius * 2 * pulseScale;
+    const outerHeight = outerWidth * 0.5;
 
-    graphics.fillStyle(color, 0.2);
-    graphics.fillEllipse(0, 0, ellipseWidth, ellipseHeight);
+    // Soft feathered concentric ellipses instead of a single harsh flat circle.
+    graphics.fillStyle(color, 0.08);
+    graphics.fillEllipse(0, 0, outerWidth, outerHeight);
 
-    // Draw border
-    graphics.lineStyle(2, color, 0.6);
-    graphics.strokeEllipse(0, 0, ellipseWidth, ellipseHeight);
+    graphics.fillStyle(color, 0.12);
+    graphics.fillEllipse(0, 0, outerWidth * 0.72, outerHeight * 0.72);
+
+    graphics.fillStyle(color, 0.1);
+    graphics.fillEllipse(0, 0, outerWidth * 0.42, outerHeight * 0.42);
+
+    graphics.lineStyle(2, color, 0.45);
+    graphics.strokeEllipse(0, 0, outerWidth, outerHeight);
   }
 
-  private pulseZone(zoneId: string): void {
+  private tickZoneVisual(zoneId: string): void {
     const visual = this.zoneVisuals.get(zoneId);
     const zone = this.activeZones.find((z) => z.id === zoneId);
-
     if (!visual || !zone) return;
 
+    visual.beatCount++;
     const radiusInPixels = this.getRadiusInPixels(zone.radius);
+    const pulseScale = visual.beatCount % 2 === 0 ? 1.04 : 0.98;
+    if (visual.graphics.active !== false) {
+      this.drawZoneCircle(visual.graphics, radiusInPixels, zone.tintColor ?? 0xffffff, pulseScale);
+    }
+    this.spawnAmbientZoneEffects(zone, visual.fadeAlpha);
+  }
 
-    // Create pulse effect by briefly increasing radius
-    const pulseRadius = radiusInPixels * 1.1;
-    this.drawZoneCircle(visual.graphics, pulseRadius, zone.tintColor ?? 0xffffff);
+  private spawnAmbientZoneEffects(zone: AoeZoneData, fadeAlpha: number): void {
+    if (fadeAlpha <= 0.05) return;
+    if (zone.visualEffect === "fire_zone_effect") {
+      this.spawnFirestormEffects(zone, fadeAlpha);
+    } else if (zone.visualEffect === "healing_rain_effect") {
+      this.spawnHealingRainEffects(zone, fadeAlpha);
+    }
+  }
 
-    // Return to normal after short delay
-    // Intentional wall-clock timer: pulse redraw is visual-only feedback.
-    this.scene.time.delayedCall(100, () => {
-      if (visual.graphics.active) {
-        this.drawZoneCircle(visual.graphics, radiusInPixels, zone.tintColor ?? 0xffffff);
-      }
-    });
+  private randomPointInZone(zone: AoeZoneData, scale = 0.85): Vector2Simple {
+    const rx = this.getRadiusInPixels(zone.radius) * scale;
+    const ry = rx * 0.5;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = Math.sqrt(Math.random());
+    return {
+      x: zone.worldPosition.x + Math.cos(angle) * rx * dist,
+      y: zone.worldPosition.y + Math.sin(angle) * ry * dist
+    };
+  }
+
+  private spawnFirestormEffects(zone: AoeZoneData, fadeAlpha: number): void {
+    if (!this.scene.add?.sprite) return;
+    const fireAnims = [
+      EffectsAnims.ANIM_IMPACT_0,
+      EffectsAnims.ANIM_IMPACT_2,
+      EffectsAnims.ANIM_IMPACT_5,
+      EffectsAnims.ANIM_IMPACT_8
+    ];
+    for (let i = 0; i < 3; i++) {
+      const pt = this.randomPointInZone(zone, 0.85);
+      const anim = fireAnims[Math.floor(Math.random() * fireAnims.length)]!;
+      const flame = EffectsAnims.createAndPlayEffectAnimation(this.scene, anim, pt.x, pt.y);
+      flame
+        .setTint(i === 0 ? 0xffaa22 : 0xff5500)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setScale(0.65 + Math.random() * 0.55)
+        .setAlpha(0.75 * fadeAlpha)
+        .setDepth(pt.y + 1);
+    }
+
+    if (!this.scene.add?.graphics || !this.scene.tweens?.add) return;
+    for (let i = 0; i < 3; i++) {
+      const pt = this.randomPointInZone(zone, 0.9);
+      const ember = this.scene.add.graphics().setPosition(pt.x, pt.y).setDepth(pt.y + 3);
+      ember.fillStyle(i === 0 ? 0xffee66 : 0xff7722, 0.9 * fadeAlpha);
+      ember.fillCircle(0, 0, 2 + Math.random() * 1.5);
+      this.scene.tweens.add({
+        targets: ember,
+        x: pt.x + (Math.random() - 0.5) * 28,
+        y: pt.y - (35 + Math.random() * 45),
+        alpha: 0,
+        duration: 420 + Math.random() * 240,
+        ease: "Sine.easeOut",
+        onComplete: () => ember.destroy()
+      });
+    }
+  }
+
+  private spawnHealingRainEffects(zone: AoeZoneData, fadeAlpha: number): void {
+    if (!this.scene.add?.graphics || !this.scene.tweens?.add) return;
+    for (let i = 0; i < 5; i++) {
+      const pt = this.randomPointInZone(zone, 0.9);
+      const startY = pt.y - (110 + Math.random() * 65);
+      const startX = pt.x - 10;
+      const drop = this.scene.add.graphics().setPosition(startX, startY).setDepth(pt.y + 3);
+      drop.lineStyle(2, i % 2 === 0 ? 0x66ffbb : 0xccffee, 0.8 * fadeAlpha);
+      drop.lineBetween(0, 0, 4, 14);
+      this.scene.tweens.add({
+        targets: drop,
+        x: pt.x,
+        y: pt.y,
+        duration: 240 + Math.random() * 120,
+        ease: "Linear",
+        onComplete: () => {
+          drop.destroy();
+          if (!this.scene.sys?.isActive?.()) return;
+          const ripple = this.scene.add.graphics().setPosition(pt.x, pt.y).setDepth(pt.y - 1);
+          const state = { p: 0.2 };
+          const drawRipple = () => {
+            if (!ripple.active) return;
+            ripple.clear();
+            ripple.lineStyle(1.5, 0x66ffaa, 0.65 * fadeAlpha * (1 - state.p));
+            ripple.strokeEllipse(0, 0, 22 * state.p, 11 * state.p);
+          };
+          drawRipple();
+          this.scene.tweens.add({
+            targets: state,
+            p: 1,
+            duration: 260,
+            ease: "Cubic.easeOut",
+            onUpdate: drawRipple,
+            onComplete: () => ripple.destroy()
+          });
+        }
+      });
+    }
+
+    // Gentle rising heal sparkles
+    for (let i = 0; i < 2; i++) {
+      const pt = this.randomPointInZone(zone, 0.8);
+      const sparkle = this.scene.add.graphics().setPosition(pt.x, pt.y).setDepth(pt.y + 4);
+      sparkle.fillStyle(0xaaffcc, 0.9 * fadeAlpha);
+      sparkle.fillCircle(0, 0, 2.2);
+      this.scene.tweens.add({
+        targets: sparkle,
+        y: pt.y - (26 + Math.random() * 22),
+        alpha: 0,
+        duration: 480,
+        ease: "Sine.easeOut",
+        onComplete: () => sparkle.destroy()
+      });
+    }
   }
 
   private updateZoneVisualFade(zone: AoeZoneData): void {
@@ -303,7 +426,8 @@ export class AoeZoneManager {
     // Calculate fade based on remaining time (start fading in last 20% of duration)
     const fadeThreshold = zone.duration * 0.2;
     if (zone.remainingTime < fadeThreshold) {
-      const alpha = zone.remainingTime / fadeThreshold;
+      const alpha = Math.max(0, zone.remainingTime / fadeThreshold);
+      visual.fadeAlpha = alpha;
       visual.graphics.setAlpha(alpha);
       // Also fade the animated sprite if it exists
       if (visual.animSprite) {
@@ -311,7 +435,7 @@ export class AoeZoneManager {
       }
       if (visual.loopingSound) {
         const volume = this.audioService?.getSpatialSfxConfig(visual.graphics, ZONE_LOOP_CONFIG)?.volume ?? 0;
-        visual.loopingSound.setVolume(volume * Math.max(0, alpha));
+        visual.loopingSound.setVolume(volume * alpha);
       }
     }
   }
@@ -333,14 +457,7 @@ export class AoeZoneManager {
 
     for (const zone of this.activeZones) {
       const radiusInPixels = this.getRadiusInPixels(zone.radius);
-      const distance = Phaser.Math.Distance.Between(
-        zone.worldPosition.x,
-        zone.worldPosition.y,
-        worldPosition.x,
-        worldPosition.y
-      );
-
-      if (distance <= radiusInPixels) {
+      if (this.isWithinZoneEllipse(zone.worldPosition, worldPosition, radiusInPixels)) {
         zones.push(zone);
       }
     }

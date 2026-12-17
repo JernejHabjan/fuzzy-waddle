@@ -71,11 +71,20 @@ export function projectAiCombatProfile(
                       researched: spell.isSpellResearched(spellType),
                       autocast: spell.isAutocastEnabled(spellType),
                       range:
-                        targeting.mode === "line" ? targeting.length : targeting.mode === "self" ? 0 : targeting.range,
-                      areaRadius: targeting.mode === "circle" ? targeting.radius : 0,
+                        targeting.mode === "line" || targeting.mode === "cone"
+                          ? targeting.length
+                          : targeting.mode === "self"
+                            ? (targeting.radius ?? 0)
+                            : targeting.range,
+                      areaRadius:
+                        targeting.mode === "circle"
+                          ? targeting.radius
+                          : targeting.mode === "self"
+                            ? (targeting.radius ?? 0)
+                            : 0,
                       targetAllies: filter?.allies ?? false,
                       targetEnemies: filter?.enemies ?? false,
-                      targetSelf: targeting.mode === "self" || (filter?.self ?? false),
+                      targetSelf: (targeting.mode === "self" && !filter) || (filter?.self ?? false),
                       targetDomains: (filter?.domains ?? ["land", "water", "air"])
                         .map((domain): AiDomain => (domain === "land" ? "ground" : domain))
                         .filter(uniqueDomain),

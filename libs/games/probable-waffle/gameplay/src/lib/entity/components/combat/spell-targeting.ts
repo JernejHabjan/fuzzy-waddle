@@ -12,5 +12,6 @@ export type SpellTargeting =
   | { mode: "point"; range: number; filter?: SpellTargetFilter }
   | { mode: "circle"; range: number; radius: number; filter: SpellTargetFilter }
   | { mode: "line"; length: number; width: number; filter: SpellTargetFilter }
-  | { mode: "self" }
+  | { mode: "cone"; length: number; angleDegrees: number; filter: SpellTargetFilter }
+  | { mode: "self"; radius?: number; filter?: SpellTargetFilter }
   | { mode: "teleport"; range: number; arrivalAnimation?: string };
