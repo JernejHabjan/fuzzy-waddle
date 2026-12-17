@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   effect,
   type ElementRef,
   inject,
@@ -12,49 +11,21 @@ import {
 import { AtlasService } from "../../../services/atlas/atlas.service";
 import type { AtlasSpriteDrawInfo } from "../../../services/atlas/atlas.service.interface";
 
-/** Visual layout variant for the animated Ashes of the Ancients logo. */
-export type AotaLogoVariant = "normal" | "condensed";
-
-/** Logical source dimensions and ordered `gui` atlas frame names for a logo variant. */
-interface AotaLogoVariantSpec {
-  readonly width: number;
-  readonly height: number;
-  readonly frames: readonly string[];
-}
-
-const AOTA_LOGO_VARIANTS: Readonly<Record<AotaLogoVariant, AotaLogoVariantSpec>> = {
-  normal: {
-    width: 128,
-    height: 32,
-    frames: [
-      "logo/normal/normal_01.png",
-      "logo/normal/normal_02.png",
-      "logo/normal/normal_03.png",
-      "logo/normal/normal_04.png",
-      "logo/normal/normal_05.png",
-      "logo/normal/normal_06.png",
-      "logo/normal/normal_07.png",
-      "logo/normal/normal_08.png"
-    ]
-  },
-  condensed: {
-    width: 80,
-    height: 32,
-    frames: [
-      "logo/condensed/condensed_01.png",
-      "logo/condensed/condensed_02.png",
-      "logo/condensed/condensed_03.png",
-      "logo/condensed/condensed_04.png",
-      "logo/condensed/condensed_05.png",
-      "logo/condensed/condensed_06.png",
-      "logo/condensed/condensed_07.png"
-    ]
-  }
-};
+const AOTA_LOGO_WIDTH = 80;
+const AOTA_LOGO_HEIGHT = 32;
+const AOTA_LOGO_FRAMES: readonly string[] = [
+  "logo/condensed/condensed_01.png",
+  "logo/condensed/condensed_02.png",
+  "logo/condensed/condensed_03.png",
+  "logo/condensed/condensed_04.png",
+  "logo/condensed/condensed_05.png",
+  "logo/condensed/condensed_06.png",
+  "logo/condensed/condensed_07.png"
+];
 
 /**
- * Renders the animated Ashes of the Ancients pixel-art logo from the `gui` TexturePacker atlas
- * onto a crisp pixelated canvas, tinting the black source art to match the AOTA home palette.
+ * Renders the animated condensed Ashes of the Ancients pixel-art logo from the `gui` TexturePacker
+ * atlas onto a crisp pixelated canvas, tinting the black source art to match the AOTA home palette.
  */
 @Component({
   selector: "probable-waffle-aota-logo",
@@ -63,8 +34,8 @@ const AOTA_LOGO_VARIANTS: Readonly<Record<AotaLogoVariant, AotaLogoVariantSpec>>
     <canvas
       #canvas
       class="aota-logo-canvas"
-      [width]="canvasWidth()"
-      [height]="canvasHeight()"
+      [width]="canvasWidth"
+      [height]="canvasHeight"
       [hidden]="!hasSprite()"
       [attr.aria-label]="ariaLabel() || null"
       [attr.role]="ariaLabel() ? 'img' : null"
@@ -92,8 +63,6 @@ const AOTA_LOGO_VARIANTS: Readonly<Record<AotaLogoVariant, AotaLogoVariantSpec>>
   ]
 })
 export class AotaLogoComponent {
-  /** Logo aspect variant (`normal` 128×32 wide wordmark or `condensed` 80×32 monogram). */
-  readonly variant = input<AotaLogoVariant>("normal");
   /** Fill color applied over non-transparent source pixels via `source-in` compositing. */
   readonly tint = input<string>("#f0c46b");
   /** Milliseconds per animation frame during the one-shot reveal (matches 100ms Aseprite timing). */
@@ -103,10 +72,10 @@ export class AotaLogoComponent {
 
   readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>("canvas");
 
-  /** Logical canvas width matching the active variant's unscaled pixel width. */
-  protected readonly canvasWidth = computed(() => AOTA_LOGO_VARIANTS[this.variant()].width);
-  /** Logical canvas height matching the active variant's unscaled pixel height. */
-  protected readonly canvasHeight = computed(() => AOTA_LOGO_VARIANTS[this.variant()].height);
+  /** Logical canvas width matching the unscaled condensed logo pixel width. */
+  protected readonly canvasWidth = AOTA_LOGO_WIDTH;
+  /** Logical canvas height matching the unscaled condensed logo pixel height. */
+  protected readonly canvasHeight = AOTA_LOGO_HEIGHT;
   /** Tracks whether at least one atlas frame rendered successfully. */
   protected readonly hasSprite = signal(false);
 
@@ -116,7 +85,6 @@ export class AotaLogoComponent {
 
   constructor() {
     effect((onCleanup) => {
-      const variant = this.variant();
       const tint = this.tint();
       const intervalMs = this.frameIntervalMs();
       const canvas = this.canvasRef()?.nativeElement;
@@ -128,7 +96,7 @@ export class AotaLogoComponent {
       const sequence = ++this.renderSequence;
       let timerId: ReturnType<typeof setInterval> | null = null;
 
-      void this.startReveal(canvas, variant, tint, intervalMs, sequence, (id) => {
+      void this.startReveal(canvas, tint, intervalMs, sequence, (id) => {
         timerId = id;
       });
 
@@ -143,19 +111,17 @@ export class AotaLogoComponent {
   }
 
   /**
-   * Resolves all frames for the requested variant from the `gui` atlas and steps through them once,
+   * Resolves all condensed logo frames from the `gui` atlas and steps through them once,
    * or jumps straight to the final frame when `prefers-reduced-motion: reduce` is active.
    */
   private async startReveal(
     canvas: HTMLCanvasElement,
-    variant: AotaLogoVariant,
     tint: string,
     intervalMs: number,
     sequence: number,
     registerTimer: (id: ReturnType<typeof setInterval>) => void
   ): Promise<void> {
-    const spec = AOTA_LOGO_VARIANTS[variant];
-    const resolvedFrames = await this.resolveVariantFrames(spec.frames);
+    const resolvedFrames = await this.resolveFrames(AOTA_LOGO_FRAMES);
 
     if (sequence !== this.renderSequence) {
       return;
@@ -168,13 +134,13 @@ export class AotaLogoComponent {
 
     const reducedMotion = this.prefersReducedMotion();
     if (reducedMotion || resolvedFrames.length === 1 || intervalMs <= 0) {
-      this.drawFrame(canvas, resolvedFrames[resolvedFrames.length - 1]!, spec.width, spec.height, tint);
+      this.drawFrame(canvas, resolvedFrames[resolvedFrames.length - 1]!, tint);
       this.hasSprite.set(true);
       return;
     }
 
     let frameIndex = 0;
-    this.drawFrame(canvas, resolvedFrames[frameIndex]!, spec.width, spec.height, tint);
+    this.drawFrame(canvas, resolvedFrames[frameIndex]!, tint);
     this.hasSprite.set(true);
 
     const timerId = setInterval(() => {
@@ -187,14 +153,14 @@ export class AotaLogoComponent {
         clearInterval(timerId);
         return;
       }
-      this.drawFrame(canvas, resolvedFrames[frameIndex]!, spec.width, spec.height, tint);
+      this.drawFrame(canvas, resolvedFrames[frameIndex]!, tint);
     }, intervalMs);
 
     registerTimer(timerId);
   }
 
   /** Fetches each ordered frame from the `gui` atlas, discarding any missing entries. */
-  private async resolveVariantFrames(frameNames: readonly string[]): Promise<AtlasSpriteDrawInfo[]> {
+  private async resolveFrames(frameNames: readonly string[]): Promise<AtlasSpriteDrawInfo[]> {
     const results = await Promise.all(
       frameNames.map(async (frameName) => {
         try {
@@ -213,26 +179,20 @@ export class AotaLogoComponent {
   }
 
   /** Draws one trimmed atlas frame at `(0, 0)` and tints its opaque pixels to `tint`. */
-  private drawFrame(
-    canvas: HTMLCanvasElement,
-    info: AtlasSpriteDrawInfo,
-    width: number,
-    height: number,
-    tint: string
-  ): void {
+  private drawFrame(canvas: HTMLCanvasElement, info: AtlasSpriteDrawInfo, tint: string): void {
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       return;
     }
 
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(0, 0, AOTA_LOGO_WIDTH, AOTA_LOGO_HEIGHT);
     ctx.imageSmoothingEnabled = false;
     ctx.globalCompositeOperation = "source-over";
     ctx.drawImage(info.image, info.frame.x, info.frame.y, info.frame.w, info.frame.h, 0, 0, info.frame.w, info.frame.h);
 
     ctx.globalCompositeOperation = "source-in";
     ctx.fillStyle = tint;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, AOTA_LOGO_WIDTH, AOTA_LOGO_HEIGHT);
     ctx.globalCompositeOperation = "source-over";
   }
 

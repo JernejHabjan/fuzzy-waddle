@@ -1,11 +1,11 @@
 import Phaser from "phaser";
 import {
-  AOTA_LOGO_ANIMATION_KEYS,
+  AOTA_LOGO_ANIMATION_KEY,
   AOTA_LOGO_ATLAS_KEY,
   AOTA_LOGO_DEFAULT_TINT,
   AOTA_LOGO_FRAMES,
   AotaLogo,
-  ensureAotaLogoAnimations
+  ensureAotaLogoAnimation
 } from "../AotaLogo";
 
 function createMockScene() {
@@ -30,14 +30,9 @@ function createMockScene() {
 describe("AotaLogo", () => {
   beforeAll(() => {
     const phaserMock = Phaser as unknown as {
-      Animations?: { Events?: { ANIMATION_COMPLETE?: string } };
       TintModes?: { FILL?: number };
       GameObjects?: { Sprite?: { prototype: Record<string, unknown> } };
     };
-    phaserMock.Animations = phaserMock.Animations ?? {};
-    phaserMock.Animations.Events = phaserMock.Animations.Events ?? {};
-    phaserMock.Animations.Events.ANIMATION_COMPLETE =
-      phaserMock.Animations.Events.ANIMATION_COMPLETE ?? "animationcomplete";
     phaserMock.TintModes = phaserMock.TintModes ?? { FILL: 1 };
     phaserMock.TintModes.FILL = phaserMock.TintModes.FILL ?? 1;
 
@@ -46,11 +41,7 @@ describe("AotaLogo", () => {
       spriteProto["setTint"] = spriteProto["setTint"] ?? jest.fn().mockReturnThis();
       spriteProto["setTintMode"] = spriteProto["setTintMode"] ?? jest.fn().mockReturnThis();
       spriteProto["play"] = spriteProto["play"] ?? jest.fn().mockReturnThis();
-      spriteProto["stop"] = spriteProto["stop"] ?? jest.fn().mockReturnThis();
       spriteProto["setFrame"] = spriteProto["setFrame"] ?? jest.fn().mockReturnThis();
-      spriteProto["on"] = spriteProto["on"] ?? jest.fn().mockReturnThis();
-      spriteProto["off"] = spriteProto["off"] ?? jest.fn().mockReturnThis();
-      spriteProto["destroy"] = spriteProto["destroy"] ?? jest.fn();
     }
   });
 
@@ -58,22 +49,16 @@ describe("AotaLogo", () => {
     jest.clearAllMocks();
   });
 
-  it("registers both normal and condensed reveal animations idempotently", () => {
+  it("registers the condensed reveal animation idempotently", () => {
     const scene = createMockScene();
 
-    ensureAotaLogoAnimations(scene);
-    ensureAotaLogoAnimations(scene);
+    ensureAotaLogoAnimation(scene);
+    ensureAotaLogoAnimation(scene);
 
-    expect(scene.anims.create).toHaveBeenCalledTimes(2);
+    expect(scene.anims.create).toHaveBeenCalledTimes(1);
     expect(scene.anims.create).toHaveBeenCalledWith({
-      key: AOTA_LOGO_ANIMATION_KEYS.normal,
-      frames: AOTA_LOGO_FRAMES.normal.map((frame) => ({ key: AOTA_LOGO_ATLAS_KEY, frame })),
-      frameRate: 10,
-      repeat: 0
-    });
-    expect(scene.anims.create).toHaveBeenCalledWith({
-      key: AOTA_LOGO_ANIMATION_KEYS.condensed,
-      frames: AOTA_LOGO_FRAMES.condensed.map((frame) => ({ key: AOTA_LOGO_ATLAS_KEY, frame })),
+      key: AOTA_LOGO_ANIMATION_KEY,
+      frames: AOTA_LOGO_FRAMES.map((frame) => ({ key: AOTA_LOGO_ATLAS_KEY, frame })),
       frameRate: 10,
       repeat: 0
     });
@@ -84,47 +69,20 @@ describe("AotaLogo", () => {
     const setTint = jest.spyOn(AotaLogo.prototype, "setTint").mockReturnThis();
     const setTintMode = jest.spyOn(AotaLogo.prototype, "setTintMode").mockReturnThis();
     const play = jest.spyOn(AotaLogo.prototype, "play").mockReturnThis();
-    const on = jest.spyOn(AotaLogo.prototype, "on").mockReturnThis();
 
-    const logo = new AotaLogo(scene, 100, 40, "normal");
+    new AotaLogo(scene, 100, 40);
 
-    expect(logo.variant).toBe("normal");
     expect(setTint).toHaveBeenCalledWith(AOTA_LOGO_DEFAULT_TINT);
     expect(setTintMode).toHaveBeenCalledWith(Phaser.TintModes.FILL);
-    expect(play).toHaveBeenCalledWith(AOTA_LOGO_ANIMATION_KEYS.normal, false);
-    expect(on).toHaveBeenCalledWith(
-      Phaser.Animations.Events.ANIMATION_COMPLETE,
-      expect.any(Function),
-      logo
-    );
+    expect(play).toHaveBeenCalledWith(AOTA_LOGO_ANIMATION_KEY, false);
   });
 
-  it("switches to the final frame of the new variant once the initial reveal has completed", () => {
+  it("does not autoplay when autoPlay is false", () => {
     const scene = createMockScene();
-    const setFrame = jest.spyOn(AotaLogo.prototype, "setFrame").mockReturnThis();
-    const stop = jest.spyOn(AotaLogo.prototype, "stop").mockReturnThis();
     const play = jest.spyOn(AotaLogo.prototype, "play").mockReturnThis();
 
-    const logo = new AotaLogo(scene, 0, 0, "normal", { autoPlay: false });
-    logo.setVariant("condensed");
+    new AotaLogo(scene, 0, 0, { autoPlay: false });
 
-    expect(logo.variant).toBe("condensed");
-    expect(stop).toHaveBeenCalledTimes(1);
-    expect(setFrame).toHaveBeenLastCalledWith(AOTA_LOGO_FRAMES.condensed[AOTA_LOGO_FRAMES.condensed.length - 1]);
     expect(play).not.toHaveBeenCalled();
-  });
-
-  it("detaches the animation complete listener on destroy", () => {
-    const scene = createMockScene();
-    const off = jest.spyOn(AotaLogo.prototype, "off").mockReturnThis();
-
-    const logo = new AotaLogo(scene, 0, 0, "condensed", { autoPlay: false });
-    logo.destroy();
-
-    expect(off).toHaveBeenCalledWith(
-      Phaser.Animations.Events.ANIMATION_COMPLETE,
-      expect.any(Function),
-      logo
-    );
   });
 });

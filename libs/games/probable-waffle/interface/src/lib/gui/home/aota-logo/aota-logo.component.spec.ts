@@ -37,15 +37,9 @@ describe("AotaLogoComponent", () => {
 
     atlasServiceStub = {
       atlasImage: new Image(),
-      getSpriteFrame: jest.fn(async (name: string) => {
-        if (name.startsWith("logo/normal/")) {
-          return { x: 1, y: 1, w: 128, h: 32 };
-        }
-        if (name.startsWith("logo/condensed/")) {
-          return { x: 445, y: 1, w: 80, h: 32 };
-        }
-        return null;
-      })
+      getSpriteFrame: jest.fn(async (name: string) =>
+        name.startsWith("logo/condensed/") ? { x: 1, y: 1, w: 80, h: 32 } : null
+      )
     };
 
     await TestBed.configureTestingModule({
@@ -62,28 +56,15 @@ describe("AotaLogoComponent", () => {
     jest.restoreAllMocks();
   });
 
-  it("renders normal variant dimensions and steps through all 8 reveal frames once", async () => {
-    fixture.detectChanges();
-    await flushMicrotasks();
-
-    const canvas = fixture.nativeElement.querySelector("canvas") as HTMLCanvasElement;
-    expect(canvas.width).toBe(128);
-    expect(canvas.height).toBe(32);
-    expect(ctxMock.drawImage).toHaveBeenCalledTimes(1);
-    expect(ctxMock.fillRect).toHaveBeenCalledWith(0, 0, 128, 32);
-
-    jest.advanceTimersByTime(1000);
-    expect(ctxMock.drawImage).toHaveBeenCalledTimes(8);
-  });
-
-  it("uses condensed variant dimensions (80x32) and 7 frames", async () => {
-    fixture.componentRef.setInput("variant", "condensed");
+  it("renders condensed logo dimensions (80x32) and steps through all 7 reveal frames once", async () => {
     fixture.detectChanges();
     await flushMicrotasks();
 
     const canvas = fixture.nativeElement.querySelector("canvas") as HTMLCanvasElement;
     expect(canvas.width).toBe(80);
     expect(canvas.height).toBe(32);
+    expect(ctxMock.drawImage).toHaveBeenCalledTimes(1);
+    expect(ctxMock.fillRect).toHaveBeenCalledWith(0, 0, 80, 32);
 
     jest.advanceTimersByTime(1000);
     expect(ctxMock.drawImage).toHaveBeenCalledTimes(7);

@@ -98,8 +98,7 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.loadingText.setFontSize(22);
 
     if (this.textures?.exists(AOTA_LOGO_ATLAS_KEY)) {
-      const initialVariant = this.cameras.main.width < 760 ? "condensed" : "normal";
-      this.aotaLogo = this.add.existing(new AotaLogo(this, 0, 0, initialVariant));
+      this.aotaLogo = this.add.existing(new AotaLogo(this, 0, 0));
       this.aotaLogo.setOrigin(1, 0).setDepth(12);
     }
 
@@ -145,10 +144,8 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
       const contentWidth = Math.min(1180, width - outerMarginX * 2);
       const rightEdge = Math.round((width + contentWidth) / 2);
       const headerY = Math.max(22, Math.round(height * 0.05));
-      const isCompact = width < 760;
 
-      this.aotaLogo.setVariant(isCompact ? "condensed" : "normal");
-      this.aotaLogo.setScale(isCompact ? 1.25 : 1.75);
+      this.aotaLogo.setScale(width < 760 ? 1.25 : 1.75);
       this.aotaLogo.setPosition(rightEdge, headerY + 4);
     }
   }
