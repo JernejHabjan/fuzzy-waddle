@@ -4,6 +4,8 @@ import { coreConstructionSiteDefinition } from "../core-construction-site.defini
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTowerSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const woodenTowerDefinition = {
   components: {
@@ -37,6 +39,7 @@ export const woodenTowerDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTowerSounds } },
     navigable: {
       navigableHeight: 104,
       exitHeight: 64,

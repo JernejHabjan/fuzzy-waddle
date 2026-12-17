@@ -1,0 +1,257 @@
+{
+  "resources": [
+    "assets/probable-waffle/sfx/actors/mobs.mp3"
+  ],
+  "spritemap": {
+    "alchemist-attack": {
+      "start": 0,
+      "end": 0.34,
+      "loop": false
+    },
+    "alchemist-damage": {
+      "start": 2,
+      "end": 2.2800000000000002,
+      "loop": false
+    },
+    "alchemist-death": {
+      "start": 4,
+      "end": 4.44,
+      "loop": false
+    },
+    "alchemist-move": {
+      "start": 6,
+      "end": 6.3,
+      "loop": false
+    },
+    "alchemist-select": {
+      "start": 8,
+      "end": 8.38,
+      "loop": false
+    },
+    "bat-death": {
+      "start": 10,
+      "end": 10.3,
+      "loop": false
+    },
+    "bat-select": {
+      "start": 12,
+      "end": 12.28,
+      "loop": false
+    },
+    "brute-attack": {
+      "start": 14,
+      "end": 14.34,
+      "loop": false
+    },
+    "brute-damage": {
+      "start": 16,
+      "end": 16.3,
+      "loop": false
+    },
+    "brute-death": {
+      "start": 18,
+      "end": 18.48,
+      "loop": false
+    },
+    "brute-select": {
+      "start": 20,
+      "end": 20.4,
+      "loop": false
+    },
+    "corpy-damage": {
+      "start": 22,
+      "end": 22.28,
+      "loop": false
+    },
+    "corpy-death": {
+      "start": 24,
+      "end": 24.38,
+      "loop": false
+    },
+    "corpy-select": {
+      "start": 26,
+      "end": 26.32,
+      "loop": false
+    },
+    "demon-damage": {
+      "start": 28,
+      "end": 28.32,
+      "loop": false
+    },
+    "demon-death": {
+      "start": 30,
+      "end": 30.5,
+      "loop": false
+    },
+    "demon-select": {
+      "start": 32,
+      "end": 32.42,
+      "loop": false
+    },
+    "fire-slime-select": {
+      "start": 34,
+      "end": 34.36,
+      "loop": false
+    },
+    "golem-damage": {
+      "start": 36,
+      "end": 36.34,
+      "loop": false
+    },
+    "golem-death": {
+      "start": 38,
+      "end": 38.6,
+      "loop": false
+    },
+    "golem-metal-select": {
+      "start": 40,
+      "end": 40.46,
+      "loop": false
+    },
+    "golem-move": {
+      "start": 42,
+      "end": 42.36,
+      "loop": false
+    },
+    "golem-stone-select": {
+      "start": 44,
+      "end": 44.45,
+      "loop": false
+    },
+    "plant-damage": {
+      "start": 46,
+      "end": 46.3,
+      "loop": false
+    },
+    "plant-death": {
+      "start": 48,
+      "end": 48.44,
+      "loop": false
+    },
+    "plant-select": {
+      "start": 50,
+      "end": 50.34,
+      "loop": false
+    },
+    "skeleton-damage": {
+      "start": 52,
+      "end": 52.3,
+      "loop": false
+    },
+    "skeleton-death": {
+      "start": 54,
+      "end": 54.48,
+      "loop": false
+    },
+    "skeleton-select": {
+      "start": 56,
+      "end": 56.34,
+      "loop": false
+    },
+    "slime-damage": {
+      "start": 58,
+      "end": 58.28,
+      "loop": false
+    },
+    "slime-death": {
+      "start": 60,
+      "end": 60.42,
+      "loop": false
+    },
+    "slime-move": {
+      "start": 62,
+      "end": 62.28,
+      "loop": false
+    },
+    "slime-select": {
+      "start": 64,
+      "end": 64.32,
+      "loop": false
+    },
+    "spirit-damage": {
+      "start": 66,
+      "end": 66.34,
+      "loop": false
+    },
+    "spirit-death": {
+      "start": 68,
+      "end": 68.54,
+      "loop": false
+    },
+    "spirit-select": {
+      "start": 70,
+      "end": 70.46,
+      "loop": false
+    },
+    "warrior-attack": {
+      "start": 72,
+      "end": 72.32,
+      "loop": false
+    },
+    "warrior-damage": {
+      "start": 74,
+      "end": 74.28,
+      "loop": false
+    },
+    "warrior-death": {
+      "start": 76,
+      "end": 76.44,
+      "loop": false
+    },
+    "warrior-move": {
+      "start": 78,
+      "end": 78.3,
+      "loop": false
+    },
+    "warrior-select": {
+      "start": 80,
+      "end": 80.34,
+      "loop": false
+    },
+    "wendigo-damage": {
+      "start": 82,
+      "end": 82.34,
+      "loop": false
+    },
+    "wendigo-death": {
+      "start": 84,
+      "end": 84.56,
+      "loop": false
+    },
+    "wendigo-select": {
+      "start": 86,
+      "end": 86.48,
+      "loop": false
+    },
+    "worm-damage": {
+      "start": 88,
+      "end": 88.32,
+      "loop": false
+    },
+    "worm-death": {
+      "start": 90,
+      "end": 90.5,
+      "loop": false
+    },
+    "worm-select": {
+      "start": 92,
+      "end": 92.42,
+      "loop": false
+    },
+    "zombie-damage": {
+      "start": 94,
+      "end": 94.32,
+      "loop": false
+    },
+    "zombie-death": {
+      "start": 96,
+      "end": 96.5,
+      "loop": false
+    },
+    "zombie-select": {
+      "start": 98,
+      "end": 98.44,
+      "loop": false
+    }
+  }
+}

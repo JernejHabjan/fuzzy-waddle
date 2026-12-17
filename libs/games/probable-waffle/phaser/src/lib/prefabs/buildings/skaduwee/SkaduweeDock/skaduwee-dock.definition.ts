@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectDockSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const skaduweeDockDefinition = {
   components: {
@@ -64,6 +66,7 @@ export const skaduweeDockDefinition = {
       capacityPerQueue: 5
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectDockSounds } },
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition,

@@ -5,6 +5,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../../ai-agents/controller/ai-type";
 import { type PrefabDefinition } from "../../../../definitions/prefab-definition";
+import { skeletonAudio } from "../../../../../sfx/actor-mobs-sfx";
 
 export const skeletonMeleeDefinition = {
   components: {
@@ -55,6 +56,7 @@ export const skeletonMeleeDefinition = {
       housingNeeded: 1
     },
     selectable: {},
+    audio: skeletonAudio,
     translatable: {
       tileMoveDuration: 550
     },

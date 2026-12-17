@@ -7,6 +7,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_CANNON_DEFINITION } from "./cannon_anims";
+import { siegeSelectSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const cannonDefinition = {
   components: {
@@ -76,7 +77,11 @@ export const cannonDefinition = {
       type: AiType.Character
     },
     audio: {
-      sounds: { [SoundType.Move]: siegeWeaponMoveSounds, [SoundType.Death]: siegeWeaponDestroyedSounds }
+      sounds: {
+        [SoundType.Select]: siegeSelectSounds,
+        [SoundType.Move]: siegeWeaponMoveSounds,
+        [SoundType.Death]: siegeWeaponDestroyedSounds
+      }
     },
     animatable: { animations: ANIM_CANNON_DEFINITION }
   },

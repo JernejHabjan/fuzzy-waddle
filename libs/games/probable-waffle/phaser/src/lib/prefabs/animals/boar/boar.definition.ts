@@ -1,5 +1,7 @@
 import { ANIM_BOAR_DEFINITION } from "./anims-boar";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { boarSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const boarDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const boarDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: boarSelectionSounds } },
     animatable: { animations: ANIM_BOAR_DEFINITION }
   },
   systems: {

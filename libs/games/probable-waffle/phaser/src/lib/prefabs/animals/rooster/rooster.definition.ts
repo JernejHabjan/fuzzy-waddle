@@ -1,5 +1,7 @@
 import { ANIM_ROOSTER_DEFINITION } from "./anims-rooster";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { roosterSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const roosterDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const roosterDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: roosterSelectionSounds } },
     animatable: { animations: ANIM_ROOSTER_DEFINITION }
   },
   systems: {

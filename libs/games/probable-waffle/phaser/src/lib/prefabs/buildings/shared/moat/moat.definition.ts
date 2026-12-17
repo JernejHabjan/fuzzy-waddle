@@ -2,6 +2,8 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { coreConstructionSiteDefinition } from "../core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTrapSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const moatDefinition = {
   components: {
@@ -41,6 +43,7 @@ export const moatDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTrapSounds } },
     productionCost: {
       resources: {
         [ResourceType.Wood]: 15

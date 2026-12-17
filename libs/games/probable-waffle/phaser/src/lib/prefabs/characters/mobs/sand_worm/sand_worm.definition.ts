@@ -6,6 +6,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { coreConstructionSiteDefinition } from "../../../buildings/shared/core-construction-site.definition";
+import { sandWormAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const sandWormDefinition = {
   components: {
@@ -64,11 +65,7 @@ export const sandWormDefinition = {
       ...coreConstructionSiteDefinition
     },
     animatable: { animations: ANIM_SAND_WORM_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: sandWormAudio
   },
   systems: {
     // movement: { enabled: false }, // not movable

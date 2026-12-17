@@ -5,6 +5,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_TIVARA_ALCHEMIST_DEFINITION } from "./tivara_alchemist_anims";
+import { alchemistUnitAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const tivaraAlchemistDefinition = {
   components: {
@@ -74,11 +75,7 @@ export const tivaraAlchemistDefinition = {
     aiControlled: {
       type: AiType.Character
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: alchemistUnitAudio,
     animatable: { animations: ANIM_TIVARA_ALCHEMIST_DEFINITION }
   },
   systems: {

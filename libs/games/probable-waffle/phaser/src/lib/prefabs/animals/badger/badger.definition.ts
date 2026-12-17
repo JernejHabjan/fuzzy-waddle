@@ -1,5 +1,7 @@
 import { ANIM_BADGER_DEFINITION } from "./anims-badger";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { badgerSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const badgerDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const badgerDefinition = {
     translatable: {
       tileMoveDuration: 800
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: badgerSelectionSounds } },
     animatable: { animations: ANIM_BADGER_DEFINITION }
   },
   systems: {

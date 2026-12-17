@@ -5,6 +5,8 @@ import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTowerSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const watchTowerDefinition = {
   components: {
@@ -38,6 +40,7 @@ export const watchTowerDefinition = {
       }
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTowerSounds } },
     navigable: {
       navigableHeight: 104,
       // The tower stands visually higher than walls, but its walkway connects at wall height.

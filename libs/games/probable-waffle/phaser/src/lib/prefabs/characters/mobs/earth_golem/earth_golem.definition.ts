@@ -5,6 +5,7 @@ import { weaponDefinitions } from "../../../../entity/components/combat/weapon-d
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { stoneGolemAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const earthGolemDefinition = {
   components: {
@@ -64,11 +65,7 @@ export const earthGolemDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_EARTH_GOLEM_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: stoneGolemAudio
   },
   systems: {
     movement: { enabled: true },
