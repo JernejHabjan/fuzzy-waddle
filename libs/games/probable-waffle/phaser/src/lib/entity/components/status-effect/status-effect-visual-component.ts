@@ -32,13 +32,14 @@ export class StatusEffectVisualComponent {
     [StatusEffectType.Regenerating]: 0x00ff88
   };
 
+  // TODO(#951) Replace placeholder impact animations with bespoke looping status-effect visuals
   private readonly effectAnimations: Record<StatusEffectType, string> = {
-    [StatusEffectType.Stunned]: EffectsAnims.ANIM_IMPACT_23, // todo
-    [StatusEffectType.Frozen]: EffectsAnims.ANIM_IMPACT_23, // todo
-    [StatusEffectType.Slowed]: EffectsAnims.ANIM_IMPACT_23, // todo
-    [StatusEffectType.Burning]: EffectsAnims.ANIM_IMPACT_5, // todo
-    [StatusEffectType.Poisoned]: EffectsAnims.ANIM_IMPACT_10, // todo
-    [StatusEffectType.Regenerating]: EffectsAnims.ANIM_IMPACT_23 // todo
+    [StatusEffectType.Stunned]: EffectsAnims.ANIM_IMPACT_23,
+    [StatusEffectType.Frozen]: EffectsAnims.ANIM_IMPACT_23,
+    [StatusEffectType.Slowed]: EffectsAnims.ANIM_IMPACT_23,
+    [StatusEffectType.Burning]: EffectsAnims.ANIM_IMPACT_5,
+    [StatusEffectType.Poisoned]: EffectsAnims.ANIM_IMPACT_10,
+    [StatusEffectType.Regenerating]: EffectsAnims.ANIM_IMPACT_23
   };
 
   constructor(private readonly gameObject: Phaser.GameObjects.GameObject) {

@@ -79,8 +79,8 @@ export const forestWendigoDefinition = {
       description:
         "A savage predator of the ancient forests that tears through enemies with brutal strength and the fury of nature.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_wendigo",
+        frame: "wendigo - idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

@@ -32,8 +32,8 @@ export const metalGolemDefinition = {
       description:
         "A heavily armored construct forged from enchanted metal, combining unmatched resilience with devastating physical strength.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_golems",
+        frame: "Golem3/Idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

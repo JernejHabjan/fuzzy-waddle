@@ -10,7 +10,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.Snowstorm,
     cost: { [ResourceType.Minerals]: 100, [ResourceType.Wood]: 50 },
     researchTime: 30000,
-    icon: { key: "factions", frame: "spell_icons/snowstorm.png" },
+    icon: { key: "factions", frame: "spell_icons/snowstorm.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },
@@ -22,7 +22,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.Firestorm,
     cost: { [ResourceType.Minerals]: 150, [ResourceType.Wood]: 75 },
     researchTime: 45000,
-    icon: { key: "factions", frame: "spell_icons/firestorm.png" },
+    icon: { key: "factions", frame: "spell_icons/firestorm.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.AnkGuard,
     refundFactor: 0.5
   },
@@ -34,7 +34,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.FrostNova,
     cost: { [ResourceType.Minerals]: 75, [ResourceType.Wood]: 25 },
     researchTime: 20000,
-    icon: { key: "factions", frame: "spell_icons/frost_nova.png" },
+    icon: { key: "factions", frame: "spell_icons/frost_nova.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.AnkGuard,
     refundFactor: 0.5
   },
@@ -46,7 +46,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.BansheeTeleport,
     cost: { [ResourceType.Minerals]: 150, [ResourceType.Wood]: 75 },
     researchTime: 45000,
-    icon: { key: "factions", frame: "spell_icons/firestorm.png" }, // todo
+    icon: { key: "factions", frame: "spell_icons/banshee_teleport.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },
@@ -58,7 +58,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.WendigoBranches,
     cost: { [ResourceType.Minerals]: 75, [ResourceType.Wood]: 25 },
     researchTime: 20000,
-    icon: { key: "factions", frame: "spell_icons/frost_nova.png" }, // todo
+    icon: { key: "factions", frame: "spell_icons/wendigo_branches.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.InfantryInn, // todo also ankguard
     refundFactor: 0.5
   },
@@ -70,7 +70,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingLight,
     cost: { [ResourceType.Minerals]: 50, [ResourceType.Stone]: 25 },
     researchTime: 20000,
-    icon: { key: "factions", frame: "spell_icons/healing_light.png" },
+    icon: { key: "factions", frame: "spell_icons/healing_light.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },
@@ -82,7 +82,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingRain,
     cost: { [ResourceType.Minerals]: 125, [ResourceType.Stone]: 50 },
     researchTime: 40000,
-    icon: { key: "factions", frame: "spell_icons/healing_rain.png" },
+    icon: { key: "factions", frame: "spell_icons/healing_rain.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.AnkGuard,
     refundFactor: 0.5
   },
@@ -94,7 +94,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     unlocksSpell: SpellType.HealingTotem,
     cost: { [ResourceType.Minerals]: 100, [ResourceType.Wood]: 100 },
     researchTime: 35000,
-    icon: { key: "factions", frame: "spell_icons/healing_totem.png" },
+    icon: { key: "factions", frame: "spell_icons/healing_totem.png" }, // TODO(#951) Replace AI-generated placeholder icon
     requiredBuilding: ObjectNames.InfantryInn,
     refundFactor: 0.5
   },

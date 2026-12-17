@@ -2,10 +2,17 @@ import { spellDefinitions } from "./spell-definitions";
 import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import { EffectsAnims } from "../../../animations/effects";
 import {
+  SharedActorActionsSfxBansheeScreamSounds,
+  SharedActorActionsSfxBansheeTeleportSounds,
+  SharedActorActionsSfxDigTunnelSounds,
   SharedActorActionsSfxFireSpellSounds,
   SharedActorActionsSfxFrostFireSounds,
   SharedActorActionsSfxFrostImpactSounds,
-  SharedActorActionsSfxHealSounds
+  SharedActorActionsSfxHealSounds,
+  SharedActorActionsSfxMedusaGazeSounds,
+  SharedActorActionsSfxSurstrommingSplatSounds,
+  SharedActorActionsSfxWendigoBranchesSounds,
+  SharedActorActionsSfxWendigoStompSounds
 } from "../../../sfx/shared-actor-actions-sfx";
 
 describe("spellDefinitions feedback", () => {
@@ -32,6 +39,27 @@ describe("spellDefinitions feedback", () => {
     });
     expect(spellDefinitions[SpellType.HealingRain].sounds).toEqual({ cast: SharedActorActionsSfxHealSounds[0] });
     expect(spellDefinitions[SpellType.HealingTotem].sounds).toEqual({ cast: SharedActorActionsSfxHealSounds[0] });
+    expect(spellDefinitions[SpellType.Surstromming].sounds).toEqual({
+      impact: SharedActorActionsSfxSurstrommingSplatSounds[0]
+    });
+    expect(spellDefinitions[SpellType.MedusaGaze].sounds).toEqual({
+      cast: SharedActorActionsSfxMedusaGazeSounds[0]
+    });
+    expect(spellDefinitions[SpellType.BansheeScream].sounds).toEqual({
+      cast: SharedActorActionsSfxBansheeScreamSounds[0]
+    });
+    expect(spellDefinitions[SpellType.BansheeTeleport].sounds).toEqual({
+      cast: SharedActorActionsSfxBansheeTeleportSounds[0]
+    });
+    expect(spellDefinitions[SpellType.WendigoBranches].sounds).toEqual({
+      cast: SharedActorActionsSfxWendigoBranchesSounds[0]
+    });
+    expect(spellDefinitions[SpellType.WendigoStomp].sounds).toEqual({
+      cast: SharedActorActionsSfxWendigoStompSounds[0]
+    });
+    expect(spellDefinitions[SpellType.DigTunnel].sounds).toEqual({
+      cast: SharedActorActionsSfxDigTunnelSounds[0]
+    });
   });
 
   it("does not reference the former unregistered projectile impact animations", () => {

@@ -32,8 +32,8 @@ export const bansheeDefinition = {
       name: "Banshee",
       description: "A haunting spirit that wields dark magic to harass enemies and support allied forces.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_banshee",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
