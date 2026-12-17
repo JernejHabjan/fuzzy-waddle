@@ -13,6 +13,7 @@ import { getSelectableGameObject, onSceneInitialized } from "../../data/game-obj
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { BuildingCursor } from "./building-cursor";
+import { SpellCursor } from "./spell-cursor";
 type Pointer = Phaser.Input.Pointer;
 type GameObject = Phaser.GameObjects.GameObject;
 import { PlayerActionsHandler } from "./player-actions-handler";
@@ -63,6 +64,8 @@ export class SingleSelectionHandler {
       Phaser.Input.Events.POINTER_UP,
       (pointer: Input.Pointer, gameObjectsUnderCursor: GameObjects.GameObject[]) => {
         if (getSceneService(this.scene, MinimapSignalController)?.isPointerConsumed(pointer)) return;
+        const spellCursor = getSceneService(this.scene, SpellCursor);
+        if (spellCursor?.isCasting || spellCursor?.isPointerConsumed(pointer)) return;
         if (this.multiSelecting || this.playerActionsHandler.isHandlingActions()) return;
 
         const buildingCursor = getSceneComponent(this.scene, BuildingCursor);

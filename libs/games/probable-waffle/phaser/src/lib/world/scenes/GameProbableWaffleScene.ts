@@ -153,7 +153,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       scenarioReferenceRegistry,
       campaignContentAllowances,
       new TechTreeService(campaignContentAllowances),
-      new SpellCursor(this),
+      new SpellCursor(this, hud),
       new AoeZoneManager(this),
       new SummonExpiryService(this),
       new TunnelNetworkService(this),

@@ -1,5 +1,6 @@
+import type { SpellTargeting } from "./spell-targeting";
 import { SpellType } from "./spell-type";
-import { DamageType, type ObjectNames, ResearchType, SpellTargetType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { DamageType, type ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProjectileData } from "./projectile-data";
 import { AnimationType } from "../animation/animation-type";
 import type { SoundDefinition } from "../actor-audio/sound-definition";
@@ -22,13 +23,7 @@ export interface SpellData {
   name: string;
   description: string;
   cooldown: number; // ms between casts. Must be non-zero positive integer
-  range: number; // tiles (0 for self-cast)
-  aoeRadius: number; // tiles (0 for single-target)
-  targetType: SpellTargetType;
-  targetAllies: boolean; // can target/affect allies
-  targetEnemies: boolean; // can target/affect enemies
-  targetSelf: boolean; // can target self
-  targetDomains?: readonly ("land" | "water" | "air")[]; // omitted means every movement domain
+  targeting: SpellTargeting;
 
   // Damage effects
   damageType?: DamageType;

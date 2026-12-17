@@ -22,12 +22,24 @@ import { PhaserProjectileFactory } from "../../../combat/phaser-projectile-facto
 import { NavigationService } from "../../../world/services/navigation.service";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
+import { MovementOccupancyService } from "../../../world/services/movement-occupancy.service";
+import { getActorSystem } from "../../../data/actor-system";
+import { PawnAiController } from "../../../prefabs/ai-agents/controller/pawn-ai-controller";
+import { MovementSystem } from "../movement.system";
+import { AoeZoneManager } from "../aoe-zone-manager";
+import { BansheeAnimationTypes } from "../../../prefabs/characters/mobs/banshee/anims-banshee";
+import { bansheeDefinition } from "../../../prefabs/characters/mobs/banshee/banshee.definition";
+import { forestWendigoDefinition } from "../../../prefabs/characters/mobs/forest_wendigo/forest_wendigo.definition";
+import { spellDefinitions } from "../../components/combat/spell-definitions";
 import { getActorComponent } from "../../../data/actor-component";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
-import { getGameObjectBounds } from "../../../data/game-object-helper";
+import { getGameObjectBounds, getGameObjectLogicalTransform } from "../../../data/game-object-helper";
 import { getPlayerRelation } from "../../../data/player-relation";
 import { FogOfWarComponent } from "../../../world/tilemap/fog-of-war.component";
 
+jest.mock("../../../data/actor-system", () => ({ getActorSystem: jest.fn() }));
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../world/services/scene-component-helpers", () => ({
   getSceneComponent: jest.fn(),
@@ -57,13 +69,18 @@ jest.mock("../../../animations/effects", () => ({
   }
 }));
 
-function makeCommand(actorId: string, tileX: number, tileY: number): CastSpellCommand {
+function makeCommand(
+  actorId: string,
+  tileX: number,
+  tileY: number,
+  spellType = SpellType.Surstromming
+): CastSpellCommand {
   return {
     type: ProbableWaffleGameCommandTypes.CastSpell,
     playerNumber: 1,
     tick: 10,
     actorIds: [actorId],
-    spellType: SpellType.Surstromming,
+    spellType,
     tileVec3: { x: tileX, y: tileY, z: 0 },
     execution: {
       schemaVersion: 1,
@@ -82,7 +99,7 @@ describe("SpellCastingSystem Surströmming execution", () => {
     jest.clearAllMocks();
   });
 
-  function setupTestHarness(hasCastAnimation: boolean) {
+  function setupTestHarness(hasCastAnimation: boolean, spellType = SpellType.Surstromming) {
     const command$ = new Subject<CastSpellCommand>();
     const tick$ = new Subject<number>();
     const reportOutcome = jest.fn();
@@ -98,7 +115,7 @@ describe("SpellCastingSystem Surströmming execution", () => {
 
     const pendingImpacts: Array<Record<string, unknown>> = [];
     const spellComponent = {
-      availableSpells: [SpellType.Surstromming],
+      availableSpells: [spellType],
       isSpellResearched: jest.fn(() => true),
       canCastSpell: jest.fn(() => true),
       startCooldown: jest.fn(),
@@ -117,7 +134,17 @@ describe("SpellCastingSystem Surströmming execution", () => {
       playCustomAnimation: jest.fn(),
       playOrderAnimation: jest.fn()
     };
-    const actorTranslateComponent = { turnTowardsPosition: jest.fn() };
+    const actorTranslateComponent = { turnTowardsPosition: jest.fn(), moveActorToLogicalPosition: jest.fn() };
+    const movement = { isLocationNavigable: jest.fn(() => true), cancelMovementForStandingOrder: jest.fn() };
+    const pawn = { blackboard: { resetCurrentOrder: jest.fn() } };
+    const occupancy = {
+      getActorFootprintAtTile: jest.fn((_actor, tile) => [tile]),
+      isFootprintFree: jest.fn(() => true)
+    };
+    const zoneManager = { createZone: jest.fn() };
+    jest
+      .mocked(getActorSystem)
+      .mockImplementation((_, token) => (token === MovementSystem ? (movement as never) : undefined));
     const casterOwner = { getOwner: () => 1 };
     const casterId = { id: "caster-1" };
 
@@ -130,8 +157,8 @@ describe("SpellCastingSystem Surströmming execution", () => {
     const allyOwner = { getOwner: () => 1 };
 
     const caster = new Phaser.Events.EventEmitter() as unknown as Phaser.GameObjects.GameObject;
-    const enemy = { name: "enemy" } as Phaser.GameObjects.GameObject;
-    const ally = { name: "ally" } as Phaser.GameObjects.GameObject;
+    const enemy = { name: "enemy", active: true } as Phaser.GameObjects.GameObject;
+    const ally = { name: "ally", active: true } as Phaser.GameObjects.GameObject;
 
     const scene = {
       sys: { isActive: () => true },
@@ -148,19 +175,39 @@ describe("SpellCastingSystem Surströmming execution", () => {
     };
     (caster as unknown as { scene: unknown }).scene = scene;
 
+    let tile = { x: 0, y: 0 };
     const navigationService = {
-      getTileWorldCenter: jest.fn(({ x, y }: { x: number; y: number }) => ({ x: x * 64, y: y * 64 }))
+      getCenterTileCoordUnderObject: () => tile,
+      getNavigableHeightAtTile: () => 16,
+      getTileWorldCenter: jest.fn(({ x, y }: { x: number; y: number }) =>
+        spellType === SpellType.WendigoBranches ? { x: (x - y) * 32, y: (x + y) * 16 } : { x: x * 64, y: y * 64 }
+      )
     };
+    actorTranslateComponent.moveActorToLogicalPosition.mockImplementation((world: { x: number; y: number }) => {
+      tile = { x: world.x / 64, y: world.y / 64 };
+    });
+    const index = {
+      getActorById: (id: string) => (id === "enemy" ? enemy : id === "ally" ? ally : undefined),
+      getActorsAtTile: ({ x }: { x: number }) => (x === 2 ? [enemy, ally] : [])
+    };
+    jest.mocked(getGameObjectLogicalTransform).mockImplementation((actor) => {
+      if (actor === enemy || actor === ally) return { x: 192, y: 96, z: 0 };
+      return { x: 0, y: 0, z: 0 };
+    });
     const tickService = { currentTick: 10, tick$ };
     const commandBus = { command$, reportOutcome, reportPersistedOutcome };
 
     (getSceneService as jest.Mock).mockImplementation((_scene: unknown, token: unknown) => {
       if (token === NavigationService) return navigationService;
+      if (token === ActorIndexSystem) return index;
+      if (token === MovementOccupancyService) return occupancy;
+      if (token === AoeZoneManager) return zoneManager;
       if (token === CommandBusService) return commandBus;
       if (token === SimulationTickService) return tickService;
       return undefined;
     });
     (getSceneComponent as jest.Mock).mockImplementation((_scene: unknown, token: unknown) => {
+      if (token === TilemapComponent) return { tilemap: { tileWidth: 64, tileHeight: 32 } };
       if (token === FogOfWarComponent) {
         return { getTileVisibility: jest.fn(() => "visible") };
       }
@@ -174,6 +221,7 @@ describe("SpellCastingSystem Surströmming execution", () => {
         if (token === ActorTranslateComponent) return actorTranslateComponent;
         if (token === OwnerComponent) return casterOwner;
         if (token === IdComponent) return casterId;
+        if (token === PawnAiController) return pawn;
       }
       if (actor === enemy) {
         if (token === HealthComponent) return enemyHealth;
@@ -215,7 +263,17 @@ describe("SpellCastingSystem Surströmming execution", () => {
       enemyStatus,
       allyHealth,
       allyStatus,
-      reportPersistedOutcome
+      reportPersistedOutcome,
+      reportOutcome,
+      navigationService,
+      movement,
+      pawn,
+      occupancy,
+      actorTranslateComponent,
+      zoneManager,
+      enemy,
+      ally,
+      scene
     };
   }
 
@@ -283,5 +341,122 @@ describe("SpellCastingSystem Surströmming execution", () => {
     expect(h.createdTweens[0]!.stop).toHaveBeenCalledTimes(1);
     expect(h.createdTweens[1]!.stop).toHaveBeenCalledTimes(1);
     expect(h.projectileSprite.destroy).toHaveBeenCalledTimes(1);
+  });
+  it("registers both advanced casters with the spell command system", () => {
+    expect(bansheeDefinition.systems.spellCasting.enabled).toBe(true);
+    expect(forestWendigoDefinition.systems.spellCasting.enabled).toBe(true);
+  });
+
+  it("uses the same validation for unit targets and issued commands", () => {
+    const spell = SpellType.HealingLight;
+    const h = setupTestHarness(false, spell);
+    const command = makeCommand("caster-1", 2, 2, spell);
+    expect(h.system.isValidTarget(spell, command.tileVec3)).toBe(false);
+    expect(h.system.isValidTarget(spell, command.tileVec3, "enemy")).toBe(false);
+    expect(h.system.isValidTarget(spell, { x: 3, y: 2, z: 0 }, "ally")).toBe(false);
+    expect(h.system.isValidTarget(spell, command.tileVec3, "ally")).toBe(true);
+    h.command$.next({ ...command, targetObjectId: "enemy" });
+    h.command$.next({ ...command, targetObjectId: "ally" });
+    expect(h.allyHealth.heal).toHaveBeenCalledWith(30);
+    expect(h.enemyHealth.heal).not.toHaveBeenCalled();
+    expect(h.spellComponent.startCooldown).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves a self cast from the caster even when the command includes a different tile", () => {
+    const spell = SpellType.HealingLight;
+    const definition = spellDefinitions[spell];
+    const originalTargeting = definition.targeting;
+    definition.targeting = { mode: "self" };
+    try {
+      const h = setupTestHarness(false, spell);
+      const command = makeCommand("caster-1", 50, 50, spell);
+      h.command$.next({ ...command, targetObjectId: "enemy" });
+      expect(h.spellComponent.startCooldown).not.toHaveBeenCalled();
+      h.command$.next(command);
+      expect(h.actorTranslateComponent.turnTowardsPosition).toHaveBeenCalledWith({ x: 0, y: 0 });
+      expect(h.spellComponent.startCooldown).toHaveBeenCalledWith(spell);
+    } finally {
+      definition.targeting = originalTargeting;
+    }
+  });
+
+  it("rejects blocked and invalid blinks, then teleports to the exact free destination", () => {
+    const spell = SpellType.BansheeTeleport;
+    const h = setupTestHarness(false, spell);
+    const command = makeCommand("caster-1", 3, 0, spell);
+    h.command$.next(makeCommand("caster-1", 8, 1, spell));
+    h.command$.next(makeCommand("caster-1", 0, 0, spell));
+    h.command$.next({ ...command, targetObjectId: "enemy" });
+    h.movement.isLocationNavigable.mockReturnValueOnce(false);
+    h.command$.next(command);
+    h.occupancy.isFootprintFree.mockReturnValue(false);
+    h.command$.next(command);
+
+    expect(h.reportOutcome).toHaveBeenCalledTimes(5);
+    expect(h.reportOutcome).toHaveBeenNthCalledWith(5, command, "rejected", "invalid_target", ["caster-1"]);
+    expect(h.pawn.blackboard.resetCurrentOrder).not.toHaveBeenCalled();
+    expect(h.movement.cancelMovementForStandingOrder).not.toHaveBeenCalled();
+    expect(h.actorTranslateComponent.moveActorToLogicalPosition).not.toHaveBeenCalled();
+    expect(h.spellComponent.startCooldown).not.toHaveBeenCalled();
+
+    h.occupancy.isFootprintFree.mockReturnValue(true);
+    h.command$.next(command);
+    expect(h.occupancy.isFootprintFree).toHaveBeenLastCalledWith("caster-1", [command.tileVec3], 16);
+    expect(h.pawn.blackboard.resetCurrentOrder).toHaveBeenCalledTimes(1);
+    expect(h.movement.cancelMovementForStandingOrder).toHaveBeenCalledTimes(1);
+    expect(h.actorTranslateComponent.moveActorToLogicalPosition).toHaveBeenCalledWith({ x: 192, y: 0, z: 16 });
+    expect(h.navigationService.getCenterTileCoordUnderObject()).toEqual({ x: 3, y: 0 });
+    expect(h.animationActorComponent.playCustomAnimation).toHaveBeenCalledWith(
+      BansheeAnimationTypes.Appear,
+      expect.objectContaining({ repeat: 0 })
+    );
+    expect(h.spellComponent.startCooldown).toHaveBeenCalledWith(spell);
+  });
+
+  it("hits the line's end boundary only once and misses enemies outside the preview", () => {
+    const spell = SpellType.WendigoBranches;
+    const h = setupTestHarness(false, spell);
+    const command = makeCommand("caster-1", 2, 0, spell);
+    h.scene.children.list.push(h.enemy);
+    h.command$.next(makeCommand("caster-1", 0, 0, spell));
+    expect(h.spellComponent.startCooldown).not.toHaveBeenCalled();
+    expect(h.system.getLinePreview(spell, command.tileVec3)?.contains({ x: 192, y: 96 })).toBe(true);
+    h.command$.next(command);
+    expect(h.enemyHealth.takeDamage).toHaveBeenCalledTimes(1);
+    expect(h.enemyHealth.takeDamage).toHaveBeenCalledWith(20, DamageType.Physical, h.caster);
+    expect(h.allyHealth.takeDamage).not.toHaveBeenCalled();
+    h.enemyHealth.takeDamage.mockClear();
+    h.command$.next(makeCommand("caster-1", 0, 2, spell));
+    expect(h.enemyHealth.takeDamage).not.toHaveBeenCalled();
+  });
+
+  it("passes Firestorm fire damage and configured loops through to the zone and preserves Healing Rain", () => {
+    const loop = { key: "registered-sprite", spriteName: "loop" };
+    const firestorm = spellDefinitions[SpellType.Firestorm];
+    const originalSounds = firestorm.sounds;
+    firestorm.sounds = { ...originalSounds, loop };
+    try {
+      const fire = setupTestHarness(false, SpellType.Firestorm);
+      fire.command$.next(makeCommand("caster-1", 2, 2, SpellType.Firestorm));
+      expect(fire.zoneManager.createZone).toHaveBeenCalledWith(
+        expect.objectContaining({
+          effectWhileInside: expect.objectContaining({ damagePerTick: 5, damageType: DamageType.Fire }),
+          affectsAllies: false,
+          affectsEnemies: true,
+          sounds: { loopSprite: loop }
+        })
+      );
+    } finally {
+      firestorm.sounds = originalSounds;
+    }
+    const rain = setupTestHarness(false, SpellType.HealingRain);
+    rain.command$.next(makeCommand("caster-1", 2, 2, SpellType.HealingRain));
+    expect(rain.zoneManager.createZone).toHaveBeenCalledWith(
+      expect.objectContaining({
+        effectWhileInside: expect.objectContaining({ healPerTick: 5, damagePerTick: undefined }),
+        affectsAllies: true,
+        affectsEnemies: false
+      })
+    );
   });
 });

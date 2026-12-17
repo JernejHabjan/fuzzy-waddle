@@ -54,6 +54,48 @@ export class AnimationActorComponent {
     return !!this.animationsDefinition?.animations[key];
   }
 
+  /** Resolves the sprite clip for the current facing, with fallbacks for four-direction animation sets. */
+  getDirectionalAnimation(type: AnimationType | string) {
+    const animationsByType = this.animationsDefinition?.animations[type];
+    if (!animationsByType) return undefined;
+    let animationDef = animationsByType[this.currentDirection];
+    if (!animationDef) {
+      // try to get animation by non-iso directions (in case only orthogonal directions are defined):
+      let nonIsoDirection: IsoDirection | null = null;
+      if (this.currentDirection === "northeast" || this.currentDirection === "southeast") {
+        nonIsoDirection = "east";
+      } else if (this.currentDirection === "northwest" || this.currentDirection === "southwest") {
+        nonIsoDirection = "west";
+      }
+      if (nonIsoDirection) {
+        animationDef = animationsByType[nonIsoDirection];
+      }
+    }
+    if (!animationDef) {
+      // try to get animation by iso directions (in case only iso directions are defined):
+      let isoDirection: IsoDirection | null = null;
+      switch (this.currentDirection) {
+        case "east":
+          isoDirection = "northeast";
+          break;
+        case "west":
+          isoDirection = "northwest";
+          break;
+        case "south":
+          isoDirection = "southwest";
+          break;
+        case "north":
+          isoDirection = "northeast";
+          break;
+      }
+      if (isoDirection) {
+        animationDef = animationsByType[isoDirection];
+      }
+    }
+
+    return animationDef;
+  }
+
   playCustomAnimation(key: AnimationType | string, animationOptions?: AnimationOptions) {
     this.playAnimation(key, animationOptions);
   }
@@ -145,40 +187,7 @@ export class AnimationActorComponent {
       return;
     }
 
-    let animationDef = animationsByType[this.currentDirection];
-    if (!animationDef) {
-      // try to get animation by non-iso directions (in case only orthogonal directions are defined):
-      let nonIsoDirection: IsoDirection | null = null;
-      if (this.currentDirection === "northeast" || this.currentDirection === "southeast") {
-        nonIsoDirection = "east";
-      } else if (this.currentDirection === "northwest" || this.currentDirection === "southwest") {
-        nonIsoDirection = "west";
-      }
-      if (nonIsoDirection) {
-        animationDef = animationsByType[nonIsoDirection];
-      }
-    }
-    if (!animationDef) {
-      // try to get animation by iso directions (in case only iso directions are defined):
-      let isoDirection: IsoDirection | null = null;
-      switch (this.currentDirection) {
-        case "east":
-          isoDirection = "northeast";
-          break;
-        case "west":
-          isoDirection = "northwest";
-          break;
-        case "south":
-          isoDirection = "southwest";
-          break;
-        case "north":
-          isoDirection = "northeast";
-          break;
-      }
-      if (isoDirection) {
-        animationDef = animationsByType[isoDirection];
-      }
-    }
+    const animationDef = this.getDirectionalAnimation(type);
 
     if (!animationDef) {
       console.warn(

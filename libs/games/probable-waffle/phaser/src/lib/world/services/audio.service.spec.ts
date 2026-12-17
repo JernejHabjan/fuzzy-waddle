@@ -1,10 +1,28 @@
 import { AudioService } from "./audio.service";
 
+jest.mock("phaser", () => {
+  const phaser = jest.requireActual("phaser");
+  const Sound = { Events: { COMPLETE: "complete" } };
+  return { ...phaser, Sound, default: { ...phaser.default, Sound } };
+});
+
 jest.mock("../../data/game-object-helper", () => ({
   getGameObjectRenderedTransform: jest.fn(),
   isGameObjectActiveInActiveScene: jest.fn(),
   onSceneInitialized: jest.fn()
 }));
+
+it("overrides the sprite marker's default looping for a requested loop", () => {
+  const cue = { play: jest.fn(), once: jest.fn() };
+  const scene = { events: { once: jest.fn() }, sound: { addAudioSprite: jest.fn(() => cue) } };
+  const audio = new AudioService(scene as never);
+
+  audio.playAudioSprite("shared", "fire-loop", { loop: true, volume: 0.4 });
+  audio.playAudioSprite("shared", "impact", { volume: 0.4 });
+
+  expect(cue.play).toHaveBeenNthCalledWith(1, "fire-loop", { loop: true });
+  expect(cue.play).toHaveBeenNthCalledWith(2, "impact");
+});
 
 describe("AudioService teardown", () => {
   it("stops and destroys soundtrack sounds on scene shutdown and prevents queueing the next track", () => {
