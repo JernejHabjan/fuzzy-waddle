@@ -19,7 +19,8 @@ import {
   SharedActorActionsSfxSlingshotFireSounds,
   SharedActorActionsSfxSlingshotHitSounds,
   SharedActorActionsSfxSpearStabHitSounds,
-  SharedActorActionsSfxStaffHitSounds
+  SharedActorActionsSfxStaffHitSounds,
+  SharedActorActionsSfxSurstrommingSplatSounds
 } from "../../../sfx/shared-actor-actions-sfx";
 import {
   SkaduweeOwlSfxFurballFireSounds,
@@ -475,7 +476,8 @@ export const weaponDefinitions = {
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: EffectsAnims.debrisAnimations // todo use mobs_flower_monster_plant shot anim
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0x66cc33
       }
     },
     damage: 10,
@@ -484,11 +486,11 @@ export const weaponDefinitions = {
     range: 8,
     minRange: 2,
     highGroundRangeBonus: 1,
-    animationType: FlowerMonsterAnimationTypes.Shoot,
+    animationType: FlowerMonsterAnimationTypes.AttackSpit,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds, // todo
-      fire: SharedActorActionsSfxSlingshotFireSounds, // todo
-      hit: SharedActorActionsSfxSlingshotHitSounds // todo
+      preparing: null,
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 500,
@@ -526,7 +528,8 @@ export const weaponDefinitions = {
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: EffectsAnims.debrisAnimations // todo use POISON_SHOT_FULL_ANIMATION anim
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0x66cc33
       }
     },
     damage: 6,
@@ -537,9 +540,9 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: SandWormAnimationTypes.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds, // todo
-      fire: SharedActorActionsSfxSlingshotFireSounds, // todo
-      hit: SharedActorActionsSfxSlingshotHitSounds // todo
+      preparing: null,
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 500,
@@ -948,7 +951,8 @@ export const weaponDefinitions = {
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: [EffectsAnims.ANIM_IMPACT_DEBRIS]
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0xc8ff32
       }
     },
     damage: 9,
@@ -960,8 +964,8 @@ export const weaponDefinitions = {
     animationType: AnimationType.Shoot,
     sounds: {
       preparing: null,
-      fire: null, // todo
-      hit: null // todo
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 200,

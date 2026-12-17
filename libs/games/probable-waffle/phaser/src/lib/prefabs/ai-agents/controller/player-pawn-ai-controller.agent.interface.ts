@@ -15,6 +15,7 @@ export interface IPlayerPawnControllerAgent {
   AssignDropOffResourcesOrder(): Promise<State>;
   AssignGatherResourcesOrder(): Promise<State>;
   AssignEnemy(source: string): State;
+  AssignEnemyInRange(source: string): State;
   AssignMoveRandomlyInRange(range: number): Promise<State>;
 
   // Status Effects
@@ -33,6 +34,7 @@ export interface IPlayerPawnControllerAgent {
   AnyEnemyVisible(): boolean;
   AnyAttackableEnemyVisible(): boolean;
   AssignAttackableEnemyToCurrentOrder(): State;
+  AssignInRangeEnemyToCurrentOrder(): State;
   CanAttackCurrentTarget(): boolean;
   CooldownReady(type: PlayerPawnCooldownType): boolean;
   Attacked(): boolean;

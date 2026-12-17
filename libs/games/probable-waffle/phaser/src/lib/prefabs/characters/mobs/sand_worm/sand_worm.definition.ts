@@ -58,7 +58,7 @@ export const sandWormDefinition = {
     collider: { enabled: true },
     selectable: {},
     aiControlled: {
-      type: AiType.Character // TODO DOESNT WORK - maybe use different ai type or reuse same for all? dunno
+      type: AiType.Stationary
     },
     constructable: {
       ...coreConstructionSiteDefinition

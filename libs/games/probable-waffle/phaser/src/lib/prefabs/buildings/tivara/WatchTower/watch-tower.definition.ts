@@ -66,7 +66,7 @@ export const watchTowerDefinition = {
       attacks: [weaponDefinitions.BowTower]
     },
     aiControlled: {
-      type: AiType.Character
+      type: AiType.Stationary
     },
     collider: { enabled: true },
     constructable: {

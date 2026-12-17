@@ -34,6 +34,7 @@ import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { CancelableSimDelay } from "../../../../world/services/simulation-time";
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { PhaserProjectileFactory } from "../../../../combat/phaser-projectile-factory";
+import type { PhaserProjectileGameObject } from "../../../../combat/phaser-projectile-game-object";
 import { applyCampaignProgressionModifiers } from "../../../../campaign/campaign-progression-modifier";
 import {
   ProjectileFiredSceneEvent,
@@ -58,7 +59,7 @@ export class AttackComponent {
   private cooldownTickSub?: Subscription;
   private simulationTickService?: SimulationTickService;
   private cooldownStartedTick: number | null = null;
-  private projectileSprite?: Phaser.GameObjects.Image;
+  private projectileSprite?: PhaserProjectileGameObject;
   private readonly projectileImpactTimers = new Set<CancelableSimDelay>();
   // track delayed fire so we can cancel before projectile spawns
   private fireTimer?: CancelableSimDelay;
@@ -399,7 +400,7 @@ export class AttackComponent {
 
   /**
    * Schedules one ranged attack at a simulation-aligned fire boundary, then fans out its
-   * authored salvo from the attacker’s captured logical transform. The callback rechecks
+   * authored salvo from the attackerï¿½s captured logical transform. The callback rechecks
    * scene/activity/health before spawning, so a cancelled order or dead actor cannot
    * materialize a stale projectile after the delay.
    *
@@ -475,7 +476,7 @@ export class AttackComponent {
     targetX: number,
     targetY: number,
     track: boolean
-  ): Phaser.GameObjects.Image | undefined {
+  ): PhaserProjectileGameObject | undefined {
     const projectileSprite = PhaserProjectileFactory.create(this.gameObject.scene, projectile.type);
     if (!projectileSprite) {
       console.error("Unknown projectile type", projectile.type);
@@ -576,7 +577,7 @@ export class AttackComponent {
    * The tween only projects an already-decided attack and its completion path avoids applying a second gameplay result.
    */
   private spawnParabolicTween(
-    projectileSprite: Phaser.GameObjects.Image,
+    projectileSprite: PhaserProjectileGameObject,
     startX: number,
     startY: number,
     targetX: number,

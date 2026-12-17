@@ -86,6 +86,16 @@ export class PawnAgentCombat {
     return State.SUCCEEDED;
   }
 
+  AssignInRangeEnemyToCurrentOrder(): State {
+    const currentOrder = this.blackboard.getCurrentOrder();
+    if (!currentOrder) return State.FAILED;
+    const enemy = this.getClosestAttackableVisibleEnemy((candidate) => this.isInAttackRange(candidate));
+    if (!enemy) return State.FAILED;
+    currentOrder.data.targetGameObject = enemy;
+    currentOrder.data.targetGameObjectId = getActorComponent(enemy, IdComponent)?.id;
+    return State.SUCCEEDED;
+  }
+
   CanAttackCurrentTarget() {
     const currentOrder = this.blackboard.getCurrentOrder();
     if (!currentOrder) return false;
@@ -191,6 +201,41 @@ export class PawnAgentCombat {
     }
   }
 
+  /** Acquires only enemies already within weapon range so stationary actors never lock onto unreachable targets. */
+  AssignEnemyInRange(source: string): State {
+    switch (source) {
+      case "vision": {
+        const visibleEnemy = this.getClosestAttackableVisibleEnemy((enemy) => this.isInAttackRange(enemy));
+        if (!visibleEnemy) return State.FAILED;
+        this.blackboard.addOrder(
+          new OrderData(OrderType.Attack, {
+            targetGameObject: visibleEnemy,
+            targetGameObjectId: getActorComponent(visibleEnemy, IdComponent)?.id
+          })
+        );
+        return State.SUCCEEDED;
+      }
+      case "retaliation": {
+        const healthComponent = getActorComponent(this.gameObject, HealthComponent);
+        const attacker = healthComponent?.latestDamage?.damageInitiator;
+        if (!attacker) return State.FAILED;
+        const attackerHealth = getActorComponent(attacker, HealthComponent);
+        if (attackerHealth && !attackerHealth.alive) return State.FAILED;
+        if (!this.canAttackTarget(attacker) || !this.isInAttackRange(attacker)) return State.FAILED;
+        this.blackboard.addOrder(
+          new OrderData(OrderType.Attack, {
+            targetGameObject: attacker,
+            targetGameObjectId: getActorComponent(attacker, IdComponent)?.id
+          })
+        );
+        return State.SUCCEEDED;
+      }
+      default:
+        console.error("Invalid source for AssignEnemyInRange.");
+        return State.FAILED;
+    }
+  }
+
   NoEnemiesVisible() {
     // Check if there are no enemies visible to the agent
     return false;
@@ -283,5 +328,11 @@ export class PawnAgentCombat {
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
     if (!attackComponent) return false;
     return !!attackComponent.getAttack(target);
+  }
+
+  private isInAttackRange(target: Phaser.GameObjects.GameObject): boolean {
+    const attackComponent = getActorComponent(this.gameObject, AttackComponent);
+    if (!attackComponent) return false;
+    return isWithinAttackRange(this.gameObject, target, attackComponent.getAttack(target));
   }
 }
