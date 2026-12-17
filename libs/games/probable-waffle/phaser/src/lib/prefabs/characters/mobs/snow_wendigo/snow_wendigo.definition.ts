@@ -11,8 +11,8 @@ export const snowWendigoDefinition = {
       description:
         "A savage beast of the frozen wilderness that tears through enemies with brutal strength and primal abilities.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_snow_wendigo",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

@@ -906,6 +906,31 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
+            <key type="filename">../sprites/factions/spell_icons/banshee_scream.png</key>
+            <key type="filename">../sprites/factions/spell_icons/banshee_teleport.png</key>
+            <key type="filename">../sprites/factions/spell_icons/firestorm.png</key>
+            <key type="filename">../sprites/factions/spell_icons/frost_nova.png</key>
+            <key type="filename">../sprites/factions/spell_icons/healing_light.png</key>
+            <key type="filename">../sprites/factions/spell_icons/healing_rain.png</key>
+            <key type="filename">../sprites/factions/spell_icons/healing_totem.png</key>
+            <key type="filename">../sprites/factions/spell_icons/medusa_gaze.png</key>
+            <key type="filename">../sprites/factions/spell_icons/snowstorm.png</key>
+            <key type="filename">../sprites/factions/spell_icons/wendigo_branches.png</key>
+            <key type="filename">../sprites/factions/spell_icons/wendigo_stomp.png</key>
+            <struct type="IndividualSpriteSettings">
+                <key>pivotPoint</key>
+                <point_f>0.5,0.5</point_f>
+                <key>spriteScale</key>
+                <double>1</double>
+                <key>scale9Enabled</key>
+                <false/>
+                <key>scale9Borders</key>
+                <rect>8,8,16,16</rect>
+                <key>scale9Paddings</key>
+                <rect>8,8,16,16</rect>
+                <key>scale9FromFile</key>
+                <false/>
+            </struct>
             <key type="filename">../sprites/factions/weapons/arrow.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
