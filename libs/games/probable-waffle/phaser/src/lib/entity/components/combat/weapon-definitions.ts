@@ -974,26 +974,6 @@ export const weaponDefinitions = {
       hit: 500
     }
   },
-  [WeaponType.BowTower]: {
-    weaponType: WeaponType.BowTower,
-    canTargetAir: true,
-    damage: 20,
-    damageType: DamageType.Physical,
-    cooldown: 1400,
-    range: 7,
-    minRange: 0,
-    highGroundRangeBonus: 2,
-    animationType: AnimationType.Shoot,
-    sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
-    },
-    delays: {
-      fire: 1000,
-      hit: 500
-    }
-  },
   [WeaponType.WolfBite]: {
     weaponType: WeaponType.WolfBite,
     canTargetAir: false,
