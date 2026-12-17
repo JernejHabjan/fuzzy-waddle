@@ -40,6 +40,10 @@ export class PawnAgentOrders {
     return this.blackboard.anyOrderInQueue();
   }
 
+  HasCurrentOrder() {
+    return !!this.blackboard.getCurrentOrder();
+  }
+
   AssignNextOrderFromQueue() {
     const containerOwner = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner?.();
     // Pause queued order execution while the unit is moving underground in a TunnelTransitGroup.

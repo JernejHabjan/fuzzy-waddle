@@ -12,6 +12,7 @@ jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn()
 jest.mock("../../../entity/components/building/trap-visibility.helper", () => ({
   TRAP_VISIBILITY_CHANGED_EVENT: "trap-visibility-changed",
   registerConcealableTrapComponent: jest.fn(),
+  registerEnemyConcealedComponent: jest.fn(),
   isActorConcealedFromPlayer: jest.fn(() => false)
 }));
 jest.mock("../../../data/scene-data", () => ({ getCurrentPlayerNumber: jest.fn() }));
