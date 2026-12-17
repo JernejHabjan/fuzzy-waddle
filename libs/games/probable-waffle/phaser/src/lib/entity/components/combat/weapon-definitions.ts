@@ -51,6 +51,7 @@ const catapultRock = {
   projectile: {
     type: ProjectileType.CatapultRockProjectile,
     speed: 420,
+    spawnHeightRatio: 0.8,
     orientation: {
       randomizeOrientation: true,
       pointingOrientation: 0
@@ -948,6 +949,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.CorpyAcidProjectile,
       speed: 800,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: true,
         pointingOrientation: 0
@@ -1000,6 +1002,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.ArrowProjectile,
       speed: 600,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -1037,6 +1040,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.FireArrowProjectile,
       speed: 550,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -1089,9 +1093,10 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.BallistaBoltProjectile,
       speed: 750,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
-        pointingOrientation: 0
+        pointingOrientation: 270
       },
       impactAnimation: {
         anims: EffectsAnims.debrisAnimations
