@@ -409,44 +409,44 @@
 					}
 				},
 				{
-					"filename": "sheep/effects/wool_2.png",
+					"filename": "fly-small/fly-small1.png",
 					"rotated": false,
 					"trimmed": false,
 					"sourceSize": {
-						"w": 2,
-						"h": 3
+						"w": 3,
+						"h": 2
 					},
 					"spriteSourceSize": {
 						"x": 0,
 						"y": 0,
-						"w": 2,
-						"h": 3
+						"w": 3,
+						"h": 2
 					},
 					"frame": {
 						"x": 73,
 						"y": 131,
-						"w": 2,
-						"h": 3
+						"w": 3,
+						"h": 2
 					}
 				},
 				{
-					"filename": "sheep/effects/wool_1.png",
+					"filename": "fly-small/fly-small2.png",
 					"rotated": false,
 					"trimmed": false,
 					"sourceSize": {
-						"w": 2,
+						"w": 3,
 						"h": 2
 					},
 					"spriteSourceSize": {
 						"x": 0,
 						"y": 0,
-						"w": 2,
+						"w": 3,
 						"h": 2
 					},
 					"frame": {
-						"x": 77,
-						"y": 131,
-						"w": 2,
+						"x": 73,
+						"y": 135,
+						"w": 3,
 						"h": 2
 					}
 				},
@@ -490,6 +490,48 @@
 						"y": 310,
 						"w": 65,
 						"h": 56
+					}
+				},
+				{
+					"filename": "sheep/effects/wool_2.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 2,
+						"h": 3
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 2,
+						"h": 3
+					},
+					"frame": {
+						"x": 123,
+						"y": 291,
+						"w": 2,
+						"h": 3
+					}
+				},
+				{
+					"filename": "sheep/effects/wool_1.png",
+					"rotated": false,
+					"trimmed": false,
+					"sourceSize": {
+						"w": 2,
+						"h": 2
+					},
+					"spriteSourceSize": {
+						"x": 0,
+						"y": 0,
+						"w": 2,
+						"h": 2
+					},
+					"frame": {
+						"x": 123,
+						"y": 296,
+						"w": 2,
+						"h": 2
 					}
 				},
 				{
@@ -4509,6 +4551,6 @@
 	"meta": {
 		"app": "https://www.codeandweb.com/texturepacker",
 		"version": "3.0",
-		"smartupdate": "$TexturePacker:SmartUpdate:39eaf8296e1d6b8ba6eaa667872f5550:81ebe1e1d43e8a49012c8b83ea0a95fe:b00d48b51f56eb7c81e25100fcce2828$"
+		"smartupdate": "$TexturePacker:SmartUpdate:d995f8cc80d6890a146cd8beabb2fabc:163c3843bc2984d2a8065a037e7ca71a:b00d48b51f56eb7c81e25100fcce2828$"
 	}
 }
