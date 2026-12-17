@@ -1,4 +1,35 @@
+import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { ProbableWaffleMapData } from "./probable-waffle-map-data";
+
+function roundTileCoord(value: number): number {
+  const rounded = Math.round(value * 10_000) / 10_000;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/**
+ * Converts Phaser isometric world coordinates to tile coordinates matching
+ * Phaser's IsometricWorldToTileXY (tile (0,0) top-center at x = tileWidth / 2, y = 0).
+ */
+export function worldToIsometricTile(
+  worldX: number,
+  worldY: number,
+  tileWidth: number,
+  tileHeight: number
+): Vector3Simple {
+  if (tileWidth <= 0 || tileHeight <= 0) {
+    throw new Error(`Invalid tile dimensions: ${tileWidth}x${tileHeight}`);
+  }
+  const halfW = tileWidth / 2;
+  const halfH = tileHeight / 2;
+  const adjustedX = worldX - halfW;
+  const tileX = (adjustedX / halfW + worldY / halfH) / 2;
+  const tileY = (worldY / halfH - adjustedX / halfW) / 2;
+  return {
+    x: roundTileCoord(tileX),
+    y: roundTileCoord(tileY),
+    z: 0
+  };
+}
 
 /** Fitted map thumbnail rectangle inside a target preview container. */
 export interface MapPreviewLayout {

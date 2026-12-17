@@ -1,6 +1,7 @@
 import { Component, inject, type OnDestroy, type OnInit, output, ChangeDetectionStrategy } from "@angular/core";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import {
+  getMapMaxPlayers,
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility,
   ProbableWaffleLevels,
@@ -130,6 +131,11 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   protected mapInfoOfMap(map?: ProbableWaffleMapEnum): null | ProbableWaffleMapData {
     if (!map) return null;
     return ProbableWaffleLevels[map];
+  }
+
+  protected maxPlayersOfMap(map?: ProbableWaffleMapEnum): number {
+    const mapData = this.mapInfoOfMap(map);
+    return mapData ? getMapMaxPlayers(mapData.mapInfo) : 0;
   }
 
   protected navigateToCreateLobby() {

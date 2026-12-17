@@ -12,6 +12,7 @@ import {
 import {
   computeMapPreviewLayout,
   GameSetupHelpers,
+  getMapMaxPlayers,
   projectStartPositionsToPreview,
   type PlayerLobbyDefinition,
   type PositionPlayerDefinition,
@@ -236,6 +237,9 @@ export class MapDefinitionComponent implements OnInit, OnDestroy {
       return;
     }
     const isoCoordinates = this.isoCoordinates;
+    if (isoCoordinates.length === 0) {
+      return;
+    }
 
     let i = -1;
     for (const positionForPlayer of this.players) {
@@ -250,7 +254,7 @@ export class MapDefinitionComponent implements OnInit, OnDestroy {
           console.warn("No iso coordinate found for player position " + playerPosition);
           continue;
         }
-        const maxPlayers = this.mapData.mapInfo.startPositionsOnTile.length;
+        const maxPlayers = getMapMaxPlayers(this.mapData.mapInfo);
         const playerNumber = definition!.player.playerNumber;
         const color = GameSetupHelpers.getStringColorForPlayer(playerNumber, maxPlayers, this.getGameInstanceId());
         this.createDraggablePlayerRectangle(i, playerPosition, isoCoordinate, color);
