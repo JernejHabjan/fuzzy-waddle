@@ -471,6 +471,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.FlowerSpit,
       speed: 700,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -523,6 +524,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.SandWormAcid,
       speed: 700,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -969,6 +971,26 @@ export const weaponDefinitions = {
     },
     delays: {
       fire: 200,
+      hit: 500
+    }
+  },
+  [WeaponType.BowTower]: {
+    weaponType: WeaponType.BowTower,
+    canTargetAir: true,
+    damage: 20,
+    damageType: DamageType.Physical,
+    cooldown: 1400,
+    range: 7,
+    minRange: 0,
+    highGroundRangeBonus: 2,
+    animationType: AnimationType.Shoot,
+    sounds: {
+      preparing: SharedActorActionsSfxLeatherNockSounds,
+      fire: SharedActorActionsSfxArrowShootMultipleSounds,
+      hit: SharedActorActionsSfxArrowHitSounds
+    },
+    delays: {
+      fire: 1000,
       hit: 500
     }
   },

@@ -438,7 +438,11 @@ export class AttackComponent {
       const targetX = enemyLogical.x;
       const targetY = enemyLogical.y;
       const baseStartX = attackerLogical.x;
-      const baseStartY = attackerLogical.y;
+      const attackerBounds = projectile.spawnHeightRatio !== undefined ? getGameObjectBounds(this.gameObject) : null;
+      const baseStartY =
+        attackerBounds && projectile.spawnHeightRatio !== undefined
+          ? attackerBounds.bottom - attackerBounds.height * projectile.spawnHeightRatio
+          : attackerLogical.y;
 
       const salvoCount = projectile.salvo?.count ?? 1;
       const spreadPx = projectile.salvo?.spreadPx ?? 0;

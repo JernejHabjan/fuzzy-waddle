@@ -83,6 +83,7 @@ describe("Monster projectile presentation and weapon wiring (#779)", () => {
   it("configures FlowerSpit, SandWormShootAcid, and CorpyAcid with approved animations, impacts, and SFX", () => {
     const flowerSpit = weaponDefinitions[WeaponType.FlowerSpit];
     expect(flowerSpit.animationType).toBe(FlowerMonsterAnimationTypes.AttackSpit);
+    expect(flowerSpit.projectile.spawnHeightRatio).toBe(0.8);
     expect(flowerSpit.projectile.impactAnimation).toEqual({
       anims: [EffectsAnims.ANIM_IMPACT_10],
       tint: 0x66cc33
@@ -92,6 +93,7 @@ describe("Monster projectile presentation and weapon wiring (#779)", () => {
 
     const sandWormAcid = weaponDefinitions[WeaponType.SandWormShootAcid];
     expect(sandWormAcid.animationType).toBe(SandWormAnimationTypes.Shoot);
+    expect(sandWormAcid.projectile.spawnHeightRatio).toBe(0.8);
     expect(sandWormAcid.projectile.impactAnimation).toEqual({
       anims: [EffectsAnims.ANIM_IMPACT_10],
       tint: 0x66cc33

@@ -8,6 +8,7 @@ import { ProjectileFiredSceneEvent } from "../../projectile-fired.scene-event";
 import { CancelableSimDelay } from "../../../../../world/services/simulation-time";
 import { getActorComponent } from "../../../../../data/actor-component";
 import {
+  getGameObjectBounds,
   getGameObjectLogicalTransform,
   isGameObjectActiveInActiveScene
 } from "../../../../../data/game-object-helper";
@@ -20,6 +21,7 @@ jest.mock("../../../../../world/services/simulation-time", () => ({
 }));
 jest.mock("../../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../../../data/game-object-helper", () => ({
+  getGameObjectBounds: jest.fn(),
   getGameObjectLogicalTransform: jest.fn(),
   isGameObjectActiveInActiveScene: jest.fn()
 }));
@@ -75,6 +77,7 @@ describe("AttackComponent stationary projectile firing (#779)", () => {
       return undefined;
     });
     (isGameObjectActiveInActiveScene as jest.Mock).mockReturnValue(true);
+    (getGameObjectBounds as jest.Mock).mockReturnValue({ top: 35, bottom: 107, height: 72 });
     (getGameObjectLogicalTransform as jest.Mock).mockImplementation((go) =>
       go === attacker ? { x: 100, y: 100, z: 0 } : { x: 300, y: 100, z: 0 }
     );
@@ -92,6 +95,7 @@ describe("AttackComponent stationary projectile firing (#779)", () => {
     jest.mocked(CancelableSimDelay).mock.calls[0]![2]!();
 
     expect(PhaserProjectileFactory.create).toHaveBeenCalledWith(scene, ProjectileType.FlowerSpit);
+    expect(projectileSprite.setPosition).toHaveBeenCalledWith(100, 107 - 72 * 0.8);
     expect(addExisting).toHaveBeenCalledWith(projectileSprite);
     expect(DepthHelper.setActorDepth).toHaveBeenCalledWith(attacker);
     expect(emit).toHaveBeenCalledWith(ProjectileFiredSceneEvent, { attacker, target: enemy });
