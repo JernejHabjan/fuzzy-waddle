@@ -2,7 +2,7 @@ import Phaser from "phaser";
 type GameObject = Phaser.GameObjects.GameObject;
 import { getActorComponent } from "../../data/actor-component";
 import { Plugins } from "../../world/const/Plugins";
-import { GameSetupHelpers } from "@fuzzy-waddle/probable-waffle-protocol";
+import { GameSetupHelpers, getMapMaxPlayers } from "@fuzzy-waddle/probable-waffle-protocol";
 import { Guid, type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
 import { HealthComponent } from "./combat/components/health-component";
@@ -140,7 +140,7 @@ export class OwnerPresentation {
       return;
     }
     const gameScene = this.gameObject.scene as GameProbableWaffleScene;
-    const maxPlayers = gameScene.mapInfo.mapInfo.startPositionsOnTile.length;
+    const maxPlayers = getMapMaxPlayers(gameScene.mapInfo.mapInfo);
     const gameInstanceId = gameScene.gameInstanceId;
     const { hue, saturation, lightness } = GameSetupHelpers.getHslColorForPlayer(owner, maxPlayers, gameInstanceId);
     const { hueNormalized, saturationNormalized, lightnessNormalized } = {

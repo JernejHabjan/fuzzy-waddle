@@ -3,6 +3,7 @@ import {
   createPlayerLobbyDefinition,
   type DifficultyModifiers,
   FactionType,
+  getMapMaxPlayers,
   getRandomFactionType,
   type MapTuning,
   MatchmakingTeamConfiguration,
@@ -63,9 +64,15 @@ export class MatchmakingService implements MatchmakingServiceInterface {
   }
 
   async requestGameSearchForMatchMaking(matchMakingDto: RequestGameSearchForMatchMakingDto, user: User): Promise<void> {
-    if (!Array.isArray(matchMakingDto.mapPoolIds) || matchMakingDto.mapPoolIds.length === 0 ||
-        matchMakingDto.mapPoolIds.some((id) => !ProbableWaffleLevels[id as ProbableWaffleMapEnum] ||
-          ProbableWaffleLevels[id as ProbableWaffleMapEnum].testOnly)) {
+    if (
+      !Array.isArray(matchMakingDto.mapPoolIds) ||
+      matchMakingDto.mapPoolIds.length === 0 ||
+      matchMakingDto.mapPoolIds.some(
+        (id) =>
+          !ProbableWaffleLevels[id as ProbableWaffleMapEnum] ||
+          ProbableWaffleLevels[id as ProbableWaffleMapEnum].testOnly
+      )
+    ) {
       throw new BadRequestException("Matchmaking map pool contains an unavailable map");
     }
     const pendingMatchmakingGameInstance = this.findGameInstanceForMatchMaking(matchMakingDto);
@@ -161,7 +168,7 @@ export class MatchmakingService implements MatchmakingServiceInterface {
     this.roomServerService.roomEvent("game_mode", gameInstance, user);
 
     // emit game found event when all players have joined
-    const maxPlayers = ProbableWaffleLevels[randomMapId].mapInfo.startPositionsOnTile.length;
+    const maxPlayers = getMapMaxPlayers(ProbableWaffleLevels[randomMapId].mapInfo);
     if (gameInstance.players.length === maxPlayers) {
       // GAME METADATA
       this.promoteGameInstanceToLoaded(gameInstance, user);

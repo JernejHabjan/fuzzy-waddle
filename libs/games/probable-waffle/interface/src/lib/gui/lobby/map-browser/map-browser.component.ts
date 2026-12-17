@@ -1,6 +1,17 @@
-import { Component, effect, inject, input, type OnDestroy, type OnInit, output, ChangeDetectionStrategy, linkedSignal } from "@angular/core";
+import {
+  Component,
+  effect,
+  inject,
+  input,
+  type OnDestroy,
+  type OnInit,
+  output,
+  ChangeDetectionStrategy,
+  linkedSignal
+} from "@angular/core";
 
 import {
+  getMapMaxPlayers,
   ProbableWaffleLevels,
   type ProbableWaffleMapData,
   ProbableWaffleMapEnum
@@ -22,7 +33,7 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 export class MapBrowserComponent implements OnInit, OnDestroy {
   // Using the new input signal approach
   searchQuery = input<string>("");
-  selectedMapIdInput = input<ProbableWaffleMapEnum | null>(null, {alias: 'selectedMapId'});
+  selectedMapIdInput = input<ProbableWaffleMapEnum | null>(null, { alias: "selectedMapId" });
   selectedMapId = linkedSignal(this.selectedMapIdInput);
   readonly selectedMapIdChange = output<ProbableWaffleMapEnum>();
 
@@ -46,7 +57,7 @@ export class MapBrowserComponent implements OnInit, OnDestroy {
     // Using the levels getter from map-selector
     const multiplayerTest = multiplayerBrowserTestRequested();
     this.maps = Object.values(ProbableWaffleLevels).filter((level) =>
-      level.testOnly ? multiplayerTest : (environment.production ? !level.devOnly : true)
+      level.testOnly ? multiplayerTest : environment.production ? !level.devOnly : true
     );
     this.filterMaps(this.searchQuery());
 
@@ -113,7 +124,7 @@ export class MapBrowserComponent implements OnInit, OnDestroy {
    */
   private async removeExtraPlayers(map: ProbableWaffleMapEnum) {
     const mapData = ProbableWaffleLevels[map];
-    const maxPlayers = mapData.mapInfo.startPositionsOnTile.length;
+    const maxPlayers = getMapMaxPlayers(mapData.mapInfo);
     const players = this.gameInstanceClientService.gameInstance?.players ?? [];
     const playersToRemove = players.filter((player) => player.playerNumber! > maxPlayers);
     for (const player of playersToRemove) {

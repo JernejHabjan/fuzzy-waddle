@@ -11,6 +11,7 @@ import { FogOfWarComponent, FogOfWarMode } from "../../world/tilemap/fog-of-war.
 import type { FogTilesVisibilityChangedEvent } from "../../world/tilemap/fog-of-war/fog-tiles-visibility-changed-event";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { MinimapActorMarkerRenderer } from "./minimap-actor-marker-renderer";
+import { MinimapEnemySpawnOverlay } from "./minimap-enemy-spawn-overlay";
 import type { MinimapLayout } from "./minimap-layout";
 import type { MinimapReactiveControllerHost } from "./minimap-reactive-controller-host";
 import { MinimapTerrainRenderer } from "./minimap-terrain-renderer";
@@ -24,6 +25,7 @@ import { MinimapTerrainRenderer } from "./minimap-terrain-renderer";
 export class MinimapReactiveController {
   private readonly terrainRenderer: MinimapTerrainRenderer;
   private readonly actorMarkerRenderer: MinimapActorMarkerRenderer;
+  private readonly enemySpawnOverlay: MinimapEnemySpawnOverlay;
   private readonly dirtyTileKeys = new Set<number>();
   private readonly dirtyActors = new Set<Phaser.GameObjects.GameObject>();
   private readonly subscriptions: Subscription[] = [];
@@ -41,6 +43,7 @@ export class MinimapReactiveController {
   constructor(private readonly host: MinimapReactiveControllerHost) {
     this.terrainRenderer = new MinimapTerrainRenderer(host);
     this.actorMarkerRenderer = new MinimapActorMarkerRenderer(host.lastBuildingsThreshold);
+    this.enemySpawnOverlay = new MinimapEnemySpawnOverlay();
   }
 
   initialize(probableWaffleScene: ProbableWaffleScene, hudScene: HudProbableWaffle): void {
@@ -48,6 +51,7 @@ export class MinimapReactiveController {
     if (this.probableWaffleScene !== probableWaffleScene || this.hudScene !== hudScene) {
       this.terrainRenderer.destroy();
       this.actorMarkerRenderer.destroy();
+      this.enemySpawnOverlay.destroy();
       this.currentLayout = undefined;
     }
     this.probableWaffleScene = probableWaffleScene;
@@ -55,6 +59,7 @@ export class MinimapReactiveController {
     this.fogOfWarComponent = getSceneComponent(probableWaffleScene, FogOfWarComponent);
     this.actorIndexSystem = getSceneService(probableWaffleScene, ActorIndexSystem);
     this.playerActionsHandler = getSceneService(probableWaffleScene, PlayerActionsHandler);
+    this.enemySpawnOverlay.initialize(probableWaffleScene, hudScene);
     this.subscribeToEvents();
     this.redrawFull();
   }
@@ -69,6 +74,7 @@ export class MinimapReactiveController {
       this.currentLayout = undefined;
       this.terrainRenderer.setVisible(false);
       this.actorMarkerRenderer.releaseAll();
+      this.enemySpawnOverlay.setVisible(false);
       return;
     }
 
@@ -123,6 +129,7 @@ export class MinimapReactiveController {
     }
 
     this.syncAllActors(layout, tileMapComponent.tilemap, cellSizeChanged);
+    this.enemySpawnOverlay.syncLayout(layout, tileMapComponent.tilemap);
   }
 
   /** Flushes all coalesced dirty tile and actor updates immediately. */
@@ -177,6 +184,7 @@ export class MinimapReactiveController {
     this.clearSubscriptions();
     this.terrainRenderer.destroy();
     this.actorMarkerRenderer.destroy();
+    this.enemySpawnOverlay.destroy();
     this.dirtyTileKeys.clear();
     this.dirtyActors.clear();
     this.currentLayout = undefined;

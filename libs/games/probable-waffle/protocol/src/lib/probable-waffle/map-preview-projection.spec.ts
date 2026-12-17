@@ -1,4 +1,5 @@
 import { computeMapPreviewLayout, projectStartPositionsToPreview } from "./map-preview-projection";
+import { getMapMaxPlayers, ProbableWaffleLevels, ProbableWaffleMapEnum } from "./probable-waffle";
 
 describe("map-preview-projection", () => {
   describe("computeMapPreviewLayout", () => {
@@ -52,6 +53,14 @@ describe("map-preview-projection", () => {
           layout
         )
       ).toEqual([]);
+    });
+
+    it("returns an empty list for Sandbox (no authored spawns) while preserving maxPlayers fallback", () => {
+      const layout = computeMapPreviewLayout(400, 200, 320, 160)!;
+      const sandbox = ProbableWaffleLevels[ProbableWaffleMapEnum.Sandbox];
+      expect(sandbox.mapInfo.startPositionsOnTile).toEqual([]);
+      expect(projectStartPositionsToPreview(sandbox.mapInfo, layout)).toEqual([]);
+      expect(getMapMaxPlayers(sandbox.mapInfo)).toBe(2);
     });
   });
 });

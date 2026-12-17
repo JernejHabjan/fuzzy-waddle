@@ -4,6 +4,7 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import {
   createPlayerLobbyDefinition,
   GameSetupHelpers,
+  getMapMaxPlayers,
   getRandomFactionType,
   type PlayerLobbyDefinition,
   type PositionPlayerDefinition,
@@ -89,8 +90,8 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
             throw new Error("The original player slot is occupied.");
           }
           const map = match.gameMode?.data.map;
-          const capacity =
-            map === undefined ? undefined : ProbableWaffleLevels[map]?.mapInfo?.startPositionsOnTile.length;
+          const mapInfo = map === undefined ? undefined : ProbableWaffleLevels[map]?.mapInfo;
+          const capacity = mapInfo === undefined ? undefined : getMapMaxPlayers(mapInfo);
           if (!slot && capacity !== undefined && match.players.length >= capacity) {
             throw new Error("There is no free slot for the player on this map.");
           }
