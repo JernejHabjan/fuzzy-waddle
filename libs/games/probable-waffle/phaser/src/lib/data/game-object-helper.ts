@@ -155,6 +155,7 @@ export function getGameObjectTileInRadius(
 }
 
 export function getGameObjectCurrentTile(gameObject: Phaser.GameObjects.GameObject): Vector2Simple | undefined {
+  if (!gameObject?.scene) return;
   const navigationService = getSceneService(gameObject.scene, NavigationService);
   if (!navigationService) return;
 
