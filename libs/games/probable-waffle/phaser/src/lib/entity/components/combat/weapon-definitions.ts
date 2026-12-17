@@ -19,7 +19,8 @@ import {
   SharedActorActionsSfxSlingshotFireSounds,
   SharedActorActionsSfxSlingshotHitSounds,
   SharedActorActionsSfxSpearStabHitSounds,
-  SharedActorActionsSfxStaffHitSounds
+  SharedActorActionsSfxStaffHitSounds,
+  SharedActorActionsSfxSurstrommingSplatSounds
 } from "../../../sfx/shared-actor-actions-sfx";
 import {
   SkaduweeOwlSfxFurballFireSounds,
@@ -50,6 +51,7 @@ const catapultRock = {
   projectile: {
     type: ProjectileType.CatapultRockProjectile,
     speed: 420,
+    spawnHeightRatio: 0.8,
     orientation: {
       randomizeOrientation: true,
       pointingOrientation: 0
@@ -470,12 +472,14 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.FlowerSpit,
       speed: 700,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: EffectsAnims.debrisAnimations // todo use mobs_flower_monster_plant shot anim
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0x66cc33
       }
     },
     damage: 10,
@@ -484,11 +488,11 @@ export const weaponDefinitions = {
     range: 8,
     minRange: 2,
     highGroundRangeBonus: 1,
-    animationType: FlowerMonsterAnimationTypes.Shoot,
+    animationType: FlowerMonsterAnimationTypes.AttackSpit,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds, // todo
-      fire: SharedActorActionsSfxSlingshotFireSounds, // todo
-      hit: SharedActorActionsSfxSlingshotHitSounds // todo
+      preparing: null,
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 500,
@@ -521,12 +525,14 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.SandWormAcid,
       speed: 700,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: EffectsAnims.debrisAnimations // todo use POISON_SHOT_FULL_ANIMATION anim
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0x66cc33
       }
     },
     damage: 6,
@@ -537,9 +543,9 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: SandWormAnimationTypes.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds, // todo
-      fire: SharedActorActionsSfxSlingshotFireSounds, // todo
-      hit: SharedActorActionsSfxSlingshotHitSounds // todo
+      preparing: null,
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 500,
@@ -943,12 +949,14 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.CorpyAcidProjectile,
       speed: 800,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: true,
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: [EffectsAnims.ANIM_IMPACT_DEBRIS]
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0xc8ff32
       }
     },
     damage: 9,
@@ -960,31 +968,11 @@ export const weaponDefinitions = {
     animationType: AnimationType.Shoot,
     sounds: {
       preparing: null,
-      fire: null, // todo
-      hit: null // todo
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 200,
-      hit: 500
-    }
-  },
-  [WeaponType.BowTower]: {
-    weaponType: WeaponType.BowTower,
-    canTargetAir: true,
-    damage: 20,
-    damageType: DamageType.Physical,
-    cooldown: 1400,
-    range: 7,
-    minRange: 0,
-    highGroundRangeBonus: 2,
-    animationType: AnimationType.Shoot,
-    sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
-    },
-    delays: {
-      fire: 1000,
       hit: 500
     }
   },
@@ -1014,6 +1002,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.ArrowProjectile,
       speed: 600,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -1051,6 +1040,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.FireArrowProjectile,
       speed: 550,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -1103,9 +1093,10 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.BallistaBoltProjectile,
       speed: 750,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
-        pointingOrientation: 0
+        pointingOrientation: 270
       },
       impactAnimation: {
         anims: EffectsAnims.debrisAnimations

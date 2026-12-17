@@ -40,8 +40,7 @@ export const sandWormDefinition = {
     },
     health: {
       physicalState: ActorPhysicalType.Biological,
-      maxHealth: 800,
-      healthDisplayBehavior: "onDamage"
+      maxHealth: 800
     },
     attack: {
       attacks: [weaponDefinitions.SandWormBite, weaponDefinitions.SandWormShootAcid]
@@ -58,7 +57,7 @@ export const sandWormDefinition = {
     collider: { enabled: true },
     selectable: {},
     aiControlled: {
-      type: AiType.Character // TODO DOESNT WORK - maybe use different ai type or reuse same for all? dunno
+      type: AiType.Stationary
     },
     constructable: {
       ...coreConstructionSiteDefinition
