@@ -11,8 +11,8 @@
         "preloadPackFiles": [],
         "createMethodName": "",
         "compilerOutputLanguage": "TYPE_SCRIPT",
-        "borderWidth": 128,
-        "borderHeight": 176
+        "borderWidth": 192,
+        "borderHeight": 264
     },
     "displayList": [
         {
@@ -20,8 +20,8 @@
             "id": "473c88d2-380e-43fb-b934-d3780b4e639b",
             "label": "container_1",
             "blendMode": -1,
-            "x": 64,
-            "y": 148,
+            "x": 96,
+            "y": 222,
             "list": [
                 {
                     "prefabId": "68f99b93-1205-453f-93b3-3b07eec142f4",
