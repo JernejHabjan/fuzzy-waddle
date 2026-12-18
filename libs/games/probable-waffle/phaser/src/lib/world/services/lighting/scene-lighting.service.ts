@@ -9,6 +9,7 @@ import { ActorTranslateComponent } from "../../../entity/components/movement/act
 import { GameOptionsService } from "../../../core/game-options.service";
 import type GameProbableWaffleScene from "../../scenes/GameProbableWaffleScene";
 import { getSceneExternalComponent } from "../scene-component-helpers";
+import { getDayNightRuntimeHooks } from "../day-night/day-night-cycle-accessor";
 import {
   markGameObjectIgnoreSceneLighting,
   shouldCastSceneShadow,
@@ -249,6 +250,11 @@ export class SceneLightingService {
   addAnimatedLightUpdater(updater: AnimatedLightUpdater): () => void {
     this.animatedLightUpdaters.add(updater);
     return () => this.animatedLightUpdaters.delete(updater);
+  }
+
+  /** Exposes whether visual lighting effects are currently active in user settings. */
+  isEffectsEnabled(): boolean {
+    return this.config.enabled && this.effectsEnabled;
   }
 
   /**
@@ -500,6 +506,11 @@ export class SceneLightingService {
    * This makes the day-night cycle respect the in-game time multiplier.
    */
   private advanceCycle(delta: number): void {
+    const dayNightHooks = getDayNightRuntimeHooks(this.scene);
+    if (dayNightHooks?.isEnabled()) {
+      this.cycleTime = dayNightHooks.getNormalizedTime();
+      return;
+    }
     const duration = Math.max(1, this.config.dayNightCycle.durationMs);
     const scaledDelta = delta * this.scene.time.timeScale;
     this.cycleElapsedMs = (this.cycleElapsedMs + scaledDelta) % duration;

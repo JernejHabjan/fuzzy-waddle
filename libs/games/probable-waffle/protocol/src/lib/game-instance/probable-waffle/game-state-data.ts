@@ -61,6 +61,8 @@ export interface ProbableWaffleGameStateData extends BaseData {
   commandAuthority?: GameCommandAuthorityState;
   /** Completed logical tick of a local save; restores absolute AI leases/deadlines before actors/controllers initialize. */
   simulationTick?: number;
+  /** Elapsed simulation milliseconds in the deterministic day-night cycle for save/load continuity. */
+  dayNightElapsedMs?: number;
   /** Spell-created actor expiries evaluated against simulation ticks. */
   summonExpiries?: SummonExpiryData[];
 }

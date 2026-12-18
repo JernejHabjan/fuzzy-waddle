@@ -33,6 +33,7 @@ import type { FadeOutDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/e
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { CancelableSimDelay, getSimulationNow } from "../../../../world/services/simulation-time";
 import { ProbableWaffleSceneEventName } from "../../../../world/services/recovery/probable-waffle-scene-events";
+import { getDayNightRuntimeHooks } from "../../../../world/services/day-night/day-night-cycle-accessor";
 import { fenceSceneResourceHistory } from "../../../../data/scene-resource-observation";
 
 export class HealthComponent {
@@ -80,7 +81,9 @@ export class HealthComponent {
     this.healthComponentData = initialData;
 
     this.presentation = new HealthPresentation(
-      this.gameObject, () => this.healthDefinition, () => this.healthComponentData,
+      this.gameObject,
+      () => this.healthDefinition,
+      () => this.healthComponentData,
       (visible) => this.uiComponentsVisibilityChanged.next(visible)
     );
 
@@ -113,10 +116,10 @@ export class HealthComponent {
       this.healthDefinition.maxArmour ?? 0
     );
     this.healthDefinition = { ...this.healthDefinition, maxHealth: maximumHealth, maxArmour: maximumArmour };
-    this.healthComponentData.health = currentHealth === undefined ? maximumHealth :
-      Math.max(0, Math.min(currentHealth, maximumHealth));
-    this.healthComponentData.armour = currentArmour === undefined ? maximumArmour :
-      Math.max(0, Math.min(currentArmour, maximumArmour));
+    this.healthComponentData.health =
+      currentHealth === undefined ? maximumHealth : Math.max(0, Math.min(currentHealth, maximumHealth));
+    this.healthComponentData.armour =
+      currentArmour === undefined ? maximumArmour : Math.max(0, Math.min(currentArmour, maximumArmour));
     this.initialized = true;
     this.presentation.initializeArmorFromData();
     this.animationActorComponent = getActorComponent(this.gameObject, AnimationActorComponent);
@@ -148,7 +151,10 @@ export class HealthComponent {
     const sourceOwner = damageInitiator ? getActorComponent(damageInitiator, OwnerComponent)?.getOwner() : undefined;
     const campaignDamageScale = getPlayer(this.gameObject.scene, sourceOwner)?.playerController.data.playerDefinition
       ?.campaignDamageScale;
-    damage *= campaignDamageScale ?? 1;
+    const dayNightHooks = getDayNightRuntimeHooks(this.gameObject?.scene);
+    const dayNightDamageScale = dayNightHooks?.getAttackDamageMultiplier(damageInitiator) ?? 1;
+    damage *= (campaignDamageScale ?? 1) * dayNightDamageScale;
+    dayNightHooks?.wakeActor(this.gameObject);
     const simulationTick = getSceneService(this.gameObject.scene, SimulationTickService)?.currentTick;
     this.latestDamage = {
       damage,

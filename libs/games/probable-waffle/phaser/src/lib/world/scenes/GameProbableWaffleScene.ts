@@ -54,6 +54,7 @@ import { HostMigrationService } from "../services/recovery/host-migration.servic
 import { PauseSyncService } from "../services/multiplayer/pause-sync.service";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
+import { DayNightCycleService } from "../services/day-night/day-night-cycle.service";
 import { MovementOccupancyService } from "../services/movement-occupancy.service";
 import { NavigationDebugService } from "../services/navigation-debug.service";
 import { CampaignMissionDirector } from "../../campaign/campaign-mission-director";
@@ -61,9 +62,7 @@ import { IndexedScenarioReferenceRegistry } from "../../campaign/scenario/scenar
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { CampaignParticipantSceneAdapter } from "../../campaign/participants/campaign-participant-scene-adapter";
 import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coordinator";
-import {
-  recordAiRuntimeBrowserInitialState
-} from "../../player/ai-controller/test-support/browser/ai-runtime-browser-test-config";
+import { recordAiRuntimeBrowserInitialState } from "../../player/ai-controller/test-support/browser/ai-runtime-browser-test-config";
 import { GathererComponent } from "../../entity/components/resource/gatherer-component";
 import { getActorComponent } from "../../data/actor-component";
 import { applyAiRuntimePresetWorld } from "../../player/ai-controller/test-support/presets/setup/apply-ai-runtime-preset-world";
@@ -115,8 +114,13 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const stateHashService = new StateHashService();
     const commandBusService = new CommandBusService(this);
     const savedTick = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
-      ? this.baseGameData.gameInstance.gameState?.data.simulationTick ?? 0 : 0;
+      ? (this.baseGameData.gameInstance.gameState?.data.simulationTick ?? 0)
+      : 0;
+    const savedDayNightElapsedMs = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
+      ? this.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs
+      : undefined;
     const simTickService = new SimulationTickService(this, savedTick);
+    const dayNightCycleService = new DayNightCycleService(this, savedDayNightElapsedMs, simTickService);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
 
@@ -139,6 +143,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new NavigationDebugService(this, this.tilemap),
       new AudioService(this),
       new PlayerActionsHandler(this, hud),
+      dayNightCycleService,
       lightingService,
       creator,
       new DebuggingService(),

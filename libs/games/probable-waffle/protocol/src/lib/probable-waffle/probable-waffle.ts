@@ -5,7 +5,12 @@ export { ProbableWaffleMapEnum } from "./probable-waffle-map-enum";
 export type { ProbableWaffleMapKey } from "./probable-waffle-map-key";
 export type { ProbableWaffleMapType } from "./probable-waffle-map-type";
 export type { ProbableWaffleLightingAmbientKeyframe } from "./probable-waffle-lighting-ambient-keyframe";
-export type { ProbableWaffleLightingConfig } from "./probable-waffle-lighting-config";
+export type {
+  ProbableWaffleDayNightAsymmetryProfile,
+  ProbableWaffleDayNightCycleMode,
+  ProbableWaffleDayNightPhase,
+  ProbableWaffleLightingConfig
+} from "./probable-waffle-lighting-config";
 export type { ProbableWaffleMapData } from "./probable-waffle-map-data";
 
 export const ProbableWaffleLevels: ProbableWaffleMapType = {
