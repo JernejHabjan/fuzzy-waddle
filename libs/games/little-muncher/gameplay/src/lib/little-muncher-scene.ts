@@ -60,6 +60,8 @@ export class LittleMuncherScene extends BaseScene<
   private readonly maxWorldSpeedPerFrame = this.initialWorldSpeedPerFrame * 3;
   private readonly maxCharacterHealth = 3;
   private readonly powerUpDuration = 2000;
+  private readonly normalSoundtrackRate = 1;
+  private readonly powerUpSoundtrackRate = 2;
   private readonly objectVelocity = 100;
   private readonly fullWorldWidth = 600;
   private readonly objectMargin = 100;
@@ -85,6 +87,7 @@ export class LittleMuncherScene extends BaseScene<
   private gameOverText?: Phaser.GameObjects.Text | undefined;
   private uiCommunicator = new UiCommunicator();
   private fireworks?: Fireworks;
+  private soundtrack?: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound;
   private prevBroadcastScoreLocally = 0;
   private prevBroadcastScore = 0;
   private prevBroadcastClimbed = 0;
@@ -155,9 +158,12 @@ export class LittleMuncherScene extends BaseScene<
     );
     this.subscribe(this.communicator.reset?.on.subscribe(() => this.resetGame(false)));
 
-    this.sound.play("ost-little-muncher-its-an-adventure", {
-      loop: true
+    this.destroySoundtrack();
+    this.soundtrack = this.sound.add("ost-little-muncher-its-an-adventure", {
+      loop: true,
+      rate: this.normalSoundtrackRate
     });
+    this.soundtrack.play();
   }
 
   private manageTimeClimbing = () => {
@@ -520,9 +526,11 @@ export class LittleMuncherScene extends BaseScene<
       this.updateScore(this.powerUpScore);
       this.poweredUp = new Date();
       this.worldSpeedPerFrame = Math.min(this.worldSpeedPerFrame * 2, this.maxWorldSpeedPerFrame);
+      this.soundtrack?.setRate(this.powerUpSoundtrackRate);
     } else {
       this.poweredUp = null;
       this.worldSpeedPerFrame = this.initialWorldSpeedPerFrame;
+      this.soundtrack?.setRate(this.normalSoundtrackRate);
     }
   }
 
@@ -534,6 +542,7 @@ export class LittleMuncherScene extends BaseScene<
   private gameOver = (success: boolean) => {
     if (this.gameOverFlag) return;
     this.gameOverFlag = true;
+    this.setupPowerUp(false);
     this.sendScore();
     if (success) {
       this.fireworks = new Fireworks(this, true);
@@ -662,8 +671,21 @@ export class LittleMuncherScene extends BaseScene<
     }
   };
 
+  protected override shutDown() {
+    super.shutDown();
+    this.destroySoundtrack();
+  }
+
+  private destroySoundtrack() {
+    if (!this.soundtrack) return;
+    this.soundtrack.stop();
+    this.soundtrack.destroy();
+    this.soundtrack = undefined;
+  }
+
   override destroy() {
     super.destroy();
+    this.destroySoundtrack();
     this.stopTimers();
 
     this.character.destroy();
