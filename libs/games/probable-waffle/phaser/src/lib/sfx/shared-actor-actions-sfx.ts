@@ -64,7 +64,9 @@ export enum SharedActorActionsSfx {
   BANSHEE_TELEPORT = "banshee-teleport",
   WENDIGO_BRANCHES = "wendigo-branches",
   WENDIGO_STOMP = "wendigo-stomp",
-  DIG_TUNNEL = "dig-tunnel"
+  DIG_TUNNEL = "dig-tunnel",
+  SAND_WORM_RUMBLE = "sand-worm-rumble",
+  SAND_WORM_BITE = "sand-worm-bite"
 }
 
 export const SharedActorActionsSfxArrowShootSounds: SoundDefinition[] = [
@@ -241,4 +243,12 @@ export const SharedActorActionsSfxWendigoStompSounds: SoundDefinition[] = [
 
 export const SharedActorActionsSfxDigTunnelSounds: SoundDefinition[] = [
   { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.DIG_TUNNEL }
+];
+
+export const SharedActorActionsSfxSandWormRumbleSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SAND_WORM_RUMBLE }
+];
+
+export const SharedActorActionsSfxSandWormBiteSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SAND_WORM_BITE }
 ];
