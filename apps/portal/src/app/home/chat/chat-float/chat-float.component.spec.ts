@@ -30,6 +30,9 @@ describe("ChatFloatComponent", () => {
     const fixture = TestBed.createComponent(ChatFloatComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await Promise.resolve();
+    fixture.detectChanges();
+    await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Global chat");
     expect(getMessageListener).toHaveBeenCalledTimes(1);
 

@@ -5,6 +5,7 @@ import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/se
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
 import { RouterOutlet } from "@angular/router";
 import { ChatFloatComponent } from "./home/chat/chat-float/chat-float.component";
+import { FriendsPanelComponent } from "./social/friends-panel.component";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angular/components/toast-container.component";
 import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
@@ -23,7 +24,8 @@ import { TauriTitlebarComponent } from "@fuzzy-waddle/platform-game-host/angular
     ToastContainerComponent,
     TauriSplashComponent,
     TauriTitlebarComponent,
-    ChatFloatComponent
+    ChatFloatComponent,
+    FriendsPanelComponent
   ]
 })
 export class AppComponent implements OnInit {
