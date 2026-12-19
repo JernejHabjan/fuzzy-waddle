@@ -4,12 +4,14 @@ import { EMPTY } from "rxjs";
 import { ChatComponent } from "@fuzzy-waddle/platform-chat/client/components/chat.component";
 import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
+import { OptionsService } from "../options/options.service";
 import { InGameChatComponent } from "./in-game-chat.component";
 
 @Component({ selector: "fuzzy-waddle-chat", template: "" })
 class ConversationStub {
   readonly messageListener = input();
   readonly gameInstanceId = input();
+  readonly profanityFilter = input();
 }
 
 describe("InGameChatComponent", () => {
@@ -19,6 +21,7 @@ describe("InGameChatComponent", () => {
       imports: [InGameChatComponent],
       providers: [
         { provide: GameInstanceClientService, useValue: { currentGameInstanceId: "room-id" } },
+        { provide: OptionsService, useValue: { gameSettings: { profanityFilter: false } } },
         { provide: ChatService, useValue: { getMessageListener } }
       ]
     })

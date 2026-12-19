@@ -55,11 +55,7 @@ export class ChatGateway implements OnGatewayConnection {
   /** The sender retries with the same request ID when its acknowledgement is lost. */
   @UseGuards(OnlineAccessGuard)
   @SubscribeMessage(GatewayChatEvent.SEND)
-  async send(
-    @CurrentUser() user: AuthUser,
-    @MessageBody() payload: unknown,
-    @ConnectedSocket() socket: Socket
-  ): Promise<ChatAck> {
+  async send(@CurrentUser() user: AuthUser, @MessageBody() payload: unknown): Promise<ChatAck> {
     if (
       !payload ||
       typeof payload !== "object" ||
@@ -77,19 +73,23 @@ export class ChatGateway implements OnGatewayConnection {
     const channel = payload.channel;
     const gameInstanceId = chatChannelGameId(channel);
     const room = chatChannelKey(channel);
-    if (!socket.rooms.has(room) || !this.canAccess(gameInstanceId, user)) {
+    if (!this.canAccess(gameInstanceId, user)) {
       return { ok: false, error: "unavailable" };
     }
 
     try {
-      const message = await this.chatService.postMessage(payload.text.trim(), user, gameInstanceId, payload.requestId);
+      const text = payload.text.trim();
+      const message = await this.chatService.postMessage(text, user, gameInstanceId, payload.requestId);
+      if (!message) return { ok: true };
       if (gameInstanceId) {
+        // Live room chat retains the game preference. Stored history remains sanitized.
+        const liveMessage = { ...message, text, filteredText: message.text };
         // Revoke passive subscriptions before dispatch when admission changes.
         const subscribers = await this.server.in(room).fetchSockets();
         for (const subscriber of subscribers) {
           const recipient = subscriber.data.chatUser as AuthUser | undefined;
           if (!recipient || !this.canAccess(gameInstanceId, recipient)) await subscriber.leave(room);
-          else subscriber.emit(GatewayChatEvent.CHAT_MESSAGE, message);
+          else subscriber.emit(GatewayChatEvent.CHAT_MESSAGE, liveMessage);
         }
       } else {
         this.server.to(room).emit(GatewayChatEvent.CHAT_MESSAGE, message);

@@ -6,6 +6,7 @@ import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import type { Observable } from "rxjs";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
+import { OptionsService } from "../../options/options.service";
 
 @Component({
   selector: "probable-waffle-lobby-chat",
@@ -19,6 +20,7 @@ export class LobbyChatComponent implements OnInit {
   private readonly chat = inject(ChatService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly options = inject(OptionsService);
   protected readonly active = signal<"room" | "global">("room");
   protected readonly room = signal<Observable<ChatMessage> | undefined>(undefined);
   protected readonly global = signal<Observable<ChatMessage> | undefined>(undefined);

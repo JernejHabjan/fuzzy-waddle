@@ -46,6 +46,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   readonly chatBody = viewChild<ElementRef<HTMLDivElement>>("chatBody");
 
   readonly messageListener = input.required<Observable<ChatMessage> | undefined>();
+  readonly profanityFilter = input(true);
   readonly gameInstanceId = input<string | null | undefined>(undefined);
   protected readonly sendError = signal<string | null>(null);
   protected readonly sending = signal(false);
@@ -149,7 +150,10 @@ export class ChatComponent implements OnInit, OnDestroy {
         if (this.view) this.view.oldest = response.messages[0]?.id;
       }
       this.hasMoreMessages = response.hasMore;
-      if (this.view) this.view.hasMore = response.hasMore;
+      if (this.view) {
+        this.view.hasMore = response.hasMore;
+        if (initial) this.view.resumeAfter ??= response.messages.at(-1)?.id ?? 0;
+      }
     } catch (error) {
       console.error("Failed to load previous messages:", error);
     } finally {
@@ -182,8 +186,10 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.sendError.set(null);
     try {
       await this.chatService.sendMessage({ ...this.createMessage(text), gameInstanceId: this.gameInstanceId() });
-      this.message = "";
-      this.saveDraft("");
+      if (!this.destroyRef.destroyed && this.message.trim() === text) {
+        this.message = "";
+        this.saveDraft("");
+      }
     } catch {
       this.sendError.set("Could not send. Try again when connected.");
     } finally {

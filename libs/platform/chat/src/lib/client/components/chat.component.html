@@ -78,7 +78,8 @@
               </div>
             </div>
           }
-          <div class="chat-message-text">{{ message.text }}</div>
+          @let visibleText = profanityFilter() ? (message.filteredText ?? message.text) : message.text;
+          <div class="chat-message-text">{{ visibleText }}</div>
           @if (reportingMessageId === message.id) {
             <form class="chat-message-report-form" (ngSubmit)="submitReport(message)">
               <select

@@ -14,7 +14,11 @@
     </button>
   </div>
   @if (active() === "room") {
-    <fuzzy-waddle-chat [messageListener]="room()" [gameInstanceId]="gameInstanceId" />
+    <fuzzy-waddle-chat
+      [messageListener]="room()"
+      [gameInstanceId]="gameInstanceId"
+      [profanityFilter]="options.gameSettings.profanityFilter"
+    />
   } @else {
     <fuzzy-waddle-chat [messageListener]="global()" />
   }

@@ -25,6 +25,7 @@ export class ChatFloatComponent {
   private readonly health = inject(ServerHealthService);
   private readonly chat = inject(ChatService);
   private readonly session = toSignal(this.auth.sessionChanges, { initialValue: this.auth.session });
+  private readonly account = computed(() => this.session()?.user.id);
   private readonly path = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -35,7 +36,7 @@ export class ChatFloatComponent {
   private readonly allowed = signal(false);
   protected readonly visible = computed(
     () =>
-      !!this.session() &&
+      !!this.account() &&
       this.allowed() &&
       this.health.serverAvailable &&
       !/(?:^|\/)(?:game|lobby|replay)(?:\/|\?|$)/.test(this.path())
@@ -48,26 +49,27 @@ export class ChatFloatComponent {
 
   constructor() {
     effect((onCleanup) => {
-      const session = this.session();
+      const account = this.account();
       let active = true;
       this.allowed.set(false);
-      if (session)
+      this.maximized.set(false);
+      this.unread.set(0);
+      if (account) {
         void this.profile
           .getCurrentUserProfile()
           .then((profile) => {
             if (active) this.allowed.set(!profile?.isBanned);
           })
-          .catch(() => this.allowed.set(false));
-      else {
-        this.maximized.set(false);
-        this.unread.set(0);
+          .catch(() => {
+            if (active) this.allowed.set(false);
+          });
       }
       onCleanup(() => {
         active = false;
       });
     });
     effect((onCleanup) => {
-      if (!this.visible()) return;
+      if (!this.account() || !this.visible()) return;
       let active = true;
       let unsubscribe: (() => void) | undefined;
       void this.chat.getMessageListener().then((listener) => {

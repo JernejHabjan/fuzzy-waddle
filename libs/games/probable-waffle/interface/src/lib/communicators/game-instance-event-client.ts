@@ -229,10 +229,9 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
   listenToChatMessagesForNotifications(): void {
     const id = this.currentGameInstanceId;
     if (!id || !this.authService.userId) return;
-    const previousSubscriptions = this.communicatorSubscriptions;
+    const generation = this.eventBindingGeneration;
     void this.chatService.getMessageListener(id).then((listener) => {
-      if (!listener || this.currentGameInstanceId !== id || this.communicatorSubscriptions !== previousSubscriptions)
-        return;
+      if (!listener || this.currentGameInstanceId !== id || this.eventBindingGeneration !== generation) return;
       this.communicatorSubscriptions.push(
         listener.subscribe((message) => {
           if (this.externalModalOpen || message.userId === this.authService.userId) return;

@@ -22,52 +22,39 @@ export class ChatService implements IChatService {
     private readonly gameChatAccessRegistry: GameChatAccessRegistry
   ) {}
 
-  /**
-   * @returns {Promise<Awaited<string>>} sanitized message
-   */
-  async postMessage(text: string, user: AuthUser, gameInstanceId?: string, requestId?: string): Promise<ChatMessage> {
+  /** Returns a message only when this request inserted a new row. */
+  async postMessage(
+    text: string,
+    user: AuthUser,
+    gameInstanceId: string | undefined,
+    requestId: string
+  ): Promise<ChatMessage | null> {
     const sanitizedMessage = this.textSanitizationService.cleanBadWords(text);
     this.ensureCanAccessGameChat(gameInstanceId, user);
     const supabase = this.supabaseProviderService.supabaseClient;
     const channel = await this.getOrCreateChannel(gameInstanceId);
 
     const messages = supabase.from("chat_messages");
-    const insert = { channel_id: channel.id, sender_user_id: user.id, body: sanitizedMessage };
-    const projection =
-      "id, body, sender_user_id, created_at, user_profiles:sender_user_id(display_name, app_role)" as const;
-    const saved = requestId
-      ? await messages
-          .upsert(
-            { ...insert, client_message_id: requestId },
-            {
-              onConflict: "channel_id,sender_user_id,client_message_id",
-              ignoreDuplicates: true
-            }
-          )
-          .select(projection)
-          .maybeSingle()
-      : await messages.insert(insert).select(projection).single();
-    const { data, error } =
-      requestId && !saved.data && !saved.error
-        ? await messages
-            .select(projection)
-            .eq("channel_id", channel.id)
-            .eq("sender_user_id", user.id)
-            .eq("client_message_id", requestId)
-            .single()
-        : saved;
+    const { data, error } = await messages
+      .upsert(
+        { channel_id: channel.id, sender_user_id: user.id, body: sanitizedMessage, client_message_id: requestId },
+        { onConflict: "channel_id,sender_user_id,client_message_id", ignoreDuplicates: true }
+      )
+      .select("id, body, created_at, user_profiles:sender_user_id(display_name, app_role)")
+      .maybeSingle();
 
     if (error) {
       console.error(error);
       return Promise.reject(error);
     }
 
-    if (!data) throw new Error("Chat message could not be saved");
+    // A replay must not dispatch the previous row again, including after moderation.
+    if (!data) return null;
     const row = data;
     return {
       id: row.id,
       text: row.body,
-      userId: row.sender_user_id!,
+      userId: user.id,
       fullName: row.user_profiles?.display_name || "Unknown",
       senderRole: row.user_profiles?.app_role ?? AppUserRole.User,
       createdAt: new Date(row.created_at),

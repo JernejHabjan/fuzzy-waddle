@@ -18,7 +18,7 @@ describe("ChatGateway", () => {
     access.register((_room, viewer) => {
       if (viewer.id !== user.id) throw new Error("Unavailable");
     });
-    const message = { id: 1, text: "Hello" };
+    const message = { id: 1, text: "Filtered" };
     const persist = jest.fn().mockResolvedValue(message);
     const gateway = new ChatGateway(
       { postMessage: persist } as unknown as ChatService,
@@ -30,13 +30,20 @@ describe("ChatGateway", () => {
     const socket = { rooms: new Set([chatChannelKey(room)]), join: jest.fn(), data: {} } as unknown as Socket;
     Object.assign(gateway, { server: { in: () => ({ fetchSockets: async () => [member, removed] }) } });
     await expect(gateway.subscribe(outsider, room, socket)).resolves.toEqual({ ok: false, error: "unavailable" });
-    await expect(gateway.send(user, { channel: room, requestId, text: "Hello" }, socket)).resolves.toEqual({
+    await expect(gateway.send(user, { channel: room, requestId, text: "Hello" })).resolves.toEqual({
       ok: true,
       message
     });
     expect(persist).toHaveBeenCalledWith("Hello", user, "5ad72178-ab9e-4ebe-8aa9-b592696af993", requestId);
-    expect(member.emit).toHaveBeenCalledWith(GatewayChatEvent.CHAT_MESSAGE, message);
+    expect(member.emit).toHaveBeenCalledWith(GatewayChatEvent.CHAT_MESSAGE, {
+      ...message,
+      text: "Hello",
+      filteredText: "Filtered"
+    });
     expect(removed.leave).toHaveBeenCalledWith(chatChannelKey(room));
     expect(removed.emit).not.toHaveBeenCalled();
+    persist.mockResolvedValue(null);
+    await expect(gateway.send(user, { channel: room, requestId, text: "Hello" })).resolves.toEqual({ ok: true });
+    expect(member.emit).toHaveBeenCalledTimes(1);
   });
 });

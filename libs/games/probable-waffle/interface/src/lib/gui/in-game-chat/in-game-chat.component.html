@@ -6,6 +6,10 @@
     }
   </div>
   @if (gameInstanceId) {
-    <fuzzy-waddle-chat [messageListener]="messages()" [gameInstanceId]="gameInstanceId" />
+    <fuzzy-waddle-chat
+      [messageListener]="messages()"
+      [gameInstanceId]="gameInstanceId"
+      [profanityFilter]="options.gameSettings.profanityFilter"
+    />
   }
 </div>

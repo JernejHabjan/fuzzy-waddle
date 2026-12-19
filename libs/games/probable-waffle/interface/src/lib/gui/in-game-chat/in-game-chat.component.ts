@@ -6,6 +6,7 @@ import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import type { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import type { Observable } from "rxjs";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
+import { OptionsService } from "../options/options.service";
 
 @Component({
   selector: "probable-waffle-in-game-chat",
@@ -19,6 +20,7 @@ export class InGameChatComponent implements OnInit {
   private readonly game = inject(GameInstanceClientService);
   private readonly chat = inject(ChatService);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly options = inject(OptionsService);
   protected readonly messages = signal<Observable<ChatMessage> | undefined>(undefined);
   protected get gameInstanceId() {
     return this.game.currentGameInstanceId;

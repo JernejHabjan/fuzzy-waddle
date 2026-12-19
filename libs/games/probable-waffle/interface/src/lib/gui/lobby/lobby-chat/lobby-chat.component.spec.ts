@@ -3,6 +3,7 @@ import { Component, input } from "@angular/core";
 import { EMPTY } from "rxjs";
 import { LobbyChatComponent } from "./lobby-chat.component";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
+import { OptionsService } from "../../options/options.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ChatComponent } from "@fuzzy-waddle/platform-chat/client/components/chat.component";
 import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
@@ -14,6 +15,7 @@ export class LobbyChatTestingComponent {}
 class ConversationStub {
   readonly messageListener = input();
   readonly gameInstanceId = input();
+  readonly profanityFilter = input();
 }
 
 describe("LobbyChatComponent", () => {
@@ -22,6 +24,7 @@ describe("LobbyChatComponent", () => {
     await TestBed.configureTestingModule({
       providers: [
         { provide: GameInstanceClientService, useValue: { currentGameInstanceId: "room-id" } },
+        { provide: OptionsService, useValue: { gameSettings: { profanityFilter: false } } },
         { provide: AuthService, useValue: { userId: "viewer" } },
         { provide: ChatService, useValue: { getMessageListener } }
       ],

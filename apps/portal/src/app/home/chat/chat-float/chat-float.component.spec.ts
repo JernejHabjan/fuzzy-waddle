@@ -35,6 +35,13 @@ describe("ChatFloatComponent", () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Global chat");
     expect(getMessageListener).toHaveBeenCalledTimes(1);
+    sessionChanges.next({ ...signedIn, access_token: "refreshed" });
+    await fixture.whenStable();
+    expect(getMessageListener).toHaveBeenCalledTimes(1);
+    sessionChanges.next({ ...signedIn, user: { ...signedIn.user, id: "another-viewer" } });
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
+    expect(getMessageListener).toHaveBeenCalledTimes(2);
 
     await TestBed.inject(Router).navigateByUrl("/aota/lobby");
     await fixture.whenStable();

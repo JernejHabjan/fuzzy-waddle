@@ -27,6 +27,7 @@ export class ChatService implements IChatService {
   private readonly drafts = new Map<string, string>();
   private readonly views = new Map<string, ChatViewState>();
   private readonly sends = new Map<string, { text: string; id: string }>();
+  private sessionGeneration = 0;
 
   constructor() {
     this.auth.sessionChanges
@@ -36,6 +37,7 @@ export class ChatService implements IChatService {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(() => {
+        ++this.sessionGeneration;
         this.channels.clear();
         this.drafts.clear();
         this.views.clear();
@@ -74,8 +76,6 @@ export class ChatService implements IChatService {
     const previous = this.sends.get(key);
     const request = previous?.text === message.text ? previous : { text: message.text, id: crypto.randomUUID() };
     this.sends.set(key, request);
-    const subscription = await this.emit(socket, GatewayChatEvent.SUBSCRIBE, channel);
-    if (!subscription.ok) throw new Error("This conversation is unavailable");
     const response = await this.emit(socket, GatewayChatEvent.SEND, {
       channel,
       requestId: request.id,
@@ -86,23 +86,27 @@ export class ChatService implements IChatService {
   }
 
   async getMessageListener(gameInstanceId?: string | null): Promise<Observable<ChatMessage> | undefined> {
+    const generation = this.sessionGeneration;
     const channel = chatChannelFor(gameInstanceId);
     const key = chatChannelKey(channel);
     const cached = this.channels.get(key);
     if (cached) return cached;
-    const socket = await this.sockets.getSocket();
-    if (!socket) return;
+    const socket = await this.sockets.getSocket().catch(() => undefined);
+    if (!socket || generation !== this.sessionGeneration) return;
     const existing = this.channels.get(key);
     if (existing) return existing;
 
     const view = this.view(gameInstanceId);
-    let highestId = view.messages.at(-1)?.id ?? 0;
     const messages = new Observable<ChatMessage>((subscriber) => {
       const listeners = new Subscription();
+      let joined: Promise<ChatAck> | undefined;
+      let socketId: string | undefined;
+      let recovered = false;
       const push = (message: ChatMessage) => {
         if (message.id && view.messages.some(({ id }) => id === message.id)) return;
-        highestId = Math.max(highestId, message.id ?? 0);
-        view.messages.push(message);
+        const index = view.messages.findIndex(({ id }) => (id ?? 0) > (message.id ?? 0));
+        if (index < 0) view.messages.push(message);
+        else view.messages.splice(index, 0, message);
         if (view.messages.length > 500) {
           view.messages.shift();
           view.oldest = view.messages[0]?.id;
@@ -114,23 +118,34 @@ export class ChatService implements IChatService {
         socket
           .fromEvent<ChatMessage>(GatewayChatEvent.CHAT_MESSAGE)
           .pipe(filter((message) => (message.gameInstanceId || undefined) === (gameInstanceId || undefined)))
-          .subscribe(push)
+          .subscribe((message) => {
+            if (recovered && message.id) view.resumeAfter = Math.max(view.resumeAfter ?? 0, message.id);
+            push(message);
+          })
       );
       const subscribe = async () => {
+        recovered = false;
+        // Live messages may arrive before the subscription ack. Capture the old cursor first.
+        let after = view.resumeAfter;
+        const connection = (socketId = socket.ioSocket.id);
+        const isCurrent = () =>
+          generation === this.sessionGeneration && !subscriber.closed && connection === socket.ioSocket.id;
         try {
-          const result = await this.emit(socket, GatewayChatEvent.SUBSCRIBE, channel);
-          let after = Math.max(highestId, view.messages.at(-1)?.id ?? 0);
-          if (!result.ok || !after || subscriber.closed) return;
+          const result = await (joined = this.emit(socket, GatewayChatEvent.SUBSCRIBE, channel));
+          if (!result.ok || !isCurrent()) return;
+          // A live-only channel can receive its first message before the first ack.
+          after ??= view.resumeAfter ?? view.messages[0]?.id;
           let hasMore = true;
-          while (hasMore && !subscriber.closed) {
+          while (hasMore && after !== undefined && isCurrent()) {
             const missed = await this.getMessages(50, 0, gameInstanceId ?? undefined, { afterId: after });
-            if (subscriber.closed) return;
+            if (!isCurrent()) return;
             missed.messages.forEach(push);
             const next = missed.messages.at(-1)?.id;
             hasMore = missed.hasMore && next !== undefined && next > after;
             if (next !== undefined) after = next;
           }
-          view.messages.sort((left, right) => (left.id ?? 0) - (right.id ?? 0));
+          recovered = true;
+          view.resumeAfter = view.messages.at(-1)?.id ?? after;
         } catch {
           // A subsequent socket reconnect retries the subscription.
         }
@@ -139,8 +154,14 @@ export class ChatService implements IChatService {
       void subscribe();
       return () => {
         listeners.unsubscribe();
-        if (socket.ioSocket.connected) socket.emit(GatewayChatEvent.UNSUBSCRIBE, channel);
         if (this.channels.get(key) === messages) this.channels.delete(key);
+        // The subscribe guard is asynchronous. Leave after it completes unless another view has taken over.
+        const leave = () => {
+          if (!this.channels.has(key) && socket.ioSocket.connected && socket.ioSocket.id === socketId) {
+            socket.emit(GatewayChatEvent.UNSUBSCRIBE, channel);
+          }
+        };
+        void joined?.then(leave, leave);
       };
     }).pipe(share());
     this.channels.set(key, messages);
