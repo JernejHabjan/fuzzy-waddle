@@ -742,10 +742,10 @@ export class SpellCastingSystem {
       spellData.type === SpellType.SandWorm &&
       affectedActors.length > 0 &&
       this.isTileVisible(targetPosition) &&
-      this.gameObject.scene.add?.sprite
+      typeof this.gameObject.scene.add?.sprite === "function"
         ? affectedActors
             .map((actor) => getGameObjectLogicalTransform(actor))
-            .filter((pos): pos is Vector2Simple => !!pos)
+            .filter((pos): pos is Vector3Simple => pos !== null)
         : [];
     for (const actor of affectedActors) this.applyEffectsToActor(spellData, actor);
     for (const pos of sandWormBloodPositions) {
