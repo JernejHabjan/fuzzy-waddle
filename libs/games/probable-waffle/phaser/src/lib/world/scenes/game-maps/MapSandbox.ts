@@ -42,7 +42,7 @@ export default class MapSandbox extends GameProbableWaffleScene {
     this.add.existing(watchTower);
 
     // stairs
-    const stairs = new Stairs(this, -144, 616);
+    const stairs = new Stairs(this, -128, 624);
     this.add.existing(stairs);
 
     // stairs_2
@@ -78,11 +78,11 @@ export default class MapSandbox extends GameProbableWaffleScene {
     this.add.existing(watchTower_1);
 
     // wall_5
-    const wall_5 = new Wall(this, 496, 752);
+    const wall_5 = new Wall(this, 512, 760);
     this.add.existing(wall_5);
 
     // stairs_3
-    const stairs_3 = new Stairs(this, 528, 768);
+    const stairs_3 = new Stairs(this, 544, 776);
     this.add.existing(stairs_3);
 
     // stairs_4
