@@ -16,6 +16,7 @@ interface ConnectionEntry {
 export class PresenceService implements PresenceServiceInterface, OnModuleDestroy {
   private readonly connections = new Map<SocialUserId, ConnectionEntry>();
   private readonly socketOwners = new Map<string, SocialUserId>();
+  private readonly activities = new Map<SocialUserId, Exclude<PresenceState, "online" | "offline">>();
   private readonly transitions = new Subject<PresenceChangedEvent>();
   private sequence = 0;
   readonly changes = this.transitions.asObservable();
@@ -41,7 +42,7 @@ export class PresenceService implements PresenceServiceInterface, OnModuleDestro
     entry.graceTimer = undefined;
     entry.socketIds.add(socketId);
     this.connections.set(userId, entry);
-    if (!existing) this.publish(userId, PresenceState.Online);
+    if (!existing) this.publish(userId, this.getState(userId));
   }
 
   deregisterConnection(socketId: string): void {
@@ -60,13 +61,24 @@ export class PresenceService implements PresenceServiceInterface, OnModuleDestro
   }
 
   getState(userId: SocialUserId): PresenceState {
-    return this.connections.has(userId) ? PresenceState.Online : PresenceState.Offline;
+    if (!this.connections.has(userId)) return PresenceState.Offline;
+    return this.activities.get(userId) ?? PresenceState.Online;
+  }
+
+  /** Game and queue authorities publish only a coarse activity, with no room identifier. */
+  setActivity(userId: SocialUserId, state: Exclude<PresenceState, "online" | "offline"> | null): void {
+    const previous = this.getState(userId);
+    if (state) this.activities.set(userId, state);
+    else this.activities.delete(userId);
+    const current = this.getState(userId);
+    if (previous !== current) this.publish(userId, current);
   }
 
   onModuleDestroy(): void {
     for (const entry of this.connections.values()) clearTimeout(entry.graceTimer);
     this.connections.clear();
     this.socketOwners.clear();
+    this.activities.clear();
     this.transitions.complete();
   }
 

@@ -171,6 +171,19 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
       }
     }
   },
+  [ProbableWaffleMapEnum.OpenFrontier]: {
+    id: ProbableWaffleMapEnum.OpenFrontier,
+    name: "Open Frontier",
+    loader: {
+      mapSceneKey: "MapOpenFrontier",
+      mapLoaderAssetPackPath: "asset-pack-probable-waffle-ai-open-economy.json"
+    },
+    presentation: {
+      description: "Eight mirrored starting bases on open terrain.",
+      imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
+    },
+    mapInfo: GeneratedProbableWaffleMapInfos.MapOpenFrontier
+  },
   [ProbableWaffleMapEnum.AiOpenEconomy]: {
     id: ProbableWaffleMapEnum.AiOpenEconomy,
     devOnly: true,

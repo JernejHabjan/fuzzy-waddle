@@ -1,9 +1,15 @@
 import { TestBed } from "@angular/core/testing";
-import { signal } from "@angular/core";
+import { Component, input, signal } from "@angular/core";
+import { PartyControlsComponent } from "@fuzzy-waddle/probable-waffle-interface";
 import { asSocialUserId } from "@fuzzy-waddle/platform-identity";
 import { FriendsPanelComponent } from "./friends-panel.component";
 import { FriendsService } from "./friends.service";
 import { friendsServiceStub } from "./friends.service.stub";
+
+@Component({ selector: "probable-waffle-party-controls", template: "" })
+class PartyControlsStub {
+  readonly friends = input();
+}
 
 describe("FriendsPanelComponent", () => {
   it("searches by exact username and sends a request for the returned user", async () => {
@@ -18,7 +24,12 @@ describe("FriendsPanelComponent", () => {
     await TestBed.configureTestingModule({
       imports: [FriendsPanelComponent],
       providers: [{ provide: FriendsService, useValue: { ...friendsServiceStub, active: signal(true), find, change } }]
-    }).compileComponents();
+    })
+      .overrideComponent(FriendsPanelComponent, {
+        remove: { imports: [PartyControlsComponent] },
+        add: { imports: [PartyControlsStub] }
+      })
+      .compileComponents();
     const fixture = TestBed.createComponent(FriendsPanelComponent);
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector("input");

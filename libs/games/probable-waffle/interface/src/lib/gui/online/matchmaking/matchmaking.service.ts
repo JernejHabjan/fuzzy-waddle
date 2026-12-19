@@ -1,4 +1,5 @@
-import { inject, Injectable, signal } from "@angular/core";
+import { inject, Injectable, Injector, signal } from "@angular/core";
+import { PartyClientService } from "../../../social/party-client.service";
 import { Subscription } from "rxjs";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { RoomsService } from "../../../communicators/rooms/rooms.service";
@@ -20,6 +21,8 @@ import type { MatchmakingOptions } from "./matchmaking-options";
 export class MatchmakingService implements IMatchmakingService {
   // Socket callbacks and countdown timers must notify every view that reads this service.
   private readonly searchingState = signal(false);
+  readonly searchError = signal<string | null>(null);
+  private readonly injector = inject(Injector);
   private readonly gameFoundState = signal(false);
   private readonly navigatingTextState = signal<string | undefined>(undefined);
 
@@ -113,20 +116,36 @@ export class MatchmakingService implements IMatchmakingService {
   }
 
   get nrOfPlayersOptions(): number[] {
-    const options = new Set<number>();
-    Object.values(ProbableWaffleLevels)
-      .filter((level) => !level.testOnly)
-      .forEach((level) => {
-        options.add(getMapMaxPlayers(level.mapInfo));
-      });
-    return Array.from(options);
+    const capacities = this.levels.map(({ nrOfPlayers }) => nrOfPlayers);
+    const supported = new Set(capacities);
+    for (const size of [4, 6, 8]) {
+      if (capacities.some((capacity) => capacity >= size)) supported.add(size);
+    }
+    return [...supported].sort((a, b) => a - b);
   }
 
   async startSearching() {
+    if (this.searching) return;
+    this.searchError.set(null);
     this.searching = true;
-    const gameFoundListener = await this.gameInstanceClientService.getGameFoundListener();
-    this.gameFoundSubscription = gameFoundListener.subscribe(this.onGameFound);
-    await this.gameInstanceClientService.requestGameSearchForMatchmaking(this.matchmakingOptions);
+    try {
+      const partyClient = this.injector.get(PartyClientService);
+      await partyClient.refresh();
+      const party = partyClient.state()?.party;
+      this.matchmakingOptions.partyRevision = party?.revision;
+      const gameFoundListener = await this.gameInstanceClientService.getGameFoundListener();
+      this.gameFoundSubscription = gameFoundListener.subscribe(this.onGameFound);
+      const recovered = partyClient.queue();
+      if (recovered.state === "matched") {
+        await this.onGameFound({ userIds: [], gameInstanceId: recovered.gameInstanceId });
+      } else {
+        await this.gameInstanceClientService.requestGameSearchForMatchmaking(this.matchmakingOptions);
+      }
+    } catch {
+      this.searching = false;
+      this.gameFoundSubscription?.unsubscribe();
+      this.searchError.set("Could not start matchmaking. Check your party and map selection.");
+    }
   }
 
   get selectedLevels(): MatchmakingLevel[] {
@@ -134,11 +153,20 @@ export class MatchmakingService implements IMatchmakingService {
   }
 
   private onGameFound = async ($event: ProbableWaffleGameFoundEvent) => {
+    const partyClient = this.injector.get(PartyClientService);
+    if (!partyClient.claimMatch($event.gameInstanceId)) return;
     this.gameFound = true;
     this.searching = false;
     this.gameFoundSubscription?.unsubscribe();
 
-    await this.gameInstanceClientService.joinGameInstanceAsPlayerForMatchmaking($event.gameInstanceId);
+    try {
+      await this.gameInstanceClientService.joinGameInstanceAsPlayerForMatchmaking($event.gameInstanceId);
+    } catch {
+      partyClient.releaseMatch($event.gameInstanceId);
+      this.gameFound = false;
+      this.searchError.set("Could not join your match. Try again.");
+      return;
+    }
 
     this.navigatingText = "Joining game in 3 seconds...";
     this.countdownTimers.push(window.setTimeout(() => (this.navigatingText = "Joining game in 2 seconds..."), 1000));
@@ -160,74 +188,46 @@ export class MatchmakingService implements IMatchmakingService {
     this.countdownTimers = [];
   }
 
-  nrOfPlayersChanged(nr: number) {
+  nrOfPlayersChanged(nr: number): void {
     this.matchmakingOptions.nrOfPlayers = nr;
-    // Reset to FFA if invalid team configuration for this player count
-    if (!this.isTeamConfigurationValidForPlayerCount(this.matchmakingOptions.teamConfiguration, nr)) {
-      this.matchmakingOptions.teamConfiguration = MatchmakingTeamConfiguration.FreeForAll;
+    const available = this.availableTeamConfigurations;
+    if (!available.includes(this.matchmakingOptions.teamConfiguration)) {
+      this.matchmakingOptions.teamConfiguration = available[0] ?? MatchmakingTeamConfiguration.FreeForAll;
     }
     this.updateMapAvailability();
   }
 
-  teamConfigurationChanged(teamConfig: MatchmakingTeamConfiguration) {
+  teamConfigurationChanged(teamConfig: MatchmakingTeamConfiguration): void {
     this.matchmakingOptions.teamConfiguration = teamConfig;
     this.updateMapAvailability();
   }
 
-  /**
-   * Update map availability based on current player count and team configuration
-   */
-  private updateMapAvailability() {
-    const nrOfPlayers = this.matchmakingOptions.nrOfPlayers;
-    this.matchmakingOptions.levels.forEach((level) => {
-      level.enabled = level.nrOfPlayers === nrOfPlayers;
+  /** Team maps can use a pair of authored spawns for each occupied position on either team. */
+  private updateMapAvailability(): void {
+    const { nrOfPlayers, teamConfiguration, levels } = this.matchmakingOptions;
+    for (const level of levels) {
+      level.enabled =
+        teamConfiguration === MatchmakingTeamConfiguration.FreeForAll
+          ? level.nrOfPlayers === nrOfPlayers
+          : level.nrOfPlayers >= nrOfPlayers;
       level.checked = level.enabled;
-    });
+    }
   }
 
-  /**
-   * Get available team configurations for the current player count
-   */
   get availableTeamConfigurations(): MatchmakingTeamConfiguration[] {
-    const nrOfPlayers = this.matchmakingOptions.nrOfPlayers;
-    const configs: MatchmakingTeamConfiguration[] = [MatchmakingTeamConfiguration.FreeForAll];
-
-    // Only add team modes for valid player counts
-    if (nrOfPlayers === 4) {
-      configs.push(MatchmakingTeamConfiguration.TwoVsTwo);
-    } else if (nrOfPlayers === 6) {
-      configs.push(MatchmakingTeamConfiguration.ThreeVsThree);
-    } else if (nrOfPlayers === 8) {
-      configs.push(MatchmakingTeamConfiguration.FourVsFour);
+    const { nrOfPlayers, levels } = this.matchmakingOptions;
+    const configurations: MatchmakingTeamConfiguration[] = [];
+    if (levels.some((level) => level.nrOfPlayers === nrOfPlayers)) {
+      configurations.push(MatchmakingTeamConfiguration.FreeForAll);
     }
-
-    return configs;
+    if (levels.some((level) => level.nrOfPlayers >= nrOfPlayers)) {
+      if (nrOfPlayers === 4) configurations.push(MatchmakingTeamConfiguration.TwoVsTwo);
+      else if (nrOfPlayers === 6) configurations.push(MatchmakingTeamConfiguration.ThreeVsThree);
+      else if (nrOfPlayers === 8) configurations.push(MatchmakingTeamConfiguration.FourVsFour);
+    }
+    return configurations;
   }
 
-  /**
-   * Check if a team configuration is valid for a given player count
-   */
-  private isTeamConfigurationValidForPlayerCount(
-    teamConfig: MatchmakingTeamConfiguration,
-    playerCount: number
-  ): boolean {
-    switch (teamConfig) {
-      case MatchmakingTeamConfiguration.FreeForAll:
-        return true; // Always valid
-      case MatchmakingTeamConfiguration.TwoVsTwo:
-        return playerCount === 4;
-      case MatchmakingTeamConfiguration.ThreeVsThree:
-        return playerCount === 6;
-      case MatchmakingTeamConfiguration.FourVsFour:
-        return playerCount === 8;
-      default:
-        return false;
-    }
-  }
-
-  /**
-   * Get display name for team configuration
-   */
   getTeamConfigurationName(config: MatchmakingTeamConfiguration): string {
     switch (config) {
       case MatchmakingTeamConfiguration.FreeForAll:

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Post, UseGuards } from "@nestjs/common";
 import { OnlineAccessGuard } from "@fuzzy-waddle/platform-identity/server/auth/guards/online-access.guard";
 import { CurrentUser } from "@fuzzy-waddle/platform-identity/server/auth/current-user";
 import { type AuthUser } from "@supabase/supabase-js";
@@ -16,6 +16,12 @@ export class MatchmakingController {
     @Body() body: RequestGameSearchForMatchMakingDto
   ): Promise<void> {
     await this.matchmakingService.requestGameSearchForMatchMaking(body, user);
+  }
+
+  @Get("status")
+  @UseGuards(OnlineAccessGuard)
+  status(@CurrentUser() user: AuthUser) {
+    return this.matchmakingService.status(user);
   }
 
   @Delete("stop-request-game-search-for-matchmaking")

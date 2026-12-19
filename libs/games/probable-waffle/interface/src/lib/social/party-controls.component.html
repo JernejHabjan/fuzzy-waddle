@@ -1,0 +1,89 @@
+<section aria-label="Party and lobby invitations">
+  <h2>Party</h2>
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  @if (partyClient.queue().state === "queued") {
+    <p role="status">Searching for a match…</p>
+  }
+  @if (party(); as current) {
+    <ul>
+      @for (member of current.members; track member.id) {
+        <li>
+          {{ member.displayName }}
+          @if (member.id === current.leaderId) {
+            <span>Leader</span>
+          }
+          @if (leader() && member.id !== current.leaderId) {
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="command({ action: 'kick', targetUserId: member.id, revision: current.revision })"
+            >
+              Remove
+            </button>
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="command({ action: 'transfer', targetUserId: member.id, revision: current.revision })"
+            >
+              Make leader
+            </button>
+          }
+        </li>
+      }
+    </ul>
+    <button type="button" [disabled]="busy()" (click)="command({ action: 'leave' })">Leave party</button>
+    @if (leader()) {
+      <button type="button" [disabled]="busy()" (click)="command({ action: 'disband', revision: current.revision })">
+        Disband
+      </button>
+      @if (hostLobbyId && current.members.length > 1) {
+        <button type="button" [disabled]="busy()" (click)="inviteLobby()">Bring party to lobby</button>
+      }
+    }
+  } @else {
+    <button type="button" [disabled]="busy()" (click)="command({ action: 'create' })">Create party</button>
+  }
+
+  @if (leader() || hostLobbyId) {
+    <ul>
+      @for (friend of friends(); track friend.id) {
+        <li>
+          {{ friend.displayName }}
+          @if (leader() && party(); as current) {
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="command({ action: 'invite', targetUserId: friend.id, revision: current.revision })"
+            >
+              Invite to party
+            </button>
+          }
+          @if (hostLobbyId) {
+            <button type="button" [disabled]="busy()" (click)="inviteLobby(friend.id)">Invite to lobby</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @for (invite of partyClient.state()?.invitations; track invite.id) {
+    <p>
+      {{ invite.inviter.displayName }} invited you to a party.
+      <button type="button" [disabled]="busy()" (click)="command({ action: 'accept', invitationId: invite.id })">
+        Accept
+      </button>
+      <button type="button" [disabled]="busy()" (click)="command({ action: 'decline', invitationId: invite.id })">
+        Decline
+      </button>
+    </p>
+  }
+  @for (invite of partyClient.lobbyInvites(); track invite.id) {
+    <p>
+      Lobby invitation to {{ invite.lobbyName }}
+      <button type="button" [disabled]="busy()" (click)="acceptLobby(invite.id)">Join</button>
+      <button type="button" [disabled]="busy()" (click)="declineLobby(invite.id)">Decline</button>
+    </p>
+  }
+</section>
