@@ -30,6 +30,7 @@ export class FriendsService implements FriendsServiceInterface {
   private awaitingSnapshot = false;
   private refreshAfterSnapshot = false;
   private refreshTimeout?: ReturnType<typeof setTimeout>;
+  private retryTimeout?: ReturnType<typeof setTimeout>;
   private generation = 0;
 
   constructor() {
@@ -41,7 +42,10 @@ export class FriendsService implements FriendsServiceInterface {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((userId) => void this.connect(userId));
-    this.destroyRef.onDestroy(() => this.reset());
+    this.destroyRef.onDestroy(() => {
+      ++this.generation;
+      this.reset();
+    });
   }
 
   find(username: string): Promise<PublicSocialProfile | null> {
@@ -80,41 +84,47 @@ export class FriendsService implements FriendsServiceInterface {
     this.reset();
     this.signedIn.set(!!userId);
     if (!userId) return;
-    try {
-      const socket = await this.sockets.getSocket();
-      if (!socket || generation !== this.generation || userId !== this.auth.userId) return;
-      this.socket = socket;
+    await this.attach(userId, generation);
+  }
+
+  /** Socket.IO handles reconnects after attachment. Keep retrying initial setup while signed in. */
+  private async attach(userId: string, generation: number): Promise<void> {
+    const socket = await this.sockets.getSocket().catch(() => undefined);
+    if (generation !== this.generation || userId !== this.auth.userId) return;
+    if (!socket) {
+      this.scheduleRetry(() => void this.attach(userId, generation));
+      return;
+    }
+    this.socket = socket;
+    this.listeners.add(
+      socket.fromEvent("connect").subscribe(() => {
+        this.revision = 0;
+        this.finishRequest();
+        this.refresh();
+      })
+    );
+    this.listeners.add(
+      socket.fromEvent("disconnect").subscribe(() => {
+        clearTimeout(this.retryTimeout);
+        this.finishRequest();
+        this.connected.set(false);
+        this.current.set(null);
+      })
+    );
+    for (const event of [GatewayPresenceEvent.PresenceChanged, GatewayPresenceEvent.SocialChanged]) {
       this.listeners.add(
-        socket.fromEvent("connect").subscribe(() => {
-          this.revision = 0;
-          this.finishRequest();
+        socket.fromEvent<{ revision: number }>(event).subscribe(({ revision }) => {
+          this.revision = Math.max(this.revision, revision);
           this.refresh();
         })
       );
-      this.listeners.add(
-        socket.fromEvent("disconnect").subscribe(() => {
-          this.finishRequest();
-          this.connected.set(false);
-          this.current.set(null);
-        })
-      );
-      for (const event of [GatewayPresenceEvent.PresenceChanged, GatewayPresenceEvent.SocialChanged]) {
-        this.listeners.add(
-          socket.fromEvent<{ revision: number }>(event).subscribe(({ revision }) => {
-            this.revision = Math.max(this.revision, revision);
-            this.refresh();
-          })
-        );
-      }
-      this.listeners.add(
-        socket
-          .fromEvent<PresenceSnapshot | null>(GatewayPresenceEvent.PresenceSnapshot)
-          .subscribe((snapshot) => this.receive(snapshot))
-      );
-      this.refresh();
-    } catch {
-      this.connected.set(false);
     }
+    this.listeners.add(
+      socket
+        .fromEvent<PresenceSnapshot | null>(GatewayPresenceEvent.PresenceSnapshot)
+        .subscribe((snapshot) => this.receive(snapshot))
+    );
+    this.refresh();
   }
 
   private receive(snapshot: PresenceSnapshot | null): void {
@@ -123,6 +133,7 @@ export class FriendsService implements FriendsServiceInterface {
     if (!snapshot) {
       this.connected.set(false);
       this.current.set(null);
+      this.scheduleRetry(() => this.refresh());
       return;
     }
     const stale = snapshot.revision < this.revision;
@@ -135,15 +146,18 @@ export class FriendsService implements FriendsServiceInterface {
   }
 
   private refresh(): void {
-    if (!this.socket) return;
+    if (!this.socket?.ioSocket.connected) return;
     if (this.awaitingSnapshot) {
       this.refreshAfterSnapshot = true;
       return;
     }
+    clearTimeout(this.retryTimeout);
     this.awaitingSnapshot = true;
     this.refreshTimeout = setTimeout(() => {
       this.finishRequest();
       this.connected.set(false);
+      this.current.set(null);
+      this.scheduleRetry(() => this.refresh());
     }, 5000);
     this.socket.emit(GatewayPresenceEvent.RequestSnapshot);
   }
@@ -155,6 +169,7 @@ export class FriendsService implements FriendsServiceInterface {
   }
 
   private reset(): void {
+    clearTimeout(this.retryTimeout);
     this.finishRequest();
     this.listeners.unsubscribe();
     this.listeners = new Subscription();
@@ -162,5 +177,10 @@ export class FriendsService implements FriendsServiceInterface {
     this.connected.set(false);
     this.current.set(null);
     this.revision = 0;
+  }
+
+  private scheduleRetry(retry: () => void): void {
+    clearTimeout(this.retryTimeout);
+    this.retryTimeout = setTimeout(retry, 5000);
   }
 }
