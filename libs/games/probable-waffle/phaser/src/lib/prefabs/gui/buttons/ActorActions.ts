@@ -196,6 +196,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
     /* START-USER-CTR-CODE */
     this.factionPanel = new FactionHudPanel(this, actor_actions_bg, "actions", actor_actions_border);
+    this.factionPanel.fitContent(actor_actions, 0.78);
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.hudScene = scene as HudProbableWaffle;
     this.patrolRoute = new PatrolRouteOverlay(this.mainSceneWithActors);

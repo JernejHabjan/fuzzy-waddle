@@ -5,6 +5,8 @@ import type { HudFactionSkin } from "./hud-faction-skin";
 export class FactionHudPanel {
   private artwork?: Phaser.GameObjects.Image;
   private pointerBlocker?: Phaser.GameObjects.Zone;
+  private content?: Phaser.GameObjects.Container;
+  private contentScale = 1;
 
   constructor(
     private readonly panel: Phaser.GameObjects.Container,
@@ -13,9 +15,18 @@ export class FactionHudPanel {
     private readonly border?: Phaser.GameObjects.NineSlice
   ) {}
 
+  /** Groups the live controls so the faction inset scales their visuals and hit areas together. */
+  fitContent(children: Phaser.GameObjects.GameObject[], scale: number): void {
+    this.content = this.panel.scene.add.container();
+    this.panel.remove(children);
+    this.content.add(children);
+    this.panel.add(this.content);
+    this.contentScale = scale;
+  }
+
   /** Reports whether custom artwork is drawable so callers can match their foreground contrast. */
   setSkin(skin: HudFactionSkin | undefined): boolean {
-    // TODO(#951): Replace the stamped placeholder textures with final faction HUD artwork.
+    // TODO(#951): Replace the placeholder textures with final faction HUD artwork.
     const texture = skin ? `hud-${skin}-${this.role}` : undefined;
     if (!texture || !this.panel.scene.textures.exists(texture)) {
       if (this.artwork) this.setArtworkVisible(false);
@@ -45,5 +56,12 @@ export class FactionHudPanel {
     this.pointerBlocker?.setVisible(visible);
     this.backdrop.setVisible(!visible);
     this.border?.setVisible(!visible);
+    if (this.content) {
+      const surface = this.border ?? this.backdrop;
+      const scale = visible ? this.contentScale : 1;
+      const centerX = surface.x + (0.5 - surface.originX) * surface.displayWidth;
+      const centerY = surface.y + (0.5 - surface.originY) * surface.displayHeight;
+      this.content.setScale(scale).setPosition(centerX * (1 - scale), centerY * (1 - scale));
+    }
   }
 }

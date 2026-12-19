@@ -77,6 +77,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
   readonly minimapHideBreakpoint = 500;
   readonly minimapSmallScreenBreakpoint = 800;
   private readonly minimapMargin = 20;
+  private minimapContentScale = 1;
   // Threshold for revealing last enemy buildings on minimap
   private readonly lastBuildingsThreshold = 3;
   private probableWaffleScene?: ProbableWaffleScene;
@@ -89,6 +90,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
     minimapHideBreakpoint: this.minimapHideBreakpoint,
     minimapSmallScreenBreakpoint: this.minimapSmallScreenBreakpoint,
     minimapMargin: this.minimapMargin,
+    getContentScale: () => this.minimapContentScale,
     lastBuildingsThreshold: this.lastBuildingsThreshold,
     moveCameraToTileCoordinates: (tileXY) => this.moveCameraToTileCoordinates(tileXY),
     assignActorActionToTileCoordinates: (tileVec3, orderType) =>
@@ -102,7 +104,10 @@ export default class Minimap extends Phaser.GameObjects.Container {
   }
 
   setFactionSkin(skin: HudFactionSkin | undefined): void {
-    this.factionPanel.setSkin(skin);
+    const scale = this.factionPanel.setSkin(skin) ? 0.88 : 1;
+    if (scale === this.minimapContentScale) return;
+    this.minimapContentScale = scale;
+    this.redrawMinimap();
   }
 
   redrawMinimap() {
@@ -160,6 +165,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
           minimapSmallScreenBreakpoint: this.minimapSmallScreenBreakpoint,
           minimapHideBreakpoint: this.minimapHideBreakpoint,
           minimapMargin: this.minimapMargin,
+          minimapContentScale: this.minimapContentScale,
           mapWidthTiles: tilemap.width,
           mapHeightTiles: tilemap.height
         });

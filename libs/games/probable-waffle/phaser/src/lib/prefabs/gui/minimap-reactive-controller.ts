@@ -14,6 +14,7 @@ import { MinimapActorMarkerRenderer } from "./minimap-actor-marker-renderer";
 import { MinimapEnemySpawnOverlay } from "./minimap-enemy-spawn-overlay";
 import type { MinimapLayout } from "./minimap-layout";
 import type { MinimapReactiveControllerHost } from "./minimap-reactive-controller-host";
+import { resolveMinimapViewport } from "./minimap-signal-projection";
 import { MinimapTerrainRenderer } from "./minimap-terrain-renderer";
 
 /**
@@ -82,15 +83,18 @@ export class MinimapReactiveController {
     if (!tileMapComponent) throw new Error("Tilemap component not found on parent scene");
 
     const widthInTiles = tileMapComponent.tilemap.width;
-    const widthInPixels =
-      sceneWidth > this.host.minimapSmallScreenBreakpoint ? this.host.minimapWidth : this.host.smallMinimapWidth;
-    const y = this.hudScene.scale.height - widthInPixels / 2 - this.host.minimapMargin;
+    const { widthInPixels, x, y } = resolveMinimapViewport({
+      ...this.host,
+      sceneWidth,
+      sceneHeight: this.hudScene.scale.height,
+      minimapContentScale: this.host.getContentScale?.()
+    });
     const pixelWidth = widthInPixels / widthInTiles;
     const pixelHeight = widthInPixels / 2 / widthInTiles;
     const layout: MinimapLayout = {
       widthInPixels,
       widthInTiles,
-      x: this.host.minimapMargin,
+      x,
       y,
       pixelWidth,
       pixelHeight,

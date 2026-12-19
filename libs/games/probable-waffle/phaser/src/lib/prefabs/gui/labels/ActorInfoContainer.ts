@@ -81,6 +81,7 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
 
     /* START-USER-CTR-CODE */
     this.factionPanel = new FactionHudPanel(this, actor_info_bg, "details");
+    this.factionPanel.fitContent([actorInfoLabel, progress_bar, actorDetails, actorInfoLabels], 0.8);
     this.defaultTitleColor = this.actorInfoLabel.text.style.color;
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.subscribeToPlayerSelection();
