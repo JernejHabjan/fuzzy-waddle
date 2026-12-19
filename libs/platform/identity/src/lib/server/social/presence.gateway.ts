@@ -1,4 +1,7 @@
+import { Logger, UseGuards, type OnModuleDestroy, type OnModuleInit } from "@nestjs/common";
 import {
+  ConnectedSocket,
+  SubscribeMessage,
   type OnGatewayConnection,
   type OnGatewayDisconnect,
   WebSocketGateway,
@@ -6,30 +9,27 @@ import {
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import type { AuthUser } from "@supabase/supabase-js";
+import { Subscription } from "rxjs";
 import { FriendRelationshipStatus } from "@fuzzy-waddle/platform-database-schema";
+import { CurrentUser } from "../auth/current-user";
+import { OnlineAccessGuard } from "../auth/guards/online-access.guard";
 import { SocketConnectionAuthService } from "../auth/socket-connection-auth.service";
 import { GatewayPresenceEvent, type PresenceChangedEvent, type PresenceSnapshot } from "../../social/presence";
-import type { SocialUserId } from "../../social/social-identifiers";
-import { asSocialUserId } from "../../social/social-identifiers";
+import { asSocialUserId, type SocialUserId } from "../../social/social-identifiers";
 import { PresenceService } from "./presence.service";
 import { SocialService } from "./social.service";
 
-/** Room every authenticated socket for a given user joins so presence/party events can target them. */
-export const userPresenceRoom = (userId: SocialUserId): string => `user:${userId}`;
+/** Server-owned rooms also carry private party and matchmaking updates. */
+export const userPresenceRoom = (userId: SocialUserId): string => "user:" + userId;
 
-/**
- * Derives online/offline presence purely from authenticated socket connection counts and publishes
- * it only to the connecting user (snapshot) and their accepted friends (deltas). Clients cannot set
- * presence directly; unauthorized users never receive a presence event for someone they aren't
- * friends with.
- */
 @WebSocketGateway({
-  cors: {
-    origin: process.env.CORS_ORIGIN?.split(",")
-  }
+  cors: { origin: process.env.CORS_ORIGIN?.split(",") }
 })
-export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect, OnModuleInit, OnModuleDestroy {
   @WebSocketServer() private readonly server!: Server;
+  private readonly subscriptions = new Subscription();
+  private readonly logger = new Logger(PresenceGateway.name);
+  private readonly users = new Map<SocialUserId, AuthUser>();
 
   constructor(
     private readonly socketConnectionAuthService: SocketConnectionAuthService,
@@ -37,57 +37,72 @@ export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect
     private readonly socialService: SocialService
   ) {}
 
-  async handleConnection(client: Socket): Promise<void> {
-    const authenticated = await this.socketConnectionAuthService.authenticateSocket(client);
-    if (!authenticated) {
+  onModuleInit(): void {
+    this.subscriptions.add(
+      this.presenceService.changes.subscribe((event) => {
+        const user = this.users.get(event.userId);
+        if (!user) return;
+        if (event.state === "offline") this.users.delete(event.userId);
+        void this.publish(event, user).catch(() => this.logger.warn("Could not publish presence change"));
+      })
+    );
+    this.subscriptions.add(
+      this.socialService.relationshipChanges.subscribe((userIds) => {
+        const revision = this.presenceService.advanceRevision();
+        this.server.to(userIds.map(userPresenceRoom)).emit(GatewayPresenceEvent.SocialChanged, { revision });
+      })
+    );
+  }
+
+  onModuleDestroy(): void {
+    this.subscriptions.unsubscribe();
+    this.users.clear();
+  }
+
+  async handleConnection(client: Socket & { user?: AuthUser }): Promise<void> {
+    if (!(await this.socketConnectionAuthService.authenticateSocket(client)) || !client.user) {
       client.disconnect(true);
       return;
     }
-
-    const user = (client as Socket & { user: AuthUser }).user;
+    const user = client.user;
     const userId = asSocialUserId(user.id);
+    if (!client.connected) return;
     await client.join(userPresenceRoom(userId));
+    // Disconnect may have fired while auth or room registration was pending.
+    if (!client.connected) return;
+    this.users.set(userId, user);
+    this.presenceService.registerConnection(client.id, userId);
+  }
 
-    const friendIds = await this.friendIds(user);
-    const snapshot: PresenceSnapshot = {
-      friends: Object.fromEntries(
-        friendIds.map((id) => [id, this.presenceService.getState(id)])
-      ) as PresenceSnapshot["friends"]
-    };
-    client.emit(GatewayPresenceEvent.PresenceSnapshot, snapshot);
+  handleDisconnect(client: Socket): void {
+    this.presenceService.deregisterConnection(client.id);
+  }
 
-    const becameOnline = this.presenceService.registerConnection(userId);
-    if (becameOnline) {
-      this.broadcastPresence(userId, friendIds, "online");
+  /** The client requests this after installing listeners, including on every reconnect. */
+  @UseGuards(OnlineAccessGuard)
+  @SubscribeMessage(GatewayPresenceEvent.RequestSnapshot)
+  async sendSnapshot(@CurrentUser() user: AuthUser, @ConnectedSocket() client: Socket): Promise<void> {
+    const revision = this.presenceService.revision;
+    try {
+      const snapshot = await this.socialService.getSnapshot(user);
+      const friends: PresenceSnapshot["friends"] = {};
+      for (const relationship of snapshot.relationships) {
+        if (relationship.status === FriendRelationshipStatus.Accepted) {
+          friends[relationship.user.id] = this.presenceService.getState(relationship.user.id);
+        }
+      }
+      client.emit(GatewayPresenceEvent.PresenceSnapshot, { ...snapshot, revision, friends } satisfies PresenceSnapshot);
+    } catch {
+      client.emit(GatewayPresenceEvent.PresenceSnapshot, null);
     }
   }
 
-  async handleDisconnect(client: Socket): Promise<void> {
-    const user = (client as Socket & { user?: AuthUser }).user;
-    if (!user) return;
-    const userId = asSocialUserId(user.id);
-    const friendIds = await this.friendIds(user);
-
-    this.presenceService.deregisterConnection(userId, (offlineUserId) => {
-      this.broadcastPresence(offlineUserId, friendIds, "offline");
-    });
-  }
-
-  private async friendIds(user: AuthUser): Promise<SocialUserId[]> {
-    const snapshot = await this.socialService.getSnapshot(user);
-    return snapshot.relationships
-      .filter((relationship) => relationship.status === FriendRelationshipStatus.Accepted)
-      .map((relationship) => relationship.user.id);
-  }
-
-  private broadcastPresence(
-    userId: SocialUserId,
-    friendIds: readonly SocialUserId[],
-    state: "online" | "offline"
-  ): void {
-    const event: PresenceChangedEvent = { userId, state };
-    for (const friendId of friendIds) {
-      this.server.to(userPresenceRoom(friendId)).emit(GatewayPresenceEvent.PresenceChanged, event);
-    }
+  private async publish(event: PresenceChangedEvent, user: AuthUser): Promise<void> {
+    const { relationships } = await this.socialService.getSnapshot(user);
+    if (this.presenceService.getState(event.userId) !== event.state) return;
+    const rooms = relationships
+      .filter(({ status }) => status === FriendRelationshipStatus.Accepted)
+      .map(({ user: friend }) => userPresenceRoom(friend.id));
+    if (rooms.length > 0) this.server.to(rooms).emit(GatewayPresenceEvent.PresenceChanged, event);
   }
 }
