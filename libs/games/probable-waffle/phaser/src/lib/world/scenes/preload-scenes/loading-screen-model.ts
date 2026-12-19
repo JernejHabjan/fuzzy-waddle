@@ -14,6 +14,9 @@ import { AOTA_CAMPAIGN_CONTENT_REGISTRY } from "../../../campaign/campaign-conte
 /** Loading presentation mode derived from {@link ProbableWaffleGameInstanceType}. */
 export type LoadingScreenMode = "campaign" | "skirmish" | "multiplayer" | "replay";
 
+/** Shared bot portrait; kept outside the generated human avatar key namespace. */
+export const BOT_AVATAR_TEXTURE_KEY = "loading-bot-avatar";
+
 /** Per-player display card rendered on skirmish and multiplayer loading screens. */
 export interface LoadingPlayerCard {
   readonly playerNumber: number;
@@ -215,7 +218,7 @@ function buildPlayerCards(
       colorHex: color.hex,
       colorCss: color.css,
       avatarSeed,
-      avatarTextureKey: `loading-avatar-${encodeURIComponent(avatarSeed)}`,
+      avatarTextureKey: isAi ? BOT_AVATAR_TEXTURE_KEY : `loading-avatar-${encodeURIComponent(avatarSeed)}`,
       readyKey
     });
   }
