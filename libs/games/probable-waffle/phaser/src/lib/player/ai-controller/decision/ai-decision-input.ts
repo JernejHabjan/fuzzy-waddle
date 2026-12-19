@@ -10,7 +10,8 @@ export interface AiDecisionInput {
   /** Null marks bounded capture loss; no actor/query subset may masquerade as a complete input. */
   readonly observation: Pick<
     AiObservation,
-    "schemaVersion" | "generation" | "tick" | "playerNumber" | "faction" | "actors" | "accessProducts" | "threatSummary"
+    "schemaVersion" | "generation" | "tick" | "playerNumber" | "faction" | "actors" | "accessProducts" | "threatSummary" |
+    "childProgressEffects"
   > | null;
   readonly capabilityCatalog: AiCapabilityCatalog | null;
   /** Exact consumed four-resource ledger. This is an observation input, not complete native alias/lifetime authority. */

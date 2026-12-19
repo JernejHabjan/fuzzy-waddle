@@ -10,6 +10,7 @@ import type { CastSpellCommand } from "./cast-spell-command";
 import type { UnloadCommand } from "./unload-command";
 import type { SetRallyPointCommand } from "./set-rally-point-command";
 import type { ConcedeCommand } from "./concede-command";
+import type { GateControlCommand } from "./gate-control-command";
 export type GameCommand =
   | MoveCommand
   | ActorActionCommand
@@ -22,4 +23,5 @@ export type GameCommand =
   | CastSpellCommand
   | UnloadCommand
   | SetRallyPointCommand
-  | ConcedeCommand;
+  | ConcedeCommand
+  | GateControlCommand;

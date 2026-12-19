@@ -17,6 +17,7 @@ import { OrderType } from "../../ai/order-type";
 import { GathererComponent } from "../components/resource/gatherer-component";
 import { ResourceDrainComponent } from "../components/resource/resource-drain-component";
 import { OwnerComponent } from "../components/owner-component";
+import { getCurrentPlayerNumber } from "../../data/scene-data";
 import { ConstructionSiteComponent } from "../components/construction/construction-site-component";
 import { BuilderComponent } from "../components/construction/builder-component";
 import { ActorTranslateComponent } from "../components/movement/actor-translate-component";
@@ -33,12 +34,16 @@ import { FlyingComponent } from "../components/movement/flying-component";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import type { ActorActionCommand } from "../../data/commands/game-command";
 import type { GameCommandExecution, GameCommandOutcomeReason } from "@fuzzy-waddle/probable-waffle-protocol";
+import { isActorConcealedFromPlayer, isActorUntargetableByEnemy } from "../components/building/trap-visibility.helper";
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { getPlayerRelation } from "../../data/player-relation";
 import { VisionComponent } from "../components/vision-component";
 import { MovementSystem } from "./movement.system";
 import { canUseStandingOrder, getPatrolStartTile } from "./standing-order-target";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { MoatComponent } from "../components/building/moat-component";
+import { TunnelHoleComponent } from "../components/building/tunnel-hole-component";
+import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
 
 export class ActionSystem {
   private commandBusSubscription?: Subscription;
@@ -54,12 +59,12 @@ export class ActionSystem {
   }
 
   private init() {
+    this.audioActorComponent = getActorComponent(this.gameObject, AudioActorComponent);
     if (!environment.production) {
       const aiDebuggingService = getSceneService(this.gameObject.scene, DebuggingService)!;
       this.aiDebuggingSubscription = aiDebuggingService.debugChanged.subscribe((debug) => {
         this.displayDebugInfo = debug;
       });
-      this.audioActorComponent = getActorComponent(this.gameObject, AudioActorComponent);
     }
   }
   private listenToCommandBusEvents() {
@@ -105,12 +110,17 @@ export class ActionSystem {
   }
 
   private getActorActionValidationError(cmd: ActorActionCommand): GameCommandOutcomeReason | null {
+    const selfId = getActorComponent(this.gameObject, IdComponent)?.id;
+    if (selfId && getSceneService(this.gameObject.scene, TunnelNetworkService)?.isBadgerDigging(selfId)) {
+      return "unsupported_action";
+    }
     if (cmd.orderType === OrderType.Patrol || cmd.orderType === OrderType.HoldPosition) {
       if (!canUseStandingOrder(this.gameObject)) return "unsupported_action";
       if (cmd.queue || cmd.targetObjectIds !== undefined) return "invalid_target";
-      const valid = cmd.orderType === OrderType.Patrol
-        ? !!getPatrolStartTile(this.gameObject, cmd.tileVec3)
-        : cmd.tileVec3 === undefined;
+      const valid =
+        cmd.orderType === OrderType.Patrol
+          ? !!getPatrolStartTile(this.gameObject, cmd.tileVec3)
+          : cmd.tileVec3 === undefined;
       return valid ? null : "invalid_target";
     }
     const targetId = cmd.targetObjectIds?.[0];
@@ -122,8 +132,11 @@ export class ActionSystem {
     if (targetId && (!target || !target.active)) return "invalid_target";
     const targetHealth = target ? getActorComponent(target, HealthComponent) : undefined;
     if (targetHealth?.killed) return "invalid_target";
-    if (!cmd.orderType) return null;
     const sourceOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    if (target && isActorConcealedFromPlayer(target, sourceOwner)) {
+      return "hidden_target";
+    }
+    if (!cmd.orderType) return null;
     const targetOwner = target ? getActorComponent(target, OwnerComponent)?.getOwner() : undefined;
     const relation = getPlayerRelation(this.gameObject.scene, sourceOwner, targetOwner);
     const allied = relation === "self" || relation === "ally";
@@ -131,11 +144,22 @@ export class ActionSystem {
       case OrderType.Attack: {
         if (!getActorComponent(this.gameObject, AttackComponent)) return "unsupported_action";
         if (!target) return cmd.tileVec3 ? null : "invalid_target";
-        if (relation !== "enemy") {
+        if (getActorComponent(target, MoatComponent)) {
+          return "invalid_target";
+        }
+        if (relation !== "enemy" || isActorUntargetableByEnemy(target, sourceOwner)) {
           return "invalid_target";
         }
         const vision = getActorComponent(this.gameObject, VisionComponent);
         return vision && !vision.getVisibleEnemies().includes(target) ? "hidden_target" : null;
+      }
+      case OrderType.RefillMoat: {
+        if (!target) return "invalid_target";
+        const targetMoat = getActorComponent(target, MoatComponent);
+        if (!targetMoat?.canAssignRefiller(this.gameObject)) {
+          return "invalid_target";
+        }
+        return null;
       }
       case OrderType.Build:
         return !target ||
@@ -167,6 +191,11 @@ export class ActionSystem {
           : null;
       case OrderType.EnterContainer:
         if (!target || !allied || !getActorComponent(this.gameObject, ContainableComponent)) return "invalid_target";
+        if (getActorComponent(target, TunnelHoleComponent)) {
+          const tunnelNetwork = getSceneService(this.gameObject.scene, TunnelNetworkService);
+          const available = tunnelNetwork?.getAvailableCapacityAtArrival(target) ?? 0;
+          return available > 0 ? null : "capacity_full";
+        }
         return getActorComponent(target, ContainerComponent)?.canLoadGameObject(this.gameObject)
           ? null
           : "capacity_full";
@@ -210,7 +239,10 @@ export class ActionSystem {
     // reissuing the same mission while the pawn is returning to its anchor.
     const releasedPursuitTargetId = payerPawnAiController.blackboard.recall<string>(RELEASED_PURSUIT_TARGET_MEMORY_KEY);
     const requestedTargetId = targetGameObject ? getActorComponent(targetGameObject, IdComponent)?.id : undefined;
-    if (commandContext?.execution.source !== "ai" || (requestedTargetId && requestedTargetId !== releasedPursuitTargetId)) {
+    if (
+      commandContext?.execution.source !== "ai" ||
+      (requestedTargetId && requestedTargetId !== releasedPursuitTargetId)
+    ) {
       payerPawnAiController.blackboard.forget(RELEASED_PURSUIT_TARGET_MEMORY_KEY);
     }
 
@@ -272,6 +304,36 @@ export class ActionSystem {
 
     if (!action) return false;
 
+    // If this unit is already garrisoned in a tunnel hole and ordered to enter another allied tunnel hole,
+    // immediately start underground transit when not queued behind another active order.
+    if (action.orderType === OrderType.EnterContainer && action.data.targetGameObject) {
+      const targetHole = action.data.targetGameObject;
+      if (getActorComponent(targetHole, TunnelHoleComponent)) {
+        const available =
+          getSceneService(this.gameObject.scene, TunnelNetworkService)?.getAvailableCapacityAtArrival(targetHole) ?? 0;
+        if (available <= 0) return false;
+      }
+      const currentContainer = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner();
+      if (
+        currentContainer &&
+        currentContainer !== targetHole &&
+        getActorComponent(currentContainer, TunnelHoleComponent) &&
+        getActorComponent(targetHole, TunnelHoleComponent) &&
+        (!queue || !payerPawnAiController.blackboard.getCurrentOrder())
+      ) {
+        const dispatched = getSceneService(this.gameObject.scene, TunnelNetworkService)?.dispatchUnitsFromHole(
+          currentContainer,
+          targetHole,
+          [this.gameObject]
+        );
+        if (dispatched) {
+          this.playOrderSound(action);
+          return true;
+        }
+        return false;
+      }
+    }
+
     if (this.displayDebugInfo && !environment.production) {
       console.log("ActionSystem: action", action);
     }
@@ -298,6 +360,13 @@ export class ActionSystem {
       const relation = getPlayerRelation(this.gameObject.scene, selfPlayerNumber, targetPlayerNumber);
       if (relation === "self" || relation === "ally") {
         // ally
+        const targetMoat = getActorComponent(targetGameObject, MoatComponent);
+        if (targetMoat?.isDug()) {
+          if (targetMoat.canAssignRefiller(this.gameObject)) {
+            return new OrderData(OrderType.RefillMoat, { targetGameObject });
+          }
+          return null;
+        }
 
         const targetIsNavigable = getActorComponent(targetGameObject, NavigableComponent);
         const selfHasFlying = getActorComponent(this.gameObject, FlyingComponent);
@@ -383,9 +452,16 @@ export class ActionSystem {
         }
       } else if (relation === "enemy") {
         // enemy
+        const targetMoat = getActorComponent(targetGameObject, MoatComponent);
+        if (targetMoat) {
+          if (targetMoat.isDug() && targetMoat.canAssignRefiller(this.gameObject)) {
+            return new OrderData(OrderType.RefillMoat, { targetGameObject });
+          }
+          return null;
+        }
 
         const selfAttackComponent = getActorComponent(this.gameObject, AttackComponent);
-        if (selfAttackComponent) {
+        if (selfAttackComponent && !isActorUntargetableByEnemy(targetGameObject, selfPlayerNumber)) {
           // self is attacker
 
           return new OrderData(OrderType.Attack, { targetGameObject });
@@ -424,6 +500,9 @@ export class ActionSystem {
 
   private playOrderSound(action: OrderData) {
     if (!this.audioActorComponent) return;
+    const owner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    const currentPlayer = getCurrentPlayerNumber(this.gameObject.scene);
+    if (owner === undefined || currentPlayer === undefined || owner !== currentPlayer) return;
     this.audioActorComponent.playOrderSound(action);
   }
 }

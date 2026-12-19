@@ -10,8 +10,11 @@ import type { RepresentableDefinition } from "@fuzzy-waddle/probable-waffle-game
 import { getPwActorDefinition } from "../../prefabs/definitions/actor-definitions";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { getResearchedLevelForActor } from "../../data/actor-level-utils";
+import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
 
 export class RepresentableComponent {
+  static readonly LogicalPositionChangedEvent = "actor-logical-position-changed";
+
   /**
    * Center of the game object relative to the origin of the game object.
    * This is the logical world position of the game object, not the rendered position.
@@ -19,12 +22,13 @@ export class RepresentableComponent {
   private _logicalWorldTransform?: Vector3Simple;
   private _visible?: boolean;
   private _debugGraphics?: Phaser.GameObjects.Graphics;
-  private static readonly drawDebug = false;
+  static drawDebug = false;
 
   constructor(
     private readonly gameObject: Phaser.GameObjects.GameObject,
     public representableDefinition: RepresentableDefinition
   ) {
+    gameObject.once(Phaser.GameObjects.Events.DESTROY, this.clearDebugBounds, this);
     onObjectReady(gameObject, this.setTransformInitially, this);
   }
 
@@ -63,6 +67,17 @@ export class RepresentableComponent {
     return logicalZ + this.flyingHeightOffset;
   }
 
+  /**
+   * Visual Z offset applied when projecting rendered Y; drops non-flying elevated actors to z = 0 in flat view
+   * while leaving authoritative logical elevation untouched.
+   */
+  private getRenderedZOffset(logicalWorldTransform: Vector3Simple): number {
+    const effectiveZ =
+      getFlatViewAdapter(this.gameObject?.scene)?.getEffectiveRenderedZ(this.gameObject, logicalWorldTransform.z) ??
+      logicalWorldTransform.z;
+    return effectiveZ + this.flyingHeightOffset;
+  }
+
   private get flyingHeightOffset() {
     const flightDefinition = getActorComponent(this.gameObject, FlyingComponent)?.flightDefinition;
     if (!flightDefinition) return 0;
@@ -85,12 +100,26 @@ export class RepresentableComponent {
   }
 
   set logicalWorldTransform(worldPosition: Vector3Simple) {
+    const previous = this._logicalWorldTransform;
     this._logicalWorldTransform = worldPosition;
     this.renderedWorldTransform = {
       x: worldPosition.x,
-      y: worldPosition.y - this.getActualLogicalZ(worldPosition) // adjust y by z offset
+      y: worldPosition.y - this.getRenderedZOffset(worldPosition) // adjust y by visual z offset
     } satisfies Vector2Simple;
 
+    if (previous?.x !== worldPosition.x || previous?.y !== worldPosition.y) {
+      this.gameObject.emit?.(RepresentableComponent.LogicalPositionChangedEvent, this.gameObject);
+    }
+    this.drawDebugBounds();
+  }
+
+  /** Re-applies the visual rendered position from the unchanged logicalWorldTransform (e.g. on flat-view toggle). */
+  refreshRenderedTransform(): void {
+    if (!this._logicalWorldTransform) return;
+    this.renderedWorldTransform = {
+      x: this._logicalWorldTransform.x,
+      y: this._logicalWorldTransform.y - this.getRenderedZOffset(this._logicalWorldTransform)
+    } satisfies Vector2Simple;
     this.drawDebugBounds();
   }
 
@@ -105,10 +134,10 @@ export class RepresentableComponent {
 
   get renderedWorldTransform(): Vector2Simple {
     const transform = this.logicalWorldTransform;
-    // adjust the y by z offset
+    // adjust the y by visual z offset
     return {
       x: transform.x,
-      y: transform.y - this.getActualLogicalZ(transform)
+      y: transform.y - this.getRenderedZOffset(transform)
       // z does not affect rendering in Phaser 3
     };
   }

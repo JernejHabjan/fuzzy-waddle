@@ -30,7 +30,7 @@
                     "hitArea.y": -13,
                     "hitArea.width": 34.60550202698232,
                     "hitArea.height": 25.429332302435576,
-                    "x": 101,
+                    "x": 21,
                     "y": 15,
                     "list": [
                         {
@@ -58,7 +58,7 @@
                             "y": -1,
                             "originX": 0.5,
                             "originY": 0.5,
-                            "text": "10x",
+                    "text": "0.75x",
                             "resolution": 10,
                             "fontFamily": "disposabledroid",
                             "fontSize": "22px",
@@ -109,7 +109,7 @@
                     "hitArea.y": -13,
                     "hitArea.width": 34.60550202698232,
                     "hitArea.height": 25.429332302435576,
-                    "x": 61,
+                    "x": 101,
                     "y": 15,
                     "list": [
                         {
@@ -137,7 +137,7 @@
                             "y": -1,
                             "originX": 0.5,
                             "originY": 0.5,
-                            "text": "3x",
+                    "text": "1.5x",
                             "resolution": 10,
                             "fontFamily": "disposabledroid",
                             "fontSize": "22px",
@@ -188,7 +188,7 @@
                     "hitArea.y": -13,
                     "hitArea.width": 34.60550202698232,
                     "hitArea.height": 25.429332302435576,
-                    "x": 21,
+                    "x": 61,
                     "y": 15,
                     "list": [
                         {
@@ -216,7 +216,7 @@
                             "y": -1,
                             "originX": 0.5,
                             "originY": 0.5,
-                            "text": "1x",
+                    "text": "1x",
                             "resolution": 10,
                             "fontFamily": "disposabledroid",
                             "fontSize": "22px",

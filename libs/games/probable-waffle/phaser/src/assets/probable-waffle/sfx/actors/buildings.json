@@ -1,0 +1,87 @@
+{
+  "resources": [
+    "assets/probable-waffle/sfx/actors/buildings.mp3"
+  ],
+  "spritemap": {
+    "building-select-barracks": {
+      "start": 0,
+      "end": 0.38,
+      "loop": false
+    },
+    "building-select-citadel": {
+      "start": 2,
+      "end": 2.45,
+      "loop": false
+    },
+    "building-select-dock": {
+      "start": 4,
+      "end": 4.44,
+      "loop": false
+    },
+    "building-select-forge": {
+      "start": 6,
+      "end": 6.42,
+      "loop": false
+    },
+    "building-select-granary": {
+      "start": 8,
+      "end": 8.36,
+      "loop": false
+    },
+    "building-select-mill": {
+      "start": 10,
+      "end": 10.42,
+      "loop": false
+    },
+    "building-select-mining": {
+      "start": 12,
+      "end": 12.36,
+      "loop": false
+    },
+    "building-select-owlery": {
+      "start": 14,
+      "end": 14.45,
+      "loop": false
+    },
+    "building-select-siege-workshop": {
+      "start": 16,
+      "end": 16.42,
+      "loop": false
+    },
+    "building-select-temple": {
+      "start": 18,
+      "end": 18.5,
+      "loop": false
+    },
+    "building-select-tower": {
+      "start": 20,
+      "end": 20.4,
+      "loop": false
+    },
+    "building-select-trap": {
+      "start": 22,
+      "end": 22.28,
+      "loop": false
+    },
+    "building-select-tunnel": {
+      "start": 24,
+      "end": 24.38,
+      "loop": false
+    },
+    "building-select-wall-stone": {
+      "start": 26,
+      "end": 26.28,
+      "loop": false
+    },
+    "building-select-wall-wood": {
+      "start": 28,
+      "end": 28.26,
+      "loop": false
+    },
+    "siege-select": {
+      "start": 30,
+      "end": 30.38,
+      "loop": false
+    }
+  }
+}

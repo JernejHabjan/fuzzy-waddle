@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Probable Waffle — Territory Expansion Interactive Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f141b;
+      --card: #161d27;
+      --content: #1d2633;
+      --border: #2a3545;
+      --fg: #e6edf5;
+      --muted: #93a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #07121b;
+      --warn: #fbbf24;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    button {
+      background: var(--content); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 550; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; transition: border-color 120ms, background 120ms;
+    }
+    button:hover { border-color: var(--primary); }
+    button[data-active="true"] {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+    .status {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px;
+    }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+    .stats strong { color: var(--fg); }
+    .canvas-card { padding: 0; overflow: hidden; }
+    canvas { display: block; width: 100%; height: auto; max-width: 960px; margin: 0 auto; cursor: crosshair; touch-action: none; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; font-size: 12px; }
+    .grid-3 h2 { margin: 0 0 6px; font-size: 13px; color: var(--fg); }
+    .grid-3 p { margin: 0; color: var(--muted); }
+    .buff-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+      border-radius: 999px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ok); font-size: 11px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Probable Waffle — Territory Expansion Interactive Demo (#342 &amp; #346)</h1>
+        <p class="sub">
+          Olival (Sand) &amp; Emberstone (Snow) chain outward like Creep Tumors. Click to place; right-click any emitter to destroy &amp; watch recession or allied handoff.
+        </p>
+      </div>
+      <div class="group">
+        <button id="btnDemoAllies" type="button">Replay Allied Overlap</button>
+        <button id="btnDemoEnemies" type="button">Replay Enemy Clash</button>
+        <button id="btnReset" type="button">Reset Map</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="group">
+          <span style="font-size:12px;color:var(--muted);">Tool:</span>
+          <button data-tool="olival" data-active="true" type="button">
+            <span class="dot" style="background:#e2b86b;border:1px solid #8a6427;"></span>
+            Olival (Sand)
+          </button>
+          <button data-tool="emberstone" type="button">
+            <span class="dot" style="background:#bae6fd;border:1px solid #0284c7;"></span>
+            Emberstone (Snow)
+          </button>
+          <button data-tool="build_military" type="button">Test Military Bldg</button>
+          <button data-tool="build_exempt" type="button">Test Exempt Wall / Farm</button>
+          <button data-tool="build_trap" type="button">Test Thin Ice Trap</button>
+          <button data-tool="destroy" type="button">Destroy Emitter</button>
+        </div>
+
+        <div class="group">
+          <button id="toggleDiplomacy" type="button">Diplomacy: <span id="diplomacyLabel">Allies (Shared)</span></button>
+          <button id="toggleVisual" type="button">Visual: <span id="visualLabel">Hybrid Feathered</span></button>
+        </div>
+      </div>
+
+      <div class="status">
+        <div id="statusMessage" style="font-weight:550;">
+          Watch Olival &amp; Emberstone grow outward — click edge tiles to chain territory further.
+        </div>
+        <div class="stats">
+          <span>Sand: <strong id="statSand">0</strong></span>
+          <span>Snow: <strong id="statSnow">0</strong></span>
+          <span>Snowy Scenery (#346): <strong id="statScenery">0</strong></span>
+          <span id="statContestedWrap" style="display:none;">Contested: <strong id="statContested" style="color:var(--warn);">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card canvas-card">
+      <canvas id="isoCanvas" width="960" height="580"></canvas>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h2>Creep-Tumor Chaining &amp; Exemptions</h2>
+        <p>
+          <strong>Olival</strong> and <strong>Emberstone</strong> must be placed touching allied territory. Military/tech structures (AnkGuard, Temple, InfantryInn, Owlery, SiegeWorkshops) require allied territory. Main bases, granaries, fields, eco camps, docks, walls, stairs, towers, moats, and traps remain exempt.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Allied First-Claim &amp; Enemy Contestation</h2>
+        <p>
+          Allied Tivara &amp; Skaduwee share buildable territory without overwriting each other's painted tiles—destroying an overlapping Olival hands tiles smoothly to allied Snow. Enemy overlap creates a contested neutral zone until one emitter falls.
+        </p>
+      </div>
+      <div class="card">
+        <h2>Allied Territory Buffs &amp; Live Scenery (#346)</h2>
+        <p style="margin-bottom:8px;">
+          Trees and rocks dynamically turn snowy when snow reaches them and revert on thaw. Allied territory also grants:
+        </p>
+        <div class="group">
+          <span class="buff-pill">+20% Build Speed</span>
+          <span class="buff-pill">+15% Ground Speed</span>
+          <span class="buff-pill">+2 HP/s Bldg Regen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("isoCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const W = 960;
+      const H = 580;
+      const GRID = 26;
+      const TILE_W = 36;
+      const TILE_H = 18;
+      const HALF_W = TILE_W / 2;
+      const HALF_H = TILE_H / 2;
+      const ORIGIN_X = W / 2;
+      const ORIGIN_Y = 56;
+
+      const BUF_SCALE = 2;
+      const BUF_W = W / BUF_SCALE;
+      const BUF_H = H / BUF_SCALE;
+      const terrainCanvas = document.createElement("canvas");
+      terrainCanvas.width = BUF_W;
+      terrainCanvas.height = BUF_H;
+      const terrainCtx = terrainCanvas.getContext("2d");
+      const terrainImage = terrainCtx.createImageData(BUF_W, BUF_H);
+
+      const statusEl = document.getElementById("statusMessage");
+      const statSand = document.getElementById("statSand");
+      const statSnow = document.getElementById("statSnow");
+      const statScenery = document.getElementById("statScenery");
+      const statContested = document.getElementById("statContested");
+      const statContestedWrap = document.getElementById("statContestedWrap");
+      const diplomacyLabel = document.getElementById("diplomacyLabel");
+      const visualLabel = document.getElementById("visualLabel");
+
+      const state = {
+        tool: "olival",
+        allies: true,
+        feathered: true,
+        time: 0,
+        nextEmitterId: 1,
+        nextClaimSeq: 1,
+        emitters: [],
+        scenery: [],
+        particles: [],
+        pulses: [],
+        hoverTile: null,
+        terrainDirty: true,
+        demoTimers: [],
+        waterMask: new Uint8Array(GRID * GRID),
+        grassShade: new Float32Array(GRID * GRID),
+        tileState: []
+      };
+
+      const NOISE_N = 128;
+      const noiseGrid = new Float32Array(NOISE_N * NOISE_N);
+      function hash2(ix, iy) {
+        let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+      }
+      for (let y = 0; y < NOISE_N; y++) {
+        for (let x = 0; x < NOISE_N; x++) noiseGrid[y * NOISE_N + x] = hash2(x, y);
+      }
+      function sampleNoise(x, y) {
+        const xi = Math.floor(x), yi = Math.floor(y);
+        const xf = x - xi, yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+        const x0 = ((xi % NOISE_N) + NOISE_N) % NOISE_N, x1 = (x0 + 1) % NOISE_N;
+        const y0 = ((yi % NOISE_N) + NOISE_N) % NOISE_N, y1 = (y0 + 1) % NOISE_N;
+        const a = noiseGrid[y0 * NOISE_N + x0], b = noiseGrid[y0 * NOISE_N + x1];
+        const c = noiseGrid[y1 * NOISE_N + x0], d = noiseGrid[y1 * NOISE_N + x1];
+        return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v;
+      }
+      function fbm(x, y) {
+        return sampleNoise(x * 0.65, y * 0.65) * 0.65 + sampleNoise(x * 1.45 + 17.3, y * 1.45 - 9.1) * 0.35;
+      }
+      function isoToScreen(gx, gy) {
+        return { x: ORIGIN_X + (gx - gy) * HALF_W, y: ORIGIN_Y + (gx + gy) * HALF_H };
+      }
+      function screenToIsoFloat(sx, sy) {
+        const dx = (sx - ORIGIN_X) / HALF_W, dy = (sy - ORIGIN_Y) / HALF_H;
+        return { fx: (dx + dy) * 0.5, fy: (dy - dx) * 0.5 };
+      }
+      function inBounds(gx, gy) { return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID; }
+      function isWater(gx, gy) { return !inBounds(gx, gy) || state.waterMask[gy * GRID + gx] === 1; }
+
+      function buildMap() {
+        state.waterMask.fill(0);
+        state.tileState = [];
+        for (let gy = 0; gy < GRID; gy++) {
+          for (let gx = 0; gx < GRID; gx++) {
+            const idx = gy * GRID + gx;
+            state.grassShade[idx] = (hash2(gx + 11, gy + 29) - 0.5) * 14;
+            const riverCenterY = 19.8 + Math.sin(gx * 0.33 + 0.5) * 1.7;
+            if (Math.abs(gy - riverCenterY) < 1.25 || Math.hypot(gx - 21.5, gy - 6.5) < 2.3) {
+              state.waterMask[idx] = 1;
+            }
+            state.tileState.push({ biome: null, contested: false, team1: false, team2: false, claims: new Map() });
+          }
+        }
+        state.scenery = [];
+        const reserved = [{ x: 6, y: 10, r: 3.1 }, { x: 18, y: 11, r: 3.1 }, { x: 11, y: 10, r: 2.0 }, { x: 14, y: 11, r: 2.0 }];
+        for (let gy = 1; gy < GRID - 1; gy++) {
+          for (let gx = 1; gx < GRID - 1; gx++) {
+            if (isWater(gx, gy) || reserved.some((z) => Math.hypot(gx - z.x, gy - z.y) < z.r)) continue;
+            const r = hash2(gx * 3 + 7, gy * 5 + 13);
+            if (r > 0.87) {
+              state.scenery.push({
+                kind: r > 0.93 ? "rock" : "tree",
+                gx: gx + 0.5, gy: gy + 0.5, tx: gx, ty: gy,
+                snowy: false, sandy: false, scale: 0.88 + hash2(gx + 91, gy + 41) * 0.28
+              });
+            }
+          }
+        }
+      }
+
+      function getEmitterTeam(faction) { return state.allies ? 1 : (faction === "tivara" ? 1 : 2); }
+      function formatKind(kind) {
+        return kind === "sandhold" ? "Sandhold" : kind === "frostforge" ? "Frost Forge" : kind === "olival" ? "Olival" : "Emberstone";
+      }
+
+      function addEmitter(kind, gx, gy, instant = false) {
+        const isTivara = kind === "sandhold" || kind === "olival";
+        const faction = isTivara ? "tivara" : "skaduwee";
+        const biome = isTivara ? "sand" : "snow";
+        const maxRadius = (kind === "sandhold" || kind === "frostforge") ? 5.6 : 4.2;
+        const em = {
+          id: state.nextEmitterId++, kind, faction, biome,
+          gx: gx + 0.5, gy: gy + 0.5, tx: gx, ty: gy,
+          maxRadius, currentRadius: instant ? maxRadius : 0.45, targetRadius: maxRadius,
+          speed: (kind === "sandhold" || kind === "frostforge") ? 1.5 : 1.4,
+          alive: true, receding: false
+        };
+        state.emitters.push(em);
+        if (!instant) {
+          const pos = isoToScreen(em.gx, em.gy);
+          state.pulses.push({ x: pos.x, y: pos.y, biome, age: 0, maxAge: 0.75, maxR: 72 });
+          spawnBurst(pos.x, pos.y, biome, 14);
+        }
+        recomputeTileClaims(true);
+        state.terrainDirty = true;
+        return em;
+      }
+
+      function destroyEmitter(em) {
+        if (!em || !em.alive) return;
+        em.alive = false;
+        em.receding = true;
+        em.targetRadius = 0;
+        em.speed = 1.8;
+        const pos = isoToScreen(em.gx, em.gy);
+        spawnBurst(pos.x, pos.y, em.biome, 18);
+        setStatus(`Destroyed ${formatKind(em.kind)} — terrain receding (allied overlap hands off seamlessly).`);
+        state.terrainDirty = true;
+      }
+
+      function spawnBurst(x, y, biome, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const spd = 16 + Math.random() * 38;
+          state.particles.push({
+            x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 8,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.5 - (biome === "snow" ? 8 : 4),
+            age: 0, life: 0.55 + Math.random() * 0.55,
+            size: 1.8 + Math.random() * 2.2, biome
+          });
+        }
+      }
+
+      function spawnFrontierParticle(fx, fy, biome, receding) {
+        if (state.particles.length > 220) return;
+        const pos = isoToScreen(fx, fy);
+        state.particles.push({
+          x: pos.x + (Math.random() - 0.5) * 10, y: pos.y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 18 + (biome === "sand" ? (receding ? -16 : 16) : 0),
+          vy: biome === "snow" ? -9 - Math.random() * 10 : -4 - Math.random() * 8,
+          age: 0, life: 0.5 + Math.random() * 0.55, size: 1.8 + Math.random() * 2, biome
+        });
+      }
+
+      function emitterCoversPoint(em, fx, fy, feathered) {
+        if (em.currentRadius <= 0.05) return 0;
+        const n = feathered ? (fbm(fx * 0.9, fy * 0.9) - 0.5) * 1.15 : 0;
+        const d = Math.hypot(fx - em.gx, fy - em.gy) + n;
+        if (!feathered) return d <= em.currentRadius ? 1 : 0;
+        return Math.max(0, Math.min(1, (em.currentRadius - d) / 0.85));
+      }
+
+      function recomputeTileClaims(silentScenery = false) {
+        let sandCount = 0, snowCount = 0, contestedCount = 0;
+        for (let gy = 0; gy < GRID; gy++) {
+          for (let gx = 0; gx < GRID; gx++) {
+            const cell = state.tileState[gy * GRID + gx];
+            if (isWater(gx, gy)) {
+              cell.biome = null; cell.contested = false; cell.team1 = false; cell.team2 = false; cell.claims.clear();
+              continue;
+            }
+            const cx = gx + 0.5, cy = gy + 0.5;
+            const activeIds = new Set();
+            let t1 = false, t2 = false, bestEm = null, bestSeq = Infinity;
+            for (const em of state.emitters) {
+              if (emitterCoversPoint(em, cx, cy, state.feathered) > 0.35) {
+                activeIds.add(em.id);
+                if (!cell.claims.has(em.id)) cell.claims.set(em.id, state.nextClaimSeq++);
+                if (getEmitterTeam(em.faction) === 1) t1 = true; else t2 = true;
+                const seq = cell.claims.get(em.id);
+                if (seq < bestSeq) { bestSeq = seq; bestEm = em; }
+              }
+            }
+            for (const id of cell.claims.keys()) if (!activeIds.has(id)) cell.claims.delete(id);
+            cell.team1 = t1; cell.team2 = t2;
+            cell.contested = !state.allies && t1 && t2;
+            if (cell.contested) { cell.biome = null; contestedCount++; }
+            else if (bestEm) { cell.biome = bestEm.biome; if (cell.biome === "sand") sandCount++; else snowCount++; }
+            else cell.biome = null;
+          }
+        }
+        let snowyScenery = 0;
+        for (const item of state.scenery) {
+          const cell = state.tileState[item.ty * GRID + item.tx];
+          const nowSnow = cell.biome === "snow";
+          if (!silentScenery && nowSnow !== item.snowy) {
+            const p = isoToScreen(item.gx, item.gy);
+            spawnBurst(p.x, p.y - 10, "snow", nowSnow ? 6 : 4);
+          }
+          item.snowy = nowSnow;
+          item.sandy = cell.biome === "sand";
+          if (item.snowy) snowyScenery++;
+        }
+        statSand.textContent = String(sandCount);
+        statSnow.textContent = String(snowCount);
+        statScenery.textContent = String(snowyScenery);
+        statContested.textContent = String(contestedCount);
+        statContestedWrap.style.display = state.allies ? "none" : "inline";
+      }
+
+      function isTileInAlliedTerritory(gx, gy, faction) {
+        if (!inBounds(gx, gy) || isWater(gx, gy)) return false;
+        const cell = state.tileState[gy * GRID + gx];
+        if (cell.contested) return false;
+        return getEmitterTeam(faction) === 1 ? cell.team1 : cell.team2;
+      }
+      function isNearAlliedTerritory(gx, gy, faction) {
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++)
+            if (isTileInAlliedTerritory(gx + dx, gy + dy, faction)) return true;
+        return false;
+      }
+
+      function evaluateToolAt(gx, gy) {
+        if (!inBounds(gx, gy)) return { ok: false, reason: "Out of bounds" };
+        if (state.tool === "destroy") {
+          const hit = state.emitters.find((e) => e.alive && Math.hypot(e.tx - gx, e.ty - gy) < 1.65);
+          return hit ? { ok: true, target: hit, reason: `Destroy ${formatKind(hit.kind)}` } : { ok: false, reason: "Hover an emitter to destroy" };
+        }
+        if (isWater(gx, gy)) return { ok: false, reason: "Cannot place on water" };
+        if (state.tool === "olival" || state.tool === "emberstone") {
+          const faction = state.tool === "olival" ? "tivara" : "skaduwee";
+          if (state.emitters.some((e) => e.alive && Math.abs(e.tx - gx) <= 1 && Math.abs(e.ty - gy) <= 1)) {
+            return { ok: false, reason: "Too close to another emitter" };
+          }
+          if (!isNearAlliedTerritory(gx, gy, faction)) {
+            return { ok: false, reason: "Creep-Tumor rule: must touch allied territory" };
+          }
+          return { ok: true, reason: `Valid! Place ${state.tool === "olival" ? "Olival (Sand)" : "Emberstone (Snow)"} (+20% build speed on allied territory)` };
+        }
+        if (state.tool === "build_military") {
+          const cells = [[gx, gy], [gx + 1, gy], [gx, gy + 1], [gx + 1, gy + 1]];
+          const ok = cells.every(([cx, cy]) => isTileInAlliedTerritory(cx, cy, "tivara"));
+          if (!ok) {
+            const contested = cells.some(([cx, cy]) => inBounds(cx, cy) && state.tileState[cy * GRID + cx].contested);
+            return { ok: false, footprint: cells, reason: contested ? "Blocked: contested enemy territory" : "Military/Tech buildings require allied territory (Sand or allied Snow)" };
+          }
+          const onAlliedSnow = cells.some(([cx, cy]) => state.tileState[cy * GRID + cx].biome === "snow");
+          return { ok: true, footprint: cells, reason: onAlliedSnow ? "Valid on allied Skaduwee Snow (+20% build speed, +2 HP/s regen)" : "Valid on allied territory (+20% build speed, +2 HP/s regen)" };
+        }
+        if (state.tool === "build_exempt") {
+          const ok = !isWater(gx, gy);
+          const buffed = isTileInAlliedTerritory(gx, gy, "tivara");
+          return { ok, footprint: [[gx, gy]], reason: buffed ? "Exempt structure (Wall/Tower/Farm/Field) — valid + allied territory buffs active!" : "Exempt structure (Wall/Tower/Farm/Field) — valid outside territory!" };
+        }
+        if (state.tool === "build_trap") {
+          const ok = state.tileState[gy * GRID + gx].biome === "snow";
+          return { ok, footprint: [[gx, gy]], reason: ok ? "Valid! Thin Ice Piranhas Trap unlocked by Snow" : "Requires actual Snow terrain (Tivara Sand cannot hold Ice Traps)" };
+        }
+        return { ok: false, reason: "" };
+      }
+
+      function rebuildTerrainBuffer() {
+        const data = terrainImage.data;
+        const activeEmitters = state.emitters.filter((e) => e.currentRadius > 0.05);
+        for (let py = 0; py < BUF_H; py++) {
+          const sy = py * BUF_SCALE;
+          for (let px = 0; px < BUF_W; px++) {
+            const sx = px * BUF_SCALE;
+            const o = (py * BUF_W + px) * 4;
+            const { fx, fy } = screenToIsoFloat(sx, sy);
+            const gx = Math.floor(fx), gy = Math.floor(fy);
+            if (!inBounds(gx, gy)) { data[o] = 15; data[o + 1] = 20; data[o + 2] = 27; data[o + 3] = 255; continue; }
+            const idx = gy * GRID + gx;
+            const gridLine = (fx - gx < 0.04 || fy - gy < 0.04) ? -8 : 0;
+            if (state.waterMask[idx] === 1) {
+              const wave = Math.sin((fx + fy) * 2.2 + state.time * 2.2) * 8;
+              data[o] = 34 + wave * 0.4; data[o + 1] = 108 + wave * 0.7; data[o + 2] = 152 + wave; data[o + 3] = 255;
+              continue;
+            }
+            const nGrass = fbm(fx * 1.1, fy * 1.1);
+            const shade = state.grassShade[idx] + (nGrass - 0.5) * 20 + gridLine;
+            let r = 82 + shade * 0.65, g = 132 + shade * 0.85, b = 70 + shade * 0.5;
+            const evalX = state.feathered ? fx : gx + 0.5;
+            const evalY = state.feathered ? fy : gy + 0.5;
+            const cell = state.tileState[idx];
+            let maxSand = 0, maxSnow = 0, maxT1 = 0, maxT2 = 0, firstBiome = null, firstSeq = Infinity, firstCov = 0;
+            for (const em of activeEmitters) {
+              const bound = em.currentRadius + 1.4;
+              if (Math.abs(evalX - em.gx) > bound || Math.abs(evalY - em.gy) > bound) continue;
+              const cov = emitterCoversPoint(em, evalX, evalY, state.feathered);
+              if (cov <= 0) continue;
+              if (getEmitterTeam(em.faction) === 1) { if (cov > maxT1) maxT1 = cov; } else { if (cov > maxT2) maxT2 = cov; }
+              if (em.biome === "sand") { if (cov > maxSand) maxSand = cov; } else { if (cov > maxSnow) maxSnow = cov; }
+              const seq = cell.claims.get(em.id) ?? (100000 + em.id);
+              if (seq < firstSeq && cov > 0.12) { firstSeq = seq; firstBiome = em.biome; firstCov = cov; }
+            }
+            const contested = !state.allies ? Math.min(maxT1, maxT2) : 0;
+            if (contested > 0.25) {
+              const pulse = 0.5 + 0.5 * Math.sin(state.time * 4 + (fx - fy) * 2);
+              const t = Math.min(1, (contested - 0.25) / 0.45);
+              r += (115 + pulse * 45 - r) * t * 0.78;
+              g += (72 + pulse * 18 - g) * t * 0.78;
+              b += (112 + pulse * 35 - b) * t * 0.78;
+            } else {
+              let biome = null, cov = 0;
+              if (maxSand > 0 && maxSnow > 0) {
+                biome = firstBiome ?? (maxSand >= maxSnow ? "sand" : "snow");
+                cov = Math.max(firstCov, biome === "sand" ? maxSand : maxSnow);
+              } else if (maxSand > 0) { biome = "sand"; cov = maxSand; }
+              else if (maxSnow > 0) { biome = "snow"; cov = maxSnow; }
+              if (biome && cov > 0) {
+                if (biome === "sand") {
+                  const ripple = Math.sin((fx * 2.1 - fy * 1.4) + nGrass * 2.8) * 10;
+                  const rim = state.feathered && cov < 0.85 ? Math.sin((cov / 0.85) * Math.PI) * 28 : 0;
+                  r += (218 + ripple + rim * 0.7 + gridLine * 0.5 - r) * cov;
+                  g += (186 + ripple * 0.8 + rim * 0.35 + gridLine * 0.5 - g) * cov;
+                  b += (122 + ripple * 0.4 - rim * 0.2 + gridLine * 0.4 - b) * cov;
+                } else {
+                  const drift = (nGrass - 0.5) * 18;
+                  const rim = state.feathered && cov < 0.85 ? Math.sin((cov / 0.85) * Math.PI) : 0;
+                  r += (232 + drift - rim * 42 + gridLine * 0.35 - r) * cov;
+                  g += (243 + drift * 0.7 + rim * 4 + gridLine * 0.35 - g) * cov;
+                  b += (252 + drift * 0.4 + rim * 12 + gridLine * 0.25 - b) * cov;
+                }
+              }
+            }
+            data[o] = Math.max(0, Math.min(255, r));
+            data[o + 1] = Math.max(0, Math.min(255, g));
+            data[o + 2] = Math.max(0, Math.min(255, b));
+            data[o + 3] = 255;
+          }
+        }
+        terrainCtx.putImageData(terrainImage, 0, 0);
+        state.terrainDirty = false;
+      }
+
+      function drawDiamond(x, y, fill, stroke, lw = 1) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - HALF_H); ctx.lineTo(x + HALF_W, y); ctx.lineTo(x, y + HALF_H); ctx.lineTo(x - HALF_W, y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      }
+
+      function drawTree(x, y, snowy, sandy, scale) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(3, 2, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#5c3d28"; ctx.fillRect(-2.5, -7, 5, 9);
+        const dark = snowy ? "#45687a" : sandy ? "#4a6b38" : "#27542d";
+        const mid = snowy ? "#7fa6bd" : sandy ? "#688747" : "#34723b";
+        for (const t of [{ y: -7, w: 12, h: 12 }, { y: -15, w: 9.5, h: 11 }, { y: -22, w: 6.5, h: 10 }]) {
+          ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(0, t.y - t.h); ctx.lineTo(t.w, t.y); ctx.lineTo(-t.w, t.y); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = mid; ctx.beginPath(); ctx.moveTo(0, t.y - t.h); ctx.lineTo(t.w * 0.55, t.y - 1); ctx.lineTo(-t.w * 0.85, t.y - 1); ctx.closePath(); ctx.fill();
+          if (snowy) {
+            ctx.fillStyle = "#f0f9ff"; ctx.beginPath(); ctx.moveTo(0, t.y - t.h); ctx.lineTo(t.w * 0.72, t.y - t.h * 0.35);
+            ctx.lineTo(0, t.y - t.h * 0.52); ctx.lineTo(-t.w * 0.72, t.y - t.h * 0.35); ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawRock(x, y, snowy, sandy, scale) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+        ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(2, 2, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = sandy ? "#9d8d72" : "#6c7682";
+        ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-7, -7); ctx.lineTo(1, -10); ctx.lineTo(9, -5); ctx.lineTo(10, 2); ctx.closePath(); ctx.fill();
+        if (snowy) {
+          ctx.fillStyle = "#f1f8fe"; ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(1, -10); ctx.lineTo(8, -5.5); ctx.lineTo(2, -5.5); ctx.lineTo(-4, -4.5); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawEmitter(em) {
+        const pos = isoToScreen(em.gx, em.gy);
+        const bob = Math.sin(state.time * 3 + em.id) * 2;
+        const isMain = em.kind === "sandhold" || em.kind === "frostforge";
+        ctx.save(); ctx.translate(pos.x, pos.y);
+        ctx.fillStyle = "rgba(0,0,0,0.32)"; ctx.beginPath(); ctx.ellipse(0, 3, isMain ? 28 : 16, isMain ? 13 : 7.5, 0, 0, Math.PI * 2); ctx.fill();
+        if (em.kind === "olival") {
+          ctx.fillStyle = "#6e5538"; ctx.beginPath(); ctx.moveTo(-13, 2); ctx.lineTo(0, 9); ctx.lineTo(13, 2); ctx.lineTo(0, -5); ctx.closePath(); ctx.fill();
+          ctx.save(); ctx.translate(0, -14 + bob); ctx.shadowColor = "#f59e0b"; ctx.shadowBlur = 12;
+          ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(9, 0); ctx.lineTo(0, 12); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(3, 0); ctx.lineTo(0, 12); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else if (em.kind === "emberstone") {
+          ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.moveTo(-13, 2); ctx.lineTo(0, 9); ctx.lineTo(13, 2); ctx.lineTo(0, -5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.moveTo(-8, 1); ctx.lineTo(-5, -26); ctx.lineTo(0, -32); ctx.lineTo(5, -26); ctx.lineTo(8, 1); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill();
+          ctx.save(); ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 12;
+          ctx.fillStyle = "#7dd3fc"; ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(3.5, -13); ctx.lineTo(0, -5); ctx.lineTo(-3.5, -13); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(0, -15 + bob * 0.4, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (em.kind === "sandhold") {
+          ctx.fillStyle = "#926e45"; ctx.beginPath(); ctx.moveTo(-26, 2); ctx.lineTo(0, 15); ctx.lineTo(26, 2); ctx.lineTo(22, -16); ctx.lineTo(0, -28); ctx.lineTo(-22, -16); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#c89e64"; ctx.beginPath(); ctx.moveTo(-22, -16); ctx.lineTo(0, -28); ctx.lineTo(0, 15); ctx.lineTo(-26, 2); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.moveTo(0, -38 + bob * 0.5); ctx.lineTo(7, -26 + bob * 0.5); ctx.lineTo(0, -19 + bob * 0.5); ctx.lineTo(-7, -26 + bob * 0.5); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = "#334e68"; ctx.beginPath(); ctx.moveTo(-26, 2); ctx.lineTo(0, 15); ctx.lineTo(26, 2); ctx.lineTo(22, -18); ctx.lineTo(0, -30); ctx.lineTo(-22, -18); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#627d98"; ctx.beginPath(); ctx.moveTo(-22, -18); ctx.lineTo(0, -30); ctx.lineTo(0, 15); ctx.lineTo(-26, 2); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#bae6fd"; ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(8, -24); ctx.lineTo(0, -18); ctx.lineTo(-8, -24); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#fb923c"; ctx.beginPath(); ctx.arc(0, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.font = "600 12px system-ui, sans-serif"; ctx.textAlign = "center";
+        const label = formatKind(em.kind); const tw = ctx.measureText(label).width + 10;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)"; ctx.beginPath(); ctx.roundRect(-tw / 2, isMain ? -54 : -48, tw, 17, 4); ctx.fill();
+        ctx.fillStyle = em.biome === "sand" ? "#fde68a" : "#bae6fd"; ctx.fillText(label, 0, isMain ? -41 : -35);
+        ctx.restore();
+      }
+
+      function drawTerritoryOverlay() {
+        const showSnow = state.tool === "build_trap";
+        const showTivara = state.tool === "build_military" || state.tool === "olival";
+        const showSkaduwee = state.tool === "emberstone";
+        if (!showSnow && !showTivara && !showSkaduwee) return;
+        const faction = showSkaduwee ? "skaduwee" : "tivara";
+        for (let gy = 0; gy < GRID; gy++) {
+          for (let gx = 0; gx < GRID; gx++) {
+            const valid = showSnow ? state.tileState[gy * GRID + gx].biome === "snow" : isTileInAlliedTerritory(gx, gy, faction);
+            if (!valid) continue;
+            const p = isoToScreen(gx + 0.5, gy + 0.5);
+            drawDiamond(p.x, p.y, showSnow ? "rgba(56,189,248,0.16)" : "rgba(52,211,153,0.13)", showSnow ? "rgba(125,211,252,0.38)" : "rgba(52,211,153,0.34)", 1);
+          }
+        }
+      }
+
+      function drawHoverCursor() {
+        if (!state.hoverTile || !inBounds(state.hoverTile.gx, state.hoverTile.gy)) return;
+        const { gx, gy } = state.hoverTile;
+        const check = evaluateToolAt(gx, gy);
+        const fill = check.ok ? "rgba(34,197,94,0.34)" : "rgba(239,68,68,0.36)";
+        const stroke = check.ok ? "#4ade80" : "#f87171";
+        if (check.footprint) {
+          for (const [fx, fy] of check.footprint) if (inBounds(fx, fy)) { const p = isoToScreen(fx + 0.5, fy + 0.5); drawDiamond(p.x, p.y, fill, stroke, 1.8); }
+        } else {
+          const p = isoToScreen(gx + 0.5, gy + 0.5);
+          drawDiamond(p.x, p.y, fill, stroke, 1.8);
+          if ((state.tool === "olival" || state.tool === "emberstone") && check.ok) {
+            ctx.save(); ctx.strokeStyle = state.tool === "olival" ? "rgba(245,158,11,0.55)" : "rgba(56,189,248,0.55)";
+            ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]); ctx.beginPath();
+            ctx.ellipse(p.x, p.y, 4.2 * HALF_W * 1.41, 4.2 * HALF_H * 1.41, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+        }
+      }
+
+      let lastTs = performance.now(), waterTimer = 0;
+      function frame(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts; state.time += dt; waterTimer += dt;
+        let animating = false;
+        for (let i = state.emitters.length - 1; i >= 0; i--) {
+          const em = state.emitters[i];
+          const diff = em.targetRadius - em.currentRadius;
+          if (Math.abs(diff) > 0.01) {
+            animating = true;
+            em.currentRadius += Math.sign(diff) * Math.min(Math.abs(diff), em.speed * dt);
+            if (Math.random() < 0.7) {
+              const ang = Math.random() * Math.PI * 2;
+              const fx = em.gx + Math.cos(ang) * em.currentRadius, fy = em.gy + Math.sin(ang) * em.currentRadius;
+              if (inBounds(Math.floor(fx), Math.floor(fy)) && !isWater(Math.floor(fx), Math.floor(fy))) spawnFrontierParticle(fx, fy, em.biome, em.receding);
+            }
+          } else {
+            em.currentRadius = em.targetRadius;
+            if (em.receding && em.currentRadius <= 0.01) { state.emitters.splice(i, 1); animating = true; }
+          }
+        }
+        if (animating) { recomputeTileClaims(false); state.terrainDirty = true; }
+        else if (waterTimer > 0.14) { waterTimer = 0; state.terrainDirty = true; }
+        if (state.terrainDirty) rebuildTerrainBuffer();
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.imageSmoothingEnabled = state.feathered;
+        ctx.drawImage(terrainCanvas, 0, 0, W, H);
+        drawTerritoryOverlay();
+
+        for (let i = state.pulses.length - 1; i >= 0; i--) {
+          const p = state.pulses[i]; p.age += dt;
+          if (p.age >= p.maxAge) { state.pulses.splice(i, 1); continue; }
+          const t = p.age / p.maxAge;
+          ctx.save(); ctx.strokeStyle = p.biome === "sand" ? `rgba(251,191,36,${(1 - t) * 0.75})` : `rgba(125,211,252,${(1 - t) * 0.8})`;
+          ctx.lineWidth = 2.5 * (1 - t * 0.6); ctx.beginPath(); ctx.ellipse(p.x, p.y, p.maxR * t, p.maxR * 0.5 * t, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        drawHoverCursor();
+
+        const renderables = [
+          ...state.scenery.map((s) => ({ depth: s.gx + s.gy, type: "scenery", item: s })),
+          ...state.emitters.filter((e) => e.alive).map((e) => ({ depth: e.gx + e.gy, type: "emitter", item: e }))
+        ].sort((a, b) => a.depth - b.depth);
+        for (const r of renderables) {
+          if (r.type === "scenery") {
+            const p = isoToScreen(r.item.gx, r.item.gy);
+            if (r.item.kind === "tree") drawTree(p.x, p.y, r.item.snowy, r.item.sandy, r.item.scale);
+            else drawRock(p.x, p.y, r.item.snowy, r.item.sandy, r.item.scale);
+          } else drawEmitter(r.item);
+        }
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i]; pt.age += dt;
+          if (pt.age >= pt.life) { state.particles.splice(i, 1); continue; }
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+          const a = Math.sin((pt.age / pt.life) * Math.PI);
+          ctx.fillStyle = pt.biome === "snow" ? `rgba(224,242,254,${a * 0.9})` : `rgba(245,200,118,${a * 0.85})`;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function setStatus(msg) { statusEl.textContent = msg; }
+      function clearDemoTimers() { for (const id of state.demoTimers) clearTimeout(id); state.demoTimers = []; }
+      function resetWorld(alliesMode, runDemo) {
+        clearDemoTimers(); state.allies = alliesMode;
+        diplomacyLabel.textContent = state.allies ? "Allies (Shared)" : "Enemies (Contested)";
+        state.emitters = []; state.particles = []; state.pulses = []; state.nextEmitterId = 1; state.nextClaimSeq = 1;
+        buildMap();
+        addEmitter("sandhold", 6, 10, true);
+        addEmitter("frostforge", 18, 11, true);
+        recomputeTileClaims(true); state.terrainDirty = true;
+        if (runDemo) {
+          setStatus(alliesMode ? "Demo: Tivara chains Olival first, then allied Skaduwee chains Emberstone — First-Claim Wins!" : "Demo: Rival Olival & Emberstone push into each other — contested seam forms!");
+          state.demoTimers.push(setTimeout(() => { addEmitter("olival", 11, 10, false); setStatus("Tivara Olival placed — golden Sand creeping outward!"); }, 450));
+          state.demoTimers.push(setTimeout(() => { addEmitter("emberstone", 14, 11, false); setStatus(alliesMode ? "Allied Emberstone placed — Snow freezes nearby trees (#346) without overwriting Tivara's Sand!" : "Enemy Emberstone placed — overlap becomes a contested neutral zone!"); }, 1900));
+        } else setStatus("Map reset. Place edge-chained Olival / Emberstone or test placement tools.");
+      }
+
+      function eventToTile(e) {
+        const rect = canvas.getBoundingClientRect();
+        const { fx, fy } = screenToIsoFloat(((e.clientX - rect.left) / rect.width) * W, ((e.clientY - rect.top) / rect.height) * H);
+        return { gx: Math.floor(fx), gy: Math.floor(fy) };
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        const tile = eventToTile(e); state.hoverTile = tile;
+        if (inBounds(tile.gx, tile.gy)) setStatus(evaluateToolAt(tile.gx, tile.gy).reason);
+      });
+      canvas.addEventListener("pointerleave", () => { state.hoverTile = null; });
+      canvas.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const { gx, gy } = eventToTile(e);
+        const hit = state.emitters.find((em) => em.alive && Math.hypot(em.tx - gx, em.ty - gy) < 1.8);
+        if (hit) destroyEmitter(hit);
+      });
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button === 2) return;
+        const { gx, gy } = eventToTile(e);
+        const check = evaluateToolAt(gx, gy);
+        if (!check.ok) { setStatus(check.reason); return; }
+        if (state.tool === "olival") { addEmitter("olival", gx, gy, false); setStatus("Placed Olival — Sand expanding outward!"); }
+        else if (state.tool === "emberstone") { addEmitter("emberstone", gx, gy, false); setStatus("Placed Emberstone — Snow spreading & frosting scenery (#346)!"); }
+        else if (state.tool === "destroy" && check.target) destroyEmitter(check.target);
+        else setStatus(check.reason);
+      });
+
+      document.querySelectorAll("[data-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.tool = btn.dataset.tool;
+          document.querySelectorAll("[data-tool]").forEach((b) => { b.dataset.active = String(b === btn); });
+        });
+      });
+      document.getElementById("toggleDiplomacy").addEventListener("click", () => {
+        state.allies = !state.allies;
+        diplomacyLabel.textContent = state.allies ? "Allies (Shared)" : "Enemies (Contested)";
+        recomputeTileClaims(true); state.terrainDirty = true;
+      });
+      document.getElementById("toggleVisual").addEventListener("click", () => {
+        state.feathered = !state.feathered;
+        visualLabel.textContent = state.feathered ? "Hybrid Feathered" : "Raw Blocky Tiles";
+        recomputeTileClaims(true); state.terrainDirty = true;
+      });
+      document.getElementById("btnDemoAllies").addEventListener("click", () => resetWorld(true, true));
+      document.getElementById("btnDemoEnemies").addEventListener("click", () => resetWorld(false, true));
+      document.getElementById("btnReset").addEventListener("click", () => resetWorld(state.allies, false));
+
+      resetWorld(true, true);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

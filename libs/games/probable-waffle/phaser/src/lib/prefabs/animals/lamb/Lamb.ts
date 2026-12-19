@@ -8,6 +8,7 @@ import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { RandomMovementComponent } from "../../../entity/components/movement/random-movement.component";
 import type { RandomMovementDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/random-movement-definition";
 import { onObjectReady } from "../../../data/game-object-helper";
+import { bindCritterClickAudio } from "../behavior/critter-click-audio";
 /* END-USER-IMPORTS */
 
 export default class Lamb extends Phaser.GameObjects.Sprite {
@@ -28,6 +29,7 @@ export default class Lamb extends Phaser.GameObjects.Sprite {
   /* START-USER-CODE */
   override name = ObjectNames.Lamb;
   private init() {
+    bindCritterClickAudio(this);
     new RandomMovementComponent(this, {
       radius: 2,
       shouldPreventMovementStart: () => false,

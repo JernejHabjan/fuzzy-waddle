@@ -7,6 +7,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectTempleSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const templeDefinition = {
   components: {
@@ -76,9 +78,11 @@ export const templeDefinition = {
       capacityPerQueue: 5
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectTempleSounds } },
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritory"
     }
   }
 } satisfies PrefabDefinition;

@@ -6,6 +6,7 @@ import type { AiDemand, AiPlanStep } from "../../../contracts/planning/ai-plan-c
 import { createAiResourceCostClaims } from "../../economy/forecast/ai-resource-cost-claims";
 import {
   aiFortificationGateClearanceFilter,
+  aiTerritoryPlacementFilter,
   selectConstructionPosition
 } from "../../construction/ai-construction-site-selector";
 import { nextIds } from "../macro/ai-macro-effect-identity";
@@ -170,15 +171,20 @@ function proposeOpeningCheckpointIntent(
       )
     );
   if (builder?.logicalPosition.status !== "known") return null;
+  const requiredProfile = catalog.entries.find(
+    (entry) => entry.sourceObjectName === checkpoint.requiredObject
+  )?.constructionProfile;
   const position = selectConstructionPosition(
     observation,
     builder,
     state.scheduler.decisionSequence,
     ordinal,
     selectedConstructionTileKeys,
-    catalog.entries.find((entry) => entry.sourceObjectName === checkpoint.requiredObject)?.constructionProfile
-      ?.footprintRadiusTiles ?? 0,
-    aiFortificationGateClearanceFilter(state.fortifications)
+    requiredProfile?.footprintRadiusTiles ?? 0,
+    aiTerritoryPlacementFilter(
+      requiredProfile?.territoryPlacement,
+      aiFortificationGateClearanceFilter(state.fortifications)
+    )
   );
   if (!position) return null;
   const ids = nextIds(state, checkpoint.id, ordinal);

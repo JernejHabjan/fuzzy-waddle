@@ -63,17 +63,29 @@ export function projectAiCombatProfile(
                   .map((spellType) => {
                     const data = spellDefinitions[spellType];
                     if (!data) return undefined;
+                    const { targeting } = data;
+                    const filter = "filter" in targeting ? targeting.filter : undefined;
                     return {
                       spellType,
                       ready: spell.canCastSpell(spellType),
                       researched: spell.isSpellResearched(spellType),
                       autocast: spell.isAutocastEnabled(spellType),
-                      range: data.range,
-                      areaRadius: data.aoeRadius,
-                      targetAllies: data.targetAllies,
-                      targetEnemies: data.targetEnemies,
-                      targetSelf: data.targetSelf,
-                      targetDomains: (data.targetDomains ?? ["land", "water", "air"])
+                      range:
+                        targeting.mode === "line" || targeting.mode === "cone"
+                          ? targeting.length
+                          : targeting.mode === "self"
+                            ? (targeting.radius ?? 0)
+                            : targeting.range,
+                      areaRadius:
+                        targeting.mode === "circle"
+                          ? targeting.radius
+                          : targeting.mode === "self"
+                            ? (targeting.radius ?? 0)
+                            : 0,
+                      targetAllies: filter?.allies ?? false,
+                      targetEnemies: filter?.enemies ?? false,
+                      targetSelf: (targeting.mode === "self" && !filter) || (filter?.self ?? false),
+                      targetDomains: (filter?.domains ?? ["land", "water", "air"])
                         .map((domain): AiDomain => (domain === "land" ? "ground" : domain))
                         .filter(uniqueDomain),
                       instantDamage: data.instantDamage ?? 0,

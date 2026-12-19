@@ -239,6 +239,36 @@ describe("AI food infrastructure", () => {
     ).not.toBe("completed");
   });
 
+  it("ECO-08 resumes the pending food checkpoint after a depleted opening is restored", () => {
+    const initial = createAiBrainState({
+      playerNumber: 1,
+      faction: FactionType.Tivara,
+      profile: createAiProfileConfig(ProbableWaffleAiDifficulty.Medium),
+      tick: 200,
+      archetypeId: "balanced",
+      completedOpeningStepIds: ["step:opening:bootstrap-worker", "step:opening:supply-safety"]
+    });
+    const manager = new AiMacroManager(() => catalog);
+    const depleted = observation(0, 2);
+    const interrupted = manager.propose({ ...depleted, resources: depleted.resources.map((resource) =>
+      resource.resourceType === ResourceType.Food ? { ...resource, stockpile: 0 } : resource
+    ) }, initial);
+    const opening = interrupted.statePatch?.opening;
+    if (!opening) throw new Error("opening_state_missing");
+    expect(opening.plan.steps.find((step) => step.stepId === "step:opening:sustainable-food")?.state)
+      .not.toBe("completed");
+    const baseRestored = observation(1, 2);
+    const restored = {
+      ...baseRestored,
+      actors: baseRestored.actors.map((actor) =>
+        actor.objectName === ObjectNames.Granary ? { ...actor, objectName: ObjectNames.TivaraGranary } : actor
+      )
+    };
+    const resumed = manager.propose({ ...restored, tick: 220 }, { ...initial, opening });
+    expect(resumed.statePatch?.opening?.plan.steps.find((step) => step.stepId === "step:opening:sustainable-food")?.state)
+      .toBe("completed");
+  });
+
   it("rebuilds a destroyed prerequisite without reopening completed opening history", () => {
     const proposal = new AiMacroManager(() => catalog).propose(observation(0), state());
 

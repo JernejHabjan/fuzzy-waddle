@@ -9,6 +9,7 @@ import { ActorIndexSystem } from "../../../../../../world/services/ActorIndexSys
 import type { ProbableWaffleScene } from "../../../../../../core/probable-waffle.scene";
 import { captureAiRuntimeProductionFrontier } from "../capture-ai-runtime-production-frontier";
 import { AiRuntimeProductionProofCapture } from "../ai-runtime-production-proof-capture";
+import { captureAiRuntimeProductionSetup } from "../../fixtures/capture-ai-runtime-production-setup";
 
 jest.mock("../../../../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
@@ -74,5 +75,17 @@ it.each([false, true])("tracks initial passive assets only for explicit combat c
   close?.(1);
   expect(captureAiRuntimeProductionFrontier).toHaveBeenCalledWith(scene, 2,
     new Set(captureCombat ? ["original-house", "original-carrier"] : []), expect.any(Function), 0);
+  proof.dispose();
+});
+
+it("forwards the explicit loss-building marker to the paused setup capture", () => {
+  jest.clearAllMocks();
+  const scene = { players: [{ playerNumber: 2 }] } as unknown as ProbableWaffleScene;
+  const clock = { currentTick: 0, observeClosedFrontiers: () => jest.fn() };
+  jest.mocked(getSceneService).mockImplementation((_scene, service) =>
+    (service === SimulationTickService ? clock : service === ActorIndexSystem ? { getOwnedActors: () => [] } : undefined) as never);
+  const proof = new AiRuntimeProductionProofCapture(scene, () => "unused-item", () => 12, true, true);
+  proof.arm(2, 1);
+  expect(captureAiRuntimeProductionSetup).toHaveBeenCalledWith(scene, expect.any(Function), true);
   proof.dispose();
 });

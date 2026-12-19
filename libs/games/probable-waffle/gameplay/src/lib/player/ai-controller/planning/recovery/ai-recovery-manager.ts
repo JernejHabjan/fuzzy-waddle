@@ -9,9 +9,10 @@ import { aiEconomySiteSafety } from "../economy/service/ai-economy-site-safety";
 import { observedAiEconomyThreats } from "../economy/service/ai-economy-policy";
 import { compareAiActorsByVisibleGeometry } from "../production/macro/ai-macro-observation";
 import type { AiManagerProposal, AiProposalManager } from "../coordination/ai-manager-proposal";
+import { AI_RECOVERY_NO_PROGRESS_TICKS, validAiProgressEvidence } from "./ai-progress-evidence";
 
 /** The H1 default is shared by every recovery domain; it is a backoff floor, never a deadline reset. */
-export const AI_RECOVERY_NO_PROGRESS_TICKS = 200;
+export { AI_RECOVERY_NO_PROGRESS_TICKS } from "./ai-progress-evidence";
 const AI_RECOVERY_PHASE_DEADLINE_TICKS = 1200;
 const MAX_RECOVERY_RECORDS = 64;
 const MAX_RECOVERY_ATTEMPTS = 2;
@@ -83,16 +84,24 @@ function ids(
 
 function record(
   prior: RecoveryRecord | undefined,
+  tick: number,
   input: Omit<RecoveryRecord, "enteredTick" | "lastProgressTick" | "phaseDeadline" | "attempt" | "releasedClaimIds">
 ): RecoveryRecord {
   return {
     ...input,
-    enteredTick: prior?.enteredTick ?? input.nextRetryTick,
-    lastProgressTick: prior?.lastProgressTick ?? input.nextRetryTick,
-    phaseDeadline: prior?.phaseDeadline ?? aiDeadline(input.nextRetryTick + AI_RECOVERY_PHASE_DEADLINE_TICKS),
+    enteredTick: prior?.enteredTick ?? tick,
+    lastProgressTick: prior?.lastProgressTick ?? tick,
+    phaseDeadline: prior?.phaseDeadline ?? aiDeadline(tick + AI_RECOVERY_PHASE_DEADLINE_TICKS),
     attempt: prior && prior.state !== "watching" ? prior.attempt + 1 : (prior?.attempt ?? 0),
     releasedClaimIds: prior?.releasedClaimIds ?? []
   };
+}
+
+/** A due episode must reach the terminal pass before another eligible retry can replace it. */
+function exhausted(record: RecoveryRecord | undefined, tick: number): boolean {
+  return !!record && record.attempt >= MAX_RECOVERY_ATTEMPTS &&
+    !(record.state === "watching" && tick - record.lastProgressTick < AI_RECOVERY_NO_PROGRESS_TICKS) &&
+    (tick >= record.phaseDeadline.dueTick || tick - record.lastProgressTick >= AI_RECOVERY_PHASE_DEADLINE_TICKS);
 }
 
 function isGatherer(actor: AiObservedActor, catalog: AiCapabilityCatalog): boolean {
@@ -142,6 +151,11 @@ export class AiRecoveryManager implements AiProposalManager {
     }
     const self = owned(observation);
     const prior = new Map(state.recovery.records.map((entry) => [entry.recoveryKey, entry]));
+    const consumedPriorKeys = new Set<string>();
+    const blockerOwners = new Map<string, number>();
+    for (const progress of state.progress) {
+      if (progress.blockerId) blockerOwners.set(progress.blockerId, (blockerOwners.get(progress.blockerId) ?? 0) + 1);
+    }
     const records: RecoveryRecord[] = [];
     const intents: AiIntent[] = [];
     const reasons: string[] = [];
@@ -149,11 +163,49 @@ export class AiRecoveryManager implements AiProposalManager {
     // coordination owns the generic progress contract; recovery turns an overdue observed milestone
     // into one causal recovery episode without considering a repeated command or new plan ID to
     // be evidence. Domain managers retain their own concrete alternate action ownership.
-    for (const progress of state.progress.filter((entry) => entry.milestoneDeadline.dueTick <= observation.tick)) {
-      const key = `progress:${progress.planId}`;
-      const old = prior.get(key);
-      const evidenceTick = progress.lastUsefulProgress?.tick ?? old?.lastProgressTick ?? state.lastCommittedTick;
-      if (observation.tick - evidenceTick < AI_RECOVERY_NO_PROGRESS_TICKS) continue;
+    for (const progress of state.progress) {
+      const blockerEntry = progress.blockerId
+        ? state.blockers.find((entry) => entry.blockerId === progress.blockerId && entry.planId === progress.planId)
+        : undefined;
+      // Only a uniquely owned persisted blocker can carry causal identity across a renamed plan.
+      const key = blockerEntry && blockerOwners.get(blockerEntry.blockerId) === 1
+        ? `progress:blocker:${blockerEntry.blockerId}` : `progress:${progress.planId}`;
+      const old = prior.get(key) ?? prior.get(`progress:${progress.planId}`);
+      const validEvidence = validAiProgressEvidence(progress, observation.tick);
+      const recentNewEvidence = !!old && !!validEvidence && validEvidence.tick > old.lastProgressTick &&
+        observation.tick - validEvidence.tick < AI_RECOVERY_NO_PROGRESS_TICKS;
+      if (exhausted(old, observation.tick) && !recentNewEvidence) continue;
+      if (old) consumedPriorKeys.add(old.recoveryKey);
+      const evidenceTick = Math.max(
+        // A decision commit is not useful work. With no saved evidence or blocker,
+        // retain the explicit no-evidence baseline rather than advancing it every step.
+        old?.lastProgressTick ?? blockerEntry?.enteredTick ?? 0,
+        validEvidence?.tick ?? 0
+      );
+      if (progress.milestoneDeadline.dueTick > observation.tick) {
+        if (old) records.push({
+          ...old,
+          recoveryKey: key,
+          planId: progress.planId,
+          ...(recentNewEvidence ? {
+            lastProgressTick: evidenceTick,
+            nextRetryTick: evidenceTick + AI_RECOVERY_NO_PROGRESS_TICKS,
+            state: "watching" as const
+          } : {})
+        });
+        continue;
+      }
+      if (observation.tick - evidenceTick < AI_RECOVERY_NO_PROGRESS_TICKS) {
+        if (old) records.push({
+          ...old,
+          recoveryKey: key,
+          planId: progress.planId,
+          lastProgressTick: evidenceTick,
+          nextRetryTick: evidenceTick + AI_RECOVERY_NO_PROGRESS_TICKS,
+          state: "watching"
+        });
+        continue;
+      }
       const domain: RecoveryRecord["domain"] = state.transport.some((plan) => `plan:${plan.planId}` === progress.planId)
         ? "transport"
         : state.fortifications.some((plan) => `plan:${plan.planId}` === progress.planId)
@@ -191,7 +243,7 @@ export class AiRecoveryManager implements AiProposalManager {
       const old = prior.get(key);
       const retryAfterTick = observation.tick + AI_RECOVERY_NO_PROGRESS_TICKS * Math.min(4, (old?.attempt ?? 0) + 1);
       records.push(
-        record(old, {
+        record(old, observation.tick, {
           recoveryKey: key,
           domain: "placement",
           planId: `plan:expansion:${base.baseId}` as RecoveryRecord["planId"],
@@ -240,7 +292,7 @@ export class AiRecoveryManager implements AiProposalManager {
     if (lowIncome && source && workers.length > 0) {
       const key = `economy:source:${source.actorId}`;
       const old = prior.get(key);
-      const eligible = !old || observation.tick >= old.nextRetryTick;
+      const eligible = !exhausted(old, observation.tick) && (!old || observation.tick >= old.nextRetryTick);
       if (eligible) {
         const selected = workers.slice(0, Math.max(1, Math.min(2, Math.floor(workers.length / 2) || 1)));
         const actionIds = ids(state, key);
@@ -275,7 +327,7 @@ export class AiRecoveryManager implements AiProposalManager {
           sourceActorId: source.actorId
         });
         records.push(
-          record(old, {
+          record(old, observation.tick, {
             recoveryKey: key,
             domain: "economy",
             planId: "plan:recovery:economy" as RecoveryRecord["planId"],
@@ -329,7 +381,7 @@ export class AiRecoveryManager implements AiProposalManager {
         if (capableDefenders.length === 0) continue;
         const key = `blocker:${base.baseId}:${blocker.actorId}`;
         const old = prior.get(key);
-        if (old && observation.tick < old.nextRetryTick) continue;
+        if (exhausted(old, observation.tick) || (old && observation.tick < old.nextRetryTick)) continue;
         const actionIds = ids(state, key);
         intents.push({
           ...actionIds,
@@ -355,7 +407,7 @@ export class AiRecoveryManager implements AiProposalManager {
           targetPosition: null
         });
         records.push(
-          record(old, {
+          record(old, observation.tick, {
             recoveryKey: key,
             domain: "blocker",
             planId: `plan:${squad.squadId}` as RecoveryRecord["planId"],
@@ -427,7 +479,7 @@ export class AiRecoveryManager implements AiProposalManager {
         targetActorId: damaged.actorId
       });
       records.push(
-        record(priorRepair, {
+        record(priorRepair, observation.tick, {
           recoveryKey: `repair:${damaged.actorId}`,
           domain: "repair",
           planId: "plan:recovery:repair" as RecoveryRecord["planId"],
@@ -442,6 +494,7 @@ export class AiRecoveryManager implements AiProposalManager {
 
     // Preserve cumulative age and terminally abandon optional failures after two real alternatives.
     for (const old of state.recovery.records) {
+      if (consumedPriorKeys.has(old.recoveryKey)) continue;
       if (records.some((entry) => entry.recoveryKey === old.recoveryKey)) continue;
       const overdue =
         observation.tick >= old.phaseDeadline.dueTick ||

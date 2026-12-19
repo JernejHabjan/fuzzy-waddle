@@ -29,14 +29,13 @@ const IDLE_E = "mobs_flower_monster_idle/e";
 const IDLE_N = "mobs_flower_monster_idle/n";
 const IDLE_S = "mobs_flower_monster_idle/s";
 const IDLE_W = "mobs_flower_monster_idle/w";
-const PLANT_SHOT = "mobs_flower_monster_plant shot";
+export const FLOWER_MONSTER_PLANT_SHOT_ANIM = "mobs_flower_monster_plant shot";
 
 export enum FlowerMonsterAnimationTypes {
   AttackStomp = "AttackStomp",
   AttackSpit = "AttackSpit",
   ShrunkenDown = "ShrunkenDown",
-  Grow = "Grow",
-  Shoot = "Shoot"
+  Grow = "Grow"
 }
 
 export const ANIM_FLOWER_MONSTER_DEFINITION: AnimationDefinitionMap = {
@@ -83,11 +82,5 @@ export const ANIM_FLOWER_MONSTER_DEFINITION: AnimationDefinitionMap = {
     north: { key: GROW_N },
     west: { key: GROW_W },
     east: { key: GROW_E }
-  },
-  [FlowerMonsterAnimationTypes.Shoot]: {
-    south: { key: PLANT_SHOT },
-    north: { key: PLANT_SHOT },
-    west: { key: PLANT_SHOT },
-    east: { key: PLANT_SHOT }
   }
 };

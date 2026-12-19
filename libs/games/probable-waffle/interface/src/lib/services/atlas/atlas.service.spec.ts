@@ -49,4 +49,16 @@ describe("AtlasService", () => {
 
     expect(frame).toBeNull();
   });
+
+  it("delegates gui lookup via getAtlasSprite and returns null for unregistered atlas keys", async () => {
+    service.atlasData = mockAtlasData;
+    service.atlasLoaded = true;
+
+    const resolved = await service.getAtlasSprite("gui", "test/sprite.png");
+    expect(resolved?.frame).toEqual({ x: 10, y: 20, w: 30, h: 40 });
+    expect(resolved?.image).toBe(service.atlasImage);
+
+    await expect(service.getAtlasSprite("unknown-atlas", "foo.png")).resolves.toBeNull();
+    await expect(service.getAtlasSprite("gui", "")).resolves.toBeNull();
+  });
 });

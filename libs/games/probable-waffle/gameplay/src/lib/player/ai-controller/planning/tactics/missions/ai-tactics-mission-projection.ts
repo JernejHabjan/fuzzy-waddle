@@ -351,6 +351,22 @@ export function projectAiTacticalSquad(input: ReturnType<typeof decideAiTactical
       const localThreat = localThreatByActor.get(actor.actorId);
       if (localThreat && (finalState === "engage" || finalState === "advance"))
         return activeOrder?.orderType !== OrderType.Attack || activeOrder.targetActorId !== localThreat.actorId;
+      // A blocked route to a building's centre can fluctuate while its native attack approaches the footprint.
+      // Keep that live order until it ends or the mission enters recovery.
+      if (
+        !recoveryPhase &&
+        squad.role === "attack" &&
+        activeOrder?.orderType === OrderType.Attack &&
+        activeOrder.targetActorId === squad.objectiveId &&
+        observation.actors.some(
+          (target) =>
+            target.actorId === squad.objectiveId &&
+            target.relation === "enemy" &&
+            target.visibility === "visible" &&
+            canTarget(actor, target)
+        )
+      )
+        return false;
       const assignment = assignedPositions.find((candidate) => candidate.actorId === actor.actorId);
       // Preserve the skirmish planner's shore firing approach; a rally move would cancel its native path.
       if (

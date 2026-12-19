@@ -1,5 +1,7 @@
 import { ANIM_BULL_DEFINITION } from "./anims-bull";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { bullSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const bullDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const bullDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: bullSelectionSounds } },
     animatable: { animations: ANIM_BULL_DEFINITION }
   },
   systems: {

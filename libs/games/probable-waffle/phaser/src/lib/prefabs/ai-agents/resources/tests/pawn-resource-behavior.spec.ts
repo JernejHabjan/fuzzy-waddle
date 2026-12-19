@@ -12,10 +12,10 @@ function fixture(full: boolean, ripe: boolean, tendable = true, initialOrder = "
     GrowthPercentBelow: () => !ripe,
     TargetHasResources: () => ripe,
     TargetExists: () => true,
-    TargetIsAlive: () => true,
+    TargetIsAlive: jest.fn(() => true),
     HasHarvestComponent: () => true,
     ValidateResourceDelivery: jest.fn(() => State.FAILED),
-    GatherCapacityFull: () => full,
+    NeedsGatherDropOff: jest.fn(() => full),
     HasCarriedResources: () => carrying,
     SelfIsAlive: () => true,
     CooldownReady: () => true,
@@ -25,7 +25,7 @@ function fixture(full: boolean, ripe: boolean, tendable = true, initialOrder = "
     PlaySeedingAnimation: () => State.SUCCEEDED,
     PlayTendingAnimation: () => State.SUCCEEDED,
     AcquireNewResourceSource: jest.fn(() => State.SUCCEEDED),
-    AcquireNewResourceDrain: () => State.SUCCEEDED,
+    AcquireNewResourceDrain: jest.fn(() => State.SUCCEEDED),
     Stop: jest.fn(() => State.SUCCEEDED),
     AssignDropOffResourcesOrder: jest.fn(() => {
       order = "returnResources";
@@ -68,6 +68,14 @@ describe("native resource branch ordering", () => {
     expect(agent.DropOffResources).not.toHaveBeenCalled();
   });
 
+  it("resumes gathering when the drain disappears after delivery", () => {
+    const { agent, tree } = fixture(false, true, false, "returnResources", false);
+    agent.TargetIsAlive.mockReturnValue(false);
+    tree.step();
+    expect(agent.AssignGatherResourcesOrder).toHaveBeenCalledTimes(1);
+    expect(agent.AcquireNewResourceDrain).not.toHaveBeenCalled();
+  });
+
   it.each([false, true])("returns a full pack before tending/reacquiring a Field with ripe=%s", (ripe) => {
     const { agent, tree } = fixture(true, ripe);
     tree.step();
@@ -91,6 +99,15 @@ describe("native resource branch ordering", () => {
     tree.step();
     expect(agent.AssignSelfAsTender).toHaveBeenCalledTimes(1);
     expect(agent.AssignDropOffResourcesOrder).not.toHaveBeenCalled();
+    expect(agent.GatherResource).not.toHaveBeenCalled();
+  });
+
+  it("drops incompatible partial cargo before assigning a tender or harvesting", () => {
+    const { agent, tree } = fixture(false, false, true, "gather", true);
+    agent.NeedsGatherDropOff.mockReturnValue(true);
+    tree.step();
+    expect(agent.AssignDropOffResourcesOrder).toHaveBeenCalledTimes(1);
+    expect(agent.AssignSelfAsTender).not.toHaveBeenCalled();
     expect(agent.GatherResource).not.toHaveBeenCalled();
   });
 

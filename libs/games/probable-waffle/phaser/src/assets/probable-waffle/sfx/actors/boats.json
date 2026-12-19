@@ -1,0 +1,52 @@
+{
+  "resources": [
+    "assets/probable-waffle/sfx/actors/boats.mp3"
+  ],
+  "spritemap": {
+    "boat-damage-1": {
+      "start": 0,
+      "end": 0.34,
+      "loop": false
+    },
+    "boat-damage-2": {
+      "start": 2,
+      "end": 2.36,
+      "loop": false
+    },
+    "boat-death-1": {
+      "start": 4,
+      "end": 4.62,
+      "loop": false
+    },
+    "boat-death-2": {
+      "start": 6,
+      "end": 6.64,
+      "loop": false
+    },
+    "boat-move-1": {
+      "start": 8,
+      "end": 8.45,
+      "loop": false
+    },
+    "boat-move-2": {
+      "start": 10,
+      "end": 10.45,
+      "loop": false
+    },
+    "boat-select-1": {
+      "start": 12,
+      "end": 12.42,
+      "loop": false
+    },
+    "boat-select-2": {
+      "start": 14,
+      "end": 14.42,
+      "loop": false
+    },
+    "viking-horn-select": {
+      "start": 16,
+      "end": 16.55,
+      "loop": false
+    }
+  }
+}

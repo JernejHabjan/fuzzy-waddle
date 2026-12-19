@@ -29,14 +29,13 @@ const IDLE_E = "mobs_sand_worm_idle/e";
 const IDLE_N = "mobs_sand_worm_idle/n";
 const IDLE_S = "mobs_sand_worm_idle/s";
 const IDLE_W = "mobs_sand_worm_idle/w";
-const POISON_SHOT_FULL_ANIMATION = "mobs_sand_worm_poison shot - full animation";
+export const SAND_WORM_POISON_SHOT_ANIM = "mobs_sand_worm_poison shot - full animation";
 
 export enum SandWormAnimationTypes {
   Bite = "Bite",
   Shoot = "Shoot",
   ComeOut = "ComeOut",
-  Hide = "Hide",
-  PoisonProjectile = "PoisonProjectile" // TODO USE THIS PROJECTILE
+  Hide = "Hide"
 }
 
 export const ANIM_SAND_WORM_DEFINITION: AnimationDefinitionMap = {
@@ -83,11 +82,5 @@ export const ANIM_SAND_WORM_DEFINITION: AnimationDefinitionMap = {
     north: { key: HIDE_N },
     west: { key: HIDE_W },
     east: { key: HIDE_E }
-  },
-  [SandWormAnimationTypes.PoisonProjectile]: {
-    south: { key: POISON_SHOT_FULL_ANIMATION },
-    north: { key: POISON_SHOT_FULL_ANIMATION },
-    west: { key: POISON_SHOT_FULL_ANIMATION },
-    east: { key: POISON_SHOT_FULL_ANIMATION }
   }
 };

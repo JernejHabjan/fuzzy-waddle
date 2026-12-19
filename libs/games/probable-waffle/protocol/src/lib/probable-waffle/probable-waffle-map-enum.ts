@@ -12,7 +12,6 @@ export enum ProbableWaffleMapEnum {
   /** Test-owned, campaign-free economy map; never offered as an ordinary public choice. */
   AiOpenEconomy = 4,
   /** Test-owned three-spawn relay map; never offered as an ordinary public choice. */
-  AiMultiplayer = 5,
-  /** Test-owned frozen river-crossing terrain for navigation, combat and scouting cases; never offered as an ordinary public choice. */
-  AiBridgeCrossing = 6
+  AiMultiplayer = 5
+  // IDs 6 and 7 belonged to retired test maps.
 }

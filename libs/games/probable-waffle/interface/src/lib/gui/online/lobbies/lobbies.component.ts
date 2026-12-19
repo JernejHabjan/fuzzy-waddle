@@ -1,6 +1,7 @@
 import { Component, inject, type OnDestroy, type OnInit, output, ChangeDetectionStrategy } from "@angular/core";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import {
+  getMapMaxPlayers,
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility,
   ProbableWaffleLevels,
@@ -55,7 +56,9 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   protected get joinActionMessage(): string {
     if (!this.selectedRoom) return "Select a lobby to see how you can join it.";
     if (this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.NotStarted) {
-      return "This game has already started. You can still join it as a spectator.";
+      return this.canAddSelfAsSpectator()
+        ? "This game has already started. You can still join it as a spectator."
+        : "This game has already started.";
     }
     if (!this.selectedRoom.players.some(this.isNetworkOpenPlayer)) {
       return "No multiplayer slots are open in this lobby. Ask the host to open a player slot.";
@@ -64,7 +67,12 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   }
 
   protected canAddSelfAsSpectator(): boolean {
-    return !!this.selectedRoom && this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.Stopped;
+    return (
+      !!this.selectedRoom &&
+      this.selectedRoom.gameInstanceMetadataData.allowObservers !== false &&
+      this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.Stopped &&
+      this.selectedRoom.gameInstanceMetadataData.sessionState !== GameSessionState.ToScoreScreen
+    );
   }
 
   protected async addSelfAsPlayer() {
@@ -85,11 +93,16 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   }
 
   protected async addSelfAsSpectator() {
+    if (!this.canAddSelfAsSpectator()) return;
     if (!this.selectedRoom?.gameInstanceMetadataData?.gameInstanceId) return;
-    await this.gameInstanceClientService.joinGameInstanceAsSpectator(
-      this.selectedRoom.gameInstanceMetadataData.gameInstanceId
-    );
-    await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
+    try {
+      await this.gameInstanceClientService.joinGameInstanceAsSpectator(
+        this.selectedRoom.gameInstanceMetadataData.gameInstanceId
+      );
+      await this.gameInstanceClientService.navigateToLobbyOrDirectlyToGame();
+    } catch (error) {
+      this.toastService.showWarning("Cannot watch game", error instanceof Error ? error.message : "Join failed.");
+    }
   }
 
   protected select(room: ProbableWaffleRoom) {
@@ -118,6 +131,11 @@ export class LobbiesComponent implements OnInit, OnDestroy {
   protected mapInfoOfMap(map?: ProbableWaffleMapEnum): null | ProbableWaffleMapData {
     if (!map) return null;
     return ProbableWaffleLevels[map];
+  }
+
+  protected maxPlayersOfMap(map?: ProbableWaffleMapEnum): number {
+    const mapData = this.mapInfoOfMap(map);
+    return mapData ? getMapMaxPlayers(mapData.mapInfo) : 0;
   }
 
   protected navigateToCreateLobby() {

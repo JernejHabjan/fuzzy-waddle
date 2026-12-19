@@ -72,7 +72,7 @@ export class AudioActorComponent {
     if (!playedIndexes || playedIndexes.length === 0) return null;
 
     let soundIndex = playedIndexes.pop();
-    if (soundDefinitions.length > 0 && soundIndex === this.lastPlayedSoundIndex[key]) {
+    if (soundDefinitions.length > 1 && soundIndex === this.lastPlayedSoundIndex[key] && playedIndexes.length > 0) {
       soundIndex = playedIndexes.pop();
     }
 
@@ -101,16 +101,17 @@ export class AudioActorComponent {
         this.previousSoundType = null;
       }
     } satisfies AdditionalAudioConfig;
-    if (spatial) {
-      this.audioService.playSpatialAudioSprite(
-        this.gameObject,
-        soundDefinition.key,
-        soundDefinition.spriteName,
-        undefined,
-        additionalConfig
-      );
-    } else {
-      this.audioService.playAudioSprite(soundDefinition.key, soundDefinition.spriteName, undefined, additionalConfig);
+    const playback = spatial
+      ? this.audioService.playSpatialAudioSprite(
+          this.gameObject,
+          soundDefinition.key,
+          soundDefinition.spriteName,
+          undefined,
+          additionalConfig
+        )
+      : this.audioService.playAudioSprite(soundDefinition.key, soundDefinition.spriteName, undefined, additionalConfig);
+    if (playback === null) {
+      this.previousSoundType = null;
     }
   }
 

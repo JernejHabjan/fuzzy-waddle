@@ -1,5 +1,17 @@
 <div class="main-menu">
   <div class="menu-grid">
+    @if (!isTauri) {
+      <a
+        class="menu-button desktop-download"
+        href="https://github.com/JernejHabjan/fuzzy-waddle/releases/latest"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="menu-button-text">Download the Desktop App</span>
+        <span class="menu-button-description">Recommended for Windows and Linux</span>
+      </a>
+    }
+
     <div class="menu-section">
       <h3 class="menu-section-title">Game Modes</h3>
       <div class="section-buttons">
@@ -20,6 +32,12 @@
           <span class="menu-button-text">Skirmish</span>
           <span class="menu-button-description">Custom battles</span>
         </button>
+        @if (enabledLearn) {
+          <button class="menu-button" routerLink="learn">
+            <span class="menu-button-text">Learn</span>
+            <span class="menu-button-description">Factions, tech trees & guide</span>
+          </button>
+        }
       </div>
     </div>
 
@@ -54,10 +72,6 @@
       <div class="menu-section">
         <h3 class="menu-section-title">Development</h3>
         <div class="section-buttons">
-          <button class="menu-button" routerLink="ai-scenarios">
-            <span class="menu-button-text">AI Scenarios</span>
-            <span class="menu-button-description">Watch skirmish AI in preset situations</span>
-          </button>
           <button class="menu-button" routerLink="instant-game">
             <span class="menu-button-text">Instant Game</span>
             <span class="menu-button-description">Quick test match</span>

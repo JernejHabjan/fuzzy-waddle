@@ -246,6 +246,28 @@ function routeDistance(left: AiAccessRegion, right: AiAccessRegion): number {
   );
 }
 
+// Canonical graph arrays are immutable. Index them once and release the lookup with the observation.
+const adjacencyByLinks = new WeakMap<AiAccessGraph["links"], Map<AiAccessNodeId, AiAccessLink[]>>();
+const routesByLinks = new WeakMap<AiAccessGraph["links"], Map<string, readonly AiAccessNodeId[] | undefined>>();
+
+function incidentLinks(graph: AiAccessGraph, nodeId: AiAccessNodeId): readonly AiAccessLink[] {
+  let index = adjacencyByLinks.get(graph.links);
+  if (!index) {
+    index = new Map();
+    for (const link of graph.links) {
+      const endpoints =
+        link.directional || link.toNodeId === link.fromNodeId ? [link.fromNodeId] : [link.fromNodeId, link.toNodeId];
+      for (const endpoint of endpoints) {
+        const links = index.get(endpoint);
+        if (links) links.push(link);
+        else index.set(endpoint, [link]);
+      }
+    }
+    adjacencyByLinks.set(graph.links, index);
+  }
+  return index.get(nodeId) ?? [];
+}
+
 function findDomainRoute(
   graph: AiAccessGraph,
   source: AiAccessRegion,
@@ -256,6 +278,27 @@ function findDomainRoute(
   if (source.domain !== destination.domain) return undefined;
   if (source.clearance < requiredClearance || destination.clearance < requiredClearance) return undefined;
   if (source.nodeId === destination.nodeId) return [source.nodeId];
+
+  let routes = routesByLinks.get(graph.links);
+  if (!routes) {
+    routes = new Map();
+    routesByLinks.set(graph.links, routes);
+  }
+  const key = JSON.stringify([source.nodeId, destination.nodeId, source.domain, requiredClearance, allowUnknown]);
+  if (routes.has(key)) return routes.get(key);
+
+  const route = searchDomainRoute(graph, source, destination, requiredClearance, allowUnknown);
+  routes.set(key, route);
+  return route;
+}
+
+function searchDomainRoute(
+  graph: AiAccessGraph,
+  source: AiAccessRegion,
+  destination: AiAccessRegion,
+  requiredClearance: number,
+  allowUnknown = false
+): readonly AiAccessNodeId[] | undefined {
   const queue: AiAccessNodeId[][] = [[source.nodeId]];
   let queueCursor = 0;
   const visited = new Set<AiAccessNodeId>([source.nodeId]);
@@ -265,15 +308,14 @@ function findDomainRoute(
     if (!path) break;
     const current = path[path.length - 1];
     if (!current) continue;
-    const neighbors = graph.links
+    const neighbors = incidentLinks(graph, current)
       .filter(
         (link) =>
           link.domain === source.domain &&
           (allowUnknown || link.knowledge !== "unknown") &&
-          link.clearance >= requiredClearance &&
-          (link.fromNodeId === current || (!link.directional && link.toNodeId === current))
+          link.clearance >= requiredClearance
       )
-      .map((link) => link.toNodeId)
+      .map((link) => (link.fromNodeId === current ? link.toNodeId : link.fromNodeId))
       .sort();
     for (const neighbor of neighbors) {
       if (visited.has(neighbor)) continue;
@@ -304,14 +346,8 @@ export function reachableAiAccessNodeIds(
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
     const current = queue[cursor];
     if (!current) continue;
-    for (const link of graph.links) {
-      if (
-        link.domain !== domain ||
-        link.knowledge === "unknown" ||
-        link.clearance < requiredClearance ||
-        (link.fromNodeId !== current && (link.directional || link.toNodeId !== current))
-      )
-        continue;
+    for (const link of incidentLinks(graph, current)) {
+      if (link.domain !== domain || link.knowledge === "unknown" || link.clearance < requiredClearance) continue;
       const next = link.fromNodeId === current ? link.toNodeId : link.fromNodeId;
       if (!nodes.has(next) || reachable.has(next)) continue;
       reachable.add(next);

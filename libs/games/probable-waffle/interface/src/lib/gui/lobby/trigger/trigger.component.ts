@@ -20,6 +20,7 @@ import { FaIconComponent } from "@fortawesome/angular-fontawesome";
   styleUrls: ["./trigger.component.scss"]
 })
 export class TriggerComponent {
+  private starting = false;
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   protected readonly authService = inject(AuthService);
   private readonly toastService = inject(ToastService);
@@ -110,50 +111,74 @@ export class TriggerComponent {
    * appropriate messages or starting the game if all conditions are met
    */
   protected async handleStartGame() {
-    if (!this.isHost) {
-      this.toastService.showWarning("Access Denied", "You must be the host to start the game.");
-      return;
-    }
+    if (this.starting) return;
+    this.starting = true;
+    try {
+      if (!this.isHost) {
+        this.toastService.showWarning("Access Denied", "You must be the host to start the game.");
+        return;
+      }
 
-    // Set host as ready when they attempt to start the game
-    const hostPlayer = this.gameInstanceClientService.gameInstance?.players.find(
-      (p) => this.gameInstanceClientService.gameInstance?.isHost(p.playerController.data.userId) ?? false
-    );
+      // Set host as ready when they attempt to start the game
+      const hostPlayer = this.gameInstanceClientService.gameInstance?.players.find(
+        (p) => p.playerNumber === this.gameInstanceClientService.currentPlayerNumber
+      );
 
-    if (hostPlayer && !hostPlayer.playerController.data.playerDefinition?.player.ready) {
-      await this.gameInstanceClientService.playerChanged(
-        "playerController.data.playerDefinition.player.ready" as ProbableWafflePlayerDataChangeEventProperty,
-        {
-          playerNumber: hostPlayer.playerNumber,
-          playerControllerData: {
-            playerDefinition: { player: { ready: true } } as PositionPlayerDefinition
+      if (hostPlayer && !hostPlayer.playerController.data.playerDefinition?.player.ready) {
+        await this.gameInstanceClientService.playerChanged(
+          "playerController.data.playerDefinition.player.ready" as ProbableWafflePlayerDataChangeEventProperty,
+          {
+            playerNumber: hostPlayer.playerNumber,
+            playerControllerData: {
+              playerDefinition: { player: { ready: true } } as PositionPlayerDefinition
+            }
           }
-        }
-      );
-    }
+        );
+      }
 
-    if (!this.mapSelected) {
-      this.toastService.showWarning("Map Required", "Please select a map before starting the game.");
-      return;
-    }
+      if (!this.mapSelected) {
+        this.toastService.showWarning("Map Required", "Please select a map before starting the game.");
+        return;
+      }
 
-    if (!this.atLeastTwoPlayersAndDifferentTeamsSelected) {
-      this.toastService.showWarning(
-        "Players Required",
-        "You need at least two players on different teams to start the game."
-      );
-      return;
-    }
+      if (!this.atLeastTwoPlayersAndDifferentTeamsSelected) {
+        this.toastService.showWarning(
+          "Players Required",
+          "You need at least two players on different teams to start the game."
+        );
+        return;
+      }
 
-    if (this.isSelfHosted && !this.allPlayersReady) {
-      this.toastService.showWarning(
-        "Players Not Ready",
-        "Not all players are ready. Wait for all players to be ready or start anyway."
-      );
-      return;
-    }
+      const instance = this.gameInstanceClientService.gameInstance;
+      if (
+        instance?.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Skirmish &&
+        instance.isSpectator(this.authService.userId) &&
+        instance.players.some(
+          (player) =>
+            player.playerController.data.playerDefinition?.player.joined &&
+            player.playerController.data.playerDefinition.playerType !== ProbableWafflePlayerType.AI
+        )
+      ) {
+        this.toastService.showWarning("AI Players Required", "Watch mode requires AI players in every joined slot.");
+        return;
+      }
 
-    // All conditions are met, start the game
-    await this.start();
+      if (this.isSelfHosted && !this.allPlayersReady) {
+        this.toastService.showWarning(
+          "Players Not Ready",
+          "Not all players are ready. Wait for all players to be ready or start anyway."
+        );
+        return;
+      }
+
+      // All conditions are met, start the game
+      try {
+        await this.start();
+      } catch (error) {
+        this.toastService.showWarning("Cannot start game", error instanceof Error ? error.message : "Setup failed.");
+      }
+    } finally {
+      this.starting = false;
+    }
   }
 }

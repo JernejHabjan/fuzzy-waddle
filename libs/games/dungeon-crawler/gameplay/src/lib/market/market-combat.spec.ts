@@ -1,0 +1,172 @@
+import { MarketCombat, type MarketCombatInput, type MarketEncounter, type MarketPoint } from "./market-combat";
+
+const bounds = { x: 0, y: 0, width: 360, height: 220 };
+const player = { x: 100, y: 100 };
+const neutral: MarketCombatInput = {
+  moveX: 0,
+  moveY: 0,
+  aimX: 0,
+  aimY: 0,
+  attack: false,
+  dodge: false,
+  pulse: false,
+  tea: false
+};
+
+function start(encounter: Omit<MarketEncounter, "bounds">): MarketCombat {
+  const combat = new MarketCombat();
+  combat.enter({ ...encounter, bounds });
+  return combat;
+}
+
+function advance(
+  combat: MarketCombat,
+  time: number,
+  position: MarketPoint = player,
+  actions: Partial<MarketCombatInput> = {}
+) {
+  return combat.step(time, position, { ...neutral, ...actions });
+}
+
+describe("Market Below combat", () => {
+  it("locks a slime's landing ring through windup and protects against overlapping damage", () => {
+    const combat = start({
+      enemies: [
+        { id: "slime-a", kind: "slime", x: 85, y: 100 },
+        { id: "slime-b", kind: "slime", x: 115, y: 100 }
+      ]
+    });
+    expect(advance(combat, 380).events.map((event) => event.type)).toEqual(["warn-slime"]);
+    expect(combat.warnings[0]?.area).toEqual({ shape: "circle", center: player, radius: 20 });
+    advance(combat, 270);
+    advance(combat, 379, { x: 160, y: 100 });
+    expect(combat.warnings[0]?.area).toEqual({ shape: "circle", center: player, radius: 20 });
+    expect(combat.hearts).toBe(4);
+    expect(advance(combat, 181).events.map((event) => event.type)).toEqual(["hit"]);
+    expect(advance(combat, 270).events).toEqual([]);
+    expect(combat.hearts).toBe(3);
+  });
+
+  it("blocks a committed landing with a dodge and refills its cooldown", () => {
+    const combat = start({ enemies: [{ id: "slime", kind: "slime", x: 75, y: 100 }] });
+    advance(combat, 380);
+    advance(combat, 650, player, { dodge: true });
+    const pass = advance(combat, 180);
+    expect(pass.events.map((event) => event.type)).toEqual(["dodge-pass"]);
+    expect(combat.hearts).toBe(4);
+    expect(combat.dodgeProgress).toBeCloseTo(180 / 800);
+  });
+
+  it("queues a tap in the last 120 ms of recovery and clears a room", () => {
+    const combat = start({ enemies: [{ id: "slime", kind: "slime", x: 75, y: 100 }] });
+    const first = advance(combat, 0, player, { aimX: -1, attack: true });
+    expect(first.events.map((event) => event.type)).toEqual(["swing-hit"]);
+    advance(combat, 10);
+    advance(combat, 220, player, { aimX: -1, attack: true });
+    const followThrough = advance(combat, 110);
+    expect(followThrough.events.map((event) => event.type)).toEqual(["swing-hit", "clear"]);
+    expect(combat.cleared).toBe(true);
+    expect(advance(combat, 1000).events).toEqual([]);
+  });
+
+  it("uses the queued drag angle even after the player changes movement", () => {
+    const combat = start({ enemies: [{ id: "slime", kind: "slime", x: 75, y: 100 }] });
+    expect(advance(combat, 0, player, { aimX: 1, attack: true }).events[0]).toMatchObject({ type: "swing-miss" });
+    advance(combat, 10);
+    advance(combat, 220, player, { aimX: -1, attack: true });
+    const result = advance(combat, 110, player, { moveX: 1 });
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: "swing-hit", enemyId: "slime", direction: { x: -1, y: 0 } })
+    );
+  });
+
+  it("stops a warning lane at solid cover", () => {
+    const combat = start({
+      enemies: [{ id: "archer", kind: "archer", x: 35, y: 100 }],
+      cover: [{ x: 68, y: 79, width: 15, height: 42 }]
+    });
+    advance(combat, 380);
+    expect(combat.warnings[0]?.area).toMatchObject({ shape: "lane", to: { x: 61, y: 100 } });
+    advance(combat, 1110);
+    expect(combat.hearts).toBe(4);
+  });
+
+  it("clears Till after two separate charges reach marked barrels", () => {
+    const combat = start({
+      enemies: [{ id: "till", kind: "till", x: 30, y: 100 }],
+      barrels: [
+        { x: 185, y: 100 },
+        { x: 100, y: 100 }
+      ]
+    });
+    const bait = { x: 280, y: 100 };
+    advance(combat, 380, bait);
+    expect(advance(combat, 1150, bait).events.map((event) => event.type)).toEqual(["barrel"]);
+    expect(combat.barrels.map((barrel) => barrel.broken)).toEqual([false, true]);
+    expect(combat.cleared).toBe(false);
+    advance(combat, 840, bait);
+    expect(advance(combat, 1150, bait).events.map((event) => event.type)).toEqual(["barrel", "clear"]);
+  });
+
+  it("lights three bays in order of contact and omits Wick in practice", () => {
+    const combat = start({
+      practice: true,
+      enemies: [{ id: "bram", kind: "bram", x: 22, y: 100 }],
+      bays: [
+        { x: 80, y: 100 },
+        { x: 160, y: 100 },
+        { x: 240, y: 100 }
+      ]
+    });
+    const bait = { x: 310, y: 100 };
+    for (let delivery = 1; delivery <= 3; delivery++) {
+      advance(combat, delivery === 1 ? 380 : 1220, bait);
+      const result = advance(combat, 1640, bait);
+      expect(result.events.map((event) => event.type)).toContain("parcel");
+      expect(combat.parcelsDelivered).toBe(delivery);
+      expect(combat.bays.map((bay) => bay.lit)).toEqual([true, delivery >= 2, delivery === 3]);
+    }
+    expect(combat.cleared).toBe(true);
+    expect(combat.hearts).toBe(4);
+  });
+
+  it("accepts stagger deliveries and telegraphs Wick's gap after the first parcel", () => {
+    const combat = start({
+      enemies: [{ id: "bram", kind: "bram", x: 75, y: 100 }],
+      bays: [
+        { x: 220, y: 150 },
+        { x: 260, y: 90 },
+        { x: 210, y: 50 }
+      ]
+    });
+    combat.step(0, player, { ...neutral, aimX: -1, attack: true, pulse: true }, { pulseUnlocked: true });
+    expect(combat.staggerProgress).toBe(0.75);
+    expect(advance(combat, 340, player, { aimX: -1, attack: true }).events.map((event) => event.type)).toEqual([
+      "swing-hit",
+      "stagger",
+      "parcel"
+    ]);
+    expect(combat.parcelsDelivered).toBe(1);
+    expect(advance(combat, 500).events.map((event) => event.type)).toEqual(["warn-wick"]);
+    expect(combat.warnings[0]).toMatchObject({ style: "wick-wall", active: false, area: { gapX: player.x } });
+    advance(combat, 800);
+    expect(combat.hearts).toBe(4);
+    advance(combat, 10, { x: 150, y: 100 });
+    expect(combat.hearts).toBe(3);
+  });
+
+  it("preserves hearts and tea on room entry and refills both at an apple bread restock", () => {
+    const combat = start({ enemies: [{ id: "slime", kind: "slime", x: 75, y: 100 }] });
+    advance(combat, 380);
+    advance(combat, 830);
+    expect(combat.hearts).toBe(3);
+    combat.enter(null);
+    expect(combat.hearts).toBe(3);
+    advance(combat, 0, player, { tea: true });
+    expect(combat.tea).toBe(1);
+    combat.enter(null);
+    expect(combat.tea).toBe(1);
+    combat.restock("apple-bread");
+    expect([combat.hearts, combat.maxHearts, combat.tea]).toEqual([5, 5, 2]);
+  });
+});

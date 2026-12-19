@@ -7,6 +7,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectBarracksSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const ankGuardDefinition = {
   components: {
@@ -72,6 +74,7 @@ export const ankGuardDefinition = {
         ResearchType.TivaraMacemanUpgradeLevel2,
         ResearchType.FirestormSpell,
         ResearchType.FrostNovaSpell,
+        ResearchType.SandWormSpell,
         ResearchType.WendigoBranches,
         ResearchType.HealingRainSpell
       ]
@@ -81,9 +84,11 @@ export const ankGuardDefinition = {
       capacityPerQueue: 5
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectBarracksSounds } },
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritory"
     }
   }
 } satisfies PrefabDefinition;

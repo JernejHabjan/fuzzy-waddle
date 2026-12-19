@@ -12,11 +12,12 @@ import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ConstructionGameObjectInterfaceComponent } from "../../../../entity/components/construction/construction-game-object-interface-component";
 import { setActorData } from "../../../../data/actor-data";
 import { StructureTopologyService } from "../navigation-topology.events";
+import { registerStructureNeighbourType } from "../structure-neighbour-types";
 /* END-USER-IMPORTS */
 
 export default class WatchTower extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x?: number, y?: number) {
-    super(scene, x ?? 64, y ?? 148);
+    super(scene, x ?? 96, y ?? 222);
 
     this.blendMode = Phaser.BlendModes.SKIP_CHECK;
 
@@ -87,4 +88,5 @@ export default class WatchTower extends Phaser.GameObjects.Container {
 
 /* END OF COMPILED CODE */
 
-// You can write more code here
+registerStructureNeighbourType(WatchTower);
+

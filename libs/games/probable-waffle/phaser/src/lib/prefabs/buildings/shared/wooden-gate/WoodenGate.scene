@@ -1,0 +1,73 @@
+{
+    "id": "a1c8e210-4b11-4f92-9c02-200000000001",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 128,
+        "borderHeight": 176
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "a1c8e210-4b11-4f92-9c02-200000000002",
+            "label": "container_1",
+            "x": 64,
+            "y": 144,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "a1c8e210-4b11-4f92-9c02-200000000003",
+                    "label": "foundation",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 64 96 16 128 32 128 136 32 176 0 156",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_tower/wooden_tower_foundation.png"
+                    },
+                    "originY": 0.879,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "a1c8e210-4b11-4f92-9c02-200000000004",
+                    "label": "cursor",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_gate/wooden_gate_top_left_open.png"
+                    },
+                    "originY": 0.818,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "a1c8e210-4b11-4f92-9c02-200000000005",
+                    "label": "gateImage",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 64 96 16 128 32 128 136 32 176 0 156",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_gate/wooden_gate_top_left_open.png"
+                    },
+                    "originY": 0.818
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

@@ -5,6 +5,7 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { AiType } from "../../../../ai-agents/controller/ai-type";
 import type { PrefabDefinition } from "../../../../definitions/prefab-definition";
 import { ANIM_ORC_BOOMERANG_DEFINITION } from "./orc_boomerang_anim";
+import { bruteMobAudio } from "../../../../../sfx/actor-mobs-sfx";
 
 export const orcBoomerangDefinition = {
   components: {
@@ -55,6 +56,7 @@ export const orcBoomerangDefinition = {
       housingNeeded: 1
     },
     selectable: {},
+    audio: bruteMobAudio,
     translatable: {
       tileMoveDuration: 400
     },

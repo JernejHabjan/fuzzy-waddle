@@ -25,6 +25,7 @@ import { SelectionGroupsComponent } from "../../player/human-controller/selectio
 import { GameModeConditionChecker } from "../state/GameModeConditionChecker";
 import { ScoreTracker } from "../state/ScoreTracker";
 import { getSceneExternalComponent } from "../services/scene-component-helpers";
+import { GameOptionsService } from "../../core/game-options.service";
 import { AchievementPort } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { AchievementType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
@@ -34,10 +35,11 @@ import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { TechTreeService } from "../../data/tech-tree/tech-tree.service";
 import { SelectionTabHandler } from "../../player/human-controller/selection-tab-handler";
 import { LockedCursorHandler } from "../../player/human-controller/locked-cursor.handler";
-import { ActorDebugDamageSystem } from "../services/actor-debug-damage-system";
+import { DebugToolsService } from "../services/debug/debug-tools.service";
 import { SpellCursor } from "../../player/human-controller/spell-cursor";
 import { AoeZoneManager } from "../../entity/systems/aoe-zone-manager";
 import { SummonExpiryService } from "../../entity/systems/summon-expiry.service";
+import { TunnelNetworkService } from "../services/tunnel-network.service";
 import { CommandBusService } from "../services/multiplayer/command-bus.service";
 import { SharedCommandApplicationService } from "../services/multiplayer/shared-command-application.service";
 import { SimulationPauseReason, SimulationTickService } from "../services/simulation-tick.service";
@@ -54,6 +56,10 @@ import { HostMigrationService } from "../services/recovery/host-migration.servic
 import { PauseSyncService } from "../services/multiplayer/pause-sync.service";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
+import { WeatherService } from "../services/weather/weather.service";
+import { TerritoryService } from "../services/territory/territory.service";
+import { TerritoryVisualRenderer } from "../services/territory/territory-visual-renderer";
+import { AmbientFloraService } from "../services/ambient/ambient-flora.service";
 import { MovementOccupancyService } from "../services/movement-occupancy.service";
 import { NavigationDebugService } from "../services/navigation-debug.service";
 import { CampaignMissionDirector } from "../../campaign/campaign-mission-director";
@@ -61,14 +67,9 @@ import { IndexedScenarioReferenceRegistry } from "../../campaign/scenario/scenar
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 import { CampaignParticipantSceneAdapter } from "../../campaign/participants/campaign-participant-scene-adapter";
 import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coordinator";
-import {
-  recordAiRuntimeBrowserInitialState
-} from "../../player/ai-controller/test-support/browser/ai-runtime-browser-test-config";
-import { GathererComponent } from "../../entity/components/resource/gatherer-component";
-import { getActorComponent } from "../../data/actor-component";
-import { applyAiRuntimePresetWorld } from "../../player/ai-controller/test-support/presets/setup/apply-ai-runtime-preset-world";
-import { readAiRuntimeSceneConfig } from "../../player/ai-controller/test-support/browser/ai-runtime-scene-config";
-import { startAiScenarioPreview } from "../../player/ai-controller/test-support/browser/start-ai-scenario-preview";
+import { hasMultiplayerCommandRelay } from "../../data/scene-data";
+import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
+import { FlatViewService } from "../services/flat-view/flat-view.service";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
@@ -102,6 +103,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
+    const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
     new GameObjectActionAssigner(this);
@@ -115,10 +117,13 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const stateHashService = new StateHashService();
     const commandBusService = new CommandBusService(this);
     const savedTick = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
-      ? this.baseGameData.gameInstance.gameState?.data.simulationTick ?? 0 : 0;
+      ? (this.baseGameData.gameInstance.gameState?.data.simulationTick ?? 0)
+      : 0;
     const simTickService = new SimulationTickService(this, savedTick);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
+    // Bind signal targeting before selection handlers so consumed clicks never become commands.
+    const minimapSignalController = new MinimapSignalController(this, hud);
 
     this.sceneGameData.components.push(
       this.getCameraMovementHandler(),
@@ -138,22 +143,26 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new MovementOccupancyService(this),
       new NavigationDebugService(this, this.tilemap),
       new AudioService(this),
+      minimapSignalController,
       new PlayerActionsHandler(this, hud),
       lightingService,
       creator,
       new DebuggingService(),
       new CrossSceneCommunicationService(),
       actorIndex,
+      new FlatViewService(this, this.tilemap, actorIndex),
       scenarioReferenceRegistry,
       campaignContentAllowances,
       new TechTreeService(campaignContentAllowances),
-      new SpellCursor(this),
+      new SpellCursor(this, hud),
       new AoeZoneManager(this),
       new SummonExpiryService(this),
+      new TunnelNetworkService(this),
       new PauseSyncService(this),
       snapshotService
     );
     this.sceneGameData.services.push(
+      new TerritoryService(this, this.tilemap),
       new SharedCommandApplicationService(this, (playerNumber) =>
         gameModeConditionChecker.applyConcession(playerNumber)
       )
@@ -173,38 +182,26 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       hud.initializeCampaignObjectives(campaignMissionDirector);
       hud.initializeCampaignPresentation(campaignMissionDirector);
     }
-    new ActorDebugDamageSystem(this);
+    if (!environment.production) {
+      this.sceneGameData.services.push(new DebugToolsService(this));
+    }
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
       this.sceneGameData.systems.push(new AiPlayerHandler(this));
     }
-    // Interactive local-player previews keep their fog bypass; spectators use combined faction vision.
-    const runtimeHost = environment.production ? undefined : window.__fuzzyWaddleAiRuntimeBrowserTest;
-    const preview = runtimeHost?.interactive && runtimeHost.game === this.game;
-    if (this.isSpectator || !preview) {
-      this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap));
-    }
+    this.sceneGameData.components.push(new FogOfWarComponent(this, this.tilemap, mapObjects));
+    this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
+    this.sceneGameData.services.push(new AmbientFloraService(this, this.tilemap));
+    this.sceneGameData.services.push(new WeatherService(this));
 
     creator.initInitialActors();
     // Populate the index after initial actors are in place
     actorIndex.scanExistingActors();
-    applyAiRuntimePresetWorld(this, creator);
-    const runtimeConfig = environment.production ? null : readAiRuntimeSceneConfig(this.game);
-    if (runtimeConfig) {
-      for (const player of this.players) {
-        if (player.playerNumber === undefined) continue;
-        const initialActors = actorIndex.getOwnedActors(player.playerNumber);
-        recordAiRuntimeBrowserInitialState(player.playerNumber, {
-          ownedActorCount: initialActors.length,
-          workerCount: initialActors.filter((actor) => !!getActorComponent(actor, GathererComponent)).length,
-          ownedActorNames: initialActors.map((actor) => actor.name).sort()
-        });
-      }
-    }
     new ReplayPlaybackService().init(this);
     campaignMissionDirector?.startAfterActorIndexing();
     restoreCoordinator?.complete();
     // Activate the multiplayer relay path when a socket is present
     commandBusService.tryInitMultiplayer();
+    this.applyDefaultSinglePlayerSpeed(simTickService);
 
     // Desync detection: hash state every 20 ticks and compare with peers (MP only).
     stateHashService.init(this);
@@ -224,9 +221,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     setTimeout(() => {
       this.scene.scene.data.remove("justCreated");
     });
-    if (preview && simTickService) startAiScenarioPreview(this, simTickService);
     this.sceneGameData.initializers.sceneInitialized.next(true);
-    if (runtimeConfig?.startPaused) simTickService?.pauseTick(SimulationPauseReason.Manual);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
 
     if (!environment.production) {
@@ -236,13 +231,28 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
   }
 
   private getCameraMovementHandler(): CameraMovementHandler {
-    const gameSettings = GameSettings.loadFromLocalStorage();
+    const gameSettings =
+      getSceneExternalComponent(this, GameOptionsService)?.gameSettings ?? GameSettings.loadFromLocalStorage();
     return new CameraMovementHandler(this, {
       cameraEdgeMovementSpeed: 30,
       cameraKeyboardMovementSpeed: 2,
       enabledMouseCornerMovement: gameSettings.enabledMouseCornerMovement,
+      defaultCameraDistance: gameSettings.defaultCameraDistance,
+      maximumCameraDistance: gameSettings.maximumCameraDistance,
       cursorOverGame: isTauri() // in Tauri the cursor is inside the window from startup; in browser let GAME_OVER set it
     });
+  }
+
+  /** Applies the personal default only when no multiplayer command relay owns cadence. */
+  private applyDefaultSinglePlayerSpeed(simulationTickService: SimulationTickService): void {
+    if (hasMultiplayerCommandRelay(this)) return;
+    const setting =
+      getSceneExternalComponent(this, GameOptionsService)?.gameSettings.defaultSinglePlayerSpeed ?? "normal";
+    const scale = setting === "slow" ? 0.75 : setting === "fast" ? 1.5 : 1;
+    simulationTickService.setSimulationTimeScale(scale);
+    this.time.timeScale = scale;
+    this.anims.globalTimeScale = scale;
+    this.tweens.timeScale = scale;
   }
 
   /**

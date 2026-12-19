@@ -24,7 +24,10 @@ jest.mock("../../../../data/game-object-helper", () => ({
   getGameObjectVisibility: () => undefined
 }));
 jest.mock("../../../../prefabs/definitions/actor-definitions", () => ({ getPwActorDefinition: jest.fn() }));
-jest.mock("../../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
+jest.mock("../../../../world/services/scene-component-helpers", () => ({
+  getSceneComponent: jest.fn(),
+  getSceneService: jest.fn()
+}));
 jest.mock("../construction-progress-ui-component", () => ({ ConstructionProgressUiComponent: class {} }));
 jest.mock("../construction-payment", () => ({
   startConstructionPayment: jest.fn(),

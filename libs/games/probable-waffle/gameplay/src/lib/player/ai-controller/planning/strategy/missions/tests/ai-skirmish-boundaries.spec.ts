@@ -89,11 +89,32 @@ describe("AiSkirmishManager", () => {
         mode: { ...initial.skirmish.mode, state: "hopeless" as const, hopelessSinceTick: 0 }
       }
     };
+    const before = manager.propose(observation(AI_CONCESSION_HOPELESS_TICKS - 1, [], []), state);
+    expect(before.intents.some((intent) => intent.kind === "concede")).toBe(false);
     const proposal = manager.propose(observation(AI_CONCESSION_HOPELESS_TICKS, [], []), state);
 
     expect(proposal.intents).toContainEqual(
       expect.objectContaining({ kind: "concede", reason: "sustained_no_recoverable_route" })
     );
     expect(proposal.statePatch?.skirmish?.mode.concessionIntentId).toEqual(expect.any(String));
+
+    const recoverable = observation(AI_CONCESSION_HOPELESS_TICKS, [unit("survivor", homeNode, 0)], []);
+    if (!recoverable.map?.accessGraph) throw new Error("missing_access_graph");
+    const routeOutage = {
+      ...recoverable,
+      map: { ...recoverable.map, accessGraph: { ...recoverable.map.accessGraph, status: "service_failed" as const } }
+    };
+    const blocked = manager.propose(routeOutage, state);
+    expect(blocked.intents.some((intent) => intent.kind === "concede")).toBe(false);
+    expect(blocked.statePatch?.skirmish?.mode.hopelessSinceTick).toBeNull();
+    for (const status of ["pending", "service_failed"] as const) {
+      const unknownRoute = {
+        ...recoverable,
+        map: { ...recoverable.map, accessGraph: { ...recoverable.map.accessGraph, status } }
+      };
+      const first = manager.propose(unknownRoute, initial);
+      expect(first.statePatch?.skirmish?.mode.hopelessSinceTick).toBeNull();
+      expect(first.intents.some((intent) => intent.kind === "concede")).toBe(false);
+    }
   });
 });

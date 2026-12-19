@@ -9,6 +9,9 @@ import { searchCampaignDialogueLog } from "@fuzzy-waddle/probable-waffle-campaig
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import type { CampaignCinematicViewState } from "../../../campaign/presentation/campaign-cinematic-presentation.service";
 import type HudProbableWaffle from "../../../world/scenes/hud-scenes/HudProbableWaffle";
+import { GameOptionsService } from "../../../core/game-options.service";
+import { getSceneExternalComponent } from "../../../world/services/scene-component-helpers";
+import { computeCampaignCinematicHudLayout } from "./campaign-cinematic-hud-layout";
 /* END-USER-IMPORTS */
 
 export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
@@ -240,6 +243,20 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.setVisible(true);
     this.handleResize({ width: this.scene.scale.width, height: this.scene.scale.height });
     this.subscriptions.add(director.cinematicPresentation.view$.subscribe((view) => this.render(view)));
+    const parentScene = (this.scene as HudProbableWaffle).probableWaffleScene;
+    const options = parentScene ? getSceneExternalComponent(parentScene, GameOptionsService) : undefined;
+    if (options) {
+      this.subscriptions.add(
+        options.settingsChanged.subscribe((change) => {
+          if (change.type === "game" && this.currentView) this.render(this.currentView);
+        })
+      );
+    }
+  }
+
+  private isSubtitlesEnabled(): boolean {
+    const parentScene = (this.scene as HudProbableWaffle).probableWaffleScene;
+    return parentScene ? (getSceneExternalComponent(parentScene, GameOptionsService)?.gameSettings.enableSubtitles ?? true) : true;
   }
 
   private render(view: CampaignCinematicViewState): void {
@@ -247,7 +264,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.topBar.setVisible(view.active && view.letterbox);
     this.bottomBar.setVisible(view.active && view.letterbox);
     this.titleText.setText(view.title ?? "").setVisible(view.active && !!view.title);
-    const subtitleVisible = !!view.subtitle;
+    const subtitleVisible = !!view.subtitle && (this.isSubtitlesEnabled() || !view.subtitleOptional);
     this.subtitleBackground.setVisible(subtitleVisible);
     this.portraitFrame.setVisible(subtitleVisible);
     this.portraitFallbackText
@@ -256,18 +273,19 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.speakerText.setText(view.subtitle?.speakerName ?? "").setVisible(subtitleVisible);
     this.subtitleText.setText(view.subtitle?.text ?? "").setVisible(subtitleVisible);
     this.continueText.setVisible(subtitleVisible && view.canAcknowledge);
-    this.renderPortrait(view);
+    this.renderPortrait(view, subtitleVisible);
     this.skipRingBackground.setVisible(view.active);
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
     this.logButton.setVisible(view.dialogueLog.length > 0 && !view.uiSuppressed);
+    if (view.uiSuppressed) this.hideLog();
     this.renderLog();
     (this.scene as HudProbableWaffle).setCampaignUiSuppressed(view.uiSuppressed);
   }
 
-  private renderPortrait(view: CampaignCinematicViewState): void {
+  private renderPortrait(view: CampaignCinematicViewState, subtitleVisible: boolean): void {
     const portrait = view.subtitle?.portrait;
-    if (!portrait || !this.scene.textures.exists(portrait.textureKey)) {
+    if (!subtitleVisible || !portrait || !this.scene.textures.exists(portrait.textureKey)) {
       this.portraitSprite?.setVisible(false);
       return;
     }
@@ -347,15 +365,20 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
   }
 
   private handleResize(gameSize: { width: number; height: number }): void {
-    const scale = Math.max(0.5, Math.min(gameSize.width / 1280, gameSize.height / 720));
-    this.setScale(scale);
-    this.x = (gameSize.width - 1280 * scale) / 2;
-    this.y = (gameSize.height - 720 * scale) / 2;
+    const layout = computeCampaignCinematicHudLayout(gameSize.width, gameSize.height);
+    this.setScale(layout.scale);
+    this.x = layout.containerX;
+    this.y = layout.containerY;
+    this.topBar.setPosition(layout.topBar.x, layout.topBar.y).setSize(layout.topBar.width, layout.topBar.height);
+    this.bottomBar
+      .setPosition(layout.bottomBar.x, layout.bottomBar.y)
+      .setSize(layout.bottomBar.width, layout.bottomBar.height);
+    this.logOverlay.setSize(layout.logOverlay.width, layout.logOverlay.height);
   }
 
   override destroy(fromScene?: boolean): void {
     this.subscriptions.unsubscribe();
-    (this.scene as HudProbableWaffle).setCampaignUiSuppressed(false);
+    if (!fromScene) (this.scene as HudProbableWaffle | undefined)?.setCampaignUiSuppressed(false);
     this.scene.input.keyboard?.off(Phaser.Input.Keyboard.Events.ANY_KEY_DOWN, this.handleKeyDown, this);
     this.scene.input.keyboard?.off(Phaser.Input.Keyboard.Events.ANY_KEY_UP, this.handleKeyUp, this);
     this.scene.scale.off("resize", this.handleResize, this);

@@ -1,5 +1,6 @@
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ANIM_PUMPKIN_WARLOCK_BAT_DEFINITION } from "./anims-pumpkin-warlock-bat";
+import { batAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const pumpkinWarlockBatDefinition = {
   components: {
@@ -14,11 +15,7 @@ export const pumpkinWarlockBatDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: batAudio,
     flying: {
       height: 32
     },

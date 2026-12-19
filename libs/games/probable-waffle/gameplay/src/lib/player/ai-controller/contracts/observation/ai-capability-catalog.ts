@@ -1,4 +1,5 @@
 import type { ObjectNames, ResearchType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { TerritoryPlacementRule } from "../../../../entity/components/construction/territory-placement-rule";
 import type { AiDomain } from "./ai-observation";
 
 /** Runtime-definition-derived capability; this catalog never copies a balance table. */
@@ -38,6 +39,8 @@ export interface AiCapabilityCatalogEntry {
     readonly navigableHeight: number | null;
     readonly enterHeight: number | null;
     readonly exitHeight: number | null;
+    /** Optional allied territory requirement for constructible buildings. */
+    readonly territoryPlacement?: TerritoryPlacementRule;
   }>;
 }
 

@@ -13,9 +13,12 @@ import type { NavigationService } from "../../../../world/services/navigation.se
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { getGameObjectCurrentTile } from "../../../../data/game-object-helper";
 import { DistanceHelper } from "../../../../library/distance-helper";
+import { isActorConcealedFromPlayer } from "../../../../entity/components/building/trap-visibility.helper";
 
 /** Resolves and applies the one permitted-knowledge policy for observation projections. */
 export class AiObservationVisibilityPolicy {
+  private visionSources?: readonly { tile: Vector2Simple; height: number; range: number }[];
+
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly playerNumber: PlayerNumber,
@@ -42,57 +45,57 @@ export class AiObservationVisibilityPolicy {
   }
 
   /**
-   * Own actors are always observable. Scripted reveal/omniscience is intentional;
-   * normal skirmish otherwise requires the same owned vision sources as a human.
+   * Own actors are always observable. Concealed enemy traps remain unobservable even
+   * under revealed/omniscient fog policies; normal skirmish otherwise requires the same
+   * owned vision sources as a human.
    */
   mayObserve(actor: Phaser.GameObjects.GameObject): boolean {
     const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
     if (owner === this.playerNumber) return true;
+    if (isActorConcealedFromPlayer(actor, this.playerNumber)) return false;
     if (this.informationPolicy !== "skirmish") return true;
 
-    const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
-    if (!index) return false;
-    return index.getOwnedActors(this.playerNumber).some((source) => {
-      if (!source.active || source.scene !== this.scene) return false;
-      const vision = getActorComponent(source, VisionComponent);
-      return vision?.isActorVisible(actor) ?? false;
-    });
+    if (!actor.active || actor.scene !== this.scene) return false;
+    const sources = this.getVisionSources();
+    if (sources.length === 0) return false;
+    const tile = getGameObjectCurrentTile(actor);
+    if (!tile) return false;
+    const height = DistanceHelper.getFlyingHeightInTiles(actor);
+    return sources.some(
+      (source) => DistanceHelper.getTileDistanceAtHeights(source.tile, tile, source.height, height) <= source.range
+    );
   }
 
   /** Applies the same owned vision ranges to a map effect that has no actor handle. */
   mayObserveTile(tile: Vector2Simple): boolean {
     if (this.informationPolicy !== "skirmish") return true;
-    const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
-    if (!index) return false;
-    return index.getOwnedActors(this.playerNumber).some((source) => {
-      if (!source.active || source.scene !== this.scene) return false;
-      const sourceTile = this.ownerNavigation
-        ? this.ownerNavigation.getCenterTileCoordUnderObject(source)
-        : getGameObjectCurrentTile(source);
-      const vision = getActorComponent(source, VisionComponent);
-      if (!sourceTile || !vision) return false;
-      return Math.floor(Math.hypot(sourceTile.x - tile.x, sourceTile.y - tile.y)) <= vision.range;
-    });
+    return this.getVisionSources().some(
+      ({ tile: source, range }) => Math.floor(Math.hypot(source.x - tile.x, source.y - tile.y)) <= range
+    );
   }
 
   /** Uses the same three-dimensional vision distance as observing a ground actor. */
   mayObserveGroundTile(tile: Vector2Simple): boolean {
     if (this.informationPolicy !== "skirmish") return true;
-    const index = this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem);
-    if (!index) return false;
-    return index.getOwnedActors(this.playerNumber).some((source) => {
-      if (!source.active || source.scene !== this.scene) return false;
-      const sourceTile = this.ownerNavigation
-        ? this.ownerNavigation.getCenterTileCoordUnderObject(source)
-        : getGameObjectCurrentTile(source);
-      const vision = getActorComponent(source, VisionComponent);
-      if (!sourceTile || !vision) return false;
-      const distance = Math.hypot(
-        sourceTile.x - tile.x,
-        sourceTile.y - tile.y,
-        DistanceHelper.getFlyingHeightInTiles(source)
-      );
-      return Math.floor(distance) <= vision.range;
-    });
+    return this.getVisionSources().some(
+      ({ tile: source, height, range }) => Math.floor(Math.hypot(source.x - tile.x, source.y - tile.y, height)) <= range
+    );
+  }
+
+  /** One policy instance serves one synchronous observation or diagnostic capture. */
+  private getVisionSources() {
+    this.visionSources ??=
+      (this.ownerIndex ?? getSceneService(this.scene, ActorIndexSystem))
+        ?.getOwnedActors(this.playerNumber)
+        .flatMap((actor) => {
+          if (!actor.active || actor.scene !== this.scene) return [];
+          const vision = getActorComponent(actor, VisionComponent);
+          if (!vision) return [];
+          const tile = this.ownerNavigation
+            ? this.ownerNavigation.getCenterTileCoordUnderObject(actor)
+            : getGameObjectCurrentTile(actor);
+          return tile ? [{ tile, height: DistanceHelper.getFlyingHeightInTiles(actor), range: vision.range }] : [];
+        }) ?? [];
+    return this.visionSources;
   }
 }

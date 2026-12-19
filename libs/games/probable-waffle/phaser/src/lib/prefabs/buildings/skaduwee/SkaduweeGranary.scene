@@ -9,8 +9,8 @@
         "preloadPackFiles": [],
         "createMethodName": "",
         "compilerOutputLanguage": "TYPE_SCRIPT",
-        "borderWidth": 256,
-        "borderHeight": 256
+        "borderWidth": 128,
+        "borderHeight": 128
     },
     "displayList": [
         {
@@ -20,7 +20,9 @@
             "hitArea.shape": "POLYGON",
             "hitArea.points": "-64 -48 0 -80 64 -48 64 16 0 48 -64 16",
             "x": 64,
-            "y": 96,
+            "y": 80,
+            "scaleX": 0.5,
+            "scaleY": 0.5,
             "list": [
                 {
                     "prefabId": "6564dafc-a538-4121-b666-a6d9447cef41",

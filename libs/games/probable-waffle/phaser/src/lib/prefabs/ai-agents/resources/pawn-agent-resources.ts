@@ -15,6 +15,8 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { TendableComponent } from "../../../entity/components/tendable/tendable-component";
 
 /** Owns resource acquisition, gathering and return actions, preserving native target mutation and async boundaries.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -200,10 +202,14 @@ export class PawnAgentResources {
     return hasComponent;
   }
 
-  GatherCapacityFull(): boolean {
+  NeedsGatherDropOff(): boolean {
     const gathererComponent = getActorComponent(this.gameObject, GathererComponent);
     if (!gathererComponent) return false;
-    return gathererComponent.isCapacityFull();
+    if (gathererComponent.isCapacityFull()) return true;
+    if (!gathererComponent.isCarryingResources()) return false;
+    const target = this.blackboard.getCurrentOrder()?.data.targetGameObject;
+    const resourceType = target && getActorComponent(target, ResourceSourceComponent)?.getResourceType();
+    return gathererComponent.hasIncompatibleCargo(resourceType);
   }
 
   /** A returning partial pack still needs delivery, including cargo restored under an older capacity. */
@@ -220,11 +226,17 @@ export class PawnAgentResources {
     const gathererComponent = getActorComponent(this.gameObject, GathererComponent);
     if (!gathererComponent) return State.FAILED;
 
+    // Capture the job before the drain path lookup, which can outlive the source.
+    const resourceType = target && getActorComponent(target, ResourceSourceComponent)?.getResourceType();
+    const sourceId = target && getActorComponent(target, IdComponent)?.id;
     const preferredResourceDrain = await gathererComponent.getPreferredResourceDrain();
     if (!this.isCurrentResourceOrder(currentOrder, orderType, target)) return State.FAILED;
     // Preserve the pack, but release the dead delivery job so a human or the macro planner can recover it.
     if (!preferredResourceDrain?.active) return this.agent.Stop("Gather - No Resource Drains Exist");
 
+    if (resourceType !== undefined) {
+      currentOrder.data.gatherResume = { resourceType, ...(sourceId ? { sourceId } : {}) };
+    }
     currentOrder.orderType = OrderType.ReturnResources;
     currentOrder.data.targetGameObject = preferredResourceDrain;
     return State.SUCCEEDED;
@@ -239,9 +251,12 @@ export class PawnAgentResources {
     const gathererComponent = getActorComponent(this.gameObject, GathererComponent);
     if (!gathererComponent) return State.FAILED;
 
-    let preferredResourceSource = await gathererComponent.getPreferredResourceSource();
+    const resume = currentOrder.data.gatherResume;
+    let preferredResourceSource = resume
+      ? await this.findGatherResumeSource(resume, gathererComponent)
+      : await gathererComponent.getPreferredResourceSource();
     if (!this.isCurrentResourceOrder(currentOrder, orderType, target)) return State.FAILED;
-    if (preferredResourceSource && !preferredResourceSource.active) {
+    if (!resume && preferredResourceSource && !preferredResourceSource.active) {
       preferredResourceSource = await gathererComponent.getNewResourceSource();
       if (!this.isCurrentResourceOrder(currentOrder, orderType, target)) return State.FAILED;
     }
@@ -256,7 +271,23 @@ export class PawnAgentResources {
 
     currentOrder.orderType = OrderType.Gather;
     currentOrder.data.targetGameObject = preferredResourceSource;
+    delete currentOrder.data.gatherResume;
     return State.SUCCEEDED;
+  }
+
+  /** Resuming delivery uses the requested job's resource even if its original source ran out. */
+  private async findGatherResumeSource(resume: NonNullable<OrderData["data"]["gatherResume"]>, gatherer: GathererComponent) {
+    const target = resume.sourceId
+      ? getSceneService(this.gameObject.scene, ActorIndexSystem)?.getActorById(resume.sourceId)
+      : undefined;
+    if (target?.active && !getActorComponent(target, HealthComponent)?.killed) {
+      const source = getActorComponent(target, ResourceSourceComponent);
+      if (source?.getResourceType() === resume.resourceType) {
+        // An unripe field has no harvestable resources but remains a valid tending target.
+        if (source.getCurrentResources() > 0 || getActorComponent(target, TendableComponent)) return target;
+      }
+    }
+    return gatherer.getClosestResourceSource(resume.resourceType);
   }
 
   /** No listener or saved token is needed: replacement, retargeting and actor teardown invalidate this work. */

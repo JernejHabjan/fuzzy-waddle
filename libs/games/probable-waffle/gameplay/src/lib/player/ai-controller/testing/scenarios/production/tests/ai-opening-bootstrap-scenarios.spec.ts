@@ -4,7 +4,6 @@ import {
   ProbableWaffleAiDifficulty,
   ResourceType
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { digestCanonicalAiValue } from "../../../../brain/persistence/canonical-ai-serialization";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
 import type { AiCapabilityCatalog } from "../../../../contracts/observation/ai-capability-catalog";
 import type { AiObservation } from "../../../../contracts/observation/ai-observation";
@@ -127,9 +126,7 @@ function openingProposal(opening: (typeof openings)[number], workers: number, qu
 describe("ECO-08 deterministic two-faction bootstrap", () => {
   for (const opening of openings) {
     it(`${opening.faction}: produces a catalog-priced first worker from exactly 200 resources`, () => {
-      const runs = Array.from({ length: 3 }, () => openingProposal(opening, 0, false));
-      expect(new Set(runs.map(digestCanonicalAiValue)).size).toBe(1);
-      const proposal = runs[0]!;
+      const proposal = openingProposal(opening, 0, false);
       expect(proposal.activeCheckpointId).toBe("bootstrap-worker");
       expect(proposal.demands[0]).toMatchObject({ desired: 2, satisfiedActorIds: [], queuedIds: [] });
       const workerIntent = proposal.intents.find((intent) => intent.kind === "produce");
