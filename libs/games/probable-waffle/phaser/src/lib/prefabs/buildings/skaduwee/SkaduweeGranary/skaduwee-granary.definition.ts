@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectGranarySounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const skaduweeGranaryDefinition = {
   components: {
@@ -52,6 +54,7 @@ export const skaduweeGranaryDefinition = {
       cooldown: 1000
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectGranarySounds } },
     collider: { enabled: true },
     container: {
       capacity: 2

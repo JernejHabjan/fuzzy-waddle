@@ -1,0 +1,44 @@
+{
+    "id": "6ba99d0c-249c-4c48-90a7-2716ae3fde0e",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "d2169164-b686-4072-b331-0c264f8eddd6",
+            "label": "FestiveFir",
+            "hitArea.shape": "RECTANGLE",
+            "hitArea.x": 40,
+            "hitArea.y": 30,
+            "hitArea.width": 52.619983507175874,
+            "hitArea.height": 69.03872897046762,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Christmas_tree1.png"
+            },
+            "x": 64,
+            "y": 92.59100041440917,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7258671907375716
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

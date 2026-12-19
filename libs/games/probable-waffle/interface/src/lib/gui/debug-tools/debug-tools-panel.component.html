@@ -1,0 +1,331 @@
+<div class="debug-tools-host">
+  <button
+    type="button"
+    class="debug-tools-toggle"
+    [class.debug-tools-toggle--active]="open()"
+    (click)="toggleOpen()"
+    title="Toggle Debug Tools (F8)"
+  >
+    {{ open() ? "Close Debug (F8)" : "Debug (F8)" }}
+  </button>
+
+  @if (open()) {
+    <aside class="debug-tools-drawer" aria-label="Development debug tools">
+      @if (cursorBannerText()) {
+        <div class="debug-tools-banner">
+          <span>{{ cursorBannerText() }}</span>
+          <button type="button" class="debug-tools-banner__cancel" (click)="cancelCursorMode()">Cancel</button>
+        </div>
+      }
+
+      @if (!state().cheatsAllowed && state().cheatsDisabledReason) {
+        <div class="debug-tools-notice">{{ state().cheatsDisabledReason }}</div>
+      }
+
+      <div class="debug-tools-player-row">
+        <span class="debug-tools-swatch" [style.background-color]="selectedPlayerColor()"></span>
+        <select
+          class="debug-tools-select"
+          aria-label="Target player"
+          [value]="state().targetPlayerNumber ?? ''"
+          (change)="onTargetPlayerChange($event)"
+        >
+          @for (player of state().players; track player.playerNumber) {
+            <option [value]="player.playerNumber">{{ player.label }}</option>
+          }
+        </select>
+      </div>
+
+      <nav class="debug-tools-tabs" aria-label="Debug sections">
+        <button
+          type="button"
+          class="debug-tools-tab"
+          [class.debug-tools-tab--active]="activeTab() === 'tools'"
+          (click)="setTab('tools')"
+        >
+          Tools
+        </button>
+        <button
+          type="button"
+          class="debug-tools-tab"
+          [class.debug-tools-tab--active]="activeTab() === 'spawn'"
+          (click)="setTab('spawn')"
+        >
+          Spawn
+        </button>
+        <button
+          type="button"
+          class="debug-tools-tab"
+          [class.debug-tools-tab--active]="activeTab() === 'ai'"
+          (click)="setTab('ai')"
+        >
+          AI
+        </button>
+      </nav>
+
+      @switch (activeTab()) {
+        @case ("tools") {
+          <section class="debug-tools-section">
+            <div class="debug-tools-grid">
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [class.debug-tools-btn--on]="state().mapVisionEnabled"
+                [disabled]="!state().cheatsAllowed"
+                (click)="toggleMapVision()"
+              >
+                Map Vision
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed"
+                (click)="giveResources()"
+              >
+                Give Resources
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [class.debug-tools-btn--on]="state().fastProductionEnabled"
+                [disabled]="!state().cheatsAllowed"
+                (click)="toggleFastProduction()"
+              >
+                Fast Production
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [class.debug-tools-btn--on]="state().noCooldownsEnabled"
+                [disabled]="!state().cheatsAllowed"
+                (click)="toggleNoCooldowns()"
+              >
+                No Cooldowns
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn debug-tools-btn--wide"
+                [disabled]="!state().cheatsAllowed"
+                (click)="unlockTech()"
+              >
+                Unlock All Tech
+              </button>
+            </div>
+          </section>
+
+          <section class="debug-tools-section">
+            <h3 class="debug-tools-heading">Units ({{ state().selectedActorCount }} selected)</h3>
+            <div class="debug-tools-grid">
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="destroySelected()"
+              >
+                Destroy Selected
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="removeSelected()"
+              >
+                Remove Selected
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [class.debug-tools-btn--on]="state().cursorMode.kind === 'teleport'"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="toggleTeleportMode()"
+              >
+                Teleport Selected
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="removeNotSelected()"
+              >
+                Remove Not Selected
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="restoreSelected()"
+              >
+                Restore Selected
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="levelUpSelected()"
+              >
+                Level Up
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="assignSelectedOwner()"
+              >
+                Assign to Player
+              </button>
+              <button
+                type="button"
+                class="debug-tools-btn"
+                [disabled]="!state().cheatsAllowed || state().selectedActorCount === 0"
+                (click)="damageSelected()"
+              >
+                Damage (-10)
+              </button>
+            </div>
+          </section>
+
+          <section class="debug-tools-section">
+            <h3 class="debug-tools-heading">Overlays</h3>
+            <div class="debug-tools-checks">
+              <label class="debug-tools-check">
+                <input type="checkbox" [checked]="state().actorBoundsEnabled" (change)="onActorBoundsChange($event)" />
+                <span>Actor Bounds &amp; Origin</span>
+              </label>
+              <label class="debug-tools-check">
+                <input
+                  type="checkbox"
+                  [checked]="state().navigationDebugEnabled"
+                  (change)="onNavigationDebugChange($event)"
+                />
+                <span>Navigation &amp; Collisions</span>
+              </label>
+              <label class="debug-tools-check">
+                <input type="checkbox" [checked]="state().ai.enabled" (change)="onAiDebugChange($event)" />
+                <span>AI Debug Overlay</span>
+              </label>
+              @if (state().isCampaign) {
+                <label class="debug-tools-check">
+                  <input
+                    type="checkbox"
+                    [checked]="state().campaignPanelVisible"
+                    (change)="onCampaignPanelChange($event)"
+                  />
+                  <span>Campaign Panel (F9)</span>
+                </label>
+              }
+            </div>
+            <label class="debug-tools-inline-field">
+              <span>Weather</span>
+              <select
+                class="debug-tools-select"
+                [value]="state().weatherPreview"
+                (change)="onWeatherPreviewChange($event)"
+              >
+                @for (option of weatherOptions; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            </label>
+          </section>
+        }
+
+        @case ("spawn") {
+          <section class="debug-tools-section">
+            <input
+              type="search"
+              class="debug-tools-input"
+              placeholder="Search actors to spawn..."
+              [value]="spawnSearch()"
+              (input)="onSpawnSearchInput($event)"
+              (focus)="setInputFocus(true)"
+              (blur)="setInputFocus(false)"
+            />
+            <div class="debug-tools-spawn-list">
+              @for (option of filteredSpawnOptions(); track option.actorName) {
+                <button
+                  type="button"
+                  class="debug-tools-spawn-item"
+                  [class.debug-tools-spawn-item--active]="isSpawnActive(option.actorName)"
+                  [disabled]="!state().cheatsAllowed"
+                  (click)="toggleSpawnActor(option.actorName)"
+                >
+                  <span class="debug-tools-spawn-item__name">{{ option.displayName }}</span>
+                  <span class="debug-tools-spawn-item__id">{{ option.actorName }}</span>
+                </button>
+              }
+            </div>
+          </section>
+        }
+
+        @case ("ai") {
+          <section class="debug-tools-section">
+            <label class="debug-tools-check">
+              <input type="checkbox" [checked]="state().ai.enabled" (change)="onAiDebugChange($event)" />
+              <span>Enable AI Debugging &amp; Pawn Lines</span>
+            </label>
+
+            <div class="debug-tools-ai-controls">
+              <select
+                class="debug-tools-select"
+                aria-label="AI player"
+                [value]="state().ai.selectedPlayerNumber ?? ''"
+                (change)="onAiPlayerChange($event)"
+              >
+                @for (player of aiPlayers(); track player.playerNumber) {
+                  <option [value]="player.playerNumber">{{ player.label }}</option>
+                }
+              </select>
+
+              <select
+                class="debug-tools-select"
+                aria-label="AI category"
+                [value]="state().ai.category"
+                (change)="onAiCategoryChange($event)"
+              >
+                @for (category of aiCategories; track category.id) {
+                  <option [value]="category.id">{{ category.label }}</option>
+                }
+              </select>
+            </div>
+
+            @if (state().ai.enabled) {
+              <div class="debug-tools-ai-history">
+                <button
+                  type="button"
+                  class="debug-tools-btn"
+                  [disabled]="state().ai.historyLength <= 1"
+                  (click)="stepAiHistory(1)"
+                >
+                  Older
+                </button>
+                <span class="debug-tools-ai-history__label">
+                  {{ state().ai.historyOffset === 0 ? "Latest" : "-" + state().ai.historyOffset }} /
+                  {{ state().ai.historyLength }}
+                </span>
+                <button
+                  type="button"
+                  class="debug-tools-btn"
+                  [disabled]="state().ai.historyOffset === 0"
+                  (click)="stepAiHistory(-1)"
+                >
+                  Newer
+                </button>
+                <button
+                  type="button"
+                  class="debug-tools-btn"
+                  [disabled]="state().ai.historyOffset === 0"
+                  (click)="resetAiHistory()"
+                >
+                  Live
+                </button>
+              </div>
+
+              <div class="debug-tools-ai-headline">{{ state().ai.headline }}</div>
+              <pre class="debug-tools-ai-telemetry">{{ state().ai.lines.join("\n") }}</pre>
+            }
+          </section>
+        }
+      }
+    </aside>
+  }
+</div>

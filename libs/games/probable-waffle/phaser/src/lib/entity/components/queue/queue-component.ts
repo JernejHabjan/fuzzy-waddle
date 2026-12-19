@@ -24,6 +24,8 @@ import { getActorComponent } from "../../../data/actor-component";
 import { addActorComponent } from "../../../data/actor-data";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
+import { DebuggingService } from "../../../world/services/DebuggingService";
+import { environment } from "@fuzzy-waddle/environments/environment";
 import { reportQueueTerminalOutcome } from "./report-queue-terminal-outcome";
 import type {
   CancelProductionCommand,
@@ -101,7 +103,10 @@ export class QueueComponent {
       this.destroy();
       return;
     }
-    const deltaWithTimeScale = SimulationTickService.TICK_INTERVAL_MS;
+    const debugBoost = !environment.production
+      ? (getSceneService(this.gameObject.scene, DebuggingService)?.fastProductionMultiplier ?? 1)
+      : 1;
+    const deltaWithTimeScale = SimulationTickService.TICK_INTERVAL_MS * debugBoost;
     if (deltaWithTimeScale <= 0) return;
 
     this.updating = true;

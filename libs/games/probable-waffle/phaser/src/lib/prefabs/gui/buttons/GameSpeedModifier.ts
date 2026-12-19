@@ -21,7 +21,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     super(scene, x ?? 0, y ?? 0);
 
     // multiplier_10x
-    const multiplier_10x = scene.add.container(101, 15);
+    const multiplier_10x = scene.add.container(21, 15);
     multiplier_10x.setInteractive(
       new Phaser.Geom.Rectangle(-17, -13, 34.60550202698232, 25.429332302435576),
       Phaser.Geom.Rectangle.Contains
@@ -48,7 +48,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     // text_2
     const text_2 = scene.add.text(0, -1, "", {});
     text_2.setOrigin(0.5, 0.5);
-    text_2.text = "10x";
+    text_2.text = "0.75x";
     text_2.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "22px", resolution: 10 });
     multiplier_10x.add(text_2);
 
@@ -65,7 +65,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     new PushActionScript(onPointerDownScript_2);
 
     // multiplier_3x
-    const multiplier_3x = scene.add.container(61, 15);
+    const multiplier_3x = scene.add.container(101, 15);
     multiplier_3x.setInteractive(
       new Phaser.Geom.Rectangle(-17, -13, 34.60550202698232, 25.429332302435576),
       Phaser.Geom.Rectangle.Contains
@@ -92,7 +92,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     // text
     const text = scene.add.text(0, -1, "", {});
     text.setOrigin(0.5, 0.5);
-    text.text = "3x";
+    text.text = "1.5x";
     text.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "22px", resolution: 10 });
     multiplier_3x.add(text);
 
@@ -109,7 +109,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     new PushActionScript(onPointerDownScript_1);
 
     // multiplier_1x
-    const multiplier_1x = scene.add.container(21, 15);
+    const multiplier_1x = scene.add.container(61, 15);
     multiplier_1x.setInteractive(
       new Phaser.Geom.Rectangle(-17, -13, 34.60550202698232, 25.429332302435576),
       Phaser.Geom.Rectangle.Contains
@@ -233,11 +233,11 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     });
 
     this.multiplier_3x.on("action", () => {
-      this.setGameSpeed(3);
+      this.setGameSpeed(1.5);
     });
 
     this.multiplier_10x.on("action", () => {
-      this.setGameSpeed(10);
+      this.setGameSpeed(0.75);
     });
 
     this.multiplier_100x.on("action", () => {
@@ -250,7 +250,12 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
   }
 
   private setGameSpeed(speed: number): void {
-    if (!this.mainSceneWithActors) {
+    if (
+      !this.mainSceneWithActors ||
+      this.mainSceneWithActors.isSpectator ||
+      this.mainSceneWithActors.baseGameData.inputRevoked ||
+      !this.isSinglePlayerSpeedControlEnabled()
+    ) {
       return;
     }
 
@@ -259,7 +264,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     this.mainSceneWithActors.tweens.timeScale = speed;
 
     const simulationTickService = getSceneService(this.mainSceneWithActors, SimulationTickService);
-    simulationTickService?.setSimulationTimeScale(this.isSinglePlayerSpeedControlEnabled() ? speed : 1);
+    simulationTickService?.setSimulationTimeScale(speed);
   }
 
   private isSinglePlayerSpeedControlEnabled(): boolean {
@@ -275,6 +280,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     this.multiplier_1x.removeAllListeners();
     this.multiplier_3x.removeAllListeners();
     this.multiplier_10x.removeAllListeners();
+    this.multiplier_100x?.removeAllListeners();
   }
 
   /* END-USER-CODE */

@@ -8,6 +8,7 @@ import { nextIds } from "../macro/ai-macro-effect-identity";
 import { isFinishedActor, queueFree } from "../macro/ai-macro-observation";
 import { producerMilitaryProducts, productionRoleDeficit, roleFor } from "./ai-military-catalog";
 import type { AiProductionTransition } from "../../../contracts/state/ai-production-transition";
+import { pendingAiConstructionCost } from "../../economy/service/ai-economy-policy";
 
 /** Fills the bounded force deficit with affordable, role-balanced production. */
 export function proposeAiMilitaryUnits(args: {
@@ -58,7 +59,13 @@ export function proposeAiMilitaryUnits(args: {
   const remainingProductionResources = new Map(
     observation.resources.map(
       (resource) =>
-        [resource.resourceType, resource.stockpile - resource.reservedUnspent - resource.obligationsDue] as const
+        [
+          resource.resourceType,
+          resource.stockpile -
+            resource.reservedUnspent -
+            resource.obligationsDue -
+            pendingAiConstructionCost(observation, resource.resourceType)
+        ] as const
     )
   );
   const proposals: AiIntent[] = [];

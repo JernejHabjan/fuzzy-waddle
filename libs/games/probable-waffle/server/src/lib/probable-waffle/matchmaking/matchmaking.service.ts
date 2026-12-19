@@ -3,6 +3,7 @@ import {
   createPlayerLobbyDefinition,
   type DifficultyModifiers,
   FactionType,
+  getMapMaxPlayers,
   getRandomFactionType,
   type MapTuning,
   MatchmakingTeamConfiguration,
@@ -18,6 +19,7 @@ import {
   ProbableWaffleMapEnum,
   type ProbableWafflePlayerControllerData,
   ProbableWafflePlayerType,
+  ProbableWaffleTerrainVisibility,
   type RequestGameSearchForMatchMakingDto
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameSessionState, type GameInstanceId, type UserId } from "@fuzzy-waddle/platform-game-sessions";
@@ -62,9 +64,15 @@ export class MatchmakingService implements MatchmakingServiceInterface {
   }
 
   async requestGameSearchForMatchMaking(matchMakingDto: RequestGameSearchForMatchMakingDto, user: User): Promise<void> {
-    if (!Array.isArray(matchMakingDto.mapPoolIds) || matchMakingDto.mapPoolIds.length === 0 ||
-        matchMakingDto.mapPoolIds.some((id) => !ProbableWaffleLevels[id as ProbableWaffleMapEnum] ||
-          ProbableWaffleLevels[id as ProbableWaffleMapEnum].testOnly)) {
+    if (
+      !Array.isArray(matchMakingDto.mapPoolIds) ||
+      matchMakingDto.mapPoolIds.length === 0 ||
+      matchMakingDto.mapPoolIds.some(
+        (id) =>
+          !ProbableWaffleLevels[id as ProbableWaffleMapEnum] ||
+          ProbableWaffleLevels[id as ProbableWaffleMapEnum].testOnly
+      )
+    ) {
       throw new BadRequestException("Matchmaking map pool contains an unavailable map");
     }
     const pendingMatchmakingGameInstance = this.findGameInstanceForMatchMaking(matchMakingDto);
@@ -160,7 +168,7 @@ export class MatchmakingService implements MatchmakingServiceInterface {
     this.roomServerService.roomEvent("game_mode", gameInstance, user);
 
     // emit game found event when all players have joined
-    const maxPlayers = ProbableWaffleLevels[randomMapId].mapInfo.startPositionsOnTile.length;
+    const maxPlayers = getMapMaxPlayers(ProbableWaffleLevels[randomMapId].mapInfo);
     if (gameInstance.players.length === maxPlayers) {
       // GAME METADATA
       this.promoteGameInstanceToLoaded(gameInstance, user);
@@ -189,7 +197,8 @@ export class MatchmakingService implements MatchmakingServiceInterface {
           allBuildingsMustBeEliminated: true
         },
         mapTuning: { unitCap: 100 },
-        difficultyModifiers: {} satisfies DifficultyModifiers
+        difficultyModifiers: {} satisfies DifficultyModifiers,
+        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
@@ -280,6 +289,7 @@ export class MatchmakingService implements MatchmakingServiceInterface {
   private getNewMatchmakingGameMode(mapId: ProbableWaffleMapEnum): ProbableWaffleGameMode {
     const gameModeData = {
       map: mapId,
+      terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored,
       difficultyModifiers: {} satisfies DifficultyModifiers,
       tieConditions: {
         maximumTimeLimitInMinutes: 60

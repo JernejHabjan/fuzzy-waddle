@@ -1,5 +1,7 @@
 import { ANIM_DEER_DEFINITION } from "./anims-deer";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { deerSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const deerDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const deerDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: deerSelectionSounds } },
     animatable: { animations: ANIM_DEER_DEFINITION }
   },
   systems: {

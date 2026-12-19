@@ -5,6 +5,8 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_COMMON_BOAT_DEFINITION } from "./common_boat_anims";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { boatSelectSounds, boatMoveSounds, boatDamageSounds, boatDeathSounds } from "../../../../sfx/actor-boats-sfx";
 
 export const commonBoatDefinition = {
   components: {
@@ -76,7 +78,10 @@ export const commonBoatDefinition = {
     },
     audio: {
       sounds: {
-        // todo
+        [SoundType.Select]: boatSelectSounds,
+        [SoundType.Move]: boatMoveSounds,
+        [SoundType.Damage]: boatDamageSounds,
+        [SoundType.Death]: boatDeathSounds
       }
     },
     shipAnimatable: { animations: ANIM_COMMON_BOAT_DEFINITION },

@@ -3,6 +3,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectGranarySounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const fieldDefinition = {
   components: {
@@ -58,6 +60,7 @@ export const fieldDefinition = {
       requiresAnyOf: [ObjectNames.TivaraGranary, ObjectNames.SkaduweeGranary]
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectGranarySounds } },
     collider: { enabled: false }, // field is not a collider - can be walked over
     constructable: {
       ...coreConstructionSiteDefinition,

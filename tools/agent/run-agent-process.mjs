@@ -37,7 +37,7 @@ function helpText() {
     "Manage an adapter-declared local process with retained ownership state.",
     "",
     "Usage:",
-    "  node tools/agent/run-agent-process.mjs --adapter skirmish-ai --action start|status|stop",
+    "  node tools/agent/run-agent-process.mjs --adapter portal --action start|status|stop",
     ""
   ].join("\n");
 }

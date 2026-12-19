@@ -1,5 +1,7 @@
 import { ANIM_CALF_DEFINITION } from "./anims-calf";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { calfSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const calfDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const calfDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: calfSelectionSounds } },
     animatable: { animations: ANIM_CALF_DEFINITION }
   },
   systems: {

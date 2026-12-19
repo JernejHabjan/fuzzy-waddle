@@ -1,4 +1,5 @@
-import { PlayerPawnAiControllerMdsl } from "../behaviors/player-pawn-ai-controller.mdsl";
+import { PlayerPawnAiControllerMdsl, PlayerPawnIdleMdsl } from "../behaviors/player-pawn-ai-controller.mdsl";
+import { StationaryPawnAiControllerMdsl, StationaryPawnIdleMdsl } from "../behaviors/stationary-pawn-ai-controller.mdsl";
 import { BehaviourTree, type BehaviourTreeOptions } from "mistreevous";
 import Phaser from "phaser";
 import { PawnAiBlackboard } from "./pawn-ai-blackboard";
@@ -21,7 +22,10 @@ import { reportCancelledPawnOrders } from "../orders/report-cancelled-pawn-order
 export class PawnAiController {
   readonly blackboard: PawnAiBlackboard = new PawnAiBlackboard();
   private readonly agent: PlayerPawnAiControllerAgent;
-  private readonly behaviourTree: BehaviourTree;
+  private readonly options: BehaviourTreeOptions;
+  private orderTree?: BehaviourTree;
+  private idleTree?: BehaviourTree;
+  private activeTree?: BehaviourTree;
   /** Active simulation milliseconds accumulated since the last tree step; not persisted with the blackboard. */
   private elapsedTime = 0;
   private nodeDebugger?: NodeDebugger;
@@ -35,29 +39,22 @@ export class PawnAiController {
     private readonly gameObject: Phaser.GameObjects.GameObject,
     private readonly pawnAiDefinition: PawnAiDefinition
   ) {
-    const options = {
+    this.options = {
       // Mistreevous counts this delta on every WAIT update, including entry. Keep it stable throughout the step.
       // Use actual elapsed time (including cadence overshoot), in seconds, rather than wall time or the configured interval.
       getDeltaTime: () => this.elapsedTime / 1000
     } satisfies BehaviourTreeOptions;
-    switch (pawnAiDefinition.type) {
-      case AiType.Character:
-        this.agent = new PlayerPawnAiControllerAgent(this.gameObject, this.blackboard);
-        this.behaviourTree = new BehaviourTree(PlayerPawnAiControllerMdsl, this.agent, options);
-        this.blackboard.cancellationHandler = () => {
-          (this.agent as PlayerPawnAiControllerAgent).Stop("Character AI Cancellation");
-          this.behaviourTree.reset();
-        };
-        break;
-      default:
-        this.agent = new PlayerPawnAiControllerAgent(this.gameObject, this.blackboard);
-        this.behaviourTree = new BehaviourTree(PlayerPawnAiControllerMdsl, this.agent, options);
-        this.blackboard.cancellationHandler = () => {
-          (this.agent as PlayerPawnAiControllerAgent).Stop("Default AI Cancellation");
-          this.behaviourTree.reset();
-        };
-        break;
-    }
+    this.agent = new PlayerPawnAiControllerAgent(this.gameObject, this.blackboard);
+    this.blackboard.cancellationHandler = () => {
+      const cancellationReason =
+        pawnAiDefinition.type === AiType.Stationary
+          ? "Stationary AI Cancellation"
+          : pawnAiDefinition.type === AiType.Character
+            ? "Character AI Cancellation"
+            : "Default AI Cancellation";
+      this.agent.Stop(cancellationReason);
+      this.activeTree?.reset();
+    };
     this.blackboard.queuedOrderCancellationHandler = (orders) =>
       reportCancelledPawnOrders(this.gameObject, orders, "queued order cancelled by replacement");
 
@@ -113,12 +110,25 @@ export class PawnAiController {
 
   private stepBehaviourTree() {
     try {
-      this.behaviourTree.step();
+      this.activeTree = this.getTreeForStep();
+      this.activeTree.step();
     } catch (e) {
       console.log(e, "Error stepping behaviour tree");
     }
     this.elapsedTime = 0;
     this.updateDebuggerText();
+  }
+
+  /** Continue a running action on its original tree, even if a command was queued while it was waiting. */
+  private getTreeForStep(): BehaviourTree {
+    if (this.activeTree?.isRunning()) return this.activeTree;
+    const isStationary = this.pawnAiDefinition.type === AiType.Stationary;
+    if (this.blackboard.getCurrentOrder() || this.blackboard.anyOrderInQueue()) {
+      const mdsl = isStationary ? StationaryPawnAiControllerMdsl : PlayerPawnAiControllerMdsl;
+      return (this.orderTree ??= new BehaviourTree(mdsl, this.agent, this.options));
+    }
+    const mdsl = isStationary ? StationaryPawnIdleMdsl : PlayerPawnIdleMdsl;
+    return (this.idleTree ??= new BehaviourTree(mdsl, this.agent, this.options));
   }
 
   private updateDebuggerText() {

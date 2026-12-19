@@ -14,11 +14,15 @@ import {
   ProbableWafflePlayerType
 } from "../../game-instance/probable-waffle/player";
 import { type ProbableWaffleSpectatorData } from "../../game-instance/probable-waffle/spectator";
-import { ProbableWaffleGameMode, type ProbableWaffleGameModeData } from "../../game-instance/probable-waffle/game-mode";
+import {
+  ProbableWaffleGameMode,
+  type ProbableWaffleGameModeData,
+  resolveProbableWaffleTerrainVisibility
+} from "../../game-instance/probable-waffle/game-mode";
+import { isScenarioPresentationPolicy } from "../../game-instance/probable-waffle/scenario-presentation-policy";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { GameSetupHelpers } from "../../probable-waffle/game-setup.helpers";
 import type { ActorDefinition } from "../../game-instance/probable-waffle/game-state";
-import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 
 export class ProbableWaffleListeners {
   private static readonly debug = false;
@@ -66,6 +70,11 @@ export class ProbableWaffleListeners {
       case "map":
         gameInstance.gameMode!.data.map = payload.data.map;
         break;
+      case "terrainVisibility":
+        gameInstance.gameMode!.data.terrainVisibility = resolveProbableWaffleTerrainVisibility(
+          payload.data.terrainVisibility
+        );
+        break;
       case "tieConditions.maximumTimeLimitInMinutes":
         gameInstance.gameMode!.data.tieConditions.maximumTimeLimitInMinutes =
           payload.data.tieConditions!.maximumTimeLimitInMinutes;
@@ -79,6 +88,23 @@ export class ProbableWaffleListeners {
         break;
       case "difficultyModifiers.reducedIncome":
         gameInstance.gameMode!.data.difficultyModifiers.reducedIncome = payload.data.difficultyModifiers!.reducedIncome;
+        break;
+      case "scenarioPresentation":
+        if (!gameInstance.gameMode) throw new Error("Game mode empty");
+        if (
+          payload.data.scenarioPresentation !== undefined &&
+          !isScenarioPresentationPolicy(payload.data.scenarioPresentation)
+        ) {
+          throw new Error("Invalid scenarioPresentation policy");
+        }
+        gameInstance.gameMode.data.scenarioPresentation = payload.data.scenarioPresentation
+          ? {
+              resourceHud: {
+                visibleResources: [...payload.data.scenarioPresentation.resourceHud.visibleResources],
+                showHousing: payload.data.scenarioPresentation.resourceHud.showHousing
+              }
+            }
+          : undefined;
         break;
       default:
         throw new Error("Unknown communicator for gameModeDataChange: " + payload.property);
@@ -223,35 +249,6 @@ export class ProbableWaffleListeners {
           ProbableWaffleListeners.logDebugInfo("selection cleared for player", player.playerNumber);
           break;
 
-        case "command.issued.move" as ProbableWafflePlayerDataChangeEventProperty:
-          player = gameInstance.getPlayerByNumber(payload.data.playerNumber!);
-          if (!player) throw new Error("Player not found with number " + payload.data.playerNumber);
-          const tileVec3 = payload.data.data!["tileVec3"];
-          if (!isVector3Simple(tileVec3)) {
-            break;
-          }
-
-          // get selected actors and issue move command to them
-          const selectedActors = player.getSelection();
-          // find actors in game state by id
-          const actors = gameInstance.gameState!.data.actors.filter(
-            (a) => a.id?.id && selectedActors.includes(a.id.id)
-          );
-          actors.forEach((actor) => {
-            // todo handle storing to game state
-            ProbableWaffleListeners.logDebugInfo(
-              `move command issued for player ${player!.playerNumber} to actor ${actor.id} at x: ${tileVec3.x}, y: ${tileVec3.y}, z: ${tileVec3.z}`
-            );
-          });
-          break;
-
-        case "command.issued.actor" as ProbableWafflePlayerDataChangeEventProperty:
-          player = gameInstance.getPlayerByNumber(payload.data.playerNumber!);
-          if (!player) throw new Error("Player not found with number " + payload.data.playerNumber);
-          const objectIds = payload.data.data!["objectIds"];
-          // todo store commands to game state?
-          break;
-
         case "resource.added" as ProbableWafflePlayerDataChangeEventProperty:
           player = gameInstance.getPlayerByNumber(payload.data.playerNumber!);
           if (!player) throw new Error("Player not found with number " + payload.data.playerNumber);
@@ -279,16 +276,6 @@ export class ProbableWaffleListeners {
           if (player.playerState.data.housing.maxHousing < 0) player.playerState.data.housing.maxHousing = 0;
           if (player.playerState.data.housing.currentHousing > player.playerState.data.housing.maxHousing) {
             player.playerState.data.housing.currentHousing = player.playerState.data.housing.maxHousing;
-          }
-
-          function isVector3Simple(value: unknown): value is Vector3Simple {
-            if (typeof value !== "object" || value === null) {
-              return false;
-            }
-            const vector = value as Record<string, unknown>;
-            return (
-              typeof vector["x"] === "number" && typeof vector["y"] === "number" && typeof vector["z"] === "number"
-            );
           }
 
           ProbableWaffleListeners.logDebugInfo("housing removed for player", player.playerNumber);

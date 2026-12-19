@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { getGameObjectCurrentTile } from "../data/game-object-helper";
-import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { getSceneService } from "../world/services/scene-component-helpers";
 import { NavigationService } from "../world/services/navigation.service";
 import { getActorComponent } from "../data/actor-component";
@@ -73,18 +73,24 @@ export class DistanceHelper {
     const actor2Tile = getGameObjectCurrentTile(actor2);
     if (!actor2Tile) return null;
 
-    const horizontalDistance = Math.sqrt(
-      Math.pow(actor1Tile.x - actor2Tile.x, 2) + Math.pow(actor1Tile.y - actor2Tile.y, 2)
+    return DistanceHelper.getTileDistanceAtHeights(
+      actor1Tile,
+      actor2Tile,
+      DistanceHelper.getFlyingHeightInTiles(actor1),
+      DistanceHelper.getFlyingHeightInTiles(actor2)
     );
+  }
 
-    // Get flying heights for both actors
-    const actor1FlyingHeight = DistanceHelper.getFlyingHeightInTiles(actor1);
-    const actor2FlyingHeight = DistanceHelper.getFlyingHeightInTiles(actor2);
-    const verticalDistance = Math.abs(actor2FlyingHeight - actor1FlyingHeight);
-
-    // Calculate 3D distance
-    const distance3D = Math.sqrt(horizontalDistance * horizontalDistance + verticalDistance * verticalDistance);
-    return Math.floor(distance3D);
+  /** Uses sampled positions and flight heights with the same rounding as live actor vision. */
+  static getTileDistanceAtHeights(
+    from: Vector2Simple,
+    to: Vector2Simple,
+    fromHeight: number,
+    toHeight: number
+  ): number {
+    const horizontal = Math.sqrt((from.x - to.x) ** 2 + (from.y - to.y) ** 2);
+    const vertical = toHeight - fromHeight;
+    return Math.floor(Math.sqrt(horizontal * horizontal + vertical * vertical));
   }
 
   static getTileDistanceBetweenGameObjectAndTile(actor: GameObject, tile: Vector3Simple): number | null {

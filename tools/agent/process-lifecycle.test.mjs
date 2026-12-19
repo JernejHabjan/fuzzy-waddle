@@ -6,7 +6,7 @@ import test from "node:test";
 import { manageProcess } from "./process-lifecycle.mjs";
 
 const definition = {
-  adapterId: "skirmish-ai",
+  adapterId: "portal",
   id: "portal-runtime",
   executable: "node",
   arguments: ["server.mjs"],
@@ -96,7 +96,7 @@ test("rejects definitions outside the adapter-owned local process boundary", asy
 test("clears corrupt ownership state before starting a replacement", async (t) => {
   const root = await fixture(t);
   await mkdir(resolve(root, "tmp/agent-processes"), { recursive: true });
-  await writeFile(resolve(root, "tmp/agent-processes/skirmish-ai-portal-runtime.json"), "not-json");
+  await writeFile(resolve(root, "tmp/agent-processes/portal-portal-runtime.json"), "not-json");
   const started = await manageProcess(root, definition, "start", {
     spawn: () => ({ pid: 42, unref() {} }),
     isLive: (pid) => pid === 42,

@@ -1,0 +1,104 @@
+import { addMarketFlag, decodeMarketSave, newMarketSave } from "./market-save";
+import { marketStory, recordClear } from "./market-story";
+import type { MarketDialogue, MarketStoryContext } from "./market-story-types";
+import { marketRooms } from "./market-world";
+
+function harness(initial = newMarketSave()) {
+  let dialogue: MarketDialogue | undefined;
+  const ctx: MarketStoryContext = {
+    save: initial,
+    say: (speaker, pages, options) => {
+      dialogue = { speaker, pages, options };
+    },
+    changed: jest.fn(),
+    restock: jest.fn(),
+    snack: jest.fn(),
+    refreshEncounter: jest.fn(),
+    enterWell: jest.fn(),
+    practice: jest.fn()
+  };
+  return {
+    ctx,
+    use: (spot: string) => marketStory[spot]?.(ctx),
+    choose: (label: string) => {
+      const option = dialogue?.options?.find((item) => item.label === label);
+      if (!option) throw new Error(`Choice "${label}" unavailable in "${dialogue?.speaker}".`);
+      option.run();
+    }
+  };
+}
+
+describe("Market story", () => {
+  it.each(["fed", "barrels"] as const)("returns the bakery after resolving Till via %s", (resolution) => {
+    const first = harness();
+    first.use("bea");
+    first.choose("Take the loaf");
+    first.use("well");
+    first.choose("Read the receipt");
+    first.use("bare-patch");
+    first.use("flour-slime");
+    expect(first.ctx.save.chapter).toBe("pantry");
+    if (resolution === "fed") {
+      first.use("sample");
+      first.use("till");
+      first.choose("Feed Till");
+    } else {
+      first.use("till");
+      first.choose("Offer a sturdier snack");
+      recordClear(first.ctx.save, "checkout", { type: "clear", x: 0, y: 0 });
+    }
+    const beforeHandIn = decodeMarketSave(JSON.parse(JSON.stringify(first.ctx.save)));
+    if (!beforeHandIn) throw new Error("Missing checkpoint");
+    const resumed = harness(beforeHandIn);
+    resumed.use("receipt");
+    resumed.use("bea");
+    resumed.choose("Return the receipt");
+    const finished = decodeMarketSave(JSON.parse(JSON.stringify(resumed.ctx.save)));
+    expect(finished).toMatchObject({ chapter: "library", choices: { till: resolution, charm: "swing" } });
+    expect(
+      marketRooms.village.spots.find((spot) => spot.id === "east-gate")?.door?.locked?.(resumed.ctx.save)
+    ).toBeUndefined();
+    expect(resumed.ctx.save.doors.filter((door) => door === "receipt-taken")).toHaveLength(1);
+  });
+
+  it("opens the registry from the quiet stacks and opens both routes through the Common", () => {
+    const game = harness();
+    game.ctx.save.chapter = "library";
+    const side = marketRooms.stacks.spots.find((spot) => spot.id === "stacks-registry");
+    expect(side?.door?.locked?.(game.ctx.save)).toContain("bookmark");
+    game.use("bookmark");
+    expect(side?.door?.locked?.(game.ctx.save)).toBeUndefined();
+    game.use("statue-0");
+    for (let turn = 0; turn < 3; turn++) game.use("statue-1");
+    game.use("registry-book");
+    game.choose("Take the poster and address");
+    game.choose("Invite Dot upstairs");
+    expect(game.ctx.save.chapter).toBe("dispatch");
+    expect(game.ctx.save.flags).toEqual(expect.arrayContaining(["bookmark", "poster", "gate-open", "dot-invited"]));
+    game.use("well");
+    game.choose("Descend");
+    expect(game.ctx.enterWell).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["Mushroom Common", "festival-up", "common", "One loaf at a time", false],
+    ["Underground guest tables", "festival-down", "guest-tables", "Teach the shops to walk home", true]
+  ] as const)("brings back the parcel counter and records the ending at %s", (venue, event, saved, choice, stall) => {
+    const game = harness();
+    game.ctx.save.chapter = "dispatch";
+    addMarketFlag(game.ctx.save, "poster");
+    recordClear(game.ctx.save, "dispatch", { type: "clear", x: 0, y: 0 });
+    game.use("wick");
+    game.choose(choice);
+    game.use("bram-rest");
+    game.choose(venue);
+    game.use(event);
+    game.use(event);
+    expect(game.ctx.save.choices.venue).toBe(saved);
+    expect(game.ctx.save.flags).toEqual(
+      expect.arrayContaining(["dispatch-cleared", "parcels", "festival-first-delivery"])
+    );
+    expect(game.ctx.save.flags.includes("festival-stall")).toBe(stall);
+    expect(game.ctx.save.flags.filter((value) => value === "festival-first-delivery")).toHaveLength(1);
+  });
+});

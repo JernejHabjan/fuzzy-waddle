@@ -10,6 +10,7 @@ import { HealthComponent } from "../../../entity/components/combat/components/he
 import { ContainableComponent } from "../../../entity/components/building/containable-component";
 import { ContainerComponent } from "../../../entity/components/building/container-component";
 import { BuilderComponent } from "../../../entity/components/construction/builder-component";
+import { MoatComponent } from "../../../entity/components/building/moat-component";
 import { OrderData } from "../../../ai/OrderData";
 import { AnimationActorComponent } from "../../../entity/components/animation/animation-actor-component";
 import { TendableComponent } from "../../../entity/components/tendable/tendable-component";
@@ -19,6 +20,10 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { classifyPlayerPawnOrderTerminalOutcome } from "./player-pawn-order-terminal-outcome";
 import { GathererComponent } from "../../../entity/components/resource/gatherer-component";
+import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { TunnelHoleComponent } from "../../../entity/components/building/tunnel-hole-component";
+import { TunnelTransitGroupComponent } from "../../../entity/components/building/tunnel-transit-group-component";
+import { TunnelNetworkService } from "../../../world/services/tunnel-network.service";
 
 /** Owns native queue selection, stop cleanup and terminal reporting. No state is copied from the shared blackboard.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -35,9 +40,42 @@ export class PawnAgentOrders {
     return this.blackboard.anyOrderInQueue();
   }
 
+  HasCurrentOrder() {
+    return !!this.blackboard.getCurrentOrder();
+  }
+
   AssignNextOrderFromQueue() {
+    const containerOwner = getActorComponent(this.gameObject, ContainableComponent)?.getContainerOwner?.();
+    // Pause queued order execution while the unit is moving underground in a TunnelTransitGroup.
+    if (containerOwner && getActorComponent(containerOwner, TunnelTransitGroupComponent)) {
+      return State.FAILED;
+    }
+
     const playerOrder = this.blackboard.peekNextPlayerOrder();
     if (!playerOrder) return State.FAILED;
+
+    // If garrisoned in a tunnel hole and the next queued order targets another allied tunnel hole,
+    // transfer the unit into underground transit instead of running land-boarding logic.
+    if (
+      containerOwner &&
+      getActorComponent(containerOwner, TunnelHoleComponent) &&
+      playerOrder.orderType === OrderType.EnterContainer &&
+      playerOrder.data.targetGameObject &&
+      playerOrder.data.targetGameObject !== containerOwner &&
+      getActorComponent(playerOrder.data.targetGameObject, TunnelHoleComponent)
+    ) {
+      this.blackboard.pullNextPlayerOrder();
+      const dispatched = getSceneService(this.gameObject.scene, TunnelNetworkService)?.dispatchUnitsFromHole(
+        containerOwner,
+        playerOrder.data.targetGameObject,
+        [this.gameObject]
+      );
+      if (!dispatched) {
+        this.blackboard.resetAll();
+      }
+      return State.FAILED;
+    }
+
     this.blackboard.setCurrentOrder(playerOrder);
     // Cancel any pending boarding request when starting a non-boarding order
     if (playerOrder.orderType !== OrderType.EnterContainer) {
@@ -72,8 +110,11 @@ export class PawnAgentOrders {
           getActorComponent(target, ContainerComponent)?.cancelBoardingRequest(this.gameObject);
         }
       }
-      // Unassign from any farm being tended
-      const tendableTarget = currentOrder.data.targetGameObject;
+      // The order points at the drain during delivery, but may still own a tender slot at the field.
+      const gatherSourceId = currentOrder.data.gatherResume?.sourceId;
+      const tendableTarget = gatherSourceId
+        ? getSceneService(this.gameObject.scene, ActorIndexSystem)?.getActorById(gatherSourceId)
+        : currentOrder.data.targetGameObject;
       if (tendableTarget) {
         getActorComponent(tendableTarget, TendableComponent)?.unassignTender(this.gameObject);
       }
@@ -97,6 +138,13 @@ export class PawnAgentOrders {
           const builderComponent2 = getActorComponent(this.gameObject, BuilderComponent);
           if (builderComponent2) {
             builderComponent2.leaveRepairSite();
+          }
+          break;
+        }
+        case OrderType.RefillMoat: {
+          const moatTarget = currentOrder.data.targetGameObject;
+          if (moatTarget) {
+            getActorComponent(moatTarget, MoatComponent)?.unassignRefiller(this.gameObject);
           }
           break;
         }

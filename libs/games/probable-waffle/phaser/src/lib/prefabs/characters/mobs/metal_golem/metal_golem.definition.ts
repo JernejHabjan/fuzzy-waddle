@@ -5,6 +5,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { metalGolemAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const metalGolemDefinition = {
   components: {
@@ -32,8 +33,8 @@ export const metalGolemDefinition = {
       description:
         "A heavily armored construct forged from enchanted metal, combining unmatched resilience with devastating physical strength.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_golems",
+        frame: "Golem3/Idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
@@ -65,11 +66,7 @@ export const metalGolemDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_METAL_GOLEM_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: metalGolemAudio
   },
   systems: {
     movement: { enabled: true },

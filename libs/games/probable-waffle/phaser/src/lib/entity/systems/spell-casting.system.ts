@@ -7,7 +7,6 @@ import {
   type GameCommandOutcome,
   type PendingSpellImpactData,
   ProbableWaffleGameCommandTypes,
-  SpellTargetType,
   type StatusEffectData,
   StatusEffectType
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -21,11 +20,12 @@ import { ActorTranslateComponent } from "../components/movement/actor-translate-
 import { AnimationActorComponent } from "../components/animation/animation-actor-component";
 import {
   getGameObjectBounds,
+  getGameObjectCurrentTile,
   getGameObjectLogicalTransform,
   isWaterUnit,
   onObjectReady
 } from "../../data/game-object-helper";
-import { getSceneService } from "../../world/services/scene-component-helpers";
+import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { AudioService } from "../../world/services/audio.service";
 import { AoeZoneManager } from "./aoe-zone-manager";
 import { NavigationService } from "../../world/services/navigation.service";
@@ -36,14 +36,35 @@ import { DepthHelper } from "../../world/services/depth.helper";
 import { IsoHelper } from "../../world/tilemap/iso-helper";
 import Phaser from "phaser";
 import { PhaserProjectileFactory } from "../../combat/phaser-projectile-factory";
+import type { PhaserProjectileGameObject } from "../../combat/phaser-projectile-game-object";
+import { FogOfWarComponent } from "../../world/tilemap/fog-of-war.component";
+import type { SoundDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-definition";
+import { EffectsAnims } from "../../animations/effects";
 import type { Subscription } from "rxjs";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
+import { isActorUntargetableByEnemy } from "../components/building/trap-visibility.helper";
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../world/services/simulation-tick.service";
 import { SummonExpiryService } from "./summon-expiry.service";
 import { getPlayerRelation } from "../../data/player-relation";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { FlyingComponent } from "../components/movement/flying-component";
+import { TilemapComponent } from "../../world/tilemap/tilemap.component";
+import { createSpellLine } from "./spell-line";
+import { createSpellCone } from "./spell-cone";
+import {
+  playConeWave,
+  playFrostNovaBurst,
+  playHealBurst,
+  playIsometricShockwave,
+  playLivingBranchesLine,
+  playSnowstormBlizzard,
+  playStompShockwave
+} from "./spell-vfx";
+import { playTeleportDeparture, relocateSpellCaster, resolveTeleportLanding } from "./spell-teleport";
+import type { SpellTargetFilter } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-targeting";
+import { OrderType } from "../../ai/order-type";
+import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
 
 export class SpellCastingSystem {
   private spellComponent?: SpellComponent;
@@ -51,10 +72,12 @@ export class SpellCastingSystem {
   private animationActorComponent?: AnimationActorComponent;
   private ownerComponent?: OwnerComponent;
   private audioService?: AudioService;
+  private fogOfWarComponent?: FogOfWarComponent;
   private aoeZoneManager?: AoeZoneManager;
   private navigationService?: NavigationService;
-  private projectileSprite?: Phaser.GameObjects.Image;
+  private projectileSprite?: PhaserProjectileGameObject;
   private projectileTween?: Phaser.Tweens.Tween;
+  private projectileRotationTween?: Phaser.Tweens.Tween;
   private commandSubscription?: Subscription;
   private impactTickSubscription?: Subscription;
 
@@ -70,6 +93,7 @@ export class SpellCastingSystem {
     this.animationActorComponent = getActorComponent(this.gameObject, AnimationActorComponent);
     this.ownerComponent = getActorComponent(this.gameObject, OwnerComponent);
     this.audioService = getSceneService(this.gameObject.scene, AudioService);
+    this.fogOfWarComponent = getSceneComponent(this.gameObject.scene, FogOfWarComponent);
     this.aoeZoneManager = getSceneService(this.gameObject.scene, AoeZoneManager);
     this.navigationService = getSceneService(this.gameObject.scene, NavigationService);
     const commandBus = getSceneService(this.gameObject.scene, CommandBusService);
@@ -122,28 +146,126 @@ export class SpellCastingSystem {
     return true;
   }
 
-  isInRange(spellType: SpellType, targetTileXYZ: Vector3Simple): boolean {
-    const spellData = spellDefinitions[spellType];
-    if (!spellData) return false;
-
-    const casterTransform = getGameObjectLogicalTransform(this.gameObject);
-    if (!casterTransform) return false;
-
-    const distance = DistanceHelper.getTileDistanceBetweenGameObjectAndTile(this.gameObject, targetTileXYZ);
-    return distance !== null && distance <= spellData.range;
+  private isInRange(spellData: SpellData, targetTile: Vector3Simple): boolean {
+    const { targeting } = spellData;
+    if (targeting.mode === "self") return true;
+    if (targeting.mode === "line" || targeting.mode === "cone" || targeting.mode === "teleport") {
+      const origin = getGameObjectCurrentTile(this.gameObject);
+      const range = targeting.mode === "teleport" ? targeting.range : targeting.length;
+      return !!origin && Math.hypot(targetTile.x - origin.x, targetTile.y - origin.y) <= range;
+    }
+    const distance = DistanceHelper.getTileDistanceBetweenGameObjectAndTile(this.gameObject, targetTile);
+    return distance !== null && distance <= targeting.range;
   }
 
-  castSpell(spellType: SpellType, targetTileXYZ: Vector3Simple, command?: CastSpellCommand): boolean {
-    if (!this.canCastSpell(spellType)) {
-      return false;
-    }
-
+  /** Shared by cursor, autocast and command application. The command rechecks live state. */
+  isValidTarget(spellType: SpellType, tile: Vector3Simple, targetObjectId?: string): boolean {
     const spellData = spellDefinitions[spellType];
     if (!spellData) return false;
+    const { targeting } = spellData;
+    if (targeting.mode === "self") {
+      return (
+        !!getGameObjectCurrentTile(this.gameObject) &&
+        (!targetObjectId || targetObjectId === getActorComponent(this.gameObject, IdComponent)?.id)
+      );
+    }
 
-    // Check range
-    if (!this.isInRange(spellType, targetTileXYZ)) {
+    if (!Number.isInteger(tile.x) || !Number.isInteger(tile.y) || !Number.isFinite(tile.z)) return false;
+    if (!this.navigationService?.getTileWorldCenter(tile) || !this.isInRange(spellData, tile)) return false;
+    if (targeting.mode === "unit") {
+      const index = getSceneService(this.gameObject.scene, ActorIndexSystem);
+      const target = targetObjectId ? index?.getActorById(targetObjectId) : undefined;
+      return (
+        !!target && !!index?.getActorsAtTile(tile).includes(target) && this.canAffectActor(target, targeting.filter)
+      );
+    }
+    if (targetObjectId !== undefined) return false;
+    if (targeting.mode === "line") {
+      const originTile = getGameObjectCurrentTile(this.gameObject);
+      return (
+        !!originTile && (originTile.x !== tile.x || originTile.y !== tile.y) && !!this.getLinePreview(spellType, tile)
+      );
+    }
+    if (targeting.mode === "cone") {
+      const originTile = getGameObjectCurrentTile(this.gameObject);
+      return (
+        !!originTile && (originTile.x !== tile.x || originTile.y !== tile.y) && !!this.getConePreview(spellType, tile)
+      );
+    }
+    return targeting.mode !== "teleport" || !!resolveTeleportLanding(this.gameObject, tile);
+  }
+
+  /** Checks whether an actor can receive the spell's effects before autocast aims at its tile. */
+  canAffectTarget(spellType: SpellType, actor: Phaser.GameObjects.GameObject): boolean {
+    const targeting = spellDefinitions[spellType]?.targeting;
+    if (targeting?.mode === "self") {
+      return targeting.filter ? this.canAffectActor(actor, targeting.filter) : actor === this.gameObject;
+    }
+    return !!(targeting && "filter" in targeting && targeting.filter && this.canAffectActor(actor, targeting.filter));
+  }
+
+  /** Keeps the origin, width and reach identical between the reticle and damage resolution. */
+  getLinePreview(spellType: SpellType, tile: Vector2Simple) {
+    const targeting = spellDefinitions[spellType]?.targeting;
+    if (targeting?.mode !== "line") return undefined;
+    const origin = getGameObjectLogicalTransform(this.gameObject);
+    const aim = this.navigationService?.getTileWorldCenter(tile);
+    const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+    if (!origin || !aim || !tilemap) return undefined;
+    return createSpellLine(origin, aim, targeting.length, targeting.width, tilemap.tileWidth, tilemap.tileHeight);
+  }
+
+  /** Keeps the origin, angle and reach identical between the reticle and cone resolution. */
+  getConePreview(spellType: SpellType, tile: Vector2Simple) {
+    const targeting = spellDefinitions[spellType]?.targeting;
+    if (targeting?.mode !== "cone") return undefined;
+    const origin = getGameObjectLogicalTransform(this.gameObject);
+    const aim = this.navigationService?.getTileWorldCenter(tile);
+    const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+    if (!origin || !aim || !tilemap) return undefined;
+    return createSpellCone(
+      origin,
+      aim,
+      targeting.length,
+      targeting.angleDegrees,
+      tilemap.tileWidth,
+      tilemap.tileHeight
+    );
+  }
+
+  private castSpell(spellType: SpellType, targetTile: Vector3Simple, command: CastSpellCommand): boolean {
+    if (!this.canCastSpell(spellType) || !this.isValidTarget(spellType, targetTile, command.targetObjectId))
       return false;
+    const spellData = spellDefinitions[spellType];
+    const { targeting } = spellData;
+    const casterTile = targeting.mode === "self" ? getGameObjectCurrentTile(this.gameObject) : undefined;
+    const targetTileXYZ = casterTile ? { ...casterTile, z: 0 } : targetTile;
+
+    if (targeting.mode === "teleport") {
+      const landing = resolveTeleportLanding(this.gameObject, targetTileXYZ);
+      if (!landing) return false;
+      const departure = getGameObjectLogicalTransform(this.gameObject);
+      const departureTile = getGameObjectCurrentTile(this.gameObject);
+      this.actorTranslateComponent?.turnTowardsPosition(landing);
+      playTeleportDeparture(this.gameObject, spellData.castAnimation);
+      if (departure && departureTile && this.isTileVisible(departureTile)) {
+        playIsometricShockwave(this.gameObject.scene, departure, 0.9, 0x77ccff, { durationMs: 280 });
+      }
+      this.playCastSound(spellData.sounds?.cast);
+      if (!relocateSpellCaster(this.gameObject, landing)) return false;
+      if (this.isTileVisible(targetTileXYZ)) {
+        playIsometricShockwave(this.gameObject.scene, landing, 1.0, 0xaa88ff, { durationMs: 320 });
+      }
+      if (targeting.arrivalAnimation) {
+        this.animationActorComponent?.playCustomAnimation(targeting.arrivalAnimation, {
+          forceRestart: true,
+          repeat: 0,
+          returnToIdle: true
+        });
+      }
+      this.playImpactSound(spellData.sounds?.impact, targetTileXYZ, landing);
+      this.spellComponent?.startCooldown(spellType);
+      return true;
     }
 
     // Turn towards target
@@ -152,17 +274,24 @@ export class SpellCastingSystem {
       this.actorTranslateComponent.turnTowardsPosition(worldXY);
     }
 
-    // Play cast animation
+    // Play cast animation (fall back to the actor's attack animation for non-caster units like warriors/workers)
     if (this.animationActorComponent && spellData.castAnimation) {
-      this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
-        forceRestart: true
-      });
+      if (this.animationActorComponent.hasAnimation(spellData.castAnimation)) {
+        this.animationActorComponent.playCustomAnimation(spellData.castAnimation, {
+          forceRestart: true,
+          repeat: 0,
+          returnToIdle: true
+        });
+      } else {
+        this.animationActorComponent.playOrderAnimation(OrderType.Attack, {
+          forceRestart: true,
+          repeat: 0,
+          returnToIdle: true
+        });
+      }
     }
 
-    // Play cast sound
-    if (this.audioService && spellData.sounds?.cast) {
-      // TODO #647: Play cast sound
-    }
+    this.playCastSound(spellData.sounds?.cast);
 
     const effectId = command?.execution?.effectId ?? command?.execution?.commandId ?? `spell:${spellType}`;
     // Projectile gameplay is scheduled on simulation ticks; the tween is presentation only.
@@ -191,6 +320,7 @@ export class SpellCastingSystem {
     } else {
       // Instant cast - apply effects immediately
       if (!this.applySpellEffects(spellData, targetTileXYZ, command)) return false;
+      if (worldXY) this.playImpactSound(spellData.sounds?.impact, targetTileXYZ, worldXY);
     }
 
     // Start cooldown
@@ -210,10 +340,6 @@ export class SpellCastingSystem {
     }
     if (!this.spellComponent.canCastSpell(spellType)) {
       commandBus.reportOutcome(command, "rejected", "cooldown_active", [actorId]);
-      return;
-    }
-    if (!this.isValidCommandTarget(command, actorId, spellDefinitions[spellType])) {
-      commandBus.reportOutcome(command, "rejected", "invalid_target", [actorId]);
       return;
     }
     if (!this.castSpell(spellType, command.tileVec3, command)) {
@@ -281,6 +407,7 @@ export class SpellCastingSystem {
 
     if (!projectileSprite) return null;
 
+    this.stopProjectile();
     this.projectileSprite = projectileSprite;
     this.gameObject.scene.add.existing(projectileSprite);
     projectileSprite.setOrigin(0.5, 0.5);
@@ -293,6 +420,7 @@ export class SpellCastingSystem {
       // Projectile falls from above target
       const spawnOffsetY = spawnBehavior.spawnOffsetY ?? -200; // Default 200 pixels above
       projectileSprite.setPosition(targetWorld.x, targetWorld.y + spawnOffsetY);
+      projectileSprite.setDepth(targetWorld.y + 1);
 
       // Set rotation to point downward
       if (!projectile.orientation.randomizeOrientation) {
@@ -341,6 +469,15 @@ export class SpellCastingSystem {
           this.stopProjectile();
         }
       });
+
+      if (projectile.orientation.randomizeOrientation && projectile.orientation.rotationSpeed) {
+        this.projectileRotationTween = this.gameObject.scene.tweens.add({
+          targets: projectileSprite,
+          angle: 360,
+          duration: projectile.orientation.rotationSpeed,
+          repeat: -1
+        });
+      }
       return duration;
     }
   }
@@ -352,18 +489,154 @@ export class SpellCastingSystem {
     targetObjectId?: string
   ): boolean {
     if (!Number.isFinite(targetWorldPosition.x) || !Number.isFinite(targetWorldPosition.y)) return false;
-    // Play impact animation
-    if (spellData.projectile?.impactAnimation) {
-      // TODO #648: Create impact animation at target position
-    }
+    this.playImpactEffect(spellData, targetTilePosition, targetWorldPosition);
 
     // Play impact sound
-    if (this.audioService && spellData.sounds?.impact) {
-      // TODO #649: Play impact sound
-    }
+    this.playImpactSound(spellData.sounds?.impact, targetTilePosition, targetWorldPosition);
 
     // Apply spell effects
     return this.applySpellEffects(spellData, targetTilePosition, undefined, targetObjectId);
+  }
+
+  /**
+   * Plays cosmetic impact feedback from the projectile's resolved position when
+   * that tile is currently visible to the local player.
+   */
+  private playImpactSound(
+    impactSound: SoundDefinition | undefined,
+    targetTilePosition: Vector2Simple,
+    targetWorldPosition: Vector2Simple
+  ): void {
+    if (!impactSound || !this.audioService) return;
+    if (!this.isTileVisible(targetTilePosition)) return;
+    // Tick-based impacts can resolve after the presentation projectile has been destroyed.
+    const source = this.gameObject.scene.add.zone(targetWorldPosition.x, targetWorldPosition.y, 1, 1);
+    const playback = this.audioService.playSpatialAudioSprite(
+      source,
+      impactSound.key,
+      impactSound.spriteName,
+      undefined,
+      {
+        onComplete: () => source.destroy()
+      }
+    );
+    if (!playback) source.destroy();
+  }
+
+  /** Plays configured cast feedback only while the caster remains visible to the local player. */
+  private playCastSound(castSound: SoundDefinition | undefined): void {
+    const casterTilePosition = getGameObjectCurrentTile(this.gameObject);
+    if (!castSound || !this.audioService || !casterTilePosition || !this.isTileVisible(casterTilePosition)) return;
+
+    this.audioService.playSpatialAudioSprite(this.gameObject, castSound.key, castSound.spriteName);
+  }
+
+  /** Creates cosmetic impact VFX at a visible resolved position without affecting spell resolution. */
+  private playImpactEffect(
+    spellData: SpellData,
+    targetTilePosition: Vector2Simple,
+    targetWorldPosition: Vector2Simple
+  ): void {
+    if (!this.isTileVisible(targetTilePosition)) return;
+
+    if (spellData.type === SpellType.Snowstorm && spellData.targeting.mode === "circle") {
+      playSnowstormBlizzard(this.gameObject.scene, targetWorldPosition, spellData.targeting.radius);
+      return;
+    }
+    if (spellData.type === SpellType.FrostNova && spellData.targeting.mode === "circle") {
+      playFrostNovaBurst(this.gameObject.scene, targetWorldPosition, spellData.targeting.radius);
+      return;
+    }
+
+    const impactAnimation = spellData.projectile?.impactAnimation;
+    if (impactAnimation) {
+      const animation = impactAnimation.anims[Math.floor(Math.random() * impactAnimation.anims.length)];
+      if (animation) {
+        const impactSprite = EffectsAnims.createAndPlayEffectAnimation(
+          this.gameObject.scene,
+          animation,
+          targetWorldPosition.x,
+          targetWorldPosition.y
+        );
+        // Impacts resolve independently of the presentation projectile's lifetime.
+        impactSprite.setDepth(targetWorldPosition.y + 1);
+        if (impactAnimation.tint !== undefined) impactSprite.setTint(impactAnimation.tint);
+      }
+    }
+
+    if (spellData.type === SpellType.Surstromming && spellData.targeting.mode === "circle") {
+      playIsometricShockwave(
+        this.gameObject.scene,
+        targetWorldPosition,
+        spellData.targeting.radius,
+        spellData.tintColor ?? 0x66cc33,
+        { durationMs: 360 }
+      );
+    }
+  }
+
+  /** Plays cosmetic VFX for instant (non-projectile) spells. */
+  private playInstantSpellVfx(
+    spellData: SpellData,
+    targetPosition: Vector2Simple,
+    affectedActors: Phaser.GameObjects.GameObject[]
+  ): void {
+    const casterTile = getGameObjectCurrentTile(this.gameObject);
+    const visibleAtTarget = this.isTileVisible(targetPosition);
+    const visibleAtCaster = !!casterTile && this.isTileVisible(casterTile);
+    if (!visibleAtTarget && !visibleAtCaster) return;
+
+    if (spellData.type === SpellType.WendigoBranches && spellData.targeting.mode === "line") {
+      const origin = getGameObjectLogicalTransform(this.gameObject);
+      const aim = this.navigationService?.getTileWorldCenter(targetPosition);
+      const tilemap = getSceneComponent(this.gameObject.scene, TilemapComponent)?.tilemap;
+      if (origin && aim && tilemap) {
+        playLivingBranchesLine(
+          this.gameObject.scene,
+          origin,
+          aim,
+          spellData.targeting.length,
+          tilemap.tileWidth,
+          tilemap.tileHeight
+        );
+      }
+      return;
+    }
+
+    if (spellData.type === SpellType.WendigoStomp && spellData.targeting.mode === "self") {
+      const origin = getGameObjectLogicalTransform(this.gameObject);
+      if (origin && visibleAtCaster) {
+        playStompShockwave(this.gameObject.scene, origin, spellData.targeting.radius ?? 3);
+      }
+      return;
+    }
+
+    if (spellData.targeting.mode === "cone") {
+      const cone = this.getConePreview(spellData.type, targetPosition);
+      if (cone) {
+        const pulses = spellData.type === SpellType.BansheeScream ? 3 : 2;
+        playConeWave(this.gameObject.scene, cone, spellData.tintColor ?? 0x8877ff, pulses);
+      }
+      return;
+    }
+
+    if (spellData.type === SpellType.HealingLight) {
+      for (const target of affectedActors) {
+        const pos = getGameObjectLogicalTransform(target);
+        if (pos) playHealBurst(this.gameObject.scene, pos, spellData.tintColor ?? 0x44ff99);
+      }
+      return;
+    }
+
+    if (spellData.type === SpellType.HealingTotem && visibleAtTarget) {
+      const pos = this.navigationService?.getTileWorldCenter(targetPosition);
+      if (pos) playIsometricShockwave(this.gameObject.scene, pos, 1.4, spellData.tintColor ?? 0x00ff88);
+    }
+  }
+
+  /** Treats fog absence, explored tiles, and unexplored tiles as non-visible cosmetic locations. */
+  private isTileVisible(tilePosition: Vector2Simple): boolean {
+    return this.fogOfWarComponent?.getTileVisibility(tilePosition.x, tilePosition.y) === "visible";
   }
 
   private applySpellEffects(
@@ -372,6 +645,13 @@ export class SpellCastingSystem {
     command?: CastSpellCommand,
     targetObjectId?: string
   ): boolean {
+    if (spellData.type === SpellType.DigTunnel) {
+      return (
+        getSceneService(this.gameObject.scene, TunnelNetworkService)?.startBadgerDig(this.gameObject, targetPosition) ??
+        false
+      );
+    }
+
     // Handle persistent zone spells
     if (spellData.persistentZone) {
       return this.createPersistentZone(spellData, targetPosition);
@@ -379,87 +659,108 @@ export class SpellCastingSystem {
 
     // Handle spawn prefab spells
     if (spellData.spawnPrefab) {
-      return this.spawnPrefab(spellData, targetPosition, command);
+      const spawned = this.spawnPrefab(spellData, targetPosition, command);
+      if (spawned) this.playInstantSpellVfx(spellData, targetPosition, []);
+      return spawned;
     }
 
-    // Find actors in AOE
     const addressedTargetId = command?.targetObjectId ?? targetObjectId;
-    const affectedActors = this.findActorsInAoe(spellData, targetPosition, addressedTargetId);
-    if (addressedTargetId && affectedActors.length === 0) return false;
-
-    // Apply effects to each affected actor
-    for (const actor of affectedActors) {
-      this.applyEffectsToActor(spellData, actor);
+    const affectedActors = this.findAffectedActors(spellData, targetPosition, addressedTargetId);
+    if (spellData.targeting.mode === "unit" && affectedActors.length === 0) return false;
+    for (const actor of affectedActors) this.applyEffectsToActor(spellData, actor);
+    if (!spellData.projectile) {
+      this.playInstantSpellVfx(spellData, targetPosition, affectedActors);
     }
     return true;
   }
 
-  private findActorsInAoe(
+  private findAffectedActors(
     spellData: SpellData,
     targetPosition: Vector2Simple,
     targetObjectId?: string
   ): Phaser.GameObjects.GameObject[] {
-    const actors: Phaser.GameObjects.GameObject[] = [];
-    const casterPlayerId = this.ownerComponent?.getOwner();
-
-    if (targetObjectId) {
-      const target = getSceneService(this.gameObject.scene, ActorIndexSystem)?.getActorById(targetObjectId);
-      if (!target) return actors;
-      if (!this.isActorInSupportedDomain(target, spellData)) return actors;
-      const targetOwner = getActorComponent(target, OwnerComponent)?.getOwner();
-      const relation = getPlayerRelation(this.gameObject.scene, casterPlayerId, targetOwner);
-      const isSelf = target === this.gameObject;
-      const isAlly = relation === "self" || relation === "ally";
-      if (isSelf && !spellData.targetSelf) return actors;
-      if (isAlly && !isSelf && !spellData.targetAllies) return actors;
-      if (relation === "enemy" && !spellData.targetEnemies) return actors;
-      if (relation === "neutral") return actors;
-      return getActorComponent(target, HealthComponent)?.alive ? [target] : actors;
+    const { targeting } = spellData;
+    if (targeting.mode === "self") {
+      if (!targeting.radius || !targeting.filter) return [this.gameObject];
+      const originWorld =
+        getGameObjectLogicalTransform(this.gameObject) ?? this.navigationService?.getTileWorldCenter(targetPosition);
+      if (!originWorld) return [];
+      return this.findActorsInIsometricCircle(originWorld, targeting.radius, targeting.filter);
+    }
+    if (targeting.mode === "teleport" || !targeting.filter) return [];
+    const filter = targeting.filter;
+    if (targeting.mode === "unit") {
+      const index = getSceneService(this.gameObject.scene, ActorIndexSystem);
+      const target = targetObjectId ? index?.getActorById(targetObjectId) : undefined;
+      return target && this.canAffectActor(target, filter) ? [target] : [];
     }
 
-    // Convert AOE radius from tiles to world pixels (approximate)
-    const aoeRadiusPixels = spellData.aoeRadius * 64; // Approximate tile size
+    if (targeting.mode === "cone") {
+      const cone = this.getConePreview(spellData.type, targetPosition);
+      if (!cone) return [];
+      const actors = new Set<Phaser.GameObjects.GameObject>();
+      for (const actor of this.gameObject.scene.children.list) {
+        if (!this.canAffectActor(actor, filter)) continue;
+        const center = getGameObjectLogicalTransform(actor);
+        if (center && cone.contains(center)) actors.add(actor);
+      }
+      return [...actors];
+    }
 
-    // Convert target position to world position
     const targetWorld = this.navigationService?.getTileWorldCenter(targetPosition);
-    if (!targetWorld) return actors;
-
-    // Iterate through all game objects
-    for (const gameObject of this.gameObject.scene.children.list) {
-      const healthComponent = getActorComponent(gameObject, HealthComponent);
-      if (!healthComponent || !healthComponent.alive) continue;
-      if (!this.isActorInSupportedDomain(gameObject, spellData)) continue;
-
-      // Get actor position
-      const actorBounds = getGameObjectBounds(gameObject);
-      if (!actorBounds) continue;
-
-      // Check distance from target position
-      const distance = Phaser.Math.Distance.Between(
-        targetWorld.x,
-        targetWorld.y,
-        actorBounds.centerX,
-        actorBounds.centerY
-      );
-
-      if (distance > aoeRadiusPixels) continue;
-
-      // Check ally/enemy targeting
-      const actorOwner = getActorComponent(gameObject, OwnerComponent);
-      const actorPlayerId = actorOwner?.getOwner();
-      const relation = getPlayerRelation(this.gameObject.scene, casterPlayerId, actorPlayerId);
-      const isAlly = relation === "self" || relation === "ally";
-      const isSelf = gameObject === this.gameObject;
-
-      if (isSelf && !spellData.targetSelf) continue;
-      if (isAlly && !isSelf && !spellData.targetAllies) continue;
-      if (relation === "enemy" && !spellData.targetEnemies) continue;
-      if (relation === "neutral") continue;
-
-      actors.push(gameObject);
+    if (!targetWorld) return [];
+    const line = targeting.mode === "line" ? this.getLinePreview(spellData.type, targetPosition) : undefined;
+    if (targeting.mode === "line" && !line) return [];
+    if (line) {
+      const actors = new Set<Phaser.GameObjects.GameObject>();
+      for (const actor of this.gameObject.scene.children.list) {
+        if (!this.canAffectActor(actor, filter)) continue;
+        const center = getGameObjectLogicalTransform(actor);
+        if (center && line.contains(center)) actors.add(actor);
+      }
+      return [...actors];
     }
 
-    return actors;
+    if (targeting.mode === "circle") {
+      // Snowstorm exposure is membership in the impact area. Terrain and cover do not shield it.
+      return this.findActorsInIsometricCircle(targetWorld, targeting.radius, filter);
+    }
+
+    return [];
+  }
+
+  private findActorsInIsometricCircle(
+    centerWorld: Vector2Simple,
+    radiusTiles: number,
+    filter: SpellTargetFilter
+  ): Phaser.GameObjects.GameObject[] {
+    const radiusX = radiusTiles * TilemapComponent.tileWidth;
+    const actors = new Set<Phaser.GameObjects.GameObject>();
+    for (const actor of this.gameObject.scene.children.list) {
+      if (!this.canAffectActor(actor, filter)) continue;
+      const bounds = getGameObjectBounds(actor);
+      if (!bounds) continue;
+      const dx = bounds.centerX - centerWorld.x;
+      const dy = (bounds.centerY - centerWorld.y) / 0.5;
+      if (Math.hypot(dx, dy) <= radiusX) {
+        actors.add(actor);
+      }
+    }
+    return [...actors];
+  }
+
+  private canAffectActor(actor: Phaser.GameObjects.GameObject, filter: SpellTargetFilter): boolean {
+    const casterOwner = this.ownerComponent?.getOwner();
+    if (actor.active === false || !getActorComponent(actor, HealthComponent)?.alive) return false;
+    if (isActorUntargetableByEnemy(actor, casterOwner) || !this.isActorInSupportedDomain(actor, filter)) return false;
+    if (actor === this.gameObject) return filter.self;
+    const relation = getPlayerRelation(
+      this.gameObject.scene,
+      casterOwner,
+      getActorComponent(actor, OwnerComponent)?.getOwner()
+    );
+    if (relation === "enemy") return filter.enemies;
+    return (relation === "self" || relation === "ally") && filter.allies;
   }
 
   private applyEffectsToActor(spellData: SpellData, target: Phaser.GameObjects.GameObject): void {
@@ -533,36 +834,10 @@ export class SpellCastingSystem {
     }
   }
 
-  private isValidCommandTarget(command: CastSpellCommand, actorId: string, spellData?: SpellData): boolean {
-    if (!spellData) return false;
-    if (spellData.targetType === SpellTargetType.Ground) return command.targetObjectId === undefined;
-    const targetId = spellData.targetType === SpellTargetType.Self ? actorId : command.targetObjectId;
-    if (!targetId) return false;
-    const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
-    const target = actorIndex?.getActorById(targetId);
-    if (!target || !target.active || !getActorComponent(target, HealthComponent)?.alive) return false;
-    if (!this.isActorInSupportedDomain(target, spellData)) return false;
-    if (!actorIndex?.getActorsAtTile(command.tileVec3).includes(target)) return false;
-    const relation = getPlayerRelation(
-      this.gameObject.scene,
-      this.ownerComponent?.getOwner(),
-      getActorComponent(target, OwnerComponent)?.getOwner()
-    );
-    if (spellData.targetType === SpellTargetType.Self && target !== this.gameObject) return false;
-    if (spellData.targetType === SpellTargetType.EnemyUnit && relation !== "enemy") return false;
-    if (spellData.targetType === SpellTargetType.FriendlyUnit && relation !== "self" && relation !== "ally") {
-      return false;
-    }
-    if (relation === "neutral") return false;
-    if (target === this.gameObject) return spellData.targetSelf;
-    if (relation === "self" || relation === "ally") return spellData.targetAllies;
-    return spellData.targetEnemies;
-  }
-
-  private isActorInSupportedDomain(target: Phaser.GameObjects.GameObject, spellData: SpellData): boolean {
-    if (!spellData.targetDomains || spellData.targetDomains.length === 0) return true;
+  private isActorInSupportedDomain(target: Phaser.GameObjects.GameObject, filter: SpellTargetFilter): boolean {
+    if (!filter.domains?.length) return true;
     const domain = getActorComponent(target, FlyingComponent) ? "air" : isWaterUnit(target) ? "water" : "land";
-    return spellData.targetDomains.includes(domain);
+    return filter.domains.includes(domain);
   }
 
   private getDotEffectType(spellData: SpellData): StatusEffectType {
@@ -590,21 +865,23 @@ export class SpellCastingSystem {
   }
 
   private createPersistentZone(spellData: SpellData, targetPosition: Vector2Simple): boolean {
-    if (!spellData.persistentZone || !this.aoeZoneManager) return false;
+    const { targeting, persistentZone } = spellData;
+    if (targeting.mode !== "circle" || !persistentZone || !this.aoeZoneManager) return false;
 
     const targetWorld = this.navigationService?.getTileWorldCenter(targetPosition);
     if (!targetWorld) return false;
 
     // Create the status effect that will be applied while inside the zone
     const zoneEffectDuration = Math.max(
-      spellData.persistentZone.tickInterval,
-      spellData.dotDuration ?? spellData.hotDuration ?? spellData.persistentZone.tickInterval
+      persistentZone.tickInterval,
+      spellData.dotDuration ?? spellData.hotDuration ?? persistentZone.tickInterval
     );
     const effectWhileInside: StatusEffectData = {
-      type: spellData.targetEnemies ? StatusEffectType.Burning : StatusEffectType.Regenerating,
+      type: targeting.filter.enemies ? StatusEffectType.Burning : StatusEffectType.Regenerating,
       duration: zoneEffectDuration,
       remainingTime: zoneEffectDuration,
       damagePerTick: spellData.dotDamage,
+      damageType: spellData.damageType,
       healPerTick: spellData.hotHeal,
       tickInterval: spellData.dotTickInterval ?? spellData.hotTickInterval ?? 1000,
       tintColor: spellData.tintColor
@@ -613,13 +890,14 @@ export class SpellCastingSystem {
     this.aoeZoneManager.createZone({
       spellType: spellData.type,
       worldPosition: targetWorld,
-      radius: spellData.aoeRadius,
-      duration: spellData.persistentZone.duration,
-      tickInterval: spellData.persistentZone.tickInterval,
+      radius: targeting.radius,
+      duration: persistentZone.duration,
+      tickInterval: persistentZone.tickInterval,
       effectWhileInside,
-      affectsAllies: spellData.targetAllies,
-      affectsEnemies: spellData.targetEnemies,
-      visualEffect: spellData.persistentZone.visualEffect,
+      affectsAllies: targeting.filter.allies,
+      affectsEnemies: targeting.filter.enemies,
+      visualEffect: persistentZone.visualEffect,
+      ...(spellData.sounds?.loop ? { sounds: { loopSprite: spellData.sounds.loop } } : {}),
       tintColor: spellData.tintColor,
       sourcePlayerId: this.ownerComponent?.getOwner() ?? -1
     });
@@ -676,6 +954,10 @@ export class SpellCastingSystem {
     if (this.projectileTween) {
       this.projectileTween.stop();
       this.projectileTween = undefined;
+    }
+    if (this.projectileRotationTween) {
+      this.projectileRotationTween.stop();
+      this.projectileRotationTween = undefined;
     }
     if (this.projectileSprite) {
       this.projectileSprite.destroy();

@@ -23,4 +23,27 @@ describe("AtlasSpriteComponent", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+
+  it("renders fallback initials when an atlas sprite cannot be resolved", async () => {
+    const missingAtlas = {
+      ...atlasServiceStub,
+      getAtlasSprite: jest.fn().mockResolvedValue(null)
+    };
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [AtlasSpriteComponent],
+      providers: [{ provide: AtlasService, useValue: missingAtlas }]
+    }).compileComponents();
+
+    const missingFixture = TestBed.createComponent(AtlasSpriteComponent);
+    missingFixture.componentRef.setInput("atlasKey", "factions");
+    missingFixture.componentRef.setInput("spriteName", "missing/frame.png");
+    missingFixture.componentRef.setInput("fallbackLabel", "Anubian Mauler");
+    missingFixture.detectChanges();
+    await missingFixture.whenStable();
+    missingFixture.detectChanges();
+
+    expect(missingAtlas.getAtlasSprite).toHaveBeenCalledWith("factions", "missing/frame.png");
+    expect(missingFixture.nativeElement.querySelector(".atlas-sprite-fallback")?.textContent?.trim()).toBe("AM");
+  });
 });

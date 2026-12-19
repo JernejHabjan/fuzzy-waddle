@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import type {
   ProbableWaffleReplayDesyncDiagnostic,
-  ProbableWaffleStateHashDiagnostics
+  ProbableWaffleStateHashEvent
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Subscription } from "rxjs";
 import { getSceneService } from "../scene-component-helpers";
@@ -12,7 +12,10 @@ import { SnapshotService } from "./snapshot.service";
 import type { ReconnectSnapshotAppliedSceneEvent } from "./probable-waffle-scene-events";
 import { ProbableWaffleSceneEventName } from "./probable-waffle-scene-events";
 import { createMultiplayerClientLogger } from "../multiplayer/multiplayer-client-logger";
-import { digestAuthoritativeStateProjection, type AuthoritativeStateProjection } from "./authoritative-state-projection";
+import {
+  digestAuthoritativeStateProjection,
+  type AuthoritativeStateProjection
+} from "./authoritative-state-projection";
 import { StateHashProjection } from "./state-hash-projection";
 import { StateHashDiagnostics } from "./state-hash-diagnostics";
 import type { HashSnapshot } from "./hash-snapshot";
@@ -25,8 +28,7 @@ import type { PendingCorrection } from "./pending-hash-correction";
 const HASH_INTERVAL_TICKS = 20;
 
 /**
- * Keep local hashes for this many ticks in case a peer message arrives slightly late.
- * In practice the peer hash arrives within 1–2 ticks of ours.
+ * Bound how far ahead or behind a peer report can be compared.
  */
 const HASH_STORE_TICKS = 120;
 /** Documents the following declaration and its compatibility contract. */
@@ -58,6 +60,8 @@ export class StateHashService {
 
   private readonly logger = createMultiplayerClientLogger("StateHash");
   private readonly localHashes = new Map<number, HashSnapshot>();
+  private readonly earlyHashes = new Map<number, Map<number, ProbableWaffleStateHashEvent>>();
+  private readonly lastComparedTickByPlayer = new Map<number, number>();
   private tickSub?: Subscription;
   private hashReceivedSub?: Subscription;
   private scene?: ProbableWaffleScene;
@@ -74,6 +78,7 @@ export class StateHashService {
   /** Documents the init member and its declared contract at this boundary. */
   init(scene: ProbableWaffleScene): void {
     this.destroy();
+    if (scene.isSpectator) return;
     this.scene = scene;
     const communicator = getCommunicator(scene);
     if (!communicator.stateHashChanged) return; // SP: no-op
@@ -81,13 +86,11 @@ export class StateHashService {
     const tickService = getSceneService(scene, SimulationTickService);
     if (!tickService) return;
 
-    this.tickSub = tickService.tick$.subscribe((tick) => this.onTick(tick, scene));
+    this.tickSub = tickService.completedTick$.subscribe((tick) => this.onTick(tick, scene));
 
     // Each client broadcasts its own hash; compare incoming peer hashes against local.
     this.hashReceivedSub = communicator.stateHashChanged.on.subscribe((event) => {
-      // Ignore the echo of our own hash (TwoWayCommunicator fires sendLocally as well).
-      if (event.emitterUserId === scene.userId) return;
-      this.compareRemoteHash(event, scene);
+      this.receiveRemoteHash(event, tickService.currentTick, scene);
     });
     scene.events.on(ProbableWaffleSceneEventName.ReconnectSnapshotApplied, this.onReconnectSnapshotApplied, this);
 
@@ -109,16 +112,54 @@ export class StateHashService {
     const communicator = getCommunicator(scene);
     const stateHashChanged = communicator.stateHashChanged;
     const playerNumber = scene.playerOrNull?.playerNumber ?? null;
-    if (!stateHashChanged || playerNumber === null) return;
+    if (stateHashChanged && playerNumber !== null) {
+      stateHashChanged.send({
+        gameInstanceId: scene.gameInstanceId,
+        emitterUserId: scene.userId ?? "",
+        tick,
+        playerNumber,
+        hash: snapshot.hash,
+        diagnostics: snapshot.diagnostics
+      });
+    }
 
-    stateHashChanged.send({
-      gameInstanceId: scene.gameInstanceId,
-      emitterUserId: scene.userId ?? "",
-      tick,
-      playerNumber,
-      hash: snapshot.hash,
-      diagnostics: snapshot.diagnostics
-    });
+    // The local projection and any corrective snapshot now see the same completed tick.
+    const peers = this.earlyHashes.get(tick);
+    this.earlyHashes.delete(tick);
+    for (const event of peers?.values() ?? []) {
+      if (this.canComparePeer(event, scene)) this.compareRemoteHash(event, scene);
+    }
+  }
+
+  /** A guest compares only against the host. A host compares each occupied player slot. */
+  private canComparePeer(event: ProbableWaffleStateHashEvent, scene: ProbableWaffleScene): boolean {
+    const userId = event.emitterUserId;
+    return (
+      !!userId &&
+      userId !== scene.userId &&
+      scene.baseGameData.gameInstance.getPlayerByNumber(event.playerNumber)?.playerController.data.userId === userId &&
+      (scene.isHost || userId === this.getKnownHostUserId(scene))
+    );
+  }
+
+  private receiveRemoteHash(event: ProbableWaffleStateHashEvent, tick: number, scene: ProbableWaffleScene): void {
+    if (
+      !Number.isSafeInteger(event.tick) ||
+      event.tick < 0 ||
+      event.tick % HASH_INTERVAL_TICKS !== 0 ||
+      Math.abs(event.tick - tick) > HASH_STORE_TICKS ||
+      !this.canComparePeer(event, scene)
+    )
+      return;
+
+    // A report can arrive first even when lockstep is healthy. Retain one per player and tick.
+    if (!this.localHashes.has(event.tick) && event.tick >= tick) {
+      const peers = this.earlyHashes.get(event.tick) ?? new Map<number, ProbableWaffleStateHashEvent>();
+      if (!peers.has(event.playerNumber)) peers.set(event.playerNumber, event);
+      this.earlyHashes.set(event.tick, peers);
+      return;
+    }
+    this.compareRemoteHash(event, scene);
   }
 
   /**
@@ -151,35 +192,20 @@ export class StateHashService {
    * diagnostic surface, and asks recovery for a snapshot rather than attempting a local
    * repair that could make lockstep state less trustworthy.
    */
-  private compareRemoteHash(
-    event: {
-      tick: number;
-      hash: string;
-      playerNumber: number | undefined;
-      emitterUserId: string | null | undefined;
-      diagnostics?: ProbableWaffleStateHashDiagnostics;
-    },
-    scene: ProbableWaffleScene
-  ): void {
+  private compareRemoteHash(event: ProbableWaffleStateHashEvent, scene: ProbableWaffleScene): void {
     const localPlayerNumber = scene.playerOrNull?.playerNumber ?? scene.player?.playerNumber ?? "unknown";
     const localContext = this.getLocalAuthorityContext(scene);
     const currentTick = getSceneService(scene, SimulationTickService)?.currentTick;
     const localSnapshot = this.localHashes.get(event.tick);
     if (localSnapshot === undefined) {
-      if (typeof currentTick === "number" && event.tick > currentTick) {
-        // Remote peer can occasionally report the next hash interval before this
-        // client reaches the same tick. That's transport ordering, not desync.
-        return;
-      }
-
-      // Peer hash arrived before our own was computed — shouldn't happen in lockstep
-      // but guard it; the desync, if real, will be caught on the next interval.
+      // The clock can skip hash boundaries during snapshot recovery.
       const knownTicks = [...this.localHashes.keys()].sort((left, right) => left - right);
       const earliestTick = knownTicks[0] ?? "none";
       const latestTick = knownTicks[knownTicks.length - 1] ?? "none";
       const currentTickLabel = currentTick ?? "unknown";
       const pauseReasons = getSceneService(scene, SimulationTickService)?.getPauseReasons().join(",") || "none";
-      const signature = `${event.tick}|${event.playerNumber ?? "unknown"}|${earliestTick}|${latestTick}|` +
+      const signature =
+        `${event.tick}|${event.playerNumber ?? "unknown"}|${earliestTick}|${latestTick}|` +
         `${pauseReasons}|${currentTickLabel}`;
       if (this.missingLocalHashLogSignature !== signature) {
         this.missingLocalHashLogSignature = signature;
@@ -193,6 +219,9 @@ export class StateHashService {
       }
       return;
     }
+    // A late match must not clear a newer mismatch, or vice versa.
+    if (event.tick <= (this.lastComparedTickByPlayer.get(event.playerNumber) ?? -1)) return;
+    this.lastComparedTickByPlayer.set(event.playerNumber, event.tick);
     this.missingLocalHashLogSignature = null;
 
     if (localSnapshot.hash === event.hash) {
@@ -219,7 +248,17 @@ export class StateHashService {
     }
 
     const mismatchReason = this.diagnostics.describeDiagnosticsMismatch(localSnapshot.diagnostics, event.diagnostics);
-    const transientMovementDrift = this.diagnostics.isTransientMovementPositionDrift(mismatchReason);
+    const diagnosticsDiff = this.diagnostics.collectDiagnosticsDiffs(localSnapshot.diagnostics, event.diagnostics);
+    const transientMovementDrift =
+      diagnosticsDiff.actorDiffs.length > 0 &&
+      diagnosticsDiff.playerDiffs.length === 0 &&
+      !diagnosticsDiff.researchDiff &&
+      !diagnosticsDiff.campaignMissionDiff &&
+      !diagnosticsDiff.campaignMissionFamilyDiff &&
+      !diagnosticsDiff.randomDiff &&
+      diagnosticsDiff.actorDiffs.every((diff) => this.diagnostics.isTransientMovementPositionDrift(diff))
+        ? this.diagnostics.isTransientMovementPositionDrift(mismatchReason)
+        : null;
     if (transientMovementDrift) {
       if (event.playerNumber !== undefined) {
         this.pendingCorrections.delete(event.playerNumber);
@@ -232,16 +271,6 @@ export class StateHashService {
     }
     const classifiedMismatch = this.diagnostics.classifyMismatchReason(mismatchReason);
 
-    const isRemoteHost =
-      event.emitterUserId !== undefined &&
-      event.emitterUserId !== null &&
-      event.emitterUserId === this.getKnownHostUserId(scene);
-    const shouldHandleLocally = scene.isHost || isRemoteHost;
-    if (!shouldHandleLocally) {
-      return;
-    }
-
-    const diagnosticsDiff = this.diagnostics.collectDiagnosticsDiffs(localSnapshot.diagnostics, event.diagnostics);
     if (
       diagnosticsDiff.actorDiffs.length > 0 ||
       diagnosticsDiff.playerDiffs.length > 0 ||
@@ -322,6 +351,9 @@ export class StateHashService {
    */
   private readonly onReconnectSnapshotApplied = (event: ReconnectSnapshotAppliedSceneEvent): void => {
     this.localHashes.clear();
+    this.earlyHashes.clear();
+    this.lastComparedTickByPlayer.clear();
+    this.missingLocalHashLogSignature = null;
     this.pendingCorrections.clear();
     this.activeMismatches.clear();
     this.lastMismatchLogTickByPlayer.clear();
@@ -437,6 +469,9 @@ export class StateHashService {
     for (const tick of this.localHashes.keys()) {
       if (tick < cutoff) this.localHashes.delete(tick);
     }
+    for (const pendingTick of this.earlyHashes.keys()) {
+      if (pendingTick < currentTick) this.earlyHashes.delete(pendingTick);
+    }
   }
 
   /** Documents the destroy member and its declared contract at this boundary. */
@@ -457,6 +492,8 @@ export class StateHashService {
     this.activeMismatches.clear();
     this.lastMismatchLogTickByPlayer.clear();
     this.localHashes.clear();
+    this.earlyHashes.clear();
+    this.lastComparedTickByPlayer.clear();
     this.missingLocalHashLogSignature = null;
   }
 }

@@ -137,3 +137,19 @@ it("retires only definitely-unsent epoch input and preserves that real cancellat
   bus.destroy();
   scene.events.emit("shutdown");
 });
+
+it("keeps the guest allocator above commands dispatched before a same-epoch correction", () => {
+  const authority = new CommandAuthority(commandBusTestScene(), jest.fn(), jest.fn(), jest.fn());
+  const input = {
+    type: ProbableWaffleGameCommandTypes.Concede,
+    playerNumber: 2,
+    actorIds: [],
+    reason: "same-epoch"
+  } as const;
+  const snapshot = authority.getAuthorityState();
+  const original = authority.stampCommand({ ...input, actorIds: [] }, 10);
+  authority.restoreAuthorityState(snapshot, 2);
+  const next = authority.stampCommand({ ...input, actorIds: [] }, 11);
+  expect(next.execution?.commandId).not.toBe(original.execution?.commandId);
+  expect(next.execution?.sequence).toBe(1);
+});

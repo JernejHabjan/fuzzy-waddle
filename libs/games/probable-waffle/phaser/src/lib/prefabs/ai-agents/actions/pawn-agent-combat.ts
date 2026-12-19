@@ -18,6 +18,7 @@ import { SimulationTickService } from "../../../world/services/simulation-tick.s
 import { getSimulationNow } from "../../../world/services/simulation-time";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getGameObjectCurrentTile } from "../../../data/game-object-helper";
+import { isActorUntargetableByEnemy } from "../../../entity/components/building/trap-visibility.helper";
 
 /** Owns combat/healing actions and deterministic visible-enemy selection against the live actor components.
  * Actor-local collaborators own no subscriptions, timers or saved state; the controller owns their lifetime.
@@ -44,6 +45,9 @@ export class PawnAgentCombat {
   /** Uses the native attack without replacing the pawn’s current order. */
   attackTarget(target: Phaser.GameObjects.GameObject): State {
     if (!this.agent.SelfIsAlive()) return State.FAILED;
+    if (isActorUntargetableByEnemy(target, getActorComponent(this.gameObject, OwnerComponent)?.getOwner())) {
+      return State.FAILED;
+    }
     const targetHealth = getActorComponent(target, HealthComponent);
     if (targetHealth && !targetHealth.alive) return State.FAILED;
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
@@ -79,6 +83,16 @@ export class PawnAgentCombat {
         currentOrder.data.pursuitTargetOrigin = { ...enemyTile, z: 0 };
       }
     }
+    return State.SUCCEEDED;
+  }
+
+  AssignInRangeEnemyToCurrentOrder(): State {
+    const currentOrder = this.blackboard.getCurrentOrder();
+    if (!currentOrder) return State.FAILED;
+    const enemy = this.getClosestAttackableVisibleEnemy((candidate) => this.isInAttackRange(candidate));
+    if (!enemy) return State.FAILED;
+    currentOrder.data.targetGameObject = enemy;
+    currentOrder.data.targetGameObjectId = getActorComponent(enemy, IdComponent)?.id;
     return State.SUCCEEDED;
   }
 
@@ -187,6 +201,44 @@ export class PawnAgentCombat {
     }
   }
 
+  /** Acquires only enemies already within weapon range so stationary actors never lock onto unreachable targets. */
+  AssignEnemyInRange(source: string): State {
+    switch (source) {
+      case "vision": {
+        const visibleEnemy = this.getClosestAttackableVisibleEnemy((enemy) => this.isInAttackRange(enemy));
+        if (!visibleEnemy) return State.FAILED;
+        this.blackboard.addOrder(
+          new OrderData(OrderType.Attack, {
+            targetGameObject: visibleEnemy,
+            targetGameObjectId: getActorComponent(visibleEnemy, IdComponent)?.id
+          })
+        );
+        return State.SUCCEEDED;
+      }
+      case "retaliation": {
+        const healthComponent = getActorComponent(this.gameObject, HealthComponent);
+        const attacker = healthComponent?.latestDamage?.damageInitiator;
+        if (!attacker || !attacker.active || attacker === this.gameObject) return State.FAILED;
+        const selfOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+        const attackerOwner = getActorComponent(attacker, OwnerComponent)?.getOwner();
+        if (selfOwner !== undefined && attackerOwner !== undefined && selfOwner === attackerOwner) return State.FAILED;
+        const attackerHealth = getActorComponent(attacker, HealthComponent);
+        if (attackerHealth && !attackerHealth.alive) return State.FAILED;
+        if (!this.canAttackTarget(attacker) || !this.isInAttackRange(attacker)) return State.FAILED;
+        this.blackboard.addOrder(
+          new OrderData(OrderType.Attack, {
+            targetGameObject: attacker,
+            targetGameObjectId: getActorComponent(attacker, IdComponent)?.id
+          })
+        );
+        return State.SUCCEEDED;
+      }
+      default:
+        console.error("Invalid source for AssignEnemyInRange.");
+        return State.FAILED;
+    }
+  }
+
   NoEnemiesVisible() {
     // Check if there are no enemies visible to the agent
     return false;
@@ -273,8 +325,17 @@ export class PawnAgentCombat {
   }
 
   private canAttackTarget(target: Phaser.GameObjects.GameObject): boolean {
+    if (isActorUntargetableByEnemy(target, getActorComponent(this.gameObject, OwnerComponent)?.getOwner())) {
+      return false;
+    }
     const attackComponent = getActorComponent(this.gameObject, AttackComponent);
     if (!attackComponent) return false;
     return !!attackComponent.getAttack(target);
+  }
+
+  private isInAttackRange(target: Phaser.GameObjects.GameObject): boolean {
+    const attackComponent = getActorComponent(this.gameObject, AttackComponent);
+    if (!attackComponent) return false;
+    return isWithinAttackRange(this.gameObject, target, attackComponent.getAttack(target));
   }
 }

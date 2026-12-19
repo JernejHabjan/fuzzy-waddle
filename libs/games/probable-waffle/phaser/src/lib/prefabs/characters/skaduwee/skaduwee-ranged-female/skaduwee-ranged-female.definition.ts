@@ -14,6 +14,7 @@ import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compone
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import {
   ANIM_SKADUWEE_RANGED_FEMALE_DEFINITION_LEVEL_1,
   ANIM_SKADUWEE_RANGED_FEMALE_DEFINITION_LEVEL_2,
@@ -58,6 +59,9 @@ export const skaduweeRangedFemaleDefinition = {
     attack: {
       attacks: [weaponDefinitions.SkaduweeRangedBow, weaponDefinitions.SkaduweeRangedShortRange]
     },
+    spell: {
+      availableSpells: [SpellType.Surstromming]
+    },
     productionCost: {
       resources: {
         [ResourceType.Wood]: 25,
@@ -97,7 +101,8 @@ export const skaduweeRangedFemaleDefinition = {
   },
   systems: {
     movement: { enabled: true },
-    action: { enabled: true }
+    action: { enabled: true },
+    spellCasting: { enabled: true }
   },
   meta: {
     maxLevel: 3,

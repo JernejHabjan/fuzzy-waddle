@@ -23,6 +23,7 @@ import BlockStoneWater3 from "../prefabs/outside/nature/block_stone_water/BlockS
 import BlockStoneWater4 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater4";
 import BlockStoneWater5 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater5";
 import BlockStoneWater6 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater6";
+import BushDry from "../prefabs/outside/foliage/bushes/BushDry";
 import ChimneyLarge from "../prefabs/outside/architecture/chimneys/ChimneyLarge";
 import ChimneyShort from "../prefabs/outside/architecture/chimneys/ChimneyShort";
 import ChristmasTree from "../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
@@ -42,10 +43,27 @@ import CursedLandTentaclePlant1 from "../prefabs/outside/environment/cursed_land
 import CursedLandTubularPlant1 from "../prefabs/outside/environment/cursed_land/CursedLandTubularPlant1";
 import CursedLandVeins1 from "../prefabs/outside/environment/cursed_land/CursedLandVeins1";
 import DesertCactus from "../prefabs/outside/environment/desert/DesertCactus";
+import WoodlandTree from "../prefabs/outside/foliage/trees/tree-variants/WoodlandTree";
+import AutumnTree from "../prefabs/outside/foliage/trees/tree-variants/AutumnTree";
+import BrokenTree from "../prefabs/outside/foliage/trees/tree-variants/BrokenTree";
+import BurnedTree from "../prefabs/outside/foliage/trees/tree-variants/BurnedTree";
+import FestiveFir from "../prefabs/outside/foliage/trees/tree-variants/FestiveFir";
+import FloweringTree from "../prefabs/outside/foliage/trees/tree-variants/FloweringTree";
+import OrnamentalFruitTree from "../prefabs/outside/foliage/trees/tree-variants/OrnamentalFruitTree";
+import MossyTree from "../prefabs/outside/foliage/trees/tree-variants/MossyTree";
+import TropicalPalm from "../prefabs/outside/foliage/trees/tree-variants/TropicalPalm";
+import SnowyTree from "../prefabs/outside/foliage/trees/tree-variants/SnowyTree";
+import SnowyChristmasTree from "../prefabs/outside/foliage/trees/tree-variants/SnowyChristmasTree";
+import BananaTree from "../prefabs/outside/foliage/trees/tree-variants/BananaTree";
+import CoconutTree from "../prefabs/outside/foliage/trees/tree-variants/CoconutTree";
+import LemonTree from "../prefabs/outside/foliage/trees/tree-variants/LemonTree";
+import PlumTree from "../prefabs/outside/foliage/trees/tree-variants/PlumTree";
+import RedAppleTree from "../prefabs/outside/foliage/trees/tree-variants/RedAppleTree";
 import DesertPalm from "../prefabs/outside/environment/desert/DesertPalm";
 import DesertSandstone from "../prefabs/outside/environment/desert/DesertSandstone";
 import DoorsLeft from "../prefabs/outside/architecture/blocks/DoorsLeft";
 import DoorsRight from "../prefabs/outside/architecture/blocks/DoorsRight";
+import FallenTree from "../prefabs/outside/foliage/tree_trunks/FallenTree";
 import FenceBottom from "../prefabs/outside/architecture/obstruction/FenceBottom";
 import FenceBottomLeft from "../prefabs/outside/architecture/obstruction/FenceBottomLeft";
 import FenceBottomRight from "../prefabs/outside/architecture/obstruction/FenceBottomRight";
@@ -106,6 +124,7 @@ import HollowBottom from "../prefabs/outside/architecture/blocks/HollowBottom";
 import HollowLeft from "../prefabs/outside/architecture/blocks/HollowLeft";
 import HollowRight from "../prefabs/outside/architecture/blocks/HollowRight";
 import HumidWhiteCrystal from "../prefabs/outside/environment/humid/HumidWhiteCrystal";
+import LeaflessTree from "../prefabs/outside/foliage/trees/large/LeaflessTree";
 import LeavesLarge from "../prefabs/outside/foliage/bushes/LeavesLarge";
 import LeavesSmall from "../prefabs/outside/foliage/bushes/LeavesSmall";
 import RampStoneBottomLeft from "../prefabs/outside/nature/ramp/stone/RampStoneBottomLeft";
@@ -129,6 +148,7 @@ import TallGrass4 from "../prefabs/outside/foliage/tall_grass/TallGrass4";
 import TallGrass5 from "../prefabs/outside/foliage/tall_grass/TallGrass5";
 import TallGrass6 from "../prefabs/outside/foliage/tall_grass/TallGrass6";
 import TallGrass7 from "../prefabs/outside/foliage/tall_grass/TallGrass7";
+import Tree8 from "../prefabs/outside/foliage/trees/resources/Tree8";
 import TreeTrunk from "../prefabs/outside/foliage/tree_trunks/TreeTrunk";
 import UndeadLandBones1 from "../prefabs/outside/environment/undead_land/UndeadLandBones1";
 import UndeadLandBrokenTree1 from "../prefabs/outside/environment/undead_land/UndeadLandBrokenTree1";
@@ -168,6 +188,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.BlockStoneWater4]: BlockStoneWater4,
   [ObjectNames.BlockStoneWater5]: BlockStoneWater5,
   [ObjectNames.BlockStoneWater6]: BlockStoneWater6,
+  [ObjectNames.BushDry]: BushDry,
   [ObjectNames.ChimneyLarge]: ChimneyLarge,
   [ObjectNames.ChimneyShort]: ChimneyShort,
   [ObjectNames.ChristmasTree]: ChristmasTree,
@@ -187,10 +208,27 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.CursedLandTubularPlant1]: CursedLandTubularPlant1,
   [ObjectNames.CursedLandVeins1]: CursedLandVeins1,
   [ObjectNames.DesertCactus]: DesertCactus,
+  [ObjectNames.WoodlandTree]: WoodlandTree,
+  [ObjectNames.AutumnTree]: AutumnTree,
+  [ObjectNames.BrokenTree]: BrokenTree,
+  [ObjectNames.BurnedTree]: BurnedTree,
+  [ObjectNames.FestiveFir]: FestiveFir,
+  [ObjectNames.FloweringTree]: FloweringTree,
+  [ObjectNames.OrnamentalFruitTree]: OrnamentalFruitTree,
+  [ObjectNames.MossyTree]: MossyTree,
+  [ObjectNames.TropicalPalm]: TropicalPalm,
+  [ObjectNames.SnowyTree]: SnowyTree,
+  [ObjectNames.SnowyChristmasTree]: SnowyChristmasTree,
+  [ObjectNames.BananaTree]: BananaTree,
+  [ObjectNames.CoconutTree]: CoconutTree,
+  [ObjectNames.LemonTree]: LemonTree,
+  [ObjectNames.PlumTree]: PlumTree,
+  [ObjectNames.RedAppleTree]: RedAppleTree,
   [ObjectNames.DesertPalm]: DesertPalm,
   [ObjectNames.DesertSandstone]: DesertSandstone,
   [ObjectNames.DoorsLeft]: DoorsLeft,
   [ObjectNames.DoorsRight]: DoorsRight,
+  [ObjectNames.FallenTree]: FallenTree,
   [ObjectNames.FenceBottom]: FenceBottom,
   [ObjectNames.FenceBottomLeft]: FenceBottomLeft,
   [ObjectNames.FenceBottomRight]: FenceBottomRight,
@@ -251,6 +289,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.HollowLeft]: HollowLeft,
   [ObjectNames.HollowRight]: HollowRight,
   [ObjectNames.HumidWhiteCrystal]: HumidWhiteCrystal,
+  [ObjectNames.LeaflessTree]: LeaflessTree,
   [ObjectNames.LeavesLarge]: LeavesLarge,
   [ObjectNames.LeavesSmall]: LeavesSmall,
   [ObjectNames.RampStoneBottomLeft]: RampStoneBottomLeft,
@@ -274,6 +313,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.TallGrass5]: TallGrass5,
   [ObjectNames.TallGrass6]: TallGrass6,
   [ObjectNames.TallGrass7]: TallGrass7,
+  [ObjectNames.Tree8]: Tree8,
   [ObjectNames.TreeTrunk]: TreeTrunk,
   [ObjectNames.UndeadLandBones1]: UndeadLandBones1,
   [ObjectNames.UndeadLandBrokenTree1]: UndeadLandBrokenTree1,

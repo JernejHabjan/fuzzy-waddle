@@ -4,7 +4,6 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
-import { TileMapTintComponent } from "../../../../entity/components/construction/tile-map-tint.component";
 /* END-USER-IMPORTS */
 
 export default class OlivalLevel1 extends Phaser.GameObjects.Container {
@@ -34,8 +33,6 @@ export default class OlivalLevel1 extends Phaser.GameObjects.Container {
     this.buildings_tivara_olival = buildings_tivara_olival;
 
     /* START-USER-CTR-CODE */
-    this.tileMapTintComponent = new TileMapTintComponent(0x7eb3cb, 6);
-
     /* END-USER-CTR-CODE */
   }
 
@@ -43,11 +40,9 @@ export default class OlivalLevel1 extends Phaser.GameObjects.Container {
 
   /* START-USER-CODE */
   private bounceTweens?: Phaser.Tweens.Tween;
-  private tileMapTintComponent: TileMapTintComponent;
 
   private init() {
     this.bounce(this.buildings_tivara_olival);
-    this.tileMapTintComponent.init(this.parentContainer);
   }
 
   private bounce = (image: Phaser.GameObjects.Image) => {

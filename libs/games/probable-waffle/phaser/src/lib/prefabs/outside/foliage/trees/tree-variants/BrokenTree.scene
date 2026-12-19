@@ -1,0 +1,43 @@
+{
+    "id": "0387795b-1adf-49eb-9d5b-5fa362799e26",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "72707303-56de-4b72-9b90-8f046e6ca7a3",
+            "label": "BrokenTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 16,
+            "hitArea.y": 16,
+            "hitArea.radius": 16,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Broken_tree1.png"
+            },
+            "x": 48,
+            "y": 72.84734654798775,
+            "scaleX": 2,
+            "scaleY": 2,
+            "originY": 0.7164795796246173
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

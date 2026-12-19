@@ -5,6 +5,7 @@ import { weaponDefinitions } from "../../../../entity/components/combat/weapon-d
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { corpyAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const corpyDefinition = {
   components: {
@@ -37,8 +38,8 @@ export const corpyDefinition = {
         "Versatile combat creature"
       ],
       smallImage: {
-        key: "factions",
-        frame: "character_icons/tivara/alchemist.png", // todo
+        key: "animals",
+        frame: "corpy/idle/Corpio_idle_bottom_left1.png",
         origin: { x: 0.5, y: 0.5 }
       }
     },
@@ -71,11 +72,7 @@ export const corpyDefinition = {
     aiControlled: {
       type: AiType.Character
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: corpyAudio,
     animatable: { animations: ANIM_CORPY_DEFINITION }
   },
   systems: {
