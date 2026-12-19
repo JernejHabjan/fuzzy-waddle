@@ -467,21 +467,33 @@
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_right.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/foundation/foundation_1.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_bottom_right_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_bottom_right_top_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_top_left_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_top_left_top_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_empty.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_full.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_full_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_bottom_right_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_bottom_right_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_top_right.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_top_right_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_left_top_right_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_right.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_right_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_right_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_right_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/wall/wall_top_right_bottom_right_front.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.75</point_f>
