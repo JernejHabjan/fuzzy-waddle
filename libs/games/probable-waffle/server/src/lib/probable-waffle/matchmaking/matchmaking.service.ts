@@ -171,7 +171,10 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       !Number.isInteger(capacity) ||
       capacity < 2 ||
       capacity > 8 ||
-      levels.some((level) => getMapMaxPlayers(level.mapInfo) !== capacity)
+      levels.some((level) => {
+        const mapSeats = getMapMaxPlayers(level.mapInfo);
+        return teamSize ? mapSeats < capacity : mapSeats !== capacity;
+      })
     ) {
       throw new BadRequestException("Choose maps matching the requested player count");
     }
@@ -302,11 +305,15 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       const hasCommonMap = matchMakingDto.mapPoolIds.some((mapId) => mapPoolIds.includes(mapId));
       return hasCommonMap;
     });
-    let position = 0;
+    let playerNumber = 0;
+    const assignedToTeam = new Map<number, number>();
     const userIds: string[] = [];
     for (const { ticket, team } of selection) {
       for (const member of ticket.members) {
-        const slot = position++;
+        const teamIndex = assignedToTeam.get(team) ?? 0;
+        assignedToTeam.set(team, teamIndex + 1);
+        const slot = mode === MatchmakingTeamConfiguration.FreeForAll ? playerNumber : teamIndex * 2 + team - 1;
+        playerNumber += 1;
         instance.addPlayer(
           instance.initPlayer({
             userId: member.id,

@@ -22,7 +22,8 @@ and [#642](https://github.com/JernejHabjan/fuzzy-waddle/issues/642).
    work end to end.
 4. **Party matchmaking ([#763](https://github.com/JernejHabjan/fuzzy-waddle/pull/763)).**
    Keep solo queues as one-member tickets. Key searches by player count and mode, intersect map pools,
-   and reserve slots atomically. Prove 2v2 first, then 3v3, 4v4, and FFA with the same engine.
+   and reserve slots atomically. Open Frontier supplies eight mirrored spawns, so 2v2, 3v3, 4v4,
+   and FFA can use the same matcher without changing the existing small maps.
    Keep members on one team in team modes and on distinct teams in FFA. Serialize cancellation,
    party revisions, and promotion. Recover committed matches on reconnect and publish coarse player
    activity as its owning flows land. Close #641 after custom lobbies and all queue modes pass.

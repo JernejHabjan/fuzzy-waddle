@@ -22,9 +22,8 @@ export class PartyControlsComponent {
 
   constructor() {
     effect(() => {
-      const party = this.party();
       const queue = this.partyClient.queue();
-      if (!party || queue.state !== "matched" || this.game.currentGameInstanceId) return;
+      if (queue.state !== "matched" || this.game.currentGameInstanceId) return;
       if (!this.partyClient.claimMatch(queue.gameInstanceId)) return;
       void this.game
         .joinGameInstanceAsPlayerForMatchmaking(queue.gameInstanceId)
