@@ -1,0 +1,57 @@
+// Compact portal launcher above page content.
+.friends {
+  position: fixed;
+  inset: auto auto 1rem 1rem;
+  z-index: 20;
+
+  summary {
+    width: fit-content;
+    padding: 0.6rem 1rem;
+    color: #fff;
+    background: #293d51;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+}
+
+// Keep the full Social panel usable on narrow screens and long friends lists.
+.friends-content {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: min(32rem, 65dvh);
+  overflow: auto;
+  padding: 1rem;
+  margin-top: 0.25rem;
+  color: #f5f7fb;
+  background: #172433;
+  border: 1px solid #53677e;
+  border-radius: 0.5rem;
+
+  h2 {
+    font-size: 1.05rem;
+  }
+}
+
+// Wrap interactive controls before the panel overflows.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  input {
+    flex: 1;
+    min-width: 7rem;
+  }
+}
+
+// Separate people while preserving the list semantics.
+.people {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 1.2rem;
+  overflow-wrap: anywhere;
+
+  li > span,
+  li > button {
+    margin-left: 0.4rem;
+  }
+}

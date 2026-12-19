@@ -97,6 +97,7 @@ describe("SocialService", () => {
     ["removeFriend", SocialFriendAction.RemoveFriend]
   ] as const)("routes %s through the shared mutation boundary", async (method, action) => {
     repository.applyFriendAction.mockResolvedValue(null);
+    repository.getSnapshot.mockResolvedValue({ relationships: [relationship], blocks: [] });
 
     await service[method](user, relationshipId);
 
