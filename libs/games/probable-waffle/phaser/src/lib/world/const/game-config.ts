@@ -12,6 +12,7 @@ import ReconnectRecoveryDialog from "../scenes/hud-scenes/ReconnectRecoveryDialo
 import MapSandbox from "../scenes/game-maps/MapSandbox";
 import MapAiOpenEconomy from "../scenes/game-maps/MapAiOpenEconomy";
 import MapAiMultiplayer from "../scenes/game-maps/MapAiMultiplayer";
+import MapOpenFrontier from "../scenes/game-maps/MapOpenFrontier";
 
 export const probableWaffleGameConfig: Types.Core.GameConfig = {
   ...baseGameConfig,
@@ -24,6 +25,7 @@ export const probableWaffleGameConfig: Types.Core.GameConfig = {
     MapEmberEnclave,
     MapAiOpenEconomy,
     MapAiMultiplayer,
+    MapOpenFrontier,
     HudProbableWaffle,
     GameActionsLayer,
     EndGameDialog,

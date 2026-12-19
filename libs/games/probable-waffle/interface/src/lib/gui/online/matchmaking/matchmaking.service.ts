@@ -116,13 +116,12 @@ export class MatchmakingService implements IMatchmakingService {
   }
 
   get nrOfPlayersOptions(): number[] {
-    const options = new Set<number>();
-    Object.values(ProbableWaffleLevels)
-      .filter((level) => !level.testOnly)
-      .forEach((level) => {
-        options.add(getMapMaxPlayers(level.mapInfo));
-      });
-    return Array.from(options);
+    const capacities = this.levels.map(({ nrOfPlayers }) => nrOfPlayers);
+    const supported = new Set(capacities);
+    for (const size of [4, 6, 8]) {
+      if (capacities.some((capacity) => capacity >= size)) supported.add(size);
+    }
+    return [...supported].sort((a, b) => a - b);
   }
 
   async startSearching() {
@@ -189,74 +188,46 @@ export class MatchmakingService implements IMatchmakingService {
     this.countdownTimers = [];
   }
 
-  nrOfPlayersChanged(nr: number) {
+  nrOfPlayersChanged(nr: number): void {
     this.matchmakingOptions.nrOfPlayers = nr;
-    // Reset to FFA if invalid team configuration for this player count
-    if (!this.isTeamConfigurationValidForPlayerCount(this.matchmakingOptions.teamConfiguration, nr)) {
-      this.matchmakingOptions.teamConfiguration = MatchmakingTeamConfiguration.FreeForAll;
+    const available = this.availableTeamConfigurations;
+    if (!available.includes(this.matchmakingOptions.teamConfiguration)) {
+      this.matchmakingOptions.teamConfiguration = available[0] ?? MatchmakingTeamConfiguration.FreeForAll;
     }
     this.updateMapAvailability();
   }
 
-  teamConfigurationChanged(teamConfig: MatchmakingTeamConfiguration) {
+  teamConfigurationChanged(teamConfig: MatchmakingTeamConfiguration): void {
     this.matchmakingOptions.teamConfiguration = teamConfig;
     this.updateMapAvailability();
   }
 
-  /**
-   * Update map availability based on current player count and team configuration
-   */
-  private updateMapAvailability() {
-    const nrOfPlayers = this.matchmakingOptions.nrOfPlayers;
-    this.matchmakingOptions.levels.forEach((level) => {
-      level.enabled = level.nrOfPlayers === nrOfPlayers;
+  /** Team maps can use a pair of authored spawns for each occupied position on either team. */
+  private updateMapAvailability(): void {
+    const { nrOfPlayers, teamConfiguration, levels } = this.matchmakingOptions;
+    for (const level of levels) {
+      level.enabled =
+        teamConfiguration === MatchmakingTeamConfiguration.FreeForAll
+          ? level.nrOfPlayers === nrOfPlayers
+          : level.nrOfPlayers >= nrOfPlayers;
       level.checked = level.enabled;
-    });
+    }
   }
 
-  /**
-   * Get available team configurations for the current player count
-   */
   get availableTeamConfigurations(): MatchmakingTeamConfiguration[] {
-    const nrOfPlayers = this.matchmakingOptions.nrOfPlayers;
-    const configs: MatchmakingTeamConfiguration[] = [MatchmakingTeamConfiguration.FreeForAll];
-
-    // Only add team modes for valid player counts
-    if (nrOfPlayers === 4) {
-      configs.push(MatchmakingTeamConfiguration.TwoVsTwo);
-    } else if (nrOfPlayers === 6) {
-      configs.push(MatchmakingTeamConfiguration.ThreeVsThree);
-    } else if (nrOfPlayers === 8) {
-      configs.push(MatchmakingTeamConfiguration.FourVsFour);
+    const { nrOfPlayers, levels } = this.matchmakingOptions;
+    const configurations: MatchmakingTeamConfiguration[] = [];
+    if (levels.some((level) => level.nrOfPlayers === nrOfPlayers)) {
+      configurations.push(MatchmakingTeamConfiguration.FreeForAll);
     }
-
-    return configs;
+    if (levels.some((level) => level.nrOfPlayers >= nrOfPlayers)) {
+      if (nrOfPlayers === 4) configurations.push(MatchmakingTeamConfiguration.TwoVsTwo);
+      else if (nrOfPlayers === 6) configurations.push(MatchmakingTeamConfiguration.ThreeVsThree);
+      else if (nrOfPlayers === 8) configurations.push(MatchmakingTeamConfiguration.FourVsFour);
+    }
+    return configurations;
   }
 
-  /**
-   * Check if a team configuration is valid for a given player count
-   */
-  private isTeamConfigurationValidForPlayerCount(
-    teamConfig: MatchmakingTeamConfiguration,
-    playerCount: number
-  ): boolean {
-    switch (teamConfig) {
-      case MatchmakingTeamConfiguration.FreeForAll:
-        return true; // Always valid
-      case MatchmakingTeamConfiguration.TwoVsTwo:
-        return playerCount === 4;
-      case MatchmakingTeamConfiguration.ThreeVsThree:
-        return playerCount === 6;
-      case MatchmakingTeamConfiguration.FourVsFour:
-        return playerCount === 8;
-      default:
-        return false;
-    }
-  }
-
-  /**
-   * Get display name for team configuration
-   */
   getTeamConfigurationName(config: MatchmakingTeamConfiguration): string {
     switch (config) {
       case MatchmakingTeamConfiguration.FreeForAll:
