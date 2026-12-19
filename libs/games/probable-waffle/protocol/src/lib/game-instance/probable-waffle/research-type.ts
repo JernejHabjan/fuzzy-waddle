@@ -3,6 +3,7 @@ export enum ResearchType {
   SnowstormSpell = "snowstormSpell",
   FirestormSpell = "firestormSpell",
   FrostNovaSpell = "frostNovaSpell",
+  SandWormSpell = "sandWormSpell",
   WendigoBranches = "WendigoBranches",
 
   // Utility spells

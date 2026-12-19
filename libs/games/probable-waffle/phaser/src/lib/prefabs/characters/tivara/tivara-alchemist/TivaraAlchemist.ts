@@ -5,6 +5,7 @@
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import Phaser from "phaser";
+import { AlchemistCarpetVisual } from "./alchemist-carpet-visual";
 /* END-USER-IMPORTS */
 
 export default class TivaraAlchemist extends Phaser.GameObjects.Sprite {
@@ -16,6 +17,7 @@ export default class TivaraAlchemist extends Phaser.GameObjects.Sprite {
     this.play("idle_down");
 
     /* START-USER-CTR-CODE */
+    new AlchemistCarpetVisual(this);
     /* END-USER-CTR-CODE */
   }
 
