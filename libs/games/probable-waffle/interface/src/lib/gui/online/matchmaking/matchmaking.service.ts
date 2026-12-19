@@ -48,6 +48,7 @@ export class MatchmakingService implements IMatchmakingService {
   private readonly roomsService = inject(RoomsService);
   readonly gameInstanceClientService = inject(GameInstanceClientService);
   private gameFoundSubscription?: Subscription;
+  private searchOperation?: Promise<void>;
   private countdownTimers: number[] = [];
   private readonly excludeDevMaps = true;
 
@@ -125,15 +126,26 @@ export class MatchmakingService implements IMatchmakingService {
   }
 
   async startSearching() {
-    if (this.searching) return;
+    if (this.searching || this.searchOperation) return;
     this.searchError.set(null);
     this.searching = true;
+    const operation = (this.searchOperation = this.requestSearch());
+    try {
+      await operation;
+    } finally {
+      if (this.searchOperation === operation) this.searchOperation = undefined;
+    }
+  }
+
+  private async requestSearch(): Promise<void> {
     try {
       const partyClient = this.injector.get(PartyClientService);
       await partyClient.refresh();
+      if (!this.searching) return;
       const party = partyClient.state()?.party;
       this.matchmakingOptions.partyRevision = party?.revision;
       const gameFoundListener = await this.gameInstanceClientService.getGameFoundListener();
+      if (!this.searching) return;
       this.gameFoundSubscription = gameFoundListener.subscribe(this.onGameFound);
       const recovered = partyClient.queue();
       if (recovered.state === "matched") {
@@ -142,6 +154,7 @@ export class MatchmakingService implements IMatchmakingService {
         await this.gameInstanceClientService.requestGameSearchForMatchmaking(this.matchmakingOptions);
       }
     } catch {
+      if (!this.searching) return;
       this.searching = false;
       this.gameFoundSubscription?.unsubscribe();
       this.searchError.set("Could not start matchmaking. Check your party and map selection.");
@@ -180,7 +193,19 @@ export class MatchmakingService implements IMatchmakingService {
     if (!this.searching) return;
     this.searching = false;
     this.gameFoundSubscription?.unsubscribe();
-    await this.gameInstanceClientService.stopRequestGameSearchForMatchmaking();
+    // Let an already dispatched start settle before cancelling its ticket.
+    const pending = this.searchOperation ?? Promise.resolve();
+    const operation = (this.searchOperation = pending.then(() =>
+      this.gameInstanceClientService.stopRequestGameSearchForMatchmaking()
+    ));
+    try {
+      await operation;
+    } catch {
+      this.searchError.set("Could not cancel matchmaking. Try again.");
+      this.searching = true;
+    } finally {
+      if (this.searchOperation === operation) this.searchOperation = undefined;
+    }
   }
 
   private clearCountdownTimers(): void {

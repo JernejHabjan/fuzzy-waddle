@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   type OnModuleDestroy,
   type OnModuleInit
 } from "@nestjs/common";
@@ -49,6 +50,7 @@ interface Ticket extends PlacementTicket {
 /** One in-memory queue owner serializes ticket changes and admission to a completed match. */
 @Injectable()
 export class MatchmakingService implements MatchmakingServiceInterface, OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(MatchmakingService.name);
   private readonly tickets = new Set<Ticket>();
   private readonly queued = new Map<string, Ticket>();
   private readonly found = new Map<string, { game: GameInstanceId; expiresAt: number }>();
@@ -69,12 +71,11 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       throw new Error("Social matchmaking requires one queue owner");
     }
     this.changes = this.parties.changes.subscribe((users) => {
-      for (const user of users) {
-        const ticket = this.queued.get(user);
-        if (!ticket?.party) continue;
+      for (const ticket of new Set(users.map((user) => this.queued.get(user)))) {
+        if (!ticket) continue;
         void this.serial(async () => {
           if (this.tickets.has(ticket) && !(await this.isCurrent(ticket))) this.remove(ticket);
-        });
+        }).catch(() => this.logger.warn("Could not revalidate a matchmaking ticket"));
       }
     });
   }
@@ -105,22 +106,29 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
     ) {
       return { state: "matched", gameInstanceId: match.game };
     }
-    return { state: this.queued.has(userId) ? "queued" : "idle" };
+    return { state: (this.queued.get(userId)?.expiresAt ?? 0) > Date.now() ? "queued" : "idle" };
   }
 
   requestGameSearchForMatchMaking(dto: RequestGameSearchForMatchMakingDto, user: User): Promise<void> {
     return this.serial(async () => {
       const ticket = await this.createTicket(dto, user);
+      for (const { id } of ticket.members) {
+        const queued = this.queued.get(id);
+        if (queued && queued.expiresAt <= Date.now()) this.remove(queued);
+      }
       const existing = this.queued.get(user.id);
       if (
         existing?.owner.id === user.id &&
         existing.mode === ticket.mode &&
         existing.capacity === ticket.capacity &&
+        existing.party?.id === ticket.party?.id &&
         existing.party?.revision === ticket.party?.revision &&
         existing.maps.join() === ticket.maps.join() &&
-        existing.members[0]?.faction === ticket.members[0]?.faction
-      )
+        existing.members.find(({ id }) => id === user.id)?.faction === dto.factionType
+      ) {
+        await this.tryMatch(existing);
         return;
+      }
       if (ticket.members.some(({ id }) => this.queued.has(id) || this.statusFor(id).state === "matched")) {
         throw new ConflictException("A player already has a search or match");
       }
@@ -153,7 +161,9 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       !Array.isArray(dto.mapPoolIds) ||
       dto.mapPoolIds.length === 0 ||
       dto.mapPoolIds.length > 50 ||
-      (dto.factionType !== null && typeof FactionType[dto.factionType] !== "string")
+      !dto.mapPoolIds.every(Number.isInteger) ||
+      (dto.factionType !== null &&
+        (typeof dto.factionType !== "number" || typeof FactionType[dto.factionType] !== "string"))
     ) {
       throw new BadRequestException("Invalid matchmaking options");
     }
@@ -209,20 +219,23 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
         mode === newTicket.mode && capacity === newTicket.capacity && expiresAt > Date.now()
     );
     for (const map of newTicket.maps) {
-      const selection = placeTickets(candidates, map, newTicket.capacity, this.teamSize(newTicket.mode));
-      if (!selection) continue;
-      const validity = await Promise.all(selection.map(({ ticket }) => this.isCurrent(ticket)));
-      const invalid = selection.filter((_, index) => !validity[index]);
-      if (invalid.length) {
-        for (const { ticket } of invalid) {
-          this.remove(ticket);
-          const index = candidates.indexOf(ticket);
-          if (index >= 0) candidates.splice(index, 1);
+      // An invalid ticket can win placement ahead of a valid combination on the same map.
+      for (;;) {
+        const selection = placeTickets(candidates, map, newTicket.capacity, this.teamSize(newTicket.mode));
+        if (!selection) break;
+        const validity = await Promise.all(selection.map(({ ticket }) => this.isCurrent(ticket)));
+        const invalid = selection.filter(({ ticket }, index) => !validity[index] || ticket.expiresAt <= Date.now());
+        if (invalid.length) {
+          for (const { ticket } of invalid) {
+            this.remove(ticket);
+            const index = candidates.indexOf(ticket);
+            if (index >= 0) candidates.splice(index, 1);
+          }
+          continue;
         }
-        continue;
+        this.promote(selection, map as ProbableWaffleMapEnum, newTicket.mode);
+        return;
       }
-      this.promote(selection, map as ProbableWaffleMapEnum, newTicket.mode);
-      return;
     }
   }
 

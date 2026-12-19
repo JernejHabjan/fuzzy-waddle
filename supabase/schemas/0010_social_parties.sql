@@ -110,6 +110,11 @@ declare
   changed_users uuid[];
   old_party uuid;
 begin
+  -- Read-only callers do not contend with membership changes or maintenance.
+  if p_action = 'snapshot' then
+    perform public.social_assert_active_user(p_actor);
+    return jsonb_build_object('snapshot', public.social_party_snapshot(p_actor), 'partyId', null, 'affected', '[]'::jsonb);
+  end if;
   perform pg_advisory_xact_lock(72646910);
   if p_action <> 'reconcile' then perform public.social_assert_active_user(p_actor); end if;
 
@@ -127,9 +132,13 @@ begin
     if invite.id is null or invite.expires_at <= now() or invite.status not in ('pending', 'accepted') then
       raise exception 'party_invitation_unavailable' using errcode = 'P0001';
     end if;
-    if p_action = 'decline' and invite.status = 'pending' then
+    if invite.status = 'accepted' then
+      if p_action <> 'accept' or party.id is distinct from invite.party_id then
+        raise exception 'party_invitation_unavailable' using errcode = 'P0001';
+      end if;
+    elsif p_action = 'decline' then
       update public.social_party_invites set status = 'declined' where id = invite.id;
-    elsif p_action = 'accept' and invite.status = 'pending' then
+    else
       if party.id is not null then raise exception 'party_already_joined' using errcode = 'P0001'; end if;
       select * into party from public.social_parties where id = invite.party_id;
       perform public.social_assert_active_user(invite.inviter_id);
@@ -158,7 +167,7 @@ begin
       end if;
       perform public.social_party_reconcile(party.id, p_online);
     end if;
-  elsif p_action <> 'snapshot' then
+  else
     if party.id is null or party.leader_id is distinct from p_actor or not p_actor = any(p_online) then
       raise exception 'party_leader_required' using errcode = 'P0001';
     end if;

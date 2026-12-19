@@ -2,6 +2,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   type OnModuleDestroy,
   type OnModuleInit
 } from "@nestjs/common";
@@ -31,6 +32,7 @@ import type { LobbyAdmissionServiceInterface } from "./lobby-admission.service.i
 
 @Injectable()
 export class LobbyAdmissionService implements LobbyAdmissionServiceInterface, OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(LobbyAdmissionService.name);
   private readonly listeners = new Subscription();
   constructor(
     private readonly reservations: LobbyReservations,
@@ -52,7 +54,7 @@ export class LobbyAdmissionService implements LobbyAdmissionServiceInterface, On
               .then((valid) => {
                 if (!valid) this.reservations.release(grant.id);
               })
-              .catch(() => this.reservations.release(grant.id));
+              .catch(() => this.logger.warn("Could not revalidate a lobby invitation"));
         }
       })
     );
@@ -102,11 +104,19 @@ export class LobbyAdmissionService implements LobbyAdmissionServiceInterface, On
       throw new ForbiddenException("Lobby invite unavailable");
     }
     const game = this.openLobby(grant.gameInstanceId);
-    if (!game) throw new ForbiddenException("Lobby invite unavailable");
+    if (!game?.isHost(grant.inviterId)) throw new ForbiddenException("Lobby invite unavailable");
     if (!game.isPlayer(actor.id)) {
       if (
         game.isSpectator(actor.id) ||
-        this.games.openGameInstances.some((instance) => instance !== game && instance.isPlayer(actor.id))
+        this.games.openGameInstances.some((instance) => {
+          const state = instance.gameInstanceMetadata.data.sessionState;
+          return (
+            instance !== game &&
+            state !== GameSessionState.Stopped &&
+            state !== GameSessionState.ToScoreScreen &&
+            instance.isPlayer(actor.id)
+          );
+        })
       ) {
         throw new ConflictException("Leave the current room before accepting the invite");
       }

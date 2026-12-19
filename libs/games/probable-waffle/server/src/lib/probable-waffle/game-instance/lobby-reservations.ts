@@ -37,19 +37,25 @@ export class LobbyReservations {
     party?: LobbyReservation["party"]
   ): readonly LobbyReservation[] {
     const known = this.forGame(gameId);
-    const candidates = userIds.filter((user) => !game.isPlayer(user));
+    const candidates = [...new Set(userIds)].filter((user) => !game.isPlayer(user));
     const existing = known.filter(
       (grant) =>
-        candidates.includes(grant.userId) && grant.party?.id === party?.id && grant.party?.revision === party?.revision
+        candidates.includes(grant.userId) &&
+        grant.inviterId === inviterId &&
+        grant.party?.id === party?.id &&
+        grant.party?.revision === party?.revision
     );
     const missing = candidates.filter((id) => !existing.some((grant) => grant.userId === id));
+    // Replace grants for the same recipient when switching between direct and party invitations.
+    // Keep them in place until the entire replacement batch fits.
+    const replaced = known.filter((grant) => missing.includes(grant.userId));
     const slots = game.players.filter(
       (player) =>
         player.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.NetworkOpen &&
-        !known.some((grant) => grant.playerNumber === player.playerNumber)
+        !known.some((grant) => grant.playerNumber === player.playerNumber && !replaced.includes(grant))
     );
     if (missing.length > slots.length) throw new ConflictException("The lobby has too few open player slots");
-    if (missing.some((id) => this.forUser(id).length >= 5))
+    if (missing.some((id) => this.forUser(id).filter((grant) => !replaced.includes(grant)).length >= 5))
       throw new ConflictException("A player has too many open invites");
 
     const expiresAt = new Date(Date.now() + 5 * 60_000).toISOString();
@@ -67,6 +73,7 @@ export class LobbyReservations {
         party
       } satisfies LobbyReservation;
     });
+    for (const grant of replaced) this.release(grant.id);
     for (const grant of reservations) this.grants.set(grant.id, grant);
     return [...existing, ...reservations];
   }

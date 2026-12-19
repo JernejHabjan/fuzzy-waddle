@@ -19,20 +19,32 @@ import { PartyService } from "@fuzzy-waddle/platform-identity/server/social/part
 import { partyServiceStub } from "@fuzzy-waddle/platform-identity/server/social/party.service.stub";
 import { PresenceService } from "@fuzzy-waddle/platform-identity/server/social/presence.service";
 import { presenceServiceStub } from "@fuzzy-waddle/platform-identity/server/social/presence.service.stub";
+import { asSocialUserId, type PartySnapshot, type SocialUserId } from "@fuzzy-waddle/platform-identity";
+import { Subject } from "rxjs";
 
 describe("MatchmakingService", () => {
   let service: MatchmakingService;
   const published = jest.fn((_game: ProbableWaffleGameInstance) => undefined);
   const found = jest.fn();
+  const snapshots = new Map<string, PartySnapshot>();
+  const partyChanges = new Subject<readonly SocialUserId[]>();
 
   beforeEach(async () => {
     published.mockClear();
     found.mockClear();
+    snapshots.clear();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MatchmakingService,
-        { provide: PartyService, useValue: partyServiceStub },
-        { provide: PresenceService, useValue: presenceServiceStub },
+        {
+          provide: PartyService,
+          useValue: {
+            ...partyServiceStub,
+            changes: partyChanges,
+            snapshot: ({ id }: User) => Promise.resolve(snapshots.get(id) ?? { party: null, invitations: [] })
+          }
+        },
+        { provide: PresenceService, useValue: { ...presenceServiceStub, getState: () => "online" } },
         {
           provide: GameInstanceService,
           useValue: { ...GameInstanceServiceStub, addGameInstance: published, findGameInstance: () => undefined }
@@ -57,6 +69,54 @@ describe("MatchmakingService", () => {
 
   it("should be defined", () => {
     expect(service).toBeDefined();
+  });
+
+  it("releases a solo ticket when the player joins a party", async () => {
+    const id = asSocialUserId("leader");
+    const user = { id } as User;
+    const options = { mapPoolIds: [ProbableWaffleMapEnum.OpenFrontier], factionType: null };
+    service.onModuleInit();
+    try {
+      await service.requestGameSearchForMatchMaking(options, user);
+      snapshots.set(id, {
+        party: {
+          id: "party",
+          leaderId: id,
+          revision: 1,
+          members: [{ id, username: id, displayName: id, avatarUrl: null }]
+        },
+        invitations: []
+      });
+      partyChanges.next([id]);
+      await expect(service.requestGameSearchForMatchMaking(options, user)).resolves.toBeUndefined();
+    } finally {
+      service.onModuleDestroy();
+    }
+  });
+
+  it("retries the same map after removing a stale ticket from the winning placement", async () => {
+    const options = { mapPoolIds: [ProbableWaffleMapEnum.OpenFrontier], factionType: null };
+    const queueParty = async (id: string, count: number) => {
+      const users = [id, ...Array.from({ length: count - 1 }, (_, index) => id + "-" + index)];
+      const members = users.map((userId) => ({
+        id: asSocialUserId(userId),
+        username: userId,
+        displayName: userId,
+        avatarUrl: null
+      }));
+      snapshots.set(id, { party: { id, leaderId: asSocialUserId(id), revision: 1, members }, invitations: [] });
+      await service.requestGameSearchForMatchMaking(options, { id } as User);
+    };
+    await queueParty("stale", 2);
+    await queueParty("first", 2);
+    await queueParty("second", 3);
+    snapshots.delete("stale");
+    await queueParty("last", 3);
+    expect(found).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userIds: ["first", "first-0", "second", "second-0", "second-1", "last", "last-0", "last-1"]
+      })
+    );
   });
 
   it("rejects test-only maps before opening or joining a public matchmaking game", async () => {

@@ -23,4 +23,22 @@ describe("LobbyReservations", () => {
     expect(reservations.reserve(lobby, "game", "host", ["one", "two"], { id: "party", revision: 1 })).toEqual(first);
     expect(reservations.forUser("other")).toEqual([]);
   });
+
+  it("reuses a direct invite's seat for a party and preserves it when the group does not fit", () => {
+    const reservations = new LobbyReservations();
+    const lobby = mockLobby(2);
+    const direct = reservations.reserve(lobby, "game", "host", ["one"]);
+    const party = { id: "party", revision: 1 };
+    expect(() => reservations.reserve(lobby, "game", "host", ["one", "two", "three"], party)).toThrow(
+      ConflictException
+    );
+    expect(reservations.forGame("game")).toEqual(direct);
+    const group = reservations.reserve(lobby, "game", "host", ["one", "two"], party);
+    expect(group.map(({ userId, playerNumber }) => [userId, playerNumber])).toEqual([
+      ["one", 1],
+      ["two", 2]
+    ]);
+    expect(reservations.forUser("one")).toEqual([group[0]]);
+    expect(reservations.find(direct[0]!.id)).toBeUndefined();
+  });
 });
