@@ -31,7 +31,11 @@ export const emberstoneDefinition = {
       name: "Emberstone",
       description:
         "A sentient monument where fire and ice intertwine, drawing power from the void to sustain the tribe's dark ascent.",
-      tooltipDescription: ["Provides additional housing", "Expands population capacity"],
+      tooltipDescription: [
+        "Provides additional housing",
+        "Expands Skaduwee snow territory outward",
+        "Must be placed touching allied territory"
+      ],
       smallImage: {
         key: "factions",
         frame: "buildings/skaduwee/ember_stone/ember_stone1.png",
@@ -59,7 +63,15 @@ export const emberstoneDefinition = {
     selectable: {},
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritoryEdge"
+    },
+    territoryEmitter: {
+      biome: "snow",
+      radius: 7,
+      spreadRateTilesPerSecond: 2.0,
+      recedeRateTilesPerSecond: 2.4,
+      constructionSeedRadius: 1.5
     },
     audio: {
       sounds: {

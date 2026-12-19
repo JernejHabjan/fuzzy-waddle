@@ -1,5 +1,7 @@
 export * from "./lib/core/ports/achievement.port";
 export * from "./lib/core/ports/game-save.port";
+export * from "./lib/world/territory/territory-grid";
+export * from "./lib/world/territory/territory-noise";
 export * from "./lib/player/faction-definitions";
 export * from "./lib/player/faction-info";
 export * from "./lib/player/ai-controller/contracts/ai-core-types";
@@ -41,8 +43,6 @@ export * from "./lib/player/ai-controller/debug/project-ai-debug-snapshot";
 export * from "./lib/player/ai-controller/debug/project-ai-strategic-intent-summary";
 export * from "./lib/player/ai-controller/debug/parse-ai-repro-bundle";
 export * from "./lib/player/ai-controller/debug/ai-incident-capture-store";
-export * from "./lib/player/ai-controller/testing/coverage/ai-capability-coverage-manifest";
-export * from "./lib/player/ai-controller/testing/coverage/ai-hardening-coverage";
 export * from "./lib/player/ai-controller/testing/harness/ai-scenario";
 export * from "./lib/player/ai-controller/testing/harness/ai-scenario-builder";
 export * from "./lib/player/ai-controller/testing/harness/ai-scenario-oracle";

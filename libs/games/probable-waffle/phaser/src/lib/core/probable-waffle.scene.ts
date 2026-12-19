@@ -52,6 +52,15 @@ export class ProbableWaffleScene extends BaseScene<
     );
   }
 
+  /** AI slots share a guest's null user ID, so membership must follow the resolved human slot. */
+  override get isPlayer(): boolean {
+    return !this.isSpectator && this.playerOrNull !== null;
+  }
+
+  override get isSpectator(): boolean {
+    return this.baseGameData.observerAfterDefeat === true || super.isSpectator;
+  }
+
   override getSceneGameData() {
     this.sceneGameData.baseGameData = this.baseGameData;
     return this.sceneGameData;

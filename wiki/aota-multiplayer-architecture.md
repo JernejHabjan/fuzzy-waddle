@@ -22,6 +22,7 @@ This document is the long-term reference for how multiplayer works in **Ashes of
 
 - Reconnect uses host snapshot + command tail replay.
 - Desync uses hash mismatch detection and host-driven correction.
+- Registered spectators of public self-hosted games receive the same command stream without contributing ready signals, heartbeats, hashes, or player input. A late viewer pauses until the host snapshot and command tail are installed; timeout returns the viewer to the menu.
 
 ---
 
@@ -104,7 +105,7 @@ If no eligible replacement exists, migration is skipped (no synthetic host is cr
 1. Disconnect tracker starts grace timer (60s).
 2. Peers receive `player-disconnected` and pause with reconnect reason.
 3. Reconnected client rejoins room and requests snapshot.
-4. Host sends snapshot + command tail.
+4. The host sends a snapshot. The server attaches the authoritative command tail before forwarding it to the target.
 5. Client snapshot-restore sequence:
 
 - pause
@@ -126,11 +127,16 @@ Current snapshot payload includes:
 - per-player gameplay state (`playerStates`)
 - control group state (`playerSelectionGroups`)
 - research ownership (`playerResearch`)
-- post-snapshot authoritative command tail (`commandTail`)
 
-Current snapshot payload intentionally excludes presentation-only state (UI/interpolation/FX).
+Snapshots omit local actor visibility and carry deterministic random state, score entries and score timelines. Scores use arrays on the wire and are rebuilt as maps by the receiving client. The host sends a targeted final score snapshot to each spectator before the match-wide result transition.
 
-RNG/deterministic scheduler internals are not modeled as a dedicated top-level snapshot field. The current design relies on actor/player/research state plus command-tail replay for correction.
+### Authoritative command history
+
+- The server records `game-command` batches as `ProbableWaffleGameCommandEvent` with `gameInstanceId`, `emitterUserId`, `tick`, `playerNumber`, and the ordered, typed `commands` array. The same history covers `MOVE`, `ACTOR_ACTION`, and other lockstep commands.
+- Accepted batches are copied into history. If validation consumes an authoritative slot but rejects the submitted contents or tick, the server records the empty batch it relays, using the canonical tick when overridden. Ownership violations and stale duplicates do not create history entries.
+- Each match retains its latest 1,024 committed batches across all players, including empty batches. Entries are evicted oldest-first by server commit order. History is in memory and is cleared when an instance ends or is recreated. The batch limit is independent of the 60-second reconnect grace timer.
+- For reconnect, spectator catch-up, and desync correction, the host supplies the simulation snapshot. The server verifies the host and target, replaces any supplied tail with copies of retained batches whose ticks are strictly greater than `snapshot.tick`, and forwards the response only to the target. The tail preserves server commit order. The receiver orders it by tick and player number for lockstep playback and deduplicates overlapping live batches by that pair.
+- Recovery uses a fresh host snapshot as its baseline. A snapshot older than the retained history can receive an incomplete tail. This rolling history is separate from full-match replay recording and is lost on backend restart.
 
 ---
 
@@ -148,18 +154,17 @@ RNG/deterministic scheduler internals are not modeled as a dedicated top-level s
 
 ## 8. Desync detection and correction
 
-1. Every second (20 ticks), each client emits deterministic state hash.
-2. Host compares remote hash vs local hash.
+1. Every 20 ticks, each client emits a state hash after the tick's synchronous simulation updates.
+2. The host compares each player's hash with its own for the same tick. The guest compares against the host. A report that arrives early waits for the matching local tick. Duplicate reports and reports older than the last comparison cannot change the active desync state.
 3. On mismatch:
 
-- host sends correction snapshot to the divergent player
-- receiver reconciles actors in place by authoritative actor id
-- missing actors are created, extra actors are destroyed, matching actors are updated
-- player resources, control groups, research, tick baseline, and command buffer are reset to the host baseline
+- The host sends a targeted correction snapshot.
+- If the snapshot predates the guest's completed tick, the guest briefly holds that tick and requests a fresh snapshot. A timeout releases the hold.
+- The guest checks actor identities and construction lifecycle before mutating actors. Compatible actors stay in place. Structural differences use a single rebuild.
+- The guest restores the tick, resources, research, command authority and authoritative command tail. It fills uncovered heartbeat slots up to the normal input horizon and keeps gameplay input gated on server echo.
+- The guest reapplies local fog and binds its own selection and control groups to surviving actors before presentation resumes.
 
-4. If mismatch persists, the host keeps retrying correction snapshots and logs the cause with hash diagnostics.
-
-Desync correction intentionally avoids whole-scene restore for matching actors because full rebuilds cause visible twitching and can hide the specific actor/state that diverged.
+4. If mismatch persists, the host retries correction and logs the mismatch with hash diagnostics.
 
 ### Payload policy
 

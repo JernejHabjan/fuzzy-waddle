@@ -1,0 +1,77 @@
+{
+    "id": "af365a9d-ef20-4646-b87b-0bb784c9d13b",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 64
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "5d1b0b23-1227-4d2f-8dab-e366066fd210",
+            "label": "container_1",
+            "x": 32,
+            "y": 48,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "838fc727-1a2a-408f-b78c-5fd628ede652",
+                    "label": "cursor",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_stairs/stairs_top_left.png"
+                    },
+                    "x": 0.03889938974372242,
+                    "y": -0.04250807446052818,
+                    "originY": 0.75,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "dfbb225e-53cb-419b-ad32-91fc70c551fa",
+                    "label": "foundation",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "-0.10106595137152397 71.96885109399099 28.877763874655756 54.4686486665849 63.50182029016887 73.47424485118721 63.31364607051934 84.38834959085982 29.06593809430528 97.56054496632676 0.2752824879275302 84.20017537121029",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/shared/wooden_wall/foundation/foundation.png"
+                    },
+                    "y": -8,
+                    "originY": 0.75,
+                    "visible": false
+                },
+                {
+                    "prefabId": "845aeae9-9399-4238-8061-82ede6551832",
+                    "id": "cbfab3b0-20d8-408c-a850-557bdeb9b42e",
+                    "unlock": [
+                        "x",
+                        "y",
+                        "visible"
+                    ],
+                    "label": "editorStairs",
+                    "scope": "METHOD",
+                    "x": 0.03889938974372242,
+                    "y": -0.04250807446052818,
+                    "visible": true
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

@@ -16,7 +16,7 @@ All paths below are repository-relative. Resolve against the checkout, not a fix
 | Application   | Phaser `world/services/multiplayer/command-bus.service.ts`, `entity/systems/{queue-command,action}.system.ts`, `dispatch-ai-order.ts`                            | Typed dispatch/outcomes and application identity; eliminate silent drops                   |
 | Saves/hashes  | Phaser `data/{save-game,load-game,actor-data}.ts`, `world/services/recovery/{state-hash,snapshot,host-migration}.service.ts`                                     | Reuse canonical world projection plus validated AI brain/knowledge/outcome projection      |
 | Navigation    | Phaser `world/services/navigation.service.ts`, water/height graph and occupancy helpers                                                                          | Cached region/route inputs; pure brain gets data, not mutable pathfinder                   |
-| Debug         | Phaser `prefabs/gui/debug/ai-controller/AiControllerDebugPanel.ts`, `AiControllerDebugLabel.ts`, associated `.scene` files, `world/services/DebuggingService.ts` | Read-only view model and bounded UI/overlay adapters; see debug packet                     |
+| Debug         | Phaser `world/services/debug/debug-tools-ai-inspector.ts`, `world/services/DebuggingService.ts`, Angular `gui/debug-tools/debug-tools-panel.component.ts` | Read-only view model and bounded UI/overlay adapters; see debug packet                     |
 | Final harness | existing Phaser/server/interface Jest configs, `tools/testing/jest-node-preset.cjs`, `apps/portal-e2e/`                                                          | Pure Jest target, real runtime scenario bridge, deterministic batch runner/report          |
 
 Use one exported substantive type/class per file and existing path aliases. Reuse `PlayerNumber`, actor ID, `ObjectNames`, `ResourceType`, faction/order/command types rather than copying the illustrative string IDs from the research document. Add named plan/squad/claim IDs where needed. Stable collections serialize as sorted arrays; convert to lookup maps inside pure reducers if useful.
@@ -67,9 +67,9 @@ Failure retry defaults: 40, 80, 160, then 320 ticks for equivalent failed candid
 
 ## Initial profiles and budgets
 
-The [difficulty specification](../testing/classic-rts-and-difficulty-scenarios.md#d--difficulty-already-exists-make-it-real-and-testable) owns exact behavioral differences, offensive mission caps and composition cooldowns. Keep its profile connected to lobby, host, save/replay and results. Intentional errors stay off in initial delivery; a future opt-in policy is separate. Contact memory remains identical across profiles.
+Difficulty profiles govern decision cadence, work budgets and tactical behavior. Keep the profile connected to lobby configuration, host authority, save and replay. Contact memory remains identical across profiles.
 
-The macro manager derives total army demand and dated economic obligations using [C1/C2](../testing/classic-rts-and-difficulty-scenarios.md#c2--desired-army-size-and-spending-have-a-source) before assigning role shares. Reproduction manifests and diagnostic completeness are typed contracts; they cannot be retrofitted as untyped live-world debug queries.
+The macro manager derives total army demand and dated economic obligations using observed needs and committed plans before assigning role shares. Reproduction manifests and diagnostic completeness are typed contracts; they cannot be retrofitted as untyped live-world debug queries.
 
 | Setting                                | Easy | Normal | Hard |
 |----------------------------------------|------|--------|------|

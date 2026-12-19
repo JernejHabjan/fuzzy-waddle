@@ -5,6 +5,7 @@ import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { bruteMobAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const minotaurDefinition = {
   components: {
@@ -55,6 +56,7 @@ export const minotaurDefinition = {
       housingNeeded: 2
     },
     selectable: {},
+    audio: bruteMobAudio,
     translatable: {
       tileMoveDuration: 200
     },

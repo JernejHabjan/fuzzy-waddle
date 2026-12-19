@@ -5,7 +5,7 @@
       <div class="map-description">{{ mapData.presentation.description }}</div>
       <div class="map-meta">
         <span>{{ mapData.mapInfo.widthTiles }} x {{ mapData.mapInfo.heightTiles }}</span>
-        @if (isHost) {
+        @if (isHost && mapData.mapInfo.startPositionsOnTile.length > 0) {
           <button
             type="button"
             class="map-help-button"
@@ -18,7 +18,7 @@
       </div>
       <div class="position-relative">
         <canvas class="m-4 map-canvas" #canvas [height]="canvasHeight" [width]="canvasWidth"></canvas>
-        @if (isHost && showDragCoachmark) {
+        @if (isHost && showDragCoachmark && mapData.mapInfo.startPositionsOnTile.length > 0) {
           <div
             class="position-absolute drag-coachmark"
             style="top: 1rem; left: calc(50% - {{ canvasWidth / 2 }}px + 1rem)"

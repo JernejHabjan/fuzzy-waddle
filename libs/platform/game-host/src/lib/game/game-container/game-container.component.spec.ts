@@ -31,6 +31,13 @@ describe("GameContainerComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("only fills the canvas parent when a game requests it", () => {
+    expect(component.gameContainerElement.classList.contains("fill-parent")).toBe(false);
+    fixture.componentRef.setInput("fillParent", true);
+    fixture.detectChanges();
+    expect(component.gameContainerElement.classList.contains("fill-parent")).toBe(true);
+  });
+
   it("destroys the Phaser game when the host is removed", () => {
     const destroy = jest.spyOn(Phaser.Game.prototype, "destroy");
     try {

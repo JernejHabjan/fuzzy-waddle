@@ -6,6 +6,7 @@ import { getSceneComponent, getSceneService } from "../../../../../world/service
 import { projectAvailableCatalogEntries, projectCatalogDefinition } from "../ai-observation-catalog";
 import { watchTowerDefinition } from "../../../../../prefabs/buildings/tivara/WatchTower/watch-tower.definition";
 import { wallDefinition } from "../../../../../prefabs/buildings/tivara/wall/wall.definition";
+import { fieldDefinition } from "../../../../../prefabs/buildings/shared/Field/field.definition";
 
 jest.mock("../../../../../world/services/scene-component-helpers", () => ({
   getSceneService: jest.fn(),
@@ -84,7 +85,10 @@ it("rounds wide construction footprints up to the occupied tile radius", () => {
 
   const tower = projectCatalogDefinition({} as Phaser.Scene, ObjectNames.WatchTower, watchTowerDefinition, 1, []);
   const wall = projectCatalogDefinition({} as Phaser.Scene, ObjectNames.Wall, wallDefinition, 1, []);
+  const field = projectCatalogDefinition({} as Phaser.Scene, ObjectNames.Field, fieldDefinition, 1, []);
 
   expect(tower.constructionProfile?.footprintRadiusTiles).toBe(1);
   expect(wall.constructionProfile?.footprintRadiusTiles).toBe(0);
+  expect(field.constructionProfile?.footprintRadiusTiles).toBe(1);
+  expect(field.constructionProfile?.resourceCost.wood).toBe(60);
 });

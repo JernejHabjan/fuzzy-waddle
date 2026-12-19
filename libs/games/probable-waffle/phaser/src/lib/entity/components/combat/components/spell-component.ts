@@ -11,6 +11,8 @@ import { OwnerComponent } from "../../owner-component";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { TechTreeService } from "../../../../data/tech-tree/tech-tree.service";
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
+import { DebuggingService } from "../../../../world/services/DebuggingService";
+import { environment } from "@fuzzy-waddle/environments/environment";
 
 export interface SpellDefinition {
   availableSpells: SpellType[];
@@ -113,6 +115,9 @@ export class SpellComponent {
   }
 
   startCooldown(type: SpellType): void {
+    if (!environment.production && getSceneService(this.gameObject.scene, DebuggingService)?.noCooldowns) {
+      return;
+    }
     const spellData = spellDefinitions[type];
     if (spellData) {
       this.spellCooldowns.set(type, spellData.cooldown);
@@ -124,6 +129,17 @@ export class SpellComponent {
       }
       this.spellCooldownStarted.emit(type);
       this.gameObject.emit(SpellComponent.SpellCooldownStartedEvent, type);
+    }
+  }
+
+  /** Clears all active spell cooldowns and notifies listeners so action buttons refresh immediately. */
+  clearCooldowns(): void {
+    const activeTypes = [...this.spellCooldowns.keys()];
+    this.spellCooldowns.clear();
+    this.cooldownStartedTickBySpell.clear();
+    for (const type of activeTypes) {
+      this.spellCooldownEnded.emit(type);
+      this.gameObject.emit(SpellComponent.SpellCooldownEndedEvent, type);
     }
   }
 

@@ -1,4 +1,5 @@
 import type { ConstructionPlacementRule } from "./construction-placement-rule";
+import type { TerritoryPlacementRule } from "./territory-placement-rule";
 
 export type ConstructionSiteDefinition = {
   // Whether the building site consumes builders when building is finished
@@ -21,4 +22,6 @@ export type ConstructionSiteDefinition = {
   readonly canBeDragPlaced: boolean;
   // Terrain placement rule; defaults to "ground" when omitted
   readonly placementRule?: ConstructionPlacementRule;
+  // Allied territory requirement; defaults to "none" when omitted
+  readonly territoryPlacement?: TerritoryPlacementRule;
 };

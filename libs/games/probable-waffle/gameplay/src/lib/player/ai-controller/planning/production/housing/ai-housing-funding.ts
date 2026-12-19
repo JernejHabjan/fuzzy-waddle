@@ -3,6 +3,7 @@ import type { AiCapabilityCatalog } from "../../../contracts/observation/ai-capa
 import type { AiObservation, AiObservedActor } from "../../../contracts/observation/ai-observation";
 import type { AiDemand } from "../../../contracts/planning/ai-plan-contracts";
 import { projectAiResourceForecasts } from "../../economy/forecast/ai-resource-forecast";
+import { pendingAiConstructionCost } from "../../economy/service/ai-economy-policy";
 
 /** Missing housing needs actual cash even when another resource has a larger optional forecast. */
 export function housingFundingResourceTypes(
@@ -18,7 +19,11 @@ export function housingFundingResourceTypes(
     )
       .filter((forecast) => {
         const resource = observation.resources.find((entry) => entry.resourceType === forecast.resourceType);
-        const cash = (resource?.stockpile ?? 0) - (resource?.reservedUnspent ?? 0) - (resource?.obligationsDue ?? 0);
+        const cash =
+          (resource?.stockpile ?? 0) -
+          (resource?.reservedUnspent ?? 0) -
+          (resource?.obligationsDue ?? 0) -
+          pendingAiConstructionCost(observation, forecast.resourceType);
         return forecast.amount > Math.max(0, cash);
       })
       .map((forecast) => forecast.resourceType)

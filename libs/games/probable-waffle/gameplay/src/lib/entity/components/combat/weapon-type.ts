@@ -33,7 +33,6 @@ export enum WeaponType {
   MedusaSnakes = "MedusaSnakes",
   BansheeSlash = "BansheeSlash",
   WendigoSlash = "WendigoSlash",
-  BowTower = "BowTower",
   WolfBite = "WolfBite",
   ShipVolley = "ShipVolley",
   ShipFireVolley = "ShipFireVolley",
@@ -42,6 +41,7 @@ export enum WeaponType {
   "SandWormBite" = "SandWormBite",
   "SandWormShootAcid" = "SandWormShootAcid",
   CatapultRock = "CatapultRock",
+  HeavyCatapultRock = "HeavyCatapultRock",
   BallistaBolt = "BallistaBolt",
   CannonShot = "CannonShot"
 }

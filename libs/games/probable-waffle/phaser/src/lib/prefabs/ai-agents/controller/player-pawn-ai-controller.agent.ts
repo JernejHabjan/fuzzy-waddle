@@ -51,6 +51,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.orders.OrderExistsInQueue();
   }
 
+  HasCurrentOrder() {
+    return this.orders.HasCurrentOrder();
+  }
+
   AssignNextOrderFromQueue() {
     return this.orders.AssignNextOrderFromQueue();
   }
@@ -161,6 +165,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.combat.AssignAttackableEnemyToCurrentOrder();
   }
 
+  AssignInRangeEnemyToCurrentOrder(): State {
+    return this.combat.AssignInRangeEnemyToCurrentOrder();
+  }
+
   CanAttackCurrentTarget() {
     return this.combat.CanAttackCurrentTarget();
   }
@@ -233,6 +241,10 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.combat.AssignEnemy(source);
   }
 
+  AssignEnemyInRange(source: string): State {
+    return this.combat.AssignEnemyInRange(source);
+  }
+
   AssignMoveRandomlyInRange(range: number) {
     return this.movement.AssignMoveRandomlyInRange(range);
   }
@@ -269,8 +281,8 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
     return this.resources.HasHarvestComponent();
   }
 
-  GatherCapacityFull(): boolean {
-    return this.resources.GatherCapacityFull();
+  NeedsGatherDropOff(): boolean {
+    return this.resources.NeedsGatherDropOff();
   }
 
   HasCarriedResources(): boolean {
@@ -372,5 +384,13 @@ export class PlayerPawnAiControllerAgent implements IPlayerPawnControllerAgent {
 
   CastAutocastSpell(): State {
     return this.spells.CastAutocastSpell();
+  }
+
+  TargetIsDugMoat(): boolean {
+    return this.construction.TargetIsDugMoat();
+  }
+
+  RefillMoatTile(): State {
+    return this.construction.RefillMoatTile();
   }
 }

@@ -24,7 +24,7 @@ export default class DesertSandstone extends Phaser.GameObjects.Sprite {
       "desert/sandstone/4.png",
       "desert/sandstone/5.png",
       "desert/sandstone/6.png",
-      "desert/sandstone/7.png,",
+      "desert/sandstone/7.png",
       "desert/sandstone/8.png",
       "desert/sandstone/9.png",
       "desert/sandstone/10.png"

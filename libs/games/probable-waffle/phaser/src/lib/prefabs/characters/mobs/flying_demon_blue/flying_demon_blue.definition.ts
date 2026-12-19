@@ -1,5 +1,6 @@
 import { ANIM_FLYING_DEMON_BLUE_DEFINITION } from "./anims-flying_demon_blue";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { demonAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const flyingDemonBlueDefinition = {
   components: {
@@ -14,11 +15,7 @@ export const flyingDemonBlueDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: demonAudio,
     animatable: { animations: ANIM_FLYING_DEMON_BLUE_DEFINITION }
   },
   systems: {

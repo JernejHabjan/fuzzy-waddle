@@ -1,5 +1,7 @@
 import { ANIM_CHICK_DEFINITION } from "./anims-chick";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { chickSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const chickDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const chickDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: chickSelectionSounds } },
     animatable: { animations: ANIM_CHICK_DEFINITION }
   },
   systems: {

@@ -6012,15 +6012,15 @@
       ]
     },
     {
-      "columns": 22,
+      "columns": 23,
       "firstgid": 289,
       "image": "..\/tilesets\/tiles_2.png",
       "imageheight": 32,
-      "imagewidth": 1408,
+      "imagewidth": 1472,
       "margin": 0,
       "name": "tiles_2",
       "spacing": 0,
-      "tilecount": 22,
+      "tilecount": 23,
       "tileheight": 32,
       "tiles": [
         {
@@ -6414,6 +6414,22 @@
               "propertytype": "terrainType",
               "type": "string",
               "value": "grass"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "properties": [
+            {
+              "name": "color",
+              "type": "color",
+              "value": "#ffc3d5f2"
+            },
+            {
+              "name": "terrainType",
+              "propertytype": "terrainType",
+              "type": "string",
+              "value": "snow"
             }
           ]
         }

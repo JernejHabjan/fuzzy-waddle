@@ -8,7 +8,7 @@ import { ActorTranslateComponent } from "../../entity/components/movement/actor-
 import { FlyingComponent } from "../../entity/components/movement/flying-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { RepresentableComponent } from "../../entity/components/representable-component";
-import { getTileCoordsUnderObject, getTileCoordsUnderObjectAtTile } from "../../library/tile-under-object";
+import { getTileCoordsUnderObjectAtTile } from "../../library/tile-under-object";
 import { TilemapComponent } from "../tilemap/tilemap.component";
 import { ActorIndexSystem } from "./ActorIndexSystem";
 import { getSceneComponent, getSceneService } from "./scene-component-helpers";
@@ -204,7 +204,7 @@ export class MovementOccupancyService {
     if (includeDestinationReservations) {
       this.collectReservationBlockers(blockers, actorId, keys, this.destinationReservations);
     }
-    this.collectCurrentOccupancyBlockers(blockers, actorId, keys);
+    this.collectCurrentOccupancyBlockers(blockers, actorId, footprint, heightLayer);
 
     return Array.from(blockers).sort();
   }
@@ -294,29 +294,21 @@ export class MovementOccupancyService {
     }
   }
 
-  private collectCurrentOccupancyBlockers(blockers: Set<ActorId>, actorId: ActorId, keys: string[]): void {
-    const tilemap = getSceneComponent(this.scene, TilemapComponent)?.tilemap;
+  private collectCurrentOccupancyBlockers(
+    blockers: Set<ActorId>,
+    actorId: ActorId,
+    footprint: readonly Vector2Simple[],
+    heightLayer: number
+  ): void {
     const actorIndex = getSceneService(this.scene, ActorIndexSystem);
-    if (!tilemap || !actorIndex) return;
-
-    const keySet = new Set(keys);
-    for (const actor of actorIndex.getAllIdActors()) {
-      if (!isGameObjectActiveInActiveScene(actor)) continue;
-      if (getActorComponent(actor, FlyingComponent)) continue;
-      if (!getActorComponent(actor, ActorTranslateComponent)) continue;
-      if (!getActorComponent(actor, RepresentableComponent)) continue;
-      if (getActorComponent(actor, HealthComponent)?.killed) continue;
-
+    if (!actorIndex) return;
+    for (const actor of actorIndex.getActiveActorsAtTiles(footprint, isGroundOccupant)) {
       const id = getActorComponent(actor, IdComponent)?.id;
       if (!id || id === actorId) continue;
 
-      const heightLayer = this.getActorHeightLayer(actor);
       // Use the actor's live logical height so units standing on walls/stairs
       // block only that elevated layer instead of the ground below.
-      const actorKeys = getTileCoordsUnderObject(tilemap, actor).map((tile) => this.toKey(tile, heightLayer));
-      if (actorKeys.some((key) => keySet.has(key))) {
-        blockers.add(id);
-      }
+      if (this.getActorHeightLayer(actor) === Math.round(heightLayer)) blockers.add(id);
     }
   }
 
@@ -328,16 +320,16 @@ export class MovementOccupancyService {
     const entries: MovementOccupancyDebugEntry[] = [];
     for (const actor of actorIndex.getAllIdActors()) {
       if (!isGameObjectActiveInActiveScene(actor)) continue;
-      if (getActorComponent(actor, FlyingComponent)) continue;
-      if (!getActorComponent(actor, ActorTranslateComponent)) continue;
-      if (!getActorComponent(actor, RepresentableComponent)) continue;
-      if (getActorComponent(actor, HealthComponent)?.killed) continue;
+      if (!isGroundOccupant(actor)) continue;
 
       const actorId = getActorComponent(actor, IdComponent)?.id;
       if (!actorId) continue;
       entries.push({
         actorId,
-        tiles: getTileCoordsUnderObject(tilemap, actor).sort((a, b) => (a.y !== b.y ? a.y - b.y : a.x - b.x)),
+        tiles: actorIndex
+          .getActorFootprint(actor)
+          .map((tile) => ({ ...tile }))
+          .sort((a, b) => a.y - b.y || a.x - b.x),
         heightLayer: this.getActorHeightLayer(actor),
         source: "current"
       });
@@ -379,4 +371,13 @@ export class MovementOccupancyService {
     this.destinationReservations.clear();
     this.airDestinationReservations.clear();
   }
+}
+
+function isGroundOccupant(actor: Phaser.GameObjects.GameObject): boolean {
+  return (
+    !!getActorComponent(actor, ActorTranslateComponent) &&
+    !!getActorComponent(actor, RepresentableComponent) &&
+    !getActorComponent(actor, FlyingComponent) &&
+    !getActorComponent(actor, HealthComponent)?.killed
+  );
 }

@@ -1,11 +1,12 @@
 import { resolveLocalPlayerNumber } from "./command-address-validation";
-import { Subscription } from "rxjs";
+import { BehaviorSubject, Subscription } from "rxjs";
 import {
   type GameCommand,
   type GameCommandAuthorityState,
   type GameCommandOutcomeKind,
   type GameCommandOutcomeReason,
   ProbableWafflePlayer,
+  ProbableWaffleGameInstanceType,
   ProbableWafflePlayerType,
   type ProbableWaffleReplayCommandBatch
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -25,6 +26,8 @@ import { resetCommandLockstep } from "./reset-command-lockstep";
 /** Owns relay buffering, echo-gated application and snapshot heartbeat recovery. */
 export class CommandLockstep {
   private destroyed = false;
+  /** Latest local command-relay round trip, or null when unavailable. */
+  readonly roundTripTimeMs$ = new BehaviorSubject<number | null>(null);
   readonly diagnostics = new CommandRelayDiagnostics(this);
   /** The bus supplies application, replay recording and authority restore; this owner controls relay timing only. */
   constructor(
@@ -78,7 +81,9 @@ export class CommandLockstep {
     const humanPlayerCount = this.scene.baseGameData.gameInstance.players.filter(
       (player) => player.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human
     ).length;
-    if (hasMultiplayerCommandRelay(this.scene) && humanPlayerCount > 1) {
+    const selfHosted =
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.SelfHosted;
+    if (hasMultiplayerCommandRelay(this.scene) && (humanPlayerCount > 1 || selfHosted)) {
       this.initMultiplayer();
     }
   }
@@ -97,14 +102,14 @@ export class CommandLockstep {
       .filter((p) => p.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human)
       .map((p) => p.playerNumber!);
     this.humanPlayerNumbers.sort((a, b) => a - b);
-    if (this.localPlayerNumber === null) {
+    if (this.localPlayerNumber === null && !scene.isSpectator) {
       this.diagnostics.logger.error(
         "[CommandBus] " +
           this.diagnostics.getMultiplayerLogContext() +
           " Could not resolve local player number. Local command batches can" +
           "not be sent."
       );
-    } else if (!this.humanPlayerNumbers.includes(this.localPlayerNumber)) {
+    } else if (this.localPlayerNumber !== null && !this.humanPlayerNumbers.includes(this.localPlayerNumber)) {
       this.diagnostics.logger.error(
         "[CommandBus] " +
           this.diagnostics.getMultiplayerLogContext() +
@@ -169,6 +174,11 @@ export class CommandLockstep {
         // Packet arrival order is diagnostic only. Buffer/received-tick state must
         // still follow authoritative accepted tick progress so one late empty
         // heartbeat cannot strand a permanent gap in lockstep.
+        // A late viewer starts at the host's current tick, not at tick zero; its
+        // snapshot tail supplies the earlier frontier after catch-up.
+        if (scene.isSpectator && !this.lastReceivedTickByPlayer.has(event.playerNumber)) {
+          this.lastReceivedTickByPlayer.set(event.playerNumber, event.tick - 1);
+        }
         this.materializeAcceptedTickProgress(event.playerNumber, event.tick);
         this.buffer.commit(event.tick, event.playerNumber, event.commands);
         this.lastReceivedTickByPlayer.set(
@@ -176,6 +186,9 @@ export class CommandLockstep {
           Math.max(this.lastReceivedTickByPlayer.get(event.playerNumber) ?? -1, event.tick)
         );
         if (event.playerNumber === this.localPlayerNumber) {
+          if (event.transportMeta?.clientSentAtWallTimeMs !== undefined) {
+            this.roundTripTimeMs$.next(Math.max(0, Date.now() - event.transportMeta.clientSentAtWallTimeMs));
+          }
           this.diagnostics.recordLocalTickStage(
             event.tick,
             event.rejectionReason ? `echo-empty(${event.rejectionReason})` : `echo(${event.commands.length})`
@@ -442,6 +455,7 @@ export class CommandLockstep {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.roundTripTimeMs$.complete();
     this.diagnostics.clearPendingStallLog();
     this.pendingOutbound.clear();
     this.buffer.clear();

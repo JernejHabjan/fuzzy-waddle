@@ -2,6 +2,11 @@
   <div class="lobby-header">
     <h2>Game Lobby</h2>
     <div class="lobby-actions">
+      @if (isSkirmish) {
+        <button class="btn btn-secondary" type="button" (click)="setWatching(!isWatching)">
+          {{ isWatching ? "Play match" : "Watch AI match" }}
+        </button>
+      }
       <button class="btn btn-danger" (click)="leaveLobby()">Leave Lobby</button>
     </div>
   </div>

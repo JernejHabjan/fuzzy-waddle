@@ -1,5 +1,6 @@
 import { ANIM_PUMPKIN_WARLOCK_DEFINITION } from "./anims-pumpkin_warlock";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { demonAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const pumpkinWarlockDefinition = {
   components: {
@@ -14,11 +15,7 @@ export const pumpkinWarlockDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: demonAudio,
     animatable: { animations: ANIM_PUMPKIN_WARLOCK_DEFINITION }
   },
   systems: {

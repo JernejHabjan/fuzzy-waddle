@@ -13,7 +13,8 @@ const completedOrderReasons = new Set([
   "Build - Construction Finished",
   "Gather - No Resources Exist",
   "Repair - Target Health Full",
-  "Heal - Target Health Full"
+  "Heal - Target Health Full",
+  "RefillMoat - Moat Refilled"
 ]);
 
 /** Keeps command reconciliation conservative when behavior-tree stop reasons evolve. */

@@ -45,7 +45,7 @@ function world(tick: number, firstSeen: boolean) {
 }
 
 describe("scouting search questions", () => {
-  it("SCOUT-01/SCOUT-02 progresses through unseen points in one region and remembers answers after leaving", () => {
+  it("progresses through unseen points in one region and remembers answers after leaving", () => {
     const state = createAiBrainState({
       playerNumber: 1,
       faction: FactionType.Tivara,

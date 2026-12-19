@@ -22,6 +22,7 @@ import { CancelableSimDelay } from "../services/simulation-time";
 import { ProbableWaffleSceneEventName } from "../services/recovery/probable-waffle-scene-events";
 import { getSceneService } from "../services/scene-component-helpers";
 import { SimulationTickService } from "../services/simulation-tick.service";
+import { isActorTrap } from "../../entity/components/building/trap-visibility.helper";
 
 type RawScoreData =
   | Map<PlayerNumber, PlayerScoreData>
@@ -189,7 +190,7 @@ export class ScoreTracker {
    * Check if an actor is a building
    */
   private isBuilding(actor: Phaser.GameObjects.GameObject): boolean {
-    return hasActorComponent(actor, ConstructionSiteComponent);
+    return !isActorTrap(actor) && hasActorComponent(actor, ConstructionSiteComponent);
   }
 
   /**
@@ -352,6 +353,7 @@ export class ScoreTracker {
 
   private onActorKilled(gameObject: Phaser.GameObjects.GameObject) {
     if (!isGameObjectActiveInActiveScene(gameObject)) return;
+    if (isActorTrap(gameObject)) return;
     const isBuilding = this.isBuilding(gameObject);
     const victimOwner = getActorComponent(gameObject, OwnerComponent)?.getOwner();
     const hc = getActorComponent(gameObject, HealthComponent);
@@ -394,6 +396,7 @@ export class ScoreTracker {
   }
 
   private onBuildingConstructed(gameObject: Phaser.GameObjects.GameObject) {
+    if (isActorTrap(gameObject)) return;
     const owner = getActorComponent(gameObject, OwnerComponent)?.getOwner();
     if (owner !== undefined) {
       this.incrementMetric(owner, STANDARD_METRICS.BUILDINGS_CONSTRUCTED);

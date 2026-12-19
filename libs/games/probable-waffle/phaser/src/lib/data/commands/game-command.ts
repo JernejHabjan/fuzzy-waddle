@@ -7,6 +7,7 @@ export type {
   ConstructCommand,
   GameCommand,
   GameCommandInput,
+  GateControlCommand,
   MoveCommand,
   ProductionCommand,
   ResearchCommand,

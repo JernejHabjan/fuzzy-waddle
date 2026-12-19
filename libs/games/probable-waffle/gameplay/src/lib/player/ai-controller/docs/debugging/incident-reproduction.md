@@ -1,25 +1,8 @@
-# Incident capture and reproduction
+# Reproduce an AI decision
 
-## Capture contract
+1. Open **Show AI debugging** in a development skirmish and select the affected AI player.
+2. Use the panel history to find the first unexpected decision. Record the tick, faction, difficulty, actor or target ID, and expected outcome.
+3. For an agent investigation, copy the relevant entries from `PlayerAiController.exportBrainDebugHistory()` on the selected controller. Use the committed observation and decision trace to distinguish a missing input, a rejected proposal, a rejected command, and an applied action that failed to produce its expected effect.
+4. Trace that first disagreement to its owner. Reproduce it in the closest gameplay or Phaser Jest spec with the smallest permitted inputs that distinguish the expected and observed behavior.
 
-A reproducible incident records schema/config version, candidate SHA, dirty-source digest, fixture/seed, permitted observation, previous brain state, committed outcomes, scheduler/RNG state and bounded debug context. It must not include hidden opponent state beyond the observation policy.
-
-Captures have size/history quotas and explicit truncation status. Malformed, oversized, version-mismatched, traversal-like and unsafe display payloads are rejected or escaped. A truncated bundle cannot claim exact reproduction.
-
-## Offline workflow
-
-1. Select the first independently observed failure, not the loudest later symptom.
-2. Export the incident and verify its provenance.
-3. Replay to a decision/tick breakpoint without mutating a live match.
-4. Compare ordered decisions and canonical state; report the first normalized differing path.
-5. Apply an isolated what-if only to a copy of state/RNG.
-6. Repair the earliest causal disagreement.
-7. Rerun focused unit coverage, the affected real runtime group and the independent semantic oracle.
-
-For large runtime artifacts, use:
-
-```bash
-pnpm ai:skirmish:report -- --failures-only --details
-```
-
-Do not dump complete artifacts unless the compact report omits a field needed to establish the cause.
+The history export contains bounded debug snapshots. For a test with explicit observation, prior state and outcomes, the gameplay decision replay helpers can compare results offline.

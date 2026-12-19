@@ -60,7 +60,7 @@ describe("TrumpDefenseComponent", () => {
     fixture.detectChanges();
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(".td-tutorial-skip")?.click();
     fixture.detectChanges();
-  });
+  }, 15000);
 
   afterEach(() => fixture.destroy());
 

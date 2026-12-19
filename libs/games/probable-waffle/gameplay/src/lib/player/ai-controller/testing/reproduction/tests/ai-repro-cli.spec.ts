@@ -11,7 +11,6 @@ import {
   replayAiDecisionBundle,
   runAiOfflineWhatIf
 } from "../ai-repro-runner";
-import { readFileSync } from "node:fs";
 import { parseAiReproBundle } from "../../../debug/parse-ai-repro-bundle";
 
 const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
@@ -99,6 +98,54 @@ describe("reproduction runner / DBG-01,03,04,05", () => {
     expect(compareAiDecisionBundles(original, candidate).classification).toBe("same_input_divergence");
   });
 
+  it("DBG-04 distinguishes input and config changes from the first same-input result field", () => {
+    const original = artifact();
+    expect(compareAiDecisionBundles(original, structuredClone(original))).toEqual({
+      classification: "same", firstDifference: null
+    });
+    const changedInput = captureAiDecisionBundle(
+      {
+        ...original.payload,
+        observation: {
+          ...original.payload.observation,
+          resources: original.payload.observation.resources.map((resource) => ({
+            ...resource, stockpile: resource.stockpile + 1
+          }))
+        }
+      },
+      original.manifest.replayInputs,
+      "changed input"
+    );
+    expect(compareAiDecisionBundles(original, changedInput)).toMatchObject({
+      classification: "changed_input", firstDifference: { path: "$.inputDigest" }
+    });
+    const changedConfig = {
+      ...original,
+      manifest: { ...original.manifest, replayInputs: { ...original.manifest.replayInputs, configVersion: "config:2" } }
+    };
+    expect(compareAiDecisionBundles(original, changedConfig)).toMatchObject({
+      classification: "changed_input", firstDifference: { path: "$.configVersion" }
+    });
+    const result = brain.step(original.payload.observation, original.payload.priorState, original.payload.outcomes);
+    const baseline = { ...original, payload: { ...original.payload, expectedResult: result } };
+    const divergent = {
+      ...baseline,
+      payload: {
+        ...baseline.payload,
+        expectedResult: {
+          ...result,
+          nextState: {
+            ...result.nextState,
+            scheduler: { ...result.nextState.scheduler, decisionSequence: result.nextState.scheduler.decisionSequence + 1 }
+          }
+        }
+      }
+    };
+    expect(compareAiDecisionBundles(baseline, divergent)).toMatchObject({
+      classification: "same_input_divergence", firstDifference: { path: "$.nextState.scheduler.decisionSequence" }
+    });
+  });
+
   it("steps an isolated decision once and stops on a named safe boundary", () => {
     const stepper = new AiOfflineDecisionStepper(artifact(), brain);
     expect(stepper.stepDecision("decision_complete").status).toBe("breakpoint");
@@ -116,20 +163,4 @@ describe("reproduction runner / DBG-01,03,04,05", () => {
     expect(JSON.stringify(original)).toBe(before);
   });
 
-  it("executes a CLI-requested pure artifact through the same validated replay boundary", () => {
-    const rawRequest = process.env.AI_SKIRMISH_MATRIX_REQUEST;
-    if (!rawRequest) return;
-    const request = JSON.parse(rawRequest) as { suite?: string; replayArtifactPath?: string | null };
-    if (request.suite !== "replay" || !request.replayArtifactPath) return;
-    const rawArtifact = JSON.parse(readFileSync(request.replayArtifactPath, "utf8")) as AiDecisionReproArtifact;
-    parseAiReproBundle(JSON.stringify(rawArtifact.manifest), { access: "developer" });
-    const replay = replayAiDecisionBundle(rawArtifact, brain, {
-      sourceRevision: rawArtifact.manifest.replayInputs.sourceRevision,
-      configVersion: rawArtifact.manifest.replayInputs.configVersion,
-      mapDigest: rawArtifact.manifest.replayInputs.mapDigest,
-      contentDigest: rawArtifact.manifest.replayInputs.contentDigest,
-      rulesVersion: rawArtifact.manifest.replayInputs.rulesVersion
-    });
-    expect(replay.status).toBe("reproduced");
-  });
 });

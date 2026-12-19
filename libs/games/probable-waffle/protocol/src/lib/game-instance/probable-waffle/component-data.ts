@@ -6,6 +6,9 @@ import type { PrerequisiteType } from "./prereque-type";
 import type { StatusEffectData } from "../../probable-waffle/status-effect";
 import type { PreRequirement } from "./pre-requirement";
 import type { ResearchType } from "./research-type";
+import type { GateOrientation } from "./gate-orientation";
+import type { GateControlMode, GateState } from "./gate-state";
+import type { TrapState } from "./trap-state";
 import type { GameCommandOutcome } from "./game-command";
 
 /**
@@ -910,4 +913,58 @@ export interface LevelComponentData {
    * {@link LevelComponentData} and must remain consistent across producers and consumers.
    */
   maxLevel?: number;
+}
+
+/**
+ * Serializable gate state persisted across save/load and host snapshots.
+ */
+export interface GateComponentData {
+  orientation?: GateOrientation;
+  state?: GateState;
+  controlMode?: GateControlMode;
+  transitionElapsedMs?: number;
+  reopenElapsedMs?: number;
+}
+
+/**
+ * Serializable ground trap state persisted across save/load and host snapshots.
+ */
+export interface TrapComponentData {
+  /** Current lifecycle state once constructed. */
+  state?: TrapState;
+  /** Accumulated simulation milliseconds spent in the `"triggered"` extended state. */
+  triggeredElapsedMs?: number;
+}
+
+/** Side of a target occupied by a snapped actor. */
+export type SnappableSide = "front" | "back";
+
+/**
+ * Serializable snapped attachment state persisted across save/load and host snapshots.
+ */
+export interface SnappableComponentData {
+  targetActorId?: ActorId;
+  side?: SnappableSide;
+  orientation?: GateOrientation;
+}
+
+/**
+ * Serializable moat tile state persisted across save/load and host snapshots.
+ */
+export interface MoatComponentData {
+  dug?: boolean;
+  originalTileIndex?: number;
+  refillProgressMs?: number;
+}
+
+/** Biome ground painted outward by a faction territory emitter. */
+export type TerritoryBiome = "sand" | "snow";
+
+/**
+ * Serializable territory emitter spread state persisted across save/load and host snapshots.
+ */
+export interface TerritoryEmitterComponentData {
+  currentRadius?: number;
+  settled?: boolean;
+  claimOrder?: number;
 }
