@@ -8,13 +8,15 @@ import {
   ProbableWaffleGameInstance,
   type ProbableWaffleGameInstanceData,
   ProbableWaffleGameInstanceVisibility,
+  ProbableWaffleGameInstanceType,
   type ProbableWafflePlayerDataChangeEvent,
   type ProbableWaffleGameInstanceMetadataData,
+  ProbableWaffleTerrainVisibility,
   type ProbableWaffleGameModeData,
   type ProbableWaffleGameStateData,
   ProbableWafflePlayerType
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import type { GameInstanceId, UserId } from "@fuzzy-waddle/platform-game-sessions";
+import { GameSessionState, type GameInstanceId, type UserId } from "@fuzzy-waddle/platform-game-sessions";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { type GameInstanceServiceInterface } from "./game-instance.service.interface";
 import { TextSanitizationService } from "@fuzzy-waddle/platform-chat/server/content-filters/text-sanitization.service";
@@ -54,7 +56,8 @@ export class GameInstanceService implements GameInstanceServiceInterface {
           allBuildingsMustBeEliminated: true
         },
         mapTuning: { unitCap: 100 } satisfies MapTuning,
-        difficultyModifiers: {} satisfies DifficultyModifiers
+        difficultyModifiers: {} satisfies DifficultyModifiers,
+        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
@@ -171,15 +174,26 @@ export class GameInstanceService implements GameInstanceServiceInterface {
   }
 
   /**
-   * Public lobbies can be observed by any authenticated user. Private lobbies
-   * stay visible only to the host, current players, and current spectators.
+   * Public lobby setup stays readable while prospective players can join.
+   * Once a match with observers disabled starts, only its participants can read it.
    */
   ensureCanAccessGameInstance(gameInstance: ProbableWaffleGameInstance, user: User): void {
+    const metadata = gameInstance.gameInstanceMetadata.data;
     if (
-      gameInstance.gameInstanceMetadata.data.visibility === ProbableWaffleGameInstanceVisibility.Public ||
+      metadata.visibility === ProbableWaffleGameInstanceVisibility.Public &&
+      (metadata.allowObservers !== false ||
+        (metadata.sessionState ?? GameSessionState.NotStarted) === GameSessionState.NotStarted)
+    ) {
+      return;
+    }
+    this.ensureParticipantAccess(gameInstance, user);
+  }
+
+  private ensureParticipantAccess(gameInstance: ProbableWaffleGameInstance, user: User): void {
+    if (
       gameInstance.isHost(user.id) ||
       gameInstance.isPlayer(user.id) ||
-      gameInstance.isSpectator(user.id)
+      (gameInstance.gameInstanceMetadata.data.allowObservers !== false && gameInstance.isSpectator(user.id))
     ) {
       return;
     }
@@ -189,7 +203,24 @@ export class GameInstanceService implements GameInstanceServiceInterface {
 
   ensureCanJoinGameRoom(gameInstanceId: GameInstanceId, user: User): void {
     const gameInstance = this.requireGameInstance(gameInstanceId);
+    if (gameInstance.gameInstanceMetadata.data.allowObservers === false) {
+      this.ensureParticipantAccess(gameInstance, user);
+      return;
+    }
     this.ensureCanAccessGameInstance(gameInstance, user);
+  }
+
+  /** A prospective player in a players-only lobby subscribes when the server assigns their slot. */
+  shouldDeferGameRoomJoin(gameInstanceId: GameInstanceId, user: User): boolean {
+    const gameInstance = this.requireGameInstance(gameInstanceId);
+    const metadata = gameInstance.gameInstanceMetadata.data;
+    return (
+      metadata.allowObservers === false &&
+      metadata.visibility === ProbableWaffleGameInstanceVisibility.Public &&
+      (metadata.sessionState ?? GameSessionState.NotStarted) === GameSessionState.NotStarted &&
+      !gameInstance.isHost(user.id) &&
+      !gameInstance.isPlayer(user.id)
+    );
   }
 
   /**
@@ -215,10 +246,19 @@ export class GameInstanceService implements GameInstanceServiceInterface {
         }
         return;
       case "gameModeDataChange":
+        if (!gameInstance.isHost(user.id)) {
+          throw new ForbiddenException("Only the host can update match rules");
+        }
+        if (
+          body.payload.property === "terrainVisibility" &&
+          gameInstance.gameInstanceMetadata.data.sessionState !== GameSessionState.NotStarted
+        ) {
+          throw new ForbiddenException("Terrain visibility cannot be changed after the match starts");
+        }
+        return;
       case "gameStateDataChange":
       case ProbableWaffleCommunicators.GameCommand:
       case ProbableWaffleCommunicators.StateHash:
-      case ProbableWaffleCommunicators.SnapshotRequest:
       case ProbableWaffleCommunicators.SnapshotResponse:
       case ProbableWaffleCommunicators.DesyncAlert:
       case ProbableWaffleCommunicators.PauseChanged:
@@ -226,11 +266,48 @@ export class GameInstanceService implements GameInstanceServiceInterface {
           throw new ForbiddenException("Only players can update active game state");
         }
         return;
+      case ProbableWaffleCommunicators.SnapshotRequest:
+        if (body.payload.gameInstanceId !== gameInstanceId || body.payload.emitterUserId !== user.id) {
+          throw new ForbiddenException("Snapshot requester does not match the authenticated session");
+        }
+        if (gameInstance.isPlayer(user.id)) return;
+        if (
+          gameInstance.isSpectator(user.id) &&
+          body.payload.reason === "spectator-catch-up" &&
+          (gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.StartingTheGame ||
+            gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.InProgress)
+        )
+          return;
+        throw new ForbiddenException("Snapshot request denied");
       case "playerDataChange":
+        if (body.payload.joinSnapshot !== undefined) {
+          throw new ForbiddenException("Player join snapshots are server-authored");
+        }
         this.ensureCanMutatePlayerData(gameInstance, body.payload, user);
         return;
       case "spectatorDataChange":
         this.ensureUserOwnsTarget(body.payload.data?.userId ?? null, user.id, "Spectator access denied");
+        if (body.payload.emitterUserId !== user.id || body.payload.gameInstanceId !== gameInstanceId) {
+          throw new ForbiddenException("Spectator session mismatch");
+        }
+        if (body.payload.property === "joined") {
+          const metadata = gameInstance.gameInstanceMetadata.data;
+          if (metadata.allowObservers === false) {
+            throw new ForbiddenException("Observers are disabled for this lobby.");
+          }
+          if (
+            metadata.type !== ProbableWaffleGameInstanceType.SelfHosted ||
+            metadata.visibility !== ProbableWaffleGameInstanceVisibility.Public ||
+            metadata.sessionState === GameSessionState.Stopped ||
+            metadata.sessionState === GameSessionState.ToScoreScreen ||
+            gameInstance.isPlayer(user.id) ||
+            gameInstance.isSpectator(user.id)
+          ) {
+            throw new ForbiddenException("Spectator join denied");
+          }
+        } else if (body.payload.property !== "left" || !gameInstance.isSpectator(user.id)) {
+          throw new ForbiddenException("Spectator mutation denied");
+        }
         return;
       default:
         throw new ForbiddenException("Game instance mutation denied");
@@ -250,8 +327,26 @@ export class GameInstanceService implements GameInstanceServiceInterface {
     payload: ProbableWafflePlayerDataChangeEvent,
     user: User
   ): void {
+    if (
+      (payload.property === "joined" || payload.property === "joinedFromNetwork") &&
+      gameInstance.isSpectator(user.id)
+    ) {
+      throw new ForbiddenException("Spectators cannot take a player slot");
+    }
     if (gameInstance.isHost(user.id)) {
       return;
+    }
+
+    const metadata = gameInstance.gameInstanceMetadata.data;
+    if (
+      metadata.allowObservers === false &&
+      (payload.property === "joined" ||
+        (payload.property === "joinedFromNetwork" &&
+          (metadata.visibility !== ProbableWaffleGameInstanceVisibility.Public ||
+            (metadata.sessionState ?? GameSessionState.NotStarted) !== GameSessionState.NotStarted ||
+            gameInstance.isPlayer(user.id))))
+    ) {
+      throw new ForbiddenException("Player join denied");
     }
 
     switch (payload.property) {

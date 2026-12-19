@@ -1,5 +1,7 @@
 import { ANIM_HARE_DEFINITION } from "./anims-hare";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { hareSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const hareDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const hareDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: hareSelectionSounds } },
     animatable: { animations: ANIM_HARE_DEFINITION }
   },
   systems: {

@@ -1,6 +1,8 @@
 import { ANIM_STAG_DEFINITION } from "./anims-stag";
 
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { stagSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const stagDefinition = {
   components: {
@@ -15,11 +17,7 @@ export const stagDefinition = {
     translatable: {
       tileMoveDuration: 800
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: stagSelectionSounds } },
     collider: {
       enabled: false,
       colliderFactorReduction: 0.5

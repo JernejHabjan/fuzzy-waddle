@@ -7,6 +7,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectCitadelSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const sandholdDefinition = {
   components: {
@@ -37,7 +39,8 @@ export const sandholdDefinition = {
         "Main base of operations",
         "Trains workers for economy",
         "Collects and stores resources",
-        "Provides housing for units"
+        "Provides housing for units",
+        "Spreads Tivara sand territory outward"
       ],
       portraitAnimation: {
         idle: ANIM_BUILDING_ICON_ANIMS_TIVARA_SANDHOLD_IDLE,
@@ -95,9 +98,17 @@ export const sandholdDefinition = {
       ]
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectCitadelSounds } },
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition
+    },
+    territoryEmitter: {
+      biome: "sand",
+      radius: 10,
+      spreadRateTilesPerSecond: 2.1,
+      recedeRateTilesPerSecond: 2.4,
+      constructionSeedRadius: 2.0
     }
   },
   meta: {

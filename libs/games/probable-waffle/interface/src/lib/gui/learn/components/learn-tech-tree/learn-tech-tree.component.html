@@ -1,0 +1,215 @@
+<div class="tech-tree-shell">
+  <div class="tech-tree-toolbar">
+    <div class="branch-filters" role="group" aria-label="Filter tech tree branches">
+      @for (option of branchOptions; track option.id) {
+        <button
+          type="button"
+          class="branch-btn"
+          [class.active]="branchFilter() === option.id"
+          [attr.aria-pressed]="branchFilter() === option.id"
+          (click)="setBranchFilter(option.id)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
+    <div class="legend" role="group" aria-label="Tech tree highlight legend">
+      <span class="legend-item"><span class="legend-dot dot-selected"></span> Selected</span>
+      <span class="legend-item"><span class="legend-dot dot-prereq"></span> Prerequisite</span>
+      <span class="legend-item"><span class="legend-dot dot-unlock"></span> Unlocks</span>
+    </div>
+  </div>
+
+  @if (!hasVisibleNodes()) {
+    <p class="empty-state">No tech tree nodes match the current filter.</p>
+  } @else {
+    <!-- Primary Hierarchical Progression Tree (Root -> Core, Military & Economy) -->
+    @if (progressionRoots().length > 0) {
+      <section class="tree-board" aria-label="Faction progression tech tree">
+        <div class="tree-canvas-toolbar">
+          <span class="canvas-hint">Drag to pan • Scroll to zoom</span>
+          <div class="zoom-controls" role="group" aria-label="Tech tree zoom controls">
+            <button
+              type="button"
+              class="zoom-btn"
+              aria-label="Zoom out"
+              [disabled]="zoom() <= 0.5"
+              (click)="zoomOut()"
+            >
+              −
+            </button>
+            <button type="button" class="zoom-reset-btn" aria-label="Reset pan and zoom" (click)="resetView()">
+              {{ zoomPercent() }}%
+            </button>
+            <button type="button" class="zoom-btn" aria-label="Zoom in" [disabled]="zoom() >= 1.6" (click)="zoomIn()">
+              +
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="tree-canvas-viewport"
+          [class.is-dragging]="isDragging()"
+          (wheel)="onCanvasWheel($event)"
+          (pointerdown)="onCanvasPointerDown($event)"
+          (pointermove)="onCanvasPointerMove($event)"
+          (pointerup)="onCanvasPointerUp($event)"
+          (pointercancel)="onCanvasPointerUp($event)"
+          (lostpointercapture)="onCanvasLostPointerCapture($event)"
+          (click)="onCanvasClickCapture($event)"
+        >
+          <div class="tree-canvas-stage" [style.transform]="stageTransform()">
+            <ul class="tree-roots">
+              @for (rootBranch of progressionRoots(); track rootBranch.node.buildingId) {
+                <li class="tree-root-item">
+                  <ng-container *ngTemplateOutlet="treeBranchTpl; context: { $implicit: rootBranch }" />
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Independent Fortifications & Traps Board -->
+    @if (defenseGroups().length > 0) {
+      <section class="tree-board defense-board" aria-label="Fortifications and traps">
+        <header class="board-header">
+          <span class="tier-badge">DEFENSE</span>
+          <h3 class="board-title">Fortifications &amp; Traps</h3>
+          <span class="board-note">Built independently from your worker's Defenses menu</span>
+        </header>
+
+        <div class="defense-groups">
+          @for (group of defenseGroups(); track group.label) {
+            <div class="defense-group">
+              <span class="defense-group-label">{{ group.label }}</span>
+              <div class="defense-nodes-row">
+                @for (node of group.nodes; track node.buildingId) {
+                  <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: node, compact: true }" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>
+
+<!-- Recursive Tree Branch Template -->
+<ng-template #treeBranchTpl let-branch>
+  <div
+    class="tree-node-wrap"
+    [class.has-children]="branch.children.length > 0"
+    [class.stem-unlock]="isSelectedNode(branch.node.buildingId) && branch.children.length > 0"
+  >
+    <ng-container *ngTemplateOutlet="nodeCardTpl; context: { $implicit: branch.node, compact: false }" />
+  </div>
+
+  @if (branch.children.length > 0) {
+    <ul class="tree-children" [class.single-child]="branch.children.length === 1">
+      @for (child of branch.children; track child.node.buildingId) {
+        <li
+          class="tree-branch"
+          [class.edge-unlock]="isUnlockEdge(child.parentId, child.node.buildingId)"
+          [class.edge-prereq]="isPrerequisiteEdge(child.parentId, child.node.buildingId)"
+        >
+          <ng-container *ngTemplateOutlet="treeBranchTpl; context: { $implicit: child }" />
+        </li>
+      }
+    </ul>
+  }
+</ng-template>
+
+<!-- Reusable Building Node Card Template -->
+<ng-template #nodeCardTpl let-node let-compact="compact">
+  @if (getActor(node.buildingId); as building) {
+    <div
+      class="tech-node"
+      [class.is-compact]="compact"
+      [class.is-selected]="isSelectedNode(node.buildingId)"
+      [class.is-prereq]="isPrerequisiteNode(node.buildingId)"
+      [class.is-unlock]="isUnlockedNode(node.buildingId)"
+      [attr.data-branch]="node.branch"
+    >
+      <button
+        type="button"
+        class="tech-node-trigger"
+        [attr.aria-pressed]="isSelectedNode(node.buildingId)"
+        (click)="onSelectActor(building.id)"
+      >
+        <div class="tech-node-icon">
+          @if (building.sprite; as sprite) {
+            <fuzzy-waddle-atlas-sprite
+              [atlasKey]="sprite.atlasKey"
+              [spriteName]="sprite.frame"
+              [width]="30"
+              [height]="30"
+              [preserveAspect]="true"
+              [fallbackLabel]="building.name"
+            />
+          }
+        </div>
+        <div class="tech-node-heading">
+          <div class="node-meta-row">
+            <span class="node-tier-pill">T{{ node.tier }}</span>
+            <span class="node-branch-label">{{ node.branch }}</span>
+          </div>
+          <strong class="node-name">{{ building.name }}</strong>
+        </div>
+      </button>
+
+      @if (node.producesUnitIds.length > 0) {
+        <div class="node-section">
+          <span class="node-sub-label">Trains</span>
+          <div class="node-chip-row">
+            @for (unitId of node.producesUnitIds; track unitId) {
+              @if (getActor(unitId); as unit) {
+                <button
+                  type="button"
+                  class="node-unit-chip"
+                  [class.active]="selectedActorId() === unit.id"
+                  [attr.aria-pressed]="selectedActorId() === unit.id"
+                  (click)="onSelectActor(unit.id)"
+                >
+                  @if (unit.sprite; as unitSprite) {
+                    <fuzzy-waddle-atlas-sprite
+                      [atlasKey]="unitSprite.atlasKey"
+                      [spriteName]="unitSprite.frame"
+                      [width]="16"
+                      [height]="16"
+                      [preserveAspect]="true"
+                      [fallbackLabel]="unit.name"
+                    />
+                  }
+                  <span>{{ unit.name }}</span>
+                </button>
+              }
+            }
+          </div>
+        </div>
+      }
+
+      @if (node.researchesUpgradeIds.length > 0) {
+        <div class="node-section">
+          <span class="node-sub-label">Researches</span>
+          <div class="node-chip-row">
+            @for (upgradeId of node.researchesUpgradeIds; track upgradeId) {
+              @if (getUpgrade(upgradeId); as upgrade) {
+                <button
+                  type="button"
+                  class="node-upgrade-chip"
+                  (click)="onSelectActor(getUpgradeTargetActorId(upgrade, building.id))"
+                >
+                  {{ upgrade.name }}
+                </button>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</ng-template>

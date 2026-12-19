@@ -1,4 +1,9 @@
-import { ObjectNames, ProbableWaffleAiDifficulty, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ObjectNames,
+  OrderType,
+  ProbableWaffleAiDifficulty,
+  ResourceType
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
 import type { AiCapabilityCatalog } from "../../../../contracts/observation/ai-capability-catalog";
 import type { AiObservation } from "../../../../contracts/observation/ai-observation";
@@ -153,6 +158,81 @@ describe("consumed gathering selection", () => {
       branch: "stockpile_fallback",
       forecast: null,
       plannerDeficit: null
+    });
+  });
+  it("falls through to an unsaturated resource when the lower-stockpile source is already saturated", () => {
+    const f = fixture();
+    const idleWorker = {
+      ...f.observation.actors[0],
+      actorId: "worker-idle"
+    };
+    const mineralSource = {
+      ...f.observation.actors[1],
+      actorId: "mineral-deposit",
+      resourceState: {
+        status: "known" as const,
+        observedTick: f.observation.tick,
+        value: {
+          resourceType: ResourceType.Minerals,
+          available: { status: "known" as const, value: 400, observedTick: f.observation.tick },
+          carried: { status: "unknown" as const, reason: "not_observed" as const },
+          growthReadyTick: { status: "unknown" as const, reason: "not_observed" as const },
+          serviceCapacity: { status: "known" as const, value: 2, observedTick: f.observation.tick }
+        }
+      }
+    };
+    const busyWorker = (id: string) => ({
+      ...idleWorker,
+      actorId: id,
+      activeOrder: {
+        status: "known" as const,
+        observedTick: f.observation.tick,
+        value: { orderType: OrderType.Gather, targetActorId: mineralSource.actorId }
+      }
+    });
+    const busyWorkers = [busyWorker("worker-m1"), busyWorker("worker-m2")];
+    const woodSource = f.observation.actors[1];
+    const observation: AiObservation = {
+      ...f.observation,
+      actors: [idleWorker, ...busyWorkers, mineralSource, woodSource],
+      resources: [
+        {
+          resourceType: ResourceType.Minerals,
+          stockpile: 0,
+          reservedUnspent: 0,
+          obligationsDue: 0,
+          deliveredIncomePerMinute: { status: "unknown", reason: "not_supported" }
+        },
+        {
+          resourceType: ResourceType.Wood,
+          stockpile: 100,
+          reservedUnspent: 0,
+          obligationsDue: 0,
+          deliveredIncomePerMinute: { status: "unknown", reason: "not_supported" }
+        }
+      ]
+    };
+    const catalog: AiCapabilityCatalog = {
+      ...f.catalog,
+      entries: f.catalog.entries.map((entry) => ({
+        ...entry,
+        gathers: [ResourceType.Minerals, ResourceType.Wood]
+      }))
+    };
+    const state = { ...f.state, economyProduction: { ...f.state.economyProduction, forecasts: [] } };
+    const intent = proposeAiGeneralGathering(
+      observation,
+      state,
+      catalog,
+      [idleWorker, ...busyWorkers],
+      [],
+      new Set(),
+      0
+    );
+    expect(intent).toMatchObject({
+      kind: "assign_gatherers",
+      actorIds: ["worker-idle"],
+      sourceActorId: woodSource.actorId
     });
   });
 });

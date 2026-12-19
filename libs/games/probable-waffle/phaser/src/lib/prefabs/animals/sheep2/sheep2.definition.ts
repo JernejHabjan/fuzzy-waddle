@@ -1,5 +1,7 @@
 import { ANIM_SHEEP2_DEFINITION } from "./anims-sheep2";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { ActorsSheepSfxBleatSounds } from "../sheep/sfx-sheep";
 
 export const sheep2Definition = {
   components: {
@@ -14,11 +16,7 @@ export const sheep2Definition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: ActorsSheepSfxBleatSounds } },
     animatable: { animations: ANIM_SHEEP2_DEFINITION }
   },
   systems: {

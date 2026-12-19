@@ -1,0 +1,41 @@
+{
+    "id": "6682f040-bef2-4348-8119-700525bb8a7d",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "ec6b3319-9d0d-44e1-86b7-a9865cff11e3",
+            "label": "TropicalPalm",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 32.825694192408776,
+            "texture": {
+                "key": "outside",
+                "frame": "nature/trees_and_bushes/Palm_tree1_1.png"
+            },
+            "x": 63,
+            "y": 89.53041248196948,
+            "originY": 0.7019563475153865
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

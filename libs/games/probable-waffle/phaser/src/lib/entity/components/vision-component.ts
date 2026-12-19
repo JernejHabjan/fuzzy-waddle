@@ -9,10 +9,13 @@ import { getDayNightRuntimeHooks } from "../../world/services/day-night/day-nigh
 import { type VisionComponentData } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { VisionDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/vision-definition";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
+import { isActorConcealedFromPlayer } from "./building/trap-visibility.helper";
 
 export class VisionComponent {
+  /** Emitted on the owning GameObject whenever {@link visibilityByCurrentPlayer} changes. */
+  static readonly VisibilityByCurrentPlayerChangedEvent = "vision-visibility-by-current-player-changed";
   private visibleEnemies?: GameObject[];
-  public visibilityByCurrentPlayer = false;
+  private _visibilityByCurrentPlayer = false;
   public visionDefinition: VisionDefinition;
 
   constructor(
@@ -24,6 +27,18 @@ export class VisionComponent {
     };
   }
 
+  get visibilityByCurrentPlayer(): boolean {
+    return this._visibilityByCurrentPlayer;
+  }
+
+  set visibilityByCurrentPlayer(visible: boolean) {
+    if (this._visibilityByCurrentPlayer === visible) return;
+    this._visibilityByCurrentPlayer = visible;
+    if (typeof this.gameObject?.emit === "function") {
+      this.gameObject.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, visible);
+    }
+  }
+
   get range() {
     const baseRange = this.visionDefinition.range;
     const dayNightHooks = getDayNightRuntimeHooks(this.gameObject?.scene);
@@ -32,6 +47,8 @@ export class VisionComponent {
 
   isActorVisible(actor: GameObject): boolean {
     if (!actor.active || actor.scene !== this.gameObject.scene) return false;
+    const viewerOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    if (isActorConcealedFromPlayer(actor, viewerOwner)) return false;
     const distance = DistanceHelper.getTileDistanceBetweenGameObjects(this.gameObject, actor);
     if (distance === null) {
       return false;
@@ -50,7 +67,7 @@ export class VisionComponent {
 
     // Use indexed enemy candidates to avoid expensive scene scans
     const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
-    const candidates = actorIndex ? actorIndex.getEnemyCandidates(this.gameObject) : [];
+    const candidates = actorIndex ? actorIndex.getEnemyCandidates(this.gameObject, this.range) : [];
 
     const tempEnemies = candidates.filter((c) => {
       // within vision range
@@ -62,13 +79,12 @@ export class VisionComponent {
   }
 
   getClosestVisibleEnemy(): GameObject | null {
-    const visibleEnemies = this.getVisibleEnemies();
-    if (visibleEnemies.length === 0) return null;
-    // find the closest enemy
-    visibleEnemies.sort((a, b) => {
-      return this.compareActorsByDistanceThenStableKey(a, b);
-    });
-    return visibleEnemies[0]!;
+    return this.getVisibleEnemiesByDistance()[0] ?? null;
+  }
+
+  /** Orders the visible candidates deterministically for callers that may skip an ineligible target. */
+  getVisibleEnemiesByDistance(): GameObject[] {
+    return this.getVisibleEnemies().sort((a, b) => this.compareActorsByDistanceThenStableKey(a, b));
   }
 
   getVisibleFriendlies(): GameObject[] {

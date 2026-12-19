@@ -26,6 +26,9 @@ export function movementTestFixture() {
     findPathFromGameObjectToTile: jest.fn(
       async (_actor: Phaser.GameObjects.GameObject, _tile: Vector2Simple): Promise<Vector2Simple[] | null> => null
     ),
+    findClosestReachablePathFromGameObject: jest.fn(
+      async (_actor: Phaser.GameObjects.GameObject, _tile: Vector2Simple): Promise<Vector2Simple[] | null> => null
+    ),
     findAndUseNavigablePathBetweenGameObjectsWithRadius: jest.fn(async (): Promise<Vector2Simple[] | null> => null),
     findPathFromGameObjectToTileAvoidingDynamicBlockers: jest.fn(
       async (
@@ -42,7 +45,8 @@ export function movementTestFixture() {
     ),
     isWithinGridBounds: jest.fn((_tile: Vector2Simple) => false),
     isTileNavigable: jest.fn((_tile: Vector2Simple) => true),
-    canTraverseBetweenTiles: jest.fn(() => true),
+    canTraverseBetweenTiles: jest.fn((_from: Vector2Simple, _to: Vector2Simple) => true),
+    getNavigationRevision: jest.fn(() => 0),
     getClosestUnoccupiedTile: jest.fn(async () => undefined),
     drawDebugPath: jest.fn()
   } satisfies Pick<
@@ -50,12 +54,14 @@ export function movementTestFixture() {
     | "getTileWorldCenter"
     | "getNavigableHeightAtTile"
     | "findPathFromGameObjectToTile"
+    | "findClosestReachablePathFromGameObject"
     | "findAndUseNavigablePathBetweenGameObjectsWithRadius"
     | "findPathFromGameObjectToTileAvoidingDynamicBlockers"
     | "getConnectedNavigableTiles"
     | "isWithinGridBounds"
     | "isTileNavigable"
     | "canTraverseBetweenTiles"
+    | "getNavigationRevision"
     | "getClosestUnoccupiedTile"
     | "drawDebugPath"
   >;

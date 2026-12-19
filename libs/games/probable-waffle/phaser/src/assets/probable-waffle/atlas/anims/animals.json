@@ -1852,6 +1852,28 @@
             "frameRate": 6,
             "skipMissedFrames": true,
             "randomFrame": false
+        },
+        {
+            "key": "FlySmall_Idle",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "animals",
+                    "frame": "fly-small/fly-small1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "animals",
+                    "frame": "fly-small/fly-small2.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 12,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": true
         }
     ],
     "globalTimeScale": 1,

@@ -22,10 +22,6 @@ description: Apply Fuzzy Waddle scope, verification, source-discovery and git ow
 4. Review the changed stage as another engineer would: actual call path, edge cases, cleanup, error handling, compatibility, bounded work and documentation. Repair task-caused failures and rerun affected authorized checks.
 5. Perform an Omission Audit against every acceptance item, then a separate Final Closure Audit after repairs/checks. An authored file, successful dispatch, or green unrelated test is not evidence of the required outcome.
 
-For an agent-efficiency task, treat metrics as feedback rather than a report-only artifact: inspect evidence-ranked waste,
-improve the owning generic tool/script/skill/docs in a bounded change, rerun the same workload, and keep the change only
-when quality is preserved. Never allow raw metrics to trigger uncontrolled edits or fewer required checks.
-
 ## Maintainable names and size
 
 - Name production files, symbols and durable docs after stable responsibilities. Issue-specific stage/phase numbers belong only in temporary plans and handoffs.
@@ -40,3 +36,12 @@ when quality is preserved. Never allow raw metrics to trigger uncontrolled edits
 - Commit/push/PR actions require explicit user authority or the applicable delivery lane. Verify local and remote SHAs; do not force-push, merge, deploy, or disable CI to finish.
 - A required failed check, unresolved contract conflict or unverified push remains a named blocker. Keep partial implementation, focused validation and release validation distinct.
 - Report outcome, evidence, outstanding limitations and the exact next action briefly. Present commit-message drafts/PR prose only when requested.
+
+## Pull request descriptions
+
+- Put a short overview of the problem and resulting behavior before the detailed sections. Keep small PRs concise. For broad PRs, use named sections and give each enough detail to stand on its own. Use the repository template and the user's requested level of detail when a generic writing skill suggests a shorter length.
+- Explain the important behavior, constraints, and meaningful implementation or compatibility decisions in each area so a reviewer can follow the change without the chat history. Avoid file-by-file inventories, repeated points, and generic benefits.
+- Use a Markdown table when reviewers need to compare regions, modes, settings, or other variants. Include the exact identifiers and the differences that matter to reviewers, such as defaults, triggers, or timing.
+- When a change ships reviewer-facing preview or debug controls, document them in a dedicated section or table. Give exact option names and runnable examples, including useful combinations, when they take effect, and any environment restrictions. Check the examples against the implementation.
+- Separate verification from the summary. Give concrete results and disclose untested paths, waived checks, and material limitations accurately.
+- Publish PR bodies with `gh pr create`/`gh pr edit` via `--body-file` backed by a UTF-8 file written directly (never inline `--body`, PowerShell double-quoted here-strings `@"..."@`, or shell-escaped backticks/newlines, which corrupt Markdown code spans into literal `\` and control characters like tabs/form-feeds). Always read the published body back (`gh pr view <number> --json body -q .body`) and verify headings, bullets, code spans, and line breaks before finishing.

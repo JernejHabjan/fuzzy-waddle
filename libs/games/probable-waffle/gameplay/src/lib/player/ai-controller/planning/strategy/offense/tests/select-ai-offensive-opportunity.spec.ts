@@ -38,6 +38,16 @@ describe("fastest credible offense", () => {
     expect(result.intents).toContainEqual(
       expect.objectContaining({ kind: "attack", targetActorId: exposedProducer.actorId })
     );
+    const nearbyReserve = enemyReserve.map((enemy) => ({
+      ...enemy,
+      logicalPosition: { status: "known" as const, value: { x: 1, y: 0, z: 0 }, observedTick: 20 }
+    }));
+    const unsafe = manager.propose(world([...ownForce, exposedProducer, defendedCore, ...nearbyReserve]), brain());
+    expect(unsafe.intents.some((intent) => intent.kind === "attack" && intent.targetActorId === exposedProducer.actorId))
+      .toBe(false);
+    expect(unsafe.statePatch?.squads?.some((entry) =>
+      entry.role === "attack" && entry.objectiveId === exposedProducer.actorId && entry.state === "moving"
+    ) ?? false).toBe(false);
   });
 
   it("remembers a failed first mission, rebuilds briefly, then permits a stronger follow-up", () => {

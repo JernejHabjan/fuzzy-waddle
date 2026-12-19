@@ -55,6 +55,10 @@ export default class InfantryInn extends Phaser.GameObjects.Container {
 
   /* START-USER-CODE */
   override name = ObjectNames.InfantryInn;
+
+  get hasVisibleRoof(): boolean {
+    return this.infantryInnLevel1.visible;
+  }
   private setup() {
     setActorData(
       this,

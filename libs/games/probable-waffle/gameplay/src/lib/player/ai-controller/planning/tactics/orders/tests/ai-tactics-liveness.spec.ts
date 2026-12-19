@@ -3,6 +3,7 @@ import { createAiBrainState } from "../../../../brain/state/create-ai-brain-stat
 import { aiDeadline } from "../../../../contracts/ai-core-types";
 import type { AiBrainState, AiSquadState } from "../../../../contracts/state/ai-state-contracts";
 import type { AiObservation, AiObservedActor } from "../../../../contracts/observation/ai-observation";
+import type { AiCommandOutcome } from "../../../../contracts/commands/ai-command-contracts";
 import { createAiProfileConfig } from "../../../../profiles/ai-profile-defaults";
 import {
   createAiTestObservation,
@@ -408,5 +409,69 @@ describe("AiTacticsManager pressure liveness", () => {
       ?.squadUpdates?.[0];
     expect(expired?.state).toBe("completed");
     expect(expired?.lifecycle?.terminalReason).toBe("effect_deadline_exhausted");
+  });
+
+  it("H-02 assembly phase oscillation does not refresh the original squad objective", () => {
+    const friendly = actor("guard", "self", 1000, 10);
+    const passiveCore = actor("core", "enemy", 1000, 0);
+    let current = squad();
+    for (const [tick, phase] of [[100, "forming"], [200, "rally"], [400, "forming"], [800, "rally"]] as const) {
+      const observed = { ...current, state: phase };
+      const next = manager.propose(observation(tick, [friendly, passiveCore]), state(observed)).statePatch
+        ?.squadUpdates?.[0];
+      if (!next?.lifecycle) throw new Error("missing_squad_lifecycle");
+      expect(next.objectiveId).toBe("core");
+      expect(next.actorIds).toContain("guard");
+      expect(next.lifecycle).toMatchObject({ createdTick: 0, effectDeadline: aiDeadline(1200), lastUsefulEffectTick: null });
+      current = next;
+    }
+    const due = manager.propose(observation(1200, [friendly, passiveCore]), state(current)).statePatch?.squadUpdates?.[0];
+    expect(due?.state).toBe("recover");
+    expect(due?.lifecycle).toMatchObject({ createdTick: 0, recoveryAttempt: 1, lastUsefulEffectTick: null });
+  });
+
+  it("H-04 credits only a matching squad effect to the attack parent at its original deadline", () => {
+    const friendly = actor("guard", "self", 1000, 10);
+    const passiveCore = actor("core", "enemy", 1000, 0);
+    const outcome = (effectId: AiCommandOutcome["identity"]["effectId"]): AiCommandOutcome => ({
+      kind: "completed",
+      tick: 1199,
+      identity: {
+        matchId: "match", playerNumber: 1, authorityEpoch: 0, sequence: 1,
+        commandId: "command:child", intentId: "intent:child", effectId
+      },
+      resultingActorIds: []
+    });
+    const read = (effectId: AiCommandOutcome["identity"]["effectId"], tick: number) =>
+      manager.propose(observation(tick, [friendly, passiveCore]), {
+        ...state(squad()), pendingOutcomes: [outcome(effectId)]
+      }).statePatch?.squadUpdates?.[0];
+    for (const effectId of [
+      "effect:recovery:1:economy:source:field",
+      "effect:stage13:squad:attack:other:damage:guard:core:1199",
+      "effect:stage13:squad:attack:pressure:damage:guard:other-target:1199",
+      "effect:stage13:squad:attack:pressure:damage:other-fighter:core:1199"
+    ] as const) {
+      const before = read(effectId, 1199);
+      expect(before?.lifecycle).toMatchObject({ createdTick: 0, effectDeadline: aiDeadline(1200), lastUsefulEffectTick: null });
+      const due = read(effectId, 1200);
+      expect(due?.state).toBe("recover");
+      expect(due?.lifecycle).toMatchObject({ createdTick: 0, lastUsefulEffectTick: null, recoveryAttempt: 1 });
+    }
+    const matching = read("effect:stage13:squad:attack:pressure:damage:guard:core:1199", 1200);
+    expect(matching?.state).not.toBe("recover");
+    expect(matching?.lifecycle).toMatchObject({ createdTick: 0, lastUsefulEffectTick: 1199, recoveryAttempt: 0 });
+    expect(matching?.lifecycle?.effectDeadline.dueTick).toBeGreaterThan(1200);
+    const valid = outcome("effect:stage13:squad:attack:pressure:damage:guard:core:1199");
+    for (const invalid of [
+      { ...valid, tick: 1201 },
+      { ...valid, identity: { ...valid.identity, playerNumber: 2 } },
+      { kind: "applied" as const, tick: valid.tick, identity: valid.identity, worldLinkIds: [] }
+    ]) {
+      const result = manager.propose(observation(1200, [friendly, passiveCore]), {
+        ...state(squad()), pendingOutcomes: [invalid]
+      }).statePatch?.squadUpdates?.[0];
+      expect(result?.lifecycle).toMatchObject({ lastUsefulEffectTick: null, recoveryAttempt: 1 });
+    }
   });
 });

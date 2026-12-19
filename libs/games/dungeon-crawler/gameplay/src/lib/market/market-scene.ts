@@ -1,0 +1,407 @@
+import Phaser from "phaser";
+import { createMarketAnimations } from "./market-art";
+import { MarketAudio } from "./market-audio";
+import { MarketCamera } from "./market-camera";
+import { MarketCombat, type MarketCombatEvent, type MarketPoint } from "./market-combat";
+import { MarketCombatView } from "./market-combat-view";
+import { dispatchEncounter } from "./market-dispatch";
+import { MarketInput } from "./market-input";
+import { MarketNavigation } from "./market-navigation";
+import { flag } from "./market-room-design";
+import { MarketRoomView, marketDirection } from "./market-room-view";
+import {
+  addMarketFlag,
+  loadMarketSave,
+  newMarketSave,
+  storeMarketSave,
+  type MarketSave,
+  type MarketSettings
+} from "./market-save";
+import { currentSnack, marketStory, recordClear } from "./market-story";
+import type { MarketOption } from "./market-story-types";
+import { MarketUi } from "./market-ui";
+import { atLeast } from "./market-village";
+import { entryPoint, marketRooms, roomObstacles, roomWalkable } from "./market-world";
+import type { MarketRoomId, MarketZone } from "./market-world-types";
+
+/** The scene owns the running attempt. Only story transactions and safe entry points live in MarketSave. */
+export default class MarketScene extends Phaser.Scene {
+  private save!: MarketSave;
+  private ui!: MarketUi;
+  private inputState!: MarketInput;
+  private worldView!: MarketRoomView;
+  private cameraView!: MarketCamera;
+  private combatView!: MarketCombatView;
+  private navigation!: MarketNavigation;
+  private readonly combat = new MarketCombat();
+  private readonly audio = new MarketAudio();
+  private player: MarketPoint = { x: 0, y: 0 };
+  private room = marketRooms.inn;
+  private entry = "bed";
+  private obstacles: MarketZone[] = [];
+  private lifetime?: AbortController;
+  private toast?: string;
+  private toastUntil = 0;
+  private lastTime = 0;
+  private playTime = 0;
+  private lastSwing = -Infinity;
+  private practiceRun = false;
+  private chapterBeforeChange: MarketSave["chapter"] = "breakfast";
+  private shownFestivalStall = false;
+
+  constructor() {
+    super({ key: "market" });
+  }
+
+  create(): void {
+    createMarketAnimations(this);
+    this.lifetime = new AbortController();
+    const restored = loadMarketSave();
+    this.save = restored ?? newMarketSave();
+    this.chapterBeforeChange = this.save.chapter;
+    this.shownFestivalStall = flag(this.save, "festival-stall");
+    const canvas = this.game.canvas;
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    this.ui = new MarketUi(parent, {
+      use: () => this.interact(),
+      map: () => this.openMap(),
+      pause: () => this.togglePause(),
+      resume: () => this.resume(),
+      resumeTitle: () => this.resumeFromTitle(),
+      retry: () => this.retry(),
+      newGame: () => this.newGame(),
+      change: (key) => this.changeSetting(key),
+      pin: (landmark) => this.navigation.togglePin(landmark, this.save, this.room.id)
+    });
+    this.inputState = new MarketInput(
+      canvas,
+      this.ui.stick,
+      this.ui.base,
+      this.ui.thumb,
+      this.ui.actions,
+      (action) => {
+        if (action === "use") this.interact();
+        if (action === "map") this.openMap();
+        if (action === "pause") this.togglePause();
+      },
+      () => this.audio.unlock()
+    );
+    this.worldView = new MarketRoomView(this);
+    this.cameraView = new MarketCamera(this.cameras.main, canvas);
+    this.combatView = new MarketCombatView(this, 7, 4200);
+    this.navigation = new MarketNavigation(this.ui, this.worldView, this.cameraView, this.combat);
+    this.enter(this.save.safe.room, this.save.safe.entry, false);
+    this.combat.restock(currentSnack(this.save));
+    this.ui.title(!!restored);
+    this.inputState.setEnabled(false);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.fit, this);
+    window.addEventListener("blur", this.onBlur, { signal: this.lifetime.signal });
+    document.addEventListener("visibilitychange", this.onVisibility, { signal: this.lifetime.signal });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.dispose, this);
+    // The host can destroy the game directly on route exit, bypassing scene shutdown.
+    this.events.once(Phaser.Scenes.Events.DESTROY, this.releaseHost, this);
+  }
+
+  override update(time: number, elapsed: number): void {
+    if (!this.ui) return;
+    this.lastTime = time;
+    if (!this.ui.modeActive) this.step(Math.min(35, elapsed));
+    this.worldView.updateEffects(time, this.room, this.save);
+    this.navigation.showHud(
+      this.room,
+      this.save,
+      this.player,
+      this.practiceRun,
+      time < this.toastUntil ? this.toast : undefined
+    );
+  }
+
+  private step(delta: number): void {
+    const input = this.inputState.read((mouse) => this.cameraView.aim(mouse, this.player));
+    this.playTime += delta;
+    const frame = this.combat.step(delta, this.player, input, {
+      snack: currentSnack(this.save),
+      charm: this.save.choices.charm,
+      pulseUnlocked: flag(this.save, "poster")
+    });
+    const length = Math.max(1, Math.hypot(input.moveX, input.moveY));
+    const speed = this.room.kind === "outside" ? 114 : 97;
+    const velocity = frame.velocityOverride ?? { x: (input.moveX / length) * speed, y: (input.moveY / length) * speed };
+    const next = { x: this.player.x + (velocity.x * delta) / 1000, y: this.player.y + (velocity.y * delta) / 1000 };
+    if (roomWalkable(this.room, this.save, { x: next.x, y: this.player.y }, this.obstacles)) this.player.x = next.x;
+    if (roomWalkable(this.room, this.save, { x: this.player.x, y: next.y }, this.obstacles)) this.player.y = next.y;
+    this.navigation.advanceChase(delta, this.room, this.save, this.player);
+    const outside = this.room.kind !== "stone";
+    this.audio.step(
+      delta,
+      (this.save.chapter === "festival" && this.room.id === this.save.choices.venue) ||
+        (this.save.choices.venue === "common" && this.room.id === "village")
+        ? "festival"
+        : outside
+          ? "surface"
+          : "stone",
+      this.save.settings
+    );
+    if (input.attack && outside && !this.practiceRun && this.playTime - this.lastSwing > 340) {
+      this.lastSwing = this.playTime;
+      this.audio.cue("swing-miss", this.save.settings);
+    }
+    for (const event of frame.events) this.combatEvent(event);
+    this.cameraView.track(this.room, this.player);
+    this.worldView.moveActor(
+      this.worldView.player,
+      "player",
+      this.player,
+      this.playTime - this.lastSwing < 185 ? "attack" : Math.hypot(velocity.x, velocity.y) > 4 ? "walk" : "idle",
+      marketDirection(this.combat.facing),
+      this.save.settings.reducedMotion
+    );
+    this.worldView.syncEnemies(this.combat, this.save.settings.reducedMotion);
+    this.worldView.syncBarrels(this.combat);
+    this.worldView.syncFire(this.combat, this.save.settings);
+    this.combatView.render(this.combat, this.player, frame.events, { ...this.save.settings, delta });
+  }
+
+  private interact(): void {
+    if (this.ui.modeActive === "dialogue") {
+      this.ui.advanceDialogue();
+      if (!this.ui.modeActive) this.resume();
+      return;
+    }
+    if (this.ui.modeActive) return;
+    const nearest = this.navigation.nearest(this.room, this.save, this.player, this.practiceRun);
+    if (!nearest) return;
+    const { door } = nearest;
+    if (door) {
+      const locked = door.locked?.(this.save);
+      if (locked) this.say(nearest.label, [locked]);
+      else if (this.practiceRun) this.exitPractice();
+      else {
+        if (!this.save.doors.includes(nearest.id)) this.save.doors.push(nearest.id);
+        this.enter(door.room, door.entry);
+      }
+      return;
+    }
+    marketStory[nearest.id]?.({
+      save: this.save,
+      say: (speaker, pages, options) => this.say(speaker, pages, options),
+      changed: () => this.changed(),
+      restock: () => this.refill(),
+      snack: () => this.refill(),
+      refreshEncounter: () => this.refreshEncounter(),
+      enterWell: () => {
+        if (!this.save.doors.includes("well-stairs")) this.save.doors.push("well-stairs");
+        this.refill();
+        this.enter("landing", "well");
+      },
+      practice: () => {
+        this.practiceRun = true;
+        this.refill(false);
+        this.enter("picnic-drill", "common", false);
+        this.notice("Practice • Unload all three plates.");
+      }
+    });
+  }
+
+  private enter(id: MarketRoomId, entry: string, persist = true): void {
+    this.room = marketRooms[id];
+    this.entry = entry;
+    this.player = { ...entryPoint(this.room, entry) };
+    this.lastSwing = -Infinity;
+    this.inputState.clear();
+    this.worldView.load(this.room, this.save);
+    this.obstacles = roomObstacles(this.room, this.save);
+    this.worldView.moveActor(
+      this.worldView.player,
+      "player",
+      this.player,
+      "idle",
+      "down",
+      this.save.settings.reducedMotion
+    );
+    this.refreshEncounter();
+    this.fit();
+    if (persist) {
+      if (!this.save.visited.includes(id)) this.save.visited.push(id);
+      this.save.safe = { room: id, entry };
+      this.persist();
+    }
+  }
+
+  private changed(): void {
+    this.worldView.refresh(this.room, this.save);
+    this.obstacles = roomObstacles(this.room, this.save);
+    const festival = flag(this.save, "festival-stall") && !this.shownFestivalStall;
+    if (festival || this.chapterBeforeChange !== this.save.chapter) {
+      this.worldView.reactToStory(this.room, this.chapterBeforeChange, this.save, this.lastTime);
+      if (festival) this.shownFestivalStall = true;
+      if (this.save.chapter === "inspect") this.audio.cue("vanish", this.save.settings);
+    }
+    this.chapterBeforeChange = this.save.chapter;
+    this.persist();
+  }
+
+  private refreshEncounter(): void {
+    const encounter = this.practiceRun
+      ? { ...dispatchEncounter, practice: true }
+      : (this.room.encounter?.(this.save) ?? null);
+    this.combat.enter(encounter);
+    this.combatView.reset();
+  }
+
+  private combatEvent(event: MarketCombatEvent): void {
+    this.audio.cue(event.type, this.save.settings);
+    if (event.type === "swing-hit" || event.type === "swing-miss") this.lastSwing = this.playTime;
+    if (event.type === "parcel") this.notice(`${3 - this.combat.parcelsDelivered} parcels to unload`);
+    if (event.type === "barrel")
+      this.notice(`${this.combat.barrels.filter((barrel) => !barrel.broken).length} marked barrels left`);
+    if (event.type === "clear") {
+      if (this.practiceRun) {
+        addMarketFlag(this.save, "bram-medal");
+        this.persist();
+        this.say(
+          "Bram",
+          ["Three plates down. That deserves a picnic ribbon."],
+          [
+            {
+              label: "Back to the Common",
+              effect: "Keep the ribbon and return to the festival.",
+              run: () => this.exitPractice()
+            }
+          ]
+        );
+        return;
+      }
+      const message = recordClear(this.save, this.room.id, event);
+      if (message) {
+        this.changed();
+        this.notice(message);
+      }
+    }
+    if (event.type === "defeat") {
+      this.pauseInput();
+      this.ui.defeat(this.practiceRun);
+    }
+  }
+
+  private fit(): void {
+    this.ui.layout();
+    this.cameraView.fit(this.room, this.scale.width, this.scale.height, this.ui.controlsHeight, this.player);
+  }
+
+  private say(speaker: string, pages: readonly string[], options?: readonly MarketOption[]): void {
+    this.pauseInput();
+    this.audio.cue("read", this.save.settings);
+    this.ui.dialogue({ speaker, pages, options });
+  }
+
+  private openMap(): void {
+    if (this.ui.modeActive === "map") {
+      this.resume();
+      return;
+    }
+    if (this.ui.modeActive) return;
+    if (!atLeast(this.save, "inspect")) {
+      this.notice("The pocket map follows the first delivery.");
+      return;
+    }
+    this.pauseInput();
+    this.navigation.showMap(this.save, this.room.id);
+  }
+
+  private togglePause(): void {
+    if (this.ui.modeActive === "title" || this.ui.modeActive === "defeat") return;
+    if (this.ui.modeActive) this.resume();
+    else this.showPause();
+  }
+
+  private showPause(): void {
+    this.pauseInput();
+    this.ui.pause(() => this.ui.settings(this.save.settings, () => this.showPause()));
+  }
+
+  private pauseInput(): void {
+    this.inputState.setEnabled(false);
+    this.audio.mute();
+  }
+
+  private resume(): void {
+    this.audio.unlock();
+    this.ui.close();
+    this.inputState.setEnabled(true);
+  }
+
+  private resumeFromTitle(): void {
+    this.practiceRun = false;
+    this.enter(this.save.safe.room, this.save.safe.entry, false);
+    this.refill();
+    this.resume();
+  }
+
+  private newGame(): void {
+    const settings = { ...this.save.settings };
+    this.save = { ...newMarketSave(), settings };
+    this.chapterBeforeChange = this.save.chapter;
+    this.shownFestivalStall = false;
+    this.navigation.reset();
+    this.toast = undefined;
+    this.resumeFromTitle();
+  }
+
+  private refill(persist = true): void {
+    this.combat.restock(currentSnack(this.save));
+    if (persist) this.persist();
+  }
+
+  private retry(): void {
+    this.refill(false);
+    this.enter(this.room.id, this.entry, false);
+    this.resume();
+  }
+
+  private exitPractice(): void {
+    this.practiceRun = false;
+    this.refill(false);
+    this.enter("village", "common", false);
+    this.resume();
+  }
+
+  private changeSetting(key: keyof MarketSettings): void {
+    this.save.settings[key] = !this.save.settings[key];
+    this.changed();
+  }
+
+  private persist(): void {
+    if (!storeMarketSave(this.save)) this.notice("This browser could not store your checkpoint.");
+  }
+
+  private notice(text: string): void {
+    this.toast = text;
+    this.toastUntil = this.lastTime + 3300;
+  }
+
+  private onBlur = (): void => {
+    this.inputState?.clear();
+    if (this.ui && !this.ui.modeActive) this.showPause();
+  };
+
+  private onVisibility = (): void => {
+    if (document.hidden) this.onBlur();
+  };
+
+  private releaseHost(): void {
+    this.lifetime?.abort();
+    this.scale.off(Phaser.Scale.Events.RESIZE, this.fit, this);
+    this.inputState?.destroy();
+    this.ui?.destroy();
+    this.audio.destroy();
+  }
+
+  private dispose(): void {
+    this.events.off(Phaser.Scenes.Events.DESTROY, this.releaseHost, this);
+    this.releaseHost();
+    this.combatView?.destroy();
+    this.worldView?.destroy();
+  }
+}

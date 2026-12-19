@@ -5,6 +5,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../../ai-agents/controller/ai-type";
 import { type PrefabDefinition } from "../../../../definitions/prefab-definition";
+import { warriorUnitAudio } from "../../../../../sfx/actor-mobs-sfx";
 
 export const pirateSwordsmanDefinition = {
   components: {
@@ -55,6 +56,7 @@ export const pirateSwordsmanDefinition = {
       housingNeeded: 1
     },
     selectable: {},
+    audio: warriorUnitAudio,
     translatable: {
       tileMoveDuration: 400
     },

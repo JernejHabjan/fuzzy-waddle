@@ -3,10 +3,7 @@
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/platform/game-sessions/src",
   "projectType": "library",
-  "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
-    }
-  },
-  "tags": ["scope:platform", "type:platform"]
+  "tags": ["scope:platform", "type:platform"],
+  "// targets": "to see all targets run: nx show project platform-game-sessions --web",
+  "targets": {}
 }

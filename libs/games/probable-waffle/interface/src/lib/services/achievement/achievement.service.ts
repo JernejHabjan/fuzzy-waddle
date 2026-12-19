@@ -1,7 +1,6 @@
-import { inject, Injectable } from "@angular/core";
+import { DestroyRef, inject, Injectable } from "@angular/core";
 import { HttpClient, HttpParams } from "@angular/common/http";
-import { BehaviorSubject, Observable } from "rxjs";
-import { firstValueFrom } from "rxjs";
+import { BehaviorSubject, firstValueFrom, type Observable } from "rxjs";
 import { AchievementNotificationService } from "../achievement-notification.service";
 import { AudioAtlasService } from "../audio-atlas/audio-atlas.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -13,6 +12,8 @@ import type { AchievementDefinition } from "./achievement-definition";
 import { AchievementType } from "./achievement-type";
 import { AchievementPort } from "@fuzzy-waddle/probable-waffle-phaser";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { ExponentialBackoff } from "@fuzzy-waddle/platform-game-host/angular/http/exponential-backoff";
+import { isTransientHttpOutageError } from "@fuzzy-waddle/platform-game-host/angular/http/http-error-classification";
 
 interface AchievementRecord {
   id: number;
@@ -25,19 +26,36 @@ interface AchievementRecord {
 @Injectable({
   providedIn: "root"
 })
+/**
+ * Loads and unlocks player achievements while guarding offline/failing backend calls behind
+ * {@link ExponentialBackoff} and single-flight request deduplication.
+ */
 export class AchievementService extends AchievementPort implements AchievementServiceInterface {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly notificationService = inject(AchievementNotificationService);
   private readonly audioAtlasService = inject(AudioAtlasService);
   private readonly authService = inject(AuthService);
   private readonly httpClient = inject(HttpClient);
+  private readonly retryBackoff = new ExponentialBackoff();
+  private readonly rejectedUnlockIds = new Set<AchievementType>();
 
   private achievements = new BehaviorSubject<AchievementDto[]>([]);
   private achievementsLoaded = false;
+  private loadInFlight?: Promise<AchievementDto[]>;
+  private loadInFlightUserId?: string;
 
   /**
    * Observable of user achievements
    */
   public achievements$ = this.achievements.asObservable();
+
+  constructor() {
+    super();
+    if (typeof window !== "undefined") {
+      window.addEventListener("online", this.resetBackoffOnOnline);
+      this.destroyRef.onDestroy(() => window.removeEventListener("online", this.resetBackoffOnOnline));
+    }
+  }
 
   /**
    * Get all achievements for the current user
@@ -53,10 +71,30 @@ export class AchievementService extends AchievementPort implements AchievementSe
       return [];
     }
 
+    if (this.loadInFlight && this.loadInFlightUserId === targetUserId) {
+      return this.loadInFlight;
+    }
+
+    if (!this.retryBackoff.canAttempt()) {
+      return this.achievements.value;
+    }
+
+    this.loadInFlightUserId = targetUserId;
+    this.loadInFlight = this.fetchUserAchievements(targetUserId);
+    try {
+      return await this.loadInFlight;
+    } finally {
+      this.loadInFlight = undefined;
+      this.loadInFlightUserId = undefined;
+    }
+  }
+
+  private async fetchUserAchievements(targetUserId: string): Promise<AchievementDto[]> {
     try {
       const url = `${environment.api}api/achievements/unlocks`;
       const params = new HttpParams().set("userId", targetUserId);
       const unlockedData = await firstValueFrom(this.httpClient.get<AchievementRecord[]>(url, { params }));
+      this.retryBackoff.reset();
 
       const unlockedRecords = unlockedData as AchievementRecord[];
       const unlockedMap = new Map<string, AchievementRecord>();
@@ -91,8 +129,11 @@ export class AchievementService extends AchievementPort implements AchievementSe
 
       return achievementList;
     } catch (error) {
+      if (isTransientHttpOutageError(error)) {
+        this.retryBackoff.recordFailure();
+      }
       console.error("Error loading achievements:", error);
-      return [];
+      return this.achievements.value;
     }
   }
 
@@ -101,7 +142,7 @@ export class AchievementService extends AchievementPort implements AchievementSe
    */
   getUserAchievements(): Observable<AchievementDto[]> {
     if (!this.achievementsLoaded) {
-      this.loadUserAchievements();
+      void this.loadUserAchievements();
     }
     return this.achievements$;
   }
@@ -132,9 +173,16 @@ export class AchievementService extends AchievementPort implements AchievementSe
         return false;
       }
 
+      if (this.rejectedUnlockIds.has(achievementId) || !this.retryBackoff.canAttempt()) {
+        return false;
+      }
+
       // Ensure achievements are loaded before checking if already unlocked
       if (!this.achievementsLoaded) {
         await this.loadUserAchievements();
+        if (!this.retryBackoff.canAttempt()) {
+          return false;
+        }
       }
 
       // Check if already unlocked
@@ -149,6 +197,7 @@ export class AchievementService extends AchievementPort implements AchievementSe
           metadata: metadata || {}
         })
       );
+      this.retryBackoff.reset();
 
       // Reload achievements
       await this.loadUserAchievements();
@@ -169,10 +218,19 @@ export class AchievementService extends AchievementPort implements AchievementSe
 
       return true;
     } catch (error) {
+      if (isTransientHttpOutageError(error)) {
+        this.retryBackoff.recordFailure();
+      } else {
+        this.rejectedUnlockIds.add(achievementId);
+      }
       console.error("Error unlocking achievement:", error);
       return false;
     }
   }
+
+  private readonly resetBackoffOnOnline = (): void => {
+    this.retryBackoff.reset();
+  };
 
   private async ensureAuthReady(): Promise<void> {
     await this.authService.ensureAuthReady();

@@ -1,0 +1,332 @@
+// Fixed floating host positioned in the top-right corner above the Phaser canvas.
+.debug-tools-host {
+  position: fixed;
+  top: 64px;
+  right: 16px;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  color: #e5e7eb;
+  pointer-events: none;
+}
+
+// Compact corner pill that toggles the drawer open or closed.
+.debug-tools-toggle {
+  pointer-events: auto;
+  padding: 5px 10px;
+  border: 1px solid #4b5563;
+  border-radius: 4px;
+  background: rgba(17, 24, 39, 0.9);
+  color: #e5e7eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(31, 41, 55, 0.95);
+    border-color: #60a5fa;
+  }
+
+  &--active {
+    border-color: #22c55e;
+    color: #bbf7d0;
+  }
+}
+
+// Translucent dark drawer container holding all debug controls.
+.debug-tools-drawer {
+  pointer-events: auto;
+  width: 320px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.94);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// Active placement-mode status strip with cancel button.
+.debug-tools-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #22c55e;
+  border-radius: 4px;
+  background: rgba(20, 83, 45, 0.45);
+  color: #dcfce7;
+  font-size: 11px;
+
+  &__cancel {
+    padding: 2px 6px;
+    border: 1px solid #86efac;
+    border-radius: 3px;
+    background: transparent;
+    color: #dcfce7;
+    cursor: pointer;
+    font-size: 11px;
+  }
+}
+
+// Warning banner shown when mutating cheats are disabled (multiplayer/spectator/replay).
+.debug-tools-notice {
+  padding: 5px 8px;
+  border: 1px solid #ca8a04;
+  border-radius: 4px;
+  background: rgba(113, 63, 18, 0.4);
+  color: #fef08a;
+  font-size: 11px;
+}
+
+// Target player dropdown row with team color indicator.
+.debug-tools-player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Color dot displaying the selected target player's color.
+.debug-tools-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+// Shared dark native select input for player, weather, and AI pickers.
+.debug-tools-select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #f8fafc;
+  font-size: 12px;
+}
+
+// Segmented tab bar switching between Tools, Spawn, and AI views.
+.debug-tools-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+// Individual tab button inside the segmented tab bar.
+.debug-tools-tab {
+  padding: 5px 6px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &--active {
+    border-color: #60a5fa;
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+}
+
+// Logical grouping block for action grids, overlays, and lists.
+.debug-tools-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// Compact centered section label matching the RTS debug panel style.
+.debug-tools-heading {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: #cbd5e1;
+}
+
+// Two-column compact action button grid.
+.debug-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+// Primary action button with active toggle highlight.
+.debug-tools-btn {
+  padding: 6px 8px;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #273c5e 0%, #1b2a44 100%);
+  color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+
+  &:hover:not(:disabled) {
+    border-color: #93c5fd;
+    background: linear-gradient(180deg, #314b75 0%, #223556 100%);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--on {
+    border-color: #22c55e;
+    background: linear-gradient(180deg, #166534 0%, #14532d 100%);
+    color: #dcfce7;
+  }
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+// Vertical stack of debug overlay checkboxes.
+.debug-tools-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+// Clickable checkbox row for toggling Phaser debug overlays.
+.debug-tools-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+// Inline labeled select row (e.g. weather preview selector).
+.debug-tools-inline-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+// Search input for filtering spawnable actors.
+.debug-tools-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+}
+
+// Scrollable spawnable actor list.
+.debug-tools-spawn-list {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+// Single clickable actor entry in the Spawn tab.
+.debug-tools-spawn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 8px;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #f1f5f9;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover:not(:disabled) {
+    border-color: #60a5fa;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--active {
+    border-color: #22c55e;
+    background: rgba(20, 83, 45, 0.55);
+  }
+
+  &__name {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__id {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+}
+
+// Stacked AI player and category pickers.
+.debug-tools-ai-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+// Compact history stepper bar for committed AI snapshots.
+.debug-tools-ai-history {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 4px;
+
+  &__label {
+    text-align: center;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+}
+
+// Highlighted strategic intent headline for the selected AI snapshot.
+.debug-tools-ai-headline {
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: #1e293b;
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+// Scrollable monospace telemetry output for AI diagnostics.
+.debug-tools-ai-telemetry {
+  margin: 0;
+  padding: 7px;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  background: #020617;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

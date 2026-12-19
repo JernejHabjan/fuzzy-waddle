@@ -50,6 +50,15 @@ export class CommandBuffer {
     return tickMap.has(playerNumber);
   }
 
+  /** Copies accepted future batches so snapshot restoration cannot discard live arrivals. */
+  snapshotAfter(tick: number): { tick: number; playerNumber: PlayerNumber; commands: GameCommand[] }[] {
+    return [...this.buffer].flatMap(([batchTick, players]) =>
+      batchTick > tick
+        ? [...players].map(([playerNumber, commands]) => ({ tick: batchTick, playerNumber, commands: [...commands] }))
+        : []
+    );
+  }
+
   /**
    * Returns all committed commands for the tick sorted by playerNumber (deterministic),
    * then removes the tick entry from the buffer.

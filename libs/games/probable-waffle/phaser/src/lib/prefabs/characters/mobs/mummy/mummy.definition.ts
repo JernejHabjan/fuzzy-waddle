@@ -5,6 +5,7 @@ import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { zombieAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const mummyDefinition = {
   components: {
@@ -55,6 +56,7 @@ export const mummyDefinition = {
       housingNeeded: 1
     },
     selectable: {},
+    audio: zombieAudio,
     translatable: {
       tileMoveDuration: 800
     },

@@ -19,7 +19,8 @@ import {
   SharedActorActionsSfxSlingshotFireSounds,
   SharedActorActionsSfxSlingshotHitSounds,
   SharedActorActionsSfxSpearStabHitSounds,
-  SharedActorActionsSfxStaffHitSounds
+  SharedActorActionsSfxStaffHitSounds,
+  SharedActorActionsSfxSurstrommingSplatSounds
 } from "../../../sfx/shared-actor-actions-sfx";
 import {
   SkaduweeOwlSfxFurballFireSounds,
@@ -29,6 +30,57 @@ import { DamageType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { MedusaAnimationTypes } from "../../../prefabs/characters/mobs/medusa/anims-medusa";
 import { FlowerMonsterAnimationTypes } from "../../../prefabs/characters/mobs/flower_monster/anims-flower_monster";
 import { SandWormAnimationTypes } from "../../../prefabs/characters/mobs/sand_worm/anims-sand_worm";
+
+import {
+  ballistaFireSounds,
+  ballistaLoadSounds,
+  cannonFireSounds,
+  cannonReloadSounds,
+  catapultFireSounds,
+  catapultReloadSounds,
+  impactFleshSounds,
+  impactMetalSounds,
+  impactStoneSounds,
+  impactWoodSounds
+} from "../../../sfx/siege-engine-sfx";
+import type { AttackData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/attack-data";
+
+const catapultRock = {
+  weaponType: WeaponType.CatapultRock,
+  canTargetAir: false,
+  projectile: {
+    type: ProjectileType.CatapultRockProjectile,
+    speed: 420,
+    spawnHeightRatio: 0.8,
+    orientation: {
+      randomizeOrientation: true,
+      pointingOrientation: 0
+    },
+    impactAnimation: {
+      anims: EffectsAnims.debrisAnimations
+    },
+    trajectoryType: "parabolic" as const,
+    parabolicPeakHeight: 160
+  },
+  damage: 45,
+  damageType: DamageType.Physical,
+  cooldown: 4000,
+  range: 9,
+  minRange: 3,
+  highGroundRangeBonus: 2,
+  animationType: AnimationType.Shoot,
+  sounds: {
+    preparing: catapultReloadSounds,
+    fire: catapultFireSounds,
+    hit: impactFleshSounds,
+    hitStructural: impactStoneSounds,
+    hitArmored: impactMetalSounds
+  },
+  delays: {
+    fire: 450,
+    hit: 0
+  }
+} satisfies AttackData;
 
 export const weaponDefinitions = {
   [WeaponType.TivaraSlingshot]: {
@@ -420,12 +472,14 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.FlowerSpit,
       speed: 700,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: EffectsAnims.debrisAnimations // todo use mobs_flower_monster_plant shot anim
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0x66cc33
       }
     },
     damage: 10,
@@ -434,11 +488,11 @@ export const weaponDefinitions = {
     range: 8,
     minRange: 2,
     highGroundRangeBonus: 1,
-    animationType: FlowerMonsterAnimationTypes.Shoot,
+    animationType: FlowerMonsterAnimationTypes.AttackSpit,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds, // todo
-      fire: SharedActorActionsSfxSlingshotFireSounds, // todo
-      hit: SharedActorActionsSfxSlingshotHitSounds // todo
+      preparing: null,
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 500,
@@ -471,12 +525,14 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.SandWormAcid,
       speed: 700,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: EffectsAnims.debrisAnimations // todo use POISON_SHOT_FULL_ANIMATION anim
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0x66cc33
       }
     },
     damage: 6,
@@ -487,9 +543,9 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: SandWormAnimationTypes.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds, // todo
-      fire: SharedActorActionsSfxSlingshotFireSounds, // todo
-      hit: SharedActorActionsSfxSlingshotHitSounds // todo
+      preparing: null,
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 500,
@@ -893,12 +949,14 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.CorpyAcidProjectile,
       speed: 800,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: true,
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: [EffectsAnims.ANIM_IMPACT_DEBRIS]
+        anims: [EffectsAnims.ANIM_IMPACT_10],
+        tint: 0xc8ff32
       }
     },
     damage: 9,
@@ -910,31 +968,11 @@ export const weaponDefinitions = {
     animationType: AnimationType.Shoot,
     sounds: {
       preparing: null,
-      fire: null, // todo
-      hit: null // todo
+      fire: SkaduweeOwlSfxFurballFireSounds,
+      hit: SharedActorActionsSfxSurstrommingSplatSounds
     },
     delays: {
       fire: 200,
-      hit: 500
-    }
-  },
-  [WeaponType.BowTower]: {
-    weaponType: WeaponType.BowTower,
-    canTargetAir: true,
-    damage: 20,
-    damageType: DamageType.Physical,
-    cooldown: 1400,
-    range: 7,
-    minRange: 0,
-    highGroundRangeBonus: 2,
-    animationType: AnimationType.Shoot,
-    sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
-    },
-    delays: {
-      fire: 1000,
       hit: 500
     }
   },
@@ -964,6 +1002,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.ArrowProjectile,
       speed: 600,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -1001,6 +1040,7 @@ export const weaponDefinitions = {
     projectile: {
       type: ProjectileType.FireArrowProjectile,
       speed: 550,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
         pointingOrientation: 0
@@ -1037,48 +1077,26 @@ export const weaponDefinitions = {
       hit: 0
     }
   },
-  [WeaponType.CatapultRock]: {
-    weaponType: WeaponType.CatapultRock,
-    canTargetAir: false,
-    projectile: {
-      type: ProjectileType.CatapultRockProjectile,
-      speed: 420,
-      orientation: {
-        randomizeOrientation: true,
-        pointingOrientation: 0
-      },
-      impactAnimation: {
-        anims: EffectsAnims.debrisAnimations
-      },
-      trajectoryType: "parabolic" as const,
-      parabolicPeakHeight: 160
-    },
-    damage: 45,
-    damageType: DamageType.Physical,
-    cooldown: 4000,
-    range: 9,
-    minRange: 3,
-    highGroundRangeBonus: 2,
-    animationType: AnimationType.Shoot,
-    sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
-    },
-    delays: {
-      fire: 450,
-      hit: 0
-    }
-  },
+  [WeaponType.CatapultRock]: catapultRock,
+  [WeaponType.HeavyCatapultRock]: {
+    ...catapultRock,
+    weaponType: WeaponType.HeavyCatapultRock,
+    projectile: { ...catapultRock.projectile, type: ProjectileType.HeavyCatapultRockProjectile },
+    damage: 75,
+    cooldown: 6000,
+    range: 12,
+    minRange: 4
+  } satisfies AttackData,
   [WeaponType.BallistaBolt]: {
     weaponType: WeaponType.BallistaBolt,
     canTargetAir: true,
     projectile: {
       type: ProjectileType.BallistaBoltProjectile,
       speed: 750,
+      spawnHeightRatio: 0.8,
       orientation: {
         randomizeOrientation: false,
-        pointingOrientation: 0
+        pointingOrientation: 270
       },
       impactAnimation: {
         anims: EffectsAnims.debrisAnimations
@@ -1092,9 +1110,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: ballistaLoadSounds,
+      fire: ballistaFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactWoodSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 300,
@@ -1130,9 +1150,11 @@ export const weaponDefinitions = {
     highGroundRangeBonus: 1,
     animationType: AnimationType.Shoot,
     sounds: {
-      preparing: SharedActorActionsSfxLeatherNockSounds,
-      fire: SharedActorActionsSfxArrowShootMultipleSounds,
-      hit: SharedActorActionsSfxArrowHitSounds
+      preparing: cannonReloadSounds,
+      fire: cannonFireSounds,
+      hit: impactFleshSounds,
+      hitStructural: impactStoneSounds,
+      hitArmored: impactMetalSounds
     },
     delays: {
       fire: 400,

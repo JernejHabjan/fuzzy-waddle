@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { syncMapSpawnPositions } from "../probable-waffle/sync-map-spawn-positions.mjs";
 
 const DEFAULT_PROJECTS = [
   "libs/games/probable-waffle/phaser",
@@ -109,9 +110,7 @@ function validateProject(projectRoot) {
 
   for (const reference of prefabReferences) {
     if (!ids.has(reference.prefabId)) {
-      errors.push(
-        `${projectRelative(projectRoot, reference.filePath)}: unresolved prefabId "${reference.prefabId}"`
-      );
+      errors.push(`${projectRelative(projectRoot, reference.filePath)}: unresolved prefabId "${reference.prefabId}"`);
     }
   }
 
@@ -153,17 +152,14 @@ function validateProject(projectRoot) {
 
       if (entry.type === "audioSprite" && typeof entry.jsonURL === "string") {
         const audioSpritePath = publicFilePath(sourceRoot, entry.jsonURL);
-        const audioSprite =
-          audioSpritePath && existsSync(audioSpritePath) ? readJson(audioSpritePath) : undefined;
+        const audioSprite = audioSpritePath && existsSync(audioSpritePath) ? readJson(audioSpritePath) : undefined;
 
         if (audioSprite && Array.isArray(audioSprite.resources)) {
           for (const resource of audioSprite.resources) {
             if (typeof resource !== "string") continue;
             const resourcePath = publicFilePath(sourceRoot, resource);
             if (!resourcePath || !existsSync(resourcePath)) {
-              errors.push(
-                `${projectRelative(projectRoot, audioSpritePath)}: missing audio resource "${resource}"`
-              );
+              errors.push(`${projectRelative(projectRoot, audioSpritePath)}: missing audio resource "${resource}"`);
             }
           }
         }
@@ -248,6 +244,15 @@ function validateProject(projectRoot) {
 }
 
 for (const projectRoot of projectRoots) validateProject(projectRoot);
+
+if (projectRoots.some((root) => projectRelative(process.cwd(), root) === "libs/games/probable-waffle/phaser")) {
+  const spawnSync = syncMapSpawnPositions({ mode: "check" });
+  if (!spawnSync.inSync) {
+    errors.push(
+      "libs/games/probable-waffle/protocol/src/lib/probable-waffle/generated-map-info.ts is out of sync with Phaser map .scene Spawn positions (run `pnpm maps:sync-spawns`)"
+    );
+  }
+}
 
 if (errors.length > 0) {
   console.error("\n[phaser-editor:ERROR] Self-contained project validation failed:");

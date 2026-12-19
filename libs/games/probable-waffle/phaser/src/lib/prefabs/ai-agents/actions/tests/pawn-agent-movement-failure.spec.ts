@@ -161,7 +161,7 @@ describe("native Move refusal settles its command", () => {
     expect(f.order.data.targetGameObject).toBeUndefined();
     expect(f.order.data.targetGameObjectId).toBeUndefined();
     expect(f.order.data.targetTileLocation).toEqual(destination);
-    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined);
+    expect(f.nativeMove).toHaveBeenCalledWith(destination, undefined, undefined, true);
     expect(f.canMoveTo).not.toHaveBeenCalled();
     jest.spyOn(DistanceHelper, "getTileDistanceBetweenGameObjectAndTile").mockReturnValue(0);
     expect(await f.move.InRange("move")).toBe(State.SUCCEEDED);
@@ -326,6 +326,55 @@ describe("native Move refusal settles its command", () => {
     expect(f.cancelMovement).toHaveBeenCalledTimes(1);
   });
 
+  it("stops pursuit cleanly without throwing when the target is destroyed mid-step", async () => {
+    const f = fixture(OrderType.Attack);
+    const target = new Phaser.GameObjects.GameObject(f.actor.scene, "target");
+    f.order.data.targetGameObject = target;
+    f.order.data.targetGameObjectId = "trapped-target";
+    f.order.data.pursuitTargetOrigin = { x: 1, y: 1, z: 0 };
+    const components = jest.mocked(getActorComponent).getMockImplementation();
+    jest.mocked(getActorComponent).mockImplementation((actor, token) => {
+      if (token === AttackComponent) return { getAttackRange: () => 1, cancelCurrentAttack: jest.fn() } as never;
+      if (token === IdComponent) return { id: actor === target ? "trapped-target" : "pawn" } as never;
+      return components?.(actor, token);
+    });
+    const services = jest.mocked(getSceneService).getMockImplementation();
+    jest.mocked(getSceneService).mockImplementation((scene, token) => {
+      if (!scene) throw new Error("Scene is not of type ProbableWaffleSceneData");
+      return services?.(scene, token);
+    });
+    f.canMoveTo.mockResolvedValue(true);
+    const movementMock = f.nativeMove as unknown as jest.Mock<
+      Promise<boolean>,
+      [unknown, { onUpdate?: () => void; onUpdateThrottled?: () => void }]
+    >;
+    movementMock.mockImplementation(async (_target, config) => {
+      // Simulate silent destruction (e.g. last badger tunnel hole removed while units are in transit).
+      target.active = false;
+      (target as unknown as { scene: Phaser.Scene | undefined }).scene = undefined;
+      expect(() => config.onUpdate?.()).not.toThrow();
+      return false;
+    });
+
+    await expect(f.move.MoveToTarget("attack")).resolves.toBe(State.FAILED);
+    expect(f.board.getCurrentOrder()).toBeUndefined();
+    expect(f.cancelMovement).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns undefined from getGameObjectCurrentTile when the object has no scene", () => {
+    const f = fixture(OrderType.Attack);
+    const destroyed = new Phaser.GameObjects.GameObject(f.actor.scene, "destroyed");
+    destroyed.active = false;
+    (destroyed as unknown as { scene: Phaser.Scene | undefined }).scene = undefined;
+    jest.mocked(getSceneService).mockImplementation((scene) => {
+      if (!scene) throw new Error("Scene is not of type ProbableWaffleSceneData");
+      return undefined;
+    });
+
+    expect(gameObjectHelpers.getGameObjectCurrentTile(destroyed)).toBeUndefined();
+    expect(DistanceHelper.getTileDistanceBetweenGameObjectAndTile(destroyed, { x: 1, y: 1, z: 0 })).toBeNull();
+  });
+
   it("does not terminate a replacement order when an earlier movement resolves false", async () => {
     const f = fixture();
     let resolve: ((result: boolean) => void) | undefined;
@@ -370,11 +419,13 @@ describe("native Move refusal settles its command", () => {
   it("retains attack-move recovery and successful Move completion ownership", async () => {
     const attack = fixture(OrderType.Attack);
     expect(await attack.move.MoveToLocation()).toBe(State.FAILED);
+    expect(attack.nativeMove).toHaveBeenCalledWith(attack.order.data.targetTileLocation, expect.any(Object), undefined);
     expect(attack.report).not.toHaveBeenCalled();
     expect(attack.board.getCurrentOrder()).toBe(attack.order);
     const success = fixture();
     success.nativeMove.mockResolvedValue(true);
     expect(await success.move.MoveToLocation()).toBe(State.SUCCEEDED);
+    expect(success.nativeMove).toHaveBeenCalledWith(success.order.data.targetTileLocation, undefined, undefined, true);
     expect(success.report).not.toHaveBeenCalled();
     expect(success.board.getCurrentOrder()).toBe(success.order);
   });

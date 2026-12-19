@@ -5,6 +5,8 @@ import { aiDeadline } from "../../contracts/ai-core-types";
 import { createAiProfileConfig } from "../../profiles/ai-profile-defaults";
 import { createAiBrainState } from "../state/create-ai-brain-state";
 import { PureAiBrain } from "../ai-brain";
+import { arbitrateAiIntents } from "../arbitration/ai-intent-arbiter";
+import type { AiArbitrationBoundaryInput } from "../ai-brain-boundary-hooks";
 import { createAiTestObservation, createAiTestOwnedActor } from "../../testing/fixtures/coordination/ai-test-fixtures";
 import { findAiWhyNotExplanation } from "../../debug/project-ai-debug-snapshot";
 import { AiSkirmishManager } from "../../planning/strategy/missions/ai-skirmish-manager";
@@ -162,7 +164,7 @@ describe("PureAiBrain", () => {
     expect(blocked.acceptedIntents).toHaveLength(0);
     expect(blocked.nextState.lanes.find((entry) => entry.lane === "essential_economy")?.lastServicedTick).toBe(0);
   });
-  it("SCOUT-05 commits identical exact intents from identical permitted inputs, then responds to a real sighting", () => {
+  it("commits identical exact intents from identical permitted inputs, then responds to a real sighting", () => {
     const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
     const state = createAiBrainState({
       playerNumber: 1,
@@ -236,6 +238,64 @@ describe("PureAiBrain", () => {
     expect(result.decisions).toContainEqual(
       expect.objectContaining({ outcome: "rejected", reason: "resource_conflict", detail: ResourceType.Wood })
     );
+  });
+
+  it("H-12 admits both independent complete bundles when the combined price fits", () => {
+    const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+    const state = createAiBrainState({
+      playerNumber: 1,
+      faction: FactionType.Tivara,
+      profile,
+      tick: 0,
+      archetypeId: "balanced"
+    });
+    const observation = createAiTestObservation();
+    const first = stopIntent("housing", 920, "worker-1", 50);
+    const second = stopIntent("field", 880, "worker-2", 40);
+    const available = {
+      ...observation,
+      actors: [...observation.actors, createAiTestOwnedActor("worker-2")],
+      resources: observation.resources.map((resource) =>
+        resource.resourceType === ResourceType.Wood
+          ? { ...resource, stockpile: 90, reservedUnspent: 0, obligationsDue: 0 }
+          : resource
+      )
+    };
+    const result = new PureAiBrain(profile, [new DummyManager([second, first])]).step(available, state, []);
+    expect(result.acceptedIntents.map((intent) => intent.intentId)).toEqual(["intent:housing", "intent:field"]);
+    expect(result.decisions.filter((decision) => decision.outcome === "rejected")).toEqual([]);
+  });
+
+  it("H-12 ranks combined manager proposals independently of enumeration and rejects invented permutations", () => {
+    const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+    const state = createAiBrainState({ playerNumber: 1, faction: FactionType.Tivara, profile, tick: 0, archetypeId: "balanced" });
+    const observation = createAiTestObservation();
+    const inputs = [stopIntent("higher", 920, "worker-1", 50), stopIntent("lower", 880, "worker-2", 40)];
+    const managers: AiProposalManager[] = inputs.map((intent, index) => ({
+      managerId: `manager:${index}`,
+      propose: () => ({ managerId: `manager:${index}`, lane: "essential_economy", evaluated: true,
+        intents: [intent], reasons: [] })
+    }));
+    const world = { ...observation, actors: [...observation.actors, createAiTestOwnedActor("worker-2")] };
+    const forward = new PureAiBrain(profile, managers, { orderProposals: (proposals) => proposals }).step(world, state, []);
+    const recorded: { value?: { input: AiArbitrationBoundaryInput; proposals: readonly AiIntent[] } } = {};
+    const reverse = new PureAiBrain(profile, managers, { orderProposals: (proposals, _tick, input) => {
+      if (!input) throw new Error("missing_arbitration_input");
+      const reordered = [...proposals].reverse();
+      recorded.value = { input, proposals: reordered };
+      return reordered;
+    } })
+      .step(world, state, []);
+    expect(forward.acceptedIntents.map((entry) => entry.intentId)).toEqual(["intent:higher"]);
+    expect(reverse.acceptedIntents.map((entry) => entry.intentId)).toEqual(["intent:higher"]);
+    const captured = recorded.value;
+    if (!captured) throw new Error("arbitration_input_not_captured");
+    const replay = arbitrateAiIntents(captured.input.observation, captured.input.state, captured.proposals,
+      captured.input.preDecisions, captured.input.profile, captured.input.spendingBudget);
+    expect(replay.accepted.map((entry) => entry.intentId)).toEqual(reverse.acceptedIntents.map((entry) => entry.intentId));
+    expect(() => new PureAiBrain(profile, managers, {
+      orderProposals: (proposals) => [proposals[0]!, proposals[0]!]
+    }).step(world, state, [])).toThrow("invalid_ai_proposal_permutation");
   });
 
   it.each([
@@ -341,6 +401,25 @@ describe("PureAiBrain", () => {
     expect(result.nextState.scheduler.boundaryFaults).toEqual([
       expect.objectContaining({ owner: "dummy", failures: 1 })
     ]);
+  });
+
+  it("H-30 rejects an invalid cost without discarding another manager's valid work", () => {
+    const profile = createAiProfileConfig(ProbableWaffleAiDifficulty.Medium);
+    const state = createAiBrainState({
+      playerNumber: 1, faction: FactionType.Tivara, profile, tick: 0, archetypeId: "balanced"
+    });
+    const invalid = new DummyManager([stopIntent("invalid-cost", 1000, "worker-1", -1)]);
+    const valid = new DummyManager([stopIntent("valid-cost", 900, "worker-1", 1)]);
+    const manager = (id: string, subject: DummyManager): AiProposalManager => ({
+      managerId: id,
+      propose: () => ({ ...subject.propose(), managerId: id })
+    });
+    const result = new PureAiBrain(profile, [manager("invalid-cost", invalid), manager("valid-cost", valid)])
+      .step(createAiTestObservation(), state, []);
+    expect(result.acceptedIntents.map((intent) => intent.intentId)).toEqual(["intent:valid-cost"]);
+    expect(result.nextState.scheduler.boundaryFaults).toContainEqual(
+      expect.objectContaining({ owner: "invalid-cost", failures: 1 })
+    );
   });
 
   it("does not reacquire a live physical claim from the same plan on the next decision", () => {

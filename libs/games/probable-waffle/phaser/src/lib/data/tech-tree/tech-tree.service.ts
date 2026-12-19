@@ -14,6 +14,8 @@ import { GameEventEmitter } from "@fuzzy-waddle/platform-game-host";
 import type { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
 
 export class TechTreeService {
+  /** Research affecting actor definitions has changed, including when a saved set replaces the current one. */
+  readonly playerResearchChanged = new GameEventEmitter<PlayerNumber>();
   readonly researchCompleted = new GameEventEmitter<{ playerNumber: PlayerNumber; researchType: ResearchType }>();
   private readonly graph: TechTreeGraph;
   // Per-player unlock tracking (keyed by player number)
@@ -534,6 +536,7 @@ export class TechTreeService {
     }
     if (research.has(researchType)) return;
     research.add(researchType);
+    this.playerResearchChanged.emit(playerNumber);
     this.researchCompleted.emit({ playerNumber, researchType });
   }
 
@@ -557,6 +560,7 @@ export class TechTreeService {
    */
   setPlayerResearch(playerNumber: number, researchTypes: ResearchType[]): void {
     this.playerResearch.set(playerNumber, new Set(researchTypes));
+    this.playerResearchChanged.emit(playerNumber);
   }
 
   /**

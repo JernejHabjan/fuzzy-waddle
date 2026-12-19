@@ -159,8 +159,7 @@ export class GathererComponent {
     const resourceSourceComponent = getActorComponent(resourceSource, ResourceSourceComponent);
     const gatherData = this.getGatherDataForResourceSource(resourceSource);
     if (!resourceSourceComponent || !gatherData) return false;
-    if (this.isCarryingResources() && this.carriedResourceType !== resourceSourceComponent.getResourceType())
-      return false;
+    if (this.hasIncompatibleCargo(resourceSourceComponent.getResourceType())) return false;
 
     // Unassign from previous resource source if switching
     if (this.currentResourceSource) {
@@ -194,15 +193,18 @@ export class GathererComponent {
   /** Immediate-credit sources need no building; carried resources still require a compatible live team drain. */
   hasResourceDelivery(source: Phaser.GameObjects.GameObject | undefined): boolean {
     const component = source && getActorComponent(source, ResourceSourceComponent);
-    const type = this.carriedResourceType ?? component?.getResourceType();
+    const sourceType = component?.getResourceType();
+    const type = this.isCarryingResources() ? this.carriedResourceType : sourceType;
     if (!type) return true;
     const data = this.getGatherDataForResourceType(type);
-    const needsDrain = component?.resourceSourceDefinition.needsReturnToDrain ?? data?.needsReturnToDrain;
+    const needsDrain =
+      this.hasIncompatibleCargo(sourceType) ||
+      (component?.resourceSourceDefinition.needsReturnToDrain ?? data?.needsReturnToDrain);
     return !needsDrain || this.targets.hasReadyResourceDrain(type);
   }
   getClosestResourceSource(
     type: ResourceType | null,
-    maxDistance: number
+    maxDistance = this.gathererComponentDefinition.resourceSweepRadius
   ): Promise<Phaser.GameObjects.GameObject | undefined> {
     return this.targets.getClosestResourceSource(type, maxDistance);
   }
@@ -240,6 +242,10 @@ export class GathererComponent {
 
   isCarryingResources(): boolean {
     return !!this.carriedResourceAmount;
+  }
+
+  hasIncompatibleCargo(resourceType: ResourceType | undefined): boolean {
+    return resourceType !== undefined && this.isCarryingResources() && this.carriedResourceType !== resourceType;
   }
 
   get isGathering(): boolean {

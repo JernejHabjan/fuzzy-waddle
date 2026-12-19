@@ -8,9 +8,26 @@ const FORECAST_HORIZON_TICKS = 600;
 const LOCAL_THREAT_DISTANCE = 10;
 const POSTURE_RELEASE_TICKS = 160;
 
+/** Sums unpaid immediate start costs on owned NotStarted construction sites so other spenders do not starve them. */
+export function pendingAiConstructionCost(observation: AiObservation, resourceType: ResourceType): number {
+  let total = 0;
+  for (const actor of observation.actors) {
+    if (actor.relation !== "self" || actor.visibility !== "owned" || !actor.pendingConstructionResources) continue;
+    const amount = actor.pendingConstructionResources[resourceType];
+    if (amount !== undefined && Number.isFinite(amount) && amount > 0) total += amount;
+  }
+  return total;
+}
+
 function availableStockpile(observation: AiObservation, resourceType: ResourceType): number {
   const resource = observation.resources.find((candidate) => candidate.resourceType === resourceType);
-  return Math.max(0, (resource?.stockpile ?? 0) - (resource?.reservedUnspent ?? 0) - (resource?.obligationsDue ?? 0));
+  return Math.max(
+    0,
+    (resource?.stockpile ?? 0) -
+      (resource?.reservedUnspent ?? 0) -
+      (resource?.obligationsDue ?? 0) -
+      pendingAiConstructionCost(observation, resourceType)
+  );
 }
 
 function projectedIncome(observation: AiObservation, resourceType: ResourceType): number {

@@ -6,6 +6,7 @@ import { CommandBusService } from "../multiplayer/command-bus.service";
 import { SimulationTickService } from "../simulation-tick.service";
 import { projectAiControllerContinuation } from "./ai-controller-continuation-projection";
 import { SummonExpiryService } from "../../../entity/systems/summon-expiry.service";
+import { TerritoryService } from "../territory/territory.service";
 import { AoeZoneManager } from "../../../entity/systems/aoe-zone-manager";
 import { ActorIndexSystem } from "../ActorIndexSystem";
 import { getActorComponent } from "../../../data/actor-component";
@@ -101,18 +102,27 @@ export class StateHashProjection {
           economyState,
           combatState,
           orderState,
-          scenarioState
+          scenarioState,
+          ...(actor.gate ? [this.stableSerialize(actor.gate)] : []),
+          ...(actor.trap ? [this.stableSerialize(actor.trap)] : []),
+          ...(actor.snappable ? [this.stableSerialize({ ...actor.snappable })] : []),
+          ...(actor.moat ? [this.stableSerialize(actor.moat)] : [])
         ].join(":");
         const aiState = {
           gatherer: actor.gatherer ?? null,
           container: actor.container ?? null,
+          gate: actor.gate ?? null,
+          trap: actor.trap ?? null,
+          snappable: actor.snappable ?? null,
+          moat: actor.moat ?? null,
           production: actor.production ?? null,
           research: actor.research ?? null,
           sharedQueue: actor.sharedQueue ?? null,
           spell: actor.spell ?? null,
           statusEffects: actor.statusEffects ?? null,
           tendable: actor.tendable ?? null,
-          convertible: actor.convertible ?? null
+          convertible: actor.convertible ?? null,
+          territoryEmitter: actor.territoryEmitter ?? null
         };
         return { actorId: id, digest: actorDigest, aiState };
       });
@@ -178,7 +188,10 @@ export class StateHashProjection {
         this.toStableSerializable(
           getSceneService(scene, SummonExpiryService)?.getData() ?? gameState?.summonExpiries ?? []
         )
-      )
+      ),
+      ...(getSceneService(scene, TerritoryService)
+        ? { territory: getSceneService(scene, TerritoryService)!.getCanonicalDigest() }
+        : {})
     };
   }
 
@@ -281,7 +294,7 @@ export class StateHashProjection {
 
   /**
    * Reduce an order object to the deterministic intent that should affect future sim:
-   * order type, stable actor target id, logical tile target and patrol progress. Volatile runtime
+   * order type, stable actor target id, logical tile target and ongoing gather or patrol intent. Volatile runtime
    * references and bookkeeping fields are intentionally excluded from the hash.
    */
   private summarizeOrderForHash(order: unknown): StableSerializable {
@@ -304,7 +317,8 @@ export class StateHashProjection {
       data: {
         targetGameObjectId: this.toStableScalar(data?.targetGameObjectId),
         targetTileLocation,
-        ...(data?.patrol ? { patrol: this.toStableSerializable(data.patrol) } : {})
+        ...(data?.patrol ? { patrol: this.toStableSerializable(data.patrol) } : {}),
+        ...(data?.gatherResume ? { gatherResume: this.toStableSerializable(data.gatherResume) } : {})
       }
     };
   }
