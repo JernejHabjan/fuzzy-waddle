@@ -61,6 +61,7 @@ import {
   playSnowstormBlizzard,
   playStompShockwave
 } from "./spell-vfx";
+import { playSandWormEruption, playSandWormWarning } from "./sand-worm-vfx";
 import { playTeleportDeparture, relocateSpellCaster, resolveTeleportLanding } from "./spell-teleport";
 import type { SpellTargetFilter } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-targeting";
 import { OrderType } from "../../ai/order-type";
@@ -80,6 +81,7 @@ export class SpellCastingSystem {
   private projectileRotationTween?: Phaser.Tweens.Tween;
   private commandSubscription?: Subscription;
   private impactTickSubscription?: Subscription;
+  private activeWarningCleanups = new Map<string, () => void>();
 
   constructor(private readonly gameObject: Phaser.GameObjects.GameObject) {
     gameObject.once(Phaser.GameObjects.Events.DESTROY, this.destroy, this);
@@ -110,6 +112,8 @@ export class SpellCastingSystem {
 
   private destroy(): void {
     this.stopProjectile();
+    for (const cleanup of this.activeWarningCleanups.values()) cleanup();
+    this.activeWarningCleanups.clear();
     if (this.gameObject.scene.sys.isActive()) {
       const tick = getSceneService(this.gameObject.scene, SimulationTickService)?.currentTick ?? 0;
       const commandBus = getSceneService(this.gameObject.scene, CommandBusService);
@@ -317,6 +321,29 @@ export class SpellCastingSystem {
         dueTick:
           tickService.currentTick + Math.max(1, Math.ceil(flightDurationMs / SimulationTickService.TICK_INTERVAL_MS))
       });
+    } else if (spellData.delayedImpact) {
+      const tickService = getSceneService(this.gameObject.scene, SimulationTickService);
+      const casterId = getActorComponent(this.gameObject, IdComponent)?.id;
+      if (!worldXY || !tickService || !command?.execution || !this.spellComponent || !casterId) {
+        return false;
+      }
+      this.spellComponent.enqueueImpact({
+        effectId,
+        commandId: command.execution.commandId,
+        commitmentKey: command.execution.commitmentKey,
+        playerNumber: command.playerNumber,
+        authorityEpoch: command.execution.authorityEpoch,
+        sequence: command.execution.sequence,
+        ...(command.execution.intentId ? { intentId: command.execution.intentId } : {}),
+        casterIds: [casterId],
+        spellType,
+        targetObjectId: command.targetObjectId,
+        targetTile: targetTileXYZ,
+        dueTick:
+          tickService.currentTick +
+          Math.max(1, Math.ceil(spellData.delayedImpact.delayMs / SimulationTickService.TICK_INTERVAL_MS))
+      });
+      this.startDelayedWarningFeedback(spellData, effectId, targetTileXYZ, worldXY);
     } else {
       // Instant cast - apply effects immediately
       if (!this.applySpellEffects(spellData, targetTileXYZ, command)) return false;
@@ -347,20 +374,21 @@ export class SpellCastingSystem {
       return;
     }
     const effectId = command.execution?.effectId ?? command.execution?.commandId ?? "spell";
+    const spellData = spellDefinitions[spellType];
+    const isDeferred = !!spellData?.projectile || !!spellData?.delayedImpact;
     commandBus.reportOutcome(command, "applied", "applied", [actorId], [effectId]);
-    commandBus.reportOutcome(
-      command,
-      spellDefinitions[spellType]?.projectile ? "active" : "completed",
-      "applied",
-      [actorId],
-      [effectId]
-    );
+    commandBus.reportOutcome(command, isDeferred ? "active" : "completed", "applied", [actorId], [effectId]);
   }
 
   private applyDueImpacts(tick: number): void {
     const impacts = this.spellComponent?.takeDueImpacts(tick) ?? [];
     const commandBus = getSceneService(this.gameObject.scene, CommandBusService);
     for (const impact of impacts) {
+      const cleanupWarning = this.activeWarningCleanups.get(impact.effectId);
+      if (cleanupWarning) {
+        cleanupWarning();
+        this.activeWarningCleanups.delete(impact.effectId);
+      }
       const spellData = spellDefinitions[impact.spellType as SpellType];
       const targetWorld = this.navigationService?.getTileWorldCenter(impact.targetTile);
       const applied =
@@ -506,9 +534,9 @@ export class SpellCastingSystem {
     impactSound: SoundDefinition | undefined,
     targetTilePosition: Vector2Simple,
     targetWorldPosition: Vector2Simple
-  ): void {
-    if (!impactSound || !this.audioService) return;
-    if (!this.isTileVisible(targetTilePosition)) return;
+  ): (() => void) | undefined {
+    if (!impactSound || !this.audioService) return undefined;
+    if (!this.isTileVisible(targetTilePosition)) return undefined;
     // Tick-based impacts can resolve after the presentation projectile has been destroyed.
     const source = this.gameObject.scene.add.zone(targetWorldPosition.x, targetWorldPosition.y, 1, 1);
     const playback = this.audioService.playSpatialAudioSprite(
@@ -520,7 +548,14 @@ export class SpellCastingSystem {
         onComplete: () => source.destroy()
       }
     );
-    if (!playback) source.destroy();
+    if (!playback) {
+      source.destroy();
+      return undefined;
+    }
+    return () => {
+      playback.stop();
+      if (source.active !== false) source.destroy();
+    };
   }
 
   /** Plays configured cast feedback only while the caster remains visible to the local player. */
@@ -531,6 +566,37 @@ export class SpellCastingSystem {
     this.audioService.playSpatialAudioSprite(this.gameObject, castSound.key, castSound.spriteName);
   }
 
+  /**
+   * Starts cosmetic telegraph warning VFX and audio at the target tile when that tile
+   * is visible to the local player (including enemies under the shaking ground).
+   */
+  private startDelayedWarningFeedback(
+    spellData: SpellData,
+    effectId: string,
+    targetTile: Vector2Simple,
+    targetWorld: Vector2Simple
+  ): void {
+    if (!spellData.delayedImpact || !this.isTileVisible(targetTile)) return;
+    this.activeWarningCleanups.get(effectId)?.();
+    const cleanupVisual =
+      spellData.targeting.mode === "circle"
+        ? playSandWormWarning(
+            this.gameObject.scene,
+            targetWorld,
+            spellData.targeting.radius,
+            spellData.delayedImpact.delayMs,
+            spellData.delayedImpact.warningColor
+          )
+        : undefined;
+    const stopWarningSound = this.playImpactSound(spellData.sounds?.warning, targetTile, targetWorld);
+    if (cleanupVisual || stopWarningSound) {
+      this.activeWarningCleanups.set(effectId, () => {
+        cleanupVisual?.();
+        stopWarningSound?.();
+      });
+    }
+  }
+
   /** Creates cosmetic impact VFX at a visible resolved position without affecting spell resolution. */
   private playImpactEffect(
     spellData: SpellData,
@@ -539,6 +605,10 @@ export class SpellCastingSystem {
   ): void {
     if (!this.isTileVisible(targetTilePosition)) return;
 
+    if (spellData.type === SpellType.SandWorm && spellData.targeting.mode === "circle") {
+      playSandWormEruption(this.gameObject.scene, targetWorldPosition, spellData.targeting.radius);
+      return;
+    }
     if (spellData.type === SpellType.Snowstorm && spellData.targeting.mode === "circle") {
       playSnowstormBlizzard(this.gameObject.scene, targetWorldPosition, spellData.targeting.radius);
       return;
@@ -667,8 +737,22 @@ export class SpellCastingSystem {
     const addressedTargetId = command?.targetObjectId ?? targetObjectId;
     const affectedActors = this.findAffectedActors(spellData, targetPosition, addressedTargetId);
     if (spellData.targeting.mode === "unit" && affectedActors.length === 0) return false;
+    // Capture positions before damage in case lethal hits destroy actors synchronously.
+    const sandWormBloodPositions =
+      spellData.type === SpellType.SandWorm &&
+      affectedActors.length > 0 &&
+      this.isTileVisible(targetPosition) &&
+      typeof this.gameObject.scene.add?.sprite === "function"
+        ? affectedActors
+            .map((actor) => getGameObjectLogicalTransform(actor))
+            .filter((pos): pos is Vector3Simple => pos !== null)
+        : [];
     for (const actor of affectedActors) this.applyEffectsToActor(spellData, actor);
-    if (!spellData.projectile) {
+    for (const pos of sandWormBloodPositions) {
+      const blood = EffectsAnims.createAndPlayBloodAnimation(this.gameObject.scene, pos.x, pos.y);
+      blood?.setDepth?.(pos.y + 7);
+    }
+    if (!spellData.projectile && !spellData.delayedImpact) {
       this.playInstantSpellVfx(spellData, targetPosition, affectedActors);
     }
     return true;

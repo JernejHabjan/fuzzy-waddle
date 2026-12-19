@@ -16,6 +16,8 @@ import {
   SharedActorActionsSfxFrostImpactSounds,
   SharedActorActionsSfxHealSounds,
   SharedActorActionsSfxMedusaGazeSounds,
+  SharedActorActionsSfxSandWormBiteSounds,
+  SharedActorActionsSfxSandWormRumbleSounds,
   SharedActorActionsSfxSurstrommingSplatSounds,
   SharedActorActionsSfxWendigoBranchesSounds,
   SharedActorActionsSfxWendigoStompSounds
@@ -33,6 +35,8 @@ const bansheeTeleportSound = SharedActorActionsSfxBansheeTeleportSounds[0]!;
 const wendigoBranchesSound = SharedActorActionsSfxWendigoBranchesSounds[0]!;
 const wendigoStompSound = SharedActorActionsSfxWendigoStompSounds[0]!;
 const digTunnelSound = SharedActorActionsSfxDigTunnelSounds[0]!;
+const sandWormRumbleSound = SharedActorActionsSfxSandWormRumbleSounds[0]!;
+const sandWormBiteSound = SharedActorActionsSfxSandWormBiteSounds[0]!;
 
 export const spellDefinitions: Record<SpellType, SpellData> = {
   // ========== SNOWSTORM - AOE Freeze + DoT ==========
@@ -89,6 +93,34 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     icon: { key: "factions", frame: "spell_icons/firestorm.png" }, // TODO(#951) Replace AI-generated placeholder icon
     autocastDefault: false,
     requiresResearch: ResearchType.FirestormSpell
+  },
+
+  // ========== SAND WORM - Telegraphed Colossal Ground-Shake Eruption ==========
+  [SpellType.SandWorm]: {
+    type: SpellType.SandWorm,
+    name: "Sand Worm",
+    description:
+      "Shakes the ground beneath the target area as a warning, then summons a colossal sand worm that bursts out and devours all ground enemies inside",
+    cooldown: 55000,
+    targeting: {
+      mode: "circle",
+      range: 10,
+      radius: 3,
+      filter: { allies: false, enemies: true, self: false, domains: ["land"] }
+    },
+    damageType: DamageType.Physical,
+    instantDamage: 120,
+    stunDuration: 1500,
+    tintColor: 0xd9a05b,
+    delayedImpact: {
+      delayMs: 2000,
+      warningColor: 0xe69530
+    },
+    castAnimation: AnimationType.Cast,
+    sounds: { warning: sandWormRumbleSound, impact: sandWormBiteSound },
+    icon: { key: "factions", frame: "spell_icons/sand_worm.png" }, // TODO(#951) Replace placeholder icon
+    autocastDefault: false,
+    requiresResearch: ResearchType.SandWormSpell
   },
 
   // ========== FROST NOVA - AOE Slow (no stun) ==========
@@ -292,7 +324,8 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
   [SpellType.DigTunnel]: {
     type: SpellType.DigTunnel,
     name: "Dig Tunnel",
-    description: "Digs an underground tunnel from the badger's current tile to a target land tile, creating two linked holes.",
+    description:
+      "Digs an underground tunnel from the badger's current tile to a target land tile, creating two linked holes.",
     cooldown: 1000,
     targeting: { mode: "point", range: 120 },
     tintColor: 0xd99b43,

@@ -17,7 +17,7 @@ import { registerStructureNeighbourType } from "../structure-neighbour-types";
 
 export default class WatchTower extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x?: number, y?: number) {
-    super(scene, x ?? 64, y ?? 148);
+    super(scene, x ?? 96, y ?? 222);
 
     this.blendMode = Phaser.BlendModes.SKIP_CHECK;
 

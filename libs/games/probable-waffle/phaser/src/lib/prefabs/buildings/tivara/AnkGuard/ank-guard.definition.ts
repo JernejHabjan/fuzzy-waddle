@@ -74,6 +74,7 @@ export const ankGuardDefinition = {
         ResearchType.TivaraMacemanUpgradeLevel2,
         ResearchType.FirestormSpell,
         ResearchType.FrostNovaSpell,
+        ResearchType.SandWormSpell,
         ResearchType.WendigoBranches,
         ResearchType.HealingRainSpell
       ]
