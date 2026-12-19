@@ -119,8 +119,8 @@ export class ChatService implements IChatService {
       const subscribe = async () => {
         try {
           const result = await this.emit(socket, GatewayChatEvent.SUBSCRIBE, channel);
-          if (!result.ok || !highestId || subscriber.closed) return;
-          let after = highestId;
+          let after = Math.max(highestId, view.messages.at(-1)?.id ?? 0);
+          if (!result.ok || !after || subscriber.closed) return;
           let hasMore = true;
           while (hasMore && !subscriber.closed) {
             const missed = await this.getMessages(50, 0, gameInstanceId ?? undefined, { afterId: after });
