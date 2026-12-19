@@ -42,9 +42,20 @@ export default class DayNightClockLabel extends Phaser.GameObjects.Container {
   private readonly refreshIntervalMs = 100;
   private accumulatorMs = 0;
   private lastText = "";
+  private suppressed = false;
 
   initializeWithParentScene(probableWaffleScene: ProbableWaffleScene): void {
     this.probableWaffleScene = probableWaffleScene;
+    this.refreshClock(true);
+  }
+
+  /** Keeps periodic clock updates hidden while full-HUD cinematic suppression is active. */
+  setSuppressed(suppressed: boolean): void {
+    this.suppressed = suppressed;
+    if (suppressed) {
+      this.visible = false;
+      return;
+    }
     this.refreshClock(true);
   }
 
@@ -69,7 +80,7 @@ export default class DayNightClockLabel extends Phaser.GameObjects.Container {
     const nextVisible = clockState?.enabled ?? false;
     const nextText = nextVisible ? (clockState?.displayText ?? "") : "";
 
-    this.visible = nextVisible;
+    this.visible = !this.suppressed && nextVisible;
     if (!nextVisible) {
       this.lastText = "";
       return;

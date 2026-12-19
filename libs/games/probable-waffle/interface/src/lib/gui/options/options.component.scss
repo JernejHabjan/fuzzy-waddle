@@ -1,7 +1,45 @@
+// Allow the standalone settings route to grow with its cards instead of clipping inside h-100.
+:host {
+  min-block-size: 100%;
+  block-size: auto !important;
+}
+
+// Constrain the in-game modal host to the scrollable dialog box so its inner container scrolls.
+:host.options-host--modal {
+  min-block-size: 0;
+  max-block-size: 100%;
+  overflow: hidden;
+}
+
+// Centers the options card without vertical clipping on tall content.
+.options-scroll-container {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  inline-size: 100%;
+  padding: 1.5rem 1rem 2.5rem;
+  box-sizing: border-box;
+}
+
+// Enables vertical scrolling inside Bootstrap's scrollable modal-content container.
+.options-scroll-container--modal {
+  min-block-size: 0;
+  max-block-size: calc(100dvh - 3.5rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 0.25rem;
+}
+
+// Main options panel bounded to its container to avoid horizontal overflow.
 .card-container {
-  width: min(46rem, calc(100vw - 2rem));
-  min-width: 300px;
+  inline-size: min(46rem, 100%);
+  min-inline-size: 0;
+  margin: 0;
   padding: 1.5rem;
+  box-sizing: border-box;
 }
 
 .form-label--volume {
@@ -47,4 +85,16 @@
   &:hover {
     opacity: 1;
   }
+}
+
+// Responsive two-column layout for optional local diagnostics.
+.preference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+// Keep explanatory copy legible against the game card background.
+.form-text {
+  color: #c8b89b;
 }

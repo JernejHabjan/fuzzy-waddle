@@ -6,6 +6,7 @@ export const ProbableWaffleGameCommandTypes = {
   CancelProduction: "CANCEL_PRODUCTION",
   Research: "RESEARCH",
   CancelResearch: "CANCEL_RESEARCH",
+  GateControl: "GATE_CONTROL",
   Construct: "CONSTRUCT",
   CastSpell: "CAST_SPELL",
   Unload: "UNLOAD",

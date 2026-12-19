@@ -23,6 +23,7 @@ export class NavigableComponent {
    */
   private navigablePath: NavigablePath = ALL_DIRECTIONS_OPEN;
   private explicitNavigablePath = false;
+  private active = true;
   private directionPorts: Partial<Record<keyof NavigablePath, HeightDirectionPortDefinition>> = {};
   constructor(
     private readonly gameObject: GameObject,
@@ -30,6 +31,16 @@ export class NavigableComponent {
   ) {
     this.directionPorts = navigableDefinition.directionPorts ?? {};
     this.gameObject.once(HealthComponent.KilledEvent, this.handleKilled, this);
+  }
+
+  isActive(): boolean {
+    return this.active;
+  }
+
+  setActive(active: boolean): void {
+    if (this.active === active) return;
+    this.active = active;
+    this.gameObject.scene?.events.emit(NavigationService.UpdateNavigationEvent);
   }
 
   static handleNavigable(gameObject: GameObject) {

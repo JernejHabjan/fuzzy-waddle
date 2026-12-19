@@ -1,3 +1,4 @@
 export enum AiType {
-  Character = "Character"
+  Character = "Character",
+  Stationary = "Stationary"
 }

@@ -8,6 +8,11 @@ import {
   isGameObjectActiveInActiveScene,
   isSceneActive
 } from "../../data/game-object-helper";
+import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
+import { FlyingComponent } from "../components/movement/flying-component";
+import { OwnerComponent } from "../components/owner-component";
+import { getSceneService } from "../../world/services/scene-component-helpers";
+import { TerritoryService } from "../../world/services/territory/territory.service";
 import { ActorTranslateComponent } from "../components/movement/actor-translate-component";
 import { HealthComponent } from "../components/combat/components/health-component";
 import { RepresentableComponent } from "../components/representable-component";
@@ -28,7 +33,7 @@ export class MovementTween {
   // Active movement is driven from interpolated simulation time so visuals freeze
   // with lockstep instead of reaching the tile early and waiting for the next
   // authoritative simulation tick to unlock the following step.
-  private _cancelCurrentMovement?: (stopAtSimulationPosition?: boolean) => void;
+  private _cancelCurrentMovement?: (settleAtSimulationPosition?: boolean) => void;
 
   constructor(
     private readonly runtime: MovementRuntime,
@@ -112,8 +117,8 @@ export class MovementTween {
     this.runtime.actorTranslateComponent.moveActorToLogicalPosition(logicalTransform);
   };
 
-  cancelMovement(stopAtSimulationPosition = false) {
-    this._cancelCurrentMovement?.(stopAtSimulationPosition);
+  cancelMovement() {
+    this._cancelCurrentMovement?.(true);
     this._cancelCurrentMovement = undefined;
     const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
     if (actorId) this.runtime.movementOccupancyService?.releaseStep(actorId);
@@ -251,14 +256,19 @@ export class MovementTween {
         }
       };
 
-      const cancelMovement = (stopAtSimulationPosition = false) => {
+      const cancelMovement = (settleAtSimulationPosition = true) => {
         if (settled) {
           return;
         }
         settled = true;
         cleanup();
-        if (stopAtSimulationPosition) {
-          // Hold uses the simulation clock, not a render frame's interpolated position.
+        if (
+          settleAtSimulationPosition &&
+          isGameObjectActiveInActiveScene(this.runtime.gameObject) &&
+          isSceneActive(scene)
+        ) {
+          // Settle cancelled movement on the deterministic simulation clock instead of snapping ahead to the
+          // step destination or leaving a non-deterministic render-interpolated frame position.
           const elapsed = Math.max(0, getSimulationNow(scene) - startSimulationTime);
           const progress = duration <= 0 ? 1 : Phaser.Math.Clamp(elapsed / duration, 0, 1);
           this.tweenUpdate({
@@ -266,7 +276,7 @@ export class MovementTween {
             y: Phaser.Math.Linear(startTransform.y, newLogicalTransform.y, progress),
             z: Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress)
           });
-        } else if (interruptedStep) this.tweenUpdate({ ...newLogicalTransform });
+        }
         if (onStop) {
           onStop();
         } else {
@@ -277,11 +287,11 @@ export class MovementTween {
         else resolve();
       };
 
-      const shutdownMovement = () => cancelMovement();
+      const shutdownMovement = () => cancelMovement(false);
 
       const updateMovement = () => {
         if (!isGameObjectActiveInActiveScene(this.runtime.gameObject) || !isSceneActive(scene)) {
-          cancelMovement();
+          cancelMovement(false);
           return;
         }
         const elapsed = Math.max(0, getInterpolatedSimulationNow(scene) - startTime);
@@ -329,10 +339,26 @@ export class MovementTween {
       duration = Math.max(baseDuration * tileDistanceMultiplier, baseDuration);
     }
 
-    // Apply movement speed modifier from status effects (slow effects)
+    // Apply movement speed modifier from status effects, campaign progression, and allied territory
+    const actor = this.runtime.gameObject;
+    let territorySpeedModifier = 1.0;
+    const territoryService = actor.scene ? getSceneService(actor.scene, TerritoryService) : undefined;
+    if (territoryService) {
+      const translate = getActorComponent(actor, ActorTranslateComponent);
+      const isWater = translate?.actorTranslateDefinition.movementTerrainType === MovementTerrainType.Water;
+      const isFlying = getActorComponent(actor, FlyingComponent) !== undefined;
+      if (!isWater && !isFlying) {
+        const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
+        territorySpeedModifier = territoryService.getGroundMovementSpeedMultiplier(
+          getGameObjectCurrentTile(actor),
+          owner
+        );
+      }
+    }
     const speedModifier =
       (this.runtime.statusEffectComponent?.getMovementSpeedModifier() ?? 1.0) *
-      applyCampaignProgressionModifiers(this.runtime.gameObject, "movement-speed", 1);
+      applyCampaignProgressionModifiers(actor, "movement-speed", 1) *
+      territorySpeedModifier;
     // Higher modifier = faster = shorter duration
     // Lower modifier (e.g., 0.5 for 50% slow) = slower = longer duration
     if (speedModifier !== 1.0 && speedModifier > 0) {

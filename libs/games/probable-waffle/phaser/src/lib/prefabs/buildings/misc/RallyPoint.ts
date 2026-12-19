@@ -29,6 +29,7 @@ import { HealthComponent } from "../../../entity/components/combat/components/he
 import { ResourceSourceComponent } from "../../../entity/components/resource/resource-source-component";
 import { OwnerComponent } from "../../../entity/components/owner-component";
 import { FlyingComponent } from "../../../entity/components/movement/flying-component";
+import { getFlatViewAdapter } from "../../../world/services/flat-view/flat-view-owner";
 import GameObject = Phaser.GameObjects.GameObject;
 
 export default class RallyPoint extends Phaser.GameObjects.Image {
@@ -55,6 +56,7 @@ export default class RallyPoint extends Phaser.GameObjects.Image {
 
   private selectionChangedSubscription?: Subscription;
   private ownerMovedSubscription?: Subscription;
+  private flatViewSubscription?: Subscription;
   private targetMovedSubscription?: Subscription;
   private targetDepletedSubscription?: Subscription;
   private selectionComponent: SelectableComponent | undefined;
@@ -80,6 +82,10 @@ export default class RallyPoint extends Phaser.GameObjects.Image {
       owner,
       ActorTranslateComponent
     )?.actorMovedLogicalPosition.subscribe(() => this.drawLine());
+    this.flatViewSubscription = getFlatViewAdapter(owner.scene)?.isFlattened$.subscribe(() => {
+      this.updatePositionFromActor();
+      this.drawLine();
+    });
     this.audioService = getSceneService(owner.scene, AudioService);
   }
 
@@ -269,6 +275,7 @@ export default class RallyPoint extends Phaser.GameObjects.Image {
     super.destroy(fromScene);
     this.selectionChangedSubscription?.unsubscribe();
     this.ownerMovedSubscription?.unsubscribe();
+    this.flatViewSubscription?.unsubscribe();
     this.lineGraphics?.destroy();
   }
 }

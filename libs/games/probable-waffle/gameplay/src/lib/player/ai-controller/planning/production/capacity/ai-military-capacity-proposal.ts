@@ -155,7 +155,8 @@ export function proposeAiMilitaryCapacity(args: {
     footprintRadiusTiles: entry?.constructionProfile?.footprintRadiusTiles ?? 0,
     safePolicy,
     threats,
-    fortifications: state.fortifications
+    fortifications: state.fortifications,
+    territoryPlacement: entry?.constructionProfile?.territoryPlacement
   });
   if (!selected) return { demand, intent: null, producers };
   const { builder, position } = selected;

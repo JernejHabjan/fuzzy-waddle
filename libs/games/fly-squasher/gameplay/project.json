@@ -3,6 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/games/fly-squasher/gameplay/src",
   "projectType": "library",
-  "targets": { "lint": { "executor": "@nx/eslint:lint" } },
-  "tags": ["scope:fly-squasher", "type:gameplay"]
+  "tags": ["scope:fly-squasher", "type:gameplay"],
+  "// targets": "to see all targets run: nx show project fly-squasher-gameplay --web",
+  "targets": {}
 }

@@ -1,49 +1,201 @@
 {
-  "resources": ["assets/probable-waffle/sfx/actors/animals.mp3"],
+  "resources": [
+    "assets/probable-waffle/sfx/actors/animals.mp3"
+  ],
   "spritemap": {
-    "hedgehog angry": {
+    "badger-selection-1": {
       "start": 0,
-      "end": 1.0332916666666667,
+      "end": 0.34,
+      "loop": false
+    },
+    "badger-selection-2": {
+      "start": 2,
+      "end": 2.34,
+      "loop": false
+    },
+    "black-grouse-selection-1": {
+      "start": 4,
+      "end": 4.4,
+      "loop": false
+    },
+    "black-grouse-selection-2": {
+      "start": 6,
+      "end": 6.4,
+      "loop": false
+    },
+    "boar-selection-1": {
+      "start": 8,
+      "end": 8.36,
+      "loop": false
+    },
+    "boar-selection-2": {
+      "start": 10,
+      "end": 10.36,
+      "loop": false
+    },
+    "bull-selection-1": {
+      "start": 12,
+      "end": 12.52,
+      "loop": false
+    },
+    "bull-selection-2": {
+      "start": 14,
+      "end": 14.52,
+      "loop": false
+    },
+    "calf-selection-1": {
+      "start": 16,
+      "end": 16.42,
+      "loop": false
+    },
+    "calf-selection-2": {
+      "start": 18,
+      "end": 18.42,
+      "loop": false
+    },
+    "chick-selection-1": {
+      "start": 20,
+      "end": 20.32,
+      "loop": false
+    },
+    "chick-selection-2": {
+      "start": 22,
+      "end": 22.32,
+      "loop": false
+    },
+    "deer-selection-1": {
+      "start": 24,
+      "end": 24.36,
+      "loop": false
+    },
+    "deer-selection-2": {
+      "start": 26,
+      "end": 26.36,
+      "loop": false
+    },
+    "fox-selection-1": {
+      "start": 28,
+      "end": 28.32,
+      "loop": false
+    },
+    "fox-selection-2": {
+      "start": 30,
+      "end": 30.32,
+      "loop": false
+    },
+    "hare-selection-1": {
+      "start": 32,
+      "end": 32.28,
+      "loop": false
+    },
+    "hare-selection-2": {
+      "start": 34,
+      "end": 34.28,
+      "loop": false
+    },
+    "hedgehog angry": {
+      "start": 36,
+      "end": 37.03329166666666,
       "loop": false
     },
     "hedgehog selection 1": {
-      "start": 3,
-      "end": 3.421895833333333,
+      "start": 39,
+      "end": 39.42189583333333,
       "loop": false
     },
     "hedgehog selection 2": {
-      "start": 5,
-      "end": 5.908270833333333,
+      "start": 41,
+      "end": 41.90827083333333,
+      "loop": false
+    },
+    "piglet-selection-1": {
+      "start": 43,
+      "end": 43.32,
+      "loop": false
+    },
+    "piglet-selection-2": {
+      "start": 45,
+      "end": 45.32,
+      "loop": false
+    },
+    "rooster-selection-1": {
+      "start": 47,
+      "end": 47.5,
+      "loop": false
+    },
+    "rooster-selection-2": {
+      "start": 49,
+      "end": 49.5,
+      "loop": false
+    },
+    "shark-selection-1": {
+      "start": 51,
+      "end": 51.42,
+      "loop": false
+    },
+    "shark-selection-2": {
+      "start": 53,
+      "end": 53.42,
       "loop": false
     },
     "sheep bleat 1": {
-      "start": 7,
-      "end": 7.757604166666667,
+      "start": 55,
+      "end": 55.75760416666667,
       "loop": false
     },
     "sheep bleat 2": {
-      "start": 9,
-      "end": 9.940166666666666,
+      "start": 57,
+      "end": 57.94016666666667,
       "loop": false
     },
     "sheep bleat 3": {
-      "start": 11,
-      "end": 12.095125,
+      "start": 59,
+      "end": 60.095125,
       "loop": false
     },
     "sheep bleat 4": {
-      "start": 14,
-      "end": 15.718395833333334,
+      "start": 62,
+      "end": 63.71839583333333,
       "loop": false
     },
     "sheep scissors": {
-      "start": 17,
-      "end": 18.226666666666667,
+      "start": 65,
+      "end": 66.22666666666666,
       "loop": false
     },
     "sheep wool bomb": {
-      "start": 20,
-      "end": 46,
+      "start": 68,
+      "end": 94,
+      "loop": false
+    },
+    "stag-selection-1": {
+      "start": 95,
+      "end": 95.48,
+      "loop": false
+    },
+    "stag-selection-2": {
+      "start": 97,
+      "end": 97.48,
+      "loop": false
+    },
+    "turkey-selection-1": {
+      "start": 99,
+      "end": 99.42,
+      "loop": false
+    },
+    "turkey-selection-2": {
+      "start": 101,
+      "end": 101.42,
+      "loop": false
+    },
+    "wolf-selection-1": {
+      "start": 103,
+      "end": 103.48,
+      "loop": false
+    },
+    "wolf-selection-2": {
+      "start": 105,
+      "end": 105.48,
       "loop": false
     }
   }

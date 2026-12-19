@@ -6,6 +6,8 @@ import { weaponDefinitions } from "../../../../entity/components/combat/weapon-d
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_VIKING_BOAT_DEFINITION } from "./viking_boat_anims";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { vikingBoatSelectSounds, boatMoveSounds, boatDamageSounds, boatDeathSounds } from "../../../../sfx/actor-boats-sfx";
 
 export const vikingBoatDefinition = {
   components: {
@@ -78,7 +80,10 @@ export const vikingBoatDefinition = {
     },
     audio: {
       sounds: {
-        // todo
+        [SoundType.Select]: vikingBoatSelectSounds,
+        [SoundType.Move]: boatMoveSounds,
+        [SoundType.Damage]: boatDamageSounds,
+        [SoundType.Death]: boatDeathSounds
       }
     },
     shipAnimatable: { animations: ANIM_VIKING_BOAT_DEFINITION },

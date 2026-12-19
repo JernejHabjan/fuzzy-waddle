@@ -10,11 +10,15 @@ export enum SpellType {
 
   // Control spells
   FrostNova = "frostNova", // AOE slow (no stun)
+  Surstromming = "surstromming", // AOE stun + poison damage + poison DoT
 
   // Healing spells
   HealingLight = "healingLight", // Single target instant heal
   HealingRain = "healingRain", // AOE heal over time zone
 
   // Summon spells
-  HealingTotem = "healingTotem" // Spawns healing totem prefab
+  HealingTotem = "healingTotem", // Spawns healing totem prefab
+
+  // Utility / transport abilities
+  DigTunnel = "digTunnel" // TunnelingBadger digs a tunnel entrance at current tile and exit at target tile
 }

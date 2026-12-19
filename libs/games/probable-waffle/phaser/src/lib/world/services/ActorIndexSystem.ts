@@ -9,10 +9,11 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { ResourceSourceComponent } from "../../entity/components/resource/resource-source-component";
 import { ResourceDrainComponent } from "../../entity/components/resource/resource-drain-component";
-import { type ActorId, type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
+import { type ActorId, type PlayerNumber, type Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { ConstructionStateEnum, ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { HealthComponent } from "../../entity/components/combat/components/health-component";
 import { getTileCoordsUnderObject } from "../../library/tile-under-object";
+import { ActorFootprintChangedEvent } from "../../library/dynamic-footprint-registry";
 import { getSceneComponent, getSceneService } from "./scene-component-helpers";
 import { SimulationTickService } from "./simulation-tick.service";
 import {
@@ -27,10 +28,23 @@ import { ConstructionSiteComponent } from "../../entity/components/construction/
 import { shouldConsiderActorUnlocked } from "../../data/tech-tree/actor-unlock-utils";
 import { ActorDataChangedEvent } from "../../data/actor-data";
 import { GameEventEmitter as EventEmitter } from "@fuzzy-waddle/platform-game-host";
+import { isActorUntargetableByEnemy } from "../../entity/components/building/trap-visibility.helper";
+import type { ActorTileMovedEvent } from "./actor-tile-moved-event";
+import { ActorSpatialIndex } from "./actor-spatial-index";
+import { ActorFootprintIndex } from "./actor-footprint-index";
+import { NavigationService } from "./navigation.service";
+import { RepresentableComponent } from "../../entity/components/representable-component";
+import type { Subscription } from "rxjs";
 
 export class ActorIndexSystem {
   readonly actorRegistered = new EventEmitter<GameObject>();
   readonly actorUnregistered = new EventEmitter<GameObject>();
+  /** Emitted when an indexed actor crosses onto a different logical tile. */
+  readonly actorMoved = new EventEmitter<ActorTileMovedEvent>();
+  /** Emitted when an indexed actor's installed component set changes (e.g. construction completes). */
+  readonly actorComponentsChanged = new EventEmitter<GameObject>();
+  /** Emitted when an indexed actor's presentation color/appearance changes (e.g. owner color applied). */
+  readonly actorAppearanceChanged = new EventEmitter<GameObject>();
   readonly actorOwnershipChanged = new EventEmitter<{
     actor: GameObject;
     oldOwner: PlayerNumber | undefined;
@@ -39,6 +53,15 @@ export class ActorIndexSystem {
   // Event emitted when an actor unlock is registered for a player
   readonly actorUnlockRegistered = new EventEmitter<{ playerNumber: PlayerNumber; actorName: ObjectNames }>();
   private readonly idActors = new Set<GameObject>();
+  private readonly spatial = new ActorSpatialIndex();
+  private readonly footprints = new ActorFootprintIndex();
+  private footprintTilemap?: Phaser.Tilemaps.Tilemap;
+  private researchSubscription?: Subscription;
+  private readonly invalidatePosition = (actor: GameObject) => {
+    this.spatial.invalidate(actor);
+    if (this.idActors.has(actor)) this.footprints.invalidate(actor);
+  };
+  private readonly actorTiles = new Map<GameObject, Vector2Simple>();
   private readonly ownedActors = new Map<PlayerNumber, Set<GameObject>>();
   private readonly resourceSources = new Set<GameObject>();
   private readonly resourceDrains = new Set<GameObject>();
@@ -62,6 +85,10 @@ export class ActorIndexSystem {
 
     if (!this.idActors.has(obj)) {
       this.idActors.add(obj);
+      this.spatial.register(obj);
+      this.footprints.invalidate(obj);
+      obj.on(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
+      obj.on(ActorFootprintChangedEvent, this.invalidatePosition);
       this.logLateRegistration(obj);
 
       const ownerComp = getActorComponent(obj, OwnerComponent);
@@ -107,7 +134,40 @@ export class ActorIndexSystem {
   }
 
   private static onActorComponentsChanged(this: GameObject): void {
-    getSceneService(this.scene, ActorIndexSystem)?.refreshResourceServices(this);
+    const actorIndex = getSceneService(this.scene, ActorIndexSystem);
+    if (!actorIndex) return;
+    actorIndex.refreshResourceServices(this);
+    actorIndex.invalidatePosition(this);
+    actorIndex.notifyActorComponentsChanged(this);
+  }
+
+  /** Returns true when the actor is currently registered in this scene's index. */
+  hasActor(actor: GameObject): boolean {
+    return this.idActors.has(actor);
+  }
+
+  /**
+   * Records an indexed actor's current logical tile and emits {@link actorMoved} only when the tile changes.
+   * Sub-tile movement interpolation is ignored so listeners react once per tile crossing.
+   */
+  notifyActorMoved(actor: GameObject, currentTile: Vector2Simple): void {
+    if (!this.idActors.has(actor)) return;
+    const previousTile = this.actorTiles.get(actor);
+    if (previousTile && previousTile.x === currentTile.x && previousTile.y === currentTile.y) return;
+    const nextTile: Vector2Simple = { x: currentTile.x, y: currentTile.y };
+    this.actorTiles.set(actor, nextTile);
+    this.actorMoved.emit({ actor, previousTile, currentTile: nextTile });
+  }
+
+  /** Emits {@link actorAppearanceChanged} when an indexed actor's display color updates after registration. */
+  notifyActorAppearanceChanged(actor: GameObject): void {
+    if (!this.idActors.has(actor)) return;
+    this.actorAppearanceChanged.emit(actor);
+  }
+
+  private notifyActorComponentsChanged(actor: GameObject): void {
+    if (!this.idActors.has(actor)) return;
+    this.actorComponentsChanged.emit(actor);
   }
 
   private logLateRegistration(obj: GameObject): void {
@@ -136,6 +196,11 @@ export class ActorIndexSystem {
     if (!obj) return;
 
     if (this.idActors.delete(obj)) {
+      this.actorTiles.delete(obj);
+      this.spatial.unregister(obj);
+      this.footprints.remove(obj);
+      obj.off(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
+      obj.off(ActorFootprintChangedEvent, this.invalidatePosition);
       obj.off(ActorDataChangedEvent, ActorIndexSystem.onActorComponentsChanged, obj);
       // Clean up construction subscription if exists
       const subscription = this.constructionSubscriptions.get(obj);
@@ -301,12 +366,38 @@ export class ActorIndexSystem {
   }
 
   // Candidates that are units/buildings (not resources), not dead, and not same team as reference
-  getEnemyCandidates(reference: GameObject): GameObject[] {
+  getEnemyCandidates(reference: GameObject, visionRange?: number): GameObject[] {
+    if (!getActorComponent(reference, OwnerComponent)) return [];
+    const navigation =
+      visionRange !== undefined && Number.isFinite(visionRange)
+        ? getSceneService(this.scene, NavigationService)
+        : undefined;
+    const center = navigation?.getCenterTileCoordUnderObject(reference);
+    if (navigation && center && visionRange !== undefined) {
+      this.observeFootprintChanges();
+      // Vision floors the full 3D distance. The extra tile is conservative for its horizontal broad phase.
+      const radius = Math.max(0, Math.floor(visionRange) + 1);
+      const candidates = this.spatial.nearby(center, radius, (actor) => {
+        if (!getActorComponent(actor, OwnerComponent) || getActorComponent(actor, ResourceSourceComponent)) return null;
+        // Plain Phaser transforms can move without emitting position events. Check them in the narrow phase.
+        if (!getActorComponent(actor, RepresentableComponent)) return undefined;
+        return navigation.getCenterTileCoordUnderObject(actor);
+      });
+      return this.getEnemiesAmong(reference, candidates);
+    }
+    return this.getEnemiesAmong(reference, this.idActors);
+  }
+
+  /** Applies the same allegiance, health and concealment rules to an already narrowed candidate set. */
+  private getEnemiesAmong(reference: GameObject, candidates: Iterable<GameObject>): GameObject[] {
     const refOwnerComp = getActorComponent(reference, OwnerComponent);
     if (!refOwnerComp) return [];
-
+    const refOwner = refOwnerComp.getOwner();
     const result: GameObject[] = [];
-    this.idActors.forEach((obj) => {
+    for (const actor of candidates) consider(actor);
+    return result;
+
+    function consider(obj: GameObject) {
       if (obj === reference) return;
 
       // Skip resources
@@ -323,9 +414,51 @@ export class ActorIndexSystem {
       // Skip same team
       if (ownerComp.isSameTeamAsGameObject(reference)) return;
 
+      // Completed enemy traps stay untargetable after they spring.
+      if (isActorUntargetableByEnemy(obj, refOwner)) return;
+
       result.push(obj);
-    });
-    return result;
+    }
+  }
+
+  /** Current logical footprint; callers treat cached tiles as read-only. */
+  getActorFootprint(actor: GameObject): readonly Vector2Simple[] {
+    const tilemap = this.getFootprintTilemap();
+    return tilemap ? this.footprints.getFootprint(tilemap, actor) : [];
+  }
+
+  /** Active actors whose full footprint overlaps any supplied tile, returned once per actor. */
+  getActiveActorsAtTiles(tiles: readonly Vector2Simple[], accepts: (actor: GameObject) => boolean): Set<GameObject> {
+    const tilemap = this.getFootprintTilemap();
+    return tilemap && tiles.length ? this.footprints.getActiveActorsAtTiles(tilemap, tiles, accepts) : new Set();
+  }
+
+  /** Trap overlap includes the logical center when an eligible unit has no footprint tiles. */
+  getEnemyActorsAtTiles(
+    reference: GameObject,
+    tiles: readonly Vector2Simple[],
+    accepts: (actor: GameObject) => boolean
+  ): GameObject[] {
+    const tilemap = this.getFootprintTilemap();
+    if (!tilemap || !tiles.length) return [];
+    return this.getEnemiesAmong(reference, this.footprints.getActiveActorsAtTiles(tilemap, tiles, accepts, true));
+  }
+
+  private getFootprintTilemap(): Phaser.Tilemaps.Tilemap | undefined {
+    const tilemap = getSceneComponent(this.scene, TilemapComponent)?.tilemap;
+    if (tilemap !== this.footprintTilemap) {
+      this.footprintTilemap = tilemap;
+      this.footprints.clear();
+      this.idActors.forEach((actor) => this.footprints.invalidate(actor));
+    }
+    this.observeFootprintChanges();
+    return tilemap;
+  }
+
+  private observeFootprintChanges(): void {
+    this.researchSubscription ??= getSceneService(this.scene, TechTreeService)?.playerResearchChanged.subscribe(
+      (playerNumber) => this.ownedActors.get(playerNumber)?.forEach(this.invalidatePosition)
+    );
   }
 
   getActorsAtTile(tile: { x: number; y: number }): GameObject[] {
@@ -398,15 +531,24 @@ export class ActorIndexSystem {
     });
     this.constructionSubscriptions.clear();
 
+    this.researchSubscription?.unsubscribe();
+    this.spatial.clear();
+    this.footprints.clear();
     for (const actor of this.idActors) {
+      actor.off(RepresentableComponent.LogicalPositionChangedEvent, this.invalidatePosition);
+      actor.off(ActorFootprintChangedEvent, this.invalidatePosition);
       actor.off(ActorDataChangedEvent, ActorIndexSystem.onActorComponentsChanged, actor);
     }
     this.idActors.clear();
+    this.actorTiles.clear();
     this.ownedActors.clear();
     this.resourceSources.clear();
     this.resourceDrains.clear();
     this.actorRegistered.complete();
     this.actorUnregistered.complete();
+    this.actorMoved.complete();
+    this.actorComponentsChanged.complete();
+    this.actorAppearanceChanged.complete();
     this.actorOwnershipChanged.complete();
     this.actorUnlockRegistered.complete();
   }
@@ -418,6 +560,7 @@ export class ActorIndexSystem {
   ) {
     // Only process if actor is indexed
     if (!this.idActors.has(gameObject)) return;
+    this.invalidatePosition(gameObject);
 
     const actorName = gameObject.name as ObjectNames;
     const canonicalName = actorName ? getCanonicalActorNameCached(actorName) : null;

@@ -46,14 +46,26 @@ jest.mock("../../../prefabs/buildings/misc/RallyPoint", () => ({
   __esModule: true,
   default: jest.fn(() => ({ init: jest.fn(), reset: jest.fn(), destroy: jest.fn() }))
 }));
+let configuredFoodCost = 40;
+let configuredProductionTime = 150;
+const spawnedActors: { actorId: string; actorName: ObjectNames; commandId?: string }[] = [];
+
+jest.mock("../../components/production/production-spawner", () => ({
+  spawnProductionActor: jest.fn((_producer, item, _rally, _nav, _owner, queueItem) => {
+    const commandId = queueItem?.commandContext?.execution?.commandId;
+    const actorId = `spawned:${commandId ?? item.actorName}:${spawnedActors.length + 1}`;
+    spawnedActors.push({ actorId, actorName: item.actorName, commandId });
+    return actorId;
+  })
+}));
 jest.mock("../../../prefabs/definitions/actor-definitions", () => ({
   getPwActorDefinition: () => ({
     components: {
       productionCost: {
         costType: PaymentType.PayImmediately,
-        productionTime: 150,
+        productionTime: configuredProductionTime,
         refundFactor: 0.5,
-        resources: { food: 40 }
+        resources: { food: configuredFoodCost }
       },
       info: { smallImage: { key: "units", frame: "worker" } }
     }
@@ -67,6 +79,9 @@ function execution(commandId: string, sequence: number): GameCommandExecution {
 /** Real command system/components, synthetic scene and cash authority; this is not socket or runtime evidence. */
 function setup(observe = true) {
   jest.clearAllMocks();
+  configuredFoodCost = 40;
+  configuredProductionTime = 150;
+  spawnedActors.length = 0;
   const commands = new Subject<GameCommand>();
   const tick$ = new Subject<number>();
   const ticks = { tick$, currentTick: 0 };
@@ -415,5 +430,99 @@ describe("paid queue callback and shutdown fences", () => {
     expect(emitResource).toHaveBeenCalledTimes(1);
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
     expect(f.scene.events.listenerCount(Phaser.Scenes.Events.SHUTDOWN)).toBe(0);
+  });
+
+  it("PRO-07: spends a delayed cancellation refund once behind an unchanged head and traces the paid replacement to output", () => {
+    const f = setup(false);
+    configuredFoodCost = 60;
+    configuredProductionTime = 100;
+    // Seed 170 food -> pay 60 for head (110) -> pay 60 for tail (50 available food).
+    f.money.food = 170;
+    f.commands.next({ ...purchase(), execution: execution("pro07-head", 1) });
+    f.commands.next({ ...purchase(), execution: execution("pro07-tail", 2) });
+    expect(f.money.food).toBe(50);
+    expect(f.queue.allItems).toHaveLength(2);
+    const headItem = requireAiTestEntry(f.queue.allItems, 0);
+    const tailItem = requireAiTestEntry(f.queue.allItems, 1);
+    expect(headItem.commandContext?.execution.commandId).toBe("pro07-head");
+    expect(tailItem.commandContext?.execution.commandId).toBe("pro07-tail");
+
+    // Hold ONLY credit delivery ("resource.added") at the real emitResource callback boundary.
+    const defaultEmit = jest.mocked(emitResource).getMockImplementation();
+    const pendingCredits: (() => void)[] = [];
+    jest.mocked(emitResource).mockImplementation((scene, action, amounts, playerNumber) => {
+      if (action === "resource.added") {
+        pendingCredits.push(() => defaultEmit?.(scene, action, amounts, playerNumber));
+        return;
+      }
+      defaultEmit?.(scene, action, amounts, playerNumber);
+    });
+
+    // Call 1: cancel tail -> head remains at index 0, credit (30 food) is held, balance stays 50.
+    const cancelTail: GameCommand = {
+      type: "CANCEL_PRODUCTION",
+      tick: 0,
+      playerNumber: 2,
+      actorIds: ["producer"],
+      queueIndex: 1,
+      execution: execution("pro07-cancel-tail", 3)
+    };
+    f.commands.next(cancelTail);
+    expect(f.money.food).toBe(50);
+    expect(f.queue.allItems).toEqual([headItem]);
+    expect(pendingCredits).toHaveLength(1);
+
+    // Call 2: pre-credit replacement (cost 60) must be rejected while balance is 50.
+    f.commands.next({ ...purchase(), execution: execution("pro07-pre-credit-replace", 4) });
+    expect(f.money.food).toBe(50);
+    expect(f.queue.allItems).toEqual([headItem]);
+    expect(f.reportOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({ execution: expect.objectContaining({ commandId: "pro07-pre-credit-replace" }) }),
+      "rejected",
+      "insufficient_resources",
+      ["producer"],
+      [],
+      expect.any(String)
+    );
+
+    // Duplicate cancellation before credit must be a no-op with unchanged balance and queue.
+    f.commands.next(cancelTail);
+    expect(f.money.food).toBe(50);
+    expect(f.queue.allItems).toEqual([headItem]);
+    expect(pendingCredits).toHaveLength(1);
+
+    // Call 3: release held credit callback -> balance becomes 80.
+    requireAiTestEntry(pendingCredits, 0)();
+    expect(f.money.food).toBe(80);
+
+    // Call 4: post-credit replacement (cost 60) is accepted once behind unchanged head -> balance becomes 20.
+    f.commands.next({ ...purchase(), execution: execution("pro07-post-credit-replace", 5) });
+    expect(f.money.food).toBe(20);
+    expect(f.queue.allItems).toHaveLength(2);
+    expect(f.queue.allItems[0]).toBe(headItem);
+    const replacementItem = requireAiTestEntry(f.queue.allItems, 1);
+    expect(replacementItem.commandContext?.execution.commandId).toBe("pro07-post-credit-replace");
+
+    // Re-cancelling the already-removed tail item identity cannot credit or mutate the queue again.
+    expect(f.queue.cancelProductionItem(tailItem.productionData!, cancelTail)).toBe(false);
+    expect(f.money.food).toBe(20);
+    expect(f.queue.allItems).toEqual([headItem, replacementItem]);
+    expect(pendingCredits).toHaveLength(1);
+
+    // Trace the paid replacement through real queue ticking to its created actor output identity.
+    for (let tick = 1; tick <= 6; tick += 1) {
+      f.step(tick);
+    }
+    expect(f.queue.allItems).toEqual([]);
+    expect(spawnedActors.map((entry) => entry.commandId)).toEqual(["pro07-head", "pro07-post-credit-replace"]);
+    const replacementSpawn = requireAiTestEntry(spawnedActors, 1);
+    expect(f.reportPersistedOutcome).toHaveBeenCalledWith(
+      expect.objectContaining({
+        commandId: "pro07-post-credit-replace",
+        kind: "completed",
+        worldLinkIds: [replacementSpawn.actorId]
+      })
+    );
+    f.actor.emit(Phaser.GameObjects.Events.DESTROY);
   });
 });

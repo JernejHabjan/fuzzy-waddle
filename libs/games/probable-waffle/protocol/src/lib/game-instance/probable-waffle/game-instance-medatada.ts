@@ -428,6 +428,8 @@ export interface ProbableWaffleGameInstanceMetadataData extends GameInstanceMeta
    * shape.
    */
   visibility: ProbableWaffleGameInstanceVisibility;
+  /** Set at lobby creation. Omitted values preserve existing spectator access. */
+  readonly allowObservers?: boolean;
   /**
    * human-facing name for {@link ProbableWaffleGameInstanceMetadataData}. It supports UI, narration, or
    * diagnostics and must not be used as the stable identity of the record.

@@ -16,7 +16,7 @@ const command = {
   outputBudget: { maxBytes: 32, maxLines: 2 }
 };
 
-const adapter = { id: "generic", schemaVersion: 1, commands: ["doctor", "context", "verify", "triage", "metrics"] };
+const adapter = { id: "generic", schemaVersion: 1, commands: ["doctor", "context", "verify", "triage"] };
 
 function result(overrides = {}) {
   return {

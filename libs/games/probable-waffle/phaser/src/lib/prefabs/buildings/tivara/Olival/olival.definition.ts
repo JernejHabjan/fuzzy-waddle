@@ -30,7 +30,11 @@ export const olivalDefinition = {
     info: {
       name: "Olival",
       description: "A living gem that transforms the barren sands into a foundation for dark power",
-      tooltipDescription: ["Provides additional housing", "Expands population capacity"],
+      tooltipDescription: [
+        "Provides additional housing",
+        "Expands Tivara sand territory outward",
+        "Must be placed touching allied territory"
+      ],
       smallImage: {
         key: "factions",
         frame: "buildings/tivara/olival/olival.png",
@@ -58,7 +62,15 @@ export const olivalDefinition = {
     selectable: {},
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritoryEdge"
+    },
+    territoryEmitter: {
+      biome: "sand",
+      radius: 7,
+      spreadRateTilesPerSecond: 2.0,
+      recedeRateTilesPerSecond: 2.4,
+      constructionSeedRadius: 1.5
     },
     audio: {
       sounds: {

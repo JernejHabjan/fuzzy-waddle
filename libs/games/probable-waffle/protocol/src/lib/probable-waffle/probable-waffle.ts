@@ -1,3 +1,4 @@
+import { GeneratedProbableWaffleMapInfos } from "./generated-map-info";
 import { ProbableWaffleMapEnum } from "./probable-waffle-map-enum";
 import type { ProbableWaffleMapType } from "./probable-waffle-map-type";
 
@@ -6,7 +7,7 @@ export type { ProbableWaffleMapKey } from "./probable-waffle-map-key";
 export type { ProbableWaffleMapType } from "./probable-waffle-map-type";
 export type { ProbableWaffleLightingAmbientKeyframe } from "./probable-waffle-lighting-ambient-keyframe";
 export type { ProbableWaffleLightingConfig } from "./probable-waffle-lighting-config";
-export type { ProbableWaffleMapData } from "./probable-waffle-map-data";
+export { getMapMaxPlayers, type ProbableWaffleMapData } from "./probable-waffle-map-data";
 
 export const ProbableWaffleLevels: ProbableWaffleMapType = {
   [ProbableWaffleMapEnum.Sandbox]: {
@@ -22,12 +23,8 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/river_crossing.png"
     },
     mapInfo: {
-      startPositionsOnTile: [
-        { x: 10, y: 20, z: 0 },
-        { x: 40, y: 40, z: 0 }
-      ],
-      widthTiles: 50,
-      heightTiles: 50
+      ...GeneratedProbableWaffleMapInfos.MapSandbox,
+      maxPlayers: 2
     },
     lighting: {
       ambientColor: 0xe6edf5,
@@ -80,14 +77,7 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
       description: "Navigate tactical challenges on this battlefield with vital water crossings",
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/river_crossing.png"
     },
-    mapInfo: {
-      startPositionsOnTile: [
-        { x: 10, y: 20, z: 0 },
-        { x: 40, y: 40, z: 0 }
-      ],
-      widthTiles: 50,
-      heightTiles: 50
-    },
+    mapInfo: GeneratedProbableWaffleMapInfos.MapRiverCrossing,
     lighting: {
       ambientColor: 0xe7eef8,
       selfShadow: {
@@ -140,15 +130,7 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
         "Unravel the mysteries of this captivating strategic battlefield in the heart of the mystical enclave",
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
     },
-    mapInfo: {
-      startPositionsOnTile: [
-        { x: 10, y: 20, z: 0 },
-        { x: 30, y: 10, z: 0 },
-        { x: 35, y: 35, z: 0 }
-      ],
-      widthTiles: 50,
-      heightTiles: 50
-    },
+    mapInfo: GeneratedProbableWaffleMapInfos.MapEmberEnclave,
     lighting: {
       ambientColor: 0xffd7b0,
       selfShadow: {
@@ -202,37 +184,7 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
       description: "Frozen campaign-free topology for deterministic skirmish scenarios",
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
     },
-    mapInfo: {
-      startPositionsOnTile: [
-        { x: 10, y: 20, z: 0 },
-        { x: 30, y: 10, z: 0 }
-      ],
-      widthTiles: 50,
-      heightTiles: 50
-    },
-    lighting: { ambientColor: 0xe6edf5 }
-  },
-  [ProbableWaffleMapEnum.AiBridgeCrossing]: {
-    id: ProbableWaffleMapEnum.AiBridgeCrossing,
-    devOnly: true,
-    testOnly: true,
-    name: "AI Bridge Crossing (test only)",
-    loader: {
-      mapSceneKey: "MapAiBridgeCrossing",
-      mapLoaderAssetPackPath: "asset-pack-probable-waffle-ai-bridge-crossing.json"
-    },
-    presentation: {
-      description: "Frozen bridge terrain with ordinary faction starts and no showcase army",
-      imagePath: "assets/probable-waffle/tilemaps/thumbnails/river_crossing.png"
-    },
-    mapInfo: {
-      startPositionsOnTile: [
-        { x: 20, y: 17, z: 0 },
-        { x: 44, y: 5, z: 0 }
-      ],
-      widthTiles: 50,
-      heightTiles: 50
-    },
+    mapInfo: GeneratedProbableWaffleMapInfos.MapAiOpenEconomy,
     lighting: { ambientColor: 0xe6edf5 }
   },
   [ProbableWaffleMapEnum.AiMultiplayer]: {
@@ -248,15 +200,7 @@ export const ProbableWaffleLevels: ProbableWaffleMapType = {
       description: "Frozen three-spawn topology for real skirmish relay and host migration scenarios",
       imagePath: "assets/probable-waffle/tilemaps/thumbnails/ember_enclave.png"
     },
-    mapInfo: {
-      startPositionsOnTile: [
-        { x: 10, y: 20, z: 0 },
-        { x: 30, y: 10, z: 0 },
-        { x: 35, y: 35, z: 0 }
-      ],
-      widthTiles: 50,
-      heightTiles: 50
-    },
+    mapInfo: GeneratedProbableWaffleMapInfos.MapAiMultiplayer,
     lighting: { ambientColor: 0xe6edf5 }
   }
 };

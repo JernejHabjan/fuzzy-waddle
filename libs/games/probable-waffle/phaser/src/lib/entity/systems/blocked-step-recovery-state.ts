@@ -10,4 +10,8 @@ export interface BlockedStepRecoveryState {
   repathAttempts: number;
   /** A fallback must stay near the original target and may be selected only once per order. */
   fallbackAttempted: boolean;
+  /** Repaths caused by static navigation changes (walls/buildings placed on the route), capped by the path executor. */
+  routeChangeRepathAttempts?: number;
+  /** Navigation revision at which the remaining route was last confirmed traversable. */
+  validatedNavigationRevision?: number;
 }

@@ -1,3 +1,5 @@
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { siegeWeaponMoveSounds, siegeWeaponDestroyedSounds } from "../../../../sfx/siege-engine-sfx";
 import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
@@ -5,6 +7,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { weaponDefinitions } from "../../../../entity/components/combat/weapon-definitions";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { ANIM_CANNON_DEFINITION } from "./cannon_anims";
+import { siegeSelectSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const cannonDefinition = {
   components: {
@@ -30,7 +33,11 @@ export const cannonDefinition = {
     info: {
       name: "Cannon",
       description: "A thunderous iron bombard that fires heavy cannonballs with devastating impact against structures.",
-      tooltipDescription: ["Heavy black-powder artillery","Massive damage against buildings","Slow reload and movement"],
+      tooltipDescription: [
+        "Heavy black-powder artillery",
+        "Massive damage against buildings",
+        "Slow reload and movement"
+      ],
       smallImage: {
         key: "siege_weapons_cannon",
         frame: "move/s/0.png",
@@ -70,7 +77,11 @@ export const cannonDefinition = {
       type: AiType.Character
     },
     audio: {
-      sounds: {}
+      sounds: {
+        [SoundType.Select]: siegeSelectSounds,
+        [SoundType.Move]: siegeWeaponMoveSounds,
+        [SoundType.Death]: siegeWeaponDestroyedSounds
+      }
     },
     animatable: { animations: ANIM_CANNON_DEFINITION }
   },

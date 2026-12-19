@@ -83,7 +83,8 @@ export function proposeAiCounterInfrastructure(
     footprintRadiusTiles: entry.constructionProfile.footprintRadiusTiles,
     safePolicy: false,
     threats: [],
-    fortifications: state.fortifications
+    fortifications: state.fortifications,
+    territoryPlacement: entry.constructionProfile.territoryPlacement
   });
   if (!selected) return null;
   const next = nextIds(state, `counter-infrastructure:${objectName}`, ordinal);

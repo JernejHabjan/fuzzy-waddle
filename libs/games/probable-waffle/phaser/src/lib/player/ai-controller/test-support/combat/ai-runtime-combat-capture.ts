@@ -11,6 +11,7 @@ import { SpellComponent } from "../../../../entity/components/combat/components/
 import { StatusEffectComponent } from "../../../../entity/components/status-effect/status-effect-component";
 import { FlyingComponent } from "../../../../entity/components/movement/flying-component";
 import { DistanceHelper } from "../../../../library/distance-helper";
+import { PawnAiController } from "../../../../prefabs/ai-agents/controller/pawn-ai-controller";
 import { getHighGroundRangeBonus } from "../../../../entity/components/combat/high-ground.helper";
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
@@ -25,7 +26,8 @@ export class AiRuntimeCombatCapture {
   constructor(
     private readonly scene: ProbableWaffleScene,
     private readonly append: (player: number, operation: AiRuntimeCombatOperation) => void,
-    private readonly lose: (reason: string) => void
+    private readonly lose: (reason: string) => void,
+    private readonly captureCurrentOrder = false
   ) {}
 
   /** Called by the existing inventory scan; component initialization can follow index registration. */
@@ -144,13 +146,21 @@ export class AiRuntimeCombatCapture {
   private sampleAttack(actor: Phaser.GameObjects.GameObject, attack: AttackComponent, target: Phaser.GameObjects.GameObject) {
     try {
       const weapon = attack.remainingCooldown <= 0 ? attack.getAttack(target) : null;
+      const currentOrder = this.captureCurrentOrder
+        ? getActorComponent(actor, PawnAiController)?.blackboard.getCurrentOrder()
+        : undefined;
       return weapon ? {
         ...this.boundary(actor), target: captureAiRuntimeCreatedActor(target),
         targetTile: getGameObjectCurrentTile(target) ?? null, weapon: structuredClone(weapon),
         distance: DistanceHelper.getTileDistanceBetweenGameObjects(actor, target),
         highGroundRangeBonus: getHighGroundRangeBonus(actor, target, weapon),
         targetFlying: !!getActorComponent(target, FlyingComponent),
-        stunned: getActorComponent(actor, StatusEffectComponent)?.isStunned() ?? false
+        stunned: getActorComponent(actor, StatusEffectComponent)?.isStunned() ?? false,
+        ...(this.captureCurrentOrder ? { currentOrder: currentOrder ? {
+          orderType: currentOrder.orderType,
+          targetsAttack: currentOrder.data.targetGameObject === target,
+          commandContext: currentOrder.data.commandContext ? structuredClone(currentOrder.data.commandContext) : null
+        } : null } : {})
       } : undefined;
     } catch { this.lose("combat_attack_start_reader_failed"); return undefined; }
   }

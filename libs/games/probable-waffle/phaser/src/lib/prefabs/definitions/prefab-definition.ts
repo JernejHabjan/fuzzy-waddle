@@ -33,6 +33,13 @@ import type { ResearchDefinition } from "../../entity/components/research/resear
 import type { QueueDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/queue-definition";
 import type { LevelDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/level/level-definition";
 import type { TendableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/tendable/tendable-definition";
+import type { GateDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/gate-definition";
+import type { TrapDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/trap-definition";
+import type { DrawbridgeDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/drawbridge-definition";
+import type { MoatDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/moat-definition";
+import type { TunnelHoleDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/tunnel-hole-definition";
+import type { TunnelTransitGroupDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/tunnel-transit-group-definition";
+import type { TerritoryEmitterDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/territory-emitter-definition";
 
 // Extract components definition to reuse in both PrefabDefinition and LevelOverrides
 export type ComponentsDefinition = Partial<{
@@ -108,6 +115,20 @@ export type ComponentsDefinition = Partial<{
   level: LevelDefinition;
   /** Farming/tending interaction supported by crops or similar actors. */
   tendable: TendableDefinition;
+  /** Rotatable gate behavior with automatic enemy-proximity closing and manual toggle. */
+  gate: GateDefinition;
+  /** Concealed single-use ground trap behavior triggered by enemy ground units. */
+  trap: TrapDefinition;
+  /** Gate-coupled drawbridge bridging a moat or ground tile in sync with its attached gate. */
+  drawbridge: DrawbridgeDefinition;
+  /** Buildable moat dig site that fills with non-ship water and can be refilled by units. */
+  moat: MoatDefinition;
+  /** Interchangeable entrance/exit hole in the allied badger underground tunnel network. */
+  tunnelHole: TunnelHoleDefinition;
+  /** Selectable underground marker carrying allied units between tunnel holes. */
+  tunnelTransitGroup: TunnelTransitGroupDefinition;
+  /** Projects faction Sand/Snow territory outward and recedes it when destroyed. */
+  territoryEmitter: TerritoryEmitterDefinition;
 }>;
 
 // Extract systems definition to reuse in both PrefabDefinition and LevelOverrides

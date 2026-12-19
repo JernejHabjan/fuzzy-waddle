@@ -1,5 +1,7 @@
 import { ANIM_FOX_DEFINITION } from "./anims-fox";
 import type { PrefabDefinition } from "../../definitions/prefab-definition";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { foxSelectionSounds } from "../../../sfx/actor-animals-sfx";
 
 export const foxDefinition = {
   components: {
@@ -14,11 +16,7 @@ export const foxDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: { sounds: { [SoundType.Select]: foxSelectionSounds } },
     animatable: { animations: ANIM_FOX_DEFINITION }
   },
   systems: {

@@ -2,7 +2,6 @@
     "id": "2f816085-06c2-49eb-9ef2-de11f9118436",
     "sceneType": "PREFAB",
     "settings": {
-        "snapEnabled": true,
         "exportClass": true,
         "autoImport": true,
         "preloadMethodName": "",
@@ -18,9 +17,11 @@
             "id": "e992ec7b-b89c-45c5-9d3e-24591c4403e3",
             "label": "container_1",
             "hitArea.shape": "POLYGON",
-            "hitArea.points": "-64 -48 0 -80 64 -48 64 16 0 48 -64 16",
-            "x": 64,
-            "y": 96,
+            "hitArea.points": "-104.32588326182653 -100.70597208243328 -14.41402276087858 -155.9896160390972 105.26595371673449 -103.74353493719507 122.88381827435273 15.328928969465693 0 48 -107.97095868754059 -3.503960730057173",
+            "x": 96,
+            "y": 143.6042587285707,
+            "scaleX": 0.75,
+            "scaleY": 0.75,
             "list": [
                 {
                     "prefabId": "51875324-e554-4381-9d9e-c7b08ad77e8f",
@@ -33,7 +34,7 @@
                     "label": "tivaraSiegeWorkshopCursor",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0,
+                    "y": -32.80567830476093,
                     "visible": false
                 },
                 {
@@ -47,7 +48,7 @@
                     "label": "tivaraSiegeWorkshopFoundation1",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0,
+                    "y": -32.80567830476093,
                     "visible": false
                 },
                 {
@@ -61,7 +62,7 @@
                     "label": "tivaraSiegeWorkshopFoundation2",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0,
+                    "y": -32.80567830476093,
                     "visible": false
                 },
                 {
@@ -74,7 +75,7 @@
                     "label": "tivaraSiegeWorkshopLevel1",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0
+                    "y": -32.80567830476093
                 }
             ]
         }
