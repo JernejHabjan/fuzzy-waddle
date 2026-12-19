@@ -2179,6 +2179,25 @@
       "randomFrame": false
     },
     {
+      "key": "sand-worm-eruption",
+      "type": "frame",
+      "frames": [
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption1.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption2.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption3.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption4.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption5.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption6.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption7.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption8.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption9.png", "duration": 0, "keyframe": false },
+        { "key": "effects_1", "frame": "sand-worm-eruption/sand-worm-eruption10.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 11,
+      "skipMissedFrames": true,
+      "randomFrame": false
+    },
+    {
       "key": "vase-break",
       "type": "frame",
       "frames": [

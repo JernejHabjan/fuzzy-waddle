@@ -2,6 +2,7 @@ export enum SpellType {
   // Damage spells
   Snowstorm = "snowstorm", // AOE freeze + DoT
   Firestorm = "firestorm", // Persistent AOE burn zone
+  SandWorm = "sandWorm", // Telegraphed ground-shake colossal sand worm eruption
   BansheeScream = "bansheeScream", // AOE stun
   BansheeTeleport = "BansheeTeleport", // Teleport
   MedusaGaze = "MedusaGaze", // AOE stun
