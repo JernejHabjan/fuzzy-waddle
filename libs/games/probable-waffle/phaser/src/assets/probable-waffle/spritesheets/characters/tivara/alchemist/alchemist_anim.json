@@ -6,12 +6,18 @@
             "frames": [
                 {
                     "key": "alchemist",
-                    "frame": "sit/down/1.png",
+                    "frame": "sit/left/1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "alchemist",
+                    "frame": "sit/left/2.png",
                     "duration": 0,
                     "keyframe": false
                 }
             ],
-            "frameRate": 0,
+            "frameRate": 2,
             "skipMissedFrames": true,
             "repeat": -1,
             "randomFrame": false
@@ -22,12 +28,18 @@
             "frames": [
                 {
                     "key": "alchemist",
-                    "frame": "sit/left/1.png",
+                    "frame": "sit/down/1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "alchemist",
+                    "frame": "sit/down/2.png",
                     "duration": 0,
                     "keyframe": false
                 }
             ],
-            "frameRate": 0,
+            "frameRate": 2,
             "skipMissedFrames": true,
             "repeat": -1,
             "randomFrame": false
@@ -41,9 +53,15 @@
                     "frame": "sit/right/1.png",
                     "duration": 0,
                     "keyframe": false
+                },
+                {
+                    "key": "alchemist",
+                    "frame": "sit/right/2.png",
+                    "duration": 0,
+                    "keyframe": false
                 }
             ],
-            "frameRate": 0,
+            "frameRate": 2,
             "skipMissedFrames": true,
             "repeat": -1,
             "randomFrame": false
@@ -57,9 +75,107 @@
                     "frame": "sit/up/1.png",
                     "duration": 0,
                     "keyframe": false
+                },
+                {
+                    "key": "alchemist",
+                    "frame": "sit/up/2.png",
+                    "duration": 0,
+                    "keyframe": false
                 }
             ],
-            "frameRate": 0,
+            "frameRate": 2,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "alchemist_carpet_sw",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/sw/1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/sw/2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/sw/3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/sw/4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/sw/5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/sw/6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "alchemist_carpet_ne",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/ne/1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/ne/2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/ne/3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/ne/4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/ne/5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "factions",
+                    "frame": "characters/tivara/alchemist_carpet/ne/6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
             "skipMissedFrames": true,
             "repeat": -1,
             "randomFrame": false
