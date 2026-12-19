@@ -39,6 +39,18 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     refundFactor: 0.5
   },
 
+  [ResearchType.SandWormSpell]: {
+    type: ResearchType.SandWormSpell,
+    name: "Sand Worm",
+    description: "Unlocks the colossal Sand Worm ambush spell for Tivara slingshot units",
+    unlocksSpell: SpellType.SandWorm,
+    cost: { [ResourceType.Minerals]: 175, [ResourceType.Wood]: 75 },
+    researchTime: 45000,
+    icon: { key: "factions", frame: "spell_icons/sand_worm.png" }, // TODO(#951) Replace placeholder icon
+    requiredBuilding: ObjectNames.AnkGuard,
+    refundFactor: 0.5
+  },
+
   [ResearchType.BansheeTeleport]: {
     type: ResearchType.BansheeTeleport,
     name: "Phase Shift",

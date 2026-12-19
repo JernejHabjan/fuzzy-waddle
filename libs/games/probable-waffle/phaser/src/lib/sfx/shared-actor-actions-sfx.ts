@@ -65,6 +65,8 @@ export enum SharedActorActionsSfx {
   WENDIGO_BRANCHES = "wendigo-branches",
   WENDIGO_STOMP = "wendigo-stomp",
   DIG_TUNNEL = "dig-tunnel",
+  SAND_WORM_RUMBLE = "sand-worm-rumble",
+  SAND_WORM_BITE = "sand-worm-bite",
   // TODO(#951) Replace synthesized placeholder Alchemist vase SFX
   VASE_THROW = "vase-throw",
   VASE_BREAK = "vase-break"
@@ -246,6 +248,13 @@ export const SharedActorActionsSfxDigTunnelSounds: SoundDefinition[] = [
   { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.DIG_TUNNEL }
 ];
 
+export const SharedActorActionsSfxSandWormRumbleSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SAND_WORM_RUMBLE }
+];
+
+export const SharedActorActionsSfxSandWormBiteSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SAND_WORM_BITE }
+];
 // TODO(#951) Replace synthesized placeholder Alchemist vase SFX
 export const SharedActorActionsSfxVaseThrowSounds: SoundDefinition[] = [
   { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.VASE_THROW }

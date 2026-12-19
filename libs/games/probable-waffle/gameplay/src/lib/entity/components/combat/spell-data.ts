@@ -12,6 +12,8 @@ import type { SoundDefinition } from "../actor-audio/sound-definition";
 export interface SpellFeedbackSounds {
   /** Sound played at the caster when casting starts. */
   cast?: SoundDefinition;
+  /** Sound played at the target zone while a delayed telegraph warning is active. */
+  warning?: SoundDefinition;
   /** Sound played at the resolved impact position. */
   impact?: SoundDefinition;
   /** Sound owned by a persistent spell zone, if any. */
@@ -56,6 +58,12 @@ export interface SpellData {
     prefabName: ObjectNames; // which prefab to spawn
     duration?: number; // how long it lasts (undefined = permanent until killed)
     inheritOwner: boolean; // spawned unit belongs to caster's player
+  };
+
+  // Delayed telegraphed impact (ground warning before eruption/strike)
+  delayedImpact?: {
+    delayMs: number; // simulation time between cast and impact
+    warningColor?: number; // warning ring color shown to all players with vision
   };
 
   // Visual & Audio
