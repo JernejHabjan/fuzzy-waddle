@@ -9,8 +9,8 @@ import { buildingSelectTowerSounds } from "../../../../sfx/actor-buildings-sfx";
 export const watchTowerDefinition = {
   components: {
     representable: {
-      width: 112,
-      height: 160,
+      width: 192,
+      height: 264,
       origin: { x: 0.5, y: 0.84 }
     },
     objectDescriptor: {
@@ -40,7 +40,7 @@ export const watchTowerDefinition = {
     selectable: {},
     audio: { sounds: { [SoundType.Select]: buildingSelectTowerSounds } },
     navigable: {
-      navigableHeight: 104,
+      navigableHeight: 156,
       // The tower stands visually higher than walls, but its walkway connects at wall height.
       exitHeight: 64,
       // can be accessed from the stairs or a wall

@@ -66,8 +66,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
-            "x": -144,
-            "y": 616
+            "x": -128,
+            "y": 624
         },
         {
             "prefabId": "e858a91a-5bcf-4095-9fd3-07f98cf4415d",
@@ -201,8 +201,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
-            "x": 496,
-            "y": 752
+            "x": 512,
+            "y": 760
         },
         {
             "prefabId": "e858a91a-5bcf-4095-9fd3-07f98cf4415d",
@@ -216,8 +216,8 @@
                 "EditorOwner"
             ],
             "EditorOwner.owner_id": "1",
-            "x": 528,
-            "y": 768
+            "x": 544,
+            "y": 776
         },
         {
             "prefabId": "e858a91a-5bcf-4095-9fd3-07f98cf4415d",

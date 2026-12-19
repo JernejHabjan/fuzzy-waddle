@@ -308,14 +308,24 @@
       "end": 148.65,
       "loop": false
     },
-    "wendigo-branches": {
+    "vase-break": {
       "start": 150,
-      "end": 150.7,
+      "end": 150.48,
+      "loop": false
+    },
+    "vase-throw": {
+      "start": 152,
+      "end": 152.28,
+      "loop": false
+    },
+    "wendigo-branches": {
+      "start": 154,
+      "end": 154.7,
       "loop": false
     },
     "wendigo-stomp": {
-      "start": 152,
-      "end": 152.75,
+      "start": 156,
+      "end": 156.75,
       "loop": false
     }
   }
