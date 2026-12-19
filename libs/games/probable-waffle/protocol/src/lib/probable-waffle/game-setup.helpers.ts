@@ -23,6 +23,34 @@ export class GameSetupHelpers {
     return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
   }
 
+  public static getHexColorForPlayer(
+    playerNumber: PlayerNumber,
+    totalPlayers: number = 8,
+    gameInstanceId: GameInstanceId | undefined
+  ): number {
+    const { hue, saturation, lightness } = this.getHslColorForPlayer(playerNumber, totalPlayers, gameInstanceId);
+    const h = (((hue % 360) + 360) % 360) / 360;
+    const s = Math.max(0, Math.min(1, saturation / 100));
+    const l = Math.max(0, Math.min(1, lightness / 100));
+    if (s === 0) {
+      const gray = Math.round(l * 255);
+      return (gray << 16) | (gray << 8) | gray;
+    }
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const hueToRgb = (t: number) => {
+      const wrapped = t < 0 ? t + 1 : t > 1 ? t - 1 : t;
+      if (wrapped < 1 / 6) return p + (q - p) * 6 * wrapped;
+      if (wrapped < 1 / 2) return q;
+      if (wrapped < 2 / 3) return p + (q - p) * (2 / 3 - wrapped) * 6;
+      return p;
+    };
+    const r = Math.round(hueToRgb(h + 1 / 3) * 255);
+    const g = Math.round(hueToRgb(h) * 255);
+    const b = Math.round(hueToRgb(h - 1 / 3) * 255);
+    return (r << 16) | (g << 8) | b;
+  }
+
   public static getHslColorForPlayer(
     playerNumber: PlayerNumber,
     totalPlayers: number = 8,

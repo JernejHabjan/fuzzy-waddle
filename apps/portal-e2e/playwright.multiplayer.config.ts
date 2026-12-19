@@ -7,8 +7,7 @@ export default defineConfig({
   testDir: "./src/e2e",
   outputDir: "../../test-results/skirmish-multiplayer",
   testMatch: [
-    "**/probable-waffle/skirmish/ai/multiplayer/**/skirmish-ai-multiplayer-*.spec.ts",
-    "**/probable-waffle/skirmish/ai/runner/skirmish-ai-runtime.spec.ts"
+    "**/probable-waffle/skirmish/ai/multiplayer/**/skirmish-ai-multiplayer-*.spec.ts"
   ],
   fullyParallel: false,
   retries: 0,

@@ -3,6 +3,7 @@ import { FactionDefinitions } from "@fuzzy-waddle/probable-waffle-phaser";
 import { faCheck, faSpinner, faTimes } from "@fortawesome/free-solid-svg-icons";
 import {
   GameSetupHelpers,
+  getMapMaxPlayers,
   type PositionPlayerDefinition,
   ProbableWaffleAiDifficulty,
   ProbableWaffleGameInstanceType,
@@ -114,16 +115,14 @@ export class PlayerDefinitionComponent {
     const gameInstanceId = this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data?.gameInstanceId;
     return GameSetupHelpers.getStringColorForPlayer(
       player.playerNumber!,
-      this.mapDetails!.mapInfo!.startPositionsOnTile.length,
+      getMapMaxPlayers(this.mapDetails!.mapInfo!),
       gameInstanceId
     );
   }
 
   get playerPositions(): number[] {
     // noinspection UnnecessaryLocalVariableJS
-    const positions = new Array(this.mapDetails!.mapInfo!.startPositionsOnTile.length)
-      .fill(0)
-      .map((n, index) => index + 1);
+    const positions = new Array(getMapMaxPlayers(this.mapDetails!.mapInfo!)).fill(0).map((n, index) => index + 1);
     return positions;
   }
 

@@ -10,11 +10,14 @@ import { HealingComponent } from "../../entity/components/combat/components/heal
 import { BuilderComponent } from "../../entity/components/construction/builder-component";
 import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
 import { ContainerComponent } from "../../entity/components/building/container-component";
+import { MoatComponent } from "../../entity/components/building/moat-component";
 import { getCurrentPlayerNumber, getSelectedActors } from "../../data/scene-data";
 import { canActorTraverseTile, getSelectableGameObject } from "../../data/game-object-helper";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
 import { PlayerActionsHandler } from "./player-actions-handler";
 import { BuildingCursor } from "./building-cursor";
+import { SpellCursor } from "./spell-cursor";
+import { MinimapSignalController } from "./minimap-signal-controller";
 import { MULTI_SELECTING } from "./multi-selection.handler";
 import { OrderType } from "../../ai/order-type";
 import { GameSettings } from "../../core/gameSettings";
@@ -215,6 +218,7 @@ export class CursorHandler {
    */
   initializeWithMainScene(mainScene: ProbableWaffleScene) {
     this.mainScene = mainScene;
+    this.lockedCursorHandler.setWorldCamera(mainScene.cameras.main);
     this.setupHoverDetection();
   }
 
@@ -244,6 +248,22 @@ export class CursorHandler {
     // Don't change cursor if building is being placed
     const buildingCursor = getSceneComponent(this.mainScene, BuildingCursor);
     if (buildingCursor?.placingBuilding) {
+      return;
+    }
+
+    // SpellCursor owns cursor feedback while targeting a spell
+    const spellCursor = getSceneService(this.mainScene, SpellCursor);
+    if (spellCursor?.isCasting) {
+      return;
+    }
+
+    // Keep target reticle cursor while minimap signal targeting is armed
+    const minimapSignalController = getSceneService(this.mainScene, MinimapSignalController);
+    if (minimapSignalController?.isArmed()) {
+      if (this.currentCursor !== CursorType.TargetMoveB) {
+        this.lastHoveredCursor = CursorType.TargetMoveB;
+        this.setCursor(CursorType.TargetMoveB);
+      }
       return;
     }
 
@@ -332,6 +352,18 @@ export class CursorHandler {
       }
     }
 
+    const moatComponent = getActorComponent(gameObject, MoatComponent);
+    if (moatComponent) {
+      if (moatComponent.isDug()) {
+        if (hasSelectedActors && selectedActors.some((actor) => moatComponent.canAssignRefiller(actor))) {
+          return CursorType.BuildGreen;
+        }
+      } else if (!isEnemy && hasSelectedActors && selectedActors.some((actor) => !!getActorComponent(actor, BuilderComponent))) {
+        return CursorType.BuildGreen;
+      }
+      return isEnemy ? CursorType.DefaultEnemy : CursorType.DefaultFriends;
+    }
+
     // Check if it's an enemy
     if (isEnemy) {
       if (hasSelectedActors && selectedActors.some((actor) => !!getActorComponent(actor, AttackComponent))) {
@@ -370,6 +402,9 @@ export class CursorHandler {
   private getCursorForOrder(orderType: OrderType, gameObject: GameObject, isEnemy: boolean): CursorType {
     switch (orderType) {
       case OrderType.Attack: {
+        if (getActorComponent(gameObject, MoatComponent)) {
+          return CursorType.CannotTarget;
+        }
         const attackComponent = getActorComponent(gameObject, AttackComponent);
         if (attackComponent) {
           return isEnemy ? CursorType.AttackGreen : CursorType.AttackRed;
@@ -408,6 +443,13 @@ export class CursorHandler {
         const container = getActorComponent(gameObject, ContainerComponent);
         if (container) {
           return CursorType.TargetMoveB;
+        }
+        return CursorType.CannotTarget;
+      }
+      case OrderType.RefillMoat: {
+        const moat = getActorComponent(gameObject, MoatComponent);
+        if (moat?.isDug()) {
+          return CursorType.BuildGreen;
         }
         return CursorType.CannotTarget;
       }

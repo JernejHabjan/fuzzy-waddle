@@ -5,6 +5,7 @@ import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../../ai-agents/controller/ai-type";
 import { type PrefabDefinition } from "../../../../definitions/prefab-definition";
+import { zombieAudio } from "../../../../../sfx/actor-mobs-sfx";
 
 export const zombie2Definition = {
   components: {
@@ -55,6 +56,7 @@ export const zombie2Definition = {
       housingNeeded: 1
     },
     selectable: {},
+    audio: zombieAudio,
     translatable: {
       tileMoveDuration: 700
     },

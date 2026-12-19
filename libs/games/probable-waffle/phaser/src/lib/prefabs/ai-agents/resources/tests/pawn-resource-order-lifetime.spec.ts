@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { State } from "mistreevous";
+import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { OrderData } from "../../../../ai/OrderData";
 import { OrderType } from "../../../../ai/order-type";
 import { getActorComponent } from "../../../../data/actor-component";
@@ -46,7 +47,7 @@ function fixture() {
       token === GathererComponent
         ? (gatherer as never)
         : token === ResourceSourceComponent
-          ? ({ getCurrentResources: () => 10 } as never)
+          ? ({ getCurrentResources: () => 10, getResourceType: () => ResourceType.Wood } as never)
           : undefined
     );
   const stop = jest.fn(() => {

@@ -22,15 +22,15 @@ form {
     letter-spacing: 0.06em;
   }
 
-  input,
-  select {
+  .form-control,
+  .form-select {
     width: 100%;
     max-width: none;
   }
 
   @media (max-width: 768px) {
-    input,
-    select {
+    .form-control,
+    .form-select {
       max-width: 100%;
     }
 

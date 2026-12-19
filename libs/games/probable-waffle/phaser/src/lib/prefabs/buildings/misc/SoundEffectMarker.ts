@@ -4,7 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
-import { onSceneInitialized } from "../../../data/game-object-helper";
+import { isGameObjectActiveInActiveScene, onSceneInitialized } from "../../../data/game-object-helper";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { AudioService } from "../../../world/services/audio.service";
 import {
@@ -34,14 +34,20 @@ export default class SoundEffectMarker extends Phaser.GameObjects.Ellipse {
 
   /* START-USER-CODE */
   private audioService?: AudioService;
+  private retryTimer?: Phaser.Time.TimerEvent;
 
   private sceneInit(): void {
     this.audioService = getSceneService(this.scene, AudioService);
+    this.once(Phaser.GameObjects.Events.DESTROY, () => {
+      this.retryTimer?.remove(false);
+      this.retryTimer = undefined;
+    });
 
     // 3 to 5 seconds
     const delay = Phaser.Math.Between(3, 5) * 1000;
     // Intentional wall-clock timer: ambient environment SFX scheduling is non-authoritative.
-    this.scene.time.delayedCall(delay, () => {
+    this.retryTimer = this.scene.time.delayedCall(delay, () => {
+      this.retryTimer = undefined;
       this.playSound();
     });
   }
@@ -63,16 +69,23 @@ export default class SoundEffectMarker extends Phaser.GameObjects.Ellipse {
 
   private playSound(): void {
     if (!this.audioService) return;
-    if (!this.active) return;
+    if (!isGameObjectActiveInActiveScene(this)) return;
     const soundDefinitions = this.getSoundDefinitions();
     if (!soundDefinitions) return;
     // we can use random here as it's just ambient variation
     const soundDefinition = soundDefinitions[Math.floor(Math.random() * soundDefinitions.length)]!;
-    this.audioService.playSpatialAudioSprite(this, soundDefinition.key, soundDefinition.spriteName, undefined, {
+    const sound = this.audioService.playSpatialAudioSprite(this, soundDefinition.key, soundDefinition.spriteName, undefined, {
       onComplete: () => {
         this.playSound();
       }
     });
+    if (!sound && this.scene?.time) {
+      // Retry later when the marker is culled off-screen or audio is still locked.
+      this.retryTimer = this.scene.time.delayedCall(1500, () => {
+        this.retryTimer = undefined;
+        this.playSound();
+      });
+    }
   }
 
   /* END-USER-CODE */

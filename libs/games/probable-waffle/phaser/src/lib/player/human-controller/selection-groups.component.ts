@@ -71,7 +71,7 @@ export class SelectionGroupsComponent {
 
   private handleKeyDown(event: KeyboardEvent): void {
     // Don't process keyboard events if chat modal is open
-    if (this.externalModalOpen) return;
+    if (this.externalModalOpen || this.scene.isSpectator) return;
 
     // Check for Ctrl+1-9 combinations to create groups
     if (event.ctrlKey && event.key >= "1" && event.key <= "9") {

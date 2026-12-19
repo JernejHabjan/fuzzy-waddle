@@ -15,7 +15,13 @@ export interface AoeZoneData {
   affectsEnemies: boolean; // can affect enemy units
   visualEffect?: string; // animation/particle effect name
   tintColor?: number; // zone tint color
-  sounds?: { cast?: string; impact?: string; loop?: string }; // sound effects
+  sounds?: {
+    cast?: string;
+    impact?: string;
+    /** Standalone audio key used by saved zones. */
+    loop?: string;
+    loopSprite?: { key: string; spriteName: string };
+  };
   sourcePlayerId: number; // who created this zone
   lastTickTime?: number; // timestamp of last tick
 }

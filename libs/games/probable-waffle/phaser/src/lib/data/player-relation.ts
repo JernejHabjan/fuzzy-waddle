@@ -8,6 +8,17 @@ type SceneWithPlayers = Phaser.Scene & {
 
 export type PlayerRelation = "self" | "ally" | "enemy" | "neutral";
 
+/** Resolves the authored team identifier for a player, defaulting to their own player number. */
+export function getPlayerTeamId(
+  scene: Phaser.Scene,
+  playerNumber: PlayerNumber | undefined
+): number | undefined {
+  if (playerNumber === undefined) return undefined;
+  const players = (scene as SceneWithPlayers).baseGameData?.gameInstance?.players ?? [];
+  const player = players.find((candidate) => candidate.playerNumber === playerNumber);
+  return player?.playerController.data.playerDefinition?.team ?? playerNumber;
+}
+
 /** Resolves authored teams without treating neutral/unowned actors as enemies. */
 export function getPlayerRelation(
   scene: Phaser.Scene,

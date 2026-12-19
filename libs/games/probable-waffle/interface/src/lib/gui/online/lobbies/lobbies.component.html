@@ -53,7 +53,7 @@
                     {{
                       ProbableWaffleRoomHelper.getActivatedPlayersInRoom(room).length +
                         "/" +
-                        (mapInfoOfMap(room.gameModeData.map)?.mapInfo)!.startPositionsOnTile.length
+                        maxPlayersOfMap(room.gameModeData.map)
                     }}
                   }
                 </td>
@@ -116,6 +116,9 @@
       </button>
       @if (!canAddSelfAsPlayer()) {
         <div class="join-help">{{ joinActionMessage }}</div>
+      }
+      @if (selectedRoom?.gameInstanceMetadataData?.allowObservers === false) {
+        <div class="join-help">Observers are disabled for this lobby.</div>
       }
     </div>
   }

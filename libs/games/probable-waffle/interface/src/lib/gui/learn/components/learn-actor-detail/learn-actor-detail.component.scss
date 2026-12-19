@@ -1,0 +1,615 @@
+/* Root container for the selected unit or building inspector card. */
+.detail-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.35rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(111, 85, 52, 0.58);
+  background: linear-gradient(180deg, rgba(28, 34, 41, 0.96), rgba(18, 22, 27, 0.98));
+  color: var(--aota-text, #f5ecd9);
+}
+
+/* Header row combining actor portrait, tags, name, and lore summary. */
+.detail-header {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+/* Framed sprite box for the inspected unit or building. */
+.detail-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(240, 196, 107, 0.42);
+  background: radial-gradient(circle at 50% 35%, rgba(240, 196, 107, 0.14), rgba(12, 15, 19, 0.9));
+}
+
+/* Fallback monogram when an actor has no sprite reference. */
+.portrait-placeholder {
+  font-family: "Cinzel", serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--aota-gold, #f0c46b);
+  text-transform: uppercase;
+}
+
+/* Title and description column beside the portrait. */
+.detail-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+/* Metadata badge strip above the actor name. */
+.detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Compact classification pills. */
+.badge-pill {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.badge-kind {
+  background: rgba(240, 196, 107, 0.18);
+  border: 1px solid rgba(240, 196, 107, 0.48);
+  color: var(--aota-gold, #f0c46b);
+}
+
+.badge-role {
+  background: rgba(52, 169, 161, 0.18);
+  border: 1px solid rgba(52, 169, 161, 0.46);
+  color: #a9f0ea;
+}
+
+.badge-accent {
+  background: rgba(217, 106, 63, 0.2);
+  border: 1px solid rgba(217, 106, 63, 0.5);
+  color: #ffc8b3;
+}
+
+.badge-domain {
+  background: rgba(99, 198, 232, 0.16);
+  border: 1px solid rgba(99, 198, 232, 0.42);
+  color: #b8e8fa;
+}
+
+.badge-muted {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(200, 184, 155, 0.24);
+  color: var(--aota-muted, #c8b89b);
+}
+
+/* Primary actor title. */
+.detail-name {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 1.55rem;
+  color: var(--aota-gold, #f0c46b);
+}
+
+/* Actor lore/role paragraph. */
+.detail-description {
+  margin: 0;
+  color: var(--aota-muted, #c8b89b);
+  line-height: 1.45;
+  font-size: 0.96rem;
+}
+
+/* Bullet points pulled from in-game tooltip descriptions. */
+.highlight-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.25rem;
+  margin: 0;
+  padding: 0.7rem 0.95rem 0.7rem 1.85rem;
+  border-radius: 0.7rem;
+  background: rgba(16, 19, 23, 0.72);
+  border: 1px solid rgba(111, 85, 52, 0.34);
+  color: var(--aota-text, #f5ecd9);
+  font-size: 0.92rem;
+}
+
+/* Multi-rank level preview selector bar. */
+.level-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(240, 196, 107, 0.08);
+  border: 1px solid rgba(240, 196, 107, 0.28);
+}
+
+.level-switcher-label {
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--aota-gold, #f0c46b);
+}
+
+.level-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+/* Individual rank toggle button with accessible hit area. */
+.level-btn {
+  min-block-size: 32px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(240, 196, 107, 0.38);
+  background: rgba(16, 19, 23, 0.85);
+  color: var(--aota-text, #f5ecd9);
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  &.active {
+    background: var(--aota-gold-soft, #d6a656);
+    border-color: var(--aota-gold, #f0c46b);
+    color: #1a1510;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+/* Vertical section wrapper inside the inspector. */
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(111, 85, 52, 0.35);
+}
+
+/* Section heading styled with Cinzel gold accent. */
+.section-heading {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 1.02rem;
+  color: var(--aota-gold, #f0c46b);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Responsive grid of numeric core stats. */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.55rem;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.65rem;
+  background: rgba(16, 19, 23, 0.78);
+  border: 1px solid rgba(111, 85, 52, 0.32);
+}
+
+.stat-label {
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.stat-value {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--aota-text, #f5ecd9);
+}
+
+.stat-hp {
+  color: #9de082;
+}
+
+.stat-armor {
+  color: #82d4f5;
+}
+
+.stat-accent {
+  color: var(--aota-gold, #f0c46b);
+}
+
+/* Inline resource cost strip. */
+.cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+
+  &.compact {
+    margin-top: 0.35rem;
+  }
+}
+
+.cost-row-label {
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+.resource-chip {
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(240, 196, 107, 0.12);
+  border: 1px solid rgba(240, 196, 107, 0.34);
+  color: var(--aota-text, #f5ecd9);
+
+  &[data-resource="wood"] {
+    border-color: rgba(166, 118, 68, 0.55);
+    background: rgba(166, 118, 68, 0.18);
+  }
+
+  &[data-resource="stone"] {
+    border-color: rgba(154, 167, 179, 0.52);
+    background: rgba(154, 167, 179, 0.16);
+  }
+
+  &[data-resource="minerals"] {
+    border-color: rgba(82, 184, 214, 0.55);
+    background: rgba(82, 184, 214, 0.16);
+  }
+
+  &[data-resource="food"] {
+    border-color: rgba(141, 201, 107, 0.52);
+    background: rgba(141, 201, 107, 0.16);
+  }
+}
+
+.cost-refund-note {
+  font-size: 0.82rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+/* Additional mechanical trait bullets (placement, drop-offs, gates, moats, traps). */
+.trait-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--aota-muted, #c8b89b);
+  font-size: 0.9rem;
+
+  strong {
+    color: var(--aota-text, #f5ecd9);
+  }
+}
+
+/* Weapon card stack. */
+.weapon-list,
+.card-stack,
+.links-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.weapon-card,
+.sub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.75rem;
+  background: rgba(16, 19, 23, 0.82);
+  border: 1px solid rgba(111, 85, 52, 0.38);
+}
+
+.weapon-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.weapon-name {
+  font-size: 0.98rem;
+  color: var(--aota-text, #f5ecd9);
+}
+
+.weapon-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.weapon-tag,
+.mini-tag {
+  padding: 0.12rem 0.48rem;
+  border-radius: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--aota-text, #f5ecd9);
+}
+
+.weapon-tag[data-damage-type="frost"] {
+  background: rgba(99, 198, 232, 0.2);
+  color: #b7ecff;
+}
+
+.weapon-tag[data-damage-type="fire"] {
+  background: rgba(217, 106, 63, 0.24);
+  color: #ffc6ad;
+}
+
+.weapon-tag[data-damage-type="poison"] {
+  background: rgba(141, 201, 107, 0.22);
+  color: #d6f5c4;
+}
+
+.tag-antiair {
+  background: rgba(52, 169, 161, 0.22);
+  color: #a9f0ea;
+}
+
+.tag-ground,
+.tag-muted {
+  color: var(--aota-muted, #c8b89b);
+}
+
+.tag-siege,
+.tag-research {
+  background: rgba(240, 196, 107, 0.18);
+  color: var(--aota-gold, #f0c46b);
+}
+
+.tag-innate {
+  background: rgba(141, 201, 107, 0.2);
+  color: #c7f0b0;
+}
+
+.weapon-metrics,
+.effect-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.95rem;
+  font-size: 0.88rem;
+  color: var(--aota-muted, #c8b89b);
+
+  strong {
+    color: var(--aota-text, #f5ecd9);
+  }
+}
+
+.metric-bonus {
+  color: #9de082;
+}
+
+/* Two-column Strong Against / Weak Against layout. */
+.matchup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.matchup-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border-radius: 0.75rem;
+  background: rgba(16, 19, 23, 0.78);
+  border: 1px solid rgba(111, 85, 52, 0.34);
+}
+
+.matchup-strong {
+  border-top: 3px solid var(--aota-success, #8dc96b);
+}
+
+.matchup-weak {
+  border-top: 3px solid var(--aota-danger, #d97066);
+}
+
+.matchup-heading {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.matchup-strong .matchup-heading {
+  color: var(--aota-success, #8dc96b);
+}
+
+.matchup-weak .matchup-heading {
+  color: #f0978e;
+}
+
+.matchup-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.matchup-summary {
+  font-weight: 700;
+  font-size: 0.93rem;
+  color: var(--aota-text, #f5ecd9);
+}
+
+.matchup-reason,
+.empty-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--aota-muted, #c8b89b);
+  line-height: 1.4;
+}
+
+/* Spell and upgrade sub-card header layout. */
+.sub-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.sub-card-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.sub-card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sub-card-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--aota-muted, #c8b89b);
+}
+
+/* Stat delta pills for unit upgrades and spell effect summaries. */
+.delta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.delta-pill,
+.effect-pill {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(52, 169, 161, 0.16);
+  border: 1px solid rgba(52, 169, 161, 0.42);
+  color: #b5f5ef;
+}
+
+/* Clickable cross-navigation chip strip. */
+.chip-list,
+.inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.inline-links-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--aota-muted, #c8b89b);
+}
+
+/* Interactive button chip linking to another unit or building. */
+.actor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 30px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(240, 196, 107, 0.36);
+  background: rgba(240, 196, 107, 0.1);
+  color: var(--aota-text, #f5ecd9);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    background: rgba(240, 196, 107, 0.22);
+    border-color: var(--aota-gold, #f0c46b);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+/* Grid of produced unit cards inside a building inspector. */
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.55rem;
+}
+
+.linked-entity-card {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(111, 85, 52, 0.45);
+  background: rgba(16, 19, 23, 0.85);
+  color: var(--aota-text, #f5ecd9);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--aota-gold, #f0c46b);
+    background: rgba(240, 196, 107, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aota-gold, #f0c46b);
+    outline-offset: 2px;
+  }
+}
+
+.linked-entity-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 0.9rem;
+    color: var(--aota-text, #f5ecd9);
+  }
+
+  span {
+    font-size: 0.78rem;
+    color: var(--aota-muted, #c8b89b);
+    text-transform: capitalize;
+  }
+}
+
+@media (max-width: 600px) {
+  .detail-header {
+    flex-direction: column;
+  }
+}

@@ -4,6 +4,7 @@ import { GameInstanceClientService } from "../../../communicators/game-instance-
 import { RoomsService } from "../../../communicators/rooms/rooms.service";
 import {
   FactionType,
+  getMapMaxPlayers,
   MatchmakingTeamConfiguration,
   type ProbableWaffleGameFoundEvent,
   ProbableWaffleLevels
@@ -107,15 +108,17 @@ export class MatchmakingService implements IMatchmakingService {
         checked: true,
         imagePath: level.presentation.imagePath,
         enabled: true,
-        nrOfPlayers: level.mapInfo.startPositionsOnTile.length
+        nrOfPlayers: getMapMaxPlayers(level.mapInfo)
       }));
   }
 
   get nrOfPlayersOptions(): number[] {
     const options = new Set<number>();
-    Object.values(ProbableWaffleLevels).filter((level) => !level.testOnly).forEach((level) => {
-      options.add(level.mapInfo.startPositionsOnTile.length);
-    });
+    Object.values(ProbableWaffleLevels)
+      .filter((level) => !level.testOnly)
+      .forEach((level) => {
+        options.add(getMapMaxPlayers(level.mapInfo));
+      });
     return Array.from(options);
   }
 

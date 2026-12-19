@@ -310,7 +310,8 @@ export class AiObservationPipeline {
       permittedTopology,
       this.accessGraphAdapter.getScoutSearchPoints(),
       (tile) => this.accessGraphAdapter.resolveNodeId(tile, ["ground"]),
-      largestBuildableFootprintRadius
+      largestBuildableFootprintRadius,
+      playerNumber
     );
     diagnostics.stage = "resources_and_obligations";
     const finishResourceRead = beginAiResourceInputRead(this.scene, this.player);

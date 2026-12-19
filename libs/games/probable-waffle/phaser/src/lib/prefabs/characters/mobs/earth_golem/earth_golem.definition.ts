@@ -5,6 +5,7 @@ import { weaponDefinitions } from "../../../../entity/components/combat/weapon-d
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { stoneGolemAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const earthGolemDefinition = {
   components: {
@@ -32,8 +33,8 @@ export const earthGolemDefinition = {
       description:
         "A towering guardian formed from the earth itself, capable of withstanding tremendous punishment while crushing nearby foes.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_golems",
+        frame: "Golem1/Idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
@@ -64,11 +65,7 @@ export const earthGolemDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_EARTH_GOLEM_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: stoneGolemAudio
   },
   systems: {
     movement: { enabled: true },

@@ -2,7 +2,6 @@
     "id": "8d39c540-65e2-489e-9f2a-6ae196ad4e63",
     "sceneType": "PREFAB",
     "settings": {
-        "snapEnabled": true,
         "exportClass": true,
         "autoImport": true,
         "preloadMethodName": "",
@@ -18,9 +17,11 @@
             "id": "82eccde6-1fcd-4d59-b19b-399dbc247163",
             "label": "container_1",
             "hitArea.shape": "POLYGON",
-            "hitArea.points": "-64 -48 0 -80 64 -48 64 16 0 48 -64 16",
-            "x": 64,
-            "y": 96,
+            "hitArea.points": "-102.33182407622073 -94.41942452631345 -52.343832131173826 -153.8988073470021 46.36663297550092 -162.75743883093446 125.46155693918266 -55.82110163203677 125.46155693918266 7.454837538908606 34.97696392473074 45.420401041475856 -49.81279456433606 47.31867921660421 -123.21288400263268 11.884153280874784",
+            "x": 96,
+            "y": 147.99960266692818,
+            "scaleX": 0.75,
+            "scaleY": 0.75,
             "list": [
                 {
                     "prefabId": "965e9dca-4cff-406d-9b15-14c8c11cb2c1",
@@ -33,7 +34,7 @@
                     "label": "skaduweeSiegeWorkshopCursor",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0,
+                    "y": -37.332803555904235,
                     "visible": false
                 },
                 {
@@ -47,7 +48,7 @@
                     "label": "skaduweeSiegeWorkshopFoundation1",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0,
+                    "y": -37.332803555904235,
                     "visible": false
                 },
                 {
@@ -61,7 +62,7 @@
                     "label": "skaduweeSiegeWorkshopFoundation2",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0,
+                    "y": -37.332803555904235,
                     "visible": false
                 },
                 {
@@ -74,7 +75,7 @@
                     "label": "skaduweeSiegeWorkshopLevel1",
                     "scope": "CLASS",
                     "x": 0,
-                    "y": 0
+                    "y": -37.332803555904235
                 }
             ]
         }

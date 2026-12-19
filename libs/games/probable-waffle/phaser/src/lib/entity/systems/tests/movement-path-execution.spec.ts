@@ -9,6 +9,7 @@ import { MovementTween } from "../movement-tween";
 import { MovementPresentation } from "../movement-presentation";
 import { MovementPathExecution } from "../movement-path-execution";
 import { MovementStepBlockedError } from "../movement-step-blocked-error";
+import { MovementRouteBlockedError } from "../movement-route-blocked-error";
 import { movementTestFixture } from "../movement-test-fixture";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
@@ -318,6 +319,96 @@ describe("native static path execution/recovery extraction", () => {
       fallbackBlocked
     );
     expect(f.occupancy.reserveDestination).toHaveBeenCalledTimes(1);
+  });
+
+  describe("navigation changes while walking", () => {
+    const wall = { x: 2, y: 0 };
+    const destination = { x: 3, y: 0 };
+
+    /** Walks tile by tile and places a wall on the route once the first step completes. */
+    function walkIntoWallFixture() {
+      const f = fixture();
+      let wallPlaced = false;
+      f.move.mockImplementation(async (tile, _config, complete) => {
+        jest.mocked(getGameObjectCurrentTile).mockReturnValue({ ...tile });
+        if (tile.x === 1 && tile.y === 0) {
+          wallPlaced = true;
+          f.navigation.getNavigationRevision.mockReturnValue(1);
+        }
+        await complete?.();
+      });
+      f.navigation.isTileNavigable.mockImplementation(
+        (tile) => !(wallPlaced && tile.x === wall.x && tile.y === wall.y)
+      );
+      return f;
+    }
+
+    it("repaths around a wall placed on the remaining route instead of walking through it", async () => {
+      const f = walkIntoWallFixture();
+      f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockResolvedValue([
+        { x: 1, y: 0 },
+        { x: 2, y: 1 },
+        destination
+      ]);
+      const onComplete = jest.fn();
+      await f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([{ x: 1, y: 0 }, wall, destination], {
+        onComplete
+      });
+      expect(f.move.mock.calls.map(([tile]) => tile)).toEqual([{ x: 1, y: 0 }, { x: 2, y: 1 }, destination]);
+      expect(f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers).toHaveBeenCalledWith(
+        f.actor,
+        destination,
+        []
+      );
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops before the wall and fails the order when the rebuilt navigation has no route", async () => {
+      const f = walkIntoWallFixture();
+      const onComplete = jest.fn();
+      const pending = f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([{ x: 1, y: 0 }, wall, destination], {
+        onComplete
+      });
+      await expect(pending).rejects.toBeInstanceOf(MovementRouteBlockedError);
+      await expect(pending).rejects.toMatchObject({ tile: wall });
+      expect(f.move.mock.calls.map(([tile]) => tile)).toEqual([{ x: 1, y: 0 }]);
+      expect(onComplete).not.toHaveBeenCalled();
+    });
+
+    it("repaths when a closed height edge blocks the next step", async () => {
+      const f = fixture();
+      f.move.mockImplementation(async (tile, _config, complete) => {
+        jest.mocked(getGameObjectCurrentTile).mockReturnValue({ ...tile });
+        await complete?.();
+      });
+      f.navigation.getNavigationRevision.mockReturnValue(4);
+      f.navigation.canTraverseBetweenTiles.mockImplementation((from, to) => !(from.x === 0 && to.x === 1));
+      f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockResolvedValue([
+        { x: 0, y: 0 },
+        { x: 0, y: 1 },
+        { x: 1, y: 1 }
+      ]);
+      await f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([
+        { x: 1, y: 0 },
+        { x: 1, y: 1 }
+      ]);
+      expect(f.move.mock.calls.map(([tile]) => tile)).toEqual([
+        { x: 0, y: 1 },
+        { x: 1, y: 1 }
+      ]);
+    });
+
+    it("revalidates the route only when the navigation revision changes", async () => {
+      const f = fixture();
+      await f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([
+        { x: 1, y: 0 },
+        { x: 2, y: 0 },
+        { x: 3, y: 0 }
+      ]);
+      // One validation of the actor tile plus three route tiles at the first step; later steps reuse revision 0.
+      expect(f.navigation.isTileNavigable).toHaveBeenCalledTimes(4);
+      expect(f.move).toHaveBeenCalledTimes(3);
+    });
   });
 
   it("does not turn arbitrary movement or native repath errors into congestion retries", async () => {

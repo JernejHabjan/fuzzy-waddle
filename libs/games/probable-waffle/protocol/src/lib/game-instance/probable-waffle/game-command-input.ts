@@ -10,6 +10,7 @@ import type { CastSpellCommand } from "./cast-spell-command";
 import type { UnloadCommand } from "./unload-command";
 import type { SetRallyPointCommand } from "./set-rally-point-command";
 import type { ConcedeCommand } from "./concede-command";
+import type { GateControlCommand } from "./gate-control-command";
 export type GameCommandInput =
   | Omit<MoveCommand, "tick">
   | Omit<ActorActionCommand, "tick">
@@ -22,4 +23,5 @@ export type GameCommandInput =
   | Omit<CastSpellCommand, "tick">
   | Omit<UnloadCommand, "tick">
   | Omit<SetRallyPointCommand, "tick">
-  | Omit<ConcedeCommand, "tick">;
+  | Omit<ConcedeCommand, "tick">
+  | Omit<GateControlCommand, "tick">;

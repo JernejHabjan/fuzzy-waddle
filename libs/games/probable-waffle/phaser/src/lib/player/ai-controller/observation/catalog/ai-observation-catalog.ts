@@ -163,7 +163,10 @@ export function projectCatalogDefinition(
       visionRange: definition.components?.vision?.range ?? null,
       navigableHeight: definition.components?.navigable?.navigableHeight ?? null,
       enterHeight: definition.components?.navigable?.enterHeight ?? null,
-      exitHeight: definition.components?.navigable?.exitHeight ?? null
+      exitHeight: definition.components?.navigable?.exitHeight ?? null,
+      ...(definition.components?.constructable?.territoryPlacement
+        ? { territoryPlacement: definition.components.constructable.territoryPlacement }
+        : {})
     }
   };
 }

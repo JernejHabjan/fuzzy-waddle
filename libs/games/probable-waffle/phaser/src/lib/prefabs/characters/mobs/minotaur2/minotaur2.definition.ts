@@ -1,5 +1,6 @@
 import { ANIM_MINOTAUR2_DEFINITION } from "./anims-minotaur2";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { bruteMobAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const minotaur2Definition = {
   components: {
@@ -14,11 +15,7 @@ export const minotaur2Definition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: bruteMobAudio,
     animatable: { animations: ANIM_MINOTAUR2_DEFINITION }
   },
   systems: {

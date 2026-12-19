@@ -6,6 +6,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
+import { spiritAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const medusaDefinition = {
   components: {
@@ -33,8 +34,8 @@ export const medusaDefinition = {
       description:
         "A fearsome serpent queen that overwhelms nearby enemies with venomous snakes and can paralyze a single foe with her petrifying gaze.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_medusa",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
@@ -69,14 +70,11 @@ export const medusaDefinition = {
       type: AiType.Character
     },
     animatable: { animations: ANIM_MEDUSA_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: spiritAudio
   },
   systems: {
     movement: { enabled: true },
-    action: { enabled: true }
+    action: { enabled: true },
+    spellCasting: { enabled: true }
   }
 } satisfies PrefabDefinition;

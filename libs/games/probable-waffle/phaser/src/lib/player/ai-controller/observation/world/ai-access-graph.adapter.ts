@@ -64,10 +64,38 @@ export class AiAccessGraphAdapter {
     }
     const totalCells = tilemap.width * tilemap.height;
     const end = Math.min(totalCells, this.pendingCursor + AiAccessGraphAdapter.CELL_BUDGET_PER_OBSERVATION);
+    // Neighbor and clearance probes revisit the same tiles. Share results within the current
+    // synchronous slice so a later simulation boundary still reads its own navigation inputs.
+    const heightGraph = navigation.getHeightGraphDebugSnapshot();
+    const groundSamples = new Map<number, boolean>();
+    const waterSamples = new Map<number, boolean>();
+    const stride = tilemap.width + 4;
+    const groundAt = (x: number, y: number) => {
+      const index = y * stride + x;
+      let ground = groundSamples.get(index);
+      if (ground === undefined) {
+        const key = `${x},${y}`;
+        ground =
+          permittedTopology.navigableTileKeys.has(key) ||
+          (!permittedTopology.blockedTileKeys.has(key) &&
+            navigation.isTileGridWithoutBlockingObjectsNavigable({ x, y }));
+        groundSamples.set(index, ground);
+      }
+      return ground;
+    };
+    const waterAt = (x: number, y: number) => {
+      const index = y * stride + x;
+      let water = waterSamples.get(index);
+      if (water === undefined) {
+        water = navigation.isTileNavigable({ x, y }, MovementTerrainType.Water);
+        waterSamples.set(index, water);
+      }
+      return water;
+    };
     for (let index = this.pendingCursor; index < end; index += 1) {
       const y = Math.floor(index / tilemap.width);
       const x = index % tilemap.width;
-      this.pendingCells.push(this.captureCell(navigation, x, y, permittedTopology));
+      this.pendingCells.push(this.captureCell(navigation, x, y, permittedTopology, heightGraph, groundAt, waterAt));
     }
     this.pendingCursor = end;
     if (this.pendingCursor >= totalCells) {
@@ -132,11 +160,11 @@ export class AiAccessGraphAdapter {
     permittedTopology: {
       readonly blockedTileKeys: ReadonlySet<string>;
       readonly navigableTileKeys: ReadonlySet<string>;
-    }
+    },
+    heightGraph: ReturnType<NavigationService["getHeightGraphDebugSnapshot"]>,
+    groundAt: (x: number, y: number) => boolean,
+    waterAt: (x: number, y: number) => boolean
   ) {
-    const heightGraph = navigation.getHeightGraphDebugSnapshot();
-    const tile = { x, y };
-    const baseGround = navigation.isTileGridWithoutBlockingObjectsNavigable(tile);
     const tileKey = `${x},${y}`;
     const observedBlocked = permittedTopology.blockedTileKeys.has(tileKey);
     const observedNavigable = permittedTopology.navigableTileKeys.has(tileKey);
@@ -144,15 +172,6 @@ export class AiAccessGraphAdapter {
     // the observation policy admitted the owning navigable surface.
     const heightCell = observedNavigable ? heightGraph?.cells[y]?.[x] : undefined;
     const edges = observedNavigable ? (heightGraph?.edgesByTileKey.get(tileKey) ?? []) : [];
-    const groundAt = (candidateX: number, candidateY: number) => {
-      const candidateKey = `${candidateX},${candidateY}`;
-      const navigable = permittedTopology.navigableTileKeys.has(candidateKey);
-      const blocked = permittedTopology.blockedTileKeys.has(candidateKey) && !navigable;
-      return (
-        !blocked &&
-        (navigable || navigation.isTileGridWithoutBlockingObjectsNavigable({ x: candidateX, y: candidateY }))
-      );
-    };
     let clearance = 1;
     for (let side = 2; side <= 4; side += 1) {
       const minimum = -Math.floor((side - 1) / 2);
@@ -176,7 +195,7 @@ export class AiAccessGraphAdapter {
       let fits = true;
       for (let offsetY = minimum; offsetY <= maximum && fits; offsetY += 1) {
         for (let offsetX = minimum; offsetX <= maximum; offsetX += 1) {
-          if (!navigation.isTileNavigable({ x: x + offsetX, y: y + offsetY }, MovementTerrainType.Water)) {
+          if (!waterAt(x + offsetX, y + offsetY)) {
             fits = false;
             break;
           }
@@ -190,11 +209,7 @@ export class AiAccessGraphAdapter {
       for (let dx = -1; dx <= 1; dx += 1) {
         if (dx === 0 && dy === 0) continue;
         const neighbor = { x: x + dx, y: y + dy };
-        const neighborKey = `${neighbor.x},${neighbor.y}`;
-        const neighborNavigable = permittedTopology.navigableTileKeys.has(neighborKey);
-        const neighborBlocked = permittedTopology.blockedTileKeys.has(neighborKey) && !neighborNavigable;
-        if (neighborBlocked || (!neighborNavigable && !navigation.isTileGridWithoutBlockingObjectsNavigable(neighbor)))
-          continue;
+        if (!groundAt(neighbor.x, neighbor.y)) continue;
         const explicitEdge = edges.some((edge) => edge.to.x === neighbor.x && edge.to.y === neighbor.y);
         const sameHeight = navigation.getNavigableHeightAtTile(neighbor) === (heightCell?.navigableHeight ?? 0);
         const diagonal = dx !== 0 && dy !== 0;
@@ -206,8 +221,8 @@ export class AiAccessGraphAdapter {
       y,
       // Base terrain is player-independent. Observed blockers remain a
       // separate map revision/product and cannot leak hidden actor layout.
-      ground: observedNavigable || (baseGround && !observedBlocked),
-      water: navigation.isTileNavigable(tile, MovementTerrainType.Water),
+      ground: groundAt(x, y),
+      water: waterAt(x, y),
       elevation: heightCell?.navigableHeight ?? 0,
       groundNeighborKeys: adjacentGroundKeys.sort(),
       knowledge: observedBlocked || observedNavigable ? ("observed_dynamic" as const) : ("known_static" as const),

@@ -1,5 +1,7 @@
 {
-  "resources": ["assets/probable-waffle/sfx/shared actor actions.mp3"],
+  "resources": [
+    "assets/probable-waffle/sfx/shared actor actions.mp3"
+  ],
   "spritemap": {
     "hit": {
       "start": 0,
@@ -26,249 +28,284 @@
       "end": 8.379145833333334,
       "loop": false
     },
-    "body fall": {
+    "banshee-scream": {
       "start": 10,
-      "end": 10.8105,
+      "end": 10.9,
+      "loop": false
+    },
+    "banshee-teleport": {
+      "start": 12,
+      "end": 12.6,
+      "loop": false
+    },
+    "body fall": {
+      "start": 14,
+      "end": 14.8105,
       "loop": false
     },
     "building destroy": {
-      "start": 12,
-      "end": 13.966229166666666,
+      "start": 16,
+      "end": 17.96622916666667,
       "loop": false
     },
     "hammering": {
-      "start": 15,
-      "end": 17.057166666666667,
+      "start": 19,
+      "end": 21.057166666666667,
       "loop": false
     },
     "sawing": {
-      "start": 19,
-      "end": 20.702416666666668,
+      "start": 23,
+      "end": 24.702416666666668,
       "loop": false
     },
     "selection": {
-      "start": 119,
-      "end": 119.55285416666666,
+      "start": 127,
+      "end": 127.55285416666666,
       "loop": false
     },
     "chopping 1": {
-      "start": 24,
-      "end": 24.283875,
+      "start": 28,
+      "end": 28.283875,
       "loop": false
     },
     "chopping 2": {
-      "start": 26,
-      "end": 26.250416666666666,
+      "start": 30,
+      "end": 30.250416666666666,
       "loop": false
     },
     "chopping 3": {
-      "start": 28,
-      "end": 28.2763125,
+      "start": 32,
+      "end": 32.2763125,
       "loop": false
     },
     "chopping 4": {
-      "start": 30,
-      "end": 30.138145833333333,
+      "start": 34,
+      "end": 34.13814583333333,
+      "loop": false
+    },
+    "dig-tunnel": {
+      "start": 36,
+      "end": 36.7,
       "loop": false
     },
     "fire spell": {
-      "start": 32,
-      "end": 33,
+      "start": 38,
+      "end": 39,
       "loop": false
     },
     "fireball hit": {
-      "start": 34,
-      "end": 35.081916666666665,
+      "start": 40,
+      "end": 41.081916666666665,
       "loop": false
     },
     "fireball shoot": {
-      "start": 37,
-      "end": 37.95375,
+      "start": 43,
+      "end": 43.95375,
       "loop": false
     },
     "frost bolt fire": {
-      "start": 39,
-      "end": 40.59625,
+      "start": 45,
+      "end": 46.59625,
       "loop": false
     },
     "frost bolt impact": {
-      "start": 42,
-      "end": 43.59625,
+      "start": 48,
+      "end": 49.59625,
       "loop": false
     },
     "heal": {
-      "start": 45,
-      "end": 46.071020833333336,
+      "start": 51,
+      "end": 52.071020833333336,
       "loop": false
     },
     "swing 1": {
-      "start": 48,
-      "end": 48.319520833333335,
+      "start": 54,
+      "end": 54.319520833333335,
       "loop": false
     },
     "swing 2": {
-      "start": 50,
-      "end": 50.4261875,
+      "start": 56,
+      "end": 56.4261875,
       "loop": false
     },
     "swing 3": {
-      "start": 52,
-      "end": 52.490625,
+      "start": 58,
+      "end": 58.490625,
       "loop": false
     },
     "leather nock": {
-      "start": 54,
-      "end": 54.64839583333333,
+      "start": 60,
+      "end": 60.64839583333333,
       "loop": false
     },
     "mace hit": {
-      "start": 56,
-      "end": 57.00666666666667,
+      "start": 62,
+      "end": 63.00666666666667,
+      "loop": false
+    },
+    "medusa-gaze": {
+      "start": 65,
+      "end": 65.85,
       "loop": false
     },
     "mining": {
-      "start": 59,
-      "end": 60.31775,
+      "start": 67,
+      "end": 68.31775,
       "loop": false
     },
     "grass 1": {
-      "start": 62,
-      "end": 63.64714583333333,
+      "start": 70,
+      "end": 71.64714583333334,
       "loop": false
     },
     "grass 2": {
-      "start": 65,
-      "end": 66.62395833333333,
+      "start": 73,
+      "end": 74.62395833333333,
       "loop": false
     },
     "grass 3": {
-      "start": 68,
-      "end": 69.3455625,
+      "start": 76,
+      "end": 77.3455625,
       "loop": false
     },
     "grass 4": {
-      "start": 71,
-      "end": 72.1135625,
+      "start": 79,
+      "end": 80.1135625,
       "loop": false
     },
     "gravel 1": {
-      "start": 74,
-      "end": 75.23625,
+      "start": 82,
+      "end": 83.23625,
       "loop": false
     },
     "gravel 2": {
-      "start": 77,
-      "end": 78.0691875,
+      "start": 85,
+      "end": 86.0691875,
       "loop": false
     },
     "gravel 3": {
-      "start": 80,
-      "end": 80.902125,
+      "start": 88,
+      "end": 88.902125,
       "loop": false
     },
     "gravel 4": {
-      "start": 82,
-      "end": 82.99122916666667,
+      "start": 90,
+      "end": 90.99122916666667,
       "loop": false
     },
     "sand 1": {
-      "start": 84,
-      "end": 85.16197916666667,
+      "start": 92,
+      "end": 93.16197916666667,
       "loop": false
     },
     "sand 2": {
-      "start": 87,
-      "end": 88.036625,
+      "start": 95,
+      "end": 96.036625,
       "loop": false
     },
     "sand 3": {
-      "start": 90,
-      "end": 90.91608333333333,
+      "start": 98,
+      "end": 98.91608333333333,
       "loop": false
     },
     "sand 4": {
-      "start": 92,
-      "end": 93.06072916666666,
+      "start": 100,
+      "end": 101.06072916666666,
       "loop": false
     },
     "snow 1": {
-      "start": 95,
-      "end": 96.66464583333334,
+      "start": 103,
+      "end": 104.66464583333334,
       "loop": false
     },
     "snow 2": {
-      "start": 98,
-      "end": 99.6835625,
+      "start": 106,
+      "end": 107.6835625,
       "loop": false
     },
     "snow 3": {
-      "start": 101,
-      "end": 102.70247916666666,
+      "start": 109,
+      "end": 110.70247916666666,
       "loop": false
     },
     "snow 4": {
-      "start": 104,
-      "end": 105.09716666666667,
+      "start": 112,
+      "end": 113.09716666666667,
       "loop": false
     },
     "stone 1": {
-      "start": 107,
-      "end": 107.84764583333333,
+      "start": 115,
+      "end": 115.84764583333333,
       "loop": false
     },
     "stone 2": {
-      "start": 109,
-      "end": 109.8891875,
+      "start": 117,
+      "end": 117.8891875,
       "loop": false
     },
     "stone 3": {
-      "start": 111,
-      "end": 111.73547916666666,
+      "start": 119,
+      "end": 119.73547916666666,
       "loop": false
     },
     "punch-hit-1": {
-      "start": 113,
-      "end": 113.63397916666666,
+      "start": 121,
+      "end": 121.63397916666666,
       "loop": false
     },
     "punch-hit-2": {
-      "start": 115,
-      "end": 115.66666666666667,
+      "start": 123,
+      "end": 123.66666666666667,
       "loop": false
     },
     "rally point": {
-      "start": 117,
-      "end": 117.09635416666667,
+      "start": 125,
+      "end": 125.09635416666667,
       "loop": false
     },
     "slime-hit-1": {
-      "start": 121,
-      "end": 121.4160625,
+      "start": 129,
+      "end": 129.4160625,
       "loop": false
     },
     "slime-hit-2": {
-      "start": 123,
-      "end": 123.52202083333333,
+      "start": 131,
+      "end": 131.52202083333333,
       "loop": false
     },
     "slingshot fire": {
-      "start": 125,
-      "end": 125.47604166666666,
+      "start": 133,
+      "end": 133.47604166666667,
       "loop": false
     },
     "slingshot hit": {
-      "start": 127,
-      "end": 127.14852083333334,
+      "start": 135,
+      "end": 135.14852083333332,
       "loop": false
     },
     "spear-stab": {
-      "start": 129,
-      "end": 130.72133333333332,
+      "start": 137,
+      "end": 138.72133333333332,
       "loop": false
     },
     "staff-hit-1": {
-      "start": 132,
-      "end": 132.664125,
+      "start": 140,
+      "end": 140.664125,
+      "loop": false
+    },
+    "surstromming-splat": {
+      "start": 142,
+      "end": 142.65,
+      "loop": false
+    },
+    "wendigo-branches": {
+      "start": 144,
+      "end": 144.7,
+      "loop": false
+    },
+    "wendigo-stomp": {
+      "start": 146,
+      "end": 146.75,
       "loop": false
     }
   }

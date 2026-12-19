@@ -5,12 +5,63 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import { drawDebugPoint } from "../debug/debug-point";
 import { getActorComponent } from "../data/actor-component";
 import { ColliderComponent } from "../entity/components/movement/collider-component";
+import { type DynamicFootprintComponent, getDynamicFootprintComponentTypes } from "./dynamic-footprint-registry";
+
+function getDynamicFootprintComponent(
+  gameObject: Phaser.GameObjects.GameObject
+): DynamicFootprintComponent | undefined {
+  for (const ctor of getDynamicFootprintComponentTypes()) {
+    const component = getActorComponent(gameObject, ctor);
+    if (component) return component;
+  }
+  return undefined;
+}
+
+function getTileCoordsFromOffsets(
+  tilemap: Phaser.Tilemaps.Tilemap,
+  gameObject: Phaser.GameObjects.GameObject,
+  offsets: readonly Vector2Simple[]
+): Vector2Simple[] {
+  const bounds = getGameObjectBounds(gameObject);
+  const logicalTransform = getGameObjectLogicalTransform(gameObject);
+  if (!bounds || !logicalTransform) return [];
+
+  const originX = bounds.left + bounds.width / 2;
+  const originY = logicalTransform.y;
+  const logicalTileUnderOrigin = tilemap.getTileAtWorldXY(originX, originY + 32);
+  if (!logicalTileUnderOrigin) return [];
+
+  return offsets.map((offset) => ({
+    x: logicalTileUnderOrigin.x + offset.x,
+    y: logicalTileUnderOrigin.y + offset.y
+  }));
+}
+
+/**
+ * Returns tile coordinates currently blocking ground movement for an actor.
+ * Gates dynamically exclude their center doorway tile when open.
+ */
+export function getBlockingTileCoordsUnderObject(
+  tilemap: Phaser.Tilemaps.Tilemap,
+  gameObject: Phaser.GameObjects.GameObject
+): Vector2Simple[] {
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getBlockingTileOffsets());
+  }
+  return getTileCoordsUnderObject(tilemap, gameObject);
+}
 
 export function getTileCoordsUnderObject(
   tilemap: Phaser.Tilemaps.Tilemap,
   gameObject: Phaser.GameObjects.GameObject
 ): Vector2Simple[] {
   const DEBUG = false;
+
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getFootprintTileOffsets());
+  }
 
   const bounds = getGameObjectBounds(gameObject);
   if (!bounds) return [];
@@ -77,21 +128,23 @@ export function getCenterTileCoordUnderObject(
   tilemap: Phaser.Tilemaps.Tilemap,
   gameObject: Phaser.GameObjects.GameObject
 ): Vector2Simple | undefined {
-  const coords = getTileCoordsUnderObject(tilemap, gameObject);
-  if (coords.length === 0) return;
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (!dynamicFootprint) {
+    // Regular footprints are symmetric around the origin tile, irrespective of collider size.
+    const bounds = getGameObjectBounds(gameObject);
+    if (!bounds) return undefined;
+    const logical = getGameObjectLogicalTransform(gameObject);
+    const tile = logical && tilemap.getTileAtWorldXY(bounds.left + bounds.width / 2, logical.y + 32);
+    return tile ? { x: tile.x, y: tile.y } : undefined;
+  }
 
-  if (coords.length === 0) return; // No tiles found
-
-  // Calculate average x and y coordinates
+  const coords = getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getFootprintTileOffsets());
+  if (coords.length === 0) return undefined;
   let totalX = 0;
   let totalY = 0;
   for (const coord of coords) {
     totalX += coord.x;
     totalY += coord.y;
   }
-
-  const middleX = Math.floor(totalX / coords.length);
-  const middleY = Math.floor(totalY / coords.length);
-
-  return { x: middleX, y: middleY };
+  return { x: Math.floor(totalX / coords.length), y: Math.floor(totalY / coords.length) };
 }

@@ -4,7 +4,6 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
-import { TileMapTintComponent } from "../../../../entity/components/construction/tile-map-tint.component";
 /* END-USER-IMPORTS */
 
 export default class EmberstoneLevel1 extends Phaser.GameObjects.Container {
@@ -29,14 +28,12 @@ export default class EmberstoneLevel1 extends Phaser.GameObjects.Container {
     this.add(buildings_skaduwee_ember_stone_ember_stone);
 
     /* START-USER-CTR-CODE */
-    this.tileMapTintComponent = new TileMapTintComponent(0xb5f5fa, 6);
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
-  private tileMapTintComponent: TileMapTintComponent;
   private init() {
-    this.tileMapTintComponent.init(this.parentContainer);
+    // Territory spread is driven by TerritoryEmitterComponent on the owning Emberstone actor.
   }
 
   start() {

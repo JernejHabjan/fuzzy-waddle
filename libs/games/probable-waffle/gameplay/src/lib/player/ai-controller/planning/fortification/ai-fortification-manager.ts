@@ -16,6 +16,7 @@ import { reconcileFortificationPlan } from "./ai-fortification-recovery";
 import { createFortificationPlanWithReason } from "./ai-fortification-plan";
 import { createFortificationBreachResponse, createFortificationIntents } from "./ai-fortification-orders";
 import { isAvailableBuilder } from "../production/macro/ai-macro-observation";
+import { pendingAiConstructionCost } from "../economy/service/ai-economy-policy";
 
 export {
   AI_FORTIFICATION_GRAPH_CAPS,
@@ -230,7 +231,13 @@ export class AiFortificationManager implements AiProposalManager {
     }
     const remainingByResource: Partial<Record<ResourceType, number>> = {};
     for (const ledger of observation.resources) {
-      const spendable = Math.max(0, ledger.stockpile - ledger.reservedUnspent - ledger.obligationsDue);
+      const spendable = Math.max(
+        0,
+        ledger.stockpile -
+          ledger.reservedUnspent -
+          ledger.obligationsDue -
+          pendingAiConstructionCost(observation, ledger.resourceType)
+      );
       const committed = committedByResource[ledger.resourceType] ?? 0;
       const capital = spendable + (finishedByResource[ledger.resourceType] ?? 0);
       const ceiling = Math.floor((capital * plan.graph.budget.spendPermille) / 1000);

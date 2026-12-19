@@ -27,7 +27,8 @@ export const gameInstanceClientServiceStub = {
   async createGameInstance(
     name: string,
     visibility: ProbableWaffleGameInstanceVisibility,
-    type: ProbableWaffleGameInstanceType
+    type: ProbableWaffleGameInstanceType,
+    options?: { localOnly?: true; allowObservers?: boolean }
   ): Promise<ProbableWaffleGameInstance> {
     const instance = new ProbableWaffleGameInstance({
       gameInstanceMetadataData: {
@@ -35,6 +36,7 @@ export const gameInstanceClientServiceStub = {
         createdBy: "1",
         type,
         visibility,
+        allowObservers: options?.allowObservers,
         startOptions: {},
         rndSeed: 1
       } satisfies ProbableWaffleGameInstanceMetadataData,
@@ -63,6 +65,9 @@ export const gameInstanceClientServiceStub = {
     return Promise.resolve();
   },
   async startGame(): Promise<void> {
+    return Promise.resolve();
+  },
+  async setSkirmishObserver(_watch: boolean): Promise<void> {
     return Promise.resolve();
   },
   async joinGameInstanceAsSpectator(): Promise<void> {

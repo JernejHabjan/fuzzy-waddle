@@ -2,6 +2,7 @@ import { requireAiTestEntry } from "@fuzzy-waddle/probable-waffle-gameplay/playe
 import { Subject } from "rxjs";
 import {
   ProbableWafflePlayerType,
+  ProbableWaffleGameInstanceType,
   type ProbableWaffleGameCommandEvent,
   type GameCommand
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -9,12 +10,18 @@ import { commandBusTestScene } from "./command-bus-test-scene";
 import { CommandLockstep } from "../command-lockstep";
 import { SimulationTickService } from "../../simulation-tick.service";
 
-function setup() {
+function setup(singleHumanSelfHosted = false) {
   const scene = commandBusTestScene();
   for (const player of scene.players) {
     const definition = player.playerController.data.playerDefinition;
     if (!definition) throw new Error("Missing fixture player definition");
     definition.playerType = ProbableWafflePlayerType.Human;
+  }
+  if (singleHumanSelfHosted) {
+    const definition = scene.players[1]?.playerController.data.playerDefinition;
+    if (!definition) throw new Error("Missing opponent definition");
+    definition.playerType = ProbableWafflePlayerType.AI;
+    scene.baseGameData.gameInstance.gameInstanceMetadata.data.type = ProbableWaffleGameInstanceType.SelfHosted;
   }
   scene.baseGameData.user.userId = "ai-2";
   const incoming = new Subject<ProbableWaffleGameCommandEvent>(),
@@ -36,6 +43,24 @@ function setup() {
 }
 
 describe("command relay ownership after extraction", () => {
+  it("relays a self-hosted game with one human so a late spectator can mirror it", () => {
+    const f = setup(true);
+    expect(f.transport.isMultiplayer).toBe(true);
+    expect(f.sent.map((event) => event.tick)).toEqual([1, 2]);
+    f.transport.destroy();
+    f.scene.events.emit("shutdown");
+  });
+  it("retains live future batches across a snapshot without duplicating its tail", () => {
+    const f = setup();
+    const command: GameCommand = { type: "CONCEDE", playerNumber: 3, actorIds: [], reason: "live", tick: 5 };
+    f.transport.buffer.commit(5, 3, [command]);
+    f.transport.buffer.commit(6, 3, [{ ...command, tick: 6 }]);
+    f.transport.resetAfterSnapshot(4, [{ tick: 5, playerNumber: 3, commands: [command] }]);
+    expect(f.transport.buffer.flush(5)).toEqual([command]);
+    expect(f.transport.buffer.flush(6)).toEqual([{ ...command, tick: 6 }]);
+    f.transport.destroy();
+    f.scene.events.emit("shutdown");
+  });
   it("seeds empty startup slots and keeps a gameplay payload gated on its authoritative echo", () => {
     const f = setup();
     expect(f.sent.map((event) => event.tick)).toEqual([1, 2]);
@@ -64,24 +89,74 @@ describe("command relay ownership after extraction", () => {
     f.transport.destroy();
     f.scene.events.emit("shutdown");
   });
-  it("keeps snapshot reseeding above the already sent frontier and disposes receive/stall ownership", () => {
+  it("measures only the local relay echo and completes the latency stream on shutdown", () => {
     const f = setup();
-    f.transport.lastSentExecutionTick = 7;
+    const now = jest.spyOn(Date, "now").mockReturnValue(1500);
+    const samples: Array<number | null> = [];
+    let completed = false;
+    f.transport.roundTripTimeMs$.subscribe({
+      next: (value) => samples.push(value),
+      complete: () => (completed = true)
+    });
+    const batch = f.sent[0];
+    if (!batch?.transportMeta) throw new Error("Missing transport metadata");
+    const echo = { ...batch, transportMeta: { ...batch.transportMeta, clientSentAtWallTimeMs: 1400 } };
+    f.incoming.next({ ...echo, playerNumber: 3 });
+    expect(samples).toEqual([null]);
+    f.incoming.next(echo);
+    expect(samples).toEqual([null, 100]);
     f.transport.resetAfterSnapshot(2);
-    expect(f.sent.slice(-2).map((event) => event.tick)).toEqual([8, 9]);
-    expect(f.transport.buffer.hasPlayerCommit(8, 2)).toBe(true);
+    expect(samples).toEqual([null, 100, null]);
+    f.transport.destroy();
+    expect(completed).toBe(true);
+    f.scene.events.emit("shutdown");
+    now.mockRestore();
+  });
+  it("does not grow the send frontier when a correction repeats", () => {
+    const f = setup();
+    f.clock.currentTick = 2;
+    f.transport.lastSentExecutionTick = 4;
+    for (let attempt = 0; attempt < 10; attempt++) {
+      f.transport.resetAfterSnapshot(2);
+    }
+    expect(f.sent.map((event) => event.tick)).toEqual([1, 2]);
+    expect(f.transport.lastSentExecutionTick).toBe(4);
     f.transport.destroy();
     f.scene.events.emit("shutdown");
     expect(f.incoming.observers).toHaveLength(0);
     expect(f.transport.diagnostics.stallLogTimer).toBeNull();
   });
+
+  it("only seeds uncovered slots up to the snapshot input horizon", () => {
+    const f = setup();
+    f.transport.lastSentExecutionTick = 3;
+    f.transport.resetAfterSnapshot(2);
+    expect(f.sent.map((event) => event.tick)).toEqual([1, 2, 4]);
+    expect(f.transport.buffer.hasPlayerCommit(4, 2)).toBe(true);
+    f.transport.destroy();
+    f.scene.events.emit("shutdown");
+  });
 });
 
 it("preserves an unsent original identity after snapshot correction without bypassing server echo", () => {
   const f = setup();
-  const command: GameCommand = { type: "CONCEDE", playerNumber: 2, actorIds: [], reason: "unsent", tick: 3,
-    execution: { schemaVersion: 1, commandId: "2:0:4:authority-test", commitmentKey: "pending", source: "ai",
-      authorityEpoch: 0, sequence: 4, effectId: "effect:pending", intentId: "intent:pending" } };
+  const command: GameCommand = {
+    type: "CONCEDE",
+    playerNumber: 2,
+    actorIds: [],
+    reason: "unsent",
+    tick: 3,
+    execution: {
+      schemaVersion: 1,
+      commandId: "2:0:4:authority-test",
+      commitmentKey: "pending",
+      source: "ai",
+      authorityEpoch: 0,
+      sequence: 4,
+      effectId: "effect:pending",
+      intentId: "intent:pending"
+    }
+  };
   f.transport.pendingOutbound.set(3, [command]);
   f.transport.resetAfterSnapshot(2);
   const retained = [...f.transport.pendingOutbound.values()].flat();
