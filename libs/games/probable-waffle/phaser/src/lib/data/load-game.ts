@@ -16,6 +16,7 @@ import { AoeZoneManager } from "../entity/systems/aoe-zone-manager";
 import { TechTreeService } from "./tech-tree/tech-tree.service";
 import { CancelableSimDelay } from "../world/services/simulation-time";
 import { MovementOccupancyService } from "../world/services/movement-occupancy.service";
+import { DayNightCycleService } from "../world/services/day-night/day-night-cycle.service";
 type GameObject = Phaser.GameObjects.GameObject;
 
 export class LoadGame {
@@ -30,6 +31,11 @@ export class LoadGame {
     this.loadAoeZones();
     // Load research state
     this.loadResearchState();
+    // Restore deterministic day-night cycle elapsed time
+    const savedDayNightElapsedMs = this.scene.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs;
+    if (savedDayNightElapsedMs !== undefined) {
+      getSceneService(this.scene, DayNightCycleService)?.setElapsedMs(savedDayNightElapsedMs);
+    }
   }
   private loadActorsFromSaveGame() {
     if (!this.scene.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()) return;

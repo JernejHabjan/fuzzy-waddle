@@ -56,6 +56,7 @@ import { HostMigrationService } from "../services/recovery/host-migration.servic
 import { PauseSyncService } from "../services/multiplayer/pause-sync.service";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
+import { DayNightCycleService } from "../services/day-night/day-night-cycle.service";
 import { WeatherService } from "../services/weather/weather.service";
 import { TerritoryService } from "../services/territory/territory.service";
 import { TerritoryVisualRenderer } from "../services/territory/territory-visual-renderer";
@@ -119,7 +120,11 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const savedTick = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
       ? (this.baseGameData.gameInstance.gameState?.data.simulationTick ?? 0)
       : 0;
+    const savedDayNightElapsedMs = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
+      ? this.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs
+      : undefined;
     const simTickService = new SimulationTickService(this, savedTick);
+    const dayNightCycleService = new DayNightCycleService(this, savedDayNightElapsedMs, simTickService);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
     // Bind signal targeting before selection handlers so consumed clicks never become commands.
@@ -145,6 +150,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new AudioService(this),
       minimapSignalController,
       new PlayerActionsHandler(this, hud),
+      dayNightCycleService,
       lightingService,
       creator,
       new DebuggingService(),
