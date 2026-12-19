@@ -1,0 +1,13 @@
+{
+  "name": "sprite-atlases",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node tools/assets/generate-sprite-atlases.mjs"
+      }
+    }
+  }
+}
