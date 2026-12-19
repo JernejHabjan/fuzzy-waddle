@@ -11,6 +11,10 @@ import { gameSessionServiceStub } from "../../game-session/game-session.service.
 import { ProbableWaffleMapEnum } from "@fuzzy-waddle/probable-waffle-protocol";
 import { BadRequestException } from "@nestjs/common";
 import type { User } from "@supabase/supabase-js";
+import { PartyService } from "@fuzzy-waddle/platform-identity/server/social/party.service";
+import { partyServiceStub } from "@fuzzy-waddle/platform-identity/server/social/party.service.stub";
+import { PresenceService } from "@fuzzy-waddle/platform-identity/server/social/presence.service";
+import { presenceServiceStub } from "@fuzzy-waddle/platform-identity/server/social/presence.service.stub";
 
 describe("MatchmakingService", () => {
   let service: MatchmakingService;
@@ -19,6 +23,8 @@ describe("MatchmakingService", () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MatchmakingService,
+        { provide: PartyService, useValue: partyServiceStub },
+        { provide: PresenceService, useValue: presenceServiceStub },
         { provide: GameInstanceService, useValue: GameInstanceServiceStub },
         {
           provide: GameInstanceGateway,
@@ -43,11 +49,23 @@ describe("MatchmakingService", () => {
   });
 
   it("rejects test-only maps before opening or joining a public matchmaking game", async () => {
-    await expect(service.requestGameSearchForMatchMaking({
-      mapPoolIds: [ProbableWaffleMapEnum.AiOpenEconomy], factionType: null
-    }, {} as User)).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.requestGameSearchForMatchMaking({
-      mapPoolIds: [ProbableWaffleMapEnum.AiMultiplayer], factionType: null
-    }, {} as User)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.requestGameSearchForMatchMaking(
+        {
+          mapPoolIds: [ProbableWaffleMapEnum.AiOpenEconomy],
+          factionType: null
+        },
+        {} as User
+      )
+    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(
+      service.requestGameSearchForMatchMaking(
+        {
+          mapPoolIds: [ProbableWaffleMapEnum.AiMultiplayer],
+          factionType: null
+        },
+        {} as User
+      )
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

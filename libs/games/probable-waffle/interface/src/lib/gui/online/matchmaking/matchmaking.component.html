@@ -1,3 +1,6 @@
+@if (matchmakingService.searchError(); as error) {
+  <p class="text-warning" role="status">{{ error }}</p>
+}
 <div class="matchmaking">
   <div class="matchmaking-tooltip">Please select your preferences then press the Search button to find a Match</div>
   <div class="general-title">Number of players</div>
