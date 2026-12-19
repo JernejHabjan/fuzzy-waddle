@@ -18,6 +18,7 @@ const LIGHT_POOL_TILE_RADII: Readonly<Record<string, number>> = {
   [ObjectNames.Sandhold]: 7,
   [ObjectNames.FrostForge]: 7,
   [ObjectNames.Emberstone]: 7,
+  [ObjectNames.Olival]: 4,
   [ObjectNames.WatchTower]: 7,
   [ObjectNames.InfantryInn]: 5,
   [ObjectNames.GoblinFire]: 5
@@ -80,6 +81,7 @@ const RESTING_SUPPORT_STRUCTURES = new Set<string>([
   ObjectNames.FrostForge,
   ObjectNames.InfantryInn,
   ObjectNames.HealingTotem,
+  ObjectNames.Olival,
   ObjectNames.GoblinFire
 ]);
 
