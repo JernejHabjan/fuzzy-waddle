@@ -1,53 +1,38 @@
-import { Component, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { ProbableWaffleCommunicatorService } from "../../communicators/probable-waffle-communicator.service";
-import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
-import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
-import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
-import { Subject, Subscription } from "rxjs";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal, type OnInit } from "@angular/core";
 import { ChatComponent } from "@fuzzy-waddle/platform-chat/client/components/chat.component";
-import { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
+import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
-import { OptionsService } from "../options/options.service";
+import type { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import type { Observable } from "rxjs";
+import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 
 @Component({
   selector: "probable-waffle-in-game-chat",
   imports: [ChatComponent],
   templateUrl: "./in-game-chat.component.html",
-  styleUrls: ["./in-game-chat.component.scss"],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: "./in-game-chat.component.scss",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: AngularHost.contentFlexFullHeight
 })
-export class InGameChatComponent implements OnInit, OnDestroy {
-  private readonly communicatorService = inject(ProbableWaffleCommunicatorService);
-  protected readonly gameInstanceClientService = inject(GameInstanceClientService);
-  private readonly authService = inject(AuthService);
-  private readonly optionsService = inject(OptionsService);
-
-  fromGame: boolean = false;
+export class InGameChatComponent implements OnInit {
+  private readonly game = inject(GameInstanceClientService);
+  private readonly chat = inject(ChatService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly messages = signal<Observable<ChatMessage> | undefined>(undefined);
+  protected get gameInstanceId() {
+    return this.game.currentGameInstanceId;
+  }
+  fromGame = false;
   dialogRef?: NgbModalRef;
 
-  private messagesSubscription: Subscription | undefined;
-  protected listenToMessages: Subject<ChatMessage> = new Subject<ChatMessage>();
-
-  ngOnInit(): void {
-    this.messagesSubscription = this.communicatorService.message?.on.subscribe((msg) => {
-      this.listenToMessages.next(this.optionsService.presentChatMessage(msg.chatMessage));
-    });
+  async ngOnInit(): Promise<void> {
+    if (!this.gameInstanceId) return;
+    const listener = await this.chat.getMessageListener(this.gameInstanceId);
+    if (!this.destroyRef.destroyed) this.messages.set(listener);
   }
 
-  protected sendMessage(chatMessage: ChatMessage) {
-    this.communicatorService.message?.send({
-      chatMessage,
-      gameInstanceId: this.gameInstanceClientService.currentGameInstanceId!,
-      emitterUserId: this.authService.userId
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.messagesSubscription?.unsubscribe();
-  }
-
-  backToGame() {
+  backToGame(): void {
     this.dialogRef?.close();
   }
 }

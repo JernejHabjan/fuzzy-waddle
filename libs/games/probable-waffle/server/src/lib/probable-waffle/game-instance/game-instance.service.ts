@@ -210,6 +210,11 @@ export class GameInstanceService implements GameInstanceServiceInterface {
     this.ensureCanAccessGameInstance(gameInstance, user);
   }
 
+  /** Chat is scoped to admitted players and permitted spectators, including in public rooms. */
+  ensureCanUseRoomChat(gameInstanceId: GameInstanceId, user: User): void {
+    this.ensureParticipantAccess(this.requireGameInstance(gameInstanceId), user);
+  }
+
   /** A prospective player in a players-only lobby subscribes when the server assigns their slot. */
   shouldDeferGameRoomJoin(gameInstanceId: GameInstanceId, user: User): boolean {
     const gameInstance = this.requireGameInstance(gameInstanceId);

@@ -220,6 +220,7 @@ export type Database = {
       }
       chat_messages: {
         Row: {
+          client_message_id: string | null;
           body: string
           channel_id: string
           created_at: string
@@ -233,6 +234,7 @@ export type Database = {
           sender_user_id: string | null
         }
         Insert: {
+          client_message_id?: string | null;
           body: string
           channel_id: string
           created_at?: string
@@ -246,6 +248,7 @@ export type Database = {
           sender_user_id?: string | null
         }
         Update: {
+          client_message_id?: string | null;
           body?: string
           channel_id?: string
           created_at?: string

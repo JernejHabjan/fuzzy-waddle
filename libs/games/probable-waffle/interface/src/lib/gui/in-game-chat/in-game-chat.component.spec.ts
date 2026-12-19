@@ -1,32 +1,37 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { TestBed } from "@angular/core/testing";
+import { Component, input } from "@angular/core";
+import { EMPTY } from "rxjs";
+import { ChatComponent } from "@fuzzy-waddle/platform-chat/client/components/chat.component";
+import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
-import { ProbableWaffleCommunicatorService } from "../../communicators/probable-waffle-communicator.service";
 import { InGameChatComponent } from "./in-game-chat.component";
 
-describe("InGameChatComponent", () => {
-  let fixture: ComponentFixture<InGameChatComponent>;
+@Component({ selector: "fuzzy-waddle-chat", template: "" })
+class ConversationStub {
+  readonly messageListener = input();
+  readonly gameInstanceId = input();
+}
 
-  beforeEach(async () => {
+describe("InGameChatComponent", () => {
+  it("subscribes to the same conversation as the lobby and offers no Global tab", async () => {
+    const getMessageListener = jest.fn().mockResolvedValue(EMPTY);
     await TestBed.configureTestingModule({
       imports: [InGameChatComponent],
       providers: [
-        { provide: ProbableWaffleCommunicatorService, useValue: { message: undefined } },
-        { provide: GameInstanceClientService, useValue: { currentGameInstanceId: "game-1" } },
-        { provide: AuthService, useValue: { userId: "user-1" } }
+        { provide: GameInstanceClientService, useValue: { currentGameInstanceId: "room-id" } },
+        { provide: ChatService, useValue: { getMessageListener } }
       ]
     })
       .overrideComponent(InGameChatComponent, {
-        set: { imports: [], template: "" }
+        remove: { imports: [ChatComponent] },
+        add: { imports: [ConversationStub] }
       })
       .compileComponents();
-
-    fixture = TestBed.createComponent(InGameChatComponent);
-  });
-
-  it("creates without an active chat channel", () => {
+    const fixture = TestBed.createComponent(InGameChatComponent);
     fixture.detectChanges();
-
-    expect(fixture.componentInstance).toBeTruthy();
+    await fixture.whenStable();
+    expect(getMessageListener).toHaveBeenCalledWith("room-id");
+    expect(fixture.nativeElement.textContent).toContain("Match chat");
+    expect(fixture.nativeElement.textContent).not.toContain("Global");
   });
 });

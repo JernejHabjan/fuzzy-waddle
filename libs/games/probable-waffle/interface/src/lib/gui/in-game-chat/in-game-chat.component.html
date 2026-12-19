@@ -1,13 +1,11 @@
 <div class="chat-container">
   <div class="chat-header">
-    <span class="chat-title">Game Chat</span>
+    <span class="chat-title">Match chat</span>
     @if (fromGame) {
-      <button class="close-btn" (click)="backToGame()" title="Close chat">&times;</button>
+      <button type="button" class="close-btn" (click)="backToGame()" aria-label="Close chat">&times;</button>
     }
   </div>
-  <fuzzy-waddle-chat
-    [messageListener]="listenToMessages"
-    [gameInstanceId]="gameInstanceClientService.currentGameInstanceId"
-    (newMessage)="sendMessage($event)"
-  />
+  @if (gameInstanceId) {
+    <fuzzy-waddle-chat [messageListener]="messages()" [gameInstanceId]="gameInstanceId" />
+  }
 </div>

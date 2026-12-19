@@ -13,6 +13,9 @@ import { Subject } from "rxjs";
 import { provideRouter } from "@angular/router";
 
 const chatServiceStub = {
+  view: () => ({ messages: [], hasMore: true }),
+  draft: () => "",
+  saveDraft: () => undefined,
   getMessages: () => Promise.resolve({ messages: [], total: 0, hasMore: false }),
   reportMessage: () => Promise.resolve()
 };
