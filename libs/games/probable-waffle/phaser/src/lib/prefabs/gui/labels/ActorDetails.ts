@@ -88,6 +88,11 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
   private assignedGatherersChangedSubscription?: Subscription;
   private tendableProgressSubscription?: Subscription;
 
+  /** Uses light text on faction backplates and restores the authored label color for the neutral panel. */
+  setFactionTextColor(color: string | undefined): void {
+    this.attributes.forEach((attribute) => attribute.text.setColor(color ?? "#000000ff"));
+  }
+
   static getActorAttributeIconsAndTexts(
     definition: PrefabDefinition,
     actor?: GameObject

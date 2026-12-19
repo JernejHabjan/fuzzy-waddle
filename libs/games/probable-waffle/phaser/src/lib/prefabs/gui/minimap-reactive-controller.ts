@@ -70,7 +70,7 @@ export class MinimapReactiveController {
     if (!this.probableWaffleScene || !this.hudScene) return;
 
     const sceneWidth = this.hudScene.scale.width;
-    if (sceneWidth < this.host.minimapHideBreakpoint) {
+    if (sceneWidth <= this.host.minimapHideBreakpoint) {
       this.currentLayout = undefined;
       this.terrainRenderer.setVisible(false);
       this.actorMarkerRenderer.releaseAll();

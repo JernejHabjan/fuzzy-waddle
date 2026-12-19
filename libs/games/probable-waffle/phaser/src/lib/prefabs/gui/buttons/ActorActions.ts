@@ -67,6 +67,8 @@ import { canUseStandingOrder } from "../../../entity/systems/standing-order-targ
 import { standingOrderAction } from "./standing-order-action";
 import { PatrolRouteOverlay } from "../world/patrol-route-overlay";
 import { createActionSetupCollector, paginateActorActions } from "./actor-action-pagination";
+import { FactionHudPanel } from "../faction-hud-panel";
+import type { HudFactionSkin } from "../hud-faction-skin";
 /* END-USER-IMPORTS */
 
 /**
@@ -193,6 +195,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.actor_actions = actor_actions;
 
     /* START-USER-CTR-CODE */
+    this.factionPanel = new FactionHudPanel(this, actor_actions_bg, "actions", actor_actions_border);
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.hudScene = scene as HudProbableWaffle;
     this.patrolRoute = new PatrolRouteOverlay(this.mainSceneWithActors);
@@ -212,6 +215,12 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private actor_actions: ActorAction[];
 
   /* START-USER-CODE */
+  private readonly factionPanel: FactionHudPanel;
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    this.factionPanel.setSkin(skin);
+  }
+
   private selectionChangedSubscription?: Subscription;
   private actorKillSubscription?: Subscription;
   private actorConstructionSubscription?: Subscription;

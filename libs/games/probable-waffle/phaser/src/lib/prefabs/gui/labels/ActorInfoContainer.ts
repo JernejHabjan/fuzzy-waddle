@@ -26,6 +26,8 @@ import { ResearchComponent } from "../../../entity/components/research/research-
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { ContainerComponent } from "../../../entity/components/building/container-component";
 import { ActorTranslateComponent } from "../../../entity/components/movement/actor-translate-component";
+import { FactionHudPanel } from "../faction-hud-panel";
+import type { HudFactionSkin } from "../hud-faction-skin";
 /* END-USER-IMPORTS */
 
 export default class ActorInfoContainer extends Phaser.GameObjects.Container {
@@ -78,6 +80,8 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
     this.actorInfoLabels = actorInfoLabels;
 
     /* START-USER-CTR-CODE */
+    this.factionPanel = new FactionHudPanel(this, actor_info_bg, "details");
+    this.defaultTitleColor = this.actorInfoLabel.text.style.color;
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.subscribeToPlayerSelection();
     this.subscribeToActorInfoLabelEvents();
@@ -92,6 +96,8 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   private actorInfoLabels: ActorInfoLabels;
 
   /* START-USER-CODE */
+  private readonly factionPanel: FactionHudPanel;
+  private readonly defaultTitleColor: Phaser.GameObjects.TextStyle["color"];
   private actorKillSubscription?: Subscription;
   private actorConstructionSubscription?: Subscription;
   private selectionChangedSubscription?: Subscription;
@@ -102,6 +108,13 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   /** Re-evaluates shore state when the container actor moves to a new tile. */
   private containerMovementSubscription?: Subscription;
   private readonly mainSceneWithActors: ProbableWaffleScene;
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    const applied = this.factionPanel.setSkin(skin);
+    const color = applied ? (skin === "tivara" ? "#fff0cc" : "#d3eff2") : undefined;
+    this.actorInfoLabel.text.setColor(color ?? this.defaultTitleColor);
+    this.actorDetails.setFactionTextColor(color);
+  }
 
   private subscribeToPlayerSelection() {
     this.selectionChangedSubscription = listenToSelectionEvents(this.scene)?.subscribe(() => {

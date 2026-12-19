@@ -14,6 +14,8 @@ import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { type GameObjectActionAssignerConfig } from "./game-object-action-assigner";
 import { MinimapReactiveController } from "./minimap-reactive-controller";
 import { projectMinimapTileToScreen } from "./minimap-signal-projection";
+import { FactionHudPanel } from "./faction-hud-panel";
+import type { HudFactionSkin } from "./hud-faction-skin";
 /* END-USER-IMPORTS */
 
 export default class Minimap extends Phaser.GameObjects.Container {
@@ -64,10 +66,12 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.add(minimap_border);
 
     /* START-USER-CTR-CODE */
+    this.factionPanel = new FactionHudPanel(this, minimap_bg, "minimap", minimap_border);
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
+  private readonly factionPanel: FactionHudPanel;
   private readonly minimapWidth = 400;
   private readonly smallMinimapWidth = 200;
   readonly minimapHideBreakpoint = 500;
@@ -95,6 +99,10 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.probableWaffleScene = probableWaffleScene;
     this.hudProbableWaffle = hudProbableWaffle;
     this.reactiveController.initialize(probableWaffleScene, hudProbableWaffle);
+  }
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    this.factionPanel.setSkin(skin);
   }
 
   redrawMinimap() {

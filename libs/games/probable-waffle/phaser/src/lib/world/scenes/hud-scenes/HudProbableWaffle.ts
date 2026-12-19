@@ -27,7 +27,7 @@ import { filter, first, Subscription } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import ConfirmationDialog from "../../../prefabs/gui/dialogs/ConfirmationDialog";
 import SurrenderDialog from "../../../prefabs/gui/SurrenderDialog";
-import { getPlayers } from "../../../data/scene-data";
+import { getCurrentPlayerNumber, getPlayer, getPlayers } from "../../../data/scene-data";
 import { ConnectionRecoveryService } from "../../services/recovery/connection-recovery.service";
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import CampaignDeveloperPanel from "../../../prefabs/gui/campaign/CampaignDeveloperPanel";
@@ -38,6 +38,7 @@ import { getSceneInitializers, getSceneService } from "../../services/scene-comp
 import { resolveHudElementVisibility } from "./hud-visibility-state";
 import { FlatViewService } from "../../services/flat-view/flat-view.service";
 import { computeMinimapTopRightToolbarPositions } from "./minimap-toolbar-layout";
+import { resolveHudFactionSkin } from "../../../prefabs/gui/hud-faction-skin";
 /* END-USER-IMPORTS */
 
 export default class HudProbableWaffle extends ProbableWaffleScene {
@@ -181,6 +182,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private observerViewActive = false;
   private campaignObjectivesReady = false;
   private hudCreated = false;
+  private factionSkinSubscription?: Subscription;
   private campaignDeveloperPanel?: CampaignDeveloperPanel;
   private campaignMissionDirector?: CampaignMissionDirector;
   private campaignUiInitializationScheduled = false;
@@ -203,6 +205,10 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.observerViewActive = Boolean(this.probableWaffleScene?.isSpectator);
     this.hudCreated = true;
     this.editorCreate();
+    // The campaign director clears selection when it changes the controlled player.
+    this.factionSkinSubscription = this.communicator.allScenes
+      .pipe(filter((event) => event.name === "selection.deselect"))
+      .subscribe(() => this.refreshFactionSkin());
 
     this.resources_container.setScenarioPresentationPolicy(
       this.probableWaffleScene?.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
@@ -328,6 +334,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
   private applyHudVisibility() {
     if (!this.hudCreated || !this.resources_container?.scene) return undefined;
+    this.refreshFactionSkin();
 
     const nrOfRemainingHumanPlayers = this.probableWaffleScene
       ? getPlayers(this.probableWaffleScene).filter(
@@ -405,6 +412,20 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     return state;
   }
 
+  private refreshFactionSkin(): void {
+    const scene = this.probableWaffleScene;
+    if (!scene) return;
+    const playerNumber = this.observerViewActive ? undefined : getCurrentPlayerNumber(scene);
+    const faction =
+      playerNumber === undefined
+        ? undefined
+        : getPlayer(scene, playerNumber)?.playerController.data.playerDefinition?.factionType;
+    const skin = resolveHudFactionSkin(faction);
+    this.minimap_container.setFactionSkin(skin);
+    this.actor_info_container.setFactionSkin(skin);
+    this.actor_actions_container.setFactionSkin(skin);
+  }
+
   private subscribeToSceneShutdown() {
     this.shutdownSubscription?.unsubscribe();
     this.shutdownSubscription = this.onShutdown.subscribe(() => {
@@ -425,6 +446,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.flatViewSubscription = undefined;
       this.flatViewInitSubscription?.unsubscribe();
       this.flatViewInitSubscription = undefined;
+      this.factionSkinSubscription?.unsubscribe();
+      this.factionSkinSubscription = undefined;
       this.hudCreated = false;
       this.campaignUiSuppressed = false;
       this.observerViewActive = false;
