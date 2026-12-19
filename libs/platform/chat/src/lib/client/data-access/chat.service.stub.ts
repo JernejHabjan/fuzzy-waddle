@@ -3,6 +3,9 @@ import type { ChatMessage, GetMessagesResponseDto } from "../../chat";
 import { Observable } from "rxjs";
 
 export const chatServiceStub = {
+  view: () => ({ messages: [], hasMore: true }),
+  draft: () => "",
+  saveDraft: () => undefined,
   sendMessage(msg: ChatMessage): Promise<void> {
     return Promise.resolve();
   },

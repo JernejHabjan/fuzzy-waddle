@@ -1,3 +1,6 @@
+@if (sendError(); as error) {
+  <p class="chat-report-status" role="status">{{ error }}</p>
+}
 <div #chatBody class="chat-body" (scroll)="onScroll()">
   <div class="chat-messages">
     @if (isLoading) {
@@ -115,6 +118,7 @@
   <form (ngSubmit)="sendMessage()" class="chat-form">
     <input
       [(ngModel)]="message"
+      (ngModelChange)="saveDraft($event)"
       [ngModelOptions]="{ standalone: true }"
       class="chat-input"
       placeholder="Type a message..."

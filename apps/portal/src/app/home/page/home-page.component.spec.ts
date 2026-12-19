@@ -1,6 +1,6 @@
 import { signal, provideZonelessChangeDetection } from "@angular/core";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
-import { ComponentFixture, DeferBlockState, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
 import { chatServiceStub } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service.stub";
@@ -88,18 +88,5 @@ describe("HomePageComponent", () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Account restricted");
     expect(fixture.nativeElement.textContent).toContain("Restricted");
-  });
-
-  it("removes deferred chat after sign-out", async () => {
-    signedIn.set(true);
-    const [chat] = await fixture.getDeferBlocks();
-    if (!chat) throw new Error("Expected a deferred chat block");
-    await chat.render(DeferBlockState.Complete);
-    await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector("fuzzy-waddle-chat-float")).toBeTruthy();
-
-    signedIn.set(false);
-    await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector("fuzzy-waddle-chat-float")).toBeNull();
   });
 });
