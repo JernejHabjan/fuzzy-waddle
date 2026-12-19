@@ -50,7 +50,22 @@ export interface RequestGameSearchForMatchMakingDto {
   mapPoolIds: number[];
   factionType: FactionType | null;
   teamConfiguration?: MatchmakingTeamConfiguration;
+  playerCount?: number;
+  partyRevision?: number;
 }
+
+export interface LobbyAdmissionInvitation {
+  id: string;
+  gameInstanceId: GameInstanceId;
+  lobbyName: string;
+  expiresAt: string;
+}
+
+export const LobbyAdmissionInvitationEvent = "probable-waffle:lobby-invitation";
+
+export type MatchmakingSearchStatus =
+  | { state: "idle" | "queued" }
+  | { state: "matched"; gameInstanceId: GameInstanceId };
 
 export enum MatchmakingTeamConfiguration {
   FreeForAll = "FFA", // Each player on their own team

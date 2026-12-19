@@ -1,4 +1,5 @@
-import { inject, Injectable, signal } from "@angular/core";
+import { inject, Injectable, Injector, signal } from "@angular/core";
+import { PartyClientService } from "../../../social/party-client.service";
 import { Subscription } from "rxjs";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { RoomsService } from "../../../communicators/rooms/rooms.service";
@@ -20,6 +21,8 @@ import type { MatchmakingOptions } from "./matchmaking-options";
 export class MatchmakingService implements IMatchmakingService {
   // Socket callbacks and countdown timers must notify every view that reads this service.
   private readonly searchingState = signal(false);
+  readonly searchError = signal<string | null>(null);
+  private readonly injector = inject(Injector);
   private readonly gameFoundState = signal(false);
   private readonly navigatingTextState = signal<string | undefined>(undefined);
 
@@ -123,10 +126,27 @@ export class MatchmakingService implements IMatchmakingService {
   }
 
   async startSearching() {
+    if (this.searching) return;
+    this.searchError.set(null);
     this.searching = true;
-    const gameFoundListener = await this.gameInstanceClientService.getGameFoundListener();
-    this.gameFoundSubscription = gameFoundListener.subscribe(this.onGameFound);
-    await this.gameInstanceClientService.requestGameSearchForMatchmaking(this.matchmakingOptions);
+    try {
+      const partyClient = this.injector.get(PartyClientService);
+      await partyClient.refresh();
+      const party = partyClient.state()?.party;
+      this.matchmakingOptions.partyRevision = party?.revision;
+      const gameFoundListener = await this.gameInstanceClientService.getGameFoundListener();
+      this.gameFoundSubscription = gameFoundListener.subscribe(this.onGameFound);
+      const recovered = partyClient.queue();
+      if (recovered.state === "matched") {
+        await this.onGameFound({ userIds: [], gameInstanceId: recovered.gameInstanceId });
+      } else {
+        await this.gameInstanceClientService.requestGameSearchForMatchmaking(this.matchmakingOptions);
+      }
+    } catch {
+      this.searching = false;
+      this.gameFoundSubscription?.unsubscribe();
+      this.searchError.set("Could not start matchmaking. Check your party and map selection.");
+    }
   }
 
   get selectedLevels(): MatchmakingLevel[] {
@@ -134,11 +154,20 @@ export class MatchmakingService implements IMatchmakingService {
   }
 
   private onGameFound = async ($event: ProbableWaffleGameFoundEvent) => {
+    const partyClient = this.injector.get(PartyClientService);
+    if (!partyClient.claimMatch($event.gameInstanceId)) return;
     this.gameFound = true;
     this.searching = false;
     this.gameFoundSubscription?.unsubscribe();
 
-    await this.gameInstanceClientService.joinGameInstanceAsPlayerForMatchmaking($event.gameInstanceId);
+    try {
+      await this.gameInstanceClientService.joinGameInstanceAsPlayerForMatchmaking($event.gameInstanceId);
+    } catch {
+      partyClient.releaseMatch($event.gameInstanceId);
+      this.gameFound = false;
+      this.searchError.set("Could not join your match. Try again.");
+      return;
+    }
 
     this.navigatingText = "Joining game in 3 seconds...";
     this.countdownTimers.push(window.setTimeout(() => (this.navigatingText = "Joining game in 2 seconds..."), 1000));

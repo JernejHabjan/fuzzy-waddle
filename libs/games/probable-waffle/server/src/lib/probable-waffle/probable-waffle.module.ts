@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 import { GameInstanceController } from "./game-instance/game-instance.controller";
+import { LobbyAdmissionController } from "./game-instance/lobby-admission.controller";
+import { LobbyAdmissionService } from "./game-instance/lobby-admission.service";
+import { LobbyReservations } from "./game-instance/lobby-reservations";
 import { GameInstanceService } from "./game-instance/game-instance.service";
 import { GameStateServerService } from "./game-instance/game-state-server.service";
 import { GameCommandValidatorService } from "./game-instance/multiplayer/game-command-validator.service";
@@ -15,6 +18,7 @@ import { RoomServerService } from "./game-room/room-server.service";
 import { ChatModule } from "@fuzzy-waddle/platform-chat/server/chat/chat.module";
 import { GameSessionModule } from "./game-session/game-session.module";
 import { AuthModule } from "@fuzzy-waddle/platform-identity/server/auth/auth.module";
+import { SocialModule } from "@fuzzy-waddle/platform-identity/server/social/social.module";
 import { PlayerDisconnectTrackerService } from "./game-instance/multiplayer/player-disconnect-tracker.service";
 import { PauseStateValidatorService } from "./game-instance/multiplayer/pause-state-validator.service";
 import { PlayerStateValidatorService } from "./game-instance/multiplayer/player-state-validator.service";
@@ -29,11 +33,13 @@ import { PlayerPreferencesService } from "./player-preferences/player-preference
 import { MinimapSignalValidatorService } from "./game-instance/multiplayer/minimap-signal-validator.service";
 
 @Module({
-  imports: [AuthModule, ChatModule, GameSessionModule],
+  imports: [AuthModule, ChatModule, GameSessionModule, SocialModule],
   providers: [
     GameInstanceGateway,
     RoomGateway,
     GameInstanceHolderService,
+    LobbyReservations,
+    LobbyAdmissionService,
     GameInstanceService,
     GameStateServerService,
     GameCommandValidatorService,
@@ -54,6 +60,7 @@ import { MinimapSignalValidatorService } from "./game-instance/multiplayer/minim
   exports: [GameInstanceService],
   controllers: [
     GameInstanceController,
+    LobbyAdmissionController,
     RoomController,
     MatchmakingController,
     GameSaveController,

@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@a
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { FriendshipDirection, type PublicSocialProfile } from "@fuzzy-waddle/platform-identity";
 import { FriendsService } from "./friends.service";
+import { PartyControlsComponent } from "@fuzzy-waddle/probable-waffle-interface";
 import type { FriendCommand } from "./friends.service.interface";
 
 @Component({
   selector: "fuzzy-waddle-friends-panel",
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PartyControlsComponent],
   templateUrl: "./friends-panel.component.html",
   styleUrl: "./friends-panel.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -24,6 +25,11 @@ export class FriendsPanelComponent {
   protected readonly status = signal("");
   protected readonly direction = FriendshipDirection;
   protected readonly relationships = computed(() => this.friends.snapshot()?.relationships ?? []);
+  protected readonly accepted = computed(() =>
+    this.relationships()
+      .filter(({ direction }) => direction === FriendshipDirection.Friend)
+      .map(({ user }) => user)
+  );
   protected readonly inboundCount = computed(
     () => this.relationships().filter((relationship) => relationship.direction === FriendshipDirection.Inbound).length
   );

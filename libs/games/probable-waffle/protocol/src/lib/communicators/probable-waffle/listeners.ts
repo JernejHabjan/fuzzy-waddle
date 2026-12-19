@@ -130,8 +130,16 @@ export class ProbableWaffleListeners {
           gameInstance.addPlayer(player);
           break;
         case "joinedFromNetwork":
-          const firstNetworkOpenPlayer = GameSetupHelpers.getFirstNetworkOpenPlayer(gameInstance.players);
-          if (!firstNetworkOpenPlayer) throw new Error("No network open player found");
+          const firstNetworkOpenPlayer =
+            payload.data.playerNumber === undefined
+              ? GameSetupHelpers.getFirstNetworkOpenPlayer(gameInstance.players)
+              : gameInstance.getPlayerByNumber(payload.data.playerNumber);
+          if (
+            !firstNetworkOpenPlayer ||
+            firstNetworkOpenPlayer.playerController.data.playerDefinition?.playerType !==
+              ProbableWafflePlayerType.NetworkOpen
+          )
+            throw new Error("No network open player found");
           controllerData = payload.data.playerControllerData as ProbableWafflePlayerControllerData;
           firstNetworkOpenPlayer.playerController.data.userId = controllerData.userId;
           firstNetworkOpenPlayer.playerController.data.playerDefinition!.playerType = ProbableWafflePlayerType.Human;

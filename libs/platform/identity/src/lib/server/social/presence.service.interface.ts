@@ -9,5 +9,6 @@ export interface PresenceServiceInterface {
   deregisterConnection(socketId: string): void;
   getState(userId: SocialUserId): PresenceState;
   onlineUserIds(): Iterable<SocialUserId>;
+  setActivity(userId: SocialUserId, state: Exclude<PresenceState, "online" | "offline"> | null): void;
   advanceRevision(): number;
 }

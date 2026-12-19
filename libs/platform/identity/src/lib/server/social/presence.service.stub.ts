@@ -9,5 +9,6 @@ export const presenceServiceStub = {
   deregisterConnection: () => undefined,
   getState: () => PresenceState.Offline,
   onlineUserIds: () => [],
+  setActivity: () => undefined,
   advanceRevision: () => 0
 } satisfies PresenceServiceInterface;

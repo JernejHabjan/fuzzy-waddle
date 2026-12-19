@@ -543,6 +543,8 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     const body: RequestGameSearchForMatchMakingDto = {
       mapPoolIds: matchmakingOptions.levels.filter((l) => l.checked).map((l) => l.id),
       factionType: matchmakingOptions.factionType,
+      playerCount: matchmakingOptions.nrOfPlayers,
+      partyRevision: matchmakingOptions.partyRevision,
       teamConfiguration: matchmakingOptions.teamConfiguration
     };
     await firstValueFrom(this.httpClient.post<void>(url, body));
