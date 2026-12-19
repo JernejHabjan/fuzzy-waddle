@@ -1,30 +1,34 @@
 import type { SocialUserId } from "./social-identifiers";
+import type { SocialSnapshot } from "./friendship";
 
 export const PresenceState = {
   Online: "online",
-  Offline: "offline"
+  Offline: "offline",
+  InLobby: "in_lobby",
+  Queued: "queued",
+  InGame: "in_game"
 } as const;
 
-/** Server-derived activity state; clients cannot set this directly. */
+/** Server-derived connectivity or coarse activity. No location is disclosed. */
 export type PresenceState = (typeof PresenceState)[keyof typeof PresenceState];
 
-/** Broadcast to a user's own room on connect/reconnect so presence converges from one snapshot. */
-export interface PresenceSnapshot {
-  /** Presence of every accepted friend, keyed by that friend's user id. */
-  friends: Readonly<Record<SocialUserId, PresenceState>>;
+export interface PresenceSnapshot extends SocialSnapshot {
+  /** Monotonic within the server process. A reconnect always requests a fresh snapshot. */
+  revision: number;
+  friends: Partial<Record<SocialUserId, PresenceState>>;
 }
 
-/** Broadcast to every friend room whenever one user's derived presence changes. */
 export interface PresenceChangedEvent {
   userId: SocialUserId;
   state: PresenceState;
+  revision: number;
 }
 
 export const GatewayPresenceEvent = {
-  /** Emitted once to the connecting client right after authentication. */
+  RequestSnapshot: "presence:get-snapshot",
   PresenceSnapshot: "presence-snapshot",
-  /** Emitted to friend rooms whenever a user's presence transitions. */
-  PresenceChanged: "presence-changed"
+  PresenceChanged: "presence-changed",
+  SocialChanged: "social-changed"
 } as const;
 
 export type GatewayPresenceEvent = (typeof GatewayPresenceEvent)[keyof typeof GatewayPresenceEvent];

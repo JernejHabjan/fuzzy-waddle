@@ -1,61 +1,76 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, type OnModuleDestroy } from "@nestjs/common";
+import { Subject } from "rxjs";
+import { PresenceState, type PresenceChangedEvent } from "../../social/presence";
 import type { SocialUserId } from "../../social/social-identifiers";
-import { PresenceState } from "../../social/presence";
+import type { PresenceServiceInterface } from "./presence.service.interface";
 
-/** Reconnect grace window: a dropped socket does not flip a user offline until this elapses. */
 export const PRESENCE_RECONNECT_GRACE_MS = 15_000;
 
 interface ConnectionEntry {
-  socketCount: number;
-  graceTimer: ReturnType<typeof setTimeout> | null;
+  readonly socketIds: Set<string>;
+  graceTimer?: ReturnType<typeof setTimeout>;
 }
 
-/**
- * Tracks authenticated socket connection counts per user in memory and derives online/offline
- * presence from them. Multiple tabs/devices share one counter so closing one tab never produces a
- * false offline transition, and a short reconnect grace window absorbs brief network drops.
- */
+/** Counts each authenticated socket once and absorbs short gaps between connections. */
 @Injectable()
-export class PresenceService {
+export class PresenceService implements PresenceServiceInterface, OnModuleDestroy {
   private readonly connections = new Map<SocialUserId, ConnectionEntry>();
+  private readonly socketOwners = new Map<string, SocialUserId>();
+  private readonly transitions = new Subject<PresenceChangedEvent>();
+  private sequence = 0;
+  readonly changes = this.transitions.asObservable();
 
-  /** Registers one more authenticated socket for the user. Returns true if this is an online transition. */
-  registerConnection(userId: SocialUserId): boolean {
-    const entry = this.connections.get(userId) ?? { socketCount: 0, graceTimer: null };
-    const wasOnline = entry.socketCount > 0 || entry.graceTimer !== null;
-    if (entry.graceTimer) {
-      clearTimeout(entry.graceTimer);
-      entry.graceTimer = null;
-    }
-    entry.socketCount += 1;
-    this.connections.set(userId, entry);
-    return !wasOnline;
+  get revision(): number {
+    return this.sequence;
   }
 
-  /**
-   * Releases one authenticated socket for the user. When the last socket disconnects, presence
-   * stays "online" until the reconnect grace window elapses without a new connection, at which
-   * point `onOffline` is invoked.
-   */
-  deregisterConnection(userId: SocialUserId, onOffline: (userId: SocialUserId) => void): void {
+  onlineUserIds(): Iterable<SocialUserId> {
+    return this.connections.keys();
+  }
+
+  advanceRevision(): number {
+    return ++this.sequence;
+  }
+
+  registerConnection(socketId: string, userId: SocialUserId): void {
+    if (this.socketOwners.has(socketId)) return;
+    this.socketOwners.set(socketId, userId);
+    const existing = this.connections.get(userId);
+    const entry: ConnectionEntry = existing ?? { socketIds: new Set<string>() };
+    clearTimeout(entry.graceTimer);
+    entry.graceTimer = undefined;
+    entry.socketIds.add(socketId);
+    this.connections.set(userId, entry);
+    if (!existing) this.publish(userId, PresenceState.Online);
+  }
+
+  deregisterConnection(socketId: string): void {
+    const userId = this.socketOwners.get(socketId);
+    if (!userId) return;
+    this.socketOwners.delete(socketId);
     const entry = this.connections.get(userId);
     if (!entry) return;
-    entry.socketCount = Math.max(0, entry.socketCount - 1);
-    if (entry.socketCount > 0) return;
+    entry.socketIds.delete(socketId);
+    if (entry.socketIds.size > 0) return;
 
     entry.graceTimer = setTimeout(() => {
-      const current = this.connections.get(userId);
-      if (!current || current.socketCount > 0) return;
       this.connections.delete(userId);
-      onOffline(userId);
+      this.publish(userId, PresenceState.Offline);
     }, PRESENCE_RECONNECT_GRACE_MS);
   }
 
   getState(userId: SocialUserId): PresenceState {
-    const entry = this.connections.get(userId);
-    if (!entry) return PresenceState.Offline;
-    // A pending grace timer means the last socket dropped but the reconnect window hasn't
-    // elapsed yet, so the user is still reported online.
-    return entry.socketCount > 0 || entry.graceTimer ? PresenceState.Online : PresenceState.Offline;
+    return this.connections.has(userId) ? PresenceState.Online : PresenceState.Offline;
+  }
+
+  onModuleDestroy(): void {
+    for (const entry of this.connections.values()) clearTimeout(entry.graceTimer);
+    this.connections.clear();
+    this.socketOwners.clear();
+    this.transitions.complete();
+  }
+
+  private publish(userId: SocialUserId, state: PresenceState): void {
+    this.transitions.next({ userId, state, revision: this.advanceRevision() });
   }
 }
