@@ -64,7 +64,10 @@ export enum SharedActorActionsSfx {
   BANSHEE_TELEPORT = "banshee-teleport",
   WENDIGO_BRANCHES = "wendigo-branches",
   WENDIGO_STOMP = "wendigo-stomp",
-  DIG_TUNNEL = "dig-tunnel"
+  DIG_TUNNEL = "dig-tunnel",
+  // TODO(#951) Replace synthesized placeholder Alchemist vase SFX
+  VASE_THROW = "vase-throw",
+  VASE_BREAK = "vase-break"
 }
 
 export const SharedActorActionsSfxArrowShootSounds: SoundDefinition[] = [
@@ -241,4 +244,13 @@ export const SharedActorActionsSfxWendigoStompSounds: SoundDefinition[] = [
 
 export const SharedActorActionsSfxDigTunnelSounds: SoundDefinition[] = [
   { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.DIG_TUNNEL }
+];
+
+// TODO(#951) Replace synthesized placeholder Alchemist vase SFX
+export const SharedActorActionsSfxVaseThrowSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.VASE_THROW }
+];
+
+export const SharedActorActionsSfxVaseBreakSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.VASE_BREAK }
 ];

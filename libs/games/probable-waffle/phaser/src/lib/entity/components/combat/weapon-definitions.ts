@@ -20,7 +20,9 @@ import {
   SharedActorActionsSfxSlingshotHitSounds,
   SharedActorActionsSfxSpearStabHitSounds,
   SharedActorActionsSfxStaffHitSounds,
-  SharedActorActionsSfxSurstrommingSplatSounds
+  SharedActorActionsSfxSurstrommingSplatSounds,
+  SharedActorActionsSfxVaseBreakSounds,
+  SharedActorActionsSfxVaseThrowSounds
 } from "../../../sfx/shared-actor-actions-sfx";
 import {
   SkaduweeOwlSfxFurballFireSounds,
@@ -923,7 +925,8 @@ export const weaponDefinitions = {
         pointingOrientation: 0
       },
       impactAnimation: {
-        anims: [EffectsAnims.ANIM_IMPACT_DEBRIS]
+        // TODO(#951) Replace AI-generated placeholder vase break effect sprites
+        anims: EffectsAnims.vaseBreakAnimations
       }
     },
     damage: 9,
@@ -935,8 +938,9 @@ export const weaponDefinitions = {
     animationType: AnimationType.Shoot,
     sounds: {
       preparing: null,
-      fire: null, // todo
-      hit: null // todo
+      // TODO(#951) Replace synthesized placeholder Alchemist vase SFX
+      fire: SharedActorActionsSfxVaseThrowSounds,
+      hit: SharedActorActionsSfxVaseBreakSounds
     },
     delays: {
       fire: 200,

@@ -2177,6 +2177,51 @@
       "frameRate": 8,
       "skipMissedFrames": true,
       "randomFrame": false
+    },
+    {
+      "key": "vase-break",
+      "type": "frame",
+      "frames": [
+        {
+          "key": "factions",
+          "frame": "effects/vase-break/vase-break1.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "factions",
+          "frame": "effects/vase-break/vase-break2.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "factions",
+          "frame": "effects/vase-break/vase-break3.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "factions",
+          "frame": "effects/vase-break/vase-break4.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "factions",
+          "frame": "effects/vase-break/vase-break5.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "factions",
+          "frame": "effects/vase-break/vase-break6.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 12,
+      "skipMissedFrames": true,
+      "randomFrame": false
     }
   ],
   "globalTimeScale": 1,
