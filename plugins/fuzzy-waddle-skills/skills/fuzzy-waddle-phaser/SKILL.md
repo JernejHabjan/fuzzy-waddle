@@ -28,7 +28,7 @@ For a manual Probable Waffle multiplayer check without Supabase or other players
 
 ## Editor and validation boundaries
 
-Inspect adjacent `.scene` files and generated sections before editing GUI or prefabs. Preserve authored and generated ownership. Use `pnpm phaser-editor:check` when editor wiring is affected and verification is authorized.
+Inspect adjacent `.scene` files and generated sections before editing GUI or prefabs. Preserve authored and generated ownership. Use `pnpm phaser-editor:check` when editor wiring is affected.
 
 For source sprites, atlas projects or Tiled sheets, follow the [sprite atlas workflow](../../../../docs/sprite-atlases.md). Rebuild with `pnpm assets:generate` from the workspace root.
 

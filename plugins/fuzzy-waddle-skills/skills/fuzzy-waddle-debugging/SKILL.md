@@ -10,7 +10,7 @@ description: Diagnose Fuzzy Waddle regressions, AI loops, lifecycle faults and m
 3. Check the first disagreement, not only the final symptom. Distinguish stale observation, rejected application, unresolved acknowledgment, genuine no-progress and slow-but-valid work.
 4. Name the responsible invariant and its single authority. A mechanical repair must not silently change intentional balance, UX, persistence, security or multiplayer authority; ask for material unresolved decisions.
 5. When a fix is authorized, add the narrow failing-before/passing-after regression and repair that owner. Reuse validators/indexes/recovery paths; do not scatter client/server guards or stack disproven workarounds.
-6. Inspect complete errors and establish a baseline before classifying failures as unrelated. Use repo workflow for authorized checks and closure.
+6. Inspect complete errors and establish a baseline before classifying failures as unrelated. Use repo workflow for checks and closure.
 
 ## High-value probes
 

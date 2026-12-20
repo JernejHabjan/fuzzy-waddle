@@ -1,6 +1,6 @@
 # Focused verification routes
 
-Read only when selecting or running checks. The task/lane supplies authority and required scope; this reference is not blanket approval.
+Read only when selecting or running checks.
 
 ## Discover real targets
 

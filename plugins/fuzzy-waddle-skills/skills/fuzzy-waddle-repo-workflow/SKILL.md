@@ -18,8 +18,8 @@ description: Work in the Fuzzy Waddle repository, including source discovery, ac
 
 1. Read AGENTS.md and current git status. Track every requirement in a numbered internal checklist. Inspect affected owners, contracts, callers, registrations, configuration, docs and tests.
 2. Implement the authorized scope and preserve unrelated changes. Diagnostic or review requests authorize inspection. Update misleading comments that are in scope.
-3. Add tests when meaningful. Follow the Angular skill's service and component test rule. For `agent-ready`, run the smallest applicable formatting, lint, type, test, build and repository checks. Otherwise run checks with user authorization. Use focused checks for feedback, then run the applicable broader set once the change is stable. Repeat checks invalidated by later edits.
-4. Review the changed stage as another engineer would. Trace the real call path, edge cases, cleanup, errors, compatibility, bounded work and documentation. Repair task-caused failures and rerun affected authorized checks.
+3. Add tests when meaningful. Follow the Angular skill's service and component test rule. Run the smallest applicable formatting, lint, type, test, build and repository checks. Use focused checks for feedback, then run the applicable broader set once the change is stable. Repeat checks invalidated by later edits.
+4. Review the changed stage as another engineer would. Trace the real call path, edge cases, cleanup, errors, compatibility, bounded work and documentation. Repair task-caused failures and rerun affected checks.
 5. Perform an Omission Audit against every acceptance item, then a separate Final Closure Audit after repairs and checks. Each requirement needs evidence at its actual entry point or an explicit blocker.
 
 ## Files and delivery

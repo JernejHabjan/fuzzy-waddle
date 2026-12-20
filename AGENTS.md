@@ -18,7 +18,7 @@ Start with repo workflow, then load guidance for the affected domain. Load task 
 ## Global rules
 
 - Follow repo workflow for acceptance, review, verification, and task-owned stage commits.
-- Outside `agent-ready`, run verification only with user authorization. Never stage unrelated changes or automatically merge a PR.
+- Never stage unrelated changes or automatically merge a PR.
 - Automatic pushes and draft PRs require the applicable issue delivery lane. Other publication requires user authorization.
 - Create plan Markdown files only when explicitly requested.
 - Keep responses short and use bullets when they make results easier to scan.
