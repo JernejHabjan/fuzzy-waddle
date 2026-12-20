@@ -288,6 +288,15 @@ describe("projectMinimapTileToScreen", () => {
   it("returns null below the hide breakpoint", () => {
     expect(projectMinimapTileToScreen({ x: 5, y: 5 }, { ...baseContext, sceneWidth: 500 })).toBeNull();
   });
+
+  it("insets a corner ping toward the map center for faction frames", () => {
+    const inset = { ...baseContext, minimapContentScale: 0.88 };
+    expect(projectMinimapTileToScreen({ x: 0, y: 0 }, inset)).toEqual({ x: 220, y: 516.4 });
+    expect(projectMinimapTileToScreen({ x: 0, y: 0 }, { ...inset, sceneWidth: 700, sceneHeight: 600 })).toEqual({
+      x: 120,
+      y: 488.2
+    });
+  });
 });
 
 describe("MinimapSignalController", () => {
