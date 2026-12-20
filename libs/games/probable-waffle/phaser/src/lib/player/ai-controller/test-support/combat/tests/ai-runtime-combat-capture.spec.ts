@@ -25,7 +25,7 @@ function fixture(captureCurrentOrder = false) {
   const source = { name: "source", scene } as unknown as Phaser.GameObjects.GameObject;
   const target = { name: "target", scene } as unknown as Phaser.GameObjects.GameObject;
   const attack = {
-    remainingCooldown: 0, getAttack: jest.fn(() => weaponDefinitions.BowTower),
+    remainingCooldown: 0, getAttack: jest.fn(() => weaponDefinitions.TivaraSlingshot),
     useAttack: jest.fn((_target: Phaser.GameObjects.GameObject) => { attack.remainingCooldown = 1000; return "native-return"; })
   };
   jest.mocked(getActorComponent).mockImplementation((actor, component) =>
