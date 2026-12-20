@@ -82,14 +82,25 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
           : playerResult === GameResultStatus.Quit
             ? CampaignMissionOutcome.Abandoned
             : CampaignMissionOutcome.Defeat;
-      await this.campaignProgressService.recordResult(
-        campaignResultCommitRequest(
-          campaignContext,
-          campaignState,
-          outcome,
-          gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Replay
-        )
-      );
+      const isReplay = gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Replay;
+      const isJoiningCoopAlly =
+        !isReplay &&
+        (campaignContext.humanParticipantCount ?? 1) > 1 &&
+        Boolean(this.authService.session?.user?.id) &&
+        gameInstance.gameInstanceMetadata.data.createdBy !== this.authService.session?.user?.id;
+      try {
+        const effectiveContext = isJoiningCoopAlly
+          ? {
+              ...campaignContext,
+              runId: await this.campaignProgressService.startRun(campaignContext.missionId)
+            }
+          : campaignContext;
+        await this.campaignProgressService.recordResult(
+          campaignResultCommitRequest(effectiveContext, campaignState, outcome, isReplay)
+        );
+      } catch (error) {
+        console.error("Failed to commit campaign mission result", error);
+      }
     }
 
     const gameInstanceId = gameInstance.gameInstanceMetadata.data.gameInstanceId!;
@@ -200,6 +211,13 @@ export function campaignResultCommitRequest(
       .map((cinematic) => cinematic.cinematicId)
       .sort(),
     discoveredRewardIds: [...(state?.claimedRewardIds ?? [])].sort(),
+    ...(state?.pendingMapMutations?.length
+      ? {
+          mapGraphMutations: [...state.pendingMapMutations].sort((left, right) =>
+            left.mutationId.localeCompare(right.mutationId)
+          )
+        }
+      : {}),
     difficulty: state?.difficulty.difficulty ?? context.difficulty ?? "normal",
     replayPlayback,
     integrity: state?.rewardIntegrity ?? { eligibleForRewards: true, invalidationReasons: [] }

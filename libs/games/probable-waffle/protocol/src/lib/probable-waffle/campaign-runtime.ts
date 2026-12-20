@@ -1,5 +1,6 @@
 import type {
   CampaignId,
+  CampaignMapMutationRecord,
   CampaignMissionId,
   CampaignMissionProgressionSnapshot,
   CampaignParticipantProgressionSnapshot,
@@ -1045,6 +1046,8 @@ export interface CampaignMissionRuntimeState {
    * contract explicit so callers cannot smuggle a broader shape across this boundary.
    */
   ownedResources: Record<string, CampaignMissionOwnedResourceRuntimeState>;
+  /** Pending campaign map-graph mutations queued by mission actions and committed on victory. */
+  pendingMapMutations?: CampaignMapMutationRecord[];
   /**
    * integrity value carried by {@link CampaignMissionRuntimeState}. Its declared type is the compatibility
    * boundary for producers, validators, and consumers; do not replace it with a broader inferred shape.

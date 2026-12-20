@@ -6,6 +6,7 @@ import {
   type CampaignProgressData,
   type CampaignVictoryCommitRequest
 } from "@fuzzy-waddle/probable-waffle-protocol";
+import { resolveCampaignMapGraph } from "@fuzzy-waddle/probable-waffle-campaign";
 import { AOTA_CAMPAIGN_CATALOG } from "./campaign-catalog";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { CampaignProgressServiceInterface } from "./campaign-progress.service.interface";
@@ -48,6 +49,12 @@ export class CampaignProgressService implements CampaignProgressServiceInterface
   /** Documents the resolve mission progress member and its declared contract at this boundary. */
   private resolveMissionProgress(catalog: CampaignCatalog, progress: CampaignProgressData): CampaignMissionProgress[] {
     const completions = new Map(progress.completedMissions.map((completion) => [completion.missionId, completion]));
+    const completedIds = new Set(completions.keys());
+    const mapGraph = resolveCampaignMapGraph(
+      catalog,
+      completedIds,
+      this.profileService.profileData().profile?.mapGraphState
+    );
     const missions = catalog.chapters.flatMap((chapter) => chapter.missions);
 
     return missions.map((mission) => {
@@ -65,7 +72,7 @@ export class CampaignProgressService implements CampaignProgressServiceInterface
         return { mission, state: "planned" };
       }
 
-      const unlocked = mission.prerequisites.every((prerequisite) => completions.has(prerequisite));
+      const unlocked = mapGraph.isMissionUnlocked(mission.id);
       return { mission, state: unlocked ? "available" : "locked" };
     });
   }

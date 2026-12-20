@@ -247,6 +247,16 @@
                   }
                 </button>
               }
+              @if (supportsCoop()) {
+                <button
+                  type="button"
+                  class="btn btn-outline-primary ms-2"
+                  [disabled]="launchInProgress()"
+                  (click)="hostCoopMission()"
+                >
+                  Host Co-op
+                </button>
+              }
             }
             @case ("completed") {
               @if (continueSaveAvailable()) {
@@ -285,6 +295,16 @@
                   } @else {
                     Replay Mission
                   }
+                </button>
+              }
+              @if (supportsCoop()) {
+                <button
+                  type="button"
+                  class="btn btn-outline-primary ms-2"
+                  [disabled]="launchInProgress()"
+                  (click)="hostCoopMission()"
+                >
+                  Host Co-op
                 </button>
               }
             }

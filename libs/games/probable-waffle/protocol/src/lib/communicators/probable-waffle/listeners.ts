@@ -53,6 +53,9 @@ export class ProbableWaffleListeners {
       case "currentHostUserId":
         gameInstance.gameInstanceMetadata!.data.currentHostUserId = payload.data.currentHostUserId!;
         break;
+      case "campaignContext":
+        gameInstance.gameInstanceMetadata!.data.campaignContext = payload.data.campaignContext;
+        break;
       default:
         throw new Error("Unknown communicator for gameInstanceMetadataDataChange: " + payload.property);
     }

@@ -11,5 +11,6 @@ export const ProbableWaffleGameCommandTypes = {
   CastSpell: "CAST_SPELL",
   Unload: "UNLOAD",
   SetRallyPoint: "SET_RALLY_POINT",
-  Concede: "CONCEDE"
+  Concede: "CONCEDE",
+  CampaignCoopEvent: "CAMPAIGN_COOP_EVENT"
 } as const;

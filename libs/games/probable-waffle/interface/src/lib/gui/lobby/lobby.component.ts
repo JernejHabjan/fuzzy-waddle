@@ -8,10 +8,17 @@ import { LobbyChatComponent } from "./lobby-chat/lobby-chat.component";
 import { MapBrowserComponent } from "./map-browser/map-browser.component";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { ProbableWaffleGameInstanceType, ProbableWaffleMapEnum } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type CampaignDifficulty,
+  type CampaignGameContext,
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleMapEnum
+} from "@fuzzy-waddle/probable-waffle-protocol";
+import { AOTA_CAMPAIGN_CATALOG } from "../campaign/campaign-catalog";
 import { TriggerComponent } from "./trigger/trigger.component";
 
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
 
 @Component({
@@ -38,6 +45,7 @@ export class LobbyComponent implements OnInit {
 
   private router = inject(Router);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
+  private readonly authService = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly toastService = inject(ToastService);
 
@@ -70,6 +78,37 @@ export class LobbyComponent implements OnInit {
     if (this.mapSearchQuery !== null && this.mapSearchQuery !== undefined) {
       // We could add debounce logic here if needed
     }
+  }
+
+  protected readonly campaignDifficulties: readonly CampaignDifficulty[] = ["story", "normal", "hard"];
+
+  protected get campaignContext(): CampaignGameContext | undefined {
+    return this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.campaignContext;
+  }
+
+  protected get isCampaignCoop(): boolean {
+    return Boolean(this.campaignContext && this.isSelfHosted);
+  }
+
+  protected get campaignMissionTitle(): string {
+    const missionId = this.campaignContext?.missionId;
+    if (!missionId) return "Campaign Mission";
+    const mission = AOTA_CAMPAIGN_CATALOG.chapters
+      .flatMap((chapter) => chapter.missions)
+      .find((entry) => entry.id === missionId);
+    return mission?.title ?? missionId;
+  }
+
+  protected get isHost(): boolean {
+    return this.gameInstanceClientService.gameInstance?.isHost(this.authService.userId) ?? false;
+  }
+
+  protected async setCampaignDifficulty(difficulty: CampaignDifficulty): Promise<void> {
+    const context = this.campaignContext;
+    if (!context || !this.isHost) return;
+    await this.gameInstanceClientService.gameInstanceMetadataChanged("campaignContext", {
+      campaignContext: { ...context, difficulty }
+    });
   }
 
   protected get isSelfHosted(): boolean {

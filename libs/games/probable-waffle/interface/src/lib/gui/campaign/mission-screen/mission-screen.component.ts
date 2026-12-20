@@ -19,7 +19,8 @@ import {
 import {
   AOTA_CAMPAIGN_CONTENT_REGISTRY,
   AOTA_CAMPAIGN_PROGRESSION_REGISTRY,
-  resolveCampaignEffectiveProgression
+  resolveCampaignEffectiveProgression,
+  resolveCampaignMapGraph
 } from "@fuzzy-waddle/probable-waffle-campaign";
 
 @Component({
@@ -80,15 +81,18 @@ export class MissionScreenComponent implements OnInit {
     const mission = this.selectedMission();
     return mission ? AOTA_CAMPAIGN_CONTENT_REGISTRY.getDialogue(mission.id).lines : [];
   });
+  protected readonly supportsCoop = computed(() => {
+    const mission = this.selectedMission();
+    return mission ? Boolean(AOTA_CAMPAIGN_CONTENT_REGISTRY.getMission(mission.id).coop) : false;
+  });
   protected readonly developerOverride = computed(() => {
     const mission = this.selectedMission();
     if (!mission || environment.production) return false;
     const completed = new Set(
       this.campaignProfileService.profileData().completedMissions.map((completion) => completion.missionId)
     );
-    return (
-      mission.availability !== "playable" || mission.prerequisites.some((prerequisite) => !completed.has(prerequisite))
-    );
+    const mapGraph = resolveCampaignMapGraph(AOTA_CAMPAIGN_CATALOG, completed, this.profile().mapGraphState);
+    return mission.availability !== "playable" || !mapGraph.isMissionUnlocked(mission.id);
   });
   protected readonly effectiveLoadout = computed(() => {
     const mission = this.selectedMission();
@@ -157,6 +161,21 @@ export class MissionScreenComponent implements OnInit {
 
   protected selectDifficulty(difficulty: CampaignDifficulty): void {
     this.difficulty.set(difficulty);
+  }
+
+  protected async hostCoopMission(): Promise<void> {
+    const mission = this.selectedMission();
+    if (!mission) return;
+    this.launchInProgress.set(true);
+    this.launchError.set(undefined);
+    try {
+      await this.campaignLaunchService.hostCoopMission(mission, this.difficulty());
+    } catch (error) {
+      console.error("Unable to host co-op campaign mission", error);
+      this.launchError.set(error instanceof Error ? error.message : "Unable to host co-op campaign mission.");
+    } finally {
+      this.launchInProgress.set(false);
+    }
   }
 
   protected async toggleLoadout(loadoutId: string): Promise<void> {
