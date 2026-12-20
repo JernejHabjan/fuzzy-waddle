@@ -113,11 +113,11 @@ describe("Monster projectile presentation and weapon wiring (#779)", () => {
   it("references committed mob projectile animations in atlas animation definitions", () => {
     const flowerAnimPath = path.resolve(
       __dirname,
-      "../../../assets/probable-waffle/atlas/mobs_flower_monster_anim.json"
+      "../../../assets/probable-waffle/animations/mobs_flower_monster_anim.json"
     );
     const sandWormAnimPath = path.resolve(
       __dirname,
-      "../../../assets/probable-waffle/atlas/mobs_sand_worm_anim.json"
+      "../../../assets/probable-waffle/animations/mobs_sand_worm_anim.json"
     );
 
     const flowerAnims = JSON.parse(fs.readFileSync(flowerAnimPath, "utf8")) as { anims: Array<{ key: string }> };

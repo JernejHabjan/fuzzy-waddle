@@ -95,7 +95,7 @@ function loadAudioSprites(): Map<string, Set<string>> {
 }
 
 function loadEffectAnimationKeys(): Set<string> {
-  const animPath = path.join(phaserSrcRoot, "assets/probable-waffle/atlas/anims/effects.json");
+  const animPath = path.join(phaserSrcRoot, "assets/probable-waffle/animations/effects.json");
   const parsed = JSON.parse(fs.readFileSync(animPath, "utf8")) as { anims?: Array<{ key?: string }> };
   return new Set((parsed.anims ?? []).map((anim) => anim.key).filter((key): key is string => Boolean(key)));
 }

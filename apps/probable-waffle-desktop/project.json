@@ -8,7 +8,8 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "dependsOn": ["assets-check"],
+      "inputs": ["production", "^production", "buildPackageManager", "spriteAtlasSources"],
+      "dependsOn": ["sprite-atlases:generate", "assets-check"],
       "outputs": ["{workspaceRoot}/dist/apps/probable-waffle-desktop"],
       "defaultConfiguration": "production",
       "options": {
@@ -105,7 +106,7 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
-      "dependsOn": ["assets-check"],
+      "dependsOn": ["sprite-atlases:generate", "assets-check"],
       "defaultConfiguration": "development",
       "continuous": true,
       "options": {
