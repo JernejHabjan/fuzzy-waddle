@@ -1,25 +1,13 @@
 # Focused verification routes
 
-Read only when selecting or running checks. The task/lane supplies authority and required scope; this reference is not blanket approval.
-
-## Verification cadence
-
-- Do not stop after every small edit to rerun full tests, lint, type checking, and builds. Batch coherent repairs, use the smallest focused check when it can change the next implementation decision, then run the required broader set at a stable delivery boundary.
-- Repeat a passed broad check only when later changes affect what it proved, a failure needs confirmation, or the task explicitly requires repeated evidence. Do not rerun it merely for reassurance.
-- When testing, validation, calibration, or regression reproduction is the task itself, the necessary repeated focused/runtime runs are primary work rather than avoidable verification overhead.
+Read only when selecting or running checks.
 
 ## Discover real targets
 
-Read package.json (Node/pnpm/Phaser versions), the owning project.json and Jest/TypeScript config before invoking a target. Use existing dependencies; do not replace lockfiles or install unrelated tools. Current explicit targets:
-
-| Project                  | Definition                                       | Available relevant targets  |
-| ------------------------ | ------------------------------------------------ | --------------------------- |
-| probable-waffle-phaser   | libs/games/probable-waffle/phaser/project.json   | lint, test                  |
-| probable-waffle-server   | libs/games/probable-waffle/server/project.json   | lint, test                  |
-| probable-waffle-gameplay | libs/games/probable-waffle/gameplay/project.json | lint, test |
-| probable-waffle-protocol | libs/games/probable-waffle/protocol/project.json | lint, test                  |
-
-This snapshot is not an excuse to omit needed tests. Discover other project targets locally; do not assume every library has test/build.
+Use `pnpm exec nx show project <project> --json` to see the resolved targets. The ESLint and Jest plugins in
+[`nx.json`](../../../../../nx.json) infer targets for the Probable Waffle projects, so `project.json`
+alone can omit runnable targets. Read the owning Jest or TypeScript config to select focused checks,
+and consult `package.json` for toolchain versions and workspace scripts.
 
 - Focus a supported Jest target with pnpm exec nx test followed by the owning project and its supported test filter. Verify the filter selected the intended spec and a nonzero test count.
 - This checkout uses flat ESLint configuration with shared root/library settings and project-scoped Nx lint. Use the owning target so project boundaries, extensions and local rules are included. A root-config ESLint pass over selected paths does not prove that a stricter project target passes. Unrelated standalone `.mjs` tools may still need explicitly scoped checks. Do not migrate repository lint configuration for an unrelated task.

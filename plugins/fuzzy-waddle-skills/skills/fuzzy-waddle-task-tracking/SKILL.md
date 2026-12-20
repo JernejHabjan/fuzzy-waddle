@@ -1,11 +1,11 @@
 ---
 name: fuzzy-waddle-task-tracking
-description: Write or maintain requested Fuzzy Waddle plans and cold-start progress records, with explicit decisions, stage ownership and evidence. Not needed for a small edit without planning work.
+description: Write or maintain requested Fuzzy Waddle plans and progress records, resume a staged roadmap, or close and hand off an explicitly authorized stage.
 ---
 
 # Plans and cold starts
 
-- Classify the work: agent-ready, decision-pr, research, manual-playtest or deferred. Research separates evidence/licensing, recommendations and unimplemented follow-up; a schema or brief is not shipped behavior.
+- For a requested stage close, review, commit, push or handoff, read [stage delivery](./references/stage-delivery.md). Use its requirement-to-evidence closure record.
 - Inspect owning code before fixing architecture. State findings and the planning approach before a comprehensive plan, unless the user already directed it. Ask only material unanswered product/scope questions; offer a recommended default and deferral impact.
 - Use one short document for a localized task. Split a cross-system plan only where ownership or resumability benefits; link shared decisions instead of copying them into every packet.
 - Put requested durable plans beside feature docs, otherwise docs/ai/ with the issue number (000 if absent). Temporary execution plans belong in tmp/ai-plans/. Track them only when requested.
@@ -13,10 +13,7 @@ description: Write or maintain requested Fuzzy Waddle plans and cold-start progr
 - Choose verification for the change and the user's instructions. A new menu-to-lobby Playwright spec or a particular browser command is not required by default; do not make either a handoff prerequisite unless explicitly requested or independently necessary.
 - Record the latest explicit user policy in one authoritative runbook. When it changes, reconcile kickoff prompts, stage endings, progress and overviews; an isolated “supersedes” note is insufficient.
 - Define execution granularity separately from verification timing: one stage versus continuous work, focused versus final checks, and publication authority. Do not impose one task's schedule on unrelated issues.
-- Treat stage and phase labels as execution-only vocabulary. Do not carry them into production filenames, symbols, persisted identifiers or durable product-doc titles; use stable responsibilities and record historical sequencing only in the task handoff/Git history.
-- Follow-up plans use issue identity plus stable responsibility names. Keep them in a dedicated issue-plan directory, link them from the GitHub issue, and give a cold agent exact source anchors, dependencies, acceptance evidence, commands, and a stop condition without duplicating the plan into the product architecture docs.
-- When requested, record recommended model/effort per stage and actual model/effort in progress. Recommendations are not automatic model switching or task creation.
-- For a stop/review/commit/push stage boundary, read [stage delivery](../fuzzy-waddle-stage-delivery/SKILL.md). Use its requirement-to-evidence closure record rather than another unchecked checklist.
+- Follow-up plans use issue identity and stable responsibility names. Give the next agent exact source anchors, dependencies, acceptance evidence, commands and a stop condition. Link the plan from its issue when authorized.
 
 ## Long roadmap controller
 
@@ -24,10 +21,8 @@ description: Write or maintain requested Fuzzy Waddle plans and cold-start progr
 - Before repeated expensive implementation/testing, define a tooling prerequisite when deterministic context, execution, triage, or report scripts will materially reduce later work. Finish and prove that gate before dependent work unless the user changes the order or it is genuinely blocked.
 - Put repository-wide environment, context, project selection, verification, triage, caching, and output-budget behavior in generic tools with small domain adapters. Do not duplicate the generic core inside the feature that first needed it.
 - Prefer generated bounded context and manifest-derived test selection over another hand-maintained index. Keep mutable counts, scenario registration, and status in one authority.
-- Detect file-size, method-size, line-length, and ownership blockers before behavior changes. Route necessary behavior-neutral restructuring through a separate bounded lower-cost pass and commit; do not hide violations by refreshing a baseline.
-- Keep exact model choices and verification timing in the task's authoritative runbook. Recommend stronger reasoning for unresolved design, authority or causal investigation, and economical implementation only after setup, contracts and acceptance are concrete; do not silently downgrade uncertain work.
-- Group dependency-compatible work into coherent family/owner batches, not one model switch per file or scenario. When the user requests model-switch pauses, name the next boundary before work and stop there; continuous execution does not override an explicit pause. Do not promise cache reuse across models or chats.
-- At session start and each agreed stop, report a compact grid with current batch/issue, state, authored versus validated evidence or blocker, dependency and next boundary. Recommend the next model/effort with one brief reason; recommendations do not change the active model.
+- Detect structural or ownership blockers before behavior changes and isolate the restructuring that clears them. Preserve the existing lint baseline for unrelated code.
+- Batch work by dependency and owner. Keep verification timing and any requested model choices in the runbook. At agreed pauses, record the current batch, state, evidence or blocker, dependency, and next boundary.
 
 ## Resume record
 
@@ -39,8 +34,6 @@ changed files/symbols, unresolved decisions, unrun checks and next-batch accepta
 copying large logs or chat history. Reuse that record across compaction and cold starts.
 
 Use explicit states such as not_started, in_progress, stage_checked, validated and blocked. The plan defines their meaning; “code authored” never silently becomes “tests passed.” Invalidate affected evidence when shared inputs/contracts change. A cold agent must be able to resume from files and git without earlier conversation history.
-
-Keep transferable implementation learnings in owning docs/contracts as they are proven. Update reusable skills only for demonstrated general lessons; do not encode speculative AI tuning as a global rule.
 
 ## Retire execution artifacts
 

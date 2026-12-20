@@ -1,7 +1,7 @@
 {
   "name": "fuzzy-waddle-skills",
-  "version": "1.0.0",
-  "description": "Repo-local Codex skills for Fuzzy Waddle workflow, Phaser RTS and skirmish-AI development, Angular, NestJS, task tracking, commits, and PR notes.",
+  "version": "2.0.0",
+  "description": "Repo-local Codex skills for Fuzzy Waddle workflow, issue delivery, planning, debugging, Phaser, skirmish AI, Angular, and NestJS.",
   "author": {
     "name": "Fuzzy Waddle"
   },
@@ -11,7 +11,7 @@
   "interface": {
     "displayName": "Fuzzy Waddle Skills",
     "shortDescription": "Repo-local engineering skills for Fuzzy Waddle",
-    "longDescription": "Workflow, Phaser RTS, skirmish-AI validation, Angular, NestJS, task tracking, commit, and PR-note skills packaged with the repository.",
+    "longDescription": "Repository workflow and delivery guidance plus development skills for Phaser, skirmish AI, Angular, and NestJS.",
     "developerName": "Fuzzy Waddle",
     "category": "Engineering",
     "capabilities": ["Read"],
