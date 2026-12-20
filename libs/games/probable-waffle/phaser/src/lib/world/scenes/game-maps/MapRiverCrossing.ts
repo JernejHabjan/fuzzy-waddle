@@ -192,6 +192,96 @@ import Drawbridge from "../../../prefabs/buildings/tivara/drawbridge/Drawbridge"
 import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 import ThinIcePiranhasTrap from "../../../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
 import TunnelingBadger from "../../../prefabs/characters/shared/TunnelingBadger/TunnelingBadger";
+import TreeBird from "../../../prefabs/animals/tree-bird/TreeBird";
+import Orc1 from "../../../prefabs/characters/mobs/orc1/Orc1";
+import Orc2 from "../../../prefabs/characters/mobs/orc2/Orc2";
+import Orc3 from "../../../prefabs/characters/mobs/orc3/Orc3";
+import Plant1 from "../../../prefabs/characters/mobs/plant1/Plant1";
+import Plant2 from "../../../prefabs/characters/mobs/plant2/Plant2";
+import Plant3 from "../../../prefabs/characters/mobs/plant3/Plant3";
+import Vampires1 from "../../../prefabs/characters/mobs/vampires1/Vampires1";
+import Vampires2 from "../../../prefabs/characters/mobs/vampires2/Vampires2";
+import Vampires3 from "../../../prefabs/characters/mobs/vampires3/Vampires3";
+import UndeadLandTree1 from "../../../prefabs/outside/environment/undead_land/UndeadLandTree1";
+import BushUpwardsLarge from "../../../prefabs/outside/foliage/bushes/BushUpwardsLarge";
+import GoblinHut from "../../../prefabs/outside/environment/goblin/GoblinHut";
+import GoblinHut1 from "../../../prefabs/outside/environment/goblin/GoblinHut1";
+import GoblinMeatCooking from "../../../prefabs/outside/environment/goblin/GoblinMeatCooking";
+import GoblinPotBoiling from "../../../prefabs/outside/environment/goblin/GoblinPotBoiling";
+import GoblinPotBoilingPoison from "../../../prefabs/outside/environment/goblin/GoblinPotBoilingPoison";
+import GoblinPotCooking from "../../../prefabs/outside/environment/goblin/GoblinPotCooking";
+import GoblinPotEmpty from "../../../prefabs/outside/environment/goblin/GoblinPotEmpty";
+import GoblinRocksPile from "../../../prefabs/outside/environment/goblin/GoblinRocksPile";
+import GoblinStairs from "../../../prefabs/outside/environment/goblin/GoblinStairs";
+import GoblinTent from "../../../prefabs/outside/environment/goblin/GoblinTent";
+import GoblinTree from "../../../prefabs/outside/environment/goblin/GoblinTree";
+import GoblinTreeTrunk from "../../../prefabs/outside/environment/goblin/GoblinTreeTrunk";
+import GoblinWoodenHangboard from "../../../prefabs/outside/environment/goblin/GoblinWoodenHangboard";
+import HumidBonefire from "../../../prefabs/outside/environment/humid/HumidBonefire";
+import HumidCentipede from "../../../prefabs/outside/environment/humid/HumidCentipede";
+import HumidCocoonWeb from "../../../prefabs/outside/environment/humid/HumidCocoonWeb";
+import HumidDemonScull from "../../../prefabs/outside/environment/humid/HumidDemonScull";
+import HumidDinosaurSkeletonFull from "../../../prefabs/outside/environment/humid/HumidDinosaurSkeletonFull";
+import HumidDinosaurSkeletonHead from "../../../prefabs/outside/environment/humid/HumidDinosaurSkeletonHead";
+import HumidDinosaurSkeletonPart1 from "../../../prefabs/outside/environment/humid/HumidDinosaurSkeletonPart1";
+import HumidDinosaurSkeletonPart2 from "../../../prefabs/outside/environment/humid/HumidDinosaurSkeletonPart2";
+import HumidHumanSkeleton from "../../../prefabs/outside/environment/humid/HumidHumanSkeleton";
+import RockyDragonBonesBody from "../../../prefabs/outside/environment/rocky/RockyDragonBonesBody";
+import RockyDragonBonesFull from "../../../prefabs/outside/environment/rocky/RockyDragonBonesFull";
+import RockyDragonBonesTail from "../../../prefabs/outside/environment/rocky/RockyDragonBonesTail";
+import RockyDragonBonesWing1 from "../../../prefabs/outside/environment/rocky/RockyDragonBonesWing1";
+import RockyDragonBonesWing2 from "../../../prefabs/outside/environment/rocky/RockyDragonBonesWing2";
+import RockyLianaBridges from "../../../prefabs/outside/environment/rocky/RockyLianaBridges";
+import RockyLianaBridges1 from "../../../prefabs/outside/environment/rocky/RockyLianaBridges1";
+import RockyLianaBridges2 from "../../../prefabs/outside/environment/rocky/RockyLianaBridges2";
+import RockyLianaBridges3 from "../../../prefabs/outside/environment/rocky/RockyLianaBridges3";
+import RockyLianaBridges4 from "../../../prefabs/outside/environment/rocky/RockyLianaBridges4";
+import RockyLianaBridges5 from "../../../prefabs/outside/environment/rocky/RockyLianaBridges5";
+import RockyLianaBridges7 from "../../../prefabs/outside/environment/rocky/RockyLianaBridges7";
+import RockyOvalLeafTree3 from "../../../prefabs/outside/environment/rocky/RockyOvalLeafTree3";
+import RockyYurt2 from "../../../prefabs/outside/environment/rocky/RockyYurt2";
+import ShipwreckShipwreck from "../../../prefabs/outside/environment/shipwreck/ShipwreckShipwreck";
+import UndeadLandPileSculls1 from "../../../prefabs/outside/environment/undead_land/UndeadLandPileSculls1";
+import GoblinJewel from "../../../prefabs/outside/environment/goblin/GoblinJewel";
+import GoblinMushroom from "../../../prefabs/outside/environment/goblin/GoblinMushroom";
+import GoblinPlanks from "../../../prefabs/outside/environment/goblin/GoblinPlanks";
+import GoblinSkull from "../../../prefabs/outside/environment/goblin/GoblinSkull";
+import GoblinSpikes from "../../../prefabs/outside/environment/goblin/GoblinSpikes";
+import GoblinThorns from "../../../prefabs/outside/environment/goblin/GoblinThorns";
+import HumidBeigeRock from "../../../prefabs/outside/environment/humid/HumidBeigeRock";
+import HumidBlueGreenCrystal from "../../../prefabs/outside/environment/humid/HumidBlueGreenCrystal";
+import HumidCavemanStatue from "../../../prefabs/outside/environment/humid/HumidCavemanStatue";
+import HumidDarkTotem from "../../../prefabs/outside/environment/humid/HumidDarkTotem";
+import HumidCrystalBlueGreenVertical from "../../../prefabs/outside/environment/humid/HumidCrystalBlueGreenVertical";
+import HumidWhiteCrystalVertical from "../../../prefabs/outside/environment/humid/HumidWhiteCrystalVertical";
+import HumidMagicCircle from "../../../prefabs/outside/environment/humid/HumidMagicCircle";
+import HumidMushroom from "../../../prefabs/outside/environment/humid/HumidMushroom";
+import RockyBlackMushrooms from "../../../prefabs/outside/environment/rocky/RockyBlackMushrooms";
+import RockyOrangeMushrooms from "../../../prefabs/outside/environment/rocky/RockyOrangeMushrooms";
+import RockyOvalRock from "../../../prefabs/outside/environment/rocky/RockyOvalRock";
+import RockyStonePyramid from "../../../prefabs/outside/environment/rocky/RockyStonePyramid";
+import WaterLily from "../../../prefabs/outside/foliage/river/WaterLily";
+import TallGrass8 from "../../../prefabs/outside/foliage/tall_grass/TallGrass8";
+import TreeTrunkLeft from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunkLeft";
+import TreeTrunkRight from "../../../prefabs/outside/foliage/tree_trunks/TreeTrunkRight";
+import LargeTreeWithLeaves from "../../../prefabs/outside/foliage/trees/large/LargeTreeWithLeaves";
+import RampEarthEmpty from "../../../prefabs/outside/nature/ramp/earth/RampEarthEmpty";
+import RampEarthPlatformBottom from "../../../prefabs/outside/nature/ramp/earth/RampEarthPlatformBottom";
+import RampEarthPlatformLeft from "../../../prefabs/outside/nature/ramp/earth/RampEarthPlatformLeft";
+import RampEarthPlatformRight from "../../../prefabs/outside/nature/ramp/earth/RampEarthPlatformRight";
+import RampEarthPlatformTop from "../../../prefabs/outside/nature/ramp/earth/RampEarthPlatformTop";
+import RampEarthBottomLeft from "../../../prefabs/outside/nature/ramp/earth/RampEarthBottomLeft";
+import RampEarthBottomRight from "../../../prefabs/outside/nature/ramp/earth/RampEarthBottomRight";
+import RampEarthTopLeft from "../../../prefabs/outside/nature/ramp/earth/RampEarthTopLeft";
+import RampEarthTopRight from "../../../prefabs/outside/nature/ramp/earth/RampEarthTopRight";
+import RampEarthSpikeBottom from "../../../prefabs/outside/nature/ramp/earth/RampEarthSpikeBottom";
+import RampEarthSpikeLeft from "../../../prefabs/outside/nature/ramp/earth/RampEarthSpikeLeft";
+import RampEarthSpikeRight from "../../../prefabs/outside/nature/ramp/earth/RampEarthSpikeRight";
+import RampEarthSpikeTop from "../../../prefabs/outside/nature/ramp/earth/RampEarthSpikeTop";
+import NatureGrass from "../../../prefabs/outside/nature/grass/NatureGrass";
+import NatureRock from "../../../prefabs/outside/nature/rocks/NatureRock";
+import RockPilesSnow from "../../../prefabs/outside/nature/rock_piles/RockPilesSnow";
+import StoneWater1 from "../../../prefabs/outside/nature/stone_water/StoneWater1";
 /* START-USER-IMPORTS */
 import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
@@ -2604,6 +2694,366 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // tunnelingBadger_2 (components)
     const tunnelingBadger_2EditorOwner = new EditorOwner(tunnelingBadger_2);
     tunnelingBadger_2EditorOwner.owner_id = "2";
+
+    // showcase_treeBird
+    const showcase_treeBird = new TreeBird(this, -480, 1568);
+    this.add.existing(showcase_treeBird);
+
+    // showcase_orc1
+    const showcase_orc1 = new Orc1(this, -384, 1568);
+    this.add.existing(showcase_orc1);
+
+    // showcase_orc2
+    const showcase_orc2 = new Orc2(this, -288, 1568);
+    this.add.existing(showcase_orc2);
+
+    // showcase_orc3
+    const showcase_orc3 = new Orc3(this, -192, 1568);
+    this.add.existing(showcase_orc3);
+
+    // showcase_plant1
+    const showcase_plant1 = new Plant1(this, -96, 1568);
+    this.add.existing(showcase_plant1);
+
+    // showcase_plant2
+    const showcase_plant2 = new Plant2(this, 0, 1568);
+    this.add.existing(showcase_plant2);
+
+    // showcase_plant3
+    const showcase_plant3 = new Plant3(this, 96, 1568);
+    this.add.existing(showcase_plant3);
+
+    // showcase_vampires1
+    const showcase_vampires1 = new Vampires1(this, 192, 1568);
+    this.add.existing(showcase_vampires1);
+
+    // showcase_vampires2
+    const showcase_vampires2 = new Vampires2(this, 288, 1568);
+    this.add.existing(showcase_vampires2);
+
+    // showcase_vampires3
+    const showcase_vampires3 = new Vampires3(this, 384, 1568);
+    this.add.existing(showcase_vampires3);
+
+    // showcase_undeadLandTree1
+    const showcase_undeadLandTree1 = new UndeadLandTree1(this, -480, 1648);
+    this.add.existing(showcase_undeadLandTree1);
+
+    // showcase_bushUpwardsLarge
+    const showcase_bushUpwardsLarge = new BushUpwardsLarge(this, -384, 1648);
+    this.add.existing(showcase_bushUpwardsLarge);
+
+    // showcase_goblinHut
+    const showcase_goblinHut = new GoblinHut(this, -288, 1648);
+    this.add.existing(showcase_goblinHut);
+
+    // showcase_goblinHut1
+    const showcase_goblinHut1 = new GoblinHut1(this, -192, 1648);
+    this.add.existing(showcase_goblinHut1);
+
+    // showcase_goblinMeatCooking
+    const showcase_goblinMeatCooking = new GoblinMeatCooking(this, -96, 1648);
+    this.add.existing(showcase_goblinMeatCooking);
+
+    // showcase_goblinPotBoiling
+    const showcase_goblinPotBoiling = new GoblinPotBoiling(this, 0, 1648);
+    this.add.existing(showcase_goblinPotBoiling);
+
+    // showcase_goblinPotBoilingPoison
+    const showcase_goblinPotBoilingPoison = new GoblinPotBoilingPoison(this, 96, 1648);
+    this.add.existing(showcase_goblinPotBoilingPoison);
+
+    // showcase_goblinPotCooking
+    const showcase_goblinPotCooking = new GoblinPotCooking(this, 192, 1648);
+    this.add.existing(showcase_goblinPotCooking);
+
+    // showcase_goblinPotEmpty
+    const showcase_goblinPotEmpty = new GoblinPotEmpty(this, 288, 1648);
+    this.add.existing(showcase_goblinPotEmpty);
+
+    // showcase_goblinRocksPile
+    const showcase_goblinRocksPile = new GoblinRocksPile(this, 384, 1648);
+    this.add.existing(showcase_goblinRocksPile);
+
+    // showcase_goblinStairs
+    const showcase_goblinStairs = new GoblinStairs(this, -480, 1728);
+    this.add.existing(showcase_goblinStairs);
+
+    // showcase_goblinTent
+    const showcase_goblinTent = new GoblinTent(this, -384, 1728);
+    this.add.existing(showcase_goblinTent);
+
+    // showcase_goblinTree
+    const showcase_goblinTree = new GoblinTree(this, -288, 1728);
+    this.add.existing(showcase_goblinTree);
+
+    // showcase_goblinTreeTrunk
+    const showcase_goblinTreeTrunk = new GoblinTreeTrunk(this, -192, 1728);
+    this.add.existing(showcase_goblinTreeTrunk);
+
+    // showcase_goblinWoodenHangboard
+    const showcase_goblinWoodenHangboard = new GoblinWoodenHangboard(this, -96, 1728);
+    this.add.existing(showcase_goblinWoodenHangboard);
+
+    // showcase_humidBonefire
+    const showcase_humidBonefire = new HumidBonefire(this, 0, 1728);
+    this.add.existing(showcase_humidBonefire);
+
+    // showcase_humidCentipede
+    const showcase_humidCentipede = new HumidCentipede(this, 96, 1728);
+    this.add.existing(showcase_humidCentipede);
+
+    // showcase_humidCocoonWeb
+    const showcase_humidCocoonWeb = new HumidCocoonWeb(this, 192, 1728);
+    this.add.existing(showcase_humidCocoonWeb);
+
+    // showcase_humidDemonScull
+    const showcase_humidDemonScull = new HumidDemonScull(this, 288, 1728);
+    this.add.existing(showcase_humidDemonScull);
+
+    // showcase_humidDinosaurSkeletonFull
+    const showcase_humidDinosaurSkeletonFull = new HumidDinosaurSkeletonFull(this, 384, 1728);
+    this.add.existing(showcase_humidDinosaurSkeletonFull);
+
+    // showcase_humidDinosaurSkeletonHead
+    const showcase_humidDinosaurSkeletonHead = new HumidDinosaurSkeletonHead(this, -480, 1808);
+    this.add.existing(showcase_humidDinosaurSkeletonHead);
+
+    // showcase_humidDinosaurSkeletonPart1
+    const showcase_humidDinosaurSkeletonPart1 = new HumidDinosaurSkeletonPart1(this, -384, 1808);
+    this.add.existing(showcase_humidDinosaurSkeletonPart1);
+
+    // showcase_humidDinosaurSkeletonPart2
+    const showcase_humidDinosaurSkeletonPart2 = new HumidDinosaurSkeletonPart2(this, -288, 1808);
+    this.add.existing(showcase_humidDinosaurSkeletonPart2);
+
+    // showcase_humidHumanSkeleton
+    const showcase_humidHumanSkeleton = new HumidHumanSkeleton(this, -192, 1808);
+    this.add.existing(showcase_humidHumanSkeleton);
+
+    // showcase_rockyDragonBonesBody
+    const showcase_rockyDragonBonesBody = new RockyDragonBonesBody(this, -96, 1808);
+    this.add.existing(showcase_rockyDragonBonesBody);
+
+    // showcase_rockyDragonBonesFull
+    const showcase_rockyDragonBonesFull = new RockyDragonBonesFull(this, 0, 1808);
+    this.add.existing(showcase_rockyDragonBonesFull);
+
+    // showcase_rockyDragonBonesTail
+    const showcase_rockyDragonBonesTail = new RockyDragonBonesTail(this, 96, 1808);
+    this.add.existing(showcase_rockyDragonBonesTail);
+
+    // showcase_rockyDragonBonesWing1
+    const showcase_rockyDragonBonesWing1 = new RockyDragonBonesWing1(this, 192, 1808);
+    this.add.existing(showcase_rockyDragonBonesWing1);
+
+    // showcase_rockyDragonBonesWing2
+    const showcase_rockyDragonBonesWing2 = new RockyDragonBonesWing2(this, 288, 1808);
+    this.add.existing(showcase_rockyDragonBonesWing2);
+
+    // showcase_rockyLianaBridges
+    const showcase_rockyLianaBridges = new RockyLianaBridges(this, 384, 1808);
+    this.add.existing(showcase_rockyLianaBridges);
+
+    // showcase_rockyLianaBridges1
+    const showcase_rockyLianaBridges1 = new RockyLianaBridges1(this, -480, 1888);
+    this.add.existing(showcase_rockyLianaBridges1);
+
+    // showcase_rockyLianaBridges2
+    const showcase_rockyLianaBridges2 = new RockyLianaBridges2(this, -384, 1888);
+    this.add.existing(showcase_rockyLianaBridges2);
+
+    // showcase_rockyLianaBridges3
+    const showcase_rockyLianaBridges3 = new RockyLianaBridges3(this, -288, 1888);
+    this.add.existing(showcase_rockyLianaBridges3);
+
+    // showcase_rockyLianaBridges4
+    const showcase_rockyLianaBridges4 = new RockyLianaBridges4(this, -192, 1888);
+    this.add.existing(showcase_rockyLianaBridges4);
+
+    // showcase_rockyLianaBridges5
+    const showcase_rockyLianaBridges5 = new RockyLianaBridges5(this, -96, 1888);
+    this.add.existing(showcase_rockyLianaBridges5);
+
+    // showcase_rockyLianaBridges7
+    const showcase_rockyLianaBridges7 = new RockyLianaBridges7(this, 0, 1888);
+    this.add.existing(showcase_rockyLianaBridges7);
+
+    // showcase_rockyOvalLeafTree3
+    const showcase_rockyOvalLeafTree3 = new RockyOvalLeafTree3(this, 96, 1888);
+    this.add.existing(showcase_rockyOvalLeafTree3);
+
+    // showcase_rockyYurt2
+    const showcase_rockyYurt2 = new RockyYurt2(this, 192, 1888);
+    this.add.existing(showcase_rockyYurt2);
+
+    // showcase_shipwreckShipwreck
+    const showcase_shipwreckShipwreck = new ShipwreckShipwreck(this, 288, 1888);
+    this.add.existing(showcase_shipwreckShipwreck);
+
+    // showcase_undeadLandPileSculls1
+    const showcase_undeadLandPileSculls1 = new UndeadLandPileSculls1(this, 384, 1888);
+    this.add.existing(showcase_undeadLandPileSculls1);
+
+    // showcase_goblinJewel
+    const showcase_goblinJewel = new GoblinJewel(this, -480, 1968);
+    this.add.existing(showcase_goblinJewel);
+
+    // showcase_goblinMushroom
+    const showcase_goblinMushroom = new GoblinMushroom(this, -384, 1968);
+    this.add.existing(showcase_goblinMushroom);
+
+    // showcase_goblinPlanks
+    const showcase_goblinPlanks = new GoblinPlanks(this, -288, 1968);
+    this.add.existing(showcase_goblinPlanks);
+
+    // showcase_goblinSkull
+    const showcase_goblinSkull = new GoblinSkull(this, -192, 1968);
+    this.add.existing(showcase_goblinSkull);
+
+    // showcase_goblinSpikes
+    const showcase_goblinSpikes = new GoblinSpikes(this, -96, 1968);
+    this.add.existing(showcase_goblinSpikes);
+
+    // showcase_goblinThorns
+    const showcase_goblinThorns = new GoblinThorns(this, 0, 1968);
+    this.add.existing(showcase_goblinThorns);
+
+    // showcase_humidBeigeRock
+    const showcase_humidBeigeRock = new HumidBeigeRock(this, 96, 1968);
+    this.add.existing(showcase_humidBeigeRock);
+
+    // showcase_humidBlueGreenCrystal
+    const showcase_humidBlueGreenCrystal = new HumidBlueGreenCrystal(this, 192, 1968);
+    this.add.existing(showcase_humidBlueGreenCrystal);
+
+    // showcase_humidCavemanStatue
+    const showcase_humidCavemanStatue = new HumidCavemanStatue(this, 288, 1968);
+    this.add.existing(showcase_humidCavemanStatue);
+
+    // showcase_humidDarkTotem
+    const showcase_humidDarkTotem = new HumidDarkTotem(this, 384, 1968);
+    this.add.existing(showcase_humidDarkTotem);
+
+    // showcase_humidCrystalBlueGreenVertical
+    const showcase_humidCrystalBlueGreenVertical = new HumidCrystalBlueGreenVertical(this, -480, 2048);
+    this.add.existing(showcase_humidCrystalBlueGreenVertical);
+
+    // showcase_humidWhiteCrystalVertical
+    const showcase_humidWhiteCrystalVertical = new HumidWhiteCrystalVertical(this, -384, 2048);
+    this.add.existing(showcase_humidWhiteCrystalVertical);
+
+    // showcase_humidMagicCircle
+    const showcase_humidMagicCircle = new HumidMagicCircle(this, -288, 2048);
+    this.add.existing(showcase_humidMagicCircle);
+
+    // showcase_humidMushroom
+    const showcase_humidMushroom = new HumidMushroom(this, -192, 2048);
+    this.add.existing(showcase_humidMushroom);
+
+    // showcase_rockyBlackMushrooms
+    const showcase_rockyBlackMushrooms = new RockyBlackMushrooms(this, -96, 2048);
+    this.add.existing(showcase_rockyBlackMushrooms);
+
+    // showcase_rockyOrangeMushrooms
+    const showcase_rockyOrangeMushrooms = new RockyOrangeMushrooms(this, 0, 2048);
+    this.add.existing(showcase_rockyOrangeMushrooms);
+
+    // showcase_rockyOvalRock
+    const showcase_rockyOvalRock = new RockyOvalRock(this, 96, 2048);
+    this.add.existing(showcase_rockyOvalRock);
+
+    // showcase_rockyStonePyramid
+    const showcase_rockyStonePyramid = new RockyStonePyramid(this, 192, 2048);
+    this.add.existing(showcase_rockyStonePyramid);
+
+    // showcase_waterLily
+    const showcase_waterLily = new WaterLily(this, 288, 2048);
+    this.add.existing(showcase_waterLily);
+
+    // showcase_tallGrass8
+    const showcase_tallGrass8 = new TallGrass8(this, 384, 2048);
+    this.add.existing(showcase_tallGrass8);
+
+    // showcase_treeTrunkLeft
+    const showcase_treeTrunkLeft = new TreeTrunkLeft(this, -480, 2128);
+    this.add.existing(showcase_treeTrunkLeft);
+
+    // showcase_treeTrunkRight
+    const showcase_treeTrunkRight = new TreeTrunkRight(this, -384, 2128);
+    this.add.existing(showcase_treeTrunkRight);
+
+    // showcase_largeTreeWithLeaves
+    const showcase_largeTreeWithLeaves = new LargeTreeWithLeaves(this, -288, 2128);
+    this.add.existing(showcase_largeTreeWithLeaves);
+
+    // showcase_rampEarthEmpty
+    const showcase_rampEarthEmpty = new RampEarthEmpty(this, -192, 2128);
+    this.add.existing(showcase_rampEarthEmpty);
+
+    // showcase_rampEarthPlatformBottom
+    const showcase_rampEarthPlatformBottom = new RampEarthPlatformBottom(this, -96, 2128);
+    this.add.existing(showcase_rampEarthPlatformBottom);
+
+    // showcase_rampEarthPlatformLeft
+    const showcase_rampEarthPlatformLeft = new RampEarthPlatformLeft(this, 0, 2128);
+    this.add.existing(showcase_rampEarthPlatformLeft);
+
+    // showcase_rampEarthPlatformRight
+    const showcase_rampEarthPlatformRight = new RampEarthPlatformRight(this, 96, 2128);
+    this.add.existing(showcase_rampEarthPlatformRight);
+
+    // showcase_rampEarthPlatformTop
+    const showcase_rampEarthPlatformTop = new RampEarthPlatformTop(this, 192, 2128);
+    this.add.existing(showcase_rampEarthPlatformTop);
+
+    // showcase_rampEarthBottomLeft
+    const showcase_rampEarthBottomLeft = new RampEarthBottomLeft(this, 288, 2128);
+    this.add.existing(showcase_rampEarthBottomLeft);
+
+    // showcase_rampEarthBottomRight
+    const showcase_rampEarthBottomRight = new RampEarthBottomRight(this, 384, 2128);
+    this.add.existing(showcase_rampEarthBottomRight);
+
+    // showcase_rampEarthTopLeft
+    const showcase_rampEarthTopLeft = new RampEarthTopLeft(this, -480, 2208);
+    this.add.existing(showcase_rampEarthTopLeft);
+
+    // showcase_rampEarthTopRight
+    const showcase_rampEarthTopRight = new RampEarthTopRight(this, -384, 2208);
+    this.add.existing(showcase_rampEarthTopRight);
+
+    // showcase_rampEarthSpikeBottom
+    const showcase_rampEarthSpikeBottom = new RampEarthSpikeBottom(this, -288, 2208);
+    this.add.existing(showcase_rampEarthSpikeBottom);
+
+    // showcase_rampEarthSpikeLeft
+    const showcase_rampEarthSpikeLeft = new RampEarthSpikeLeft(this, -192, 2208);
+    this.add.existing(showcase_rampEarthSpikeLeft);
+
+    // showcase_rampEarthSpikeRight
+    const showcase_rampEarthSpikeRight = new RampEarthSpikeRight(this, -96, 2208);
+    this.add.existing(showcase_rampEarthSpikeRight);
+
+    // showcase_rampEarthSpikeTop
+    const showcase_rampEarthSpikeTop = new RampEarthSpikeTop(this, 0, 2208);
+    this.add.existing(showcase_rampEarthSpikeTop);
+
+    // showcase_natureGrass
+    const showcase_natureGrass = new NatureGrass(this, 96, 2208);
+    this.add.existing(showcase_natureGrass);
+
+    // showcase_natureRock
+    const showcase_natureRock = new NatureRock(this, 192, 2208);
+    this.add.existing(showcase_natureRock);
+
+    // showcase_rockPilesSnow
+    const showcase_rockPilesSnow = new RockPilesSnow(this, 288, 2208);
+    this.add.existing(showcase_rockPilesSnow);
+
+    // showcase_stoneWater1
+    const showcase_stoneWater1 = new StoneWater1(this, 384, 2208);
+    this.add.existing(showcase_stoneWater1);
 
     this.tilemap = tilemap;
 

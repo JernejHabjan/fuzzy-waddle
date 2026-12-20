@@ -5136,6 +5136,996 @@
             "EditorOwner.owner_id": "2",
             "x": 960,
             "y": 1016
+        },
+        {
+            "prefabId": "f85960b3-fbc6-4971-adb9-ac3bc4ebea8e",
+            "id": "28ab927f-4959-48b9-ad78-e945e4e6675c",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_treeBird",
+            "x": -480,
+            "y": 1568
+        },
+        {
+            "prefabId": "5029392c-3e06-4724-b7f7-9a301e3a2f61",
+            "id": "fab29440-eb49-4680-9599-6b97277d8879",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_orc1",
+            "x": -384,
+            "y": 1568
+        },
+        {
+            "prefabId": "e505df28-1f32-477f-bf82-0e66ad59c8d1",
+            "id": "0110baaa-e4b3-4648-9454-449c45757aa9",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_orc2",
+            "x": -288,
+            "y": 1568
+        },
+        {
+            "prefabId": "fdd16754-dbb0-4120-b740-a33c1ff41130",
+            "id": "afdc89b9-0c00-4625-8796-5094e517e853",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_orc3",
+            "x": -192,
+            "y": 1568
+        },
+        {
+            "prefabId": "d3a9795e-dbe1-486a-afda-ae82c65ac0bf",
+            "id": "8a9cfca3-7692-4863-801d-32f665f48d3a",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_plant1",
+            "x": -96,
+            "y": 1568
+        },
+        {
+            "prefabId": "5aeb5bba-b0f1-4170-8e18-932f671eec14",
+            "id": "b59aa5d6-7047-4b5d-89dc-27d8131fc649",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_plant2",
+            "x": 0,
+            "y": 1568
+        },
+        {
+            "prefabId": "156e08cf-6bc3-49fe-a6d9-05e6e3f79501",
+            "id": "76579704-56ae-44a6-bbfe-2810c9d6f6eb",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_plant3",
+            "x": 96,
+            "y": 1568
+        },
+        {
+            "prefabId": "dcfe495d-70a9-4a64-a7f5-a73b1324c10e",
+            "id": "d3aa7464-e05e-4229-bc1b-58a246842cd5",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_vampires1",
+            "x": 192,
+            "y": 1568
+        },
+        {
+            "prefabId": "5791b62b-770f-403a-9024-63355d17e0d8",
+            "id": "3ac15664-72e1-4157-9cbe-b8f00accd271",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_vampires2",
+            "x": 288,
+            "y": 1568
+        },
+        {
+            "prefabId": "2b597116-5bf3-48ba-80af-50a85d7141dc",
+            "id": "53beae5c-ad29-43e1-8a49-f53a77893d58",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_vampires3",
+            "x": 384,
+            "y": 1568
+        },
+        {
+            "prefabId": "4b6365d2-4825-4208-875f-884658850ae8",
+            "id": "8323d9f1-daf9-4b55-8a59-c26029232901",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_undeadLandTree1",
+            "x": -480,
+            "y": 1648
+        },
+        {
+            "prefabId": "ec58b20e-e04f-4bd4-8401-856ffe433f27",
+            "id": "c460d18a-e4e5-4d08-a84b-72348bcf85c6",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_bushUpwardsLarge",
+            "x": -384,
+            "y": 1648
+        },
+        {
+            "prefabId": "9e5cf3a3-c7ea-4b82-8a6a-b1c604c782e6",
+            "id": "117c8ca2-650c-4e09-b9be-bea33bb4c001",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinHut",
+            "x": -288,
+            "y": 1648
+        },
+        {
+            "prefabId": "2af912a3-cc87-4af6-a41e-331336364c5f",
+            "id": "1c026639-de40-4337-a024-6906e1a8286f",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinHut1",
+            "x": -192,
+            "y": 1648
+        },
+        {
+            "prefabId": "b6617536-0e1a-459c-9eaa-290824d9a44d",
+            "id": "cc4de5b1-e132-47b5-8a59-a617df86d1a1",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinMeatCooking",
+            "x": -96,
+            "y": 1648
+        },
+        {
+            "prefabId": "45efe12e-b03f-4f3d-82bb-6e0728267df4",
+            "id": "d222ff09-e121-46e9-a161-d75ebf1c66bc",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinPotBoiling",
+            "x": 0,
+            "y": 1648
+        },
+        {
+            "prefabId": "81de11c8-444a-4d77-a46a-6953ecf226f5",
+            "id": "c088b774-df51-455c-8f27-d8eafb98fbd0",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinPotBoilingPoison",
+            "x": 96,
+            "y": 1648
+        },
+        {
+            "prefabId": "7a369feb-dc32-4ca7-9d3c-dd9c26e10596",
+            "id": "b7da631b-c673-41fd-9f98-46828372e4e4",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinPotCooking",
+            "x": 192,
+            "y": 1648
+        },
+        {
+            "prefabId": "52c014b8-f6f6-478b-b0b0-aed9c0db9ce0",
+            "id": "de03a96a-b91f-4048-aec2-dca687a98f31",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinPotEmpty",
+            "x": 288,
+            "y": 1648
+        },
+        {
+            "prefabId": "5bd89917-dc5d-4cdb-b98e-1c4c8c91f36a",
+            "id": "4ddf4097-3ae5-4140-ae93-e291e97e37a7",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinRocksPile",
+            "x": 384,
+            "y": 1648
+        },
+        {
+            "prefabId": "95dad0e6-86f2-4cfe-8025-68f28c4d5da0",
+            "id": "186f77d0-6542-4c41-96a0-f5060f07fe73",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinStairs",
+            "x": -480,
+            "y": 1728
+        },
+        {
+            "prefabId": "1c06409d-2a62-4e33-b90f-2ea91fa0f801",
+            "id": "e18f3b57-4884-4278-883e-f0a062790270",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinTent",
+            "x": -384,
+            "y": 1728
+        },
+        {
+            "prefabId": "b4d50f53-a9ef-472b-b51a-6b39503a7dd3",
+            "id": "c7bd2971-5f2d-4801-a9f4-169a4bf79dd1",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinTree",
+            "x": -288,
+            "y": 1728
+        },
+        {
+            "prefabId": "ba8c86ae-0589-4896-9ee7-0c04d46b5c38",
+            "id": "979aac34-8a18-45bd-a4e2-d82a93648f8b",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinTreeTrunk",
+            "x": -192,
+            "y": 1728
+        },
+        {
+            "prefabId": "fa770fc6-1acb-43a2-9e45-f4e9075db830",
+            "id": "6a798aa3-1ab0-40ea-882c-c7bbcad86f50",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinWoodenHangboard",
+            "x": -96,
+            "y": 1728
+        },
+        {
+            "prefabId": "7a178b51-ecde-446f-b2dc-7255c83cc783",
+            "id": "8871de6e-3702-4635-8ab7-bb4939719566",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidBonefire",
+            "x": 0,
+            "y": 1728
+        },
+        {
+            "prefabId": "5e5cae07-8b39-4842-a742-d38b872fd17f",
+            "id": "689b2f21-53e7-49ff-8919-c8a38d30d131",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidCentipede",
+            "x": 96,
+            "y": 1728
+        },
+        {
+            "prefabId": "15923bda-7177-4c37-94e2-c3bbf61b7de9",
+            "id": "2c4a320b-08c2-4255-9570-2d210e695f94",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidCocoonWeb",
+            "x": 192,
+            "y": 1728
+        },
+        {
+            "prefabId": "7cd33f06-7197-463c-9c6a-40e46e69bce5",
+            "id": "015e5c49-ca7e-4b37-9978-a32b7221ad89",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidDemonScull",
+            "x": 288,
+            "y": 1728
+        },
+        {
+            "prefabId": "eb3062ee-dd2b-4e4f-a708-f876076e3b5b",
+            "id": "88a1530e-4a19-46ba-99c1-9527e8dd6b2d",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidDinosaurSkeletonFull",
+            "x": 384,
+            "y": 1728
+        },
+        {
+            "prefabId": "96560470-38de-4d2b-8579-b53af2b28988",
+            "id": "1fbf64c5-e88c-4ea6-8ea2-8b98268fb7b2",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidDinosaurSkeletonHead",
+            "x": -480,
+            "y": 1808
+        },
+        {
+            "prefabId": "9d634e79-8aed-4840-9e66-9a5d95e3360b",
+            "id": "47811ad9-78ff-45a6-909e-6aa640d984e3",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidDinosaurSkeletonPart1",
+            "x": -384,
+            "y": 1808
+        },
+        {
+            "prefabId": "b74572df-3149-4f65-ae9f-9d34ebd0db1d",
+            "id": "bf99a690-5b41-4246-88bb-44ae06fc15d9",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidDinosaurSkeletonPart2",
+            "x": -288,
+            "y": 1808
+        },
+        {
+            "prefabId": "fd98a73d-3891-4499-a24c-0fac01a3554b",
+            "id": "f35a0b96-b63b-4af9-87cb-7ea59ab442b4",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidHumanSkeleton",
+            "x": -192,
+            "y": 1808
+        },
+        {
+            "prefabId": "161a9151-8f85-4163-980b-086db1a85f56",
+            "id": "20c3d9f9-e9c2-498e-b679-e929c3c1f1d5",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyDragonBonesBody",
+            "x": -96,
+            "y": 1808
+        },
+        {
+            "prefabId": "bd5e7b8a-0ec4-4d31-abe9-fce088c3b55a",
+            "id": "c30786e1-e5d2-4dba-9953-c24d438f0416",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyDragonBonesFull",
+            "x": 0,
+            "y": 1808
+        },
+        {
+            "prefabId": "132e39d7-7565-4d4f-acdd-f29ccf09e311",
+            "id": "013d14dd-a9a6-45a5-b732-45d39ce68771",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyDragonBonesTail",
+            "x": 96,
+            "y": 1808
+        },
+        {
+            "prefabId": "43b48a7c-dd75-4d6d-ba50-e5fcb9d8fa67",
+            "id": "4d8da1c3-d439-417d-98f8-763f7eb74f28",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyDragonBonesWing1",
+            "x": 192,
+            "y": 1808
+        },
+        {
+            "prefabId": "8da18ce6-c843-4937-a15e-3608c430ab51",
+            "id": "757dfae8-56c0-4c12-9cac-bde3d911e028",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyDragonBonesWing2",
+            "x": 288,
+            "y": 1808
+        },
+        {
+            "prefabId": "a44fc658-59e7-4f26-bc7a-1070dfaa591f",
+            "id": "d16bd9de-adc2-4986-af82-deb60b9098f6",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges",
+            "x": 384,
+            "y": 1808
+        },
+        {
+            "prefabId": "4fc94599-b600-4d3e-9bca-94f52ff9ae38",
+            "id": "0bae854c-b41b-4d03-86b9-ba23fcc8e351",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges1",
+            "x": -480,
+            "y": 1888
+        },
+        {
+            "prefabId": "79924d61-a58d-45f2-a2e0-df80a9a2d724",
+            "id": "134ced41-6304-4b3c-9a63-f7b27b5c31f7",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges2",
+            "x": -384,
+            "y": 1888
+        },
+        {
+            "prefabId": "e6418d9c-b71e-4f29-a9d6-abb0c8abc14d",
+            "id": "e92c887c-6ea4-4044-b8cc-4fa6fadec662",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges3",
+            "x": -288,
+            "y": 1888
+        },
+        {
+            "prefabId": "82c6d1ba-3785-400e-ba1f-a987831c9518",
+            "id": "a3c97754-ad44-4472-9aa7-c2b367505b06",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges4",
+            "x": -192,
+            "y": 1888
+        },
+        {
+            "prefabId": "47934311-0786-401b-bfe4-593cf3c1d8e4",
+            "id": "b38c7676-2328-4fb3-a1a4-a19493a406d2",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges5",
+            "x": -96,
+            "y": 1888
+        },
+        {
+            "prefabId": "de78e5b2-41e3-40c6-83ba-fb5170de84e8",
+            "id": "136a22fc-a294-45b7-bf41-5b4da70611f9",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyLianaBridges7",
+            "x": 0,
+            "y": 1888
+        },
+        {
+            "prefabId": "4ee68cd1-b49b-452f-a0b6-31bc4bba1462",
+            "id": "3b8a629d-8363-47ea-bae3-f5676f90a436",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyOvalLeafTree3",
+            "x": 96,
+            "y": 1888
+        },
+        {
+            "prefabId": "3ff3fbe5-f533-415f-afdc-2d519d6a1690",
+            "id": "90cb311d-6b7e-4c0a-b534-865373dee9dd",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyYurt2",
+            "x": 192,
+            "y": 1888
+        },
+        {
+            "prefabId": "4d326a58-3da6-4760-b038-e15e30685526",
+            "id": "217bc526-58f0-472f-874f-9d9ebf1af66d",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_shipwreckShipwreck",
+            "x": 288,
+            "y": 1888
+        },
+        {
+            "prefabId": "dce5200d-b558-49fa-9df1-a412ce24adfc",
+            "id": "6e66605c-9428-4b35-a453-270cf2c4ad92",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_undeadLandPileSculls1",
+            "x": 384,
+            "y": 1888
+        },
+        {
+            "prefabId": "c1c63221-9ac3-4995-a775-29c8f26e55d7",
+            "id": "1353324c-a3e7-452d-adb0-93b141a66bfa",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinJewel",
+            "x": -480,
+            "y": 1968
+        },
+        {
+            "prefabId": "230494bc-4c3c-4ad5-9d54-979fc5e58afd",
+            "id": "83cc6db0-556e-4b0b-bec3-bd6463aa4920",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinMushroom",
+            "x": -384,
+            "y": 1968
+        },
+        {
+            "prefabId": "e9366683-f0a8-4345-8254-b41b9b338746",
+            "id": "bd1e6c73-dec4-417f-8520-4f61ea2a19aa",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinPlanks",
+            "x": -288,
+            "y": 1968
+        },
+        {
+            "prefabId": "f64ccc69-4a87-40b8-9cbc-02825fc3f82f",
+            "id": "6338437f-ffdf-4955-b20b-f3f929ba127a",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinSkull",
+            "x": -192,
+            "y": 1968
+        },
+        {
+            "prefabId": "05f5ecdc-cf24-4f20-a466-51c41eba5a5e",
+            "id": "a771a4aa-d030-48df-9b36-d70b18302ccd",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinSpikes",
+            "x": -96,
+            "y": 1968
+        },
+        {
+            "prefabId": "f92e4db2-cc8a-4d45-bb44-b45d3a3c7168",
+            "id": "c18bc47f-971a-4bec-a5c8-a602762ac237",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_goblinThorns",
+            "x": 0,
+            "y": 1968
+        },
+        {
+            "prefabId": "e25514d0-1892-4195-a71a-1870027f0cfb",
+            "id": "08fd3212-db1f-4f95-bab1-52688e5397a9",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidBeigeRock",
+            "x": 96,
+            "y": 1968
+        },
+        {
+            "prefabId": "1f9ac4e3-ca8e-4072-beb1-954d497e400d",
+            "id": "088e2896-9b3d-4be0-b3ba-af2d328a9fc6",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidBlueGreenCrystal",
+            "x": 192,
+            "y": 1968
+        },
+        {
+            "prefabId": "d0bb2219-3dfc-463e-bfeb-fd8e43b6ceae",
+            "id": "6a561442-8148-40a0-b8c5-e0bcc8c85c52",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidCavemanStatue",
+            "x": 288,
+            "y": 1968
+        },
+        {
+            "prefabId": "c43be8d5-5f8f-4258-b0a0-924a3e2decdb",
+            "id": "28d12621-f962-475b-9da3-a1a47ef051d8",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidDarkTotem",
+            "x": 384,
+            "y": 1968
+        },
+        {
+            "prefabId": "a019b982-dc1d-439e-b2f6-7d41086c51b9",
+            "id": "f3beba97-99bd-418f-a097-bdf96d10846e",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidCrystalBlueGreenVertical",
+            "x": -480,
+            "y": 2048
+        },
+        {
+            "prefabId": "c1ee1918-4f19-4c2e-83e3-ec211d38489b",
+            "id": "f7639914-4fd7-4b4e-b4c3-de304a84cd7c",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidWhiteCrystalVertical",
+            "x": -384,
+            "y": 2048
+        },
+        {
+            "prefabId": "4c9b3bc6-206f-49fa-bcbe-7a4fba71ae93",
+            "id": "488ed843-381f-4f9f-8b78-2e7464dde975",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidMagicCircle",
+            "x": -288,
+            "y": 2048
+        },
+        {
+            "prefabId": "5f44f23e-0c0a-4b90-a091-d3938f0a81f9",
+            "id": "7a95e082-314a-4136-9a09-206a78d80734",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_humidMushroom",
+            "x": -192,
+            "y": 2048
+        },
+        {
+            "prefabId": "8c836666-85d0-48d9-9f8e-49677cf8c440",
+            "id": "f1e8ff79-0c95-436b-b799-dca30497b5ee",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyBlackMushrooms",
+            "x": -96,
+            "y": 2048
+        },
+        {
+            "prefabId": "1b2d3922-69fa-40a7-a47f-f02935629f89",
+            "id": "7fc3f537-6712-45d2-9a45-db7045a69c6f",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyOrangeMushrooms",
+            "x": 0,
+            "y": 2048
+        },
+        {
+            "prefabId": "f89fcb99-47b4-46d1-93ad-85fd99f5e50d",
+            "id": "41f7b486-bf15-458f-9321-a9e1593d7b3f",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyOvalRock",
+            "x": 96,
+            "y": 2048
+        },
+        {
+            "prefabId": "fca179c1-58a5-4e35-8d5b-c2adb584f233",
+            "id": "c61f0250-afb6-4fcc-9e6a-b65f3b0376d4",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockyStonePyramid",
+            "x": 192,
+            "y": 2048
+        },
+        {
+            "prefabId": "660dd7ef-b1b9-44fa-97a7-67fb295e11d8",
+            "id": "09a6fb94-0c8b-48f1-87d6-66333a473d80",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_waterLily",
+            "x": 288,
+            "y": 2048
+        },
+        {
+            "prefabId": "33ad6564-b8c9-4bd0-9f96-0276ff72f046",
+            "id": "0c369880-3fda-4135-81f2-59c11f84ee35",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_tallGrass8",
+            "x": 384,
+            "y": 2048
+        },
+        {
+            "prefabId": "7b23cef3-659c-4354-a97a-ecb644e429ed",
+            "id": "0f2e553c-0ab4-472a-8823-645ab00865bc",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_treeTrunkLeft",
+            "x": -480,
+            "y": 2128
+        },
+        {
+            "prefabId": "d9a4ac2d-55ab-4e90-bda9-ff3f0c467811",
+            "id": "382a75e7-4a93-4ebd-abab-3a6e734b1a0b",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_treeTrunkRight",
+            "x": -384,
+            "y": 2128
+        },
+        {
+            "prefabId": "da4050e9-08c6-43df-9e5d-b5780eb57da3",
+            "id": "a7ceca1c-680a-4b42-a9da-2f5e37ee85c5",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_largeTreeWithLeaves",
+            "x": -288,
+            "y": 2128
+        },
+        {
+            "prefabId": "5a9f2e6e-d1a5-4596-a929-d6d2df2d19c8",
+            "id": "7b2a9c53-fb4d-4e8c-94f6-7425ea365197",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthEmpty",
+            "x": -192,
+            "y": 2128
+        },
+        {
+            "prefabId": "6289f917-bb61-4082-8545-8413121555f8",
+            "id": "9357dd4a-5607-4a0b-b6be-281502da6af4",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthPlatformBottom",
+            "x": -96,
+            "y": 2128
+        },
+        {
+            "prefabId": "1f74725a-e9ae-4c2b-8228-4ee962527963",
+            "id": "3ff8f788-5567-4781-b53e-295d81049fca",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthPlatformLeft",
+            "x": 0,
+            "y": 2128
+        },
+        {
+            "prefabId": "6eaf7118-11dc-4cc4-add7-88b5fa5ea8d1",
+            "id": "b04fa90e-a886-4046-afc4-91b4afd9f080",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthPlatformRight",
+            "x": 96,
+            "y": 2128
+        },
+        {
+            "prefabId": "38f79447-a994-4534-bb05-8e598ed25cdc",
+            "id": "6e8e7a69-c7b5-406f-8286-c7111f595068",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthPlatformTop",
+            "x": 192,
+            "y": 2128
+        },
+        {
+            "prefabId": "c74515e8-be47-44e5-9c26-38600c1a518d",
+            "id": "c390e745-b7ec-422c-b20e-d187abff7edc",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthBottomLeft",
+            "x": 288,
+            "y": 2128
+        },
+        {
+            "prefabId": "0d665cb6-4d95-4812-836b-71fb86eb339c",
+            "id": "9318c6ad-4b3b-4a4c-8bbb-d981c1ab9201",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthBottomRight",
+            "x": 384,
+            "y": 2128
+        },
+        {
+            "prefabId": "38d23cb4-50a8-4c41-b887-8cb9a743b745",
+            "id": "98e9179b-9415-4809-b248-a495145c68ee",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthTopLeft",
+            "x": -480,
+            "y": 2208
+        },
+        {
+            "prefabId": "6e28afed-1b44-4e32-a051-8242219c0b38",
+            "id": "fc637556-e92c-4f10-83c0-ef41ecd906b7",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthTopRight",
+            "x": -384,
+            "y": 2208
+        },
+        {
+            "prefabId": "57a42852-3b05-4bd0-ae75-05463ddafcbb",
+            "id": "e3375685-4f0c-4433-8785-6cbb6c05f4e7",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthSpikeBottom",
+            "x": -288,
+            "y": 2208
+        },
+        {
+            "prefabId": "a709a880-7762-4ed4-b581-8578e5fc0f19",
+            "id": "04ac5bc7-080c-4ae9-b1a1-9cf3bf78335c",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthSpikeLeft",
+            "x": -192,
+            "y": 2208
+        },
+        {
+            "prefabId": "8d75c182-9006-453f-8fc1-a97f80f0694a",
+            "id": "c83ba47e-a298-4ebd-970d-d38d91808709",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthSpikeRight",
+            "x": -96,
+            "y": 2208
+        },
+        {
+            "prefabId": "080e3661-af53-4156-bd85-0ed339dfd4f0",
+            "id": "bcfb8fb7-9108-408b-9a5f-599b1d0c40b9",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rampEarthSpikeTop",
+            "x": 0,
+            "y": 2208
+        },
+        {
+            "prefabId": "d2b28543-0226-4965-bad2-f7ca8e8e219e",
+            "id": "3bb50113-6b9b-46e0-9f5a-182e26c3c651",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_natureGrass",
+            "x": 96,
+            "y": 2208
+        },
+        {
+            "prefabId": "d3049d57-d642-4df0-bbdb-a77a76bb5b35",
+            "id": "bd247a3b-6163-4b29-b985-d1a856fcc32f",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_natureRock",
+            "x": 192,
+            "y": 2208
+        },
+        {
+            "prefabId": "3cfa2c1e-63f2-4dbb-a02b-cd498056bb5f",
+            "id": "fd90f475-05a4-4dbd-a1f3-ed5f85ac26de",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_rockPilesSnow",
+            "x": 288,
+            "y": 2208
+        },
+        {
+            "prefabId": "b6307386-65de-4c6f-82d4-9c3243d9bf7d",
+            "id": "f59713bc-3bfa-49ba-957e-85ef7efc7ddc",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "showcase_stoneWater1",
+            "x": 384,
+            "y": 2208
         }
     ],
     "plainObjects": [
