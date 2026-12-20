@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ActorDepthOverlay, isManagedDepthOverlay } from "../actor-depth-overlay";
 import { DepthHelper } from "../depth.helper";
+import { shouldCastSceneShadow } from "../lighting/lighting-game-object-meta";
 import { WALL_FRONT_OVERLAY_DEPTH_OFFSET, WALL_PREFAB_DEFINITIONS } from "../../../prefabs/buildings/tivara/wall/Wall";
 import { WOODEN_WALL_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import { WOODEN_WALL_PREFAB_DEFINITIONS } from "../../../prefabs/buildings/shared/wooden-wall/wooden-wall-prefab-definitions";
@@ -9,6 +10,7 @@ import { WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildin
 import { BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/outside/architecture/river/BridgeStone";
 
 function createFakeImage(x: number, y: number, texture: string, frame: string) {
+  const data = new Map<string, unknown>();
   const image = {
     x,
     y,
@@ -21,6 +23,14 @@ function createFakeImage(x: number, y: number, texture: string, frame: string) {
     alpha: 1,
     destroyed: false,
     hasTransformComponent: true,
+    setDataEnabled: jest.fn(function (this: any) {
+      return this;
+    }),
+    setData: jest.fn(function (this: any, key: string, value: unknown) {
+      data.set(key, value);
+      return this;
+    }),
+    getData: jest.fn((key: string) => data.get(key)),
     setTexture: jest.fn(function (this: any, nextTexture: string, nextFrame: string) {
       this.texture = nextTexture;
       this.frame = nextFrame;
@@ -101,6 +111,7 @@ describe("ActorDepthOverlay & DepthHelper integration", () => {
     const sprite = overlay.getSprite() as any;
     expect(sprite).toBeDefined();
     expect(isManagedDepthOverlay(sprite)).toBe(true);
+    expect(shouldCastSceneShadow(sprite)).toBe(false);
     expect(ownerRaw.depth).toBe(704);
 
     // Unit on this wall: y = 704, z = 42 -> depth = 704 + 84 = 788

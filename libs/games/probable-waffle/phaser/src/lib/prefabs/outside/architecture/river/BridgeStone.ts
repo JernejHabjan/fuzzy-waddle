@@ -65,8 +65,8 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
     return this;
   }
 
-  override setAlpha(value?: number): this {
-    super.setAlpha(value);
+  override setAlpha(topLeft?: number, topRight?: number, bottomLeft?: number, bottomRight?: number): this {
+    super.setAlpha(topLeft, topRight, bottomLeft, bottomRight);
     this.frontOverlay.syncFromOwner();
     return this;
   }
