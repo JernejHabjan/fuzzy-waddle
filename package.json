@@ -78,6 +78,7 @@
     "@angular/pwa": "22.1.9",
     "@angular/router": "22.2.1",
     "@angular/service-worker": "22.1.8",
+    "@dicebear/bottts": "9.4.3",
     "@dicebear/core": "^9.4.3",
     "@dicebear/pixel-art": "^9.2.4",
     "@fortawesome/angular-fontawesome": "^4.0.0",
