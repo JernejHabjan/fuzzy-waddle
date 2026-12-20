@@ -66,11 +66,13 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.add(minimap_border);
 
     /* START-USER-CTR-CODE */
+    this.frame = minimap_border;
     this.factionPanel = new FactionHudPanel(this, minimap_bg, "minimap", minimap_border);
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
+  private readonly frame: Phaser.GameObjects.NineSlice;
   private readonly factionPanel: FactionHudPanel;
   private readonly minimapWidth = 400;
   private readonly smallMinimapWidth = 200;
@@ -101,6 +103,10 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.probableWaffleScene = probableWaffleScene;
     this.hudProbableWaffle = hudProbableWaffle;
     this.reactiveController.initialize(probableWaffleScene, hudProbableWaffle);
+  }
+
+  getFrameBounds(): Phaser.Geom.Rectangle {
+    return this.frame.getBounds();
   }
 
   setFactionSkin(skin: HudFactionSkin | undefined): void {

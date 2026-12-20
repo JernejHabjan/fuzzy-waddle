@@ -37,7 +37,6 @@ import { MinimapSignalController } from "../../../player/human-controller/minima
 import { getSceneInitializers, getSceneService } from "../../services/scene-component-helpers";
 import { resolveHudElementVisibility } from "./hud-visibility-state";
 import { FlatViewService } from "../../services/flat-view/flat-view.service";
-import { computeMinimapToolbarPositions } from "./minimap-toolbar-layout";
 import { resolveHudFactionSkin } from "../../../prefabs/gui/hud-faction-skin";
 /* END-USER-IMPORTS */
 
@@ -204,6 +203,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.observerViewActive = Boolean(this.probableWaffleScene?.isSpectator);
     this.hudCreated = true;
     this.editorCreate();
+    this.minimap_container.add([this.gameSpeedModifier, this.idleWorkersButton, this.chatButton]);
     // The campaign director clears selection when it changes the controlled player.
     this.factionSkinSubscription = this.communicator.allScenes
       .pipe(filter((event) => event.name === "selection.deselect"))
@@ -511,12 +511,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.hudDiagnostics.x = this.scale.width - 16;
     this.hudDiagnostics.y = gameActionsHeight + 18;
 
-    this.applyHudVisibility();
-
-    // Anchor the day/night clock to the bottom-left HUD column.
-    this.dayNightClockLabel.x = 12;
-    this.dayNightClockLabel.y = this.scale.height - this.dayNightClockBottomMargin;
     this.dayNightClockLabel.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.8;
+    this.applyHudVisibility();
 
     // position surrender dialog in center of screen
     this.surrenderDialog.x = this.scale.width / 2;
@@ -535,30 +531,36 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   }
 
   private positionMinimapToolbar(): void {
-    const frame = this.minimap_container.getBounds();
-    const scale = this.scale.width > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    const measure = (buttons: (Phaser.GameObjects.Container | undefined)[]) =>
-      buttons.flatMap((button) => {
-        if (!button?.visible) return [];
-        button.setScale(scale);
-        const bounds = button.getBounds();
-        return [
-          { button, width: bounds.width, height: bounds.height, dx: bounds.x - button.x, dy: bounds.y - button.y }
-        ];
-      });
-    const left = measure([this.gameSpeedModifier, this.idleWorkersButton]);
-    const right = measure([this.chatButton, this.minimapSignalButton, this.flatViewButton]);
-    const layout = computeMinimapToolbarPositions({ frame, left, right });
-    const place = (items: typeof left, positions: typeof layout.left) => {
-      for (const [index, item] of items.entries()) {
-        const { x, y } = positions[index]!;
-        item.button.setPosition(x - item.dx, y - item.dy);
-      }
+    const minimap = this.minimap_container;
+    const frame = minimap.getFrameBounds();
+    const left = frame.left + 34 * minimap.scaleX;
+    const right = frame.right - 34 * minimap.scaleX;
+    const top = frame.top + 31 * minimap.scaleY;
+    const bottom = frame.bottom - 22 * minimap.scaleY;
+
+    // Bounds include the workers' sleep marks and the chat badge.
+    const place = (button: Phaser.GameObjects.Container, x: number, y: number, fromRight: boolean, fromBottom: boolean) => {
+      const bounds = button.getBounds();
+      button.x += (x - (fromRight ? bounds.right : bounds.left)) / minimap.scaleX;
+      button.y += (y - (fromBottom ? bounds.bottom : bounds.top)) / minimap.scaleY;
+      return bounds.width;
     };
-    place(left, layout.left);
-    place(right, layout.right);
-    this.hudMessages.setPosition(10, layout.top - 10);
-    this.chatNotification.setPosition(10, layout.top - 10).setScale(scale);
+
+    place(this.gameSpeedModifier, left, bottom, false, true);
+    place(this.idleWorkersButton, right, top, true, false);
+    let nextRight = right;
+    for (const button of [this.chatButton, this.flatViewButton, this.minimapSignalButton]) {
+      if (!button?.visible) continue;
+      nextRight -= place(button, nextRight, bottom, true, true) + 8 * minimap.scaleX;
+    }
+
+    const overlayY = minimap.visible ? frame.top - 8 : this.scale.height - this.dayNightClockBottomMargin;
+    this.dayNightClockLabel.setPosition(12, overlayY);
+    const messageY = this.dayNightClockLabel.visible ? overlayY - this.dayNightClockLabel.getBounds().height - 6 : overlayY;
+    this.hudMessages.setPosition(10, messageY);
+    this.chatNotification
+      .setPosition(10, messageY)
+      .setScale(this.scale.width > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7);
   }
 
   private createMinimapSignalButton(): void {
@@ -590,9 +592,10 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     );
     button.on(Phaser.Input.Events.POINTER_OVER, () => {
       this.minimapSignalTooltip?.destroy();
+      const bounds = button.getBounds();
       this.minimapSignalTooltip = this.add.text(
-        button.x,
-        button.y - 18,
+        bounds.right,
+        bounds.top - 8,
         "Minimap Signal (Alt+G)\nClick a location, or Alt+click directly.",
         {
           backgroundColor: "#101010e8",
@@ -604,11 +607,13 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
         }
       );
       this.minimapSignalTooltip.setDepth(20_000).setOrigin(1, 1);
+      this.minimapSignalTooltip.setX(Math.max(bounds.right, this.minimapSignalTooltip.width + 8));
     });
     button.on(Phaser.Input.Events.POINTER_OUT, () => {
       this.minimapSignalTooltip?.destroy();
       this.minimapSignalTooltip = undefined;
     });
+    this.minimap_container.add(button);
     this.minimapSignalButton = button;
     this.minimapSignalButtonBg = background;
   }
@@ -643,9 +648,10 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     );
     button.on(Phaser.Input.Events.POINTER_OVER, () => {
       this.flatViewTooltip?.destroy();
+      const bounds = button.getBounds();
       const tooltip = this.add.text(
-        button.x + 52 * button.scaleX,
-        button.y - 10,
+        bounds.right,
+        bounds.top - 8,
         "Flatten View (Space)\nCollapse buildings, walls, and trees.",
         {
           backgroundColor: "#101010e8",
@@ -657,13 +663,14 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
         }
       );
       tooltip.setDepth(20_000).setOrigin(1, 1);
-      tooltip.setX(Math.max(button.x + 52 * button.scaleX, tooltip.width + 8));
+      tooltip.setX(Math.max(bounds.right, tooltip.width + 8));
       this.flatViewTooltip = tooltip;
     });
     button.on(Phaser.Input.Events.POINTER_OUT, () => {
       this.flatViewTooltip?.destroy();
       this.flatViewTooltip = undefined;
     });
+    this.minimap_container.add(button);
     this.flatViewButton = button;
     this.flatViewButtonBg = background;
   }
