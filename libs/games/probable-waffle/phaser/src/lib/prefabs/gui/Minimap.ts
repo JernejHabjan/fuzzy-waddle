@@ -14,6 +14,8 @@ import { TilemapComponent } from "../../world/tilemap/tilemap.component";
 import { type GameObjectActionAssignerConfig } from "./game-object-action-assigner";
 import { MinimapReactiveController } from "./minimap-reactive-controller";
 import { projectMinimapTileToScreen } from "./minimap-signal-projection";
+import { FactionHudPanel } from "./faction-hud-panel";
+import type { HudFactionSkin } from "./hud-faction-skin";
 /* END-USER-IMPORTS */
 
 export default class Minimap extends Phaser.GameObjects.Container {
@@ -64,15 +66,20 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.add(minimap_border);
 
     /* START-USER-CTR-CODE */
+    this.frame = minimap_border;
+    this.factionPanel = new FactionHudPanel(this, minimap_bg, "minimap", minimap_border);
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
+  private readonly frame: Phaser.GameObjects.NineSlice;
+  private readonly factionPanel: FactionHudPanel;
   private readonly minimapWidth = 400;
   private readonly smallMinimapWidth = 200;
   readonly minimapHideBreakpoint = 500;
   readonly minimapSmallScreenBreakpoint = 800;
   private readonly minimapMargin = 20;
+  private minimapContentScale = 1;
   // Threshold for revealing last enemy buildings on minimap
   private readonly lastBuildingsThreshold = 3;
   private probableWaffleScene?: ProbableWaffleScene;
@@ -85,6 +92,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
     minimapHideBreakpoint: this.minimapHideBreakpoint,
     minimapSmallScreenBreakpoint: this.minimapSmallScreenBreakpoint,
     minimapMargin: this.minimapMargin,
+    getContentScale: () => this.minimapContentScale,
     lastBuildingsThreshold: this.lastBuildingsThreshold,
     moveCameraToTileCoordinates: (tileXY) => this.moveCameraToTileCoordinates(tileXY),
     assignActorActionToTileCoordinates: (tileVec3, orderType) =>
@@ -95,6 +103,17 @@ export default class Minimap extends Phaser.GameObjects.Container {
     this.probableWaffleScene = probableWaffleScene;
     this.hudProbableWaffle = hudProbableWaffle;
     this.reactiveController.initialize(probableWaffleScene, hudProbableWaffle);
+  }
+
+  getFrameBounds(): Phaser.Geom.Rectangle {
+    return this.frame.getBounds();
+  }
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    const scale = this.factionPanel.setSkin(skin) ? 0.88 : 1;
+    if (scale === this.minimapContentScale) return;
+    this.minimapContentScale = scale;
+    this.redrawMinimap();
   }
 
   redrawMinimap() {
@@ -152,6 +171,7 @@ export default class Minimap extends Phaser.GameObjects.Container {
           minimapSmallScreenBreakpoint: this.minimapSmallScreenBreakpoint,
           minimapHideBreakpoint: this.minimapHideBreakpoint,
           minimapMargin: this.minimapMargin,
+          minimapContentScale: this.minimapContentScale,
           mapWidthTiles: tilemap.width,
           mapHeightTiles: tilemap.height
         });

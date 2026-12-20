@@ -9,8 +9,10 @@ import { ActorTranslateComponent } from "../../../entity/components/movement/act
 import { GameOptionsService } from "../../../core/game-options.service";
 import type GameProbableWaffleScene from "../../scenes/GameProbableWaffleScene";
 import { getSceneExternalComponent } from "../scene-component-helpers";
+import { getDayNightRuntimeHooks } from "../day-night/day-night-cycle-accessor";
 import {
   markGameObjectIgnoreSceneLighting,
+  shouldAllowGraphicsSceneLighting,
   shouldCastSceneShadow,
   shouldIgnoreSceneLighting,
   shouldRespondToSceneAmbient
@@ -176,7 +178,7 @@ export class SceneLightingService {
     this.invalidateRenderableBounds(gameObject);
     this.markShadowDirtyForTree(gameObject);
     if (!this.config.enabled || !this.effectsEnabled || shouldIgnoreSceneLighting(gameObject)) return;
-    if (this.isContainer(gameObject)) {
+    if (this.hasDisplayChildren(gameObject)) {
       gameObject.list.forEach((child) => this.syncGameObjectTree(child));
     }
 
@@ -203,7 +205,7 @@ export class SceneLightingService {
       return;
     }
 
-    if (this.isContainer(gameObject)) {
+    if (this.hasDisplayChildren(gameObject)) {
       gameObject.list.forEach((child) => this.registerGameObject(child));
     }
 
@@ -249,6 +251,11 @@ export class SceneLightingService {
   addAnimatedLightUpdater(updater: AnimatedLightUpdater): () => void {
     this.animatedLightUpdaters.add(updater);
     return () => this.animatedLightUpdaters.delete(updater);
+  }
+
+  /** Exposes whether visual lighting effects are currently active in user settings. */
+  isEffectsEnabled(): boolean {
+    return this.config.enabled && this.effectsEnabled;
   }
 
   /**
@@ -500,6 +507,11 @@ export class SceneLightingService {
    * This makes the day-night cycle respect the in-game time multiplier.
    */
   private advanceCycle(delta: number): void {
+    const dayNightHooks = getDayNightRuntimeHooks(this.scene);
+    if (dayNightHooks?.isEnabled()) {
+      this.cycleTime = dayNightHooks.getNormalizedTime();
+      return;
+    }
     const duration = Math.max(1, this.config.dayNightCycle.durationMs);
     const scaledDelta = delta * this.scene.time.timeScale;
     this.cycleElapsedMs = (this.cycleElapsedMs + scaledDelta) % duration;
@@ -620,6 +632,9 @@ export class SceneLightingService {
    */
   private getLightingCullMode(gameObject: Phaser.GameObjects.GameObject): VisibilityCullMode {
     if (gameObject instanceof Phaser.Tilemaps.TilemapLayer) {
+      return "always";
+    }
+    if (gameObject instanceof Phaser.GameObjects.Graphics && shouldAllowGraphicsSceneLighting(gameObject)) {
       return "always";
     }
     return "expandedVisibilityCamera";
@@ -862,7 +877,9 @@ export class SceneLightingService {
 
   private asLightingTarget(gameObject: Phaser.GameObjects.GameObject): LightingAwareGameObject | undefined {
     if (shouldIgnoreSceneLighting(gameObject)) return undefined;
-    if (gameObject instanceof Phaser.GameObjects.Graphics) return undefined;
+    if (gameObject instanceof Phaser.GameObjects.Graphics && !shouldAllowGraphicsSceneLighting(gameObject)) {
+      return undefined;
+    }
     const target = gameObject as LightingAwareGameObject;
     if (typeof target.setLighting !== "function") return undefined;
     return target;
@@ -1093,8 +1110,10 @@ export class SceneLightingService {
     });
   }
 
-  private isContainer(gameObject: Phaser.GameObjects.GameObject): gameObject is Phaser.GameObjects.Container {
-    return gameObject instanceof Phaser.GameObjects.Container;
+  private hasDisplayChildren(
+    gameObject: Phaser.GameObjects.GameObject
+  ): gameObject is Phaser.GameObjects.Container | Phaser.GameObjects.Layer {
+    return gameObject instanceof Phaser.GameObjects.Container || gameObject instanceof Phaser.GameObjects.Layer;
   }
 
   private destroy(): void {
