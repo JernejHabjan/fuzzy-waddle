@@ -551,7 +551,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     let nextRight = right;
     for (const button of [this.chatButton, this.flatViewButton, this.minimapSignalButton]) {
       if (!button?.visible) continue;
-      nextRight -= place(button, nextRight, bottom, true, true) + 8 * minimap.scaleX;
+      nextRight -= place(button, nextRight, bottom, true, true) + 6 * minimap.scaleX;
     }
 
     const overlayY = minimap.visible ? frame.top - 8 : this.scale.height - this.dayNightClockBottomMargin;
