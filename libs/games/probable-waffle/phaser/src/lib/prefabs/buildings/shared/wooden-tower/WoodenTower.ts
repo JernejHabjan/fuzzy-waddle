@@ -19,6 +19,8 @@ import { FlyingComponent } from "../../../../entity/components/movement/flying-c
 import { HealthComponent } from "../../../../entity/components/combat/components/health-component";
 import { StructureTopologyService } from "../../tivara/navigation-topology.events";
 import { registerStructureNeighbourType } from "../../tivara/structure-neighbour-types";
+import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
+import { woodenTowerDefinition } from "./wooden-tower.definition";
 /* END-USER-IMPORTS */
 
 export default class WoodenTower extends Phaser.GameObjects.Container {
@@ -56,6 +58,7 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
 
   /* START-USER-CODE */
   override name = ObjectNames.WoodenTower;
+  private readonly frontOverlay = new ActorDepthOverlay(this);
   private readonly topologyService = new StructureTopologyService(this, {});
   private isRoofHidden = false;
 
@@ -65,6 +68,14 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
       [new ConstructionGameObjectInterfaceComponent(this, this.handlePrefabVisibility, this.woodenTowerCursor)],
       []
     );
+    this.frontOverlay.setFrame({
+      texture: "factions",
+      frame: "buildings/shared/wooden_tower/wooden_tower_front.png",
+      originX: 0.5,
+      originY: 0.879,
+      depthOffset: WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET
+    });
+    this.syncFrontOverlayVisibility();
     this.topologyService.init();
     onObjectReady(this, this.subscribeToRoofOccupancy, this);
   }
@@ -81,6 +92,16 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
     if (hasActorOnTop === this.isRoofHidden) return;
     this.isRoofHidden = hasActorOnTop;
     this.woodenTowerLevel1.setRoofHidden(hasActorOnTop);
+    this.syncFrontOverlayVisibility();
+  }
+
+  /**
+   * Show the front parapet overlay only while the tower roof is hidden (units
+   * standing on top). When the roof is visible, the front overlay's roof post
+   * would otherwise draw over the roof sprite.
+   */
+  private syncFrontOverlayVisibility() {
+    this.frontOverlay.setActive(this.woodenTowerLevel1.visible && this.isRoofHidden);
   }
 
   private hasActorStandingOnTop(): boolean {
@@ -102,20 +123,43 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
     this.woodenTowerCursor.visible = progress === null;
     this.woodenTowerLevel1.visible = progress === 100;
     this.woodenTowerFoundation.visible = progress !== null && progress < 100;
+    this.syncFrontOverlayVisibility();
     this.topologyService.notifyIfVisibilityChanged(
       [wasCursorVisible, wasLevelVisible],
       [this.woodenTowerCursor.visible, this.woodenTowerLevel1.visible]
     );
   };
 
+  override setVisible(value: boolean): this {
+    super.setVisible(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
+  override setAlpha(value?: number): this {
+    super.setAlpha(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
   override destroy(fromScene?: boolean) {
     this.scene?.events.off(Phaser.Scenes.Events.POST_UPDATE, this.updateRoofVisibility, this);
     this.topologyService.destroy();
+    this.frontOverlay.destroy();
     super.destroy(fromScene);
   }
   /* END-USER-CODE */
 }
 
 /* END OF COMPILED CODE */
+
+/**
+ * Units standing on a wooden tower's 1x1 navigable tile sort at
+ * `towerY + navigableHeight * 2` (208). Placing the front parapet overlay at
+ * `+10` above that (218) keeps it in front of units on top while staying behind
+ * units on an adjacent wooden tower one isometric tile south (224).
+ */
+export const WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET =
+  woodenTowerDefinition.components.navigable.navigableHeight * 2 + 10;
 
 registerStructureNeighbourType(WoodenTower);

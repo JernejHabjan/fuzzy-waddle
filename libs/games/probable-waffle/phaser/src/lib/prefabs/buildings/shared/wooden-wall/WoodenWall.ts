@@ -19,6 +19,8 @@ import type { HeightDirectionPortDefinition } from "@fuzzy-waddle/probable-waffl
 import type { NavigablePath } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-path";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
+import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
+import { woodenWallDefinition } from "./wooden-wall.definition";
 import { StructureTopologyService } from "../../tivara/navigation-topology.events";
 import { getStructureNeighbourTypes, registerStructureNeighbourType } from "../../tivara/structure-neighbour-types";
 import {
@@ -79,6 +81,7 @@ export default class WoodenWall extends Phaser.GameObjects.Container {
 
   private wall?: Phaser.GameObjects.GameObject;
   private currentWallKey?: WallPrefabKey;
+  private readonly frontOverlay = new ActorDepthOverlay(this);
   private readonly topologyService = new StructureTopologyService(this, {
     onInitialRefresh: this.refreshWallType.bind(this),
     onAdjacentTopologyChanged: this.refreshWallType.bind(this)
@@ -95,8 +98,24 @@ export default class WoodenWall extends Phaser.GameObjects.Container {
     this.wall = new definition.prefab(this.scene, 0, 0);
     this.add(this.wall);
     getSceneService(this.scene, SceneLightingService)?.syncGameObjectTree(this);
+    this.syncFrontOverlay(definition);
 
     this.updateNavigablePath(definition);
+  }
+
+  private syncFrontOverlay(definition: WoodenWallPrefabDefinition) {
+    if (!definition.frontTexture) {
+      this.frontOverlay.setFrame(null);
+      return;
+    }
+    const wallImage = this.wall as unknown as Partial<Phaser.GameObjects.Image> | undefined;
+    this.frontOverlay.setFrame({
+      texture: "factions",
+      frame: definition.frontTexture,
+      originX: wallImage?.originX ?? 0.5,
+      originY: wallImage?.originY ?? 0.8269193886139364,
+      depthOffset: WOODEN_WALL_FRONT_OVERLAY_DEPTH_OFFSET
+    });
   }
 
   private updateNavigablePath(definition: WoodenWallPrefabDefinition) {
@@ -174,6 +193,7 @@ export default class WoodenWall extends Phaser.GameObjects.Container {
     this.cursor.visible = progress === null;
     wall.visible = progress === 100;
     this.foundation.visible = progress !== null && progress < 100;
+    this.frontOverlay.setActive(wall.visible);
     if (!wasWallVisible && wall.visible) {
       this.refreshWallType();
     }
@@ -209,14 +229,34 @@ export default class WoodenWall extends Phaser.GameObjects.Container {
     };
   }
 
+  override setVisible(value: boolean): this {
+    super.setVisible(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
+  override setAlpha(value?: number): this {
+    super.setAlpha(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
   override destroy(fromScene?: boolean) {
     this.off(ActorDataChangedEvent, this.updateCurrentNavigablePath, this);
     this.topologyService.destroy();
+    this.frontOverlay.destroy();
     super.destroy(fromScene);
   }
   /* END-USER-CODE */
 }
 
 /* END OF COMPILED CODE */
+
+/**
+ * Units standing on a wooden wall sort at `wallY + navigableHeight * 2` (84).
+ * Placing the front palisade overlay at `+10` above that (94) keeps it in front of
+ * units on this wall while staying behind units on the next wall tile south (100).
+ */
+export const WOODEN_WALL_FRONT_OVERLAY_DEPTH_OFFSET = woodenWallDefinition.components.navigable.navigableHeight * 2 + 10;
 
 registerStructureNeighbourType(WoodenWall);
