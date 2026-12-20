@@ -24,7 +24,7 @@ import {
 import { AlchemistCarpetVisual } from "./alchemist-carpet-visual";
 
 import factionsAtlas from "../../../../../assets/probable-waffle/atlas/factions.json";
-import effectsAnimsJson from "../../../../../assets/probable-waffle/atlas/anims/effects.json";
+import effectsAnimsJson from "../../../../../assets/probable-waffle/animations/effects.json";
 import alchemistAnimsJson from "../../../../../assets/probable-waffle/spritesheets/characters/tivara/alchemist/alchemist_anim.json";
 import sharedActorActionsAudioJson from "../../../../../assets/probable-waffle/sfx/shared actor actions.json";
 

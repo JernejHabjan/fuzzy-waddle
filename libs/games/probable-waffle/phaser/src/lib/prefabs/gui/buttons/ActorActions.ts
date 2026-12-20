@@ -67,6 +67,8 @@ import { canUseStandingOrder } from "../../../entity/systems/standing-order-targ
 import { standingOrderAction } from "./standing-order-action";
 import { PatrolRouteOverlay } from "../world/patrol-route-overlay";
 import { createActionSetupCollector, paginateActorActions } from "./actor-action-pagination";
+import { FactionHudPanel } from "../faction-hud-panel";
+import type { HudFactionSkin } from "../hud-faction-skin";
 /* END-USER-IMPORTS */
 
 /**
@@ -193,6 +195,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.actor_actions = actor_actions;
 
     /* START-USER-CTR-CODE */
+    this.factionPanel = new FactionHudPanel(this, actor_actions_bg, "actions", actor_actions_border);
+    this.neutralActionPositions = actor_actions.map(({ x, y }) => ({ x, y }));
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.hudScene = scene as HudProbableWaffle;
     this.patrolRoute = new PatrolRouteOverlay(this.mainSceneWithActors);
@@ -212,6 +216,22 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private actor_actions: ActorAction[];
 
   /* START-USER-CODE */
+  private readonly factionPanel: FactionHudPanel;
+  private readonly neutralActionPositions: readonly { x: number; y: number }[];
+  private factionLayout = false;
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    const applied = this.factionPanel.setSkin(skin);
+    if (applied === this.factionLayout) return;
+    this.factionLayout = applied;
+    for (const [index, button] of this.actor_actions.entries()) {
+      const { x, y } = this.neutralActionPositions[index]!;
+      // Lower the first row below the top ornament and use the panel's full inner width.
+      button.setPosition(applied ? -203 + (index % 3) * 75 : x, applied ? -143 + Math.floor(index / 3) * 52 : y);
+      button.setScale(applied ? 1.64 : 2);
+    }
+  }
+
   private selectionChangedSubscription?: Subscription;
   private actorKillSubscription?: Subscription;
   private actorConstructionSubscription?: Subscription;
