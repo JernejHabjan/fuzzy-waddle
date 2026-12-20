@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { getSceneService } from "./scene-component-helpers";
+import { setGameObjectSceneShadowCasting } from "./lighting/lighting-game-object-meta";
 import { SceneLightingService } from "./lighting/scene-lighting.service";
 
 export interface ActorDepthOverlayFrame {
@@ -66,6 +67,8 @@ export class ActorDepthOverlay {
     if (!this.sprite) {
       this.sprite = scene.add.image(ownerTransform.x ?? 0, ownerTransform.y ?? 0, config.texture, config.frame);
       managedOverlayObjects.add(this.sprite);
+      // Owner already casts the structure shadow; overlay only needs scene lighting.
+      setGameObjectSceneShadowCasting(this.sprite, false);
     } else {
       this.sprite.setTexture(config.texture, config.frame);
     }
@@ -98,7 +101,9 @@ export class ActorDepthOverlay {
     const y = ownerTransform.y ?? 0;
     this.sprite.setPosition(x, y);
 
-    const baseDepth = ownerDepth ?? (ownerDepthComponent.depth !== undefined && ownerDepthComponent.depth !== 0 ? ownerDepthComponent.depth : y);
+    const baseDepth =
+      ownerDepth ??
+      (ownerDepthComponent.depth !== undefined && ownerDepthComponent.depth !== 0 ? ownerDepthComponent.depth : y);
     this.sprite.setDepth(baseDepth + this.frameConfig.depthOffset);
 
     const visible = this.isActive && (ownerVisible.visible ?? true);

@@ -26,6 +26,8 @@ import { ResearchComponent } from "../../../entity/components/research/research-
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { ContainerComponent } from "../../../entity/components/building/container-component";
 import { ActorTranslateComponent } from "../../../entity/components/movement/actor-translate-component";
+import { FactionHudPanel } from "../faction-hud-panel";
+import type { HudFactionSkin } from "../hud-faction-skin";
 /* END-USER-IMPORTS */
 
 export default class ActorInfoContainer extends Phaser.GameObjects.Container {
@@ -78,6 +80,8 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
     this.actorInfoLabels = actorInfoLabels;
 
     /* START-USER-CTR-CODE */
+    this.factionPanel = new FactionHudPanel(this, actor_info_bg, "details");
+    this.defaultTitleColor = this.actorInfoLabel.text.style.color;
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.subscribeToPlayerSelection();
     this.subscribeToActorInfoLabelEvents();
@@ -92,6 +96,9 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   private actorInfoLabels: ActorInfoLabels;
 
   /* START-USER-CODE */
+  private readonly factionPanel: FactionHudPanel;
+  private readonly defaultTitleColor: Phaser.GameObjects.TextStyle["color"];
+  private factionLayout = false;
   private actorKillSubscription?: Subscription;
   private actorConstructionSubscription?: Subscription;
   private selectionChangedSubscription?: Subscription;
@@ -102,6 +109,27 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   /** Re-evaluates shore state when the container actor moves to a new tile. */
   private containerMovementSubscription?: Subscription;
   private readonly mainSceneWithActors: ProbableWaffleScene;
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    const applied = this.factionPanel.setSkin(skin);
+    const color = applied ? (skin === "tivara" ? "#fff0cc" : "#d3eff2") : undefined;
+    this.actorInfoLabel.text.setColor(color ?? this.defaultTitleColor);
+    this.actorDetails.setFactionTextColor(color);
+    if (applied === this.factionLayout) return;
+    this.factionLayout = applied;
+    this.actorInfoLabel.setPosition(applied ? -177 : -188, applied ? -62 : -68);
+    this.actorDetails.setPosition(applied ? -190 : -196, -43);
+    this.actorInfoLabels.setPosition(applied ? -193 : -206, applied ? -47 : -54);
+    this.progress_bar.setPosition(applied ? -36 : -146, applied ? -59 : -50);
+    this.actorDetails.setFactionLayout(applied);
+    this.fitActorTitle();
+  }
+
+  private fitActorTitle(): void {
+    const title = this.actorInfoLabel.text;
+    // Reserve the header's right side for production progress; keep long names inside the inner rim.
+    title.setScale(this.factionLayout && title.width > 145 ? 145 / title.width : 1, 1);
+  }
 
   private subscribeToPlayerSelection() {
     this.selectionChangedSubscription = listenToSelectionEvents(this.scene)?.subscribe(() => {
@@ -207,6 +235,7 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   private setActorInfoLabel(actorDefinition: PrefabDefinition) {
     const infoDefinition = actorDefinition.components?.info;
     this.actorInfoLabel.setText(infoDefinition?.name ?? "");
+    this.fitActorTitle();
     this.actorInfoLabel.setIcon(infoDefinition?.smallImage?.key, infoDefinition?.smallImage?.frame);
     this.actorInfoLabel.visible = true;
   }

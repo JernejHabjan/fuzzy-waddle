@@ -55,7 +55,7 @@
         "key": "animals"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/animals.json",
+        "url": "assets/probable-waffle/animations/animals.json",
         "type": "animation",
         "key": "animals_1"
       },
@@ -66,7 +66,7 @@
         "key": "animals_2"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/animals2.json",
+        "url": "assets/probable-waffle/animations/animals2.json",
         "type": "animation",
         "key": "animals2"
       },
@@ -435,14 +435,14 @@
         "key": "base_walk_3"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/skaduwee/buildings.json",
-        "path": "assets/probable-waffle/atlas/anims/skaduwee/buildings.json",
+        "url": "assets/probable-waffle/animations/skaduwee/buildings.json",
+        "path": "assets/probable-waffle/animations/skaduwee/buildings.json",
         "type": "animation",
         "key": "buildings"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/tivara/buildings.json",
-        "path": "assets/probable-waffle/atlas/anims/tivara/buildings.json",
+        "url": "assets/probable-waffle/animations/tivara/buildings.json",
+        "path": "assets/probable-waffle/animations/tivara/buildings.json",
         "type": "animation",
         "key": "buildings_1"
       },
@@ -592,7 +592,7 @@
         "key": "cyclops_walk"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/effects.json",
+        "url": "assets/probable-waffle/animations/effects.json",
         "type": "animation",
         "key": "effects"
       },
@@ -615,7 +615,7 @@
         "key": "environment_1"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/environment_anims.json",
+        "url": "assets/probable-waffle/animations/environment_anims.json",
         "type": "animation",
         "key": "environment_anims"
       },
@@ -632,7 +632,7 @@
         "key": "farm_animals"
       },
       {
-        "url": "assets/probable-waffle/atlas/farm_animals_anim.json",
+        "url": "assets/probable-waffle/animations/farm_animals_anim.json",
         "type": "animation",
         "key": "farm_animals_anim"
       },
@@ -799,7 +799,7 @@
         "key": "hunt_animals"
       },
       {
-        "url": "assets/probable-waffle/atlas/hunt_animals_anim.json",
+        "url": "assets/probable-waffle/animations/hunt_animals_anim.json",
         "type": "animation",
         "key": "hunt_animals_anim"
       },
@@ -1261,7 +1261,7 @@
         "key": "mobs_banshee"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_banshee_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_banshee_anim.json",
         "type": "animation",
         "key": "mobs_banshee_anim"
       },
@@ -1272,7 +1272,7 @@
         "key": "mobs_flower_monster"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_flower_monster_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_flower_monster_anim.json",
         "type": "animation",
         "key": "mobs_flower_monster_anim"
       },
@@ -1283,7 +1283,7 @@
         "key": "mobs_flying_demon_blue"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_flying_demon_blue_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_flying_demon_blue_anim.json",
         "type": "animation",
         "key": "mobs_flying_demon_blue_anim"
       },
@@ -1294,12 +1294,12 @@
         "key": "mobs_flying_demon_red"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_flying_demon_red_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_flying_demon_red_anim.json",
         "type": "animation",
         "key": "mobs_flying_demon_red_anim"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_forest_wendigo_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_forest_wendigo_anim.json",
         "type": "animation",
         "key": "mobs_forest_wendigo_anim"
       },
@@ -1310,7 +1310,7 @@
         "key": "mobs_golems"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_golems_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_golems_anim.json",
         "type": "animation",
         "key": "mobs_golems_anim"
       },
@@ -1321,7 +1321,7 @@
         "key": "mobs_medusa"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_medusa_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_medusa_anim.json",
         "type": "animation",
         "key": "mobs_medusa_anim"
       },
@@ -1332,7 +1332,7 @@
         "key": "mobs_minotaur"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_minotaur2_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_minotaur2_anim.json",
         "type": "animation",
         "key": "mobs_minotaur2_anim"
       },
@@ -1343,7 +1343,7 @@
         "key": "mobs_mushroom_warrior"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_mushroom_warrior_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_mushroom_warrior_anim.json",
         "type": "animation",
         "key": "mobs_mushroom_warrior_anim"
       },
@@ -1354,7 +1354,7 @@
         "key": "mobs_pumpkin_warlock"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_pumpkin_warlock_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_pumpkin_warlock_anim.json",
         "type": "animation",
         "key": "mobs_pumpkin_warlock_anim"
       },
@@ -1365,7 +1365,7 @@
         "key": "mobs_sand_work"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_sand_worm_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_sand_worm_anim.json",
         "type": "animation",
         "key": "mobs_sand_worm_anim"
       },
@@ -1382,7 +1382,7 @@
         "key": "mobs_snow_wendigo"
       },
       {
-        "url": "assets/probable-waffle/atlas/mobs_snow_wendigo_anim.json",
+        "url": "assets/probable-waffle/animations/mobs_snow_wendigo_anim.json",
         "type": "animation",
         "key": "mobs_snow_wendigo_anim"
       },
@@ -2484,7 +2484,7 @@
         "key": "skeleton_walk"
       },
       {
-        "url": "assets/probable-waffle/atlas/slimes_anim.json",
+        "url": "assets/probable-waffle/animations/slimes_anim.json",
         "type": "animation",
         "key": "slimes_anim"
       },
@@ -2744,7 +2744,7 @@
         "key": "units"
       },
       {
-        "url": "assets/probable-waffle/atlas/anims/units.json",
+        "url": "assets/probable-waffle/animations/units.json",
         "type": "animation",
         "key": "units_1"
       },
@@ -3247,7 +3247,7 @@
             },
             {
                 "type": "animation",
-                "url": "assets/probable-waffle/atlas/anims/siege_weapons_heavy_catapult.json",
+                "url": "assets/probable-waffle/animations/siege_weapons_heavy_catapult.json",
                 "key": "siege_weapons_heavy_catapult_anims"
             },
             {
@@ -3266,7 +3266,7 @@
       },
       {
         "type": "animation",
-        "url": "assets/probable-waffle/atlas/anims/siege_weapons_catapult.json",
+        "url": "assets/probable-waffle/animations/siege_weapons_catapult.json",
         "key": "siege_weapons_catapult_anims"
       },
       {
@@ -3277,7 +3277,7 @@
       },
       {
         "type": "animation",
-        "url": "assets/probable-waffle/atlas/anims/siege_weapons_ballista.json",
+        "url": "assets/probable-waffle/animations/siege_weapons_ballista.json",
         "key": "siege_weapons_ballista_anims"
       },
       {
@@ -3288,7 +3288,7 @@
       },
       {
         "type": "animation",
-        "url": "assets/probable-waffle/atlas/anims/siege_weapons_cannon.json",
+        "url": "assets/probable-waffle/animations/siege_weapons_cannon.json",
         "key": "siege_weapons_cannon_anims"
       }
     ]
