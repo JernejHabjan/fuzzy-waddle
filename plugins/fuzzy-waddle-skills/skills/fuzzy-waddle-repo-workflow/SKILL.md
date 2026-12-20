@@ -1,48 +1,31 @@
 ---
 name: fuzzy-waddle-repo-workflow
-description: Apply Fuzzy Waddle scope, verification, source-discovery and git ownership rules. Use for repository work; load only the relevant supporting reference.
+description: Work in the Fuzzy Waddle repository, including source discovery, acceptance review, verification, scoped commits, commit messages, and PR descriptions.
 ---
 
 # Repo workflow
 
 ## Read only what the task needs
 
-- Unknown ownership: [source index](./references/source-index.md). Known file/symbol: open it directly; do not rediscover the repository.
+- Unknown ownership: use semantic search and the [source index](./references/source-index.md). Open known files or symbols directly.
 - Code, contracts or documentation migration: [coding and documentation](./references/coding-contracts.md).
 - Running checks or diagnosing tooling: [verification routes](./references/verification.md).
+- Commit messages, PR descriptions or screenshots: [Git writing](./references/git-writing.md).
+- Authorized stacked PR restacking or merging: [stacked PR delivery](./references/stacked-pr-delivery.md).
 - Explicit self-improvement or repeated measurable workflow friction: [post-task learning](./references/task-learning.md).
-- User-authorized stacked PR restacking or merging: [stacked PR delivery](./references/stacked-pr-delivery.md).
-- Plan/progress work: use the task-tracking skill. A requested stage boundary uses the stage-delivery skill. Issue-lane delivery uses autonomous-delivery; neither grants authority beyond the request.
 
 ## Scope and evidence
 
-1. Read AGENTS.md and current git status. Turn the request into a numbered internal acceptance checklist; inspect the affected authority, consumers, registrations, config and tests.
-2. Implement only the requested change. Diagnostic/review requests do not authorize fixes or external writes. Preserve unrelated changes. Keep comments accurate; update, relocate or remove them when needed for authorized changes without separate approval.
-3. Add tests with changed behavior, including Angular service/component changes. Run checks when user-authorized or required by the agent-ready lane; otherwise request approval. Start apps only when runtime verification is relevant. Batch implementation between meaningful verification boundaries: use the smallest causal check when feedback is needed, and avoid repeating full tests, lint, type checks, or builds after every small edit. Run the broader required set once the owned slice is stable and again only when later changes invalidate it. Testing/validation tasks are the exception—their evidence runs are the implementation work.
-4. Review the changed stage as another engineer would: actual call path, edge cases, cleanup, error handling, compatibility, bounded work and documentation. Repair task-caused failures and rerun affected authorized checks.
-5. Perform an Omission Audit against every acceptance item, then a separate Final Closure Audit after repairs/checks. An authored file, successful dispatch, or green unrelated test is not evidence of the required outcome.
-
-## Maintainable names and size
-
-- Name production files, symbols and durable docs after stable responsibilities. Issue-specific stage/phase numbers belong only in temporary plans and handoffs.
-- Aim for at most 400 non-comment lines per TypeScript, JavaScript or MJS file, 200 per method and 140 columns per line, with one substantive top-level class, interface, type or enum per file. Split by responsibility when useful; generated/vendor artifacts are exempt.
-- Repository lint reports source-structure limits as warnings for existing and new files. Use judgment and code review to decide when cleanup is warranted.
+1. Read AGENTS.md and current git status. Track every requirement in a numbered internal checklist. Inspect affected owners, contracts, callers, registrations, configuration, docs and tests.
+2. Implement the authorized scope and preserve unrelated changes. Diagnostic or review requests authorize inspection. Update misleading comments that are in scope.
+3. Add tests when meaningful. Follow the Angular skill's service and component test rule. Run the smallest applicable formatting, lint, type, test, build and repository checks. Use focused checks for feedback, then run the applicable broader set once the change is stable. Repeat checks invalidated by later edits.
+4. Review the changed stage as another engineer would. Trace the real call path, edge cases, cleanup, errors, compatibility, bounded work and documentation. Repair task-caused failures and rerun affected checks.
+5. Perform an Omission Audit against every acceptance item, then a separate Final Closure Audit after repairs and checks. Each requirement needs evidence at its actual entry point or an explicit blocker.
 
 ## Files and delivery
 
-- Put one-off artifacts in ignored tmp/. Create durable plan files only when requested, beside feature docs; execution-only plans go in tmp/ai-plans/. Task tracking owns plan structure.
-- Use git mv for meaningful tracked moves. Stage exact task-owned paths and inspect the staged diff; never include unrelated work. Ignored requested docs may need exact-path git add -f.
-- Follow the explicitly chosen branch. Otherwise use the active environment's branch naming policy. Never recreate a branch solely to normalize its name.
-- Commit/push/PR actions require explicit user authority or the applicable delivery lane. Verify local and remote SHAs; do not force-push, merge, deploy, or disable CI to finish.
-- A required failed check, unresolved contract conflict or unverified push remains a named blocker. Keep partial implementation, focused validation and release validation distinct.
-- Report outcome, evidence, outstanding limitations and the exact next action briefly. Present commit-message drafts/PR prose only when requested.
-
-## Pull request descriptions
-
-- Put a short overview of the problem and resulting behavior before the detailed sections. Keep small PRs concise. For broad PRs, use named sections and give each enough detail to stand on its own. Use the repository template and the user's requested level of detail when a generic writing skill suggests a shorter length.
-- Explain the important behavior, constraints, and meaningful implementation or compatibility decisions in each area so a reviewer can follow the change without the chat history. Avoid file-by-file inventories, repeated points, and generic benefits.
-- Use a Markdown table when reviewers need to compare regions, modes, settings, or other variants. Include the exact identifiers and the differences that matter to reviewers, such as defaults, triggers, or timing.
-- When a change ships reviewer-facing preview or debug controls, document them in a dedicated section or table. Give exact option names and runnable examples, including useful combinations, when they take effect, and any environment restrictions. Check the examples against the implementation.
-- Separate verification from the summary. Give concrete results and disclose untested paths, waived checks, and material limitations accurately.
-- For requested screenshot attachments, follow the [PR notes screenshot workflow](../fuzzy-waddle-pr-notes/SKILL.md#screenshots).
-- Publish PR bodies with `gh pr create`/`gh pr edit` via `--body-file` backed by a UTF-8 file written directly (never inline `--body`, PowerShell double-quoted here-strings `@"..."@`, or shell-escaped backticks/newlines, which corrupt Markdown code spans into literal `\` and control characters like tabs/form-feeds). Always read the published body back (`gh pr view <number> --json body -q .body`) and verify headings, bullets, code spans, and line breaks before finishing.
+- Put one-off artifacts in ignored `tmp/`. Use task tracking for requested plans and handoffs.
+- Use `git mv` for meaningful tracked moves. Stage exact task-owned paths and inspect the staged diff. Ignored requested docs may need exact-path `git add -f`.
+- Follow the explicitly chosen branch. Otherwise use the active environment's branch naming policy.
+- Split multi-step implementation into logical stages and review and repair each before committing its task-owned changes. Follow the user's commit instructions. Push and open PRs only with user or delivery-lane authority. Verify the remote SHA after a push. Do not force-push, merge, deploy, or disable CI to finish.
+- Report outcome, verification and closure evidence, material limitations and any next action briefly in the task handoff. A failed required check, unresolved contract conflict or unverified push is a blocker.
