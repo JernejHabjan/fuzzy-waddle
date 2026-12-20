@@ -11,6 +11,10 @@ project is rebuilt when its inputs change or an output is missing. Run `pnpm ass
 to regenerate every project. Run `pnpm assets:generate` again after editing sprites while a dev server
 is running.
 
+Probable Waffle keeps generated textures in `assets/probable-waffle/atlas/` and tracked animation
+definitions in `assets/probable-waffle/animations/`. Update the Phaser asset pack when moving an
+animation definition.
+
 Tiled sheets preserve tile IDs by packing the numbered sprites in filename order. Probable Waffle's
 larger runtime `tilesets/tiles.png` is tracked because the `tiles.tps` sources generate only the
 intermediate terrain strip.

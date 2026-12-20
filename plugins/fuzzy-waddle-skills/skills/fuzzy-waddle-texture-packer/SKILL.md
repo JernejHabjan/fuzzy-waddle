@@ -21,3 +21,5 @@ changing the generator.
 
 Commit source PNGs and project settings. Treat generated PNG pages and JSON as local build outputs and
 make fixes in the inputs or generator. Keep Tiled tile IDs stable when editing the numbered source sprites.
+Keep Probable Waffle animation definitions in `assets/probable-waffle/animations/` and update their
+asset pack paths when moving them.
