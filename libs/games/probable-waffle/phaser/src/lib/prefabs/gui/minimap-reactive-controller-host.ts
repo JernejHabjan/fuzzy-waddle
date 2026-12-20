@@ -10,6 +10,7 @@ export interface MinimapReactiveControllerHost {
   readonly minimapMargin: number;
   readonly lastBuildingsThreshold: number;
   readonly flushDelayMs?: number;
+  getContentScale?(): number;
   moveCameraToTileCoordinates(tileXY: Vector2Simple): void;
   assignActorActionToTileCoordinates(tileVec3: Vector3Simple, orderType: OrderType): void;
 }

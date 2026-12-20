@@ -10,8 +10,22 @@ export interface MinimapProjectionContext {
   readonly minimapSmallScreenBreakpoint: number;
   readonly minimapHideBreakpoint: number;
   readonly minimapMargin: number;
+  readonly minimapContentScale?: number;
   readonly mapWidthTiles: number;
   readonly mapHeightTiles: number;
+}
+
+/** Insets the isometric diamond without moving its center within the HUD frame. */
+export function resolveMinimapViewport(context: Omit<MinimapProjectionContext, "mapWidthTiles" | "mapHeightTiles">) {
+  const outerWidth =
+    context.sceneWidth > context.minimapSmallScreenBreakpoint ? context.minimapWidth : context.smallMinimapWidth;
+  const widthInPixels = Math.round(outerWidth * (context.minimapContentScale ?? 1));
+  const inset = outerWidth - widthInPixels;
+  return {
+    widthInPixels,
+    x: context.minimapMargin + inset / 2,
+    y: context.sceneHeight - outerWidth / 2 - context.minimapMargin + inset / 4
+  };
 }
 
 /** Projects a tile coordinate onto its HUD minimap screen center using an existing {@link MinimapLayout}. */
@@ -41,14 +55,13 @@ export function projectMinimapTileToScreen(
     return null;
   }
 
-  const widthInPixels =
-    context.sceneWidth > context.minimapSmallScreenBreakpoint ? context.minimapWidth : context.smallMinimapWidth;
+  const { widthInPixels, x, y } = resolveMinimapViewport(context);
   const pixelWidth = widthInPixels / context.mapWidthTiles;
   const pixelHeight = widthInPixels / 2 / context.mapHeightTiles;
 
   return projectMinimapTileInLayout(tile, {
-    x: context.minimapMargin,
-    y: context.sceneHeight - widthInPixels / 2 - context.minimapMargin,
+    x,
+    y,
     offsetX: widthInPixels / 2 - pixelWidth / 2,
     pixelWidth,
     pixelHeight

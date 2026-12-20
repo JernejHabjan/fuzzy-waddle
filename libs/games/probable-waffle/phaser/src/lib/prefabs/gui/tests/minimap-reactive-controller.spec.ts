@@ -292,7 +292,7 @@ describe("MinimapReactiveController", () => {
     const marker = f.getVisibleActorPolygons()[0]!;
     const previousPosition = { x: marker.x, y: marker.y };
 
-    f.scale.width = 490;
+    f.scale.width = 500;
     f.controller.redrawFull();
     expect(f.image.setVisible).toHaveBeenLastCalledWith(false);
     expect(f.getVisibleActorPolygons()).toHaveLength(0);
