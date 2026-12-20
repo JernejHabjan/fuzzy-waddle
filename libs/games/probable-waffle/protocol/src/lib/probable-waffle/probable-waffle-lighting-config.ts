@@ -1,5 +1,17 @@
 import type { ProbableWaffleLightingAmbientKeyframe } from "./probable-waffle-lighting-ambient-keyframe";
 
+/** Discrete gameplay phase derived from the normalized day-night cycle clock. */
+export type ProbableWaffleDayNightPhase = "night" | "dawn" | "day" | "dusk";
+
+/** Controls whether a map progresses through a normal cycle or stays locked to day or night. */
+export type ProbableWaffleDayNightCycleMode = "standard" | "always-day" | "always-night";
+
+/**
+ * Selects how strongly Tivara (day) vs. Skaduwee (night) asymmetry applies.
+ * Competitive skirmishes keep differences minimal; campaign/non-competitive modes allow stronger perks.
+ */
+export type ProbableWaffleDayNightAsymmetryProfile = "skirmish" | "campaign";
+
 /**
  * Defines the structural probable waffle lighting config contract. Its declared surface makes enabled, ambient
  * color, self shadow, drop shadow, day night cycle explicit to every consumer. This named alias keeps the
@@ -82,6 +94,14 @@ export type ProbableWaffleLightingConfig = {
      * Enables animated ambient progression across the configured keyframes.
      */
     enabled?: boolean;
+    /**
+     * Controls whether the cycle advances normally (`standard`) or locks to `always-day` / `always-night`.
+     */
+    mode?: ProbableWaffleDayNightCycleMode;
+    /**
+     * Overrides the faction day-night asymmetry profile (`skirmish` keeps differences minimal; `campaign` amplifies them).
+     */
+    asymmetryProfile?: ProbableWaffleDayNightAsymmetryProfile;
     /**
      * Full in-game day/night cycle duration in milliseconds before time scaling is applied.
      */

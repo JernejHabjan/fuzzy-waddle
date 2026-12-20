@@ -2,7 +2,8 @@ import Phaser from "phaser";
 export const SceneLightingDataKeys = {
   ignoreEffects: "sceneLightingIgnoreEffects",
   castsShadow: "sceneLightingCastsShadow",
-  ambientResponsive: "sceneLightingAmbientResponsive"
+  ambientResponsive: "sceneLightingAmbientResponsive",
+  allowGraphicsLighting: "sceneLightingAllowGraphics"
 } as const;
 
 type DataEnabledGameObject = Phaser.GameObjects.GameObject & {
@@ -21,6 +22,20 @@ export function markGameObjectIgnoreSceneLighting(gameObject: Phaser.GameObjects
   target.setData?.(SceneLightingDataKeys.ignoreEffects, true);
   target.setData?.(SceneLightingDataKeys.castsShadow, false);
   target.setData?.(SceneLightingDataKeys.ambientResponsive, false);
+  target.setData?.(SceneLightingDataKeys.allowGraphicsLighting, false);
+}
+
+/**
+ * Opts a Phaser `Graphics` object into full WebGL scene lighting (ambient tint + dynamic point lights).
+ * Pair with `SceneLightingService.registerDynamicGameObject(...)` when set after `scene.add.graphics()`.
+ */
+export function markGameObjectReceiveSceneLighting(gameObject: Phaser.GameObjects.GameObject): void {
+  const target = gameObject as DataEnabledGameObject;
+  target.setDataEnabled?.();
+  target.setData?.(SceneLightingDataKeys.ignoreEffects, false);
+  target.setData?.(SceneLightingDataKeys.castsShadow, false);
+  target.setData?.(SceneLightingDataKeys.ambientResponsive, false);
+  target.setData?.(SceneLightingDataKeys.allowGraphicsLighting, true);
 }
 
 /**
@@ -64,4 +79,12 @@ export function shouldCastSceneShadow(gameObject: Phaser.GameObjects.GameObject)
 export function shouldRespondToSceneAmbient(gameObject: Phaser.GameObjects.GameObject): boolean {
   const target = gameObject as DataEnabledGameObject;
   return target.getData?.(SceneLightingDataKeys.ambientResponsive) === true;
+}
+
+/**
+ * Returns true when a Phaser `Graphics` object has opted into WebGL scene lighting.
+ */
+export function shouldAllowGraphicsSceneLighting(gameObject: Phaser.GameObjects.GameObject): boolean {
+  const target = gameObject as DataEnabledGameObject;
+  return target.getData?.(SceneLightingDataKeys.allowGraphicsLighting) === true;
 }

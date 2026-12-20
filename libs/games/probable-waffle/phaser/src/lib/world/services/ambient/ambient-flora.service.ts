@@ -6,6 +6,7 @@ import { FogOfWarComponent } from "../../tilemap/fog-of-war.component";
 import type { FogTilesVisibilityChangedEvent } from "../../tilemap/fog-of-war/fog-tiles-visibility-changed-event";
 import { IsoHelper } from "../../tilemap/iso-helper";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
+import { SceneLightingService } from "../lighting/scene-lighting.service";
 import { NavigationService } from "../navigation.service";
 import { TerrainType } from "../navigation-terrain-type";
 import { getSceneComponent, getSceneService } from "../scene-component-helpers";
@@ -307,6 +308,7 @@ export class AmbientFloraService {
       image.setScale(placement.scale);
       image.setFlipX(placement.flipX);
       this.layer.add(image);
+      getSceneService(this.scene, SceneLightingService)?.registerDynamicGameObject(image);
       record.sprites.push({ image, baseScale: placement.scale });
     }
   }
