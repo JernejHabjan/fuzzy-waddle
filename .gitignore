@@ -82,3 +82,11 @@ test_output.txt
 
 # Generated Husky hook wrappers
 /.husky/_/
+
+# TexturePacker outputs rebuilt by pnpm assets:generate
+/libs/games/probable-waffle/phaser/src/assets/probable-waffle/atlas/
+/libs/games/probable-waffle/phaser/src/assets/probable-waffle/tilesets/tiles_2.png
+/libs/games/probable-waffle/phaser/src/metadata/probable-waffle/spritesheets/tiles/tiles.png
+/libs/games/fly-squasher/gameplay/src/assets/fly-squasher/spritesheets/fly-squasher-spritesheet.*
+/libs/games/fly-squasher/gameplay/src/assets/fly-squasher/spritesheets/scenes/croissants-spritesheet.*
+/libs/games/little-muncher/gameplay/src/assets/little-muncher/spritesheets/little-muncher-spritesheet.*

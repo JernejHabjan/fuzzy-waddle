@@ -4,6 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { RandomSpriteComponent } from "../../../../entity/components/random-sprite-component";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
@@ -18,6 +19,7 @@ export default class HumidWhiteCrystal extends Phaser.GameObjects.Image {
     this.setOrigin(0.5, 0.75);
 
     /* START-USER-CTR-CODE */
+    new RandomSpriteComponent(this, ["humid/white_crystal_dark_shadow1.png","humid/white_crystal_dark_shadow2.png","humid/white_crystal_dark_shadow3.png","humid/white_crystal_dark_shadow4.png"]);
     /* END-USER-CTR-CODE */
   }
 

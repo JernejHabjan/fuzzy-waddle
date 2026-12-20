@@ -27,7 +27,7 @@ import { filter, first, Subscription } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import ConfirmationDialog from "../../../prefabs/gui/dialogs/ConfirmationDialog";
 import SurrenderDialog from "../../../prefabs/gui/SurrenderDialog";
-import { getPlayers } from "../../../data/scene-data";
+import { getCurrentPlayerNumber, getPlayer, getPlayers } from "../../../data/scene-data";
 import { ConnectionRecoveryService } from "../../services/recovery/connection-recovery.service";
 import type { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import CampaignDeveloperPanel from "../../../prefabs/gui/campaign/CampaignDeveloperPanel";
@@ -37,7 +37,7 @@ import { MinimapSignalController } from "../../../player/human-controller/minima
 import { getSceneInitializers, getSceneService } from "../../services/scene-component-helpers";
 import { resolveHudElementVisibility } from "./hud-visibility-state";
 import { FlatViewService } from "../../services/flat-view/flat-view.service";
-import { computeMinimapTopRightToolbarPositions } from "./minimap-toolbar-layout";
+import { resolveHudFactionSkin } from "../../../prefabs/gui/hud-faction-skin";
 /* END-USER-IMPORTS */
 
 export default class HudProbableWaffle extends ProbableWaffleScene {
@@ -181,6 +181,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private observerViewActive = false;
   private campaignObjectivesReady = false;
   private hudCreated = false;
+  private factionSkinSubscription?: Subscription;
   private campaignDeveloperPanel?: CampaignDeveloperPanel;
   private campaignMissionDirector?: CampaignMissionDirector;
   private campaignUiInitializationScheduled = false;
@@ -192,7 +193,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private flatViewTooltip?: Phaser.GameObjects.Text;
   private flatViewSubscription?: Subscription;
   private flatViewInitSubscription?: Subscription;
-  private minimapToolbarAnchor?: { minimapRight: number; topY: number; scale: number };
 
   probableWaffleScene?: ProbableWaffleScene;
   override preload() {
@@ -203,6 +203,11 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.observerViewActive = Boolean(this.probableWaffleScene?.isSpectator);
     this.hudCreated = true;
     this.editorCreate();
+    this.minimap_container.add([this.gameSpeedModifier, this.idleWorkersButton, this.chatButton]);
+    // The campaign director clears selection when it changes the controlled player.
+    this.factionSkinSubscription = this.communicator.allScenes
+      .pipe(filter((event) => event.name === "selection.deselect"))
+      .subscribe(() => this.refreshFactionSkin());
 
     this.resources_container.setScenarioPresentationPolicy(
       this.probableWaffleScene?.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
@@ -327,7 +332,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   }
 
   private applyHudVisibility() {
-    if (!this.hudCreated || !this.resources_container?.scene) return undefined;
+    if (!this.hudCreated || !this.resources_container?.scene) return;
+    this.refreshFactionSkin();
 
     const nrOfRemainingHumanPlayers = this.probableWaffleScene
       ? getPlayers(this.probableWaffleScene).filter(
@@ -396,13 +402,21 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.flatViewTooltip = undefined;
     }
 
-    this.positionMinimapTopRightButtons(
-      state.elements.chatButton,
-      showMinimapSignalButton,
-      state.elements.flatViewButton
-    );
+    this.positionMinimapToolbar();
+  }
 
-    return state;
+  private refreshFactionSkin(): void {
+    const scene = this.probableWaffleScene;
+    if (!scene) return;
+    const playerNumber = this.observerViewActive ? undefined : getCurrentPlayerNumber(scene);
+    const faction =
+      playerNumber === undefined
+        ? undefined
+        : getPlayer(scene, playerNumber)?.playerController.data.playerDefinition?.factionType;
+    const skin = resolveHudFactionSkin(faction);
+    this.minimap_container.setFactionSkin(skin);
+    this.actor_info_container.setFactionSkin(skin);
+    this.actor_actions_container.setFactionSkin(skin);
   }
 
   private subscribeToSceneShutdown() {
@@ -425,6 +439,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.flatViewSubscription = undefined;
       this.flatViewInitSubscription?.unsubscribe();
       this.flatViewInitSubscription = undefined;
+      this.factionSkinSubscription?.unsubscribe();
+      this.factionSkinSubscription = undefined;
       this.hudCreated = false;
       this.campaignUiSuppressed = false;
       this.observerViewActive = false;
@@ -432,7 +448,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.campaignUiInitializationScheduled = false;
       this.campaignDeveloperPanel = undefined;
       this.campaignMissionDirector = undefined;
-      this.minimapToolbarAnchor = undefined;
       this.minimapSignalTooltip?.destroy();
       this.minimapSignalTooltip = undefined;
       this.minimapSignalButton?.destroy();
@@ -476,12 +491,6 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     // set width of minimap container to match the minimap
     this.minimap_container.scaleX = sceneWidth > this.minimap_container.minimapSmallScreenBreakpoint ? 1.026 : 0.55;
     this.minimap_container.scaleY = sceneWidth > this.minimap_container.minimapSmallScreenBreakpoint ? 0.953 : 0.55;
-    const minimapBounds = getGameObjectBounds(this.minimap_container)!;
-    const minimapHeight = minimapBounds.height;
-
-    // set hudMessages above minimap on left side
-    this.hudMessages.x = 10;
-    this.hudMessages.y = this.scale.height - minimapHeight - 10;
 
     // set actor actions to bottom right
     this.actor_actions_container.x = this.scale.width;
@@ -502,36 +511,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.hudDiagnostics.x = this.scale.width - 16;
     this.hudDiagnostics.y = gameActionsHeight + 18;
 
-    const toolbarScale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7;
-    this.minimapToolbarAnchor = {
-      minimapRight: minimapBounds.right,
-      topY: this.scale.height - minimapHeight + 10,
-      scale: toolbarScale
-    };
-
-    const visibility = this.applyHudVisibility();
-
-    // position game speed modifier above minimap on left side
-    this.gameSpeedModifier.x = 10;
-    this.gameSpeedModifier.y = this.scale.height - minimapHeight + 10;
-    this.gameSpeedModifier.scale = toolbarScale;
-
-    // position idle workers button below game speed modifier on left side
-    this.idleWorkersButton.x = 10;
-    this.idleWorkersButton.y = visibility?.layoutGameSpeedModifierVisible
-      ? this.gameSpeedModifier.y + 40
-      : this.gameSpeedModifier.y;
-    this.idleWorkersButton.scale = toolbarScale;
-
-    // position chat notification above chat button on left side
-    this.chatNotification.x = 10;
-    this.chatNotification.y = this.chatButton.y - 10;
-    this.chatNotification.scale = toolbarScale;
-
-    // Anchor the day/night clock to the bottom-left HUD column under the worker controls.
-    this.dayNightClockLabel.x = 12;
-    this.dayNightClockLabel.y = this.scale.height - this.dayNightClockBottomMargin;
     this.dayNightClockLabel.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 1 : 0.8;
+    this.applyHudVisibility();
 
     // position surrender dialog in center of screen
     this.surrenderDialog.x = this.scale.width / 2;
@@ -549,30 +530,37 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     return this.probableWaffleScene?.baseGameData.gameInstance.gameInstanceMetadata.data.type;
   }
 
-  private positionMinimapTopRightButtons(showChat: boolean, showSignal: boolean, showFlatView: boolean): void {
-    if (!this.minimapToolbarAnchor) return;
-    const layout = computeMinimapTopRightToolbarPositions({
-      ...this.minimapToolbarAnchor,
-      showChat,
-      showSignal,
-      showFlatView
-    });
+  private positionMinimapToolbar(): void {
+    const minimap = this.minimap_container;
+    const frame = minimap.getFrameBounds();
+    const left = frame.left + 34 * minimap.scaleX;
+    const right = frame.right - 34 * minimap.scaleX;
+    const top = frame.top + 31 * minimap.scaleY;
+    const bottom = frame.bottom - 22 * minimap.scaleY;
 
-    this.chatButton.x = layout.chat.x;
-    this.chatButton.y = layout.chat.y;
-    this.chatButton.scale = layout.chat.scale;
+    // Bounds include the workers' sleep marks and the chat badge.
+    const place = (button: Phaser.GameObjects.Container, x: number, y: number, fromRight: boolean, fromBottom: boolean) => {
+      const bounds = button.getBounds();
+      button.x += (x - (fromRight ? bounds.right : bounds.left)) / minimap.scaleX;
+      button.y += (y - (fromBottom ? bounds.bottom : bounds.top)) / minimap.scaleY;
+      return bounds.width;
+    };
 
-    if (this.minimapSignalButton) {
-      this.minimapSignalButton.x = layout.signal.x;
-      this.minimapSignalButton.y = layout.signal.y;
-      this.minimapSignalButton.scale = layout.signal.scale;
+    place(this.gameSpeedModifier, left, bottom, false, true);
+    place(this.idleWorkersButton, right, top, true, false);
+    let nextRight = right;
+    for (const button of [this.chatButton, this.flatViewButton, this.minimapSignalButton]) {
+      if (!button?.visible) continue;
+      nextRight -= place(button, nextRight, bottom, true, true) + 6 * minimap.scaleX;
     }
 
-    if (this.flatViewButton) {
-      this.flatViewButton.x = layout.flatView.x;
-      this.flatViewButton.y = layout.flatView.y;
-      this.flatViewButton.scale = layout.flatView.scale;
-    }
+    const overlayY = minimap.visible ? frame.top - 8 : this.scale.height - this.dayNightClockBottomMargin;
+    this.dayNightClockLabel.setPosition(12, overlayY);
+    const messageY = this.dayNightClockLabel.visible ? overlayY - this.dayNightClockLabel.getBounds().height - 6 : overlayY;
+    this.hudMessages.setPosition(10, messageY);
+    this.chatNotification
+      .setPosition(10, messageY)
+      .setScale(this.scale.width > this.actorInfoSmallScreenBreakpoint ? 1 : 0.7);
   }
 
   private createMinimapSignalButton(): void {
@@ -604,9 +592,10 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     );
     button.on(Phaser.Input.Events.POINTER_OVER, () => {
       this.minimapSignalTooltip?.destroy();
+      const bounds = button.getBounds();
       this.minimapSignalTooltip = this.add.text(
-        button.x,
-        button.y - 18,
+        bounds.right,
+        bounds.top - 8,
         "Minimap Signal (Alt+G)\nClick a location, or Alt+click directly.",
         {
           backgroundColor: "#101010e8",
@@ -618,11 +607,13 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
         }
       );
       this.minimapSignalTooltip.setDepth(20_000).setOrigin(1, 1);
+      this.minimapSignalTooltip.setX(Math.max(bounds.right, this.minimapSignalTooltip.width + 8));
     });
     button.on(Phaser.Input.Events.POINTER_OUT, () => {
       this.minimapSignalTooltip?.destroy();
       this.minimapSignalTooltip = undefined;
     });
+    this.minimap_container.add(button);
     this.minimapSignalButton = button;
     this.minimapSignalButtonBg = background;
   }
@@ -657,9 +648,10 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     );
     button.on(Phaser.Input.Events.POINTER_OVER, () => {
       this.flatViewTooltip?.destroy();
+      const bounds = button.getBounds();
       const tooltip = this.add.text(
-        button.x + 52 * button.scaleX,
-        button.y - 10,
+        bounds.right,
+        bounds.top - 8,
         "Flatten View (Space)\nCollapse buildings, walls, and trees.",
         {
           backgroundColor: "#101010e8",
@@ -671,13 +663,14 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
         }
       );
       tooltip.setDepth(20_000).setOrigin(1, 1);
-      tooltip.setX(Math.max(button.x + 52 * button.scaleX, tooltip.width + 8));
+      tooltip.setX(Math.max(bounds.right, tooltip.width + 8));
       this.flatViewTooltip = tooltip;
     });
     button.on(Phaser.Input.Events.POINTER_OUT, () => {
       this.flatViewTooltip?.destroy();
       this.flatViewTooltip = undefined;
     });
+    this.minimap_container.add(button);
     this.flatViewButton = button;
     this.flatViewButtonBg = background;
   }

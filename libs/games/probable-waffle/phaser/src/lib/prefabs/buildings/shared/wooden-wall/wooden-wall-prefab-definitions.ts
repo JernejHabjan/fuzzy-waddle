@@ -23,6 +23,7 @@ export interface WoodenWallPrefabDefinition {
   key: WallPrefabKey;
   prefab: new (scene: Phaser.Scene, x?: number, y?: number) => Phaser.GameObjects.GameObject;
   texture: string;
+  frontTexture?: string;
   extendedCorners: StructureCornerKey[];
   navigablePath: NavigablePath;
 }
@@ -37,6 +38,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topRightBottomRight",
     prefab: WoodenWallTopRightBottomRight,
     texture: "buildings/shared/wooden_wall/wall_top_right_bottom_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_top_right_bottom_right_front.png",
     extendedCorners: ["topRight", "bottomRight"],
     navigablePath: { topLeft: true, left: true, bottomLeft: true }
   },
@@ -44,6 +46,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topRightBottomLeft",
     prefab: WoodenWallTopRightBottomLeft,
     texture: "buildings/shared/wooden_wall/wall_top_right_bottom_left.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_top_right_bottom_left_front.png",
     extendedCorners: ["topRight", "bottomLeft"],
     navigablePath: { topLeft: true, bottomRight: true }
   },
@@ -51,6 +54,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topLeftBottomRight",
     prefab: WoodenWallTopLeftBottomRight,
     texture: "buildings/shared/wooden_wall/wall_top_left_bottom_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_top_left_bottom_right_front.png",
     extendedCorners: ["topLeft", "bottomRight"],
     navigablePath: { topRight: true, bottomLeft: true }
   },
@@ -58,6 +62,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topLeftBottomLeft",
     prefab: WoodenWallTopLeftBottomLeft,
     texture: "buildings/shared/wooden_wall/wall_top_left_bottom_left.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_top_left_bottom_left_front.png",
     extendedCorners: ["topLeft", "bottomLeft"],
     navigablePath: { topRight: true, right: true, bottomRight: true }
   },
@@ -81,6 +86,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "full",
     prefab: WoodenWallFull,
     texture: "buildings/shared/wooden_wall/wall_full.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_full_front.png",
     extendedCorners: ["topLeft", "topRight", "bottomLeft", "bottomRight"],
     navigablePath: {}
   },
@@ -102,6 +108,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "bottomLeft",
     prefab: WoodenWallBottomLeft,
     texture: "buildings/shared/wooden_wall/wall_bottom_left.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_bottom_left_front.png",
     extendedCorners: ["bottomLeft"],
     navigablePath: { topLeft: true, top: true, topRight: true, right: true, bottomRight: true }
   },
@@ -109,6 +116,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "bottomRight",
     prefab: WoodenWallBottomRight,
     texture: "buildings/shared/wooden_wall/wall_bottom_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_bottom_right_front.png",
     extendedCorners: ["bottomRight"],
     navigablePath: { topRight: true, top: true, topLeft: true, left: true, bottomLeft: true }
   },
@@ -123,6 +131,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "bottomLeftBottomRight",
     prefab: WoodenWallBottomLeftBottomRight,
     texture: "buildings/shared/wooden_wall/wall_bottom_left_bottom_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_bottom_left_bottom_right_front.png",
     extendedCorners: ["bottomLeft", "bottomRight"],
     navigablePath: { topRight: true, top: true, topLeft: true }
   },
@@ -130,6 +139,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topLeftTopRightBottomLeft",
     prefab: WoodenWallBottomLeftTopLeftTopRight,
     texture: "buildings/shared/wooden_wall/wall_bottom_left_top_left_top_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_bottom_left_top_left_top_right_front.png",
     extendedCorners: ["topLeft", "topRight", "bottomLeft"],
     navigablePath: { bottomRight: true }
   },
@@ -137,6 +147,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topRightBottomLeftBottomRight",
     prefab: WoodenWallBottomLeftBottomRightTopRight,
     texture: "buildings/shared/wooden_wall/wall_bottom_left_bottom_right_top_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_bottom_left_bottom_right_top_right_front.png",
     extendedCorners: ["topRight", "bottomLeft", "bottomRight"],
     navigablePath: { topLeft: true }
   },
@@ -144,6 +155,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topLeftTopRightBottomRight",
     prefab: WoodenWallTopLeftTopRightBottomRight,
     texture: "buildings/shared/wooden_wall/wall_top_left_top_right_bottom_right.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_top_left_top_right_bottom_right_front.png",
     extendedCorners: ["topLeft", "topRight", "bottomRight"],
     navigablePath: { bottomLeft: true }
   },
@@ -151,6 +163,7 @@ export const WOODEN_WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WoodenWallPre
     key: "topLeftBottomLeftBottomRight",
     prefab: WoodenWallTopLeftBottomRightBottomLeft,
     texture: "buildings/shared/wooden_wall/wall_top_left_bottom_right_bottom_left.png",
+    frontTexture: "buildings/shared/wooden_wall/wall_top_left_bottom_right_bottom_left_front.png",
     extendedCorners: ["topLeft", "bottomLeft", "bottomRight"],
     navigablePath: { topRight: true }
   }

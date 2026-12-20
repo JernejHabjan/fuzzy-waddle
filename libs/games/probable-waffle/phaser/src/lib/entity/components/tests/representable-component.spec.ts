@@ -9,7 +9,7 @@ jest.mock("../../../data/game-object-helper", () => ({ onObjectReady: jest.fn() 
 jest.mock("../../../world/services/depth.helper", () => ({ DepthHelper: { setActorDepth: jest.fn() } }));
 
 function fixture(flying: boolean, editorY: number, editorZ: number) {
-  const actor = { hasTransformComponent: true, x: 400, y: editorY, z: editorZ, once: jest.fn() };
+  const actor = { hasTransformComponent: true, x: 400, y: editorY, z: editorZ, once: jest.fn(), emit: jest.fn() };
   jest
     .mocked(getActorComponent)
     .mockImplementation((_actor, token) =>
@@ -78,4 +78,22 @@ it("preserves a restored transform if ready initialization already ran on constr
   restored.ready();
   expect(restored.actor.y).toBe(236);
   expect(restored.component.logicalWorldTransform).toEqual({ x: 400, y: 300, z: 64 });
+});
+
+it("emits LogicalPositionChangedEvent when a caller mutates and reassigns the same transform object", () => {
+  const { actor, component, ready } = fixture(false, 200, 0);
+  ready();
+  actor.emit.mockClear();
+
+  const mutableTransform = { ...component.logicalWorldTransform };
+  component.logicalWorldTransform = mutableTransform;
+  expect(actor.emit).not.toHaveBeenCalled();
+
+  mutableTransform.x += 32;
+  mutableTransform.y += 16;
+  mutableTransform.z = 104;
+  component.logicalWorldTransform = mutableTransform;
+
+  expect(actor.emit).toHaveBeenCalledTimes(1);
+  expect(actor.emit).toHaveBeenCalledWith(RepresentableComponent.LogicalPositionChangedEvent, actor);
 });

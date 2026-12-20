@@ -4,6 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { RandomService } from "../../../world/services/random.service";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { onObjectReady } from "../../../data/game-object-helper";
@@ -24,6 +25,7 @@ export default class ToxicFrog extends Phaser.GameObjects.Sprite {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.ToxicFrog;
   private frogType?: ToxicFrogType;
   private currentAction: "idle" | "hop" | "attack" = "idle";
   private fliesController?: ToxicFrogFliesController;

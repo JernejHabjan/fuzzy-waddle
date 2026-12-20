@@ -33,6 +33,10 @@ export class EffectsAnims {
   static readonly ANIM_IMPACT_22 = "impact_22";
   static readonly ANIM_IMPACT_23 = "impact_23";
   static readonly ANIM_IMPACT_DEBRIS = "impact-debris";
+  // TODO(#951) Replace placeholder sand worm eruption frames
+  static readonly ANIM_SAND_WORM_ERUPTION = "sand-worm-eruption";
+  // TODO(#951) Replace AI-generated placeholder vase break effect sprites
+  static readonly ANIM_VASE_BREAK = "vase-break";
 
   static readonly createAndPlayEffectAnimation = (
     scene: Phaser.Scene,
@@ -94,4 +98,5 @@ export class EffectsAnims {
   ];
 
   static readonly debrisAnimations = [EffectsAnims.ANIM_IMPACT_DEBRIS];
+  static readonly vaseBreakAnimations = [EffectsAnims.ANIM_VASE_BREAK];
 }

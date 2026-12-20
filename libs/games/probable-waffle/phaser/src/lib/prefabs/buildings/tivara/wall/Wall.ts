@@ -34,6 +34,8 @@ import type { HeightDirectionPortDefinition } from "@fuzzy-waddle/probable-waffl
 import type { NavigablePath } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-path";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
+import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
+import { wallDefinition } from "./wall.definition";
 import { StructureTopologyService } from "../navigation-topology.events";
 import { getStructureNeighbourTypes, registerStructureNeighbourType } from "../structure-neighbour-types";
 import {
@@ -89,6 +91,7 @@ export default class Wall extends Phaser.GameObjects.Container {
 
   private wall?: Phaser.GameObjects.GameObject;
   private currentWallKey?: WallPrefabKey;
+  private readonly frontOverlay = new ActorDepthOverlay(this);
   private readonly topologyService = new StructureTopologyService(this, {
     onInitialRefresh: this.refreshWallType.bind(this),
     onAdjacentTopologyChanged: this.refreshWallType.bind(this)
@@ -110,8 +113,24 @@ export default class Wall extends Phaser.GameObjects.Container {
     this.wall = new definition.prefab(this.scene, 0, 0);
     this.add(this.wall);
     getSceneService(this.scene, SceneLightingService)?.syncGameObjectTree(this);
+    this.syncFrontOverlay(definition);
 
     this.updateNavigablePath(definition);
+  }
+
+  private syncFrontOverlay(definition: WallPrefabDefinition) {
+    if (!definition.frontTexture) {
+      this.frontOverlay.setFrame(null);
+      return;
+    }
+    const wallImage = this.wall as unknown as Partial<Phaser.GameObjects.Image> | undefined;
+    this.frontOverlay.setFrame({
+      texture: "factions",
+      frame: definition.frontTexture,
+      originX: wallImage?.originX ?? 0.5,
+      originY: wallImage?.originY ?? 0.8269193886139364,
+      depthOffset: WALL_FRONT_OVERLAY_DEPTH_OFFSET
+    });
   }
 
   private updateNavigablePath(definition: WallPrefabDefinition) {
@@ -204,6 +223,7 @@ export default class Wall extends Phaser.GameObjects.Container {
     this.cursor.visible = progress === null;
     wall.visible = progress === 100;
     this.foundation.visible = progress !== null && progress < 100;
+    this.frontOverlay.setActive(wall.visible);
     if (!wasWallVisible && wall.visible) {
       this.refreshWallType();
     }
@@ -241,9 +261,22 @@ export default class Wall extends Phaser.GameObjects.Container {
     };
   }
 
+  override setVisible(value: boolean): this {
+    super.setVisible(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
+  override setAlpha(value?: number): this {
+    super.setAlpha(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
   override destroy(fromScene?: boolean) {
     this.off(ActorDataChangedEvent, this.updateCurrentNavigablePath, this);
     this.topologyService.destroy();
+    this.frontOverlay.destroy();
     super.destroy(fromScene);
   }
   /* END-USER-CODE */
@@ -257,9 +290,17 @@ export interface WallPrefabDefinition {
   key: WallPrefabKey;
   prefab: WallPrefabClass;
   texture: string;
+  frontTexture?: string;
   extendedCorners: StructureCornerKey[];
   navigablePath: NavigablePath;
 }
+
+/**
+ * Units standing on a wall sort at `wallY + navigableHeight * 2` (84).
+ * Placing the front merlon overlay at `+10` above that (94) keeps it in front of
+ * units on this tile while staying behind units on the next wall tile south (+100).
+ */
+export const WALL_FRONT_OVERLAY_DEPTH_OFFSET = wallDefinition.components.navigable.navigableHeight * 2 + 10;
 
 export type WallPrefabKey =
   | "topRightBottomRight"
@@ -289,6 +330,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topRightBottomRight",
     prefab: WallTopRightBottomRight,
     texture: "buildings/tivara/wall/wall_top_right_bottom_right.png",
+    frontTexture: "buildings/tivara/wall/wall_top_right_bottom_right_front.png",
     extendedCorners: ["topRight", "bottomRight"],
     navigablePath: { topLeft: true, left: true, bottomLeft: true }
   },
@@ -296,6 +338,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topRightBottomLeft",
     prefab: WallTopRightBottomLeft,
     texture: "buildings/tivara/wall/wall_top_right_bottom_left.png",
+    frontTexture: "buildings/tivara/wall/wall_top_right_bottom_left_front.png",
     extendedCorners: ["topRight", "bottomLeft"],
     navigablePath: { topLeft: true, bottomRight: true }
   },
@@ -303,6 +346,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topLeftBottomRight",
     prefab: WallTopLeftBottomRight,
     texture: "buildings/tivara/wall/wall_top_left_bottom_right.png",
+    frontTexture: "buildings/tivara/wall/wall_top_left_bottom_right_front.png",
     extendedCorners: ["topLeft", "bottomRight"],
     navigablePath: { topRight: true, bottomLeft: true }
   },
@@ -310,6 +354,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topLeftBottomLeft",
     prefab: WallTopLeftBottomLeft,
     texture: "buildings/tivara/wall/wall_top_left_bottom_left.png",
+    frontTexture: "buildings/tivara/wall/wall_top_left_bottom_left_front.png",
     extendedCorners: ["topLeft", "bottomLeft"],
     navigablePath: { topRight: true, right: true, bottomRight: true }
   },
@@ -333,6 +378,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "full",
     prefab: WallFull,
     texture: "buildings/tivara/wall/wall_full.png",
+    frontTexture: "buildings/tivara/wall/wall_full_front.png",
     extendedCorners: ["topLeft", "topRight", "bottomLeft", "bottomRight"],
     navigablePath: {}
   },
@@ -354,6 +400,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "bottomLeft",
     prefab: WallBottomLeft,
     texture: "buildings/tivara/wall/wall_bottom_left.png",
+    frontTexture: "buildings/tivara/wall/wall_bottom_left_front.png",
     extendedCorners: ["bottomLeft"],
     navigablePath: { topLeft: true, top: true, topRight: true, right: true, bottomRight: true }
   },
@@ -361,6 +408,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "bottomRight",
     prefab: WallBottomRight,
     texture: "buildings/tivara/wall/wall_bottom_right.png",
+    frontTexture: "buildings/tivara/wall/wall_bottom_right_front.png",
     extendedCorners: ["bottomRight"],
     navigablePath: { topRight: true, top: true, topLeft: true, left: true, bottomLeft: true }
   },
@@ -375,6 +423,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "bottomLeftBottomRight",
     prefab: WallBottomLeftBottomRight,
     texture: "buildings/tivara/wall/wall_bottom_left_bottom_right.png",
+    frontTexture: "buildings/tivara/wall/wall_bottom_left_bottom_right_front.png",
     extendedCorners: ["bottomLeft", "bottomRight"],
     navigablePath: { topRight: true, top: true, topLeft: true }
   },
@@ -382,6 +431,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topLeftTopRightBottomLeft",
     prefab: WallBottomLeftTopLeftTopRight,
     texture: "buildings/tivara/wall/wall_bottom_left_top_left_top_right.png",
+    frontTexture: "buildings/tivara/wall/wall_bottom_left_top_left_top_right_front.png",
     extendedCorners: ["topLeft", "topRight", "bottomLeft"],
     navigablePath: { bottomRight: true }
   },
@@ -389,6 +439,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topRightBottomLeftBottomRight",
     prefab: WallBottomLeftBottomRightTopRight,
     texture: "buildings/tivara/wall/wall_bottom_left_bottom_right_top_right.png",
+    frontTexture: "buildings/tivara/wall/wall_bottom_left_bottom_right_top_right_front.png",
     extendedCorners: ["topRight", "bottomLeft", "bottomRight"],
     navigablePath: { topLeft: true }
   },
@@ -396,6 +447,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topLeftTopRightBottomRight",
     prefab: WallTopLeftTopRightBottomRight,
     texture: "buildings/tivara/wall/wall_top_left_top_right_bottom_right.png",
+    frontTexture: "buildings/tivara/wall/wall_top_left_top_right_bottom_right_front.png",
     extendedCorners: ["topLeft", "topRight", "bottomRight"],
     navigablePath: { bottomLeft: true }
   },
@@ -403,6 +455,7 @@ export const WALL_PREFAB_DEFINITIONS: Record<WallPrefabKey, WallPrefabDefinition
     key: "topLeftBottomLeftBottomRight",
     prefab: WallTopLeftBottomRightBottomLeft,
     texture: "buildings/tivara/wall/wall_top_left_bottom_right_bottom_left.png",
+    frontTexture: "buildings/tivara/wall/wall_top_left_bottom_right_bottom_left_front.png",
     extendedCorners: ["topLeft", "bottomLeft", "bottomRight"],
     navigablePath: { topRight: true }
   }
