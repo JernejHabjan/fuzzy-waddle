@@ -1,5 +1,5 @@
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
-import { BOT_AVATAR_TEXTURE_KEY, buildLoadingScreenModel } from "./loading-screen-model";
+import { buildLoadingScreenModel } from "./loading-screen-model";
 
 export class Boot extends ProbableWaffleScene {
   constructor() {
@@ -33,20 +33,18 @@ export class Boot extends ProbableWaffleScene {
       this.load.image(model.mapThumbnailTextureKey, model.mapThumbnailPath);
     }
 
-    if (model.players.some((player) => player.isAi) && !this.textures.exists(BOT_AVATAR_TEXTURE_KEY)) {
-      this.load.svg(BOT_AVATAR_TEXTURE_KEY, "assets/probable-waffle/loading/bot-avatar.svg", { width: 64, height: 64 });
-    }
-
     const avatarProvider = this.baseGameData.avatarProvider;
     if (!avatarProvider) {
       return;
     }
 
     for (const player of model.players) {
-      if (player.isAi || this.textures.exists(player.avatarTextureKey)) {
+      if (this.textures.exists(player.avatarTextureKey)) {
         continue;
       }
-      const dataUri = avatarProvider.getAvatar(player.avatarSeed);
+      const dataUri = player.isAi
+        ? avatarProvider.getBotAvatar(player.avatarSeed)
+        : avatarProvider.getAvatar(player.avatarSeed);
       if (!dataUri) {
         continue;
       }

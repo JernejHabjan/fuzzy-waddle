@@ -4,52 +4,33 @@ import * as loadingModel from "../loading-screen-model";
 describe("Boot", () => {
   afterEach(() => jest.restoreAllMocks());
 
-  it("loads the bot portrait without requesting a generated human avatar", () => {
+  it("loads generated bot and human avatars with the appropriate provider methods", () => {
     const boot = Object.create(Boot.prototype) as Boot;
     const load = { pack: jest.fn(), image: jest.fn(), svg: jest.fn() };
     const textures = { exists: jest.fn().mockReturnValue(false) };
-    const avatarProvider = { getAvatar: jest.fn().mockReturnValue("data:image/png;base64,AAAA") };
+    const avatarProvider = {
+      getAvatar: jest.fn().mockReturnValue("data:image/png;base64,AAAA"),
+      getBotAvatar: jest.fn().mockReturnValue("data:image/svg+xml;utf8,%3Csvg%3E%3C%2Fsvg%3E")
+    };
     Object.assign(boot, { load, textures, baseGameData: { gameInstance: {}, avatarProvider } });
     Object.defineProperty(boot, "mapInfo", { value: {} });
     jest.spyOn(loadingModel, "buildLoadingScreenModel").mockReturnValue({
       players: [
-        { isAi: true, avatarTextureKey: loadingModel.BOT_AVATAR_TEXTURE_KEY, avatarSeed: "bot" },
+        { isAi: true, avatarTextureKey: "bot-key", avatarSeed: "bot" },
         { isAi: false, avatarTextureKey: "human-key", avatarSeed: "human" }
       ]
     } as unknown as loadingModel.LoadingScreenModel);
 
     boot.preload();
 
-    expect(load.svg).toHaveBeenCalledWith(
-      loadingModel.BOT_AVATAR_TEXTURE_KEY,
-      "assets/probable-waffle/loading/bot-avatar.svg",
-      { width: 64, height: 64 }
-    );
+    expect(avatarProvider.getBotAvatar).toHaveBeenCalledWith("bot");
+    expect(load.svg).toHaveBeenCalledWith("bot-key", `data:image/svg+xml;base64,${btoa("<svg></svg>")}`, {
+      width: 64,
+      height: 64
+    });
     expect(avatarProvider.getAvatar).toHaveBeenCalledTimes(1);
     expect(avatarProvider.getAvatar).toHaveBeenCalledWith("human");
     expect(load.image).toHaveBeenCalledWith("human-key", "data:image/png;base64,AAAA");
-  });
-
-  it("loads the bot portrait when no avatar provider is available", () => {
-    const boot = Object.create(Boot.prototype) as Boot;
-    const load = { pack: jest.fn(), image: jest.fn(), svg: jest.fn() };
-    Object.assign(boot, {
-      load,
-      textures: { exists: jest.fn().mockReturnValue(false) },
-      baseGameData: { gameInstance: {} }
-    });
-    Object.defineProperty(boot, "mapInfo", { value: {} });
-    jest.spyOn(loadingModel, "buildLoadingScreenModel").mockReturnValue({
-      players: [{ isAi: true, avatarTextureKey: loadingModel.BOT_AVATAR_TEXTURE_KEY }]
-    } as unknown as loadingModel.LoadingScreenModel);
-
-    boot.preload();
-
-    expect(load.svg).toHaveBeenCalledWith(
-      loadingModel.BOT_AVATAR_TEXTURE_KEY,
-      "assets/probable-waffle/loading/bot-avatar.svg",
-      { width: 64, height: 64 }
-    );
   });
 
   it("preloads the gui asset pack when the gui atlas is not cached yet", () => {

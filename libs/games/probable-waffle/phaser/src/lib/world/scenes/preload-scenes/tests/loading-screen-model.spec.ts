@@ -10,7 +10,6 @@ import {
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import {
   buildLoadingScreenModel,
-  BOT_AVATAR_TEXTURE_KEY,
   hslToHexColor,
   resolveLoadingMode,
   SKIRMISH_LOADING_BACKGROUNDS
@@ -169,6 +168,6 @@ describe("loading-screen-model", () => {
     expect(p2?.factionName).toBe("Skaduwee");
     expect(p2?.playerPosition).toBe(1);
     expect(p2?.readyKey).toBe("player:2");
-    expect(p2?.avatarTextureKey).toBe(BOT_AVATAR_TEXTURE_KEY);
+    expect(p2?.avatarTextureKey).toBe(`loading-bot-avatar-${encodeURIComponent(p2?.avatarSeed ?? "")}`);
   });
 });
