@@ -26,8 +26,6 @@ export interface HudVisibilityContext {
  * computation prevents startup/resize ordering from re-showing suppressed or policy-hidden UI.
  */
 export function resolveHudElementVisibility(context: HudVisibilityContext): {
-  /** Whether the speed modifier occupies vertical layout space when HUD UI is unsuppressed. */
-  readonly layoutGameSpeedModifierVisible: boolean;
   /** Visibility applied directly to each HUD container/control. */
   readonly elements: {
     readonly actorActions: boolean;
@@ -52,7 +50,6 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
 
   if (context.campaignUiSuppressed) {
     return {
-      layoutGameSpeedModifierVisible: baseGameSpeedModifier,
       elements: {
         actorActions: false,
         actorInfo: false,
@@ -72,7 +69,6 @@ export function resolveHudElementVisibility(context: HudVisibilityContext): {
   }
 
   return {
-    layoutGameSpeedModifierVisible: baseGameSpeedModifier,
     elements: {
       actorActions: !context.isObserverView,
       actorInfo: showDesktopActorPanels,

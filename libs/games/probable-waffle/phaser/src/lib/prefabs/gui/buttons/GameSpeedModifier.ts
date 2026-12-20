@@ -49,7 +49,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     const text_2 = scene.add.text(0, -1, "", {});
     text_2.setOrigin(0.5, 0.5);
     text_2.text = "0.75x";
-    text_2.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "22px", resolution: 10 });
+    text_2.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "17px", resolution: 10 });
     multiplier_10x.add(text_2);
 
     // onPointerUpScript_menu_1
@@ -65,7 +65,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     new PushActionScript(onPointerDownScript_2);
 
     // multiplier_3x
-    const multiplier_3x = scene.add.container(101, 15);
+    const multiplier_3x = scene.add.container(113, 15);
     multiplier_3x.setInteractive(
       new Phaser.Geom.Rectangle(-17, -13, 34.60550202698232, 25.429332302435576),
       Phaser.Geom.Rectangle.Contains
@@ -93,7 +93,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     const text = scene.add.text(0, -1, "", {});
     text.setOrigin(0.5, 0.5);
     text.text = "1.5x";
-    text.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "22px", resolution: 10 });
+    text.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "17px", resolution: 10 });
     multiplier_3x.add(text);
 
     // onPointerUpScript_menu
@@ -109,7 +109,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     new PushActionScript(onPointerDownScript_1);
 
     // multiplier_1x
-    const multiplier_1x = scene.add.container(61, 15);
+    const multiplier_1x = scene.add.container(67, 15);
     multiplier_1x.setInteractive(
       new Phaser.Geom.Rectangle(-17, -13, 34.60550202698232, 25.429332302435576),
       Phaser.Geom.Rectangle.Contains
@@ -137,7 +137,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     const text_1 = scene.add.text(0, -1, "", {});
     text_1.setOrigin(0.5, 0.5);
     text_1.text = "1x";
-    text_1.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "22px", resolution: 10 });
+    text_1.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "17px", resolution: 10 });
     multiplier_1x.add(text_1);
 
     // onPointerUpScript_menu_9
@@ -153,7 +153,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     new PushActionScript(onPointerDownScript);
 
     // multiplier_100x
-    const multiplier_100x = scene.add.container(144, 15);
+    const multiplier_100x = scene.add.container(162, 15);
     multiplier_100x.setInteractive(
       new Phaser.Geom.Rectangle(-17, -13, 34.60550202698232, 25.429332302435576),
       Phaser.Geom.Rectangle.Contains
@@ -181,7 +181,7 @@ export default class GameSpeedModifier extends Phaser.GameObjects.Container {
     const text_3 = scene.add.text(0, -1, "", {});
     text_3.setOrigin(0.5, 0.5);
     text_3.text = "100x";
-    text_3.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "22px", resolution: 10 });
+    text_3.setStyle({ color: "#000000ff", fontFamily: "disposabledroid", fontSize: "17px", resolution: 10 });
     multiplier_100x.add(text_3);
 
     // onPointerUpScript_menu_2

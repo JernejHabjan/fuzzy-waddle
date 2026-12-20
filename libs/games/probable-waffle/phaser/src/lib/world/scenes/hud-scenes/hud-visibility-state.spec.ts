@@ -21,7 +21,6 @@ describe("resolveHudElementVisibility", () => {
 
     expect(Object.values(result.elements).every((visible) => visible === false)).toBe(true);
     expect(result.suppressDynamicOverlays).toBe(true);
-    expect(result.layoutGameSpeedModifierVisible).toBe(true);
   });
 
   it("keeps resources hidden after cinematics end when the scenario policy hides all resource counters", () => {

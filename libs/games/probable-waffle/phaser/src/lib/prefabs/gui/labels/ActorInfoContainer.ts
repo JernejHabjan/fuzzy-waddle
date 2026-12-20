@@ -81,7 +81,6 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
 
     /* START-USER-CTR-CODE */
     this.factionPanel = new FactionHudPanel(this, actor_info_bg, "details");
-    this.factionPanel.fitContent([actorInfoLabel, progress_bar, actorDetails, actorInfoLabels], 0.8);
     this.defaultTitleColor = this.actorInfoLabel.text.style.color;
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.subscribeToPlayerSelection();
@@ -99,6 +98,7 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   /* START-USER-CODE */
   private readonly factionPanel: FactionHudPanel;
   private readonly defaultTitleColor: Phaser.GameObjects.TextStyle["color"];
+  private factionLayout = false;
   private actorKillSubscription?: Subscription;
   private actorConstructionSubscription?: Subscription;
   private selectionChangedSubscription?: Subscription;
@@ -115,6 +115,20 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
     const color = applied ? (skin === "tivara" ? "#fff0cc" : "#d3eff2") : undefined;
     this.actorInfoLabel.text.setColor(color ?? this.defaultTitleColor);
     this.actorDetails.setFactionTextColor(color);
+    if (applied === this.factionLayout) return;
+    this.factionLayout = applied;
+    this.actorInfoLabel.setPosition(applied ? -177 : -188, applied ? -62 : -68);
+    this.actorDetails.setPosition(applied ? -190 : -196, -43);
+    this.actorInfoLabels.setPosition(applied ? -193 : -206, applied ? -47 : -54);
+    this.progress_bar.setPosition(applied ? -36 : -146, applied ? -59 : -50);
+    this.actorDetails.setFactionLayout(applied);
+    this.fitActorTitle();
+  }
+
+  private fitActorTitle(): void {
+    const title = this.actorInfoLabel.text;
+    // Reserve the header's right side for production progress; keep long names inside the inner rim.
+    title.setScale(this.factionLayout && title.width > 145 ? 145 / title.width : 1, 1);
   }
 
   private subscribeToPlayerSelection() {
@@ -221,6 +235,7 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
   private setActorInfoLabel(actorDefinition: PrefabDefinition) {
     const infoDefinition = actorDefinition.components?.info;
     this.actorInfoLabel.setText(infoDefinition?.name ?? "");
+    this.fitActorTitle();
     this.actorInfoLabel.setIcon(infoDefinition?.smallImage?.key, infoDefinition?.smallImage?.frame);
     this.actorInfoLabel.visible = true;
   }

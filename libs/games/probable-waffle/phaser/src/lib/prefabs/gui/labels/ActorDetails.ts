@@ -75,13 +75,14 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
     this.attributes = attributes;
 
     /* START-USER-CTR-CODE */
-    // Write your code here.
+    this.neutralPositions = attributes.map(({ x, y }) => ({ x, y }));
     /* END-USER-CTR-CODE */
   }
 
   private attributes: ActorInfoLabel[];
 
   /* START-USER-CODE */
+  private readonly neutralPositions: readonly { x: number; y: number }[];
   private healthSubscription?: Subscription;
   private armourSubscription?: Subscription;
   private resourcesChangedSubscription?: Subscription;
@@ -91,6 +92,14 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
   /** Uses light text on faction backplates and restores the authored label color for the neutral panel. */
   setFactionTextColor(color: string | undefined): void {
     this.attributes.forEach((attribute) => attribute.text.setColor(color ?? "#000000ff"));
+  }
+
+  /** Fill the full first row before placing stats on the second row in faction panels. */
+  setFactionLayout(applied: boolean): void {
+    for (const [index, label] of this.attributes.entries()) {
+      const { x, y } = this.neutralPositions[index]!;
+      label.setPosition(applied ? 8 + (index % 3) * 57 : x, applied ? 5 + Math.floor(index / 3) * 18 : y);
+    }
   }
 
   static getActorAttributeIconsAndTexts(

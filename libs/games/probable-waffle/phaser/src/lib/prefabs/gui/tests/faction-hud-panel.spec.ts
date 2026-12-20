@@ -37,40 +37,18 @@ describe("FactionHudPanel", () => {
     };
     const addImage = jest.fn().mockReturnValue(artwork);
     const addZone = jest.fn().mockReturnValue(blocker);
-    const content = {
-      add: jest.fn().mockReturnThis(),
-      setScale: jest.fn().mockReturnThis(),
-      setPosition: jest.fn().mockReturnThis()
-    };
     const addAt = jest.fn();
     const getIndex = jest.fn().mockImplementation((object) => (object === backdrop ? 0 : 1));
     const exists = jest.fn().mockReturnValue(true);
-    const panel = {
-      scene: { add: { image: addImage, zone: addZone, container: () => content }, textures: { exists } },
-      addAt,
-      getIndex,
-      add: jest.fn(),
-      remove: jest.fn()
-    };
+    const panel = { scene: { add: { image: addImage, zone: addZone }, textures: { exists } }, addAt, getIndex };
     const skin = new FactionHudPanel(
       panel as unknown as Phaser.GameObjects.Container,
       backdrop as unknown as Phaser.GameObjects.NineSlice,
       "actions",
       border as unknown as Phaser.GameObjects.NineSlice
     );
-    return { skin, artwork, backdrop, border, blocker, addImage, addZone, addAt, exists, content };
+    return { skin, artwork, backdrop, border, blocker, addImage, addZone, addAt, exists };
   }
-
-  it("scales the controls around the frame center and restores the original size in neutral mode", () => {
-    const { skin, content } = createPanel();
-    skin.fitContent([], 0.75);
-    skin.setSkin("tivara");
-    expect(content.setScale).toHaveBeenLastCalledWith(0.75);
-    expect(content.setPosition).toHaveBeenLastCalledWith(-32, -24.625);
-    skin.setSkin(undefined);
-    expect(content.setScale).toHaveBeenLastCalledWith(1);
-    expect(content.setPosition).toHaveBeenLastCalledWith(-0, -0);
-  });
 
   it("replaces the neutral surfaces while preserving their artwork and input bounds", () => {
     const { skin, artwork, backdrop, border, blocker, addImage, addZone, addAt } = createPanel();
