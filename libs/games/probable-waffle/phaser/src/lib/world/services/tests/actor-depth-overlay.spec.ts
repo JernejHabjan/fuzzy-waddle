@@ -2,6 +2,11 @@ import Phaser from "phaser";
 import { ActorDepthOverlay, isManagedDepthOverlay } from "../actor-depth-overlay";
 import { DepthHelper } from "../depth.helper";
 import { WALL_FRONT_OVERLAY_DEPTH_OFFSET, WALL_PREFAB_DEFINITIONS } from "../../../prefabs/buildings/tivara/wall/Wall";
+import { WOODEN_WALL_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall";
+import { WOODEN_WALL_PREFAB_DEFINITIONS } from "../../../prefabs/buildings/shared/wooden-wall/wooden-wall-prefab-definitions";
+import { WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import { WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/tivara/wall/WatchTower";
+import { BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/outside/architecture/river/BridgeStone";
 
 function createFakeImage(x: number, y: number, texture: string, frame: string) {
   const image = {
@@ -179,5 +184,49 @@ describe("ActorDepthOverlay & DepthHelper integration", () => {
       const hasFrontMerlon = def.extendedCorners.includes("bottomLeft") || def.extendedCorners.includes("bottomRight");
       expect(Boolean(def.frontTexture)).toBe(hasFrontMerlon);
     }
+  });
+
+  it("defines frontTexture for every wooden wall variant with bottomLeft or bottomRight palisades", () => {
+    for (const def of Object.values(WOODEN_WALL_PREFAB_DEFINITIONS)) {
+      const hasFrontMerlon = def.extendedCorners.includes("bottomLeft") || def.extendedCorners.includes("bottomRight");
+      expect(Boolean(def.frontTexture)).toBe(hasFrontMerlon);
+    }
+    expect(WOODEN_WALL_FRONT_OVERLAY_DEPTH_OFFSET).toBe(WALL_FRONT_OVERLAY_DEPTH_OFFSET);
+  });
+
+  it("orders wooden tower, watchtower, and stone bridge front overlays relative to units", () => {
+    const setUnitDepth = (y: number, z: number) => {
+      const unit = {
+        x: 0,
+        y,
+        z,
+        depth: 0,
+        hasTransformComponent: true,
+        getData: () => undefined,
+        setDepth(d: number) {
+          this.depth = d;
+        }
+      };
+      DepthHelper.setActorDepth(unit as unknown as Phaser.GameObjects.GameObject);
+      return unit.depth;
+    };
+
+    // WoodenTower (2x2, navigableHeight=104): southernmost tile is towerY + 16, adjacent south tower starts at towerY + 32
+    const woodenTowerY = 500;
+    const woodenTowerOverlayDepth = woodenTowerY + WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
+    expect(setUnitDepth(woodenTowerY + 16, 104)).toBeLessThan(woodenTowerOverlayDepth);
+    expect(woodenTowerOverlayDepth).toBeLessThan(setUnitDepth(woodenTowerY + 32, 104));
+
+    // WatchTower (3x3, navigableHeight=156): southernmost tile is towerY + 32, adjacent south tower starts at towerY + 48
+    const watchTowerY = 600;
+    const watchTowerOverlayDepth = watchTowerY + WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
+    expect(setUnitDepth(watchTowerY + 32, 156)).toBeLessThan(watchTowerOverlayDepth);
+    expect(watchTowerOverlayDepth).toBeLessThan(setUnitDepth(watchTowerY + 48, 156));
+
+    // BridgeStone (z=0): walkable bottom-left ramp reaches bridgeY + 75, south exit clears parapet past bridgeY + 84
+    const bridgeY = 864;
+    const bridgeOverlayDepth = bridgeY + BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET;
+    expect(setUnitDepth(bridgeY + 75, 0)).toBeLessThan(bridgeOverlayDepth);
+    expect(bridgeOverlayDepth).toBeLessThan(setUnitDepth(bridgeY + 84, 0));
   });
 });

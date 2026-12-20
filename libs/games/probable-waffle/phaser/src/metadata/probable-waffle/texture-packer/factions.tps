@@ -450,21 +450,33 @@
             <key type="filename">../sprites/factions/buildings/shared/wooden_stairs/stairs_top_right.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/foundation/foundation.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_bottom_right_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_bottom_right_top_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_top_left_top_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_left_top_left_top_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_empty.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_full.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_full_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_right_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_bottom_right_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_top_right.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_top_right_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_left_top_right_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_left.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_left_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_right.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_wall/wall_top_right_bottom_right_front.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/foundation/foundation_1.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/wall/wall_bottom_left_front.png</key>
@@ -509,6 +521,7 @@
                 <false/>
             </struct>
             <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_foundation.png</key>
+            <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_front.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_with_roof_base.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_with_roof_only_roof.png</key>
             <key type="filename">../sprites/factions/buildings/shared/wooden_tower/wooden_tower_without_roof.png</key>
@@ -848,6 +861,7 @@
             <key type="filename">../sprites/factions/buildings/tivara/watchtower/foundation/foundation_1.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/watchtower/foundation/foundation_2.png</key>
             <key type="filename">../sprites/factions/buildings/tivara/watchtower/watchtower.png</key>
+            <key type="filename">../sprites/factions/buildings/tivara/watchtower/watchtower_front.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
