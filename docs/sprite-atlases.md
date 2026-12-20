@@ -6,10 +6,18 @@ from a fresh checkout. Portal and desktop builds and dev servers generate the as
 using [MaxRects](https://soimy.github.io/maxrects-packer/user/options.html) and
 [Sharp](https://sharp.pixelplumbing.com/install/), which are installed with the workspace dependencies.
 
+Probable Waffle's [atlas projects](../libs/games/probable-waffle/phaser/src/metadata/probable-waffle/texture-packer)
+list source folders or PNGs in `fileLists`. Put new sprites under a listed folder or add the source
+path to the owning project. Use `individualSpriteSettings` for per-sprite pivots.
+
 Commit the source PNGs and project settings. Generated pages and atlas JSON are ignored by Git. Each
 project is rebuilt when its inputs change or an output is missing. Run `pnpm assets:generate --force`
 to regenerate every project. Run `pnpm assets:generate` again after editing sprites while a dev server
 is running.
+
+Check expected frame names in the generated atlas JSON after changing inputs. Run `pnpm phaser-editor:check`
+when an affected atlas is referenced by asset packs, scenes or prefabs, and `pnpm assets:test-atlases`
+when changing the generator.
 
 Probable Waffle keeps generated textures in `assets/probable-waffle/atlas/` and tracked animation
 definitions in `assets/probable-waffle/animations/`. Update the Phaser asset pack when moving an
