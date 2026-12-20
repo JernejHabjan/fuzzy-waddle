@@ -27,7 +27,7 @@ import { ScoreTracker } from "../state/ScoreTracker";
 import { getSceneExternalComponent } from "../services/scene-component-helpers";
 import { GameOptionsService } from "../../core/game-options.service";
 import { AchievementPort } from "@fuzzy-waddle/probable-waffle-gameplay";
-import { AchievementType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { AchievementType, isLocalSkirmish } from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { GameObjectActionAssigner } from "../../prefabs/gui/game-object-action-assigner";
 import { PlayerActionsHandler } from "../../player/human-controller/player-actions-handler";
@@ -101,15 +101,21 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
 
     const lightingService = new SceneLightingService(this);
 
-    new SceneGameState(this);
+    const instance = this.baseGameData.gameInstance;
+    const isReplay = instance.gameInstanceMetadata.isReplay();
+    const startupData = instance.data;
+    const recordingStart = isLocalSkirmish(startupData) ? structuredClone(startupData) : undefined;
+    if (!isReplay) new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
     const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
     new GameObjectActionAssigner(this);
-    new SaveGame(this);
-    new RestartGame(this, hud);
+    if (!isReplay) {
+      new SaveGame(this);
+      new RestartGame(this, hud);
+    }
     const gameModeConditionChecker = new GameModeConditionChecker(this);
     this.sceneGameData.systems.push(new ScoreTracker(this)); // Track player scores for score screen
     const creator = new SceneActorCreator(this);
@@ -124,6 +130,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       ? this.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs
       : undefined;
     const simTickService = new SimulationTickService(this, savedTick);
+    commandBusService.initSkirmish(simTickService);
     const dayNightCycleService = new DayNightCycleService(this, savedDayNightElapsedMs, simTickService);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
@@ -188,7 +195,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       hud.initializeCampaignObjectives(campaignMissionDirector);
       hud.initializeCampaignPresentation(campaignMissionDirector);
     }
-    if (!environment.production) {
+    if (!environment.production && !isReplay) {
       this.sceneGameData.services.push(new DebugToolsService(this));
     }
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
@@ -198,6 +205,12 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
     this.sceneGameData.services.push(new AmbientFloraService(this, this.tilemap));
     this.sceneGameData.services.push(new WeatherService(this));
+
+    if (recordingStart) {
+      const recorder = new ReplayRecorderService();
+      recorder.init(this, recordingStart);
+      this.sceneGameData.services.push(recorder);
+    }
 
     creator.initInitialActors();
     // Populate the index after initial actors are in place
@@ -211,7 +224,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
 
     // Desync detection: hash state every 20 ticks and compare with peers (MP only).
     stateHashService.init(this);
-    if (!environment.production && multiplayerDiagnosticsRequested()) {
+    if (!environment.production && !isReplay && multiplayerDiagnosticsRequested()) {
       this.sceneGameData.services.push(new AiMultiplayerDiagnostics(this, commandBusService));
     }
     // Snapshot service: host keeps a rolling snapshot for reconnect / late spectator catch-up.
@@ -219,7 +232,6 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     // Reconnect service: non-host clients request a snapshot when they rejoin after a drop.
     new ReconnectService().init(this);
     new HostMigrationService().init(this, snapshotService);
-    new ReplayRecorderService().init(this);
 
     super.create();
 
@@ -230,7 +242,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     this.sceneGameData.initializers.sceneInitialized.next(true);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
 
-    if (!environment.production) {
+    if (!environment.production && !isReplay) {
       const achievementService = getSceneExternalComponent(this.scene.scene, AchievementPort);
       achievementService?.unlockAchievement(AchievementType.FIRST_VICTORY); // just for test
     }
@@ -251,7 +263,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
 
   /** Applies the personal default only when no multiplayer command relay owns cadence. */
   private applyDefaultSinglePlayerSpeed(simulationTickService: SimulationTickService): void {
-    if (hasMultiplayerCommandRelay(this)) return;
+    if (hasMultiplayerCommandRelay(this) || this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
     const setting =
       getSceneExternalComponent(this, GameOptionsService)?.gameSettings.defaultSinglePlayerSpeed ?? "normal";
     const scale = setting === "slow" ? 0.75 : setting === "fast" ? 1.5 : 1;

@@ -16,7 +16,7 @@ export class GameSettings implements ProbableWafflePlayerPreferences {
   enabledMouseCornerMovement: boolean;
   enableSceneLightingEffects: boolean;
   homeScreenBackground: HomeScreenBackground;
-  automaticallySaveReplays = false;
+  automaticallySaveReplays = true;
   profanityFilter = true;
   showPing = false;
   showActionsPerMinute = false;

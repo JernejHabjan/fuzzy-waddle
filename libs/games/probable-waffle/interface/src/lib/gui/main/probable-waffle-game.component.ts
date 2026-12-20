@@ -20,6 +20,7 @@ import { OptionsService } from "../options/options.service";
 import { AchievementService } from "../../services/achievement/achievement.service";
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { ReplayControlsComponent } from "./replay-controls.component";
 import { DebugToolsPanelComponent } from "../debug-tools/debug-tools-panel.component";
 import type { Game, Types } from "phaser";
 import {
@@ -30,7 +31,7 @@ import {
 
 @Component({
   templateUrl: "./probable-waffle-game.component.html",
-  imports: [GameContainerComponent, DebugToolsPanelComponent],
+  imports: [GameContainerComponent, DebugToolsPanelComponent, ReplayControlsComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: AngularHost.contentFlexFullHeight
 })

@@ -41,32 +41,27 @@
       </div>
     </div>
 
-    @if (enabledLoadGame || enabledReplay || enabledMatchHistory) {
-      <div class="menu-section">
-        <h3 class="menu-section-title">Game Management</h3>
-        <div class="section-buttons">
-          @if (enabledLoadGame) {
-            <button class="menu-button" routerLink="load">
-              <span class="menu-button-text">Load Game</span>
-              <span class="menu-button-description">Continue saved game</span>
-            </button>
-          }
-          @if (enabledReplay) {
-            <button class="menu-button" routerLink="replay">
-              <span class="menu-button-tag">Not Working Yet</span>
-              <span class="menu-button-text">Replay</span>
-              <span class="menu-button-description">Watch recorded matches</span>
-            </button>
-          }
-          @if (enabledMatchHistory) {
-            <button class="menu-button" routerLink="match-history">
-              <span class="menu-button-text">Match History</span>
-              <span class="menu-button-description">View past matches</span>
-            </button>
-          }
-        </div>
+    <div class="menu-section">
+      <h3 class="menu-section-title">Game Management</h3>
+      <div class="section-buttons">
+        @if (enabledLoadGame) {
+          <button class="menu-button" routerLink="load">
+            <span class="menu-button-text">Load Game</span>
+            <span class="menu-button-description">Continue saved game</span>
+          </button>
+        }
+        <button class="menu-button" routerLink="replay">
+          <span class="menu-button-text">Skirmish Replays</span>
+          <span class="menu-button-description">Watch recorded Skirmish matches</span>
+        </button>
+        @if (enabledMatchHistory) {
+          <button class="menu-button" routerLink="match-history">
+            <span class="menu-button-text">Match History</span>
+            <span class="menu-button-description">View past matches</span>
+          </button>
+        }
       </div>
-    }
+    </div>
 
     @if (enabledInstantDemoGame) {
       <div class="menu-section">

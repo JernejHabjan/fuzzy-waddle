@@ -74,7 +74,9 @@ export class GameModeConditionChecker {
       if (!scene.isSpectator) this.listenToPlayerLeftOrKilled();
     }
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
-    this.listenToQuit();
+    if (scene.baseGameData.gameInstance.gameInstanceMetadata.data.type !== ProbableWaffleGameInstanceType.Replay) {
+      this.listenToQuit();
+    }
   }
 
   /** Documents the resolve campaign mission outcome member and its declared contract at this boundary. */
@@ -567,7 +569,10 @@ export class GameModeConditionChecker {
     }
 
     player.playerController.data.leftOrKilled = true;
-    if (player.playerNumber === undefined) {
+    if (
+      player.playerNumber === undefined ||
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Replay
+    ) {
       return;
     }
 

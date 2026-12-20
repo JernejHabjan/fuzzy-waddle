@@ -127,6 +127,12 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
           )
         )
         .subscribe(async (payload) => {
+          if (
+            this.gameInstance?.gameInstanceMetadata.isReplay() &&
+            (payload.name === "save-game" || payload.name === "load-game")
+          ) {
+            return;
+          }
           let modalRef: NgbModalRef | undefined;
           switch (payload.name) {
             case "spectator-catch-up-failed":
@@ -244,8 +250,17 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         // Close chat modal when HUD scene shuts down
         this.closeExternalModal();
       }
+      if (event.name === "quit" && this.gameInstance?.gameInstanceMetadata.isReplay() && !this.selfExitInProgress) {
+        this.selfExitInProgress = true;
+        void this.exitReplay();
+      }
     });
     this.communicatorSubscriptions.push(subscription);
+  }
+
+  private async exitReplay(): Promise<void> {
+    await this.cleanupLocalGameState();
+    if (!this.gameInstance) await this.router.navigate(["aota/replay"]);
   }
 
   listenToGameModeDataEvents(): void {

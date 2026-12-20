@@ -1,75 +1,194 @@
-import { Subject } from "rxjs";
-import { ReplayRecorderService } from "./replay-recorder.service";
-import { GameOptionsService } from "../../../core/game-options.service";
-import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
-import { CommandBusService } from "../multiplayer/command-bus.service";
+import Phaser from "phaser";
+import {
+  GameSaveKind,
+  GameSaveScope,
+  ProbableWaffleGameCommandTypes,
+  ProbableWaffleGameInstance,
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleGameMode,
+  ProbableWaffleMapEnum,
+  skirmishReplayCompatibilityError,
+  type AllScenesEventData,
+  type GameCommand,
+  type ProbableWaffleGameInstanceData
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameSavePort } from "@fuzzy-waddle/probable-waffle-gameplay";
+import { Subject } from "rxjs";
+import { GameOptionsService } from "../../../core/game-options.service";
+import { CommandBusService } from "../multiplayer/command-bus.service";
+import { commandBusTestScene } from "../multiplayer/tests/command-bus-test-scene";
+import { SimulationTickService } from "../simulation-tick.service";
+import { ReplayRecorderService } from "./replay-recorder.service";
+import { ReplayPlaybackService } from "./replay-playback.service";
 
-function createRecorderScene(opts: { automaticallySaveReplays: boolean; isReplay?: boolean }) {
-  const options = new GameOptionsService();
-  options.gameSettings.automaticallySaveReplays = opts.automaticallySaveReplays;
-  const commandBatch$ = new Subject<unknown>();
-  const commandOutcome$ = new Subject<unknown>();
-  const commandBus = Object.create(CommandBusService.prototype);
-  Object.defineProperty(commandBus, "commandBatch$", { value: commandBatch$, configurable: true });
-  Object.defineProperty(commandBus, "commandOutcome$", { value: commandOutcome$, configurable: true });
+function createScene(options: { data?: ProbableWaffleGameInstanceData; autoSave?: boolean } = {}) {
+  const scene = commandBusTestScene();
+  const gameInstance = options.data ? new ProbableWaffleGameInstance(options.data) : scene.baseGameData.gameInstance;
+  if (!options.data) {
+    Object.assign(gameInstance.gameInstanceMetadata.data, {
+      type: ProbableWaffleGameInstanceType.Skirmish,
+      name: "Replay test",
+      rndSeed: 17
+    });
+    gameInstance.gameMode = new ProbableWaffleGameMode();
+    gameInstance.gameMode.data.map = ProbableWaffleMapEnum.RiverCrossing;
+  }
+
+  const settings = new GameOptionsService();
+  settings.gameSettings.automaticallySaveReplays = options.autoSave ?? true;
   const save = jest.fn().mockResolvedValue(undefined);
-  const savePort = Object.assign(Object.create(GameSavePort.prototype), { save });
+  const allScenes = new Subject<AllScenesEventData>();
   const onShutdown = new Subject<void>();
-  const events = { on: jest.fn(), off: jest.fn(), once: jest.fn() };
-  const baseGameData = {
-    components: [options, savePort],
-    gameInstance: {
-      data: {
-        gameInstanceMetadata: { gameInstanceId: "g-1", name: "Test", rndSeed: 1, type: "skirmish", startOptions: {} },
-        gameMode: { map: "map-1" },
-        players: []
-      },
-      gameInstanceMetadata: { isReplay: () => Boolean(opts.isReplay) }
+  Object.assign(scene.baseGameData, {
+    gameInstance,
+    components: [settings, Object.assign(Object.create(GameSavePort.prototype), { save })]
+  });
+  Object.defineProperties(scene, {
+    onShutdown: { value: onShutdown },
+    communicator: {
+      value: { allScenes: Object.assign(allScenes, { emit: (event: AllScenesEventData) => allScenes.next(event) }) }
+    },
+    time: { value: {} },
+    tweens: { value: {} }
+  });
+
+  const bus = new CommandBusService(scene);
+  const clock = new SimulationTickService(scene, gameInstance.gameState?.data.simulationTick);
+  scene.getSceneGameData().services.push(bus, clock);
+  bus.initSkirmish(clock);
+  const observed: Array<{ tick: number; player: number; charge: number }> = [];
+  let charge = 0;
+  clock.tick$.subscribe(() => {
+    charge *= 2;
+  });
+  bus.command$.subscribe((command) => {
+    charge = charge * 3 + command.playerNumber;
+    observed.push({ tick: clock.currentTick, player: command.playerNumber, charge });
+    bus.reportOutcome(command, "applied", "applied");
+  });
+  return {
+    scene,
+    gameInstance,
+    bus,
+    clock,
+    observed,
+    save,
+    allScenes,
+    frame: (delta = 50) => scene.events.emit(Phaser.Scenes.Events.UPDATE, 0, delta),
+    close: () => {
+      onShutdown.next();
+      scene.events.emit(Phaser.Scenes.Events.SHUTDOWN);
     }
   };
-  const scene = Object.create(ProbableWaffleScene.prototype);
-  Object.defineProperties(scene, {
-    isSpectator: { value: false, configurable: true },
-    isHost: { value: true, configurable: true },
-    onShutdown: { value: onShutdown, configurable: true },
-    events: { value: events, configurable: true },
-    baseGameData: { value: baseGameData, configurable: true },
-    sceneGameData: { value: { services: [commandBus] }, configurable: true }
-  });
-  scene.getSceneGameData = () => ({ baseGameData, services: [commandBus] });
-  return { scene, commandBatch$, onShutdown, save };
 }
 
-describe("ReplayRecorderService", () => {
-  it("skips recording and persistence when automaticallySaveReplays is false", () => {
-    const { scene, commandBatch$, onShutdown, save } = createRecorderScene({ automaticallySaveReplays: false });
+const input = (playerNumber: number) => ({
+  type: ProbableWaffleGameCommandTypes.Concede as const,
+  playerNumber,
+  actorIds: [],
+  reason: "test"
+});
+
+function issue(bus: CommandBusService, playerNumber: number): GameCommand {
+  const receipt = bus.dispatchAi(input(playerNumber), {
+    intentId: `test-intent:${playerNumber}`,
+    effectId: `test-effect:${playerNumber}`,
+    commitmentKey: `test:${playerNumber}`
+  });
+  if (receipt.status !== "dispatched") throw new Error("Command admission failed");
+  return receipt.command;
+}
+
+describe("Skirmish replay round trip", () => {
+  it("persists applied commands in input order and plays through the recorded terminal tick at a different speed", () => {
+    const live = createScene();
     const recorder = new ReplayRecorderService();
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    issue(live.bus, 3);
+    issue(live.bus, 2);
+    issue(live.bus, 3);
+    expect(live.observed).toEqual([]);
+    live.frame();
+    live.frame();
+    issue(live.bus, 2);
+    live.frame(150);
+    live.close();
 
-    recorder.init(scene);
-    onShutdown.next();
+    expect(live.save).toHaveBeenCalledTimes(1);
+    const archive = live.save.mock.calls[0][0];
+    expect(archive).toMatchObject({ scope: GameSaveScope.Skirmish, kind: GameSaveKind.Archive });
+    const data: ProbableWaffleGameInstanceData = JSON.parse(JSON.stringify(archive.gameInstanceData));
+    expect(skirmishReplayCompatibilityError(data)).toBeUndefined();
+    const playback = createScene({ data });
+    const statuses: AllScenesEventData[] = [];
+    playback.allScenes.subscribe((event) => {
+      if (event.name === "replay.finished") statuses.push(event);
+    });
+    new ReplayPlaybackService().init(playback.scene);
+    expect(playback.scene.isSpectator).toBe(true);
+    expect(playback.bus.dispatch(input(2)).status).toBe("rejected");
+    expect(playback.bus.dispatchDeterministic(input(2)).status).toBe("rejected");
 
-    expect(commandBatch$.observed).toBe(false);
-    expect(save).not.toHaveBeenCalled();
+    playback.allScenes.next({ name: "replay.pause", data: { paused: true } });
+    playback.frame(100);
+    expect(playback.clock.currentTick).toBe(0);
+    playback.allScenes.next({ name: "replay.speed", data: { speed: 2 } });
+    playback.allScenes.next({ name: "replay.pause", data: { paused: false } });
+    playback.frame(100);
+    playback.frame(100);
+    expect(playback.observed).toEqual(live.observed);
+    expect(playback.clock.currentTick).toBe(5);
+    expect(statuses).toEqual([{ name: "replay.finished", data: {} }]);
+    playback.allScenes.next({ name: "replay.pause", data: { paused: false } });
+    playback.frame();
+    expect(playback.clock.currentTick).toBe(5);
+    playback.close();
+    expect(playback.save).not.toHaveBeenCalled();
+
+    const damaged = structuredClone(data);
+    const replay = damaged.gameInstanceMetadataData?.startOptions.replayData;
+    if (!replay?.debugData) throw new Error("Missing replay integrity data");
+    Reflect.set(replay.debugData.tickDigests, 0, null);
+    expect(skirmishReplayCompatibilityError(damaged)).toContain("invalid command integrity data");
   });
 
-  it("skips recording for replay playback sessions even when autosave is enabled", () => {
-    const { scene, commandBatch$ } = createRecorderScene({ automaticallySaveReplays: true, isReplay: true });
+  it("captures a saved segment at its detached frontier even when automatic archives are disabled", () => {
+    const initial = createScene();
+    const data = initial.gameInstance.data;
+    Object.assign(data.gameInstanceMetadataData!.startOptions, { loadFromSave: true });
+    Object.assign(data.gameStateData!, { simulationTick: 30 });
+    const live = createScene({ data, autoSave: false });
     const recorder = new ReplayRecorderService();
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    const input = issue(live.bus, 2);
+    expect(live.bus.getPendingCommandBatches()).toEqual([{ tick: 31, playerNumber: 2, commands: [input] }]);
+    live.frame();
+    const archive = recorder.captureArchive();
+    issue(live.bus, 3);
+    live.frame();
+    live.close();
 
-    recorder.init(scene);
-
-    expect(commandBatch$.observed).toBe(false);
+    expect(live.save).not.toHaveBeenCalled();
+    const replay = archive?.gameInstanceData.gameInstanceMetadataData?.startOptions.replayData;
+    expect(archive?.gameInstanceData.gameStateData?.simulationTick).toBe(30);
+    expect(replay?.endTick).toBe(31);
+    expect(replay?.commands).toEqual([{ tick: 31, playerNumber: 2, commands: [input] }]);
+    initial.close();
   });
 
-  it("subscribes when automaticallySaveReplays is true", () => {
-    const { scene, commandBatch$ } = createRecorderScene({ automaticallySaveReplays: true });
+  it.each([
+    ProbableWaffleGameInstanceType.Campaign,
+    ProbableWaffleGameInstanceType.SelfHosted,
+    ProbableWaffleGameInstanceType.Replay
+  ])("excludes session type %s from recording", (type) => {
+    const fixture = createScene();
+    const data = fixture.gameInstance.data;
+    data.gameInstanceMetadataData!.type = type;
     const recorder = new ReplayRecorderService();
-
-    recorder.init(scene);
-
-    expect(commandBatch$.observed).toBe(true);
-    recorder.destroy();
-    expect(commandBatch$.observed).toBe(false);
+    recorder.init(fixture.scene, data);
+    fixture.frame();
+    expect(recorder.captureArchive()).toBeUndefined();
+    fixture.close();
+    expect(fixture.save).not.toHaveBeenCalled();
   });
 });

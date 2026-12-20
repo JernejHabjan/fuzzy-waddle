@@ -1,7 +1,9 @@
 import Phaser from "phaser";
 import type { Subscription } from "rxjs";
+import { SkirmishReplayPlayback } from "./skirmish-replay-playback";
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import {
+  SKIRMISH_REPLAY_COMPATIBILITY,
   type CampaignMissionRuntimeEvent,
   type GameCommandOutcome,
   type ProbableWaffleReplayCommandBatch,
@@ -56,6 +58,11 @@ export class ReplayPlaybackService {
   init(scene: ProbableWaffleScene): void {
     const replayData = scene.baseGameData.gameInstance.gameInstanceMetadata.data.startOptions.replayData;
     if (!scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay() || !replayData) {
+      return;
+    }
+
+    if (replayData.compatibilityVersion === SKIRMISH_REPLAY_COMPATIBILITY) {
+      new SkirmishReplayPlayback(scene, replayData);
       return;
     }
 

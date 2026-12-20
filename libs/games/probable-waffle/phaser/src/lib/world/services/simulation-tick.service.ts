@@ -1,5 +1,6 @@
 import { Subject } from "rxjs";
 import Phaser from "phaser";
+import { PROBABLE_WAFFLE_TICK_INTERVAL_MS } from "@fuzzy-waddle/probable-waffle-protocol";
 
 import { SimulationPauseReason } from "./simulation-pause-reason";
 export { SimulationPauseReason } from "./simulation-pause-reason";
@@ -18,13 +19,17 @@ export { SimulationPauseReason } from "./simulation-pause-reason";
  */
 export class SimulationTickService {
   /** Documents the following declaration and its compatibility contract. */
-  static readonly TICK_INTERVAL_MS = 50;
+  static readonly TICK_INTERVAL_MS = PROBABLE_WAFFLE_TICK_INTERVAL_MS;
 
   /** Documents the following declaration and its compatibility contract. */
   currentTick = 0;
 
   /** Documents the following declaration and its compatibility contract. */
   readonly tick$ = new Subject<number>();
+
+  private readonly openingTick = new Subject<number>();
+  /** Applies outside inputs before simulation consumers observe this tick. */
+  readonly openingTick$ = this.openingTick.asObservable();
 
   private readonly completedTick = new Subject<number>();
   /** Observes each tick after its synchronous simulation subscribers have run. */
@@ -130,6 +135,7 @@ export class SimulationTickService {
       } catch {
         this.loseFrontier("simulation_frontier_listener_failed");
       }
+      this.openingTick.next(this.currentTick);
       this.tick$.next(this.currentTick);
       this.completedTick.next(this.currentTick);
     }
@@ -138,6 +144,7 @@ export class SimulationTickService {
   private destroy(): void {
     this.loseFrontier("simulation_clock_shutdown");
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.onUpdateFrameNonDeterministic, this);
+    this.openingTick.complete();
     this.tick$.complete();
     this.completedTick.complete();
     this.currentTick = 0;

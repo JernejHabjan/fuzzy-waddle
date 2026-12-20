@@ -323,13 +323,10 @@ export class DebugToolsService {
   }
 
   private resolveTargetPlayerNumber(players: readonly DebugToolsPlayerEntry[]): PlayerNumber | null {
-    if (
-      this.targetPlayerNumber !== null &&
-      players.some((player) => player.playerNumber === this.targetPlayerNumber)
-    ) {
+    if (this.targetPlayerNumber !== null && players.some((player) => player.playerNumber === this.targetPlayerNumber)) {
       return this.targetPlayerNumber;
     }
-    const localPlayerNumber = this.scene.player?.playerNumber ?? players[0]?.playerNumber ?? null;
+    const localPlayerNumber = this.scene.playerOrNull?.playerNumber ?? players[0]?.playerNumber ?? null;
     this.targetPlayerNumber = localPlayerNumber;
     return localPlayerNumber;
   }

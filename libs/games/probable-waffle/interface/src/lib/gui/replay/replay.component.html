@@ -1,30 +1,47 @@
 <div class="container mt-4 aota-data-page">
   <div class="card-container aota-card-shell">
-    @if (gameInstanceDataRecords.length) {
-      <div class="d-grid text-center aota-data-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr; grid-gap: 4px">
-        <div class="text-primary">Map Name</div>
-        <div class="text-primary">Played</div>
-        <div class="text-primary">Game length</div>
+    <h1>Skirmish Replays</h1>
+    @if (error(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    @if (records().length) {
+      <div class="d-grid aota-data-grid" style="grid-template-columns: repeat(4, 1fr); gap: 8px">
+        <div class="text-primary">Map</div>
+        <div class="text-primary">Recorded</div>
+        <div class="text-primary">Duration</div>
         <div></div>
-        @for (rec of gameInstanceDataRecords; track rec) {
-          <div>{{ getMapName(rec.gameInstanceData) }}</div>
-          <div>{{ rec.gameInstanceData.gameInstanceMetadataData!.updatedOn | date: "medium" }}</div>
-          <div>{{ rec.gameInstanceData | gameLength }}</div>
-          <div style="text-align: right">
-            <button class="btn btn-primary" type="button" (click)="startReplay(rec)">Replay</button>
-            @if (rec.kind === "archive" && rec.campaign) {
-              <button class="btn btn-secondary ms-2" type="button" (click)="replayCampaignMission(rec)">
-                Replay Mission
-              </button>
+        @for (record of records(); track record.save.id) {
+          <div>{{ record.mapName }}</div>
+          <div>{{ record.save.updatedAt | date: "medium" }}</div>
+          <div>{{ record.duration }}</div>
+          <div class="text-end">
+            <button
+              class="btn btn-primary"
+              type="button"
+              [disabled]="busy() || record.error"
+              (click)="startReplay(record.save)"
+            >
+              Watch
+            </button>
+            <button
+              class="btn btn-secondary ms-2"
+              type="button"
+              [disabled]="busy()"
+              (click)="deleteReplay(record.save)"
+            >
+              Delete
+            </button>
+            @if (record.error; as message) {
+              <small class="d-block">{{ message }}</small>
             }
-            <button class="btn btn-primary ms-2" type="button" (click)="deleteReplay(rec)">Delete</button>
           </div>
         }
       </div>
+    } @else if (busy()) {
+      <p>Loading replays…</p>
     } @else {
-      <div class="text-center">No replays found.</div>
+      <p>No replays found.</p>
     }
-
     <div class="mt-4">
       <button class="btn btn-primary" routerLink="/aota">Leave</button>
     </div>

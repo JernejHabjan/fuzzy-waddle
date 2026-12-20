@@ -636,6 +636,9 @@ export enum ProbableWaffleGatewayEvent {
  * and prevents incompatible free-form values at its boundaries.
  */
 export type AllScenesEventData =
+  | { name: "replay.pause"; data: { paused: boolean } }
+  | { name: "replay.speed"; data: { speed: 0.5 | 1 | 2 } }
+  | { name: "replay.finished"; data: { error?: string } }
   | { name: "save-game"; data?: { kind: "manual" | "autosave" | "quicksave"; checkpointId?: string } }
   | { name: "external-modal-pause-changed"; data: { paused: boolean } }
   | { name: "chat-message-received"; data: ChatMessage }
@@ -649,6 +652,7 @@ export type AllScenesEventData =
   | { name: "debug-tools.toggle-campaign-panel"; data: { visible: boolean } }
   | {
       name:
+        | "replay.ready"
         | "restart-game"
         | "selection.deselect"
         | "quit"

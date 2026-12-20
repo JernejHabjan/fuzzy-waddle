@@ -20,6 +20,7 @@ export * from "./lib/game-instance/probable-waffle/player-resource-mutation";
 export * from "./lib/game-instance/probable-waffle/player-resource-observation";
 export * from "./lib/game-instance/probable-waffle/room";
 export * from "./lib/game-instance/probable-waffle/game-instance-medatada";
+export * from "./lib/game-instance/probable-waffle/skirmish-replay";
 export * from "./lib/game-instance/probable-waffle/spectator";
 export * from "./lib/game-instance/probable-waffle/object-names";
 export * from "./lib/game-instance/probable-waffle/component-data";

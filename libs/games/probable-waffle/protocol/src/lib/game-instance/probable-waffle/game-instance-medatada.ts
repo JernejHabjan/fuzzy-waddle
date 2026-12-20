@@ -371,6 +371,8 @@ export interface ProbableWaffleReplayData {
    * ordering/uniqueness semantics when reading, serializing, or extending it.
    */
   commands: ProbableWaffleReplayCommandBatch[];
+  /** Last completed simulation tick in a Skirmish archive, even when no commands were issued. */
+  endTick?: number;
   /** Ordered application outcomes retained for deterministic incident comparison. */
   commandOutcomes?: import("./game-command").GameCommandOutcome[];
   /** Documents the campaign events member and its declared contract at this boundary. */

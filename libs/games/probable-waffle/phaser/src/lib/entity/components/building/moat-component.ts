@@ -206,10 +206,11 @@ export class MoatComponent {
     this.cleanupListeners();
   }
 
-  private handleDestroyed(): void {
+  private handleDestroyed(_object: Phaser.GameObjects.GameObject, fromScene?: boolean): void {
     this.refillers.clear();
     this.destroyRefillBar();
-    if (!this.sceneDisposed) {
+    // The display list can destroy actors before this component receives the scene shutdown event.
+    if (!fromScene && !this.sceneDisposed) {
       this.restoreOriginalTile();
     }
     this.cleanupListeners();
