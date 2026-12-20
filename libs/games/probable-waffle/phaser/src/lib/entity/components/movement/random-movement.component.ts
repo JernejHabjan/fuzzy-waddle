@@ -9,6 +9,8 @@ import { getSceneService } from "../../../world/services/scene-component-helpers
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { RandomService } from "../../../world/services/random.service";
 import { Subscription } from "rxjs";
+import { isNocturnalWildlife } from "@fuzzy-waddle/probable-waffle-gameplay";
+import { getDayNightRuntimeHooks } from "../../../world/services/day-night/day-night-cycle-accessor";
 import { hasMultiplayerCommandRelay } from "../../../data/scene-data";
 
 export class RandomMovementComponent {
@@ -47,8 +49,19 @@ export class RandomMovementComponent {
     if (this.disabledInMultiplayer) return;
     if (!isGameObjectActiveInActiveScene(this.gameObject)) return;
 
+    const dayNightHooks = getDayNightRuntimeHooks(this.gameObject?.scene);
+    if (dayNightHooks?.isActorSleeping(this.gameObject)) {
+      this.moveAfterDelay();
+      return;
+    }
+
+    const nightProwlBonus = dayNightHooks?.getPhase() === "night" && isNocturnalWildlife(this.gameObject.name) ? 1 : 0;
+
     try {
-      await moveGameObjectToRandomTileInNavigableRadius(this.gameObject, this.randomMovementDefinition.radius);
+      await moveGameObjectToRandomTileInNavigableRadius(
+        this.gameObject,
+        this.randomMovementDefinition.radius + nightProwlBonus
+      );
       this.moveAfterDelay();
     } catch (e) {
       // just ignore
