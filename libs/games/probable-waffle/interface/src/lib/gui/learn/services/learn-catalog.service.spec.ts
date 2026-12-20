@@ -76,7 +76,7 @@ describe("LearnCatalogService", () => {
 
     const watchTower = service.getActor(ObjectNames.WatchTower);
     expect(watchTower?.physicalType).toBe(ActorPhysicalType.Structural);
-    expect(watchTower?.attacks.length).toBeGreaterThan(0);
+    expect(watchTower?.attacks).toEqual([]);
     expect(watchTower?.navigableHeight).toBeGreaterThan(0);
 
     const tivara = service.getFaction(FactionType.Tivara)!;
