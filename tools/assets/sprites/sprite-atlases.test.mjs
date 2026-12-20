@@ -21,7 +21,7 @@ test("regenerates only when source contents change or an output is missing", asy
   const src = join(root, "libs", "games", "test", "gameplay", "src");
   const metadata = join(src, "metadata", "test");
   const projectFile = new URL(
-    "../../libs/games/fly-squasher/gameplay/src/metadata/fly-squasher/scenes/texture-packer-croissants.tps",
+    "../../../libs/games/fly-squasher/gameplay/src/metadata/fly-squasher/scenes/texture-packer-croissants.tps",
     import.meta.url
   );
   const config = (await readFile(projectFile, "utf8")).replace(

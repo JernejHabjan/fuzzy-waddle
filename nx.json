@@ -39,9 +39,9 @@
     "production": ["productionFiles", "sharedGlobals"],
     "portalProduction": ["productionFiles", "workspaceToolchain"],
     "spriteAtlasSources": [
-      "{workspaceRoot}/tools/assets/atlas-project.mjs",
-      "{workspaceRoot}/tools/assets/generate-sprite-atlases.mjs",
-      "{workspaceRoot}/tools/assets/pack-sprites.mjs",
+      "{workspaceRoot}/tools/assets/sprites/atlas-project.mjs",
+      "{workspaceRoot}/tools/assets/sprites/generate-sprite-atlases.mjs",
+      "{workspaceRoot}/tools/assets/sprites/pack-sprites.mjs",
       "{workspaceRoot}/libs/games/*/{gameplay,phaser}/src/metadata/**/*",
       "{workspaceRoot}/apps/portal/src/metadata/shared/effects/**/*"
     ],

@@ -1,0 +1,16 @@
+# Sprite atlases and tilesheets
+
+Run `pnpm assets:generate` after editing source PNGs or `.tps` projects, and before opening Phaser Editor
+from a fresh checkout. Portal and desktop builds and dev servers generate the assets at startup. The
+[generator](../tools/assets/sprites/generate-sprite-atlases.mjs) reads the existing TexturePacker settings
+using [MaxRects](https://soimy.github.io/maxrects-packer/user/options.html) and
+[Sharp](https://sharp.pixelplumbing.com/install/), which are installed with the workspace dependencies.
+
+Commit the source PNGs and project settings. Generated pages and atlas JSON are ignored by Git. Each
+project is rebuilt when its inputs change or an output is missing. Run `pnpm assets:generate --force`
+to regenerate every project. Run `pnpm assets:generate` again after editing sprites while a dev server
+is running.
+
+Tiled sheets preserve tile IDs by packing the numbered sprites in filename order. Probable Waffle's
+larger runtime `tilesets/tiles.png` is tracked because the `tiles.tps` sources generate only the
+intermediate terrain strip.

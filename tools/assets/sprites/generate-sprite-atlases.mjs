@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { readProject } from "./atlas-project.mjs";
 import { packSprites } from "./pack-sprites.mjs";
 
-const workspace = fileURLToPath(new URL("../../", import.meta.url));
+const workspace = fileURLToPath(new URL("../../../", import.meta.url));
 const projectPattern = "libs/games/*/{gameplay,phaser}/src/metadata/**/*.tps";
 const generatorFiles = ["generate-sprite-atlases.mjs", "atlas-project.mjs", "pack-sprites.mjs"];
 const readText = (path) => readFileSync(path, "utf8");
