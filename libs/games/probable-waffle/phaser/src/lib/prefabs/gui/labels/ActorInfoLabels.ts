@@ -9,6 +9,7 @@ import { getPwActorDefinition } from "../../definitions/actor-definitions";
 import { getActorComponent } from "../../../data/actor-component";
 import { BehaviorSubject, Subscription } from "rxjs";
 import { SingleSelectionHandler } from "../../../player/human-controller/single-selection.handler";
+import { SelectionTabHandler } from "../../../player/human-controller/selection-tab-handler";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
@@ -349,12 +350,13 @@ export default class ActorInfoLabels extends Phaser.GameObjects.Container {
     if (!this.mainSceneWithActors) throw new Error("Main scene with actors not found");
     const singleSelectionHandler = getSceneComponent(this.mainSceneWithActors, SingleSelectionHandler);
     if (!singleSelectionHandler) throw new Error("SingleSelectionHandler not found");
-    singleSelectionHandler.sendSelection(
-      "left",
-      [action.definition.actorObjectId],
-      action.keys.shift,
-      action.keys.ctrl
-    );
+    const tabHandler = getSceneComponent(this.mainSceneWithActors, SelectionTabHandler);
+    const actorIndex = getSceneService(this.mainSceneWithActors, ActorIndexSystem);
+    handleActorPortraitClick(action, {
+      tabHandler,
+      resolveActorById: (id) => actorIndex?.getActorById(id),
+      sendSelection: (actorId, shift, ctrl) => singleSelectionHandler.sendSelection("left", [actorId], shift, ctrl)
+    });
   }
 
   private tryHandleIconClickProduction(action: ActorIconClickAction) {
@@ -445,5 +447,34 @@ export default class ActorInfoLabels extends Phaser.GameObjects.Container {
 }
 
 /* END OF COMPILED CODE */
+
+/**
+ * Routes a portrait click in the selection bar: an unmodified click on a non-active portrait in a
+ * mixed selection activates that actor-type subgroup without dropping the rest of the selection;
+ * all other clicks preserve existing single-selection and modifier editing semantics.
+ */
+export function handleActorPortraitClick(
+  action: ActorIconClickAction,
+  deps: {
+    readonly tabHandler?: Pick<SelectionTabHandler, "hasMultipleGroups" | "currentTabActors" | "activateGroupForActor">;
+    readonly resolveActorById: (actorObjectId: string) => Phaser.GameObjects.GameObject | undefined;
+    readonly sendSelection: (actorObjectId: string, shift: boolean, ctrl: boolean) => void;
+  }
+): "subgroup" | "select" {
+  const actorObjectId = action.definition.actorObjectId;
+  if (!actorObjectId) return "select";
+  if (!action.keys.shift && !action.keys.ctrl && deps.tabHandler?.hasMultipleGroups) {
+    const clickedActor = deps.resolveActorById(actorObjectId);
+    if (
+      clickedActor &&
+      !deps.tabHandler.currentTabActors.includes(clickedActor) &&
+      deps.tabHandler.activateGroupForActor(clickedActor, "portrait")
+    ) {
+      return "subgroup";
+    }
+  }
+  deps.sendSelection(actorObjectId, action.keys.shift, action.keys.ctrl);
+  return "select";
+}
 
 // You can write more code here

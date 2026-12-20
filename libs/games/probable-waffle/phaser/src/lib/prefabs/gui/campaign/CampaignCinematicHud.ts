@@ -274,6 +274,9 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.subtitleText.setText(view.subtitle?.text ?? "").setVisible(subtitleVisible);
     this.continueText.setVisible(subtitleVisible && view.canAcknowledge);
     this.renderPortrait(view, subtitleVisible);
+    if (subtitleVisible) {
+      this.layoutSubtitleBanner(view.active);
+    }
     this.skipRingBackground.setVisible(view.active);
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
@@ -281,6 +284,23 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     if (view.uiSuppressed) this.hideLog();
     this.renderLog();
     (this.scene as HudProbableWaffle).setCampaignUiSuppressed(view.uiSuppressed);
+  }
+
+  private layoutSubtitleBanner(cinematicActive: boolean): void {
+    // Keep non-cinematic tutorial/narrator banners above the bottom HUD so portraits and
+    // command-card buttons remain clickable while the player reads instructions.
+    const centerY = cinematicActive ? 612 : 492;
+    const boxHeight = Math.max(112, Math.ceil(this.subtitleText.height + 56));
+    this.subtitleBackground.setPosition(640, centerY).setSize(900, boxHeight).updateDisplayOrigin();
+    if (this.subtitleBackground.input?.hitArea instanceof Phaser.Geom.Rectangle) {
+      this.subtitleBackground.input.hitArea.setSize(900, boxHeight);
+    }
+    this.portraitFrame.setPosition(242, centerY);
+    this.portraitFallbackText.setPosition(242, centerY);
+    this.portraitSprite?.setPosition(242, centerY);
+    this.speakerText.setPosition(304, centerY - boxHeight / 2 + 14);
+    this.subtitleText.setPosition(304, centerY - boxHeight / 2 + 42);
+    this.continueText.setPosition(1028, centerY + boxHeight / 2 - 20);
   }
 
   private renderPortrait(view: CampaignCinematicViewState, subtitleVisible: boolean): void {

@@ -1239,7 +1239,7 @@
           "id": "defeat-bridge-blockers",
           "textId": "defeat-bridge-blockers-text",
           "complete": { "kind": "encounter", "encounterId": "bridge-blockers", "state": "completed" },
-          "inputPrompt": { "action": "command.attack", "seenPolicy": "collapse" }
+          "inputPrompt": { "action": "command.attackDirect", "seenPolicy": "collapse" }
         }
       ],
       "display": {
