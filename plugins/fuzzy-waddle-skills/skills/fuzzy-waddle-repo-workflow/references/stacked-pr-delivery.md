@@ -11,7 +11,7 @@ Use only when the user authorizes the relevant split, restack, push or merge. Th
 
 ## Publish accurate PRs
 
-- Explain each PR's complete current scope with concrete behavior, responsibility-based sections and validation/limits. Use a table or diagram when it clarifies multiple areas; scale detail to the diff. Write actual newlines using structured tool fields or `--body-file`, then read the published body back.
+- Use [Git writing](./git-writing.md#pr-descriptions) for the description of each PR's complete current scope.
 - Keep dependencies and comparison bases accurate. After a predecessor is squash-merged, check the successor's diff before proceeding; tree-equivalent history may still contain the predecessor's old commits.
 - Native GitHub stacks can lock ordinary retargeting or reject the synchronous merge endpoint. Inspect the reported stack state and use its supported asynchronous merge path when available; do not bypass protection or treat an accepted request as a completed merge.
 - Merge in dependency order only with explicit user authority. Verify the resulting base SHA, expected diff/tree and required checks after each merge. Stop for a genuine conflict or failed required check. Do not merge the remainder merely because earlier PRs succeeded.
