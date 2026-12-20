@@ -101,7 +101,9 @@ export class RepresentableComponent {
 
   set logicalWorldTransform(worldPosition: Vector3Simple) {
     const previous = this._logicalWorldTransform;
-    this._logicalWorldTransform = worldPosition;
+    // Snapshot the coordinates so callers that reuse and mutate a transform object
+    // (e.g. MovementTween.updateMovement) cannot overwrite previous x/y before comparison.
+    this._logicalWorldTransform = { x: worldPosition.x, y: worldPosition.y, z: worldPosition.z };
     this.renderedWorldTransform = {
       x: worldPosition.x,
       y: worldPosition.y - this.getRenderedZOffset(worldPosition) // adjust y by visual z offset

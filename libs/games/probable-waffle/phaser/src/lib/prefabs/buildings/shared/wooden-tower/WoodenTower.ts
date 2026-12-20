@@ -19,7 +19,6 @@ import { FlyingComponent } from "../../../../entity/components/movement/flying-c
 import { HealthComponent } from "../../../../entity/components/combat/components/health-component";
 import { StructureTopologyService } from "../../tivara/navigation-topology.events";
 import { registerStructureNeighbourType } from "../../tivara/structure-neighbour-types";
-import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
 import { woodenTowerDefinition } from "./wooden-tower.definition";
 /* END-USER-IMPORTS */
@@ -155,13 +154,12 @@ export default class WoodenTower extends Phaser.GameObjects.Container {
 /* END OF COMPILED CODE */
 
 /**
- * Units on the southernmost tile of a 2x2 wooden tower sort at
- * `towerY + tileHeight / 2 + navigableHeight * 2` (224), where isometric
- * `tileHeight = TilemapComponent.tileWidth / 2` (32). Placing the front parapet
- * overlay at `+10` above that (234) keeps it in front of units on top while
- * staying behind units on an adjacent wooden tower south (240).
+ * Units standing on a wooden tower's 1x1 navigable tile sort at
+ * `towerY + navigableHeight * 2` (208). Placing the front parapet overlay at
+ * `+10` above that (218) keeps it in front of units on top while staying behind
+ * units on an adjacent wooden tower one isometric tile south (224).
  */
 export const WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET =
-  woodenTowerDefinition.components.navigable.navigableHeight * 2 + TilemapComponent.tileWidth / 4 + 10;
+  woodenTowerDefinition.components.navigable.navigableHeight * 2 + 10;
 
 registerStructureNeighbourType(WoodenTower);

@@ -222,11 +222,11 @@ describe("ActorDepthOverlay & DepthHelper integration", () => {
       return unit.depth;
     };
 
-    // WoodenTower (2x2, navigableHeight=104): southernmost tile is towerY + 16, adjacent south tower starts at towerY + 32
+    // WoodenTower (1x1 navigable tile, navigableHeight=104): unit on top is at towerY, adjacent south tower is at towerY + 16
     const woodenTowerY = 500;
     const woodenTowerOverlayDepth = woodenTowerY + WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
-    expect(setUnitDepth(woodenTowerY + 16, 104)).toBeLessThan(woodenTowerOverlayDepth);
-    expect(woodenTowerOverlayDepth).toBeLessThan(setUnitDepth(woodenTowerY + 32, 104));
+    expect(setUnitDepth(woodenTowerY, 104)).toBeLessThan(woodenTowerOverlayDepth);
+    expect(woodenTowerOverlayDepth).toBeLessThan(setUnitDepth(woodenTowerY + 16, 104));
 
     // WatchTower (3x3, navigableHeight=156): southernmost tile is towerY + 32, adjacent south tower starts at towerY + 48
     const watchTowerY = 600;
