@@ -278,9 +278,9 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../shared/effects/blood-splatter/0.png</key>
-            <key type="filename">../shared/effects/blood-splatter/1.png</key>
-            <key type="filename">../shared/effects/blood-splatter/2.png</key>
+            <key type="filename">../../../../../../../apps/portal/src/metadata/shared/effects/blood-splatter/0.png</key>
+            <key type="filename">../../../../../../../apps/portal/src/metadata/shared/effects/blood-splatter/1.png</key>
+            <key type="filename">../../../../../../../apps/portal/src/metadata/shared/effects/blood-splatter/2.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -303,7 +303,7 @@
                 <key>files</key>
                 <array>
                     <filename>fly</filename>
-                    <filename>../shared/effects/blood-splatter</filename>
+                    <filename>../../../../../../../apps/portal/src/metadata/shared/effects/blood-splatter</filename>
                 </array>
             </struct>
         </map>

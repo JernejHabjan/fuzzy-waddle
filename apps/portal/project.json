@@ -12,12 +12,13 @@
         "portalProduction",
         "^portalProduction",
         "buildPackageManager",
+        "spriteAtlasSources",
         {
           "json": "{workspaceRoot}/package.json",
           "fields": ["version", "browserslist", "type", "imports", "sideEffects"]
         }
       ],
-      "dependsOn": ["assets-check", "trump-defense-lines"],
+      "dependsOn": ["sprite-atlases:generate", "assets-check", "trump-defense-lines"],
       "outputs": ["{workspaceRoot}/dist/apps/portal"],
       "defaultConfiguration": "production",
       "options": {
@@ -159,7 +160,7 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
-      "dependsOn": ["assets-check"],
+      "dependsOn": ["sprite-atlases:generate", "assets-check"],
       "defaultConfiguration": "development",
       "continuous": true,
       "options": {
