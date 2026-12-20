@@ -6,9 +6,18 @@ import Phaser from "phaser";
 
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+
+export type GoblinPotState = "empty" | "cooking" | "boiling" | "boilingPoison";
+
+const GOBLIN_POT_FRAMES: Record<GoblinPotState, string> = {
+  empty: "goblin/pot_empty.png",
+  cooking: "goblin/pot_cooking.png",
+  boiling: "goblin/pot_boiling.png",
+  boilingPoison: "goblin/pot_boiling_poison.png"
+};
 /* END-USER-IMPORTS */
 
-export default class GoblinPotEmpty extends Phaser.GameObjects.Image {
+export default class GoblinPot extends Phaser.GameObjects.Image {
 
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
     super(scene, x ?? 32, y ?? 48, texture || "environment_1", frame ?? "goblin/pot_empty.png");
@@ -22,10 +31,22 @@ export default class GoblinPotEmpty extends Phaser.GameObjects.Image {
   }
 
   /* START-USER-CODE */
-  override name = ObjectNames.GoblinPotEmpty;
+  override name = ObjectNames.GoblinPot;
 
-  // Write your code here.
+  private _potState: GoblinPotState = "empty";
 
+  public get potState(): GoblinPotState {
+    return this._potState;
+  }
+
+  public set potState(state: GoblinPotState) {
+    this.setPotState(state);
+  }
+
+  public setPotState(state: GoblinPotState): void {
+    this._potState = state;
+    this.setFrame(GOBLIN_POT_FRAMES[state]);
+  }
   /* END-USER-CODE */
 }
 

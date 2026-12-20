@@ -171,10 +171,7 @@ import BushUpwardsSmall from "../prefabs/outside/foliage/bushes/BushUpwardsSmall
 import GoblinHut from "../prefabs/outside/environment/goblin/GoblinHut";
 import GoblinHut1 from "../prefabs/outside/environment/goblin/GoblinHut1";
 import GoblinMeatCooking from "../prefabs/outside/environment/goblin/GoblinMeatCooking";
-import GoblinPotBoiling from "../prefabs/outside/environment/goblin/GoblinPotBoiling";
-import GoblinPotBoilingPoison from "../prefabs/outside/environment/goblin/GoblinPotBoilingPoison";
-import GoblinPotCooking from "../prefabs/outside/environment/goblin/GoblinPotCooking";
-import GoblinPotEmpty from "../prefabs/outside/environment/goblin/GoblinPotEmpty";
+import GoblinPot from "../prefabs/outside/environment/goblin/GoblinPot";
 import GoblinRocksPile from "../prefabs/outside/environment/goblin/GoblinRocksPile";
 import GoblinStairs from "../prefabs/outside/environment/goblin/GoblinStairs";
 import GoblinTent from "../prefabs/outside/environment/goblin/GoblinTent";
@@ -424,10 +421,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.GoblinHut]: GoblinHut,
   [ObjectNames.GoblinHut1]: GoblinHut1,
   [ObjectNames.GoblinMeatCooking]: GoblinMeatCooking,
-  [ObjectNames.GoblinPotBoiling]: GoblinPotBoiling,
-  [ObjectNames.GoblinPotBoilingPoison]: GoblinPotBoilingPoison,
-  [ObjectNames.GoblinPotCooking]: GoblinPotCooking,
-  [ObjectNames.GoblinPotEmpty]: GoblinPotEmpty,
+  [ObjectNames.GoblinPot]: GoblinPot,
   [ObjectNames.GoblinRocksPile]: GoblinRocksPile,
   [ObjectNames.GoblinStairs]: GoblinStairs,
   [ObjectNames.GoblinTent]: GoblinTent,
