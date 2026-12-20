@@ -47,14 +47,22 @@
       "label": "tilemap_level_1",
       "tilemapId": "9cb0db04-e78b-4290-b950-d943f1631f3b",
       "layerName": "TileMap_level_1",
-      "tilesets": ["tiles", "tiles_2"]
+      "tilesets": [
+        "tiles",
+        "tiles_2"
+      ]
     },
     {
       "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
       "id": "b9308898-4c1e-4969-8610-21207b1ffb79",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "spawn_2",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "3",
       "x": -176,
       "y": 1264
@@ -62,9 +70,14 @@
     {
       "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
       "id": "1246bced-a902-4512-bfa9-9d101b0e53be",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "spawn_1",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "2",
       "x": 464,
       "y": 848
@@ -72,9 +85,14 @@
     {
       "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
       "id": "8f62e5ec-f233-46f5-a38a-4ab83da26e02",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "spawn",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "1",
       "x": -848,
       "y": 576
@@ -82,7 +100,10 @@
     {
       "prefabId": "ec58b20e-e03e-4bd4-140e-156ffe433f29",
       "id": "5f2a21e3-1bc1-4f9b-9aa8-f4f1c035ff36",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "blockObsidianLava5",
       "x": -960,
       "y": 800
@@ -90,7 +111,10 @@
     {
       "prefabId": "ec58b20e-e04f-4bd4-8401-856ffe433f24",
       "id": "d79386cf-ba61-42d8-8c8d-715db1cd97d7",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "bushDownwardsLarge",
       "x": 32,
       "y": 704
@@ -98,7 +122,10 @@
     {
       "prefabId": "ec58b20e-e03e-4bd4-140e-156ffe433f28",
       "id": "10ef234e-96c6-4bd3-baf1-e49ab7c41f7e",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "blockObsidianLava4",
       "x": 224,
       "y": 544
@@ -106,7 +133,10 @@
     {
       "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
       "id": "a0dfb8e4-473a-46b0-85b6-d919fe2458f1",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "tree6",
       "x": 0,
       "y": 736
@@ -114,7 +144,10 @@
     {
       "prefabId": "ec58b20e-e04f-4bd4-8401-856ffe433f27",
       "id": "6c476ea2-631f-498b-8af5-d31c99b66da0",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "bushUpwardsLarge",
       "x": -64,
       "y": 768
@@ -122,7 +155,10 @@
     {
       "prefabId": "ec58b20e-e04f-4bd4-8401-856ffe433f25",
       "id": "d8349901-94f9-4008-8d8c-f8dc5d1f766b",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "bushDownwardsSmall",
       "x": 64,
       "y": 752
@@ -130,7 +166,10 @@
     {
       "prefabId": "ec58b20e-e03e-4bd4-140e-856ffe433f55",
       "id": "16d280f1-366a-4065-8f04-61ef49129355",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "blockStoneWater4",
       "x": 0,
       "y": 816
@@ -138,9 +177,14 @@
     {
       "prefabId": "99a75a7c-60b5-4368-a9af-0f16ddb21bbc",
       "id": "c65a1b78-d6b8-47e8-b765-9cc671e38a24",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "ankGuard",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "2",
       "x": 704,
       "y": 752
@@ -148,9 +192,14 @@
     {
       "prefabId": "562c6656-92bb-49f3-b9f3-cd63b0b72e68",
       "id": "30204112-523e-4d1c-8953-5094f5d57fb8",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "sandhold",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "2",
       "x": 480,
       "y": 656
@@ -158,9 +207,14 @@
     {
       "prefabId": "562c6656-92bb-49f3-b9f3-cd63b0b72e68",
       "id": "d62f8d92-119e-4967-9b17-818a760244be",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "sandhold_1",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "1",
       "x": -576,
       "y": 448
@@ -168,9 +222,14 @@
     {
       "prefabId": "b425696b-ec20-4f72-9aaf-a4f2aaf3e65b",
       "id": "0ff3f098-08a2-4666-8763-c1afe79db6b5",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "temple",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "1",
       "x": -1168,
       "y": 688
@@ -178,9 +237,15 @@
     {
       "prefabId": "6c2cf0db-4461-4b32-b5d3-9882c5326e1b",
       "id": "64572dc8-4d91-4fc7-8377-8faf3badd56c",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "tivaraSlingshotFemale",
-      "components": ["EditorOwner", "EditorScenarioReference"],
+      "components": [
+        "EditorOwner",
+        "EditorScenarioReference"
+      ],
       "EditorOwner.owner_id": "2",
       "x": 672,
       "y": 880,
@@ -190,9 +255,15 @@
     {
       "prefabId": "004276d5-437a-44f5-b7ca-161086c4ad5e",
       "id": "dc62e88e-34d7-4855-913d-3646dbc09c94",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "tivaraWorkerFemale",
-      "components": ["EditorOwner", "EditorScenarioReference"],
+      "components": [
+        "EditorOwner",
+        "EditorScenarioReference"
+      ],
       "EditorOwner.owner_id": "1",
       "x": -992,
       "y": 720,
@@ -202,9 +273,15 @@
     {
       "prefabId": "edf32147-e546-4f6e-91ba-1720c6b75ac9",
       "id": "a111638e-956b-4d8a-aa9a-23473ad399d6",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "tivaraWorkerMale",
-      "components": ["EditorOwner", "EditorScenarioReference"],
+      "components": [
+        "EditorOwner",
+        "EditorScenarioReference"
+      ],
       "EditorOwner.owner_id": "1",
       "x": -576,
       "y": 688,
@@ -214,9 +291,14 @@
     {
       "prefabId": "ec58b20e-e04f-4bd3-840e-856ffe433f23",
       "id": "f691c685-3bd9-4749-a260-d260f400e25f",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "workMill",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "1",
       "x": -128,
       "y": 736
@@ -224,9 +306,14 @@
     {
       "prefabId": "ec58b20e-e04f-4bd3-840e-856ffe433f23",
       "id": "a870b52f-ae30-481a-a246-8f132deca998",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "workMill_1",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "2",
       "x": 192,
       "y": 704
@@ -234,9 +321,15 @@
     {
       "prefabId": "a07ac02b-e308-4dc3-94e7-722e0dd9a98c",
       "id": "ee91f69b-8950-4608-8509-5caae0b5de76",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "skaduweeMagicianFemale",
-      "components": ["EditorOwner", "EditorScenarioReference"],
+      "components": [
+        "EditorOwner",
+        "EditorScenarioReference"
+      ],
       "EditorOwner.owner_id": "3",
       "x": 48,
       "y": 1328,
@@ -246,9 +339,15 @@
     {
       "prefabId": "26b5870f-03c5-447e-8a4a-b1142f25ac1c",
       "id": "1c6dcc57-107f-44e7-86c8-347d7dbbc939",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "skaduweeWorkerMale",
-      "components": ["EditorOwner", "EditorScenarioReference"],
+      "components": [
+        "EditorOwner",
+        "EditorScenarioReference"
+      ],
       "EditorOwner.owner_id": "3",
       "x": -368,
       "y": 1328,
@@ -258,9 +357,14 @@
     {
       "prefabId": "ec58b20e-e04f-4bd3-840e-856ffe433f23",
       "id": "b2684970-131c-4a23-85b1-f61bc2abc2fb",
-      "unlock": ["x", "y"],
+      "unlock": [
+        "x",
+        "y"
+      ],
       "label": "workMill_2",
-      "components": ["EditorOwner"],
+      "components": [
+        "EditorOwner"
+      ],
       "EditorOwner.owner_id": "3",
       "x": -80,
       "y": 864
@@ -268,7 +372,11 @@
     {
       "prefabId": "26690ab3-3a0b-47ef-a80a-de41a0f83a9e",
       "id": "61115db3-7ed9-4fb7-9a95-53793ed2887d",
-      "unlock": ["x", "y", "sfxType"],
+      "unlock": [
+        "x",
+        "y",
+        "sfxType"
+      ],
       "label": "lavaSfx",
       "sfxType": "lava",
       "x": -640,
@@ -277,7 +385,11 @@
     {
       "prefabId": "26690ab3-3a0b-47ef-a80a-de41a0f83a9e",
       "id": "c3197d0c-c64e-4647-b819-da94f6ab5dae",
-      "unlock": ["x", "y", "sfxType"],
+      "unlock": [
+        "x",
+        "y",
+        "sfxType"
+      ],
       "label": "lavaSfx_1",
       "sfxType": "lava",
       "x": -608,
@@ -286,7 +398,11 @@
     {
       "prefabId": "26690ab3-3a0b-47ef-a80a-de41a0f83a9e",
       "id": "dcbe1f03-89ea-4a53-9320-e2230e161c8c",
-      "unlock": ["x", "y", "sfxType"],
+      "unlock": [
+        "x",
+        "y",
+        "sfxType"
+      ],
       "label": "lavaSfx_2",
       "sfxType": "lava",
       "x": -1056,
@@ -295,7 +411,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000001",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "tivaraRallyPoint",
       "scenarioId": "tivara-rally-point",
       "x": -992,
@@ -305,7 +426,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000002",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "tivaraBattlePoint",
       "scenarioId": "tivara-battle-point",
       "x": -352,
@@ -315,7 +441,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000003",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "skaduweeRallyPoint",
       "scenarioId": "skaduwee-rally-point",
       "x": -176,
@@ -325,7 +456,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000004",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "skaduweeBattlePoint",
       "scenarioId": "skaduwee-battle-point",
       "x": -96,
@@ -335,7 +471,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000005",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "battleFocusPoint",
       "scenarioId": "battle-focus-point",
       "x": -160,
@@ -345,7 +486,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000006",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "volcanoFocusPoint",
       "scenarioId": "volcano-focus-point",
       "x": -640,
@@ -355,7 +501,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000007",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "ashFallbackPoint",
       "scenarioId": "ash-fallback-point",
       "x": -512,
@@ -365,7 +516,12 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000001",
       "id": "71500000-0000-4000-8000-000000000008",
-      "unlock": ["x", "y", "scenarioId", "z"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z"
+      ],
       "label": "eruptionPoint",
       "scenarioId": "eruption-point",
       "x": -448,
@@ -549,7 +705,14 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000003",
       "id": "71500000-0000-4000-8000-000000000015",
-      "unlock": ["x", "y", "scenarioId", "pointIds", "loop", "facingAngles"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "pointIds",
+        "loop",
+        "facingAngles"
+      ],
       "label": "tivaraChargeRoute",
       "scenarioId": "tivara-charge-route",
       "x": -672,
@@ -561,7 +724,14 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000003",
       "id": "71500000-0000-4000-8000-000000000016",
-      "unlock": ["x", "y", "scenarioId", "pointIds", "loop", "facingAngles"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "pointIds",
+        "loop",
+        "facingAngles"
+      ],
       "label": "skaduweeChargeRoute",
       "scenarioId": "skaduwee-charge-route",
       "x": -128,
@@ -573,7 +743,13 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000004",
       "id": "71500000-0000-4000-8000-000000000017",
-      "unlock": ["x", "y", "scenarioId", "memberActorIds", "requiredTags"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "memberActorIds",
+        "requiredTags"
+      ],
       "label": "tivaraRallyGroup",
       "scenarioId": "tivara-rally-group",
       "x": -896,
@@ -584,7 +760,13 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000004",
       "id": "71500000-0000-4000-8000-000000000018",
-      "unlock": ["x", "y", "scenarioId", "memberActorIds", "requiredTags"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "memberActorIds",
+        "requiredTags"
+      ],
       "label": "skaduweeRallyGroup",
       "scenarioId": "skaduwee-rally-group",
       "x": -240,
@@ -595,7 +777,15 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000005",
       "id": "71500000-0000-4000-8000-000000000019",
-      "unlock": ["x", "y", "scenarioId", "z", "zoom", "durationTicks", "letterbox"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z",
+        "zoom",
+        "durationTicks",
+        "letterbox"
+      ],
       "label": "dreamIntroShot",
       "scenarioId": "dream-intro-shot",
       "x": -512,
@@ -608,7 +798,15 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000005",
       "id": "71500000-0000-4000-8000-000000000020",
-      "unlock": ["x", "y", "scenarioId", "z", "zoom", "durationTicks", "letterbox"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z",
+        "zoom",
+        "durationTicks",
+        "letterbox"
+      ],
       "label": "tivaraRallyShot",
       "scenarioId": "tivara-rally-shot",
       "x": -896,
@@ -621,7 +819,15 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000005",
       "id": "71500000-0000-4000-8000-000000000021",
-      "unlock": ["x", "y", "scenarioId", "z", "zoom", "durationTicks", "letterbox"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z",
+        "zoom",
+        "durationTicks",
+        "letterbox"
+      ],
       "label": "skaduweeRallyShot",
       "scenarioId": "skaduwee-rally-shot",
       "x": -176,
@@ -634,7 +840,15 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000005",
       "id": "71500000-0000-4000-8000-000000000022",
-      "unlock": ["x", "y", "scenarioId", "z", "zoom", "durationTicks", "letterbox"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z",
+        "zoom",
+        "durationTicks",
+        "letterbox"
+      ],
       "label": "battleFocusShot",
       "scenarioId": "battle-focus-shot",
       "x": -160,
@@ -647,7 +861,15 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000005",
       "id": "71500000-0000-4000-8000-000000000023",
-      "unlock": ["x", "y", "scenarioId", "z", "zoom", "durationTicks", "letterbox"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z",
+        "zoom",
+        "durationTicks",
+        "letterbox"
+      ],
       "label": "volcanoOverwhelmsShot",
       "scenarioId": "volcano-overwhelms-shot",
       "x": -640,
@@ -660,7 +882,15 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000005",
       "id": "71500000-0000-4000-8000-000000000024",
-      "unlock": ["x", "y", "scenarioId", "z", "zoom", "durationTicks", "letterbox"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "z",
+        "zoom",
+        "durationTicks",
+        "letterbox"
+      ],
       "label": "ashesTitleShot",
       "scenarioId": "ashes-title-shot",
       "x": -512,
@@ -673,12 +903,1062 @@
     {
       "prefabId": "d1000000-0000-4000-8000-000000000006",
       "id": "71500000-0000-4000-8000-000000000025",
-      "unlock": ["x", "y", "scenarioId", "pointIds"],
+      "unlock": [
+        "x",
+        "y",
+        "scenarioId",
+        "pointIds"
+      ],
       "label": "dreamReinforcementWave",
       "scenarioId": "dream-reinforcement-wave",
       "x": -448,
       "y": 736,
       "pointIds": "eruption-point,battle-focus-point"
+    },
+    {
+      "prefabId": "9e91c299-36c1-4f20-bef9-b3c27ee4673a",
+      "id": "6b359bcf-9bb3-4168-a3f8-e354d9636975",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_toxicFrog",
+      "x": 0,
+      "y": 64
+    },
+    {
+      "prefabId": "f85960b3-fbc6-4971-adb9-ac3bc4ebea8e",
+      "id": "3cb567ca-ea72-42a8-85eb-e974eb93d53f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_treeBird",
+      "x": 64,
+      "y": 96
+    },
+    {
+      "prefabId": "02e5907e-4675-4ad5-bc6b-e6b588ac4e54",
+      "id": "228125b3-864a-42e0-bff8-131d497be4a1",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_waterSeagull",
+      "x": 128,
+      "y": 128
+    },
+    {
+      "prefabId": "5029392c-3e06-4724-b7f7-9a301e3a2f61",
+      "id": "fca2b58f-f559-4e04-9cfb-5c8cb672c01c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_orc1",
+      "x": 192,
+      "y": 160
+    },
+    {
+      "prefabId": "e505df28-1f32-477f-bf82-0e66ad59c8d1",
+      "id": "4bc0f4fd-5fef-487c-b635-fc48db565d49",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_orc2",
+      "x": 256,
+      "y": 192
+    },
+    {
+      "prefabId": "fdd16754-dbb0-4120-b740-a33c1ff41130",
+      "id": "bb1932be-4d4e-4e20-a767-eeeb77d74891",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_orc3",
+      "x": 320,
+      "y": 224
+    },
+    {
+      "prefabId": "d3a9795e-dbe1-486a-afda-ae82c65ac0bf",
+      "id": "71bc5527-f0a1-4561-a647-7d2ca1f242f9",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_plant1",
+      "x": 384,
+      "y": 256
+    },
+    {
+      "prefabId": "5aeb5bba-b0f1-4170-8e18-932f671eec14",
+      "id": "85bee888-7f8b-4f40-9594-d1fba6c4ef5d",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_plant2",
+      "x": 448,
+      "y": 288
+    },
+    {
+      "prefabId": "156e08cf-6bc3-49fe-a6d9-05e6e3f79501",
+      "id": "a80f5f36-5c72-4dfa-b0ea-8404d0de24a5",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_plant3",
+      "x": 512,
+      "y": 320
+    },
+    {
+      "prefabId": "dcfe495d-70a9-4a64-a7f5-a73b1324c10e",
+      "id": "fd06890c-47b1-44d7-b23a-3ab9488b0d40",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_vampires1",
+      "x": 576,
+      "y": 352
+    },
+    {
+      "prefabId": "5791b62b-770f-403a-9024-63355d17e0d8",
+      "id": "cc9fe257-7fed-4e9c-8701-b35f453e6554",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_vampires2",
+      "x": -64,
+      "y": 96
+    },
+    {
+      "prefabId": "2b597116-5bf3-48ba-80af-50a85d7141dc",
+      "id": "93badebb-29d8-4a21-bc0a-a714dfc06f64",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_vampires3",
+      "x": 0,
+      "y": 128
+    },
+    {
+      "prefabId": "4b6365d2-4825-4208-875f-884658850ae8",
+      "id": "c27cf3ca-0bcc-4abd-acd8-96b430036677",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_undeadLandTree1",
+      "x": 64,
+      "y": 160
+    },
+    {
+      "prefabId": "d3b57804-cd8e-45fa-95de-8558ed83120b",
+      "id": "b57f1c46-2532-492a-bf71-bfbe86c7f302",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_fenceLeftCorner",
+      "x": 128,
+      "y": 192
+    },
+    {
+      "prefabId": "fdf8e2c2-f0e4-45f6-98b5-25a0be5ecb93",
+      "id": "cfee59d0-7b37-4dcc-a3ec-b2b8e7a39368",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_fenceRightCorner",
+      "x": 192,
+      "y": 224
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-840e-856ffe433f36",
+      "id": "119eb669-eecd-4f0e-a855-ccf6c2094b6d",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_bridgeStone",
+      "x": 256,
+      "y": 256
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856ffe433f28",
+      "id": "1913739e-7551-4d57-bb27-7d95b588ffab",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_bushUpwardsSmall",
+      "x": 320,
+      "y": 288
+    },
+    {
+      "prefabId": "9e5cf3a3-c7ea-4b82-8a6a-b1c604c782e6",
+      "id": "d0e6058e-debe-4d03-bf9a-8b360b25bd65",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinHut",
+      "x": 384,
+      "y": 320
+    },
+    {
+      "prefabId": "2af912a3-cc87-4af6-a41e-331336364c5f",
+      "id": "0f933145-df39-45da-9d42-e814f5c61a88",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinHut1",
+      "x": 448,
+      "y": 352
+    },
+    {
+      "prefabId": "b6617536-0e1a-459c-9eaa-290824d9a44d",
+      "id": "11d2ec64-f261-436e-9b79-44fecf65f29a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinMeatCooking",
+      "x": 512,
+      "y": 384
+    },
+    {
+      "prefabId": "52c014b8-f6f6-478b-b0b0-aed9c0db9ce0",
+      "id": "16588589-5f36-41aa-a69c-9973f0a55e7a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinPot",
+      "x": -128,
+      "y": 128
+    },
+    {
+      "prefabId": "5bd89917-dc5d-4cdb-b98e-1c4c8c91f36a",
+      "id": "e5c940eb-d799-4e1c-867a-daf4df695be5",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinRocksPile",
+      "x": -64,
+      "y": 160
+    },
+    {
+      "prefabId": "95dad0e6-86f2-4cfe-8025-68f28c4d5da0",
+      "id": "47bc8153-5915-4783-8d01-2d087c9951dc",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinStairs",
+      "x": 0,
+      "y": 192
+    },
+    {
+      "prefabId": "1c06409d-2a62-4e33-b90f-2ea91fa0f801",
+      "id": "67e00e01-95f6-468d-ab70-42df5c466bc8",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinTent",
+      "x": 64,
+      "y": 224
+    },
+    {
+      "prefabId": "b4d50f53-a9ef-472b-b51a-6b39503a7dd3",
+      "id": "ba345397-7af2-4ae4-99e6-442465a8633e",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinTree",
+      "x": 128,
+      "y": 256
+    },
+    {
+      "prefabId": "ba8c86ae-0589-4896-9ee7-0c04d46b5c38",
+      "id": "b4fda258-ae3a-4a69-854b-fb423e7a7ac7",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinTreeTrunk",
+      "x": 192,
+      "y": 288
+    },
+    {
+      "prefabId": "fa770fc6-1acb-43a2-9e45-f4e9075db830",
+      "id": "212e2471-d315-44ad-a807-a9297850489a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinWoodenHangboard",
+      "x": 256,
+      "y": 320
+    },
+    {
+      "prefabId": "7a178b51-ecde-446f-b2dc-7255c83cc783",
+      "id": "a5486215-260a-4775-8b51-0d2d15d36606",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidBonefire",
+      "x": 320,
+      "y": 352
+    },
+    {
+      "prefabId": "5e5cae07-8b39-4842-a742-d38b872fd17f",
+      "id": "71abaa94-39b3-4219-a625-528b29f6ef4d",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidCentipede",
+      "x": 384,
+      "y": 384
+    },
+    {
+      "prefabId": "15923bda-7177-4c37-94e2-c3bbf61b7de9",
+      "id": "bf578ebd-822f-4c68-b225-a575532d38cf",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidCocoonWeb",
+      "x": 448,
+      "y": 416
+    },
+    {
+      "prefabId": "7cd33f06-7197-463c-9c6a-40e46e69bce5",
+      "id": "1c2c417f-b376-49de-b8b6-1ca6e04fdc42",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidDemonScull",
+      "x": -192,
+      "y": 160
+    },
+    {
+      "prefabId": "eb3062ee-dd2b-4e4f-a708-f876076e3b5b",
+      "id": "0e212e95-f27b-47ec-b41e-fc3611a90d65",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidDinosaurSkeletonFull",
+      "x": -128,
+      "y": 192
+    },
+    {
+      "prefabId": "96560470-38de-4d2b-8579-b53af2b28988",
+      "id": "b051758a-aae0-4c9e-85ba-663a536e069a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidDinosaurSkeletonHead",
+      "x": -64,
+      "y": 224
+    },
+    {
+      "prefabId": "9d634e79-8aed-4840-9e66-9a5d95e3360b",
+      "id": "f66b3f92-bef3-448d-95a1-210a42256e8a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidDinosaurSkeletonPart1",
+      "x": 0,
+      "y": 256
+    },
+    {
+      "prefabId": "b74572df-3149-4f65-ae9f-9d34ebd0db1d",
+      "id": "5e0baa61-9ab0-4407-8bc0-5c330a378f2b",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidDinosaurSkeletonPart2",
+      "x": 64,
+      "y": 288
+    },
+    {
+      "prefabId": "fd98a73d-3891-4499-a24c-0fac01a3554b",
+      "id": "f8ebb13a-5cec-4dc2-be85-fd9986497052",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidHumanSkeleton",
+      "x": 128,
+      "y": 320
+    },
+    {
+      "prefabId": "161a9151-8f85-4163-980b-086db1a85f56",
+      "id": "25c04767-2109-4b34-aeb0-5ab24621c3c0",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyDragonBonesBody",
+      "x": 192,
+      "y": 352
+    },
+    {
+      "prefabId": "bd5e7b8a-0ec4-4d31-abe9-fce088c3b55a",
+      "id": "69f9ce4e-4148-48aa-8c75-ffe9b3dfc632",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyDragonBonesFull",
+      "x": 256,
+      "y": 384
+    },
+    {
+      "prefabId": "132e39d7-7565-4d4f-acdd-f29ccf09e311",
+      "id": "03735ad3-862b-4b01-9123-9f48e26b258c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyDragonBonesTail",
+      "x": 320,
+      "y": 416
+    },
+    {
+      "prefabId": "43b48a7c-dd75-4d6d-ba50-e5fcb9d8fa67",
+      "id": "5aca95ba-0a61-4543-b99c-8806bca7871c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyDragonBonesWing1",
+      "x": 384,
+      "y": 448
+    },
+    {
+      "prefabId": "8da18ce6-c843-4937-a15e-3608c430ab51",
+      "id": "80efc155-63cd-4189-b228-e4dafdafeea2",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyDragonBonesWing2",
+      "x": -256,
+      "y": 192
+    },
+    {
+      "prefabId": "a44fc658-59e7-4f26-bc7a-1070dfaa591f",
+      "id": "d8337341-3af4-4e0e-bff8-cde5a6a8e02c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges",
+      "x": -192,
+      "y": 224
+    },
+    {
+      "prefabId": "4fc94599-b600-4d3e-9bca-94f52ff9ae38",
+      "id": "ced37bbb-70b0-49e2-b5ac-c31c98e148eb",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges1",
+      "x": -128,
+      "y": 256
+    },
+    {
+      "prefabId": "79924d61-a58d-45f2-a2e0-df80a9a2d724",
+      "id": "9e160698-4524-45ca-81b6-df7cb750e092",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges2",
+      "x": -64,
+      "y": 288
+    },
+    {
+      "prefabId": "e6418d9c-b71e-4f29-a9d6-abb0c8abc14d",
+      "id": "77c999e0-1025-4242-b89a-84723fc3ce83",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges3",
+      "x": 0,
+      "y": 320
+    },
+    {
+      "prefabId": "82c6d1ba-3785-400e-ba1f-a987831c9518",
+      "id": "ddb210e7-48d0-4627-972c-b7b1ec754456",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges4",
+      "x": 64,
+      "y": 352
+    },
+    {
+      "prefabId": "47934311-0786-401b-bfe4-593cf3c1d8e4",
+      "id": "17c760d6-2614-41f9-bdac-0691d6cee15b",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges5",
+      "x": 128,
+      "y": 384
+    },
+    {
+      "prefabId": "de78e5b2-41e3-40c6-83ba-fb5170de84e8",
+      "id": "43b4fc12-6679-4d39-8244-82e42076583e",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyLianaBridges7",
+      "x": 192,
+      "y": 416
+    },
+    {
+      "prefabId": "4ee68cd1-b49b-452f-a0b6-31bc4bba1462",
+      "id": "11e16a2f-08fd-40d0-b64a-e78e0e107524",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyOvalLeafTree3",
+      "x": 256,
+      "y": 448
+    },
+    {
+      "prefabId": "3ff3fbe5-f533-415f-afdc-2d519d6a1690",
+      "id": "1f4a7045-395d-4280-9e35-e1e5be593795",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyYurt2",
+      "x": 320,
+      "y": 480
+    },
+    {
+      "prefabId": "4d326a58-3da6-4760-b038-e15e30685526",
+      "id": "b8e0d908-c607-4115-a3bb-fa4ae96f6cfc",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_shipwreckShipwreck",
+      "x": -320,
+      "y": 224
+    },
+    {
+      "prefabId": "df5200a0-dc56-4e18-833c-f6030f96d011",
+      "id": "8a89dfd3-1d3b-465b-9e4c-3e927bb3a6ad",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_undeadLandDeadTreeAnim1",
+      "x": -256,
+      "y": 256
+    },
+    {
+      "prefabId": "1756283b-d1b1-4672-8dcc-4b2c89fcf7c7",
+      "id": "dd0095ed-2b90-4f80-8c9b-9d3191a4e18f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_undeadLandDeadTreeAnim2",
+      "x": -192,
+      "y": 288
+    },
+    {
+      "prefabId": "fe335e95-a540-43e1-9865-32bb3234755c",
+      "id": "01ecbe15-381b-40b6-8e0d-fc40c3ba9b5a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_undeadLandDeadTreeAnim3",
+      "x": -128,
+      "y": 320
+    },
+    {
+      "prefabId": "dce5200d-b558-49fa-9df1-a412ce24adfc",
+      "id": "154881f1-c5d2-4c67-ae2f-a3fdf41ef203",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_undeadLandPileSculls1",
+      "x": -64,
+      "y": 352
+    },
+    {
+      "prefabId": "c1c63221-9ac3-4995-a775-29c8f26e55d7",
+      "id": "f81af947-6ef0-460e-aa83-d1160f6b7cee",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinJewel",
+      "x": 0,
+      "y": 384
+    },
+    {
+      "prefabId": "230494bc-4c3c-4ad5-9d54-979fc5e58afd",
+      "id": "2ec71451-0fca-4e3b-b88b-9a9c00820444",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinMushroom",
+      "x": 64,
+      "y": 416
+    },
+    {
+      "prefabId": "e9366683-f0a8-4345-8254-b41b9b338746",
+      "id": "f04e3310-c51b-43c8-a1a8-fcc0a94f4ee2",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinPlanks",
+      "x": 128,
+      "y": 448
+    },
+    {
+      "prefabId": "f64ccc69-4a87-40b8-9cbc-02825fc3f82f",
+      "id": "5a4c08db-d574-42f7-a428-7c4d37d50c06",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinSkull",
+      "x": 192,
+      "y": 480
+    },
+    {
+      "prefabId": "05f5ecdc-cf24-4f20-a466-51c41eba5a5e",
+      "id": "119dbd38-8b4f-46d5-9af5-ffbb96e89331",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinSpikes",
+      "x": 256,
+      "y": 512
+    },
+    {
+      "prefabId": "f92e4db2-cc8a-4d45-bb44-b45d3a3c7168",
+      "id": "b8059c7d-8510-4454-ab25-c70a8f485326",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_goblinThorns",
+      "x": -384,
+      "y": 256
+    },
+    {
+      "prefabId": "e25514d0-1892-4195-a71a-1870027f0cfb",
+      "id": "26a1c01f-bf48-4d93-b431-fdd7096b9da2",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidBeigeRock",
+      "x": -320,
+      "y": 288
+    },
+    {
+      "prefabId": "1f9ac4e3-ca8e-4072-beb1-954d497e400d",
+      "id": "0bbaa550-a764-47f2-8470-353038c6a7f9",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidBlueGreenCrystal",
+      "x": -256,
+      "y": 320
+    },
+    {
+      "prefabId": "d0bb2219-3dfc-463e-bfeb-fd8e43b6ceae",
+      "id": "b7524201-25ed-4ad3-8c92-c63ccbf7abb3",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidCavemanStatue",
+      "x": -192,
+      "y": 352
+    },
+    {
+      "prefabId": "c43be8d5-5f8f-4258-b0a0-924a3e2decdb",
+      "id": "c8234a06-b815-4f00-a3df-2dfa1399c7ac",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidDarkTotem",
+      "x": -128,
+      "y": 384
+    },
+    {
+      "prefabId": "a019b982-dc1d-439e-b2f6-7d41086c51b9",
+      "id": "757d9e96-1fdd-49fe-8687-f0c2f899982e",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidCrystalBlueGreenVertical",
+      "x": -64,
+      "y": 416
+    },
+    {
+      "prefabId": "c1ee1918-4f19-4c2e-83e3-ec211d38489b",
+      "id": "ce83625c-978c-43eb-b87b-e877e97760c6",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidWhiteCrystalVertical",
+      "x": 0,
+      "y": 448
+    },
+    {
+      "prefabId": "4c9b3bc6-206f-49fa-bcbe-7a4fba71ae93",
+      "id": "ac01f70f-442d-497a-b5fb-828ca3672fc7",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidMagicCircle",
+      "x": 64,
+      "y": 480
+    },
+    {
+      "prefabId": "5f44f23e-0c0a-4b90-a091-d3938f0a81f9",
+      "id": "e3a6c360-01c2-4464-9c26-a8cd50be65de",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_humidMushroom",
+      "x": 128,
+      "y": 512
+    },
+    {
+      "prefabId": "8c836666-85d0-48d9-9f8e-49677cf8c440",
+      "id": "e426a277-5faf-46ee-a9d0-d30c0d26c8fe",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyBlackMushrooms",
+      "x": 192,
+      "y": 544
+    },
+    {
+      "prefabId": "1b2d3922-69fa-40a7-a47f-f02935629f89",
+      "id": "1596b410-e081-4517-8c94-f291d54b8063",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyOrangeMushrooms",
+      "x": -448,
+      "y": 288
+    },
+    {
+      "prefabId": "f89fcb99-47b4-46d1-93ad-85fd99f5e50d",
+      "id": "fb1d1333-8e65-40af-95ba-1f8556234d55",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyOvalRock",
+      "x": -384,
+      "y": 320
+    },
+    {
+      "prefabId": "fca179c1-58a5-4e35-8d5b-c2adb584f233",
+      "id": "d30309b4-41fd-432a-86dd-99ec10680056",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockyStonePyramid",
+      "x": -320,
+      "y": 352
+    },
+    {
+      "prefabId": "660dd7ef-b1b9-44fa-97a7-67fb295e11d8",
+      "id": "0d6b6d19-1b35-4339-b931-51be946d471a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_waterLily",
+      "x": -256,
+      "y": 384
+    },
+    {
+      "prefabId": "33ad6564-b8c9-4bd0-9f96-0276ff72f046",
+      "id": "67e3151d-7b0b-42dd-b301-07d7a3fdc1ee",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_tallGrass8",
+      "x": -192,
+      "y": 416
+    },
+    {
+      "prefabId": "7b23cef3-659c-4354-a97a-ecb644e429ed",
+      "id": "83ea232d-a329-4027-bcb9-601c8dc03208",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_treeTrunkLeft",
+      "x": -128,
+      "y": 448
+    },
+    {
+      "prefabId": "d9a4ac2d-55ab-4e90-bda9-ff3f0c467811",
+      "id": "5550d1c1-8b59-4725-bc65-87233737ba8f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_treeTrunkRight",
+      "x": -64,
+      "y": 480
+    },
+    {
+      "prefabId": "da4050e9-08c6-43df-9e5d-b5780eb57da3",
+      "id": "3f15cd9e-1a84-4e8c-b37c-980fe1a5786e",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_largeTreeWithLeaves",
+      "x": 0,
+      "y": 512
+    },
+    {
+      "prefabId": "5a9f2e6e-d1a5-4596-a929-d6d2df2d19c8",
+      "id": "eab19025-0a9e-459a-8c4b-6ab134c243b4",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthEmpty",
+      "x": 64,
+      "y": 544
+    },
+    {
+      "prefabId": "6289f917-bb61-4082-8545-8413121555f8",
+      "id": "362090b7-886b-4ee5-9b4f-7f5b1bd990a3",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthPlatformBottom",
+      "x": 128,
+      "y": 576
+    },
+    {
+      "prefabId": "1f74725a-e9ae-4c2b-8228-4ee962527963",
+      "id": "ddaf15ce-9ed3-49f9-b624-d1c61fd1a002",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthPlatformLeft",
+      "x": -512,
+      "y": 320
+    },
+    {
+      "prefabId": "6eaf7118-11dc-4cc4-add7-88b5fa5ea8d1",
+      "id": "bbdd5d30-ca24-4813-a3f3-afb545a0207e",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthPlatformRight",
+      "x": -448,
+      "y": 352
+    },
+    {
+      "prefabId": "38f79447-a994-4534-bb05-8e598ed25cdc",
+      "id": "741a52db-8515-4d42-ba58-6d4db50462c5",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthPlatformTop",
+      "x": -384,
+      "y": 384
+    },
+    {
+      "prefabId": "c74515e8-be47-44e5-9c26-38600c1a518d",
+      "id": "a57fcc8f-19a6-44d1-a796-b476b6835e82",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthBottomLeft",
+      "x": -320,
+      "y": 416
+    },
+    {
+      "prefabId": "0d665cb6-4d95-4812-836b-71fb86eb339c",
+      "id": "22df4fd3-b871-4810-864e-418df59c4f0c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthBottomRight",
+      "x": -256,
+      "y": 448
+    },
+    {
+      "prefabId": "38d23cb4-50a8-4c41-b887-8cb9a743b745",
+      "id": "df6a412b-550a-44fd-9c8c-6d9a9da64882",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthTopLeft",
+      "x": -192,
+      "y": 480
+    },
+    {
+      "prefabId": "6e28afed-1b44-4e32-a051-8242219c0b38",
+      "id": "dc1d6f51-75ce-4bff-91ec-9b06a89d1cf9",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthTopRight",
+      "x": -128,
+      "y": 512
+    },
+    {
+      "prefabId": "57a42852-3b05-4bd0-ae75-05463ddafcbb",
+      "id": "14eff479-f28e-455f-af14-1157d18376f9",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthSpikeBottom",
+      "x": -64,
+      "y": 544
+    },
+    {
+      "prefabId": "a709a880-7762-4ed4-b581-8578e5fc0f19",
+      "id": "b20cfe68-4b49-4da8-b715-d6de609d18f9",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthSpikeLeft",
+      "x": 0,
+      "y": 576
+    },
+    {
+      "prefabId": "8d75c182-9006-453f-8fc1-a97f80f0694a",
+      "id": "68b3de97-6a98-4f27-847d-cb3ac185c5b4",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthSpikeRight",
+      "x": 64,
+      "y": 608
+    },
+    {
+      "prefabId": "080e3661-af53-4156-bd85-0ed339dfd4f0",
+      "id": "f54ca202-f761-4ffc-a211-2c444c7a22b4",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rampEarthSpikeTop",
+      "x": -576,
+      "y": 352
+    },
+    {
+      "prefabId": "d2b28543-0226-4965-bad2-f7ca8e8e219e",
+      "id": "584aeca1-6bc4-4462-9402-728ebabc3c3c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_natureGrass",
+      "x": -512,
+      "y": 384
+    },
+    {
+      "prefabId": "d3049d57-d642-4df0-bbdb-a77a76bb5b35",
+      "id": "bafebf6d-06a1-48e6-899c-7a88b6542d32",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_natureRock",
+      "x": -448,
+      "y": 416
+    },
+    {
+      "prefabId": "3cfa2c1e-63f2-4dbb-a02b-cd498056bb5f",
+      "id": "8855c3c5-bf7b-43fe-89b9-fcc447bd417f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_rockPilesSnow",
+      "x": -384,
+      "y": 448
+    },
+    {
+      "prefabId": "b6307386-65de-4c6f-82d4-9c3243d9bf7d",
+      "id": "4f2f5b0a-0e87-4baa-b0d7-15afb927f397",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "showcase_stoneWater1",
+      "x": -320,
+      "y": 480
     }
   ],
   "plainObjects": [

@@ -1,0 +1,37 @@
+{
+    "id": "7b23cef3-659c-4354-a97a-ecb644e429ed",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 38,
+        "borderHeight": 23
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "217b24e9-b6e8-4330-845d-f8743759d8fb",
+            "label": "foliage_tree_trunks_tree_trunk_left_png",
+            "texture": {
+                "key": "outside",
+                "frame": "foliage/tree_trunks/tree_trunk_left.png"
+            },
+            "x": 19,
+            "y": 12,
+            "originY": 0.5
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

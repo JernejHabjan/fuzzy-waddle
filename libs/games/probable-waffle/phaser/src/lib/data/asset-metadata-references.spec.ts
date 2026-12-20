@@ -15,8 +15,19 @@ import { metalGolemDefinition } from "../prefabs/characters/mobs/metal_golem/met
 import { sandWormDefinition } from "../prefabs/characters/mobs/sand_worm/sand_worm.definition";
 import { snowWendigoDefinition } from "../prefabs/characters/mobs/snow_wendigo/snow_wendigo.definition";
 import { stoneGolemDefinition } from "../prefabs/characters/mobs/stone_golem/stone_golem.definition";
+import { orc1Definition } from "../prefabs/characters/mobs/orc1/orc1.definition";
+import { orc2Definition } from "../prefabs/characters/mobs/orc2/orc2.definition";
+import { orc3Definition } from "../prefabs/characters/mobs/orc3/orc3.definition";
+import { plant1Definition } from "../prefabs/characters/mobs/plant1/plant1.definition";
+import { plant2Definition } from "../prefabs/characters/mobs/plant2/plant2.definition";
+import { plant3Definition } from "../prefabs/characters/mobs/plant3/plant3.definition";
+import { vampires1Definition } from "../prefabs/characters/mobs/vampires1/vampires1.definition";
+import { vampires2Definition } from "../prefabs/characters/mobs/vampires2/vampires2.definition";
+import { vampires3Definition } from "../prefabs/characters/mobs/vampires3/vampires3.definition";
 import { healingTotemDefinition } from "../prefabs/buildings/tivara/HealingTotem/healing-totem.definition";
 import { pwActorDefinitions } from "../prefabs/definitions/actor-definitions";
+import { actorPrefabs } from "./actor-prefabs";
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
 
 interface AssetPackEntry {
@@ -145,6 +156,15 @@ describe("Probable Waffle asset metadata references (#778)", () => {
       sandWormDefinition,
       snowWendigoDefinition,
       stoneGolemDefinition,
+      orc1Definition,
+      orc2Definition,
+      orc3Definition,
+      plant1Definition,
+      plant2Definition,
+      plant3Definition,
+      vampires1Definition,
+      vampires2Definition,
+      vampires3Definition,
       healingTotemDefinition
     ];
 
@@ -241,6 +261,15 @@ describe("Probable Waffle asset metadata references (#778)", () => {
     }
 
     expect(missingSelect).toEqual([]);
+  });
+
+  it("maps every ObjectNames entry in both pwActorDefinitions and actorPrefabs (#985)", () => {
+    const names = Object.values(ObjectNames);
+    const missingDefinitions = names.filter((name) => !pwActorDefinitions[name]);
+    const missingPrefabs = names.filter((name) => !actorPrefabs[name]);
+
+    expect(missingDefinitions).toEqual([]);
+    expect(missingPrefabs).toEqual([]);
   });
 
   it("resolves monster ranged weapon impact animations and SFX sprites in committed assets (#779)", () => {

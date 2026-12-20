@@ -5,6 +5,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
 export default class UndeadLandDeadTreeAnim2 extends Phaser.GameObjects.Container {
@@ -31,6 +32,7 @@ export default class UndeadLandDeadTreeAnim2 extends Phaser.GameObjects.Containe
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.UndeadLandDeadTreeAnim2;
 
   // Write your code here.
 

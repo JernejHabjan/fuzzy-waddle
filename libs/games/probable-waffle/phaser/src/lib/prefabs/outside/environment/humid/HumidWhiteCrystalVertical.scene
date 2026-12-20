@@ -1,0 +1,37 @@
+{
+    "id": "c1ee1918-4f19-4c2e-83e3-ec211d38489b",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 64
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "46cc1528-8450-408b-805d-326a7249804d",
+            "label": "humid_white_crystal_vertical1_png",
+            "texture": {
+                "key": "environment_1",
+                "frame": "humid/white_crystal_vertical1.png"
+            },
+            "x": 32,
+            "y": 19,
+            "originY": 0.3
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

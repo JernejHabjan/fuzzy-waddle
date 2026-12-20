@@ -1,22 +1,22 @@
 {
-    "id": "75b04d61-39f7-4c54-b528-68089775bbe1",
-    "sceneType": "SCENE",
+    "id": "2af912a3-cc87-4af6-a41e-331336364c5f",
+    "sceneType": "PREFAB",
     "settings": {
         "compilerInsertSpaces": true,
         "compilerTabSize": 2,
         "exportClass": true,
         "autoImport": true,
+        "preloadMethodName": "",
         "preloadPackFiles": [],
-        "createMethodName": "editorCreate",
-        "sceneKey": "GoblinHut1",
+        "createMethodName": "",
         "compilerOutputLanguage": "TYPE_SCRIPT",
-        "borderWidth": 64,
-        "borderHeight": 64
+        "borderWidth": 128,
+        "borderHeight": 128
     },
     "displayList": [
         {
             "type": "Container",
-            "id": "530cb3ca-a45e-4a37-8b41-9008574a2e09",
+            "id": "25e844cb-c085-43a6-8636-d4e870e939a9",
             "label": "container_1",
             "hitArea.shape": "CIRCLE",
             "hitArea.x": -0.1475617469369297,
@@ -27,7 +27,7 @@
             "list": [
                 {
                     "type": "Image",
-                    "id": "315f1486-7c9c-4bec-9b72-487b65bfa61f",
+                    "id": "1e46035f-952d-438e-aadd-dec31af2ed41",
                     "label": "goblin_hut_base_png",
                     "texture": {
                         "key": "environment_1",
@@ -39,7 +39,7 @@
                 },
                 {
                     "type": "Image",
-                    "id": "5418d2e4-3915-458a-a100-055ae673975c",
+                    "id": "1fb7174c-9d83-4ca7-bf01-01683b61443c",
                     "label": "goblin_roof3_png",
                     "texture": {
                         "key": "environment_1",
@@ -50,7 +50,7 @@
                 },
                 {
                     "type": "Image",
-                    "id": "7a66f270-8c98-41c9-bf71-3b324d698b53",
+                    "id": "24b9057e-b0cc-4ef8-8be7-ce3068db26b4",
                     "label": "goblin_hut_base_left_fence_png",
                     "texture": {
                         "key": "environment_1",
@@ -62,7 +62,7 @@
                 },
                 {
                     "type": "Image",
-                    "id": "46246015-af83-458d-836e-1f47b0076d61",
+                    "id": "d25d4dca-d878-48d1-8b2a-e81e9626fb97",
                     "label": "goblin_spikes3_png",
                     "texture": {
                         "key": "environment_1",
@@ -74,7 +74,7 @@
                 },
                 {
                     "type": "Image",
-                    "id": "cc0902aa-7f37-425d-9d65-8a9322c5df15",
+                    "id": "647ac553-c899-4d13-b9bb-dc8dc59b394b",
                     "label": "goblin_roof2_png",
                     "texture": {
                         "key": "environment_1",
@@ -85,7 +85,7 @@
                 },
                 {
                     "type": "Image",
-                    "id": "242ef675-9e82-4bd1-8f78-6148b0ddca4e",
+                    "id": "2fddf398-c1c2-4a9e-bc6e-81c6a10a86ab",
                     "label": "goblin_skull2_png",
                     "texture": {
                         "key": "environment_1",
@@ -98,7 +98,7 @@
                 },
                 {
                     "type": "Image",
-                    "id": "fdb4cdb0-7236-48bd-b703-cb1f47c71a17",
+                    "id": "a58aec71-9fcf-4a1c-9b85-bc91f1f4045a",
                     "label": "goblin_skull2_png_1",
                     "texture": {
                         "key": "environment_1",
