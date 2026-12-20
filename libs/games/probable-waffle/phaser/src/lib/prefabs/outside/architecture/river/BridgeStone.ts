@@ -9,6 +9,7 @@ import { NavigableComponent } from "../../../../entity/components/movement/navig
 import { ObjectDescriptorComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-component";
 import type { ObjectDescriptorDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-definition";
 import type { NavigableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-definition";
+import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
 /* END-USER-IMPORTS */
 
 export default class BridgeStone extends Phaser.GameObjects.Image {
@@ -45,16 +46,45 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
       ],
       []
     );
+    this.frontOverlay.setFrame({
+      texture: "outside",
+      frame: "architecture/river/bridge_stone_front.png",
+      originX: this.originX,
+      originY: this.originY,
+      depthOffset: BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET
+    });
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
+  private readonly frontOverlay = new ActorDepthOverlay(this);
 
-  // Write your code here.
+  override setVisible(value: boolean): this {
+    super.setVisible(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
 
+  override setAlpha(topLeft?: number, topRight?: number, bottomLeft?: number, bottomRight?: number): this {
+    super.setAlpha(topLeft, topRight, bottomLeft, bottomRight);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
+  override destroy(fromScene?: boolean) {
+    this.frontOverlay.destroy();
+    super.destroy(fromScene);
+  }
   /* END-USER-CODE */
 }
 
 /* END OF COMPILED CODE */
 
-// You can write more code here
+/**
+ * The diagonal stone bridge spans down to `bridgeY + 75` along its walkable
+ * bottom-left ramp (hit polygon bottom at y=171 in a 192px sprite with 0.5
+ * origin) while the front stone parapet ends around `bridgeY + 84`. Using `+80`
+ * keeps the front parapet in front of units crossing the bridge without
+ * occluding units standing south of the bridge exit.
+ */
+export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = 80;
