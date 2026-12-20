@@ -5,6 +5,7 @@ import { getActorComponent } from "../../data/actor-component";
 import { OwnerComponent } from "./owner-component";
 import { getSceneService } from "../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { getDayNightRuntimeHooks } from "../../world/services/day-night/day-night-cycle-accessor";
 import { type VisionComponentData } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { VisionDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/vision-definition";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
@@ -39,7 +40,9 @@ export class VisionComponent {
   }
 
   get range() {
-    return this.visionDefinition.range;
+    const baseRange = this.visionDefinition.range;
+    const dayNightHooks = getDayNightRuntimeHooks(this.gameObject?.scene);
+    return dayNightHooks ? dayNightHooks.getEffectiveVisionRange(this.gameObject, baseRange) : baseRange;
   }
 
   isActorVisible(actor: GameObject): boolean {

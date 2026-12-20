@@ -13,7 +13,7 @@ failOnConsole();
 // This ensures the global.Phaser is set up correctly
 require("./mocks/phaser");
 
-// make sure to mock @dicebear/core and @dicebear/pixel-art using jest so that we don't get following error:
+// Mock DiceBear's ESM packages for the CommonJS Jest environment:
 // import * as license from './utils/license.js';
 // ^^^^^^
 //
@@ -31,3 +31,5 @@ jest.mock("@dicebear/pixel-art", () => {
     sprites: {}
   };
 });
+
+jest.mock("@dicebear/bottts", () => ({ sprites: {} }));

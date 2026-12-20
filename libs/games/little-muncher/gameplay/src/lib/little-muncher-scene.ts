@@ -20,6 +20,7 @@ import { UiCommunicator, type UiCommunicatorData } from "./ui-communicator";
 import { Fireworks } from "@fuzzy-waddle/platform-game-host/phaser/components/fireworks";
 import { LittleMuncherCommunicator } from "./communicators/little-muncher-communicator";
 import Phaser from "phaser";
+import { ImpactFeedback } from "./impact-feedback";
 export enum ObjectName {
   "obstacle" = "obstacle",
   "powerUp" = "powerUp"
@@ -85,6 +86,8 @@ export class LittleMuncherScene extends BaseScene<
   private gameOverText?: Phaser.GameObjects.Text | undefined;
   private uiCommunicator = new UiCommunicator();
   private fireworks?: Fireworks;
+  private impactFeedback!: ImpactFeedback;
+  private damageTintTimer?: Phaser.Time.TimerEvent;
   private prevBroadcastScoreLocally = 0;
   private prevBroadcastScore = 0;
   private prevBroadcastClimbed = 0;
@@ -108,6 +111,9 @@ export class LittleMuncherScene extends BaseScene<
     );
     this.load.audioSprite("character", "assets/sfx/character.json");
     this.load.audio("bird", "assets/little-muncher/sfx/bird.mp3");
+    this.load.audio("lm-pickup", "assets/little-muncher/sfx/pickup.wav");
+    this.load.audio("lm-impact", "assets/little-muncher/sfx/impact.wav");
+    this.load.audio("lm-smash", "assets/little-muncher/sfx/smash.wav");
     this.load.audio("ost-little-muncher-its-an-adventure", "assets/little-muncher/ost/its-an-adventure.m4a");
   }
 
@@ -136,6 +142,7 @@ export class LittleMuncherScene extends BaseScene<
 
     this.createAnims();
     this.createCharacter();
+    this.impactFeedback = new ImpactFeedback(this);
     this.playerInputController.init(this.character);
 
     console.log("hill to climb on:", this.gameMode.data.hill);
@@ -292,6 +299,7 @@ export class LittleMuncherScene extends BaseScene<
 
     // check for collision with random objects
     this.physics.overlap(this.character, this.objectGroup, this.objectCollisionHandler);
+    this.objectGroup = this.objectGroup.filter((object) => object.active);
 
     // dispose of objects that have gone off-screen
     this.objectGroup.forEach((object) => this.destroyOffScreenSprite(this.objectGroup, object));
@@ -434,6 +442,7 @@ export class LittleMuncherScene extends BaseScene<
     // do something with the object
     if (object.name === ObjectName.powerUp) {
       // add a power-up to the character
+      this.impactFeedback.pickup(object.x, object.y, this.powerUpScore);
       this.setupPowerUp(true);
       object.destroy();
     } else if (object.name === ObjectName.obstacle) {
@@ -442,6 +451,7 @@ export class LittleMuncherScene extends BaseScene<
 
         if (this.poweredUp && object.getData(ObjectProperty.type) !== ObjectType.tree) {
           // bounce the object
+          this.impactFeedback.impact(object.x, object.y, true);
           const randomVelocityBetween4And5 = this.seededRandomByTime() + 4;
           object.body!.velocity.y = -this.objectVelocity * randomVelocityBetween4And5;
           object.setData(ObjectProperty.bounced, true);
@@ -491,11 +501,9 @@ export class LittleMuncherScene extends BaseScene<
   };
 
   private readonly crashCharacter = (character: Phaser.Physics.Arcade.Sprite, object: Phaser.Physics.Arcade.Sprite) => {
+    this.impactFeedback.impact(object.x, object.y, !!this.poweredUp);
     object.destroy();
-    // todo play explosion animation
     this.sound.playAudioSprite("character", "death1");
-    // shake screen
-    this.cameras.main.shake(100, 0.003);
 
     if (this.poweredUp) {
       return;
@@ -503,14 +511,15 @@ export class LittleMuncherScene extends BaseScene<
     // reduce the character's health
     this.characterHealth -= 1;
     character.tint = 0xff0000;
-    // play sound effect
-    setTimeout(() => {
+    this.damageTintTimer?.remove();
+    this.damageTintTimer = this.time.delayedCall(150, () => {
       character.clearTint();
-    }, 100);
+    });
     this.uiCommunicator.setHealth.next(this.characterHealth);
     if (this.characterHealth <= 0) {
       // game over
       this.gameOver(false);
+      this.damageTintTimer.remove();
       character.tint = 0xff0000;
     }
   };
@@ -593,6 +602,8 @@ export class LittleMuncherScene extends BaseScene<
   private resetGame = (broadcast = true) => {
     // reset the game state
     this.gameOverFlag = false;
+    this.impactFeedback.clear();
+    this.damageTintTimer?.remove();
 
     this.characterHealth = this.maxCharacterHealth;
     this.character.anims.play("character-walk-back", true);
@@ -661,6 +672,11 @@ export class LittleMuncherScene extends BaseScene<
       });
     }
   };
+
+  protected override shutDown() {
+    this.impactFeedback?.clear();
+    this.damageTintTimer?.remove();
+  }
 
   override destroy() {
     super.destroy();

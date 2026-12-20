@@ -10,15 +10,15 @@ export default class WatchTowerFoundation1 extends Phaser.GameObjects.Image {
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
     super(
       scene,
-      x ?? 64,
-      y ?? 147,
+      x ?? 96,
+      y ?? 221,
       texture || "factions",
       frame ?? "buildings/tivara/watchtower/foundation/foundation_1.png"
     );
 
     this.setInteractive(
       new Phaser.Geom.Polygon(
-        "4.5662169405003965 131.89114350882707 62.99993347253282 93.32489059768568 124.16055677606009 128.38512051690515 123.77099866584653 149.03170035822325 69.38822128889754 177.73443774503585 5.29334778381407 149.5326934027991"
+        "6.8493 197.8367 94.4999 139.9873 186.2408 192.5777 185.6565 223.5476 104.0823 266.6017 7.94 224.299"
       ),
       Phaser.Geom.Polygon.Contains
     );

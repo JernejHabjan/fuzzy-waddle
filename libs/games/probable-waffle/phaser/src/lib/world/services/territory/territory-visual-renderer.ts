@@ -4,7 +4,8 @@ import { hashTerritoryCoord } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { FogOfWarComponent } from "../../tilemap/fog-of-war.component";
 import { IsoHelper } from "../../tilemap/iso-helper";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
-import { markGameObjectIgnoreSceneLighting } from "../lighting/lighting-game-object-meta";
+import { markGameObjectReceiveSceneLighting } from "../lighting/lighting-game-object-meta";
+import { SceneLightingService } from "../lighting/scene-lighting.service";
 import { getSceneComponent, getSceneService } from "../scene-component-helpers";
 import { TERRAIN_TILES_CHANGED_EVENT, type TerrainTilesChangedPayload } from "./territory-events";
 import { TerritoryService } from "./territory.service";
@@ -61,11 +62,15 @@ export class TerritoryVisualRenderer {
   ) {
     this.edgeGraphics = scene.add.graphics();
     this.edgeGraphics.setDepth(OVERLAY_DEPTH);
-    markGameObjectIgnoreSceneLighting(this.edgeGraphics);
+    markGameObjectReceiveSceneLighting(this.edgeGraphics);
 
     this.waveGraphics = scene.add.graphics();
     this.waveGraphics.setDepth(OVERLAY_DEPTH + 0.05);
-    markGameObjectIgnoreSceneLighting(this.waveGraphics);
+    markGameObjectReceiveSceneLighting(this.waveGraphics);
+
+    const lightingService = getSceneService(scene, SceneLightingService);
+    lightingService?.registerDynamicGameObject(this.edgeGraphics);
+    lightingService?.registerDynamicGameObject(this.waveGraphics);
 
     this.particleLayer = scene.add.layer();
     this.particleLayer.setDepth(OVERLAY_DEPTH + 0.1);
@@ -266,8 +271,8 @@ export class TerritoryVisualRenderer {
     if (!particle) {
       this.ensureParticleTexture();
       const image = this.scene.add.image(0, 0, PARTICLE_TEXTURE_KEY);
-      markGameObjectIgnoreSceneLighting(image);
       this.particleLayer.add(image);
+      getSceneService(this.scene, SceneLightingService)?.registerDynamicGameObject(image);
       particle = { image, vx: 0, vy: 0, ageMs: 0, lifeMs: 600, baseAlpha: 0.85 };
     }
 

@@ -12,7 +12,9 @@ jest.mock("../../../data/actor-component", () => ({}));
 jest.mock("../../../library/tile-under-object", () => ({}));
 jest.mock("../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
 jest.mock("../../../world/services/navigation.service", () => ({ NavigationService: class {} }));
-jest.mock("../../../world/tilemap/tilemap.component", () => ({ TilemapComponent: class {} }));
+jest.mock("../../../world/tilemap/tilemap.component", () => ({
+  TilemapComponent: class {}, MAP_RENDER_DEPTH: { backdrop: -1000, terrain: -999, fog: -998 }
+}));
 jest.mock("../combat/components/health-component", () => ({ HealthComponent: { KilledEvent: "killed" } }));
 
 const UNTINTED = 0xffffff;

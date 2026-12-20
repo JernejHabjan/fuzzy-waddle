@@ -13,6 +13,36 @@
         "url": "assets/probable-waffle/atlas/gui.json",
         "path": "assets/probable-waffle/atlas",
         "key": "gui"
+      },
+      {
+        "type": "image",
+        "url": "assets/probable-waffle/hud/tivara-minimap.png",
+        "key": "hud-tivara-minimap"
+      },
+      {
+        "type": "image",
+        "url": "assets/probable-waffle/hud/tivara-details.png",
+        "key": "hud-tivara-details"
+      },
+      {
+        "type": "image",
+        "url": "assets/probable-waffle/hud/tivara-actions.png",
+        "key": "hud-tivara-actions"
+      },
+      {
+        "type": "image",
+        "url": "assets/probable-waffle/hud/skaduwee-minimap.png",
+        "key": "hud-skaduwee-minimap"
+      },
+      {
+        "type": "image",
+        "url": "assets/probable-waffle/hud/skaduwee-details.png",
+        "key": "hud-skaduwee-details"
+      },
+      {
+        "type": "image",
+        "url": "assets/probable-waffle/hud/skaduwee-actions.png",
+        "key": "hud-skaduwee-actions"
       }
     ]
   },

@@ -5,6 +5,7 @@ import Phaser from "phaser";
 
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { RandomSpriteComponent } from "../../../../entity/components/random-sprite-component";
 /* END-USER-IMPORTS */
 
 export default class GoblinFire extends Phaser.GameObjects.Image {
@@ -16,14 +17,16 @@ export default class GoblinFire extends Phaser.GameObjects.Image {
     this.setOrigin(0.5, 0.8153818599791065);
 
     /* START-USER-CTR-CODE */
+    new RandomSpriteComponent(this, ["goblin/fire.png", "goblin/fire_lit.png"]);
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
   override name = ObjectNames.GoblinFire;
-// todo note that this one also has GoblinFireLit sprite
-  // Write your code here.
 
+  public setLit(lit: boolean): void {
+    this.setFrame(lit ? "goblin/fire_lit.png" : "goblin/fire.png");
+  }
   /* END-USER-CODE */
 }
 

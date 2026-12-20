@@ -1,0 +1,45 @@
+{
+    "id": "5029392c-3e06-4724-b7f7-9a301e3a2f61",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "5a99ffdf-c762-49e5-9fd6-68c83f89654f",
+            "label": "orc1_idle_s",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 32,
+            "hitArea.y": 32,
+            "hitArea.radius": 18,
+            "texture": {
+                "key": "mobs_orcs_2",
+                "frame": "Orc1/Orc1_idle/orc1_front_idle1.png"
+            },
+            "x": 48,
+            "y": 59,
+            "scaleX": 1.5,
+            "scaleY": 1.5,
+            "originY": 0.75,
+            "animationPlayMethod": 1,
+            "animationKey": "Orc1/Idle/s"
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

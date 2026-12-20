@@ -7,16 +7,9 @@ description: Implement, diagnose or validate the Probable Waffle skirmish AI, de
 
 ## Load the minimum state
 
-1. Read the [AI documentation index](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/README.md).
-   Read [coverage and follow-ups](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/coverage-status.md)
-   when evidence status or unfinished work matters. GitHub issues own follow-ups. Multiplayer and extended save/load
-   certification remain deferred.
-   Use descriptive unsuffixed AI filenames and symbols; do not add a generation suffix to a source name.
-   Validate save/fixture/report shape at its existing boundary independently of source naming.
-2. Start with the affected controller or planner and its adjacent Jest specs. Use the [RTS source index](../fuzzy-waddle-phaser/references/rts-source-index.md) once, then navigate exact symbols and adjacent specs.
-   If a JetBrains semantic tool is available, probe it once with a known symbol and use it for bounded symbol/call
-   lookup; otherwise use narrow `rg` in the indexed owner. Do not repeat repository-wide searches after ownership is known.
-3. Treat files already read in the current logical turn as cached knowledge. Reopen only changed or missing ranges; prefer `git diff` for edits.
+- Start with the affected controller or planner and its adjacent Jest specs. Use the [AI documentation index](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/README.md) or [RTS source index](../fuzzy-waddle-phaser/references/rts-source-index.md) when ownership is unclear.
+- Use [coverage and follow-ups](../../../../libs/games/probable-waffle/gameplay/src/lib/player/ai-controller/docs/testing/coverage-status.md) for current evidence and open GitHub issues for remaining work.
+- Use stable responsibility names for AI source. Validate saves, fixtures and reports at their existing boundaries.
 
 ## Investigate a decision
 

@@ -10,6 +10,8 @@ import {
   SharedActorActionsSfxFrostImpactSounds,
   SharedActorActionsSfxHealSounds,
   SharedActorActionsSfxMedusaGazeSounds,
+  SharedActorActionsSfxSandWormBiteSounds,
+  SharedActorActionsSfxSandWormRumbleSounds,
   SharedActorActionsSfxSurstrommingSplatSounds,
   SharedActorActionsSfxWendigoBranchesSounds,
   SharedActorActionsSfxWendigoStompSounds
@@ -60,6 +62,22 @@ describe("spellDefinitions feedback", () => {
     expect(spellDefinitions[SpellType.DigTunnel].sounds).toEqual({
       cast: SharedActorActionsSfxDigTunnelSounds[0]
     });
+    expect(spellDefinitions[SpellType.SandWorm].sounds).toEqual({
+      warning: SharedActorActionsSfxSandWormRumbleSounds[0],
+      impact: SharedActorActionsSfxSandWormBiteSounds[0]
+    });
+  });
+
+  it("configures SandWorm as a telegraphed land-only AOE at least 5 tiles wide", () => {
+    const sandWorm = spellDefinitions[SpellType.SandWorm];
+    expect(sandWorm.delayedImpact?.delayMs).toBeGreaterThan(0);
+    expect(sandWorm.targeting).toMatchObject({
+      mode: "circle",
+      filter: { allies: false, enemies: true, self: false, domains: ["land"] }
+    });
+    if (sandWorm.targeting.mode === "circle") {
+      expect(sandWorm.targeting.radius * 2).toBeGreaterThanOrEqual(5);
+    }
   });
 
   it("does not reference the former unregistered projectile impact animations", () => {

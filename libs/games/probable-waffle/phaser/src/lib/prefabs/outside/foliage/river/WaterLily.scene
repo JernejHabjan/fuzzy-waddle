@@ -1,0 +1,37 @@
+{
+    "id": "660dd7ef-b1b9-44fa-97a7-67fb295e11d8",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 80,
+        "borderHeight": 40
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "993b6dfb-6e1a-41e2-9d81-6795eead2163",
+            "label": "foliage_river_water_lily_png",
+            "texture": {
+                "key": "outside",
+                "frame": "foliage/river/water lily.png"
+            },
+            "x": 40,
+            "y": 20,
+            "originY": 0.5
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

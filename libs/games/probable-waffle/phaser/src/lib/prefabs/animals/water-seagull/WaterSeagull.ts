@@ -1,3 +1,4 @@
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import Phaser from "phaser";
 import { BehaviourTree, State } from "mistreevous";
 import { getActorComponent } from "../../../data/actor-component";
@@ -70,6 +71,7 @@ export default class WaterSeagull extends Phaser.GameObjects.Sprite {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.WaterSeagull;
   private static creatingReplacement = false;
 
   /** Replacement birds reuse their spawn owner's timer instead of creating another owner. */
