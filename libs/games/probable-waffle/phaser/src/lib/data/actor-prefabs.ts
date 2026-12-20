@@ -32,6 +32,14 @@ import WatchTower from "../prefabs/buildings/tivara/wall/WatchTower";
 import Minerals from "../prefabs/outside/resources/minerals/Minerals";
 import Wall from "../prefabs/buildings/tivara/wall/Wall";
 import Stairs from "../prefabs/buildings/tivara/stairs/Stairs";
+import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
+import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
+import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
+import SpikeTrap from "../prefabs/buildings/shared/spike-trap/SpikeTrap";
+import StoneGate from "../prefabs/buildings/tivara/stone-gate/StoneGate";
+import Drawbridge from "../prefabs/buildings/tivara/drawbridge/Drawbridge";
+import Moat from "../prefabs/buildings/shared/moat/Moat";
 import StonePile from "../prefabs/outside/resources/stone-pile/StonePile";
 import { SkaduweeWorker } from "../prefabs/characters/skaduwee/skaduwee-worker/SkaduweeWorker";
 import { TivaraWorker } from "../prefabs/characters/tivara/tivara-worker/TivaraWorker";
@@ -63,6 +71,9 @@ import HealingTotem from "../prefabs/buildings/tivara/HealingTotem/HealingTotem"
 import TivaraAlchemist from "../prefabs/characters/tivara/tivara-alchemist/TivaraAlchemist";
 import Hare from "../prefabs/animals/hare/Hare";
 import Shark from "../prefabs/animals/shark/Shark";
+import ToxicFrog from "../prefabs/animals/toxic-frog/ToxicFrog";
+import TreeBird from "../prefabs/animals/tree-bird/TreeBird";
+import WaterSeagull from "../prefabs/animals/water-seagull/WaterSeagull";
 import Deer from "../prefabs/animals/deer/Deer";
 import Boar2 from "../prefabs/animals/boar2/Boar2";
 import Turkey from "../prefabs/animals/turkey/Turkey";
@@ -94,8 +105,18 @@ import PumpkinWarlockPumpkin from "../prefabs/characters/mobs/pumpkin_warlock_pu
 import SandWorm from "../prefabs/characters/mobs/sand_worm/SandWorm";
 import ForestWendigo from "../prefabs/characters/mobs/forest_wendigo/ForestWendigo";
 import SnowWendigo from "../prefabs/characters/mobs/snow_wendigo/SnowWendigo";
+import Orc1 from "../prefabs/characters/mobs/orc1/Orc1";
+import Orc2 from "../prefabs/characters/mobs/orc2/Orc2";
+import Orc3 from "../prefabs/characters/mobs/orc3/Orc3";
+import Plant1 from "../prefabs/characters/mobs/plant1/Plant1";
+import Plant2 from "../prefabs/characters/mobs/plant2/Plant2";
+import Plant3 from "../prefabs/characters/mobs/plant3/Plant3";
+import Vampires1 from "../prefabs/characters/mobs/vampires1/Vampires1";
+import Vampires2 from "../prefabs/characters/mobs/vampires2/Vampires2";
+import Vampires3 from "../prefabs/characters/mobs/vampires3/Vampires3";
 import VikingBoat from "../prefabs/characters/shared/VikingBoat/VikingBoat";
 import CommonBoat from "../prefabs/characters/shared/CommonBoat/CommonBoat";
+import HeavyCatapult from "../prefabs/characters/shared/HeavyCatapult/HeavyCatapult";
 import Catapult from "../prefabs/characters/shared/Catapult/Catapult";
 import Ballista from "../prefabs/characters/shared/Ballista/Ballista";
 import Cannon from "../prefabs/characters/shared/Cannon/Cannon";
@@ -105,6 +126,7 @@ import TivaraSiegeWorkshop from "../prefabs/buildings/tivara/TivaraSiegeWorkshop
 import SkaduweeGranary from "../prefabs/buildings/skaduwee/SkaduweeGranary";
 import SkaduweeDock from "../prefabs/buildings/skaduwee/SkaduweeDock";
 import SkaduweeSiegeWorkshop from "../prefabs/buildings/skaduwee/SkaduweeSiegeWorkshop";
+import ThinIcePiranhasTrap from "../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
 import CropsCabbage from "../prefabs/outside/crops/cabbage/CropsCabbage";
 import CropsPeppers from "../prefabs/outside/crops/peppers/CropsPeppers";
 import CropsBeans from "../prefabs/outside/crops/beans/CropsBeans";
@@ -123,6 +145,9 @@ import GroundTurnip from "../prefabs/outside/crops/ground/turnip/GroundTurnip";
 import Corpy from "../prefabs/characters/mobs/corpy/Corpy";
 import type { ActorMap } from "./actor-map";
 import { environmentActorPrefabs } from "./actor-environment-prefabs";
+import TunnelingBadger from "../prefabs/characters/shared/TunnelingBadger/TunnelingBadger";
+import BadgerTunnelHole from "../prefabs/buildings/shared/BadgerTunnelHole/BadgerTunnelHole";
+import TunnelTransitGroup from "../prefabs/characters/shared/TunnelTransitGroup/TunnelTransitGroup";
 
 const animals: ActorMap = {
   [ObjectNames.Hedgehog]: Hedgehog,
@@ -144,7 +169,10 @@ const animals: ActorMap = {
   [ObjectNames.Deer]: Deer,
   [ObjectNames.Fox]: Fox,
   [ObjectNames.Hare]: Hare,
-  [ObjectNames.Shark]: Shark
+  [ObjectNames.Shark]: Shark,
+  [ObjectNames.ToxicFrog]: ToxicFrog,
+  [ObjectNames.TreeBird]: TreeBird,
+  [ObjectNames.WaterSeagull]: WaterSeagull
 };
 
 const crops: ActorMap = {
@@ -171,6 +199,7 @@ const general: ActorMap = {
   [ObjectNames.VikingBoat]: VikingBoat,
   [ObjectNames.CommonBoat]: CommonBoat,
   [ObjectNames.Catapult]: Catapult,
+  [ObjectNames.HeavyCatapult]: HeavyCatapult,
   [ObjectNames.Ballista]: Ballista,
   [ObjectNames.Cannon]: Cannon
 };
@@ -210,7 +239,16 @@ const mobs: ActorMap = {
   [ObjectNames.BigWaterSlime]: BigWaterSlime,
   [ObjectNames.FireSlime]: FireSlime,
   [ObjectNames.SnowWendigo]: SnowWendigo,
-  [ObjectNames.ForestWendigo]: ForestWendigo
+  [ObjectNames.ForestWendigo]: ForestWendigo,
+  [ObjectNames.Orc1]: Orc1,
+  [ObjectNames.Orc2]: Orc2,
+  [ObjectNames.Orc3]: Orc3,
+  [ObjectNames.Plant1]: Plant1,
+  [ObjectNames.Plant2]: Plant2,
+  [ObjectNames.Plant3]: Plant3,
+  [ObjectNames.Vampires1]: Vampires1,
+  [ObjectNames.Vampires2]: Vampires2,
+  [ObjectNames.Vampires3]: Vampires3
 };
 
 const tivaraWorkers: ActorMap = {
@@ -234,6 +272,14 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.TivaraDock]: TivaraDock,
   [ObjectNames.TivaraSiegeWorkshop]: TivaraSiegeWorkshop,
   [ObjectNames.Stairs]: Stairs,
+  [ObjectNames.WoodenStairs]: WoodenStairs,
+  [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.WoodenWall]: WoodenWall,
+  [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.SpikeTrap]: SpikeTrap,
+  [ObjectNames.StoneGate]: StoneGate,
+  [ObjectNames.Drawbridge]: Drawbridge,
+  [ObjectNames.Moat]: Moat,
   [ObjectNames.WatchTower]: WatchTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.WorkMill]: WorkMill,
@@ -263,10 +309,19 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.SkaduweeGranary]: SkaduweeGranary,
   [ObjectNames.SkaduweeDock]: SkaduweeDock,
   [ObjectNames.SkaduweeSiegeWorkshop]: SkaduweeSiegeWorkshop,
+  [ObjectNames.ThinIcePiranhasTrap]: ThinIcePiranhasTrap,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.WatchTower]: WatchTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.Stairs]: Stairs,
+  [ObjectNames.WoodenStairs]: WoodenStairs,
+  [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.WoodenWall]: WoodenWall,
+  [ObjectNames.WoodenGate]: WoodenGate,
+  [ObjectNames.SpikeTrap]: SpikeTrap,
+  [ObjectNames.StoneGate]: StoneGate,
+  [ObjectNames.Drawbridge]: Drawbridge,
+  [ObjectNames.Moat]: Moat,
   [ObjectNames.MiningCamp]: MiningCamp,
   [ObjectNames.Granary]: Granary,
   [ObjectNames.Field]: Field
@@ -286,7 +341,10 @@ const resources: ActorMap = {
 };
 
 const spells: ActorMap = {
-  [ObjectNames.HealingTotem]: HealingTotem
+  [ObjectNames.HealingTotem]: HealingTotem,
+  [ObjectNames.TunnelingBadger]: TunnelingBadger,
+  [ObjectNames.BadgerTunnelHole]: BadgerTunnelHole,
+  [ObjectNames.TunnelTransitGroup]: TunnelTransitGroup
 };
 
 export const actorPrefabs: ActorMap = {

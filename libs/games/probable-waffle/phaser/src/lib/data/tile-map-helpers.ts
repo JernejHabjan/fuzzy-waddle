@@ -1,14 +1,15 @@
 import Phaser from "phaser";
 import { getActorComponent } from "./actor-component";
-import { getGameObjectCurrentTile } from "./game-object-helper";
+import { getGameObjectBounds, getGameObjectCurrentTile } from "./game-object-helper";
+import { ColliderComponent } from "../entity/components/movement/collider-component";
 import { HealthComponent } from "../entity/components/combat/components/health-component";
-import { getCenterTileCoordUnderObject } from "../library/tile-under-object";
+import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../library/tile-under-object";
 import { getSceneComponent } from "../world/services/scene-component-helpers";
 import { TilemapComponent } from "../world/tilemap/tilemap.component";
 
 /**
- * using own implementation - https://github.com/phaserjs/phaser/issues/6671
- * const tiles = tilemapLayer.getTilesWithinShape(new Phaser.Geom.Circle(transform.x, transform.y, radius));
+ * Selects tiles by grid offset from the object's current tile. Phaser's isometric
+ * shape query uses world-space intersections, which would change the tint footprint.
  */
 export function getTilesAroundGameObjectsOfShape(
   gameObject: Phaser.GameObjects.GameObject,
@@ -140,8 +141,10 @@ export function getIsometricNeighbourDirectionsByTypes(
   // deltas can call a visually top-right neighbor "top", which breaks wall and
   // stair sprite selection even though navigation still needs tile deltas.
   const matchesWorldDirection = (dx: number, dy: number) =>
-    allObjects.some(
-      (child) => isSameWorldPosition(child.x, gameObject.x + dx) && isSameWorldPosition(child.y, gameObject.y + dy)
+    allObjects.some((child) =>
+      getOccupiedWorldPositions(child, tileWidth).some(
+        (pos) => isSameWorldPosition(pos.x, gameObject.x + dx) && isSameWorldPosition(pos.y, gameObject.y + dy)
+      )
     );
 
   return {
@@ -185,13 +188,12 @@ export function getNeighbourDirectionsByTypes(
   const tilemap = getSceneComponent(gameObject.scene, TilemapComponent)?.tilemap;
   const ownTile = tilemap ? getCenterTileCoordUnderObject(tilemap, gameObject) : undefined;
   if (tilemap && ownTile) {
-    // Navigation uses logical tile adjacency, not art offsets. This is what
-    // lets elevated surfaces connect through the height graph consistently.
+    // Navigation uses logical tile adjacency, not art offsets. Checking every
+    // occupied tile lets walls and stairs connect to multi-tile towers.
     const matchesDirection = (dx: number, dy: number) =>
-      allObjects.some((child) => {
-        const tile = getCenterTileCoordUnderObject(tilemap, child);
-        return !!tile && tile.x === ownTile.x + dx && tile.y === ownTile.y + dy;
-      });
+      allObjects.some((child) =>
+        getTileCoordsUnderObject(tilemap, child).some((tile) => tile.x === ownTile.x + dx && tile.y === ownTile.y + dy)
+      );
 
     return {
       top: matchesDirection(0, -1),
@@ -207,7 +209,11 @@ export function getNeighbourDirectionsByTypes(
 
   const tileHeight = tileWidth / 2;
   const matchesWorldDirection = (dx: number, dy: number) =>
-    allObjects.some((child) => child.x === gameObject.x + dx && child.y === gameObject.y + dy);
+    allObjects.some((child) =>
+      getOccupiedWorldPositions(child, tileWidth).some(
+        (pos) => isSameWorldPosition(pos.x, gameObject.x + dx) && isSameWorldPosition(pos.y, gameObject.y + dy)
+      )
+    );
 
   return {
     top: false,
@@ -219,6 +225,34 @@ export function getNeighbourDirectionsByTypes(
     bottomLeft: matchesWorldDirection(-tileWidth / 2, tileHeight / 2),
     bottomRight: matchesWorldDirection(tileWidth / 2, tileHeight / 2)
   };
+}
+
+/**
+ * Expands a structure's center world position across its occupied isometric
+ * tile centers so multi-tile structures (e.g. 3x3 WatchTower) report adjacency
+ * along their full perimeter rather than only at their center tile.
+ */
+function getOccupiedWorldPositions(
+  child: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform,
+  tileWidth: number
+): { x: number; y: number }[] {
+  const bounds = getGameObjectBounds(child);
+  const reduction = getActorComponent(child, ColliderComponent)?.colliderDefinition?.colliderFactorReduction ?? 0;
+  const effectiveWidth = bounds ? (reduction ? bounds.width * reduction : bounds.width) : 0;
+  const onEachSide = Math.max(0, Math.floor(effectiveWidth / tileWidth / 2));
+  if (onEachSide === 0) return [{ x: child.x, y: child.y }];
+
+  const tileHeight = tileWidth / 2;
+  const positions: { x: number; y: number }[] = [];
+  for (let i = -onEachSide; i <= onEachSide; i++) {
+    for (let j = -onEachSide; j <= onEachSide; j++) {
+      positions.push({
+        x: child.x + ((i - j) * tileWidth) / 2,
+        y: child.y + ((i + j) * tileHeight) / 2
+      });
+    }
+  }
+  return positions;
 }
 
 /**

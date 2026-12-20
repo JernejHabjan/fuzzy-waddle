@@ -1107,6 +1107,10 @@
     "url": "https://paperhatlizard.itch.io/cryos-mini-gui",
     "name": "Cryo's Mini GUI",
     "author": "https://paperhatlizard.itch.io/",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
     "reason": "GUI assets for Ashes of the Ancients"
   },
   {
@@ -1283,13 +1287,62 @@
   },
   {
     "type": "Art",
-    "url": "https://akari21.itch.io/rpg-asset-pack",
+    "url": "https://akari21.itch.io/icon-pack",
     "name": "RPG Icon Pack (200+) – 16x16 & 32x32 Pixel Art",
     "obtained": "Purchased",
-    "author": "https://akari21.itch.io/",
-    "reason": "Mobs for Ashes of the Ancients",
+    "author": "Akari21",
+    "reason": "Item plaques and picnic props in The Market Below",
     "license": {
-      "name": "You can use these assets in any personal or commercial project. You may edit or modify them to suit your needs.\nYou may not resell or redistribute the assets as-is or in modified form. Credits are very appreciated, but not required."
+      "name": "Personal and commercial project use with modifications permitted. Redistribution or resale of the assets is prohibited.",
+      "url": "https://akari21.itch.io/icon-pack"
+    }
+  },
+  {
+    "type": "Art",
+    "url": "https://akari21.itch.io/rpg-pixel-asset-pack",
+    "name": "RPG - pixel asset pack",
+    "obtained": "Purchased",
+    "author": "Akari21",
+    "reason": "Village terrain, market stalls, villagers and dungeon props in The Market Below",
+    "license": {
+      "name": "Personal and commercial use with modifications permitted",
+      "url": "https://akari21.itch.io/rpg-pixel-asset-pack"
+    }
+  },
+  {
+    "type": "Art",
+    "url": "https://akari21.itch.io/rpg-asset-pack",
+    "name": "RPG asset pack",
+    "obtained": "Purchased",
+    "author": "Akari21",
+    "reason": "Pip, cellar enemies, and interior furnishings in The Market Below",
+    "license": {
+      "name": "Personal and commercial use",
+      "url": "https://akari21.itch.io/rpg-asset-pack"
+    }
+  },
+  {
+    "type": "Art",
+    "url": "https://akari21.itch.io/wizards",
+    "name": "One dollar monsters #9: Wizards",
+    "obtained": "Purchased",
+    "author": "Akari21",
+    "reason": "Wick and his fire spells in The Market Below",
+    "license": {
+      "name": "Personal and commercial use with modifications permitted. Redistribution or resale of the pack is prohibited.",
+      "url": "https://akari21.itch.io/wizards"
+    }
+  },
+  {
+    "type": "Art",
+    "url": "https://akari21.itch.io/small-fiends",
+    "name": "One dollar monsters #6: Small fiends",
+    "obtained": "Purchased",
+    "author": "Akari21",
+    "reason": "Bram and the beast archer in The Market Below",
+    "license": {
+      "name": "Personal and commercial use with modifications permitted. Redistribution or resale of the pack is prohibited.",
+      "url": "https://akari21.itch.io/small-fiends"
     }
   },
   {

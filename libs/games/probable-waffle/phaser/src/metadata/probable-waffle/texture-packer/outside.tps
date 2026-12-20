@@ -311,6 +311,7 @@
                 <false/>
             </struct>
             <key type="filename">../sprites/outside/architecture/river/bridge_stone.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>

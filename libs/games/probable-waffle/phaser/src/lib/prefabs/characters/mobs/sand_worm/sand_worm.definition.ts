@@ -6,6 +6,7 @@ import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
 import { coreConstructionSiteDefinition } from "../../../buildings/shared/core-construction-site.definition";
+import { sandWormAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const sandWormDefinition = {
   components: {
@@ -33,15 +34,14 @@ export const sandWormDefinition = {
       description:
         "A colossal burrowing predator that bites nearby enemies and spits corrosive acid at distant targets.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_sand_work",
+        frame: "idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
     health: {
       physicalState: ActorPhysicalType.Biological,
-      maxHealth: 800,
-      healthDisplayBehavior: "onDamage"
+      maxHealth: 800
     },
     attack: {
       attacks: [weaponDefinitions.SandWormBite, weaponDefinitions.SandWormShootAcid]
@@ -58,17 +58,13 @@ export const sandWormDefinition = {
     collider: { enabled: true },
     selectable: {},
     aiControlled: {
-      type: AiType.Character // TODO DOESNT WORK - maybe use different ai type or reuse same for all? dunno
+      type: AiType.Stationary
     },
     constructable: {
       ...coreConstructionSiteDefinition
     },
     animatable: { animations: ANIM_SAND_WORM_DEFINITION },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: sandWormAudio
   },
   systems: {
     // movement: { enabled: false }, // not movable

@@ -35,9 +35,15 @@ describe("probableWaffleRoutes", () => {
     expect(gameInstanceGuard.canActivate).toHaveBeenCalledWith(route, state);
   });
 
-  it("registers a lazy development scenario catalog", () => {
+  it("exposes the learn route publicly under aota without requiring an active game instance", () => {
     const routes: Routes = probableWaffleRoutes;
-    const pages = routes.find((route) => route.path === "aota")?.children?.find((route) => route.path === "")?.children;
-    expect(pages?.find((route) => route.path === "ai-scenarios")?.loadComponent).toEqual(expect.any(Function));
+    const gameRoutes = routes
+      .find((route) => route.path === "aota")
+      ?.children?.find((route) => route.path === "")?.children;
+
+    const learnRoute = gameRoutes?.find((route) => route.path === "learn");
+    expect(learnRoute).toBeDefined();
+    expect(typeof learnRoute?.loadComponent).toBe("function");
+    expect(learnRoute?.canActivate).toBeUndefined();
   });
 });

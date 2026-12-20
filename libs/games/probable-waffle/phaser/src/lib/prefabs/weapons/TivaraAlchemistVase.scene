@@ -17,10 +17,10 @@
         {
             "type": "Image",
             "id": "15297a36-8528-4057-bae2-63bfc5ddc5af",
-            "label": "skaduwee_owl_projectile_furball_1_png",
+            "label": "tivara_alchemist_vase",
             "texture": {
-                "key": "units",
-                "frame": "skaduwee/owl/projectile/furball/1.png"
+                "key": "factions",
+                "frame": "weapons/vase1.png"
             },
             "x": 8,
             "y": 8

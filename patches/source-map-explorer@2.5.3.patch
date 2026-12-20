@@ -1,0 +1,27 @@
+diff --git a/lib/api.js b/lib/api.js
+--- a/lib/api.js
++++ b/lib/api.js
+@@ -1,12 +1,7 @@
+ 'use strict';
+-var __importDefault =
+-  (this && this.__importDefault) ||
+-  function (mod) {
+-    return mod && mod.__esModule ? mod : { default: mod };
+-  };
+ Object.defineProperty(exports, '__esModule', { value: true });
+ exports.getBundleName = exports.getBundles = exports.explore = void 0;
+-const glob_1 = __importDefault(require('glob'));
++const glob_1 = require('glob');
+ const lodash_1 = require('lodash');
+ const explore_1 = require('./explore');
+ const app_error_1 = require('./app-error');
+@@ -46,3 +41,3 @@
+   const filenames = lodash_1.flatMap(fileTokens, (filePath) =>
+-    glob_1.default.hasMagic(filePath) ? expandGlob(filePath) : filePath
++    glob_1.hasMagic(filePath) ? expandGlob(filePath) : filePath
+   );
+@@ -61,3 +56,3 @@
+   }
+-  return glob_1.default.sync(pattern);
++  return glob_1.globSync(pattern);
+ }

@@ -6,6 +6,7 @@ import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compone
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { AiType } from "../../../ai-agents/controller/ai-type";
+import { wendigoAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const wendigoDefinition = {
   components: {
@@ -58,15 +59,12 @@ export const wendigoDefinition = {
     aiControlled: {
       type: AiType.Character
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    }
+    audio: wendigoAudio
   },
   systems: {
     movement: { enabled: true },
-    action: { enabled: true }
+    action: { enabled: true },
+    spellCasting: { enabled: true }
   }
 } satisfies PrefabDefinition;
 
@@ -79,8 +77,8 @@ export const forestWendigoDefinition = {
       description:
         "A savage predator of the ancient forests that tears through enemies with brutal strength and the fury of nature.",
       smallImage: {
-        key: "factions",
-        frame: "probable-waffle/spritesheets/characters/general/centurion/centurion_idle.png", // todo
+        key: "mobs_wendigo",
+        frame: "wendigo - idle/s/0.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

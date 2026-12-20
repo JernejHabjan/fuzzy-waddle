@@ -12,11 +12,15 @@ import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ConstructionGameObjectInterfaceComponent } from "../../../../entity/components/construction/construction-game-object-interface-component";
 import { setActorData } from "../../../../data/actor-data";
 import { StructureTopologyService } from "../navigation-topology.events";
+import { registerStructureNeighbourType } from "../structure-neighbour-types";
+import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
+import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
+import { watchTowerDefinition } from "../WatchTower/watch-tower.definition";
 /* END-USER-IMPORTS */
 
 export default class WatchTower extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x?: number, y?: number) {
-    super(scene, x ?? 64, y ?? 148);
+    super(scene, x ?? 96, y ?? 222);
 
     this.blendMode = Phaser.BlendModes.SKIP_CHECK;
 
@@ -55,6 +59,7 @@ export default class WatchTower extends Phaser.GameObjects.Container {
 
   /* START-USER-CODE */
   override name = ObjectNames.WatchTower;
+  private readonly frontOverlay = new ActorDepthOverlay(this);
   private readonly topologyService = new StructureTopologyService(this, {});
   private setup() {
     setActorData(
@@ -62,6 +67,14 @@ export default class WatchTower extends Phaser.GameObjects.Container {
       [new ConstructionGameObjectInterfaceComponent(this, this.handlePrefabVisibility, this.watchTowerCursor)],
       []
     );
+    this.frontOverlay.setFrame({
+      texture: "factions",
+      frame: "buildings/tivara/watchtower/watchtower_front.png",
+      originX: this.watchTowerLevel1.originX,
+      originY: this.watchTowerLevel1.originY,
+      depthOffset: WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET
+    });
+    this.frontOverlay.setActive(this.watchTowerLevel1.visible);
     this.topologyService.init();
   }
 
@@ -72,14 +85,28 @@ export default class WatchTower extends Phaser.GameObjects.Container {
     this.watchTowerLevel1.visible = progress === 100;
     this.watchTowerFoundation1.visible = progress !== null && progress < 50;
     this.watchTowerFoundation2.visible = progress !== null && progress >= 50 && progress < 100;
+    this.frontOverlay.setActive(this.watchTowerLevel1.visible);
     this.topologyService.notifyIfVisibilityChanged(
       [wasCursorVisible, wasLevelVisible],
       [this.watchTowerCursor.visible, this.watchTowerLevel1.visible]
     );
   };
 
+  override setVisible(value: boolean): this {
+    super.setVisible(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
+  override setAlpha(value?: number): this {
+    super.setAlpha(value);
+    this.frontOverlay.syncFromOwner();
+    return this;
+  }
+
   override destroy(fromScene?: boolean) {
     this.topologyService.destroy();
+    this.frontOverlay.destroy();
     super.destroy(fromScene);
   }
   /* END-USER-CODE */
@@ -87,4 +114,15 @@ export default class WatchTower extends Phaser.GameObjects.Container {
 
 /* END OF COMPILED CODE */
 
-// You can write more code here
+/**
+ * Units on the southernmost tile of a 3x3 watchtower sort at
+ * `towerY + tileHeight + navigableHeight * 2` (344), where isometric
+ * `tileHeight = TilemapComponent.tileWidth / 2` (32). Placing the front merlon
+ * overlay at `+10` above that (354) keeps it in front of units on top while
+ * staying behind units on an adjacent watchtower south (360).
+ */
+export const WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET =
+  watchTowerDefinition.components.navigable.navigableHeight * 2 + TilemapComponent.tileWidth / 2 + 10;
+
+registerStructureNeighbourType(WatchTower);
+

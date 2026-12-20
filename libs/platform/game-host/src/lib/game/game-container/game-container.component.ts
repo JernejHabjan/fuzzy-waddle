@@ -1,4 +1,13 @@
-import { Component, isDevMode, type OnDestroy, type OnInit, ViewChild, input, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  type ElementRef,
+  isDevMode,
+  type OnDestroy,
+  type OnInit,
+  ViewChild,
+  input,
+  ChangeDetectionStrategy
+} from "@angular/core";
 import { BaseGame } from "../phaser/game/base-game";
 import type { Types } from "phaser";
 import { type BaseGameData } from "../phaser/game/base-game-data";
@@ -16,15 +25,21 @@ export class GameContainerComponent implements OnInit, OnDestroy {
   protected readonly GameContainerElement = GameContainerElement;
 
   readonly gameConfig = input.required<Types.Core.GameConfig>();
-  readonly gameData = input.required<BaseGameData<any, any, any>>();
+  readonly gameData = input.required<BaseGameData<any, any, any> | undefined>();
+  readonly fullscreenOnInit = input(true);
+  readonly fillParent = input(false);
 
   private gameRef?: BaseGame;
 
   private _gameContainerElement!: HTMLDivElement;
 
   async ngOnInit(): Promise<void> {
-    if (!isDevMode()) {
-      await document.documentElement.requestFullscreen();
+    if (!isDevMode() && this.fullscreenOnInit()) {
+      try {
+        await document.documentElement.requestFullscreen?.();
+      } catch {
+        // Browsers can deny fullscreen without a user gesture. The hosted game remains usable.
+      }
     }
   }
 
@@ -34,8 +49,8 @@ export class GameContainerComponent implements OnInit, OnDestroy {
   }
 
   // noinspection JSUnusedGlobalSymbols
-  set gameContainerElement(value: HTMLDivElement) {
-    this._gameContainerElement = value;
+  set gameContainerElement(value: ElementRef<HTMLDivElement>) {
+    this._gameContainerElement = value.nativeElement;
     this.gameRef = new BaseGame(this.gameConfig(), this.gameData());
   }
 

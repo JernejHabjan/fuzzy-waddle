@@ -2,6 +2,8 @@ import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { PathMoveConfig } from "@fuzzy-waddle/probable-waffle-gameplay/entity/systems/path-move-config";
 import { getActorComponent } from "../../data/actor-component";
 import { getGameObjectVisibility, isGameObjectActiveInActiveScene } from "../../data/game-object-helper";
+import { getCurrentPlayerNumber } from "../../data/scene-data";
+import { OwnerComponent } from "../components/owner-component";
 import { HealthComponent } from "../components/combat/components/health-component";
 import { TerrainType } from "../../world/services/navigation.service";
 import { OrderType } from "../../ai/order-type";
@@ -21,6 +23,9 @@ export class MovementPresentation {
 
   playOrderSound(action: OrderData) {
     if (!this.runtime.audioActorComponent) return;
+    const owner = getActorComponent(this.runtime.gameObject, OwnerComponent)?.getOwner();
+    const currentPlayer = getCurrentPlayerNumber(this.runtime.gameObject.scene);
+    if (owner === undefined || currentPlayer === undefined || owner !== currentPlayer) return;
     this.runtime.audioActorComponent.playOrderSound(action);
   }
 
@@ -40,9 +45,14 @@ export class MovementPresentation {
     // can be random as it doesn't need to be deterministic
     const randomIndex = Math.floor(Math.random() * movementSoundDefinition.length);
     const movementSound = movementSoundDefinition[randomIndex]!;
-    this.runtime.audioService.playSpatialAudioSprite(this.runtime.gameObject, movementSound.key, movementSound.spriteName, {
-      volume: 70 // make it quieter so it doesn't drown out other sounds
-    });
+    this.runtime.audioService.playSpatialAudioSprite(
+      this.runtime.gameObject,
+      movementSound.key,
+      movementSound.spriteName,
+      {
+        volume: 70 // make it quieter so it doesn't drown out other sounds
+      }
+    );
   }
 
   playMovementAnimation(isMoving: boolean, config?: PathMoveConfig) {

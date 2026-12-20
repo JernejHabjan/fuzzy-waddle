@@ -13,15 +13,12 @@ description: Deliver a single well-scoped Fuzzy Waddle GitHub issue from investi
 
 ## Agent-ready workflow
 
-Read repo workflow for verification/ownership rules. For a user-approved staged integration plan, the plan's stage boundary and single-branch policy override generic whole-issue continuation: use [stage delivery](../fuzzy-waddle-stage-delivery/SKILL.md), publish the current authorized stage, and stop if requested. Do not create one PR per internal stage unless asked.
+Apply [repo workflow](../fuzzy-waddle-repo-workflow/SKILL.md). For an approved staged integration plan, deliver the selected stage on the chosen branch and use [stage delivery](../fuzzy-waddle-task-tracking/references/stage-delivery.md) at the authorized boundary. Open one PR per issue unless the user asks for multiple.
 
 1. Confirm the issue is self-contained and identify the owning code, contracts, registrations, tests, and manual playtest path.
 2. Stop before changing code if UX, balance, asset licensing, multiplayer authority, persistence, security, or scope is materially ambiguous.
-3. Implement the smallest complete change and update meaningful tests.
-4. Run focused validation, self-review, omission audit, and final closure audit.
-5. Commit only task-owned files, push a focused branch, and open a draft PR.
-6. Write the PR for a reviewer seeing the complete diff: summarize the outcome, group meaningful changes by responsibility, and state actual checks, limitations and relevant follow-ups. Scale detail to the change; omit empty sections and never imply unrun checks passed.
-7. Preserve real Markdown line breaks and blank lines. With `gh`, write multiline text to a temporary UTF-8 file and use `--body-file` (do not pass literal `\\n` sequences). Read the published body back and verify the headings and paragraphs render as intended; correct malformed line breaks before finishing.
+3. Implement the issue and complete the repo workflow checks and audits.
+4. Commit the task-owned files on a focused branch, push, and open a draft PR using the [PR writing guidance](../fuzzy-waddle-repo-workflow/references/git-writing.md#pr-descriptions).
 
 ## Decision-pr protocol
 

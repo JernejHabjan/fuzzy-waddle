@@ -1,5 +1,6 @@
 import { ANIM_FIRE_SLIME_DEFINITION } from "./anims-fire_slime";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
+import { fireSlimeAudio } from "../../../../sfx/actor-mobs-sfx";
 
 export const fireSlimeDefinition = {
   components: {
@@ -14,11 +15,7 @@ export const fireSlimeDefinition = {
     translatable: {
       tileMoveDuration: 400
     },
-    audio: {
-      sounds: {
-        // todo
-      }
-    },
+    audio: fireSlimeAudio,
     animatable: { animations: ANIM_FIRE_SLIME_DEFINITION }
   },
   systems: {

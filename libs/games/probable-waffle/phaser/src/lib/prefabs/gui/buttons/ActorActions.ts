@@ -37,7 +37,7 @@ import { ProductionValidator } from "../../../data/tech-tree/production-validato
 import { findProductionBuildingWithLeastRemainingTime } from "../../../entity/components/production/production-helpers";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import {
-  dispatchCancelResearchCommand,
+  dispatchGateControlCommand,
   dispatchProductionCommand,
   dispatchResearchCommand
 } from "../../../data/commands/queue-command-dispatch";
@@ -47,6 +47,7 @@ import {
 } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/construction/constructable-category";
 import { SelectionTabHandler } from "../../../player/human-controller/selection-tab-handler";
 import type { ActorActionSetup } from "./actor-action-setup";
+import { getSpellActionAvailability } from "./spell-action-availability";
 import { SpellComponent } from "../../../entity/components/combat/components/spell-component";
 import { spellDefinitions } from "../../../entity/components/combat/spell-definitions";
 import { SpellCursor } from "../../../player/human-controller/spell-cursor";
@@ -56,6 +57,7 @@ import { researchDefinitions } from "@fuzzy-waddle/probable-waffle-gameplay/enti
 import { QueueComponent } from "../../../entity/components/queue/queue-component";
 import { QueueItemType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/queue/queue-item";
 import { ContainerComponent } from "../../../entity/components/building/container-component";
+import { GateComponent } from "../../../entity/components/building/gate-component";
 import { NavigationService } from "../../../world/services/navigation.service";
 import { isWaterUnit } from "../../../data/game-object-helper";
 import { CampaignContentAllowanceService } from "@fuzzy-waddle/probable-waffle-campaign";
@@ -64,6 +66,9 @@ import { CommandBusService } from "../../../world/services/multiplayer/command-b
 import { canUseStandingOrder } from "../../../entity/systems/standing-order-target";
 import { standingOrderAction } from "./standing-order-action";
 import { PatrolRouteOverlay } from "../world/patrol-route-overlay";
+import { createActionSetupCollector, paginateActorActions } from "./actor-action-pagination";
+import { FactionHudPanel } from "../faction-hud-panel";
+import type { HudFactionSkin } from "../hud-faction-skin";
 /* END-USER-IMPORTS */
 
 /**
@@ -190,6 +195,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.actor_actions = actor_actions;
 
     /* START-USER-CTR-CODE */
+    this.factionPanel = new FactionHudPanel(this, actor_actions_bg, "actions", actor_actions_border);
+    this.neutralActionPositions = actor_actions.map(({ x, y }) => ({ x, y }));
     this.mainSceneWithActors = (scene as HudProbableWaffle).probableWaffleScene!;
     this.hudScene = scene as HudProbableWaffle;
     this.patrolRoute = new PatrolRouteOverlay(this.mainSceneWithActors);
@@ -209,6 +216,22 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private actor_actions: ActorAction[];
 
   /* START-USER-CODE */
+  private readonly factionPanel: FactionHudPanel;
+  private readonly neutralActionPositions: readonly { x: number; y: number }[];
+  private factionLayout = false;
+
+  setFactionSkin(skin: HudFactionSkin | undefined): void {
+    const applied = this.factionPanel.setSkin(skin);
+    if (applied === this.factionLayout) return;
+    this.factionLayout = applied;
+    for (const [index, button] of this.actor_actions.entries()) {
+      const { x, y } = this.neutralActionPositions[index]!;
+      // Lower the first row below the top ornament and use the panel's full inner width.
+      button.setPosition(applied ? -203 + (index % 3) * 75 : x, applied ? -143 + Math.floor(index / 3) * 52 : y);
+      button.setScale(applied ? 1.64 : 2);
+    }
+  }
+
   private selectionChangedSubscription?: Subscription;
   private actorKillSubscription?: Subscription;
   private actorConstructionSubscription?: Subscription;
@@ -222,6 +245,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private buildingMode: boolean = false;
   /** Documents the category navigation stack member and its declared contract at this boundary. */
   private categoryNavigationStack: ConstructableCategory[] = [];
+  private actionPage = 0;
 
   private get HOTKEYS(): readonly string[] {
     return this.playerActionsHandler.getListHotkeys();
@@ -235,6 +259,9 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   private spellUpdateTimer?: Phaser.Time.TimerEvent;
   /** Documents the container movement subscription member and its declared contract at this boundary. */
   private containerMovementSubscription?: Subscription;
+  private gateStateActor?: Phaser.GameObjects.GameObject;
+  private gateStateListener?: () => void;
+  private placingStateSubscription?: Subscription;
   private contentAllowanceUnsubscribe?: () => void;
 
   /** Documents the subscribe to player selection member and its declared contract at this boundary. */
@@ -256,8 +283,9 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         const actor = primaryActor!;
         // local fallback; will be overridden by handler stream
         this.buildingMode = false;
-        // Reset category navigation when selection changes
+        // Reset category navigation and action pagination when selection changes
         this.categoryNavigationStack = [];
+        this.actionPage = 0;
         this.showActorActions(actor, actorsByPriority);
         this.subscribeToActorKillEvent(actor);
         this.subscribeToActorConstructionEvent(actor, actorsByPriority);
@@ -271,6 +299,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     // sync HUD with handler build mode toggles (e.g. keyboard 'B' / 'Esc')
     this.buildingModeSubscription = this.playerActionsHandler.buildingModeObservable?.subscribe((active) => {
       this.buildingMode = active;
+      this.actionPage = 0;
       // Reset category navigation when exiting building mode
       if (!active) {
         this.categoryNavigationStack = [];
@@ -284,6 +313,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       this.tabHandlerSubscription = tabHandler.currentTabIndex$.subscribe(() => {
         // Make sure this triggers after the other events
         setTimeout(() => {
+          this.actionPage = 0;
           this.refreshForCurrentSelection();
         }, 50);
       });
@@ -601,6 +631,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
   /** Documents the show actor actions member and its declared contract at this boundary. */
   private showActorActions(actor: Phaser.GameObjects.GameObject, allActors: Phaser.GameObjects.GameObject[]) {
+    if (this.mainSceneWithActors.isSpectator) {
+      this.hideAllActions();
+      return;
+    }
     this.hideAllIcons();
     let index = 0;
 
@@ -650,16 +684,34 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     } else {
       // Reset category navigation when not in building mode
       this.categoryNavigationStack = [];
-      index = this.showAttackIcons(actor, allActors, index);
-      index = this.showMoveIcons(actor, allActors, index, controllable);
-      index = this.showRallyPointIcon(actor, allActors, index);
-      index = this.showHealIcons(actor, allActors, index);
-      index = this.showSpellIcons(actor, allActors, index);
-      index = this.showGatherIcons(actor, allActors, index);
-      index = this.showContainerIcons(actor, allActors, index);
-      index = this.showProductionIcons(actor, allActors, index);
-      index = this.showResearchIcons(actor, allActors, index);
-      index = this.showBuilderIcons(actor, allActors, index);
+      const collected: ActorActionSetup[] = [];
+      const realActions = this.actor_actions;
+      this.actor_actions = createActionSetupCollector(collected, realActions.length) as unknown as ActorAction[];
+      try {
+        index = this.showAttackIcons(actor, allActors, index);
+        index = this.showMoveIcons(actor, allActors, index, controllable);
+        index = this.showRallyPointIcon(actor, allActors, index);
+        index = this.showHealIcons(actor, allActors, index);
+        index = this.showSpellIcons(actor, allActors, index);
+        index = this.showGatherIcons(actor, allActors, index);
+        index = this.showContainerIcons(actor, allActors, index);
+        index = this.showGateIcons(actor, allActors, index);
+        index = this.showProductionIcons(actor, allActors, index);
+        index = this.showResearchIcons(actor, allActors, index);
+        index = this.showBuilderIcons(actor, allActors, index);
+      } finally {
+        this.actor_actions = realActions;
+      }
+      const paginated = paginateActorActions(collected, this.actionPage, this.actor_actions.length - 1, (nextPage) => {
+        this.actionPage = nextPage;
+        this.refreshForCurrentSelection();
+      });
+      this.actionPage = paginated.page;
+      paginated.slots.forEach((setup, slotIndex) => {
+        if (setup) {
+          this.actor_actions[slotIndex]?.setup(setup);
+        }
+      });
       // Always show delete button at the bottom-right position
       this.showDeleteIcon(actor, allActors, index);
     }
@@ -770,11 +822,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
       const isResearched = spellComponent.isSpellResearched(spellType);
 
-      // Hide spells that require research but haven't been researched yet
-      if (!isResearched && spellData.requiresResearch) {
-        return;
-      }
-
+      // Keep research-gated spells in their normal slot so players can discover the prerequisite.
       const action = this.actor_actions[index];
       if (!action) {
         console.error("Action button not found at index", index);
@@ -784,6 +832,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       const cooldownProgress = spellComponent.getCooldownProgress(spellType);
       const cooldownRemaining = spellComponent.getCooldownRemaining(spellType);
       const autocastEnabled = spellComponent.isAutocastEnabled(spellType);
+      const availability = getSpellActionAvailability(isResearched, cooldownRemaining);
 
       // Use validation state similar to production
       const { disabled, unmetRequirements } = this.getSpellValidationState(spellType, spellComponent);
@@ -796,9 +845,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         },
         visible: true,
         disabled,
-        cooldownProgress: cooldownProgress < 100 ? cooldownProgress : undefined,
-        cooldownRemaining: cooldownRemaining > 0 ? cooldownRemaining : undefined,
-        autocastEnabled: isResearched && autocastEnabled,
+        availability,
+        cooldownProgress: availability === "cooldown" && cooldownProgress < 100 ? cooldownProgress : undefined,
+        cooldownRemaining: availability === "cooldown" ? cooldownRemaining : undefined,
+        autocastEnabled: availability !== "locked" && autocastEnabled,
         action: () => {
           if (disabled) return;
           // Activate spell cursor for ground-target spells
@@ -807,11 +857,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
           }
         },
         onRightClick: () => {
-          // Toggle autocast on right-click
+          if (availability === "locked") return;
+          // Toggle autocast on right-click and refresh rendered button state
           spellComponent.toggleAutocast(spellType);
-          // Update autocast indicator immediately
-          const newAutocastState = spellComponent.isAutocastEnabled(spellType);
-          action.setAutocastIndicator(newAutocastState);
+          this.refreshForCurrentSelection();
         },
         tooltipInfo: {
           title: spellData.name,
@@ -926,6 +975,97 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         this.refreshForCurrentSelection();
       });
     }
+
+    return index;
+  }
+
+  private clearGateStateListener(): void {
+    if (this.gateStateActor && this.gateStateListener) {
+      this.gateStateActor.off(GateComponent.StateChangedEvent, this.gateStateListener, this);
+    }
+    this.gateStateActor = undefined;
+    this.gateStateListener = undefined;
+  }
+
+  private showGateIcons(
+    actor: Phaser.GameObjects.GameObject,
+    allActors: Phaser.GameObjects.GameObject[],
+    index: number
+  ): number {
+    this.clearGateStateListener();
+
+    const gateComponent = getActorComponent(actor, GateComponent);
+    if (!gateComponent) return index;
+
+    const currentPlayer = getCurrentPlayerNumber(this.mainSceneWithActors);
+    const selectedGates = allActors.filter((candidate) => !!getActorComponent(candidate, GateComponent));
+    const gateState = gateComponent.getState();
+    const isCurrentlyOpen = gateState === "open" || gateState === "opening";
+    const isStoneGate = actor.name === ObjectNames.StoneGate;
+    const toggleFrame = isStoneGate
+      ? isCurrentlyOpen
+        ? "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate1.png"
+        : "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png"
+      : isCurrentlyOpen
+        ? "buildings/shared/wooden_gate/wooden_gate_closed.png"
+        : "buildings/shared/wooden_gate/wooden_gate_top_left_open.png";
+    const toggleAction = this.actor_actions[index];
+    if (toggleAction) {
+      toggleAction.setup({
+        icon: {
+          key: "factions",
+          frame: toggleFrame,
+          origin: { x: 0.5, y: 0.5 }
+        },
+        visible: true,
+        action: () => {
+          if (!currentPlayer) return;
+          dispatchGateControlCommand(this.mainSceneWithActors, selectedGates, currentPlayer, "toggle");
+        },
+        tooltipInfo: {
+          title: isCurrentlyOpen ? "Close Gate" : "Open Gate",
+          description: isCurrentlyOpen
+            ? "Manually close the gate and lock out automatic reopening"
+            : "Manually open the gate and override automatic enemy closing",
+          iconKey: "factions",
+          iconFrame: toggleFrame,
+          iconOrigin: { x: 0.5, y: 0.5 }
+        },
+        shortcut: "g"
+      } satisfies ActorActionSetup);
+      index++;
+    }
+
+    if (gateComponent.getControlMode() !== "auto") {
+      const autoAction = this.actor_actions[index];
+      if (autoAction) {
+        autoAction.setup({
+          icon: {
+            key: "gui",
+            frame: "action_icons/rally.png",
+            origin: { x: 0.5, y: 0.5 }
+          },
+          visible: true,
+          action: () => {
+            if (!currentPlayer) return;
+            dispatchGateControlCommand(this.mainSceneWithActors, selectedGates, currentPlayer, "auto");
+          },
+          tooltipInfo: {
+            title: "Auto Gate",
+            description: "Return gate to automatic mode (closes on enemy approach, reopens after 15s)",
+            iconKey: "gui",
+            iconFrame: "action_icons/rally.png",
+            iconOrigin: { x: 0.5, y: 0.5 }
+          },
+          shortcut: "t"
+        } satisfies ActorActionSetup);
+        index++;
+      }
+    }
+
+    this.gateStateActor = actor;
+    this.gateStateListener = () => this.refreshForCurrentSelection();
+    actor.on(GateComponent.StateChangedEvent, this.gateStateListener, this);
 
     return index;
   }
@@ -1081,9 +1221,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         researchComponent
       );
 
-      // Disable if already in queue globally or if validation fails
-      // But keep it interactable (not disabled) if it's the active item - so the player can cancel
-      const disabled = isQueuedGlobally || isValidationDisabled;
+      const disabled = isActiveInThisBuilding || isQueuedGlobally || isValidationDisabled;
 
       action.setup({
         icon: {
@@ -1092,17 +1230,11 @@ export default class ActorActions extends Phaser.GameObjects.Container {
           origin: { x: 0.5, y: 0.5 }
         },
         visible: true,
-        disabled: disabled && !isActiveInThisBuilding,
+        disabled,
         cooldownProgress: isActiveInThisBuilding ? progress : undefined,
         action: () => {
-          if (isActiveInThisBuilding) {
-            // Cancel the active research
-            const playerNumber = getCurrentPlayerNumber(this.mainSceneWithActors);
-            if (playerNumber && dispatchCancelResearchCommand(this.mainSceneWithActors, actor, playerNumber)) {
-              this.audioService.playAudioSprite(AudioSprites.UI_FEEDBACK, UiFeedbackSfx.BUTTON_CLICK);
-            }
-          } else if (!disabled) {
-            // Start/queue research
+          if (isActiveInThisBuilding) return;
+          if (!disabled) {
             const playerNumber = getCurrentPlayerNumber(this.mainSceneWithActors);
             const success =
               !!playerNumber && dispatchResearchCommand(this.mainSceneWithActors, actor, playerNumber, researchType);
@@ -1116,8 +1248,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
           }
         },
         tooltipInfo: {
-          title: researchData.name + (isActiveInThisBuilding ? " (Click to cancel)" : ""),
-          description: researchData.description,
+          title: researchData.name + (isActiveInThisBuilding ? " (Researching)" : ""),
+          description: isActiveInThisBuilding
+            ? `${researchData.description}\nClick the research in the queue to cancel.`
+            : researchData.description,
           iconKey: researchData.icon.key,
           iconFrame: researchData.icon.frame,
           iconOrigin: { x: 0.5, y: 0.5 },
@@ -1206,6 +1340,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
   }
 
   private hideAllIcons() {
+    this.clearGateStateListener();
     for (let i = 0; i < this.actor_actions.length; i++) {
       this.actor_actions[i]!.setup({ visible: false });
     }
@@ -1352,6 +1487,39 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       },
       shortcut: "esc"
     });
+
+    const buildingCursor = getSceneComponent(this.mainSceneWithActors, BuildingCursor);
+    if (buildingCursor && !this.placingStateSubscription) {
+      this.placingStateSubscription = buildingCursor.placingStateChanged.subscribe(() => {
+        if (this.buildingMode) {
+          this.refreshForCurrentSelection();
+        }
+      });
+    }
+    if (buildingCursor?.isPlacingRotatable()) {
+      const rotateSlot = this.actor_actions[8];
+      if (rotateSlot && index < 8) {
+        rotateSlot.setup({
+          icon: {
+            key: "gui",
+            frame: "action_icons/arrow.png",
+            origin: { x: 0.5, y: 0.5 }
+          },
+          visible: true,
+          action: () => {
+            buildingCursor.rotatePreview();
+          },
+          tooltipInfo: {
+            title: "Rotate Gate",
+            description: "Rotate gate orientation (R)",
+            iconKey: "gui",
+            iconFrame: "action_icons/arrow.png",
+            iconOrigin: { x: 0.5, y: 0.5 }
+          },
+          shortcut: "r"
+        } satisfies ActorActionSetup);
+      }
+    }
 
     return index;
   }
@@ -1579,6 +1747,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     this.actorKillSubscription?.unsubscribe();
     this.actorConstructionSubscription?.unsubscribe();
     this.buildingModeSubscription?.unsubscribe();
+    this.placingStateSubscription?.unsubscribe();
+    this.clearGateStateListener();
     this.resourceChangedSubscription?.unsubscribe();
     this.actorUnlockSubscription?.unsubscribe();
     this.contentAllowanceUnsubscribe?.();

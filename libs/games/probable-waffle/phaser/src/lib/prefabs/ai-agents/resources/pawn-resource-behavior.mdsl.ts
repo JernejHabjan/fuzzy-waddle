@@ -9,9 +9,9 @@ export const PawnResourceBehaviorMdsl = `root [Gather] {
                 /* Release a stranded job before more extraction or tending; cargo remains on the worker. */
                 action [ValidateResourceDelivery]
 
-                /* Deliver a full pack before tending the next crop or replacing a depleted source. */
+                /* Deliver a full or incompatible pack before tending or extracting from the target. */
                 sequence {
-                    condition [GatherCapacityFull]
+                    condition [NeedsGatherDropOff]
                     succeed { action [AssignDropOffResourcesOrder] }
                 }
 
@@ -133,6 +133,19 @@ root [ReturnResources] {
         /* ensure that action succeeds - we don't want to seek another action as current action is returnResources */
         succeed {
             selector { /* executes until first succeeds */
+                sequence {
+                    flip { condition [HasHarvestComponent] }
+                    action [Stop, "ReturnResources - No Harvest Component"]
+                }
+
+                /* The drain is no longer needed once delivery has emptied the pack. */
+                sequence {
+                    flip {
+                        condition [HasCarriedResources]
+                    }
+                    succeed { action [AssignGatherResourcesOrder] }
+                }
+
                 fail { /* marks itself as fail, so it doesn't exist selector branch */
                     sequence {
                         /* if target is not alive, try acquiring new resource drain */
@@ -149,22 +162,6 @@ root [ReturnResources] {
                         condition [TargetExists]
                     }
                     action [Stop, "ReturnResources - No Resource Drains Exist"]
-                }
-
-                /* if no harvest component, stop */
-                sequence {
-                    flip {
-                        condition [HasHarvestComponent]
-                    }
-                    action [Stop, "ReturnResources - No Harvest Component"]
-                }
-
-                /* if gathering capacity is empty, gather */
-                sequence {
-                    flip {
-                        condition [HasCarriedResources]
-                    }
-                    action [AssignGatherResourcesOrder]
                 }
 
                 /* exit current container */

@@ -5,6 +5,7 @@ import type { AiObservation } from "../../../contracts/observation/ai-observatio
 import type { AiDemand } from "../../../contracts/planning/ai-plan-contracts";
 import {
   aiFortificationGateClearanceFilter,
+  aiTerritoryPlacementFilter,
   selectConstructionPosition
 } from "../../construction/ai-construction-site-selector";
 import { canAffordAiEconomyCost } from "../../economy/service/ai-economy-policy";
@@ -81,7 +82,10 @@ export function proposeAiHousing(
       ordinal + index,
       selectedConstructionTileKeys,
       housing.housingEntry.constructionProfile?.footprintRadiusTiles ?? 0,
-      aiFortificationGateClearanceFilter(state.fortifications)
+      aiTerritoryPlacementFilter(
+        housing.housingEntry.constructionProfile?.territoryPlacement,
+        aiFortificationGateClearanceFilter(state.fortifications)
+      )
     );
     if (!position) continue;
     const ids = nextIds(state, "supply", ordinal++);

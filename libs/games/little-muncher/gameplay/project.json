@@ -3,6 +3,7 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/games/little-muncher/gameplay/src",
   "projectType": "library",
-  "targets": { "lint": { "executor": "@nx/eslint:lint" } },
-  "tags": ["scope:little-muncher", "type:gameplay"]
+  "tags": ["scope:little-muncher", "type:gameplay"],
+  "// targets": "to see all targets run: nx show project little-muncher-gameplay --web",
+  "targets": {}
 }

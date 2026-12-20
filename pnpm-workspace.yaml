@@ -3,9 +3,9 @@ packages:
   - 'libs/**'
 strictDepBuilds: true
 allowBuilds:
-  '@nestjs/core@11.1.18': true
   '@ffmpeg-installer/linux-x64@4.1.0': true
   '@parcel/watcher@2.5.1': true
+  '@parcel/watcher@2.6.0': true
   '@scarf/scarf@1.4.0': true
   '@swc/core@1.15.43': true
   'core-js@3.40.0': true
@@ -14,12 +14,11 @@ allowBuilds:
   'esbuild@0.27.3': true
   'lmdb@3.5.1': true
   'msgpackr-extract@3.0.3': true
-  'nx@23.0.1': true
   'supabase@2.109.1': true
   'unrs-resolver@1.10.1': true
   'esbuild@0.28.2': true
   'lmdb@3.5.6': true
-  'nx@23.2.1': true
+  'nx@24.1.1': true
 allowedDeprecatedVersions:
   '@angular/platform-browser-dynamic': 21.2.18
   '@ungap/structured-clone': 1.3.0
@@ -30,13 +29,9 @@ allowedDeprecatedVersions:
   subscriptions-transport-ws: 0.11.0
   uuid: 8.3.2
   whatwg-encoding: 2.0.0 || 3.1.1
-packageExtensions:
-  '@nestjs/schematics@11.1.0':
-    dependencies:
-      chokidar: 4.0.3
 overrides:
-  '@tauri-apps/api': 2.11.0
-  '@tauri-apps/cli': 2.11.2
+  '@tauri-apps/api': 2.13.0
+  '@tauri-apps/cli': 2.13.1
   '@tauri-apps/plugin-deep-link': 2.4.9
   '@tauri-apps/plugin-notification': 2.4.0
   '@tauri-apps/plugin-opener': 2.5.4
@@ -90,7 +85,8 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.10: ^5.0.10
   brace-expansion@>=4.0.0 <5.0.11: ^5.0.11
   brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
-  i18next-http-backend@<3.0.5: ^3.0.5
+  'phaser3-rex-plugins>i18next': 26.3.4
+  'phaser3-rex-plugins>i18next-http-backend': 4.0.4
   ip-address@<=10.1.0: ^10.1.1
   ip-address@<=10.3.0: ^10.3.1
   ip-address@<=10.5.0: ^10.5.1
@@ -102,8 +98,22 @@ overrides:
   smol-toml@<=1.7.0: ^1.7.1
   uuid@<11.1.1: ^11.1.1
   webpack-dev-middleware@>=8.0.0 <8.3.0: ^8.3.0
+  'vite@>=8.0.0 <8.1.7': 8.1.7
+  'websocket-driver@<0.8.3': 0.8.3
+  '@angular/cli>@modelcontextprotocol/sdk': 1.32.0
+  'zod@>=4.0.0 <4.6.6': 4.6.7
+  'semver@>=5.0.0 <5.7.3': 5.7.3
+  'semver@>=6.0.0 <6.3.2': 6.3.2
+  'semver@>=7.0.0 <7.8.6': 7.8.6
+  'minimatch@>=9.0.0 <11.0.10': 11.0.11
+  'glob@>=6.0.0 <14.0.6': 14.0.6
+  'babel-plugin-istanbul>test-exclude@6.0.0': 8.0.0
+  'css-what@>=7.0.0 <8.1.0': 8.1.0
+patchedDependencies:
+  # Adapt these legacy callers to Glob 14's promise and CommonJS APIs.
+  rimraf@2.6.3: patches/rimraf@2.6.3.patch
+  source-map-explorer@2.5.3: patches/source-map-explorer@2.5.3.patch
 minimumReleaseAgeExclude:
-  - i18next-http-backend@3.0.5
   - ip-address@10.1.1 || 10.3.1 || 10.5.1 || 10.7.1
   - uuid@11.1.1
   - webpack-dev-server@5.2.6

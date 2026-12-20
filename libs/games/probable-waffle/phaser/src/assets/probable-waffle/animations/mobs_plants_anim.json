@@ -1,0 +1,3610 @@
+{
+    "anims": [
+        {
+            "key": "Plant1/Attack/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Attack/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Attack/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Attack/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Attack/Plant1_Attack_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Death/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_front10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Death/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_back10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Death/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_left10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Death/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Death/Plant1_Death_right10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Hurt/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Hurt/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Hurt/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Hurt/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Hurt/Plant1_Hurt_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Idle/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Idle/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Idle/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Idle/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Idle/Plant1_Idle_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Run/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_front8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Run/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_back8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Run/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_left8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Run/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Run/Plant1_Run_right8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Walk/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Walk/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Walk/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant1/Walk/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant1/Walk/Plant1_Walk_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Attack/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Attack/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Attack/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Attack/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Attack/Plant2_Attack_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Death/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_front10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Death/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_back10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Death/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_left10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Death/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Death/Plant2_Death_right10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Hurt/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Hurt/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Hurt/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Hurt/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Hurt/Plant2_Hurt_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Idle/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Idle/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Idle/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Idle/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Idle/Plant2_Idle_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Run/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_front8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Run/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_back8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Run/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_left8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Run/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Run/Plant2_Run_right8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Walk/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Walk/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Walk/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant2/Walk/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant2/Walk/Plant2_Walk_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Attack/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Attack/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Attack/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Attack/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Attack/Plant3_Attack_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Death/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_front10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Death/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_back10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Death/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_left10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Death/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right8.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right9.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Death/Plant3_Death_right10.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Hurt/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Hurt/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Hurt/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Hurt/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Hurt/Plant3_Hurt_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Idle/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Idle/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Idle/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Idle/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Idle/Plant3_Idle_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Run/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_front8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Run/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_back8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Run/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_left8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Run/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Run/Plant3_Run_right8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Walk/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_front1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_front2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_front3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_front4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_front5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_front6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Walk/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_back1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_back2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_back3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_back4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_back5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_back6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Walk/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_left1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_left2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_left3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_left4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_left5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_left6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Plant3/Walk/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_right1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_right2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_right3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_right4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_right5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_plants",
+                    "frame": "Plant3/Walk/Plant3_Walk_right6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        }
+    ],
+    "meta": {
+        "app": "Phaser Editor 2D - Animations Editor",
+        "contentType": "phasereditor2d.pack.core.AnimationContentType",
+        "url": "https://phasereditor2d.com",
+        "version": 2
+    }
+}

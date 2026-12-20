@@ -56,7 +56,20 @@ export enum SharedActorActionsSfx {
   PUNCH_HIT_1 = "punch-hit-1",
   PUNCH_HIT_2 = "punch-hit-2",
   SLIME_HIT_1 = "slime-hit-1",
-  SLIME_HIT_2 = "slime-hit-2"
+  SLIME_HIT_2 = "slime-hit-2",
+  // TODO(#951) Replace synthesized placeholder spell SFX
+  SURSTROMMING_SPLAT = "surstromming-splat",
+  MEDUSA_GAZE = "medusa-gaze",
+  BANSHEE_SCREAM = "banshee-scream",
+  BANSHEE_TELEPORT = "banshee-teleport",
+  WENDIGO_BRANCHES = "wendigo-branches",
+  WENDIGO_STOMP = "wendigo-stomp",
+  DIG_TUNNEL = "dig-tunnel",
+  SAND_WORM_RUMBLE = "sand-worm-rumble",
+  SAND_WORM_BITE = "sand-worm-bite",
+  // TODO(#951) Replace synthesized placeholder Alchemist vase SFX
+  VASE_THROW = "vase-throw",
+  VASE_BREAK = "vase-break"
 }
 
 export const SharedActorActionsSfxArrowShootSounds: SoundDefinition[] = [
@@ -204,4 +217,49 @@ export const SharedActorActionsSfxMiningSounds: SoundDefinition[] = [
 
 export const SharedActorActionsSfxLeatherNockSounds: SoundDefinition[] = [
   { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.LEATHER_NOCK }
+];
+
+// TODO(#951) Replace synthesized placeholder spell SFX
+export const SharedActorActionsSfxSurstrommingSplatSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SURSTROMMING_SPLAT }
+];
+
+export const SharedActorActionsSfxMedusaGazeSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.MEDUSA_GAZE }
+];
+
+export const SharedActorActionsSfxBansheeScreamSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.BANSHEE_SCREAM }
+];
+
+export const SharedActorActionsSfxBansheeTeleportSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.BANSHEE_TELEPORT }
+];
+
+export const SharedActorActionsSfxWendigoBranchesSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.WENDIGO_BRANCHES }
+];
+
+export const SharedActorActionsSfxWendigoStompSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.WENDIGO_STOMP }
+];
+
+export const SharedActorActionsSfxDigTunnelSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.DIG_TUNNEL }
+];
+
+export const SharedActorActionsSfxSandWormRumbleSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SAND_WORM_RUMBLE }
+];
+
+export const SharedActorActionsSfxSandWormBiteSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.SAND_WORM_BITE }
+];
+// TODO(#951) Replace synthesized placeholder Alchemist vase SFX
+export const SharedActorActionsSfxVaseThrowSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.VASE_THROW }
+];
+
+export const SharedActorActionsSfxVaseBreakSounds: SoundDefinition[] = [
+  { key: AudioSprites.SHARED_ACTOR_ACTIONS, spriteName: SharedActorActionsSfx.VASE_BREAK }
 ];

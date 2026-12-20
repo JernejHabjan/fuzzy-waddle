@@ -242,4 +242,13 @@ describe("typed deterministic production scenarios", () => {
     expect(digestCanonicalAiValue(reordered)).toBe(digestCanonicalAiValue(original));
     expect(production(reordered.intents)).toHaveLength(2);
   });
+
+  it("PRO-04 declines extra production when all 12 copies are already ready across repeated evaluations", () => {
+    const satisfied = [...workers(), producer("producer-1"), producer("producer-2"), ...repeatedArmy(12)];
+    const priced = oneTypeCatalog();
+    const initial = propose(satisfied, priced);
+    const afterWindow = propose(satisfied, priced);
+    expect(production(initial.intents)).toHaveLength(0);
+    expect(production(afterWindow.intents)).toHaveLength(0);
+  });
 });

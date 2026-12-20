@@ -1,0 +1,45 @@
+{
+    "id": "5aeb5bba-b0f1-4170-8e18-932f671eec14",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "2d14cb6a-dde2-4273-bd7c-d8ae7a923e58",
+            "label": "plant2_idle_s",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 32,
+            "hitArea.y": 32,
+            "hitArea.radius": 18,
+            "texture": {
+                "key": "mobs_plants",
+                "frame": "Plant2/Idle/Plant2_Idle_front1.png"
+            },
+            "x": 48,
+            "y": 59,
+            "scaleX": 1.5,
+            "scaleY": 1.5,
+            "originY": 0.75,
+            "animationPlayMethod": 1,
+            "animationKey": "Plant2/Idle/s"
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

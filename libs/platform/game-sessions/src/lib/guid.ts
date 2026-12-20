@@ -2,29 +2,18 @@ export class Guid {
   private readonly uuid: string;
 
   constructor() {
-    this.uuid = this.generateUUID();
+    // getRandomValues is also available on HTTP origins used for local play.
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    const view = new DataView(bytes.buffer);
+    // Set the UUID v4 version and RFC 9562 variant bits.
+    view.setUint8(6, (view.getUint8(6) & 0x0f) | 0x40);
+    view.setUint8(8, (view.getUint8(8) & 0x3f) | 0x80);
+
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    this.uuid = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   }
 
   get value(): string {
     return this.uuid;
   }
-
-  /**
-   * https://stackoverflow.com/a/8809472
-   */
-  private generateUUID = () => {
-    let d = new Date().getTime(),
-      d2 = (typeof performance !== "undefined" && performance.now && performance.now() * 1000) || 0;
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-      let r = Math.random() * 16;
-      if (d > 0) {
-        r = (d + r) % 16 | 0;
-        d = Math.floor(d / 16);
-      } else {
-        r = (d2 + r) % 16 | 0;
-        d2 = Math.floor(d2 / 16);
-      }
-      return (c == "x" ? r : (r & 0x3) | 0x8).toString(16);
-    });
-  };
 }

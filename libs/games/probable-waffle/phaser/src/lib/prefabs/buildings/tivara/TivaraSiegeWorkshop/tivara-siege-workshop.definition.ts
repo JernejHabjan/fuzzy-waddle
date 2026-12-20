@@ -1,8 +1,10 @@
-import { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ObjectNames, ResearchType, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/production/payment-type";
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectSiegeWorkshopSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const tivaraSiegeWorkshopDefinition = {
   components: {
@@ -27,8 +29,13 @@ export const tivaraSiegeWorkshopDefinition = {
     },
     info: {
       name: "Dune Siegeworks",
-      description: "A fortified sandstone yard where Tivara engineers assemble heavy catapults, ballistae, and cannons.",
-      tooltipDescription: ["Builds heavy siege engines","Produces Catapults, Ballistae, and Cannons","Requires Ank Guard"],
+      description:
+        "A fortified sandstone yard where Tivara engineers assemble heavy catapults, ballistae, and cannons.",
+      tooltipDescription: [
+        "Builds heavy siege engines",
+        "Produces Catapults, Heavy Catapults, Ballistae, and Cannons",
+        "Requires Ank Guard"
+      ],
       smallImage: {
         key: "factions",
         frame: "buildings/tivara/workshop/tivara-siege-workshop3.png",
@@ -52,17 +59,28 @@ export const tivaraSiegeWorkshopDefinition = {
     buildingPrerequisites: {
       requiresAnyOf: [ObjectNames.AnkGuard]
     },
+    research: {
+      availableResearch: [ResearchType.CatapultUpgradeLevel2, ResearchType.BallistaUpgradeLevel2]
+    },
     production: {
-      availableProduceActors: [ObjectNames.Catapult, ObjectNames.Ballista, ObjectNames.Cannon]
+      availableProduceActors: [
+        ObjectNames.Catapult,
+        ObjectNames.Ballista,
+        ObjectNames.Cannon,
+        ObjectNames.HeavyCatapult,
+        ObjectNames.TunnelingBadger
+      ]
     },
     queue: {
       queueCount: 1,
       capacityPerQueue: 5
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectSiegeWorkshopSounds } },
     collider: { enabled: true },
     constructable: {
-      ...coreConstructionSiteDefinition
+      ...coreConstructionSiteDefinition,
+      territoryPlacement: "alliedTerritory"
     }
   }
 } satisfies PrefabDefinition;

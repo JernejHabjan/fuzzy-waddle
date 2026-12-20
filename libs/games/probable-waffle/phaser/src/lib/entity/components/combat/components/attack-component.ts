@@ -1,3 +1,4 @@
+import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
 import Phaser from "phaser";
 import { type AttackData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/attack-data";
 import { HealthComponent } from "./health-component";
@@ -17,6 +18,7 @@ import {
 } from "../../../../data/game-object-helper";
 import { OrderType } from "../../../../ai/order-type";
 import { ActorTranslateComponent } from "../../movement/actor-translate-component";
+import { getGameObjectDirectionBetweenTiles } from "../../../systems/movement.system";
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { AudioService } from "../../../../world/services/audio.service";
 import { DepthHelper } from "../../../../world/services/depth.helper";
@@ -33,7 +35,12 @@ import { TilemapComponent } from "../../../../world/tilemap/tilemap.component";
 import { CancelableSimDelay } from "../../../../world/services/simulation-time";
 import { SimulationTickService } from "../../../../world/services/simulation-tick.service";
 import { PhaserProjectileFactory } from "../../../../combat/phaser-projectile-factory";
+import type { PhaserProjectileGameObject } from "../../../../combat/phaser-projectile-game-object";
 import { applyCampaignProgressionModifiers } from "../../../../campaign/campaign-progression-modifier";
+import {
+  ProjectileFiredSceneEvent,
+  type ProjectileFiredSceneEventPayload
+} from "../projectile-fired.scene-event";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 /**
  * Defines the game object alias used by this module. Keep values in this named domain so linked APIs and
@@ -53,7 +60,7 @@ export class AttackComponent {
   private cooldownTickSub?: Subscription;
   private simulationTickService?: SimulationTickService;
   private cooldownStartedTick: number | null = null;
-  private projectileSprite?: Phaser.GameObjects.Image;
+  private projectileSprite?: PhaserProjectileGameObject;
   private readonly projectileImpactTimers = new Set<CancelableSimDelay>();
   // track delayed fire so we can cancel before projectile spawns
   private fireTimer?: CancelableSimDelay;
@@ -384,7 +391,15 @@ export class AttackComponent {
   }
 
   private playSharedAttackLogic(attack: AttackData, enemy: GameObject) {
-    if (this.actorTranslateComponent) this.actorTranslateComponent.turnTowardsGameObject(enemy);
+    if (this.actorTranslateComponent) {
+      this.actorTranslateComponent.turnTowardsGameObject(enemy);
+    } else if (this.animationActorComponent) {
+      const direction = getGameObjectDirectionBetweenTiles(
+        getGameObjectLogicalTransform(this.gameObject) ?? undefined,
+        getGameObjectLogicalTransform(enemy) ?? undefined
+      );
+      if (direction) this.animationActorComponent.setDirection(direction, false);
+    }
     if (this.animationActorComponent)
       this.animationActorComponent.playOrderAnimation(OrderType.Attack, {
         forceRestart: true
@@ -394,7 +409,7 @@ export class AttackComponent {
 
   /**
    * Schedules one ranged attack at a simulation-aligned fire boundary, then fans out its
-   * authored salvo from the attacker’s captured logical transform. The callback rechecks
+   * authored salvo from the attacker�s captured logical transform. The callback rechecks
    * scene/activity/health before spawning, so a cancelled order or dead actor cannot
    * materialize a stale projectile after the delay.
    *
@@ -403,7 +418,6 @@ export class AttackComponent {
   private spawnProjectileAndFire(attack: AttackData, enemy: GameObject) {
     const projectile = attack.projectile;
     if (!projectile) return;
-    if (!this.actorTranslateComponent) return;
     const attackerLogical = getGameObjectLogicalTransform(this.gameObject);
     const enemyLogical = getGameObjectLogicalTransform(enemy);
     if (!attackerLogical || !enemyLogical) return;
@@ -424,18 +438,23 @@ export class AttackComponent {
       const targetX = enemyLogical.x;
       const targetY = enemyLogical.y;
       const baseStartX = attackerLogical.x;
-      const baseStartY = attackerLogical.y;
+      const attackerBounds = projectile.spawnHeightRatio !== undefined ? getGameObjectBounds(this.gameObject) : null;
+      const baseStartY =
+        attackerBounds && projectile.spawnHeightRatio !== undefined
+          ? attackerBounds.bottom - attackerBounds.height * projectile.spawnHeightRatio
+          : attackerLogical.y;
 
       const salvoCount = projectile.salvo?.count ?? 1;
       const spreadPx = projectile.salvo?.spreadPx ?? 0;
 
+      let projectileFiredNotified = false;
       for (let i = 0; i < salvoCount; i++) {
         // Distribute origins evenly across the hull width
         const t = salvoCount > 1 ? i / (salvoCount - 1) : 0.5;
         const offsetX = spreadPx > 0 ? (t - 0.5) * spreadPx : 0;
         // Small stagger in Y to give a depth effect along the isometric hull
         const offsetY = offsetX * 0.3;
-        this.spawnSingleProjectile(
+        const projectileSprite = this.spawnSingleProjectile(
           projectile,
           attack,
           enemy,
@@ -445,6 +464,16 @@ export class AttackComponent {
           targetY,
           i === 0 // only the first arrow is tracked for cancellation
         );
+        if (projectileSprite && !projectileFiredNotified) {
+          projectileFiredNotified = true;
+          this.gameObject.scene.events.emit(
+            ProjectileFiredSceneEvent,
+            {
+              attacker: this.gameObject,
+              target: enemy
+            } satisfies ProjectileFiredSceneEventPayload
+          );
+        }
       }
     });
   }
@@ -459,7 +488,7 @@ export class AttackComponent {
     targetX: number,
     targetY: number,
     track: boolean
-  ) {
+  ): PhaserProjectileGameObject | undefined {
     const projectileSprite = PhaserProjectileFactory.create(this.gameObject.scene, projectile.type);
     if (!projectileSprite) {
       console.error("Unknown projectile type", projectile.type);
@@ -527,7 +556,8 @@ export class AttackComponent {
     } else {
       if (!projectile.orientation.randomizeOrientation) {
         const currentAngle = Phaser.Math.Angle.Between(startX, startY, targetX, targetY);
-        projectileSprite.setRotation(currentAngle);
+        const orientationOffset = (projectile.orientation.pointingOrientation * Math.PI) / 180;
+        projectileSprite.setRotation(currentAngle + orientationOffset);
       }
 
       tween = this.gameObject.scene.tweens.add({
@@ -552,6 +582,7 @@ export class AttackComponent {
     }
 
     if (track) this.projectileTween = tween;
+    return projectileSprite;
   }
 
   /**
@@ -559,7 +590,7 @@ export class AttackComponent {
    * The tween only projects an already-decided attack and its completion path avoids applying a second gameplay result.
    */
   private spawnParabolicTween(
-    projectileSprite: Phaser.GameObjects.Image,
+    projectileSprite: PhaserProjectileGameObject,
     startX: number,
     startY: number,
     targetX: number,
@@ -586,7 +617,8 @@ export class AttackComponent {
         // Rotate to match trajectory tangent
         const dx = targetX - startX;
         const dy = targetY - startY + peakHeight * 4 * (2 * t - 1);
-        projectileSprite.setRotation(Math.atan2(dy, dx));
+        const orientationOffset = (projectile.orientation.pointingOrientation * Math.PI) / 180;
+        projectileSprite.setRotation(Math.atan2(dy, dx) + orientationOffset);
 
         // Cloud trail effect
         if (projectile.trailEffect) {
@@ -743,8 +775,15 @@ export class AttackComponent {
 
   private playHitSound(attack: AttackData, enemy: GameObject) {
     if (!this.audioService) return;
-    const hit = attack.sounds.hit;
-    if (!hit) return;
+    const health = getActorComponent(enemy, HealthComponent)?.healthDefinition;
+    const targetSound =
+      health?.physicalState === ActorPhysicalType.Structural
+        ? attack.sounds.hitStructural
+        : health?.maxArmour
+          ? attack.sounds.hitArmored
+          : undefined;
+    const hit = targetSound ?? attack.sounds.hit;
+    if (!hit?.length) return;
     const visibilityComponent = getGameObjectVisibility(this.gameObject);
     if (!visibilityComponent || !visibilityComponent.visible) return;
     // can be random as it doesn't need to be deterministic

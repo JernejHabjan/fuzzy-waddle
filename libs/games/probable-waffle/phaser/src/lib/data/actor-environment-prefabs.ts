@@ -23,6 +23,7 @@ import BlockStoneWater3 from "../prefabs/outside/nature/block_stone_water/BlockS
 import BlockStoneWater4 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater4";
 import BlockStoneWater5 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater5";
 import BlockStoneWater6 from "../prefabs/outside/nature/block_stone_water/BlockStoneWater6";
+import BushDry from "../prefabs/outside/foliage/bushes/BushDry";
 import ChimneyLarge from "../prefabs/outside/architecture/chimneys/ChimneyLarge";
 import ChimneyShort from "../prefabs/outside/architecture/chimneys/ChimneyShort";
 import ChristmasTree from "../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
@@ -42,10 +43,27 @@ import CursedLandTentaclePlant1 from "../prefabs/outside/environment/cursed_land
 import CursedLandTubularPlant1 from "../prefabs/outside/environment/cursed_land/CursedLandTubularPlant1";
 import CursedLandVeins1 from "../prefabs/outside/environment/cursed_land/CursedLandVeins1";
 import DesertCactus from "../prefabs/outside/environment/desert/DesertCactus";
+import WoodlandTree from "../prefabs/outside/foliage/trees/tree-variants/WoodlandTree";
+import AutumnTree from "../prefabs/outside/foliage/trees/tree-variants/AutumnTree";
+import BrokenTree from "../prefabs/outside/foliage/trees/tree-variants/BrokenTree";
+import BurnedTree from "../prefabs/outside/foliage/trees/tree-variants/BurnedTree";
+import FestiveFir from "../prefabs/outside/foliage/trees/tree-variants/FestiveFir";
+import FloweringTree from "../prefabs/outside/foliage/trees/tree-variants/FloweringTree";
+import OrnamentalFruitTree from "../prefabs/outside/foliage/trees/tree-variants/OrnamentalFruitTree";
+import MossyTree from "../prefabs/outside/foliage/trees/tree-variants/MossyTree";
+import TropicalPalm from "../prefabs/outside/foliage/trees/tree-variants/TropicalPalm";
+import SnowyTree from "../prefabs/outside/foliage/trees/tree-variants/SnowyTree";
+import SnowyChristmasTree from "../prefabs/outside/foliage/trees/tree-variants/SnowyChristmasTree";
+import BananaTree from "../prefabs/outside/foliage/trees/tree-variants/BananaTree";
+import CoconutTree from "../prefabs/outside/foliage/trees/tree-variants/CoconutTree";
+import LemonTree from "../prefabs/outside/foliage/trees/tree-variants/LemonTree";
+import PlumTree from "../prefabs/outside/foliage/trees/tree-variants/PlumTree";
+import RedAppleTree from "../prefabs/outside/foliage/trees/tree-variants/RedAppleTree";
 import DesertPalm from "../prefabs/outside/environment/desert/DesertPalm";
 import DesertSandstone from "../prefabs/outside/environment/desert/DesertSandstone";
 import DoorsLeft from "../prefabs/outside/architecture/blocks/DoorsLeft";
 import DoorsRight from "../prefabs/outside/architecture/blocks/DoorsRight";
+import FallenTree from "../prefabs/outside/foliage/tree_trunks/FallenTree";
 import FenceBottom from "../prefabs/outside/architecture/obstruction/FenceBottom";
 import FenceBottomLeft from "../prefabs/outside/architecture/obstruction/FenceBottomLeft";
 import FenceBottomRight from "../prefabs/outside/architecture/obstruction/FenceBottomRight";
@@ -106,6 +124,7 @@ import HollowBottom from "../prefabs/outside/architecture/blocks/HollowBottom";
 import HollowLeft from "../prefabs/outside/architecture/blocks/HollowLeft";
 import HollowRight from "../prefabs/outside/architecture/blocks/HollowRight";
 import HumidWhiteCrystal from "../prefabs/outside/environment/humid/HumidWhiteCrystal";
+import LeaflessTree from "../prefabs/outside/foliage/trees/large/LeaflessTree";
 import LeavesLarge from "../prefabs/outside/foliage/bushes/LeavesLarge";
 import LeavesSmall from "../prefabs/outside/foliage/bushes/LeavesSmall";
 import RampStoneBottomLeft from "../prefabs/outside/nature/ramp/stone/RampStoneBottomLeft";
@@ -129,6 +148,7 @@ import TallGrass4 from "../prefabs/outside/foliage/tall_grass/TallGrass4";
 import TallGrass5 from "../prefabs/outside/foliage/tall_grass/TallGrass5";
 import TallGrass6 from "../prefabs/outside/foliage/tall_grass/TallGrass6";
 import TallGrass7 from "../prefabs/outside/foliage/tall_grass/TallGrass7";
+import Tree8 from "../prefabs/outside/foliage/trees/resources/Tree8";
 import TreeTrunk from "../prefabs/outside/foliage/tree_trunks/TreeTrunk";
 import UndeadLandBones1 from "../prefabs/outside/environment/undead_land/UndeadLandBones1";
 import UndeadLandBrokenTree1 from "../prefabs/outside/environment/undead_land/UndeadLandBrokenTree1";
@@ -141,6 +161,91 @@ import UndeadLandRock1 from "../prefabs/outside/environment/undead_land/UndeadLa
 import UndeadLandRuin1 from "../prefabs/outside/environment/undead_land/UndeadLandRuin1";
 import UndeadLandThornPlant1 from "../prefabs/outside/environment/undead_land/UndeadLandThornPlant1";
 import UndeadLandTree1 from "../prefabs/outside/environment/undead_land/UndeadLandTree1";
+import FenceLeftCorner from "../prefabs/outside/architecture/obstruction/FenceLeftCorner";
+import FenceRightCorner from "../prefabs/outside/architecture/obstruction/FenceRightCorner";
+import BridgeStone from "../prefabs/outside/architecture/river/BridgeStone";
+import BushDownwardsLarge from "../prefabs/outside/foliage/bushes/BushDownwardsLarge";
+import BushDownwardsSmall from "../prefabs/outside/foliage/bushes/BushDownwardsSmall";
+import BushUpwardsLarge from "../prefabs/outside/foliage/bushes/BushUpwardsLarge";
+import BushUpwardsSmall from "../prefabs/outside/foliage/bushes/BushUpwardsSmall";
+import GoblinHut from "../prefabs/outside/environment/goblin/GoblinHut";
+import GoblinHut1 from "../prefabs/outside/environment/goblin/GoblinHut1";
+import GoblinMeatCooking from "../prefabs/outside/environment/goblin/GoblinMeatCooking";
+import GoblinPot from "../prefabs/outside/environment/goblin/GoblinPot";
+import GoblinRocksPile from "../prefabs/outside/environment/goblin/GoblinRocksPile";
+import GoblinStairs from "../prefabs/outside/environment/goblin/GoblinStairs";
+import GoblinTent from "../prefabs/outside/environment/goblin/GoblinTent";
+import GoblinTree from "../prefabs/outside/environment/goblin/GoblinTree";
+import GoblinTreeTrunk from "../prefabs/outside/environment/goblin/GoblinTreeTrunk";
+import GoblinWoodenHangboard from "../prefabs/outside/environment/goblin/GoblinWoodenHangboard";
+import HumidBonefire from "../prefabs/outside/environment/humid/HumidBonefire";
+import HumidCentipede from "../prefabs/outside/environment/humid/HumidCentipede";
+import HumidCocoonWeb from "../prefabs/outside/environment/humid/HumidCocoonWeb";
+import HumidDemonScull from "../prefabs/outside/environment/humid/HumidDemonScull";
+import HumidDinosaurSkeletonFull from "../prefabs/outside/environment/humid/HumidDinosaurSkeletonFull";
+import HumidDinosaurSkeletonHead from "../prefabs/outside/environment/humid/HumidDinosaurSkeletonHead";
+import HumidDinosaurSkeletonPart1 from "../prefabs/outside/environment/humid/HumidDinosaurSkeletonPart1";
+import HumidDinosaurSkeletonPart2 from "../prefabs/outside/environment/humid/HumidDinosaurSkeletonPart2";
+import HumidHumanSkeleton from "../prefabs/outside/environment/humid/HumidHumanSkeleton";
+import RockyDragonBonesBody from "../prefabs/outside/environment/rocky/RockyDragonBonesBody";
+import RockyDragonBonesFull from "../prefabs/outside/environment/rocky/RockyDragonBonesFull";
+import RockyDragonBonesTail from "../prefabs/outside/environment/rocky/RockyDragonBonesTail";
+import RockyDragonBonesWing1 from "../prefabs/outside/environment/rocky/RockyDragonBonesWing1";
+import RockyDragonBonesWing2 from "../prefabs/outside/environment/rocky/RockyDragonBonesWing2";
+import RockyLianaBridges from "../prefabs/outside/environment/rocky/RockyLianaBridges";
+import RockyLianaBridges1 from "../prefabs/outside/environment/rocky/RockyLianaBridges1";
+import RockyLianaBridges2 from "../prefabs/outside/environment/rocky/RockyLianaBridges2";
+import RockyLianaBridges3 from "../prefabs/outside/environment/rocky/RockyLianaBridges3";
+import RockyLianaBridges4 from "../prefabs/outside/environment/rocky/RockyLianaBridges4";
+import RockyLianaBridges5 from "../prefabs/outside/environment/rocky/RockyLianaBridges5";
+import RockyLianaBridges7 from "../prefabs/outside/environment/rocky/RockyLianaBridges7";
+import RockyOvalLeafTree3 from "../prefabs/outside/environment/rocky/RockyOvalLeafTree3";
+import RockyYurt2 from "../prefabs/outside/environment/rocky/RockyYurt2";
+import ShipwreckShipwreck from "../prefabs/outside/environment/shipwreck/ShipwreckShipwreck";
+import UndeadLandDeadTreeAnim1 from "../prefabs/outside/environment/undead_land/UndeadLandDeadTreeAnim1";
+import UndeadLandDeadTreeAnim2 from "../prefabs/outside/environment/undead_land/UndeadLandDeadTreeAnim2";
+import UndeadLandDeadTreeAnim3 from "../prefabs/outside/environment/undead_land/UndeadLandDeadTreeAnim3";
+import UndeadLandPileSculls1 from "../prefabs/outside/environment/undead_land/UndeadLandPileSculls1";
+import GoblinJewel from "../prefabs/outside/environment/goblin/GoblinJewel";
+import GoblinMushroom from "../prefabs/outside/environment/goblin/GoblinMushroom";
+import GoblinPlanks from "../prefabs/outside/environment/goblin/GoblinPlanks";
+import GoblinSkull from "../prefabs/outside/environment/goblin/GoblinSkull";
+import GoblinSpikes from "../prefabs/outside/environment/goblin/GoblinSpikes";
+import GoblinThorns from "../prefabs/outside/environment/goblin/GoblinThorns";
+import HumidBeigeRock from "../prefabs/outside/environment/humid/HumidBeigeRock";
+import HumidBlueGreenCrystal from "../prefabs/outside/environment/humid/HumidBlueGreenCrystal";
+import HumidCavemanStatue from "../prefabs/outside/environment/humid/HumidCavemanStatue";
+import HumidDarkTotem from "../prefabs/outside/environment/humid/HumidDarkTotem";
+import HumidCrystalBlueGreenVertical from "../prefabs/outside/environment/humid/HumidCrystalBlueGreenVertical";
+import HumidWhiteCrystalVertical from "../prefabs/outside/environment/humid/HumidWhiteCrystalVertical";
+import HumidMagicCircle from "../prefabs/outside/environment/humid/HumidMagicCircle";
+import HumidMushroom from "../prefabs/outside/environment/humid/HumidMushroom";
+import RockyBlackMushrooms from "../prefabs/outside/environment/rocky/RockyBlackMushrooms";
+import RockyOrangeMushrooms from "../prefabs/outside/environment/rocky/RockyOrangeMushrooms";
+import RockyOvalRock from "../prefabs/outside/environment/rocky/RockyOvalRock";
+import RockyStonePyramid from "../prefabs/outside/environment/rocky/RockyStonePyramid";
+import WaterLily from "../prefabs/outside/foliage/river/WaterLily";
+import TallGrass8 from "../prefabs/outside/foliage/tall_grass/TallGrass8";
+import TreeTrunkLeft from "../prefabs/outside/foliage/tree_trunks/TreeTrunkLeft";
+import TreeTrunkRight from "../prefabs/outside/foliage/tree_trunks/TreeTrunkRight";
+import LargeTreeWithLeaves from "../prefabs/outside/foliage/trees/large/LargeTreeWithLeaves";
+import RampEarthEmpty from "../prefabs/outside/nature/ramp/earth/RampEarthEmpty";
+import RampEarthPlatformBottom from "../prefabs/outside/nature/ramp/earth/RampEarthPlatformBottom";
+import RampEarthPlatformLeft from "../prefabs/outside/nature/ramp/earth/RampEarthPlatformLeft";
+import RampEarthPlatformRight from "../prefabs/outside/nature/ramp/earth/RampEarthPlatformRight";
+import RampEarthPlatformTop from "../prefabs/outside/nature/ramp/earth/RampEarthPlatformTop";
+import RampEarthBottomLeft from "../prefabs/outside/nature/ramp/earth/RampEarthBottomLeft";
+import RampEarthBottomRight from "../prefabs/outside/nature/ramp/earth/RampEarthBottomRight";
+import RampEarthTopLeft from "../prefabs/outside/nature/ramp/earth/RampEarthTopLeft";
+import RampEarthTopRight from "../prefabs/outside/nature/ramp/earth/RampEarthTopRight";
+import RampEarthSpikeBottom from "../prefabs/outside/nature/ramp/earth/RampEarthSpikeBottom";
+import RampEarthSpikeLeft from "../prefabs/outside/nature/ramp/earth/RampEarthSpikeLeft";
+import RampEarthSpikeRight from "../prefabs/outside/nature/ramp/earth/RampEarthSpikeRight";
+import RampEarthSpikeTop from "../prefabs/outside/nature/ramp/earth/RampEarthSpikeTop";
+import NatureGrass from "../prefabs/outside/nature/grass/NatureGrass";
+import NatureRock from "../prefabs/outside/nature/rocks/NatureRock";
+import RockPilesSnow from "../prefabs/outside/nature/rock_piles/RockPilesSnow";
+import StoneWater1 from "../prefabs/outside/nature/stone_water/StoneWater1";
 import type { ActorMap } from "./actor-map";
 
 export const environmentActorPrefabs: ActorMap = {
@@ -168,6 +273,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.BlockStoneWater4]: BlockStoneWater4,
   [ObjectNames.BlockStoneWater5]: BlockStoneWater5,
   [ObjectNames.BlockStoneWater6]: BlockStoneWater6,
+  [ObjectNames.BushDry]: BushDry,
   [ObjectNames.ChimneyLarge]: ChimneyLarge,
   [ObjectNames.ChimneyShort]: ChimneyShort,
   [ObjectNames.ChristmasTree]: ChristmasTree,
@@ -187,10 +293,27 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.CursedLandTubularPlant1]: CursedLandTubularPlant1,
   [ObjectNames.CursedLandVeins1]: CursedLandVeins1,
   [ObjectNames.DesertCactus]: DesertCactus,
+  [ObjectNames.WoodlandTree]: WoodlandTree,
+  [ObjectNames.AutumnTree]: AutumnTree,
+  [ObjectNames.BrokenTree]: BrokenTree,
+  [ObjectNames.BurnedTree]: BurnedTree,
+  [ObjectNames.FestiveFir]: FestiveFir,
+  [ObjectNames.FloweringTree]: FloweringTree,
+  [ObjectNames.OrnamentalFruitTree]: OrnamentalFruitTree,
+  [ObjectNames.MossyTree]: MossyTree,
+  [ObjectNames.TropicalPalm]: TropicalPalm,
+  [ObjectNames.SnowyTree]: SnowyTree,
+  [ObjectNames.SnowyChristmasTree]: SnowyChristmasTree,
+  [ObjectNames.BananaTree]: BananaTree,
+  [ObjectNames.CoconutTree]: CoconutTree,
+  [ObjectNames.LemonTree]: LemonTree,
+  [ObjectNames.PlumTree]: PlumTree,
+  [ObjectNames.RedAppleTree]: RedAppleTree,
   [ObjectNames.DesertPalm]: DesertPalm,
   [ObjectNames.DesertSandstone]: DesertSandstone,
   [ObjectNames.DoorsLeft]: DoorsLeft,
   [ObjectNames.DoorsRight]: DoorsRight,
+  [ObjectNames.FallenTree]: FallenTree,
   [ObjectNames.FenceBottom]: FenceBottom,
   [ObjectNames.FenceBottomLeft]: FenceBottomLeft,
   [ObjectNames.FenceBottomRight]: FenceBottomRight,
@@ -251,6 +374,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.HollowLeft]: HollowLeft,
   [ObjectNames.HollowRight]: HollowRight,
   [ObjectNames.HumidWhiteCrystal]: HumidWhiteCrystal,
+  [ObjectNames.LeaflessTree]: LeaflessTree,
   [ObjectNames.LeavesLarge]: LeavesLarge,
   [ObjectNames.LeavesSmall]: LeavesSmall,
   [ObjectNames.RampStoneBottomLeft]: RampStoneBottomLeft,
@@ -274,6 +398,7 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.TallGrass5]: TallGrass5,
   [ObjectNames.TallGrass6]: TallGrass6,
   [ObjectNames.TallGrass7]: TallGrass7,
+  [ObjectNames.Tree8]: Tree8,
   [ObjectNames.TreeTrunk]: TreeTrunk,
   [ObjectNames.UndeadLandBones1]: UndeadLandBones1,
   [ObjectNames.UndeadLandBrokenTree1]: UndeadLandBrokenTree1,
@@ -285,5 +410,90 @@ export const environmentActorPrefabs: ActorMap = {
   [ObjectNames.UndeadLandRock1]: UndeadLandRock1,
   [ObjectNames.UndeadLandRuin1]: UndeadLandRuin1,
   [ObjectNames.UndeadLandThornPlant1]: UndeadLandThornPlant1,
-  [ObjectNames.UndeadLandTree1]: UndeadLandTree1
+  [ObjectNames.UndeadLandTree1]: UndeadLandTree1,
+  [ObjectNames.FenceLeftCorner]: FenceLeftCorner,
+  [ObjectNames.FenceRightCorner]: FenceRightCorner,
+  [ObjectNames.BridgeStone]: BridgeStone,
+  [ObjectNames.BushDownwardsLarge]: BushDownwardsLarge,
+  [ObjectNames.BushDownwardsSmall]: BushDownwardsSmall,
+  [ObjectNames.BushUpwardsLarge]: BushUpwardsLarge,
+  [ObjectNames.BushUpwardsSmall]: BushUpwardsSmall,
+  [ObjectNames.GoblinHut]: GoblinHut,
+  [ObjectNames.GoblinHut1]: GoblinHut1,
+  [ObjectNames.GoblinMeatCooking]: GoblinMeatCooking,
+  [ObjectNames.GoblinPot]: GoblinPot,
+  [ObjectNames.GoblinRocksPile]: GoblinRocksPile,
+  [ObjectNames.GoblinStairs]: GoblinStairs,
+  [ObjectNames.GoblinTent]: GoblinTent,
+  [ObjectNames.GoblinTree]: GoblinTree,
+  [ObjectNames.GoblinTreeTrunk]: GoblinTreeTrunk,
+  [ObjectNames.GoblinWoodenHangboard]: GoblinWoodenHangboard,
+  [ObjectNames.HumidBonefire]: HumidBonefire,
+  [ObjectNames.HumidCentipede]: HumidCentipede,
+  [ObjectNames.HumidCocoonWeb]: HumidCocoonWeb,
+  [ObjectNames.HumidDemonScull]: HumidDemonScull,
+  [ObjectNames.HumidDinosaurSkeletonFull]: HumidDinosaurSkeletonFull,
+  [ObjectNames.HumidDinosaurSkeletonHead]: HumidDinosaurSkeletonHead,
+  [ObjectNames.HumidDinosaurSkeletonPart1]: HumidDinosaurSkeletonPart1,
+  [ObjectNames.HumidDinosaurSkeletonPart2]: HumidDinosaurSkeletonPart2,
+  [ObjectNames.HumidHumanSkeleton]: HumidHumanSkeleton,
+  [ObjectNames.RockyDragonBonesBody]: RockyDragonBonesBody,
+  [ObjectNames.RockyDragonBonesFull]: RockyDragonBonesFull,
+  [ObjectNames.RockyDragonBonesTail]: RockyDragonBonesTail,
+  [ObjectNames.RockyDragonBonesWing1]: RockyDragonBonesWing1,
+  [ObjectNames.RockyDragonBonesWing2]: RockyDragonBonesWing2,
+  [ObjectNames.RockyLianaBridges]: RockyLianaBridges,
+  [ObjectNames.RockyLianaBridges1]: RockyLianaBridges1,
+  [ObjectNames.RockyLianaBridges2]: RockyLianaBridges2,
+  [ObjectNames.RockyLianaBridges3]: RockyLianaBridges3,
+  [ObjectNames.RockyLianaBridges4]: RockyLianaBridges4,
+  [ObjectNames.RockyLianaBridges5]: RockyLianaBridges5,
+  [ObjectNames.RockyLianaBridges7]: RockyLianaBridges7,
+  [ObjectNames.RockyOvalLeafTree3]: RockyOvalLeafTree3,
+  [ObjectNames.RockyYurt2]: RockyYurt2,
+  [ObjectNames.ShipwreckShipwreck]: ShipwreckShipwreck,
+  [ObjectNames.UndeadLandDeadTreeAnim1]: UndeadLandDeadTreeAnim1,
+  [ObjectNames.UndeadLandDeadTreeAnim2]: UndeadLandDeadTreeAnim2,
+  [ObjectNames.UndeadLandDeadTreeAnim3]: UndeadLandDeadTreeAnim3,
+  [ObjectNames.UndeadLandPileSculls1]: UndeadLandPileSculls1,
+  [ObjectNames.GoblinJewel]: GoblinJewel,
+  [ObjectNames.GoblinMushroom]: GoblinMushroom,
+  [ObjectNames.GoblinPlanks]: GoblinPlanks,
+  [ObjectNames.GoblinSkull]: GoblinSkull,
+  [ObjectNames.GoblinSpikes]: GoblinSpikes,
+  [ObjectNames.GoblinThorns]: GoblinThorns,
+  [ObjectNames.HumidBeigeRock]: HumidBeigeRock,
+  [ObjectNames.HumidBlueGreenCrystal]: HumidBlueGreenCrystal,
+  [ObjectNames.HumidCavemanStatue]: HumidCavemanStatue,
+  [ObjectNames.HumidDarkTotem]: HumidDarkTotem,
+  [ObjectNames.HumidCrystalBlueGreenVertical]: HumidCrystalBlueGreenVertical,
+  [ObjectNames.HumidWhiteCrystalVertical]: HumidWhiteCrystalVertical,
+  [ObjectNames.HumidMagicCircle]: HumidMagicCircle,
+  [ObjectNames.HumidMushroom]: HumidMushroom,
+  [ObjectNames.RockyBlackMushrooms]: RockyBlackMushrooms,
+  [ObjectNames.RockyOrangeMushrooms]: RockyOrangeMushrooms,
+  [ObjectNames.RockyOvalRock]: RockyOvalRock,
+  [ObjectNames.RockyStonePyramid]: RockyStonePyramid,
+  [ObjectNames.WaterLily]: WaterLily,
+  [ObjectNames.TallGrass8]: TallGrass8,
+  [ObjectNames.TreeTrunkLeft]: TreeTrunkLeft,
+  [ObjectNames.TreeTrunkRight]: TreeTrunkRight,
+  [ObjectNames.LargeTreeWithLeaves]: LargeTreeWithLeaves,
+  [ObjectNames.RampEarthEmpty]: RampEarthEmpty,
+  [ObjectNames.RampEarthPlatformBottom]: RampEarthPlatformBottom,
+  [ObjectNames.RampEarthPlatformLeft]: RampEarthPlatformLeft,
+  [ObjectNames.RampEarthPlatformRight]: RampEarthPlatformRight,
+  [ObjectNames.RampEarthPlatformTop]: RampEarthPlatformTop,
+  [ObjectNames.RampEarthBottomLeft]: RampEarthBottomLeft,
+  [ObjectNames.RampEarthBottomRight]: RampEarthBottomRight,
+  [ObjectNames.RampEarthTopLeft]: RampEarthTopLeft,
+  [ObjectNames.RampEarthTopRight]: RampEarthTopRight,
+  [ObjectNames.RampEarthSpikeBottom]: RampEarthSpikeBottom,
+  [ObjectNames.RampEarthSpikeLeft]: RampEarthSpikeLeft,
+  [ObjectNames.RampEarthSpikeRight]: RampEarthSpikeRight,
+  [ObjectNames.RampEarthSpikeTop]: RampEarthSpikeTop,
+  [ObjectNames.NatureGrass]: NatureGrass,
+  [ObjectNames.NatureRock]: NatureRock,
+  [ObjectNames.RockPilesSnow]: RockPilesSnow,
+  [ObjectNames.StoneWater1]: StoneWater1
 };

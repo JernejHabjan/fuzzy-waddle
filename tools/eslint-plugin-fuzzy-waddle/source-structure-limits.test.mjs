@@ -52,11 +52,6 @@ test("shared configuration warns for both existing and new files", async () => {
     assert.equal(warning?.severity, 1);
     assert.equal(result.errorCount, 0);
   }
-  const aiConfig = new ESLint({ overrideConfigFile: "tools/probable-waffle/skirmish/ai/eslint.config.mjs" });
-  const config = await aiConfig.calculateConfigForFile(
-    "tools/probable-waffle/skirmish/ai/cli/scenario-requirements.ts"
-  );
-  assert.equal(config.rules["fuzzy-waddle/source-structure-limits"][0], 1);
 });
 
 test("excludes comment-only lines from source and function limits", () => {

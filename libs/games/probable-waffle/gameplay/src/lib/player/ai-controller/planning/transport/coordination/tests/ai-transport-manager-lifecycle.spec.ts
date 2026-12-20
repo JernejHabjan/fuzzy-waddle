@@ -1,7 +1,12 @@
-import { FactionType, ObjectNames, ProbableWaffleAiDifficulty } from "@fuzzy-waddle/probable-waffle-protocol";
+import { FactionType, ObjectNames, ProbableWaffleAiDifficulty, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { createAiBrainState } from "../../../../brain/state/create-ai-brain-state";
+import { aiTransportReleasedClaimIds } from "../../../../brain/arbitration/ai-transport-released-claims";
+import { proposeAiOpening } from "../../../production/opening/ai-opening-proposal";
+import { proposeAiGeneralGathering } from "../../../economy/gathering/ai-general-gathering-proposal";
+import { aiDeadline } from "../../../../contracts/ai-core-types";
+import type { AiBrainState } from "../../../../contracts/state/ai-state-contracts";
 import { createAiProfileConfig } from "../../../../profiles/ai-profile-defaults";
-import { AiTransportManager, createAiTransportPlan } from "../ai-transport-manager";
+import { AI_TRANSPORT_BOARDING_TIMEOUT_TICKS, AiTransportManager, createAiTransportPlan } from "../ai-transport-manager";
 import {
   actor,
   built,
@@ -70,6 +75,28 @@ describe("AiTransportManager CommonBoat lifecycle", () => {
       expect.objectContaining({ kind: "board", transportId: "boat-1" })
     );
 
+    // Sample the original boarding deadline without advancing or replacing its episode.
+    const boardingDeadline = state.transport[0]?.lifecycle?.phaseDeadline.dueTick;
+    if (boardingDeadline === undefined) throw new Error("boarding_deadline_missing");
+    expect(boardingDeadline).toBe(23 + AI_TRANSPORT_BOARDING_TIMEOUT_TICKS);
+    const beforeDeadline = manager.propose(observation(atPickup, boardingDeadline - 1), state);
+    expect(beforeDeadline.statePatch?.transport?.[0]?.phase).toBe("boarding");
+    const atDeadline = manager.propose(observation(atPickup, boardingDeadline), state);
+    expect(atDeadline.statePatch?.transport?.[0]).toEqual(expect.objectContaining({ phase: "reserving" }));
+    expect(atDeadline.statePatch?.transport?.[0]?.lifecycle).toEqual(
+      expect.objectContaining({ recoveryAttempt: 1, assignedTransportIds: [], seatAssignments: [] })
+    );
+
+    const reducedCapacity = atPickup.map((entry) => entry.actorId === "boat-1" ? {
+      ...boat,
+      containerState: { ...boat.containerState, value: { ...boat.containerState.value, capacity: 1 } }
+    } : entry);
+    const capacityLoss = manager.propose(observation(reducedCapacity, 24), state);
+    expect(capacityLoss.statePatch?.transport?.[0]).toMatchObject({
+      phase: "recovering", lifecycle: { terminalReason: "carrier_capacity_or_ownership_changed" }
+    });
+    expect(capacityLoss.intents).toHaveLength(0);
+
     const loaded = atPickup.map((entry) =>
       entry.actorId === "boat-1"
         ? {
@@ -103,6 +130,17 @@ describe("AiTransportManager CommonBoat lifecycle", () => {
     expect(manager.propose(observation(landed, 28), state).intents).toContainEqual(
       expect.objectContaining({ kind: "unload", transportId: "boat-1" })
     );
+    const lease = (id: string): AiBrainState["reservations"][number] => ({
+      claimId: `claim:transport:${id}`, ownerPlanId: "plan:transport:island-1", subjectKey: `actor:${id}`,
+      state: { kind: "provisional", expiresAt: aiDeadline(200) }, prerequisites: [], createdTick: 20
+    });
+    const reservations: AiBrainState["reservations"] = [
+      lease("worker-1"), lease("guard-1"), lease("boat-1"),
+      { ...lease("worker-1"), claimId: "claim:paid", state: { kind: "applied_spending", appliedTick: 20 } },
+      { ...lease("boat-1"), claimId: "claim:pending", state: { kind: "dispatched", commandId: "command:pending" } },
+      { ...lease("worker-1"), claimId: "claim:foreign", ownerPlanId: "plan:foreign" }
+    ];
+    expect([...aiTransportReleasedClaimIds({ ...state, reservations })]).toEqual([]);
 
     const unloaded = landed.map((entry) =>
       entry.actorId === "boat-1"
@@ -125,8 +163,60 @@ describe("AiTransportManager CommonBoat lifecycle", () => {
       state = { ...state, transport: result.statePatch!.transport! };
     }
     expect(state.transport[0]).toEqual(
-      expect.objectContaining({ phase: "completed", passengerIds: [], transportIds: [] })
+      expect.objectContaining({ phase: "completed", passengerIds: [], transportIds: [], lifecycle: expect.objectContaining({
+        assignedTransportIds: [], seatAssignments: [], assignedCapacity: 0
+      }) })
     );
+    expect([...aiTransportReleasedClaimIds({ ...state, reservations })].sort()).toEqual([
+      "claim:transport:boat-1", "claim:transport:guard-1", "claim:transport:worker-1"
+    ]);
+
+    // A later economy decision can use the original landed passenger once the brain releases its lease.
+    const landedWorker = unloaded.find((entry) => entry.actorId === "worker-1");
+    if (!landedWorker) throw new Error("landed_worker_missing");
+    const worker = { ...landedWorker, activeOrder: { status: "known" as const, value: null, observedTick: 32 } };
+    const source = {
+      ...actor("island-tree", ObjectNames.Tree1, toNodeId, 4), owner: null,
+      relation: "neutral" as const, visibility: "visible" as const,
+      resourceState: { status: "known" as const, observedTick: 32, value: {
+        resourceType: ResourceType.Wood,
+        available: { status: "known" as const, value: 100, observedTick: 32 },
+        carried: { status: "unknown" as const, reason: "not_observed" as const },
+        growthReadyTick: { status: "unknown" as const, reason: "not_supported" as const },
+        serviceCapacity: { status: "known" as const, value: 1, observedTick: 32 }
+      } }
+    };
+    const gatherCatalog = { ...catalog, entries: [...catalog.entries, {
+      ...catalog.entries[0]!, capabilityId: "landed-worker", sourceObjectName: ObjectNames.TivaraWorker,
+      movementDomains: ["ground" as const], cargoCapacity: null, gathers: [ResourceType.Wood]
+    }] };
+    const economyWorld = observation([worker, source], 32);
+    const onlyTransportLeases = reservations.filter((claim) => claim.claimId.startsWith("claim:transport:"));
+    const beforeRelease = { ...state, reservations: onlyTransportLeases };
+    const releasedIds = aiTransportReleasedClaimIds(beforeRelease);
+    const afterRelease = { ...beforeRelease, reservations: onlyTransportLeases.filter((claim) => !releasedIds.has(claim.claimId)) };
+    const gather = (candidate: AiBrainState) => {
+      const opening = proposeAiOpening(economyWorld, candidate, gatherCatalog);
+      return proposeAiGeneralGathering(economyWorld, candidate, gatherCatalog, [worker], [], opening.reservedActorIds, 0);
+    };
+    expect(gather(beforeRelease)).toBeNull();
+    expect(gather(afterRelease)).toMatchObject({ kind: "assign_gatherers", actorIds: ["worker-1"], sourceActorId: "island-tree" });
+    expect(gather({ ...afterRelease, reservations: [reservations.find((claim) => claim.claimId === "claim:foreign")!] })).toBeNull();
+
+    const next = createAiTransportPlan({
+      planId: "transport:next", routeRequest, route, tick: 32, missionKind: "army_transfer", estimatedTravelTicks: 40,
+      passengers: [{ actorId: "guard-2", role: "combat", indispensable: true, handoff: "squad" }]
+    });
+    let nextState = { ...state, transport: [...state.transport, next] };
+    const nextActors = [...unloaded, actor("guard-2", ObjectNames.TivaraMacemanMale, fromNodeId, 0)];
+    for (const tick of [32, 33]) {
+      const proposal = manager.propose(observation(nextActors, tick), nextState);
+      nextState = { ...nextState, transport: proposal.statePatch!.transport! };
+    }
+    const nextPlan = nextState.transport.find((entry) => entry.planId === "transport:next");
+    expect(nextPlan).toMatchObject({ phase: "gather", transportIds: ["boat-1"], lifecycle: {
+      assignedTransportIds: ["boat-1"], seatAssignments: [{ transportId: "boat-1", passengerIds: ["guard-2"] }]
+    } });
   });
 
   it("bounds a lost indispensable passenger instead of producing endless boats", () => {

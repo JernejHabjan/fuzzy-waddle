@@ -4,6 +4,8 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { coreConstructionSiteDefinition } from "../../shared/core-construction-site.definition";
 import type { PrefabDefinition } from "../../../definitions/prefab-definition";
 import { ActorPhysicalType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/components/actor-physical-type";
+import { SoundType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/actor-audio/sound-type";
+import { buildingSelectForgeSounds } from "../../../../sfx/actor-buildings-sfx";
 
 export const frostForgeDefinition = {
   components: {
@@ -36,7 +38,8 @@ export const frostForgeDefinition = {
         "Main base of operations",
         "Trains workers for economy",
         "Collects and stores resources",
-        "Provides housing for units"
+        "Provides housing for units",
+        "Spreads Skaduwee snow territory outward"
       ],
       portraitAnimation: {
         idle: ANIM_BUILDING_ICON_ANIMS_SKADUWEE_FROST_FORGE,
@@ -63,6 +66,7 @@ export const frostForgeDefinition = {
       costType: PaymentType.PayImmediately
     },
     selectable: {},
+    audio: { sounds: { [SoundType.Select]: buildingSelectForgeSounds } },
     container: {
       capacity: 2
     },
@@ -80,6 +84,13 @@ export const frostForgeDefinition = {
     collider: { enabled: true },
     constructable: {
       ...coreConstructionSiteDefinition
+    },
+    territoryEmitter: {
+      biome: "snow",
+      radius: 10,
+      spreadRateTilesPerSecond: 2.1,
+      recedeRateTilesPerSecond: 2.4,
+      constructionSeedRadius: 2.0
     }
   },
   meta: {

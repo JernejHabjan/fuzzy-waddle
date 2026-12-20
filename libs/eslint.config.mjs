@@ -22,7 +22,9 @@ export default [
       "@typescript-eslint/triple-slash-reference": "off",
       // Newly surfaced by the flat preset; the workspace had not configured this rule before migration.
       "prefer-const": "off",
-      "no-case-declarations": "off"
+      "no-case-declarations": "off",
+      // Newly added to @eslint/js recommended in ESLint v10; turned off rather than editing source.
+      "no-useless-assignment": "off"
     }
   },
   ...angular.configs.templateRecommended.map((config) => ({

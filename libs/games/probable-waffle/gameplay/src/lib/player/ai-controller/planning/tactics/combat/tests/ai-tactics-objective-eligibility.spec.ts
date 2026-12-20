@@ -83,3 +83,42 @@ describe("tactical objective eligibility", () => {
     expect(result.statePatch?.squadUpdates?.[0]?.tactics?.targetActorId).toBe(ground.actorId);
   });
 });
+
+it("keeps an active attack on a visible objective when its centre route becomes blocked", () => {
+  const target = {
+    ...combatActor("core", "enemy", 10, "ground", 1000, { damage: 0, mainBuilding: true }),
+    accessNodeId: { status: "known" as const, value: "access:target" as const, observedTick: 100 }
+  };
+  const actor = {
+    ...combatActor("guard", "self", 0, "ground", 1000, { damage: 100 }),
+    accessNodeId: { status: "known" as const, value: "access:home" as const, observedTick: 100 },
+    activeOrder: {
+      status: "known" as const,
+      observedTick: 100,
+      value: { orderType: "Attack" as const, targetActorId: target.actorId, targetPosition: { x: 10, y: 0, z: 0 } }
+    }
+  };
+  const world = {
+    ...observation([actor, target]),
+    accessProducts: [
+      {
+        queryId: "route:core",
+        revision: 1,
+        status: "blocked" as const,
+        fromNodeId: actor.accessNodeId.value,
+        toNodeId: target.accessNodeId.value,
+        domains: ["ground" as const],
+        updatedTick: 100
+      }
+    ]
+  };
+  const attack = {
+    ...squad("squad:attack:primary", "attack", [actor.actorId]),
+    objectiveId: target.actorId,
+    state: "engage" as const
+  };
+  const proposal = manager.propose(world, fixtureState([attack]));
+  expect(
+    proposal.intents.filter((intent) => intent.kind === "move" && intent.actorIds.includes(actor.actorId))
+  ).toEqual([]);
+});

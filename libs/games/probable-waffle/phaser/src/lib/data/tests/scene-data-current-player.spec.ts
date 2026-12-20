@@ -10,8 +10,32 @@ import {
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
+import { ProbableWaffleGameInstanceType, ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
 
 describe("getCurrentPlayerNumber", () => {
+  it("does not treat a guest spectator as an AI player", () => {
+    const scene = Object.create(ProbableWaffleScene.prototype);
+    Object.defineProperty(scene, "baseGameData", {
+      value: {
+        user: { userId: null, playerNumber: 1 },
+        gameInstance: {
+          gameInstanceMetadata: { data: { type: ProbableWaffleGameInstanceType.Skirmish } },
+          isSpectator: () => false,
+          players: [
+            {
+              playerNumber: 1,
+              playerController: {
+                data: { userId: null, playerDefinition: { playerType: ProbableWafflePlayerType.AI } }
+              }
+            }
+          ]
+        }
+      }
+    });
+    expect(scene.playerOrNull).toBeNull();
+    expect(scene.isPlayer).toBe(false);
+  });
+
   it("returns undefined for a spectator instead of requiring a local player", () => {
     const scene = Object.create(BaseScene.prototype);
     Object.defineProperty(scene, "isSpectator", { value: true });

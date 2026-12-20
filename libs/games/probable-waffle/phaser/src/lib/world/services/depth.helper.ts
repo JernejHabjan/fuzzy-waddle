@@ -1,7 +1,9 @@
 import Phaser from "phaser";
-import { getGameObjectLogicalTransform, getGameObjectRenderedTransform } from "../../data/game-object-helper";
+import { getGameObjectLogicalTransform } from "../../data/game-object-helper";
 import { getActorComponent } from "../../data/actor-component";
 import { FlyingComponent } from "../../entity/components/movement/flying-component";
+import { isActorArmedGroundTrap } from "../../entity/components/building/trap-visibility.helper";
+import { isManagedDepthOverlay, syncActorDepthOverlays } from "./actor-depth-overlay";
 
 export class DepthHelper {
   constructor(private readonly scene: Phaser.Scene) {
@@ -16,6 +18,7 @@ export class DepthHelper {
   };
 
   static setActorDepth(actor: Phaser.GameObjects.GameObject) {
+    if (isManagedDepthOverlay(actor)) return;
     const actorWithDepth = actor as any as Phaser.GameObjects.Components.Depth;
     const transform = getGameObjectLogicalTransform(actor);
     if (!transform || !actorWithDepth.setDepth) return;
@@ -29,6 +32,11 @@ export class DepthHelper {
     if (flyingComponent && flyingComponent.flightDefinition?.height) {
       newDepth += flyingComponent.flightDefinition.height; // todo - maybe this should be added to Z instead?
     }
+    // Armed ground traps sit flush with the terrain and must render beneath units walking across them.
+    if (isActorArmedGroundTrap(actor)) {
+      newDepth -= 16;
+    }
     actorWithDepth.setDepth(newDepth);
+    syncActorDepthOverlays(actor, newDepth);
   }
 }

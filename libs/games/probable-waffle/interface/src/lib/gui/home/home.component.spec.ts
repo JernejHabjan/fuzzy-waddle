@@ -7,6 +7,7 @@ import { ModalComponent } from "@fuzzy-waddle/platform-game-host/angular/compone
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { Component } from "@angular/core";
 import { HomeBackgroundEffectComponent } from "./home-background-effect/home-background-effect.component";
+import { AtlasService } from "../../services/atlas/atlas.service";
 
 @Component({
   selector: "probable-waffle-home-background-effect",
@@ -22,7 +23,17 @@ describe("HomeComponent", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
-      providers: [provideRouter([]), NgbModal]
+      providers: [
+        provideRouter([]),
+        NgbModal,
+        {
+          provide: AtlasService,
+          useValue: {
+            atlasImage: new Image(),
+            getSpriteFrame: jest.fn().mockResolvedValue(null)
+          }
+        }
+      ]
     })
       .overrideComponent(HomeComponent, {
         remove: {

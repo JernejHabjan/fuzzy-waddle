@@ -1,0 +1,73 @@
+{
+    "id": "b7f4c920-6e31-4a85-8b12-300000000001",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 128,
+        "borderHeight": 176
+    },
+    "displayList": [
+        {
+            "type": "Container",
+            "id": "b7f4c920-6e31-4a85-8b12-300000000002",
+            "label": "container_1",
+            "x": 64,
+            "y": 144,
+            "list": [
+                {
+                    "type": "Image",
+                    "id": "b7f4c920-6e31-4a85-8b12-300000000003",
+                    "label": "foundation",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 64 96 16 128 32 128 136 32 176 0 156",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/tivara/watchtower/foundation/foundation_1.png"
+                    },
+                    "originY": 0.8364343678972962,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "b7f4c920-6e31-4a85-8b12-300000000004",
+                    "label": "cursor",
+                    "scope": "CLASS",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png"
+                    },
+                    "originY": 0.818,
+                    "visible": false
+                },
+                {
+                    "type": "Image",
+                    "id": "b7f4c920-6e31-4a85-8b12-300000000005",
+                    "label": "gateImage",
+                    "scope": "CLASS",
+                    "hitArea.shape": "POLYGON",
+                    "hitArea.points": "0 64 96 16 128 32 128 136 32 176 0 156",
+                    "texture": {
+                        "key": "factions",
+                        "frame": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png"
+                    },
+                    "originY": 0.818
+                }
+            ]
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

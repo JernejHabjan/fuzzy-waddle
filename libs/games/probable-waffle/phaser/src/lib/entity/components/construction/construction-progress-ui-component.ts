@@ -3,10 +3,11 @@ import { GameObjects } from "phaser";
 import { ConstructionSiteComponent } from "./construction-site-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { Subscription } from "rxjs";
-import { getGameObjectBounds, getGameObjectDepth, onObjectReady } from "../../../data/game-object-helper";
+import { getGameObjectDepth, getGameObjectVisualBounds, onObjectReady } from "../../../data/game-object-helper";
 import { OwnerComponent } from "../owner-component";
 import { HealthComponent } from "../combat/components/health-component";
 import { throttle } from "../../../library/throttle";
+import { getFlatViewAdapter } from "../../../world/services/flat-view/flat-view-owner";
 
 export class ConstructionProgressUiComponent {
   static ZIndex = 1;
@@ -17,6 +18,7 @@ export class ConstructionProgressUiComponent {
   static barBorder = 2;
 
   private changedSubscription?: Subscription;
+  private flatViewSubscription?: Subscription;
 
   constructor(private readonly gameObject: Phaser.GameObjects.GameObject) {
     this.bar = this.gameObject.scene.add.graphics();
@@ -37,9 +39,12 @@ export class ConstructionProgressUiComponent {
         }
       }
     );
+    this.flatViewSubscription = getFlatViewAdapter(this.gameObject.scene)?.isFlattened$.subscribe(() => {
+      if (this.bar.active) this.draw();
+    });
 
     // Calculate the bar width based on the parent object's bounds
-    const bounds = getGameObjectBounds(this.gameObject);
+    const bounds = getGameObjectVisualBounds(this.gameObject);
     if (bounds) {
       this.barWidth = Math.max(Math.round(bounds.width / 3), 25);
     }
@@ -67,7 +72,7 @@ export class ConstructionProgressUiComponent {
    * Ensure that barWidth is set from the parent object's width.
    */
   getBounds(): Phaser.Geom.Rectangle {
-    const bounds = getGameObjectBounds(this.gameObject);
+    const bounds = getGameObjectVisualBounds(this.gameObject);
     if (!bounds) return new Phaser.Geom.Rectangle(0, 0, this.barWidth, this.barHeight);
 
     // Ensure the bar width is calculated from the parent object's width
@@ -86,6 +91,7 @@ export class ConstructionProgressUiComponent {
   destroy() {
     this.bar.destroy();
     this.changedSubscription?.unsubscribe();
+    this.flatViewSubscription?.unsubscribe();
     this.gameObject.off(OwnerComponent.OwnerColorAppliedEvent, this.draw, this);
     this.gameObject.off(Phaser.GameObjects.Events.DESTROY, this.destroy, this);
     this.gameObject.off(HealthComponent.KilledEvent, this.destroy, this);

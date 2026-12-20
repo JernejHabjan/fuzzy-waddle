@@ -4,6 +4,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { DepthHelper } from "../../../world/services/depth.helper";
 import { ANIM_BIRD_FLY, ANIM_BIRD_FLY_OFF, ANIM_BIRD_IDLE, ANIM_BIRD_IDLE_FLAP } from "./anims-bird";
 /* END-USER-IMPORTS */
@@ -26,6 +27,7 @@ export default class TreeBird extends Phaser.GameObjects.Sprite {
   public override z: number = 0;
 
   /* START-USER-CODE */
+  override name = ObjectNames.TreeBird;
   private idle = true;
   private timer?: Phaser.Time.TimerEvent;
   private moveTween?: Phaser.Tweens.Tween;

@@ -13,6 +13,7 @@ import { getGameObjectBounds } from "../../../data/game-object-helper";
 import { IconHelper } from "../labels/IconHelper";
 import type { ActorActionSetup } from "./actor-action-setup";
 import type { TooltipInfo } from "../labels/tooltip-info";
+import type { SpellActionAvailability } from "./spell-action-availability";
 import type HudProbableWaffle from "../../../world/scenes/hud-scenes/HudProbableWaffle";
 /* END-USER-IMPORTS */
 
@@ -100,6 +101,14 @@ export default class ActorAction extends Phaser.GameObjects.Container {
   // Autocast indicator
   private autocastIndicator?: Phaser.GameObjects.Image;
 
+  /** Overlay owned by this prefab while a research-gated spell is unavailable. */
+  private lockIndicator?: Phaser.GameObjects.Image;
+  private availability: SpellActionAvailability = "ready";
+
+  /**
+   * Applies the current action state without recreating this HUD control, so
+   * research and cooldown updates can preserve the prefab's input lifecycle.
+   */
   setup(setup: ActorActionSetup) {
     if (setup.icon) {
       this.setIcon(setup.icon.key, setup.icon.frame, setup.icon.origin);
@@ -110,6 +119,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.action = setup.action;
     this.onRightClickAction = setup.onRightClick;
     this.setShortcutLabel(setup.shortcut);
+    this.setAvailability(setup.availability ?? "ready");
     this.setCooldownProgress(setup.cooldownProgress, setup.cooldownRemaining);
     this.setAutocastIndicator(setup.autocastEnabled ?? false);
   }
@@ -168,7 +178,37 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.shortcutText?.setAlpha(this.disabled ? 0.5 : 1);
   }
 
+  /**
+   * Keeps unavailable research discoverable without conflating it with a cast
+   * cooldown. The icon overlay is code-owned so the paired editor scene
+   * remains structurally unchanged.
+   */
+  private setAvailability(availability: SpellActionAvailability) {
+    this.availability = availability;
+
+    if (availability !== "locked") {
+      this.lockIndicator?.setVisible(false);
+      return;
+    }
+
+    if (!this.lockIndicator) {
+      this.lockIndicator = this.scene.add.image(0, 1, "gui", "action_icons/lock.png");
+      this.lockIndicator.setOrigin(0.5);
+      this.lockIndicator.setDisplaySize(16, 16);
+      this.lockIndicator.setDepth(10);
+      this.add(this.lockIndicator);
+    }
+
+    this.lockIndicator.setVisible(true);
+  }
+
   private setCooldownProgress(progress?: number, remainingMs?: number) {
+    if (this.availability === "locked") {
+      this.cooldownMask?.setVisible(false);
+      this.cooldownText?.setVisible(false);
+      return;
+    }
+
     if (progress === undefined || progress >= 100) {
       // No cooldown, hide overlay
       this.cooldownMask?.setVisible(false);
@@ -223,9 +263,9 @@ export default class ActorAction extends Phaser.GameObjects.Container {
 
     // Ensure autocast indicator exists
     if (!this.autocastIndicator) {
-      this.autocastIndicator = this.scene.add.image(10, -8, "gui", "cryos_mini_gui/icons/recycle.png");
+      this.autocastIndicator = this.scene.add.image(10, -7, "gui", "action_icons/autocast.png");
       this.autocastIndicator.setOrigin(0.5, 0.5);
-      this.autocastIndicator.setScale(0.4);
+      this.autocastIndicator.setDisplaySize(12, 12);
       this.autocastIndicator.setDepth(10);
       this.autocastIndicator.setTint(0xffaa00); // Golden/orange tint
       this.add(this.autocastIndicator);
@@ -292,7 +332,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
 
   private onPointerDown = (pointer: Phaser.Input.Pointer) => {
     // Right-click (button 2) triggers the right-click action
-    if (!this.isSpectator() && pointer.rightButtonDown() && this.onRightClickAction) {
+    if (this.availability !== "locked" && !this.isSpectator() && pointer.rightButtonDown() && this.onRightClickAction) {
       this.onRightClickAction();
       // Prevent default action
       pointer.event?.preventDefault();

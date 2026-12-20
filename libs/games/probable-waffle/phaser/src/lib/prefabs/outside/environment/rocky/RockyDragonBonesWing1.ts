@@ -5,6 +5,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
 export default class RockyDragonBonesWing1 extends Phaser.GameObjects.Image {
@@ -21,6 +22,7 @@ export default class RockyDragonBonesWing1 extends Phaser.GameObjects.Image {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.RockyDragonBonesWing1;
 
   // Write your code here.
 

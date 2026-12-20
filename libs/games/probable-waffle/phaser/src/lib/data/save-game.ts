@@ -15,6 +15,7 @@ import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { RandomService } from "../world/services/random.service";
 import { CommandBusService } from "../world/services/multiplayer/command-bus.service";
 import { SummonExpiryService } from "../entity/systems/summon-expiry.service";
+import { DayNightCycleService } from "../world/services/day-night/day-night-cycle.service";
 
 export class SaveGame {
   private saveGameSubscription: Subscription;
@@ -44,7 +45,7 @@ export class SaveGame {
    */
   private async onSaveGame(request: Pick<SaveGamePayload, "kind" | "checkpointId"> = { kind: "manual" }) {
     const kind = request.kind ?? "manual";
-    if (this.disposed || this.saveInProgress) return;
+    if (this.disposed || this.saveInProgress || this.scene.isSpectator) return;
     if (kind === "autosave" && !request.checkpointId && !this.canAutosave()) return;
     const tickService = getSceneService(this.scene, SimulationTickService);
     const eligibility = evaluateCampaignSaveEligibility({
@@ -82,6 +83,10 @@ export class SaveGame {
       this.saveCommandAuthority();
       const gameState = this.scene.baseGameData.gameInstance.gameState;
       if (gameState && tickService) gameState.data.simulationTick = tickService.currentTick;
+      const dayNightCycleService = getSceneService(this.scene, DayNightCycleService);
+      if (gameState && dayNightCycleService) {
+        gameState.data.dayNightElapsedMs = dayNightCycleService.getElapsedMs();
+      }
 
       // Thumbnail capture and the save-name dialog may span many ticks. Never combine old actors with later live banks/AI.
       const gameInstanceData = structuredClone(this.scene.baseGameData.gameInstance.data);

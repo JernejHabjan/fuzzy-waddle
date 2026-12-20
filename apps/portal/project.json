@@ -12,12 +12,13 @@
         "portalProduction",
         "^portalProduction",
         "buildPackageManager",
+        "spriteAtlasSources",
         {
           "json": "{workspaceRoot}/package.json",
           "fields": ["version", "browserslist", "type", "imports", "sideEffects"]
         }
       ],
-      "dependsOn": ["assets-check", "trump-defense-lines"],
+      "dependsOn": ["sprite-atlases:generate", "assets-check", "trump-defense-lines"],
       "outputs": ["{workspaceRoot}/dist/apps/portal"],
       "defaultConfiguration": "production",
       "options": {
@@ -126,9 +127,7 @@
               "glob": "**/*",
               "input": "libs/platform/game-host/src/assets",
               "output": "assets",
-              "ignore": [
-                "favicon.ico"
-              ]
+              "ignore": ["favicon.ico"]
             },
             {
               "glob": "**/*",
@@ -154,11 +153,6 @@
               "glob": "**/*",
               "input": "libs/games/trump-defense/interface/src/assets",
               "output": "assets"
-            },
-            {
-              "glob": "*.json",
-              "input": "tmp/ai-scenario-browser",
-              "output": "dev/ai-scenarios"
             }
           ]
         }
@@ -166,7 +160,7 @@
     },
     "serve": {
       "executor": "@angular/build:dev-server",
-      "dependsOn": ["assets-check", "prepare-ai-scenario-browser"],
+      "dependsOn": ["sprite-atlases:generate", "assets-check"],
       "defaultConfiguration": "development",
       "continuous": true,
       "options": {
@@ -179,12 +173,9 @@
         "development": {
           "buildTarget": "portal:build:development"
         }
-      }
-    },
-    "prepare-ai-scenario-browser": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "node tools/probable-waffle/skirmish/ai/cli/prepare-scenario-browser.ts"
+      },
+      "readyWhen": {
+        "signal": true
       }
     },
     "assets-check": {
@@ -209,17 +200,8 @@
       }
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": ["apps/portal/**/*.ts", "apps/portal/**/*.html"]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-      "options": {
-        "jestConfig": "apps/portal/jest.config.ts",
-        "tsConfig": "apps/portal/tsconfig.spec.json"
+        "args": ["apps/portal/**/*.ts", "apps/portal/**/*.html"]
       }
     }
   }

@@ -6,12 +6,14 @@ import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { PlayerAiController } from "../player-ai-controller";
+import { AiChildIncomeObservation } from "../observation/economy/ai-child-income-observation";
 import type Phaser from "phaser";
 import { Subject } from "rxjs";
 import { installAiResourceInputObserver } from "../observation/economy/ai-resource-input-observation";
-import { rememberAiResourceInputRead } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/planning/economy/forecast/ai-resource-input-observation";
+import { readAiResourceInputRead, rememberAiResourceInputRead } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/planning/economy/forecast/ai-resource-input-observation";
 import { createAiProductionPolicyFixture } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/production/ai-production-policy-fixture";
 import { PureAiBrain } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/brain/ai-brain";
+import { aiDeadline } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/contracts/ai-core-types";
 import type { AiAuthorityState } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { createAiProfileConfig } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/profiles/ai-profile-defaults";
 import { selectAiOpeningArchetype } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/profiles/ai-opening-archetypes";
@@ -32,11 +34,17 @@ const baseIntent = {
   reasonCode: "test"
 } as const;
 
+function controllerWithoutConstructor(): PlayerAiController {
+  const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+  Reflect.set(controller, "childIncome", new AiChildIncomeObservation(() => 1, () => undefined, () => 0));
+  return controller;
+}
+
 describe("PlayerAiController pure planner integration", () => {
   afterEach(() => jest.clearAllMocks());
 
   it("uses the match seed for its persisted opening choice", () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const scene = {
       baseGameData: {
         gameInstance: { gameInstanceMetadata: { data: { rndSeed: 42 } } }
@@ -72,7 +80,7 @@ describe("PlayerAiController pure planner integration", () => {
 
   it("resolves a fresh opening against the committed faction catalog but preserves a restored choice", () => {
     const f = createAiProductionPolicyFixture();
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const scene = {
       baseGameData: { gameInstance: { gameInstanceMetadata: { data: { rndSeed: 759 } } } }
     };
@@ -126,7 +134,7 @@ describe("PlayerAiController pure planner integration", () => {
 
   it("uses current authority for admission and saves the frontier after synchronous dispatch callbacks", () => {
     const f = createAiProductionPolicyFixture(),
-      controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+      controller = controllerWithoutConstructor();
     let live: AiAuthorityState = { ...f.state.authority, pendingCommandIds: ["command:before"] };
     const brain = new PureAiBrain(f.profile, []),
       step = jest.fn(brain.step.bind(brain));
@@ -149,8 +157,87 @@ describe("PlayerAiController pure planner integration", () => {
     expect(controller.getBrainState()?.authority.pendingCommandIds).toEqual(["command:before", "command:during"]);
   });
 
+  it("H-04 publishes closed native child receipts to the actual brain and commits them after dispatch", () => {
+    const f = createAiProductionPolicyFixture(), controller = controllerWithoutConstructor();
+    const effect = { parentPlanId: "plan:parent" as const, childPlanId: "plan:child" as const, playerNumber: 1,
+      evidence: { kind: "income_delivered" as const, tick: 19, amount: 1, sourceId: "field", actorId: "worker",
+        resourceType: ResourceType.Food, receiptId: "receipt:1" } };
+    const receipts = { sync: jest.fn(), through: jest.fn(() => [effect]), committed: jest.fn(), dispose: jest.fn() };
+    const read = { captureEpoch: 1, lossEpoch: 0, sequence: 2, playerNumber: 1, generation: 7 };
+    rememberAiResourceInputRead(f.observation, read);
+    const brain = new PureAiBrain(f.profile, []), step = jest.fn(brain.step.bind(brain));
+    Reflect.set(controller, "childIncome", receipts);
+    Reflect.set(controller, "scene", { events: { listenerCount: () => 0 } });
+    Reflect.set(controller, "player", { playerNumber: 1 });
+    Reflect.set(controller, "profile", f.profile);
+    Reflect.set(controller, "brainState", f.state);
+    Reflect.set(controller, "brainDebugHistory", []);
+    Reflect.set(controller, "pureBrain", { step });
+    Reflect.set(controller, "playerAiControllerAgent", {
+      getCommittedObservation: () => f.observation, getCommittedCapabilityCatalog: () => f.catalog
+    });
+    Reflect.set(controller, "getBrainCommandBridgeSnapshot", () => ({ authority: f.state.authority, outcomes: [] }));
+    const dispatch = jest.fn(() => expect(receipts.committed).not.toHaveBeenCalled());
+    Reflect.set(controller, "dispatchAcceptedIntents", dispatch);
+    (controller as unknown as { stepPureBrain(): void }).stepPureBrain();
+    expect(step.mock.calls[0]?.[0].childProgressEffects).toEqual([effect]);
+    expect(readAiResourceInputRead(step.mock.calls[0]![0])).toEqual(read);
+    expect(receipts.through).toHaveBeenCalledWith(f.observation.tick);
+    expect(receipts.committed).toHaveBeenCalledWith([effect]);
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it("H-04 installs the accepted child command binding immediately after native dispatch", () => {
+    const f = createAiProductionPolicyFixture(), controller = controllerWithoutConstructor();
+    const intent = { ...baseIntent, kind: "assign_gatherers", planId: "plan:child", actorIds: ["worker"],
+      sourceActorId: "tree", resourceType: ResourceType.Wood } satisfies AiIntent;
+    const child = { planId: "plan:child" as const, expectedEvidenceKinds: ["income_delivered" as const],
+      lastUsefulProgress: null, milestoneDeadline: aiDeadline(100), blockerId: null, recoveryEpisodeIds: [] };
+    const parent = { ...child, planId: "plan:parent" as const, evidenceBinding: { childPlanId: child.planId,
+      actorId: "worker", sourceId: "tree", resourceType: ResourceType.Wood } };
+    const state = { ...f.state, progress: [parent, child] };
+    const original = new PureAiBrain(f.profile, []).step(f.observation, state, []);
+    const receipts = { sync: jest.fn(), through: jest.fn(() => []), committed: jest.fn(), dispose: jest.fn() };
+    const outcome = { kind: "dispatched" as const, tick: 20, identity: { matchId: "match", playerNumber: 1,
+      authorityEpoch: 0, sequence: 1, commandId: "command:original", intentId: intent.intentId, effectId: intent.effectId } };
+    let dispatched = false;
+    Reflect.set(controller, "childIncome", receipts);
+    Reflect.set(controller, "scene", { events: { listenerCount: () => 0 } });
+    Reflect.set(controller, "player", { playerNumber: 1 });
+    Reflect.set(controller, "profile", f.profile);
+    Reflect.set(controller, "brainState", state);
+    Reflect.set(controller, "brainDebugHistory", []);
+    Reflect.set(controller, "pureBrain", { step: () => ({ ...original, acceptedIntents: [intent] }) });
+    Reflect.set(controller, "playerAiControllerAgent", {
+      getCommittedObservation: () => f.observation, getCommittedCapabilityCatalog: () => f.catalog
+    });
+    Reflect.set(controller, "getBrainCommandBridgeSnapshot", () => ({ authority: f.state.authority,
+      outcomes: dispatched ? [outcome] : [] }));
+    Reflect.set(controller, "dispatchAcceptedIntents", () => { dispatched = true; });
+    (controller as unknown as { stepPureBrain(): void }).stepPureBrain();
+    expect(controller.getBrainState()?.progress.find((entry) => entry.planId === "plan:parent")?.evidenceBinding)
+      .toMatchObject({ commandId: "command:original",
+      receiptId: "receipt:income:command:original" });
+    expect(receipts.sync).toHaveBeenLastCalledWith(expect.objectContaining({ progress: expect.arrayContaining([
+      expect.objectContaining({ planId: "plan:parent", evidenceBinding: expect.objectContaining({ commandId: "command:original" }) })
+    ]) }));
+  });
+
+  it("H-04 preserves an unconsumed receipt that arrives at the same tick during dispatch", () => {
+    const receipts = new AiChildIncomeObservation(() => 1, () => undefined, () => 20);
+    const effect = (receiptId: string) => ({ parentPlanId: "plan:parent", childPlanId: "plan:child", playerNumber: 1,
+      evidence: { kind: "income_delivered", tick: 20, amount: 1, sourceId: "tree", receiptId } });
+    const original = effect("receipt:before"), later = effect("receipt:during");
+    Reflect.set(receipts, "effects", [original]);
+    const consumed = receipts.through(20);
+    Reflect.set(receipts, "effects", [original, later]);
+    receipts.committed(consumed);
+    expect(receipts.through(20)).toEqual([later]);
+    receipts.dispose();
+  });
+
   it("cannot reactivate a disposed controller through late host toggles, restore or queued steps", async () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const reconciliation = { destroy: jest.fn() },
       off = jest.fn(),
       unsubscribe = jest.fn();
@@ -183,7 +270,7 @@ describe("PlayerAiController pure planner integration", () => {
   });
 
   it("binds the actual committed read before reconciliation even when the pure step throws", () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const observation = {
       schemaVersion: 1,
       generation: 7,
@@ -211,7 +298,7 @@ describe("PlayerAiController pure planner integration", () => {
     Reflect.set(controller, "player", { playerNumber: 1 });
     Reflect.set(controller, "playerAiControllerAgent", { getCommittedObservation: () => observation });
     Reflect.set(controller, "getBrainCommandBridgeSnapshot", () => undefined);
-    Reflect.set(controller, "brainState", {});
+    Reflect.set(controller, "brainState", { playerNumber: 1, progress: [] });
     Reflect.set(controller, "pureBrain", {
       step: (input: AiObservation) => {
         order.push("reconcile");
@@ -237,7 +324,7 @@ describe("PlayerAiController pure planner integration", () => {
   });
 
   it("publishes disable/authority/replacement fences before changing controller policy or attempting migration", () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const scene = {} as Phaser.Scene,
       policy = { campaignAiEnabled: true };
     Reflect.set(controller, "scene", scene);
@@ -263,7 +350,7 @@ describe("PlayerAiController pure planner integration", () => {
   });
 
   it("runs only the pure planner when the skirmish brain is available", () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const pureStep = jest.fn();
     const legacyStep = jest.fn();
     Reflect.set(controller, "pureBrain", {});
@@ -278,7 +365,7 @@ describe("PlayerAiController pure planner integration", () => {
   });
 
   it("fails visibly without issuing legacy commands when no pure brain is available", () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const pureStep = jest.fn();
     const legacyStep = jest.fn();
     Reflect.set(controller, "pureBrain", undefined);
@@ -293,7 +380,7 @@ describe("PlayerAiController pure planner integration", () => {
   });
 
   it("fences a demoted host before planning or dispatch without changing the saved AI policy", () => {
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     const pureStep = jest.fn();
     const policy = { campaignAiEnabled: true };
     Reflect.set(controller, "pureBrain", {});
@@ -332,7 +419,7 @@ describe("PlayerAiController pure planner integration", () => {
       if (service === CommandBusService) return { dispatchAi } as never;
       return undefined;
     });
-    const controller = Object.create(PlayerAiController.prototype) as PlayerAiController;
+    const controller = controllerWithoutConstructor();
     Reflect.set(controller, "scene", { events: { listenerCount: () => 0 } });
     Reflect.set(controller, "player", { playerNumber: 1 });
 

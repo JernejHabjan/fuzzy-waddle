@@ -20,6 +20,7 @@ export class RestartGame {
   }
 
   private onRestartGame() {
+    if (this.scene.isSpectator || this.scene.baseGameData.inputRevoked) return;
     this.scene.scene.restart();
     this.hud.scene.stop();
   }

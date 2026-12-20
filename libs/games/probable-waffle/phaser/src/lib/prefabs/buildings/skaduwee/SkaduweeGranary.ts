@@ -3,23 +3,26 @@ import Phaser from "phaser";
 
 /* START OF COMPILED CODE */
 
-/* START-USER-IMPORTS */
 import SkaduweeGranaryCursor from "./SkaduweeGranary/SkaduweeGranaryCursor";
 import SkaduweeGranaryFoundation1 from "./SkaduweeGranary/SkaduweeGranaryFoundation1";
 import SkaduweeGranaryFoundation2 from "./SkaduweeGranary/SkaduweeGranaryFoundation2";
 import SkaduweeGranaryLevel1 from "./SkaduweeGranary/SkaduweeGranaryLevel1";
+/* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
-import {
-  ConstructionGameObjectInterfaceComponent
-} from "../../../entity/components/construction/construction-game-object-interface-component";
+import { ConstructionGameObjectInterfaceComponent } from "../../../entity/components/construction/construction-game-object-interface-component";
 import { setActorData } from "../../../data/actor-data";
 /* END-USER-IMPORTS */
 
 export default class SkaduweeGranary extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x?: number, y?: number) {
-    super(scene, x ?? 64, y ?? 96);
+    super(scene, x ?? 64, y ?? 80);
 
-    this.setInteractive(new Phaser.Geom.Polygon("-64 -48 0 -80 64 -48 64 16 0 48 -64 16"), Phaser.Geom.Polygon.Contains);
+    this.setInteractive(
+      new Phaser.Geom.Polygon("-64 -48 0 -80 64 -48 64 16 0 48 -64 16"),
+      Phaser.Geom.Polygon.Contains
+    );
+    this.scaleX = 0.5;
+    this.scaleY = 0.5;
 
     // skaduweeGranaryCursor
     const skaduweeGranaryCursor = new SkaduweeGranaryCursor(scene, 0, 0);

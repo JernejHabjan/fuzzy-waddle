@@ -1,3 +1,4 @@
+import type { TerritoryPlacementRule } from "../../../../entity/components/construction/territory-placement-rule";
 import type { AiObservation } from "../../contracts/observation/ai-observation";
 import type { AiFortificationState } from "../../contracts/state/ai-fortification-state";
 import { reachableAiAccessNodeIds } from "../access/ai-access-graph";
@@ -23,6 +24,18 @@ export function aiFortificationGateClearanceFilter(
       for (let dx = -2; dx <= 2; dx += 1) protectedGateTiles.add(`${centerX + dx},${centerY + dy}`);
   }
   return (cell) => !protectedGateTiles.has(cell.tileKey) && (acceptCell?.(cell) ?? true);
+}
+
+/** Filters candidate construction cells against a building's allied territory rule when territory facts are observed. */
+export function aiTerritoryPlacementFilter(
+  rule: TerritoryPlacementRule | undefined,
+  acceptCell?: (cell: ConstructionCell) => boolean
+): (cell: ConstructionCell) => boolean {
+  if (!rule || rule === "none") return (cell) => acceptCell?.(cell) ?? true;
+  if (rule === "alliedTerritoryEdge") {
+    return (cell) => cell.touchingAlliedTerritory !== false && (acceptCell?.(cell) ?? true);
+  }
+  return (cell) => cell.inAlliedTerritory !== false && (acceptCell?.(cell) ?? true);
 }
 
 /** Selects an observed buildable footprint and reserves its tiles for this decision. */

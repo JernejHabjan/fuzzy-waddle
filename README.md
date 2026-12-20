@@ -46,6 +46,8 @@ Open Phaser Editor in the project directory listed for the game. Do not open `li
 Run `pnpm phaser-editor:check` after changing scenes, prefabs, atlases, or asset packs. The check verifies
 that each editor project can resolve its own asset URLs, atlas frames, and prefab IDs.
 
+See the [sprite atlas and tilesheet guide](./docs/sprite-atlases.md) for asset generation.
+
 ---
 
 ## Tech Stack
