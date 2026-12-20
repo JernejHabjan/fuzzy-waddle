@@ -42,7 +42,9 @@ export class Boot extends ProbableWaffleScene {
       if (this.textures.exists(player.avatarTextureKey)) {
         continue;
       }
-      const dataUri = avatarProvider.getAvatar(player.avatarSeed);
+      const dataUri = player.isAi
+        ? avatarProvider.getBotAvatar(player.avatarSeed)
+        : avatarProvider.getAvatar(player.avatarSeed);
       if (!dataUri) {
         continue;
       }
