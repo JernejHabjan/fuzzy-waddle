@@ -1,0 +1,45 @@
+{
+    "id": "dcfe495d-70a9-4a64-a7f5-a73b1324c10e",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 96,
+        "borderHeight": 96
+    },
+    "displayList": [
+        {
+            "type": "Sprite",
+            "id": "931e2fa4-e585-4766-8451-fa20c4af63d1",
+            "label": "vampires1_idle_s",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 32,
+            "hitArea.y": 32,
+            "hitArea.radius": 18,
+            "texture": {
+                "key": "mobs_vampires",
+                "frame": "Vampires1/Idle/Vampires1_Idle_front1.png"
+            },
+            "x": 48,
+            "y": 59,
+            "scaleX": 1.5,
+            "scaleY": 1.5,
+            "originY": 0.75,
+            "animationPlayMethod": 1,
+            "animationKey": "Vampires1/Idle/s"
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

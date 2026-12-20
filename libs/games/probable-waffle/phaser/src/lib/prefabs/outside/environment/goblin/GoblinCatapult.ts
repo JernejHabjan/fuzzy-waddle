@@ -21,9 +21,26 @@ export default class GoblinCatapult extends Phaser.GameObjects.Image {
 
   /* START-USER-CODE */
   override name = ObjectNames.GoblinCatapult;
-// Todo note that this one has also "GoblinCatapultFired" sprite and "GoblinCatapultFiredEffect" sprite for wind
-  // Write your code here.
+  private firedEffect?: Phaser.GameObjects.Image;
 
+  public setFired(fired: boolean): void {
+    this.setFrame(fired ? "goblin/catapult_fired.png" : "goblin/catapult.png");
+    if (fired && !this.firedEffect && this.scene?.add) {
+      this.firedEffect = this.scene.add
+        .image(this.x, this.y, "environment_1", "goblin/catapult_fired_effect.png")
+        .setOrigin(this.originX, this.originY)
+        .setDepth(this.depth + 1);
+    } else if (!fired && this.firedEffect) {
+      this.firedEffect.destroy();
+      this.firedEffect = undefined;
+    }
+  }
+
+  override destroy(fromScene?: boolean): void {
+    this.firedEffect?.destroy();
+    this.firedEffect = undefined;
+    super.destroy(fromScene);
+  }
   /* END-USER-CODE */
 }
 

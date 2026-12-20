@@ -5,6 +5,7 @@ import Phaser from "phaser";
 /* START OF COMPILED CODE */
 
 /* START-USER-IMPORTS */
+import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 /* END-USER-IMPORTS */
 
 export default class GoblinHut extends Phaser.GameObjects.Container {
@@ -62,6 +63,7 @@ export default class GoblinHut extends Phaser.GameObjects.Container {
   }
 
   /* START-USER-CODE */
+  override name = ObjectNames.GoblinHut;
 
   // Write your code here.
 

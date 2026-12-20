@@ -1,0 +1,3610 @@
+{
+    "anims": [
+        {
+            "key": "Orc1/Attack/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_front_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Attack/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_back_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Attack/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_left_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Attack/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_attack/orc1_right_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Death/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_front_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Death/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_back_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Death/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_left_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Death/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_death/orc1_right_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Hurt/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_front_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_front_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_front_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_front_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_front_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_front_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Hurt/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_back_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_back_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_back_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_back_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_back_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_back_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Hurt/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_left_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_left_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_left_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_left_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_left_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_left_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Hurt/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_right_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_right_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_right_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_right_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_right_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_hurt/orc1_right_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Idle/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_front_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_front_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_front_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_front_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Idle/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_back_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_back_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_back_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_back_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Idle/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_left_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_left_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_left_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_left_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Idle/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_right_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_right_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_right_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_idle/orc1_right_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Run/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_front_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Run/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_back_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Run/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_left_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Run/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_run/orc1_right_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Walk/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_front_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_front_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_front_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_front_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_front_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_front_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Walk/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_back_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_back_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_back_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_back_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_back_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_back_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Walk/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_left_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_left_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_left_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_left_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_left_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_left_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc1/Walk/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_right_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_right_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_right_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_right_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_right_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc1/Orc1_walk/orc1_right_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Attack/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_front_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Attack/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_back_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Attack/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_left_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Attack/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_attack/orc2_right_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Death/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_front_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Death/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_back_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Death/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_left_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Death/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_death/orc2_right_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Hurt/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_front_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_front_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_front_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_front_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_front_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_front_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Hurt/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_back_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_back_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_back_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_back_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_back_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_back_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Hurt/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_left_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_left_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_left_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_left_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_left_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_left_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Hurt/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_right_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_right_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_right_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_right_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_right_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_hurt/orc2_right_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Idle/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_front_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_front_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_front_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_front_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Idle/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_back_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_back_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_back_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_back_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Idle/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_left_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_left_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_left_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_left_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Idle/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_right_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_right_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_right_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_idle/orc2_right_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Run/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_front_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Run/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_back_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Run/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_left_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Run/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_run/orc2_right_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Walk/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_front_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_front_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_front_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_front_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_front_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_front_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Walk/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_back_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_back_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_back_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_back_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_back_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_back_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Walk/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_left_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_left_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_left_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_left_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_left_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_left_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc2/Walk/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_right_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_right_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_right_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_right_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_right_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc2/Orc2_walk/orc2_right_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Attack/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_front_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Attack/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_back_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Attack/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_left_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Attack/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_attack/orc3_right_attack8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Death/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_front_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Death/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_back_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Death/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_left_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Death/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_death/orc3_right_death8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Hurt/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_front_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_front_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_front_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_front_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_front_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_front_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Hurt/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_back_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_back_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_back_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_back_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_back_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_back_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Hurt/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_left_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_left_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_left_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_left_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_left_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_left_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Hurt/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_right_hurt1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_right_hurt2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_right_hurt3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_right_hurt4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_right_hurt5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_hurt/orc3_right_hurt6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": 0,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Idle/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_front_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_front_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_front_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_front_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Idle/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_back_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_back_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_back_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_back_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Idle/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_left_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_left_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_left_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_left_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Idle/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_right_idle1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_right_idle2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_right_idle3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_idle/orc3_right_idle4.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Run/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_front_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Run/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_back_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Run/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_left_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Run/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run6.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run7.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_run/orc3_right_run8.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Walk/s",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_front_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_front_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_front_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_front_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_front_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_front_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Walk/n",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_back_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_back_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_back_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_back_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_back_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_back_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Walk/w",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_left_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_left_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_left_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_left_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_left_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_left_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        },
+        {
+            "key": "Orc3/Walk/e",
+            "type": "frame",
+            "frames": [
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_right_walk1.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_right_walk2.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_right_walk3.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_right_walk4.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_right_walk5.png",
+                    "duration": 0,
+                    "keyframe": false
+                },
+                {
+                    "key": "mobs_orcs_2",
+                    "frame": "Orc3/Orc3_walk/orc3_right_walk6.png",
+                    "duration": 0,
+                    "keyframe": false
+                }
+            ],
+            "frameRate": 8,
+            "skipMissedFrames": true,
+            "repeat": -1,
+            "randomFrame": false
+        }
+    ],
+    "meta": {
+        "app": "Phaser Editor 2D - Animations Editor",
+        "contentType": "phasereditor2d.pack.core.AnimationContentType",
+        "url": "https://phasereditor2d.com",
+        "version": 2
+    }
+}
