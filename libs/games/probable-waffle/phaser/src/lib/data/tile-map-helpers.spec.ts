@@ -17,8 +17,14 @@ import { getActorComponent } from "./actor-component";
 import { getGameObjectBounds, getGameObjectLogicalTransform } from "./game-object-helper";
 import { getSceneComponent } from "../world/services/scene-component-helpers";
 import { getIsometricNeighbourDirectionsByTypes, getNeighbourDirectionsByTypes } from "./tile-map-helpers";
-import { getTileCoordsUnderObject } from "../library/tile-under-object";
+import {
+  getCenterTileCoordUnderObject,
+  getExplicitTileFootprintOffsets,
+  getTileCoordsUnderObject
+} from "../library/tile-under-object";
+import { RepresentableComponent } from "../entity/components/representable-component";
 import { watchTowerDefinition } from "../prefabs/buildings/tivara/WatchTower/watch-tower.definition";
+import { woodenTowerDefinition } from "../prefabs/buildings/shared/wooden-tower/wooden-tower.definition";
 
 class FakeStructure {
   active = true;
@@ -126,5 +132,50 @@ describe("WatchTower 3x3 footprint and multi-tile neighbor detection", () => {
     expect(dirs.topLeft).toBe(true);
     expect(dirs.bottomLeft).toBe(true);
     expect(dirs.right).toBe(false);
+  });
+});
+
+describe("WoodenTower 2x2 explicit footprint", () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    (getActorComponent as jest.Mock).mockImplementation((_obj, ctor) =>
+      ctor === RepresentableComponent ? { representableDefinition: woodenTowerDefinition.components.representable } : undefined
+    );
+    (getGameObjectBounds as jest.Mock).mockImplementation((obj: FakeStructure) => ({
+      left: obj.x - obj.widthPx / 2,
+      width: obj.widthPx
+    }));
+    (getGameObjectLogicalTransform as jest.Mock).mockImplementation((obj: FakeStructure) => ({
+      x: obj.tileX * 64,
+      y: obj.tileY * 64,
+      z: 0
+    }));
+  });
+
+  it("exposes explicit 2x2 tile offsets from WoodenTower representable definition", () => {
+    const tower = new FakeStructure({} as Phaser.Scene, 320, 320, woodenTowerDefinition.components.representable.width, 5, 5);
+    expect(getExplicitTileFootprintOffsets(tower as unknown as Phaser.GameObjects.GameObject)).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: 1, y: 1 }
+    ]);
+  });
+
+  it("computes a 2x2 (4-tile) footprint and round-trips its anchor center tile", () => {
+    const tilemap = createFakeTilemap(64);
+    const tower = new FakeStructure({} as Phaser.Scene, 320, 320, woodenTowerDefinition.components.representable.width, 5, 5);
+
+    const tiles = getTileCoordsUnderObject(tilemap, tower as unknown as Phaser.GameObjects.GameObject);
+    expect(tiles).toEqual([
+      { x: 5, y: 5 },
+      { x: 6, y: 5 },
+      { x: 5, y: 6 },
+      { x: 6, y: 6 }
+    ]);
+    expect(getCenterTileCoordUnderObject(tilemap, tower as unknown as Phaser.GameObjects.GameObject)).toEqual({
+      x: 5,
+      y: 5
+    });
   });
 });

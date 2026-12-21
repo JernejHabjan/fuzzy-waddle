@@ -6,7 +6,9 @@ import { WALL_FRONT_OVERLAY_DEPTH_OFFSET, WALL_PREFAB_DEFINITIONS } from "../../
 import { WOODEN_WALL_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import { WOODEN_WALL_PREFAB_DEFINITIONS } from "../../../prefabs/buildings/shared/wooden-wall/wooden-wall-prefab-definitions";
 import { WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import { TALL_WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/tall-wooden-tower/TallWoodenTower";
 import { WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/tivara/wall/WatchTower";
+import { TALL_STONE_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/tivara/tall-stone-tower/TallStoneTower";
 import { BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/outside/architecture/river/BridgeStone";
 
 function createFakeImage(x: number, y: number, texture: string, frame: string) {
@@ -222,17 +224,29 @@ describe("ActorDepthOverlay & DepthHelper integration", () => {
       return unit.depth;
     };
 
-    // WoodenTower (1x1 navigable tile, navigableHeight=104): unit on top is at towerY, adjacent south tower is at towerY + 16
+    // WoodenTower (2x2 navigable tiles, navigableHeight=104): southernmost tile is towerY + 32, adjacent south tower starts at towerY + 48
     const woodenTowerY = 500;
     const woodenTowerOverlayDepth = woodenTowerY + WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
-    expect(setUnitDepth(woodenTowerY, 104)).toBeLessThan(woodenTowerOverlayDepth);
-    expect(woodenTowerOverlayDepth).toBeLessThan(setUnitDepth(woodenTowerY + 16, 104));
+    expect(setUnitDepth(woodenTowerY + 32, 104)).toBeLessThan(woodenTowerOverlayDepth);
+    expect(woodenTowerOverlayDepth).toBeLessThan(setUnitDepth(woodenTowerY + 48, 104));
 
     // WatchTower (3x3, navigableHeight=156): southernmost tile is towerY + 32, adjacent south tower starts at towerY + 48
     const watchTowerY = 600;
     const watchTowerOverlayDepth = watchTowerY + WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
     expect(setUnitDepth(watchTowerY + 32, 156)).toBeLessThan(watchTowerOverlayDepth);
     expect(watchTowerOverlayDepth).toBeLessThan(setUnitDepth(watchTowerY + 48, 156));
+
+    // TallWoodenTower (2x2, navigableHeight=196): southernmost tile is towerY + 32, adjacent south tower starts at towerY + 48
+    const tallWoodenTowerY = 650;
+    const tallWoodenTowerOverlayDepth = tallWoodenTowerY + TALL_WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
+    expect(setUnitDepth(tallWoodenTowerY + 32, 196)).toBeLessThan(tallWoodenTowerOverlayDepth);
+    expect(tallWoodenTowerOverlayDepth).toBeLessThan(setUnitDepth(tallWoodenTowerY + 48, 196));
+
+    // TallStoneTower (2x2, navigableHeight=220): southernmost tile is towerY + 32, adjacent south tower starts at towerY + 48
+    const tallStoneTowerY = 700;
+    const tallStoneTowerOverlayDepth = tallStoneTowerY + TALL_STONE_TOWER_FRONT_OVERLAY_DEPTH_OFFSET;
+    expect(setUnitDepth(tallStoneTowerY + 32, 220)).toBeLessThan(tallStoneTowerOverlayDepth);
+    expect(tallStoneTowerOverlayDepth).toBeLessThan(setUnitDepth(tallStoneTowerY + 48, 220));
 
     // BridgeStone (z=0): walkable bottom-left ramp reaches bridgeY + 75, south exit clears parapet past bridgeY + 84
     const bridgeY = 864;

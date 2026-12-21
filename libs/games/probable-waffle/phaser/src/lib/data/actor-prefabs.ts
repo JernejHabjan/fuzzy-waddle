@@ -29,12 +29,14 @@ import Tree10 from "../prefabs/outside/foliage/trees/resources/Tree10";
 import Tree11 from "../prefabs/outside/foliage/trees/resources/Tree11";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import WatchTower from "../prefabs/buildings/tivara/wall/WatchTower";
+import TallStoneTower from "../prefabs/buildings/tivara/tall-stone-tower/TallStoneTower";
 import Minerals from "../prefabs/outside/resources/minerals/Minerals";
 import Wall from "../prefabs/buildings/tivara/wall/Wall";
 import Stairs from "../prefabs/buildings/tivara/stairs/Stairs";
 import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
 import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import TallWoodenTower from "../prefabs/buildings/shared/tall-wooden-tower/TallWoodenTower";
 import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
 import SpikeTrap from "../prefabs/buildings/shared/spike-trap/SpikeTrap";
 import StoneGate from "../prefabs/buildings/tivara/stone-gate/StoneGate";
@@ -274,6 +276,7 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.Stairs]: Stairs,
   [ObjectNames.WoodenStairs]: WoodenStairs,
   [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.TallWoodenTower]: TallWoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
   [ObjectNames.SpikeTrap]: SpikeTrap,
@@ -281,6 +284,7 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.Drawbridge]: Drawbridge,
   [ObjectNames.Moat]: Moat,
   [ObjectNames.WatchTower]: WatchTower,
+  [ObjectNames.TallStoneTower]: TallStoneTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.MiningCamp]: MiningCamp,
@@ -312,10 +316,12 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.ThinIcePiranhasTrap]: ThinIcePiranhasTrap,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.WatchTower]: WatchTower,
+  [ObjectNames.TallStoneTower]: TallStoneTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.Stairs]: Stairs,
   [ObjectNames.WoodenStairs]: WoodenStairs,
   [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.TallWoodenTower]: TallWoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
   [ObjectNames.SpikeTrap]: SpikeTrap,

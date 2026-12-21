@@ -1,5 +1,5 @@
 import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { HIGH_GROUND_THRESHOLD } from "../../../../entity/components/combat/high-ground-constants";
+import { getHighGroundRangeBonusForElevationDelta } from "../../../../entity/components/combat/high-ground-constants";
 import type { AiObservation, AiObservedActor } from "../../contracts/observation/ai-observation";
 
 /** Only current visible weapon facts may justify resilient capacity; remembered contacts never become live weapons. */
@@ -26,7 +26,7 @@ export function isAiProducerPositionExposed(position: Vector3Simple, threats: re
     const origin = threat.logicalPosition.value;
     const distance = Math.floor(Math.hypot(origin.x - position.x, origin.y - position.y));
     return threat.combatProfile.value.attacks.some((attack) => {
-      const bonus = origin.z >= position.z + HIGH_GROUND_THRESHOLD ? attack.highGroundRangeBonus : 0;
+      const bonus = getHighGroundRangeBonusForElevationDelta(origin.z - position.z, attack.highGroundRangeBonus);
       return (
         attack.damage > 0 &&
         attack.targetDomains.includes("ground") &&
