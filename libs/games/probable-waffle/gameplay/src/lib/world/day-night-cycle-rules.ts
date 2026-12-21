@@ -12,7 +12,12 @@ export const DAY_NIGHT_RESTING_SUPPORT_RADIUS_TILES = 6;
 export const DAY_NIGHT_NIGHT_VISION_FACTOR = 0.75;
 export const DAY_NIGHT_MIN_VISION_RANGE = 2;
 
-const NIGHT_VISION_EXEMPT_ACTORS = new Set<string>([ObjectNames.WatchTower, ObjectNames.SkaduweeOwl]);
+const NIGHT_VISION_EXEMPT_ACTORS = new Set<string>([
+  ObjectNames.WatchTower,
+  ObjectNames.TallStoneTower,
+  ObjectNames.TallWoodenTower,
+  ObjectNames.SkaduweeOwl
+]);
 
 const LIGHT_POOL_TILE_RADII: Readonly<Record<string, number>> = {
   [ObjectNames.Sandhold]: 7,
@@ -20,6 +25,8 @@ const LIGHT_POOL_TILE_RADII: Readonly<Record<string, number>> = {
   [ObjectNames.Emberstone]: 7,
   [ObjectNames.Olival]: 4,
   [ObjectNames.WatchTower]: 7,
+  [ObjectNames.TallStoneTower]: 7,
+  [ObjectNames.TallWoodenTower]: 6,
   [ObjectNames.InfantryInn]: 5,
   [ObjectNames.GoblinFire]: 5
 };

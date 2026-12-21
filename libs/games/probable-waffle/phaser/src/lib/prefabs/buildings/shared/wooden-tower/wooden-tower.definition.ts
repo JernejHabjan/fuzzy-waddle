@@ -12,7 +12,13 @@ export const woodenTowerDefinition = {
     representable: {
       width: 112,
       height: 160,
-      origin: { x: 0.5, y: 0.879 }
+      origin: { x: 0.5, y: 0.879 },
+      tileFootprintOffsets: [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1 },
+        { x: 1, y: 1 }
+      ]
     },
     objectDescriptor: {
       color: 0x8b6343
@@ -43,7 +49,11 @@ export const woodenTowerDefinition = {
     navigable: {
       navigableHeight: 104,
       exitHeight: 64,
-      enterHeight: 64
+      enterHeight: 64,
+      elevationTransition: {
+        mode: "fade",
+        durationMultiplier: 1.5
+      }
     },
     health: {
       physicalState: ActorPhysicalType.Structural,
