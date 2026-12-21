@@ -111,6 +111,38 @@ describe("Dreams playable mission", () => {
     expect(laterVictory.appliedRewardIds).toEqual([]);
     expect(laterVictory.profile.unlockIds.filter((id) => id === "mission-cyclops-and-sheep")).toHaveLength(1);
   });
+
+  it("authors explicit narrator tutorial lines, distinct prompts, and 20-second reminders without duplicate reveals", () => {
+    const mission = AOTA_CAMPAIGN_CONTENT_REGISTRY.getMission("dreams");
+    const dialogue = AOTA_CAMPAIGN_CONTENT_REGISTRY.getDialogue("dreams");
+
+    const tivaraObjective = mission.objectives.find((o) => o.id === "direct-tivara-army")!;
+    const skaduweeObjective = mission.objectives.find((o) => o.id === "direct-skaduwee-army")!;
+    expect(tivaraObjective.checklist?.[0]?.inputPrompt?.action).toBe("command.move");
+    expect(skaduweeObjective.checklist?.[0]?.inputPrompt?.action).toBe("command.attackMove");
+    expect(tivaraObjective.display.narration).toBeUndefined();
+    expect(skaduweeObjective.display.narration).toBeUndefined();
+
+    const tivaraPhase = mission.phases.find((p) => p.id === "tivara-rally")!;
+    const skaduweePhase = mission.phases.find((p) => p.id === "skaduwee-rally")!;
+    expect(tivaraPhase.entryActions).toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: "start-timer", timerId: "tivara-reminder", durationTicks: 400 })])
+    );
+    expect(skaduweePhase.entryActions).toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: "start-timer", timerId: "skaduwee-reminder", durationTicks: 400 })])
+    );
+
+    const byId = new Map(dialogue.lines.map((line) => [line.id, line]));
+    for (const lineId of ["tivara-rally-line", "tivara-reminder-line", "skaduwee-rally-line", "skaduwee-reminder-line"] as const) {
+      const line = byId.get(lineId);
+      expect(line?.speakerId).toBe("mission-narrator");
+      expect(line?.delivery).toBe("tutorial");
+      expect(line?.minimumTicks ?? 0).toBeGreaterThanOrEqual(140);
+    }
+    expect(byId.get("tivara-rally-line")?.text).toContain("Move");
+    expect(byId.get("skaduwee-rally-line")?.text).toContain("attack-move");
+    expect(byId.get("skaduwee-rally-line")?.text).toContain("Right-click an enemy");
+  });
 });
 
 function completeDream(options: {

@@ -38,6 +38,7 @@ import {
   LocalCampaignSeenCinematicStore,
   PhaserCampaignCinematicPresentationService
 } from "./presentation/campaign-cinematic-presentation.service";
+import { CampaignTutorialInputObserver } from "./presentation/campaign-tutorial-input-observer";
 import { IndexedScenarioReferenceRegistry } from "./scenario/scenario-reference-registry";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { evaluateCampaignSaveEligibility } from "../data/campaign-save-eligibility";
@@ -67,6 +68,7 @@ export class CampaignMissionDirector {
   private runtime: CampaignMissionRuntime;
   private readonly worldAdapter: CampaignPhaserWorldAdapter;
   private readonly eventAdapter: CampaignWorldEventAdapter;
+  private readonly tutorialInputObserver: CampaignTutorialInputObserver;
   private readonly presentationSubscription: Subscription;
   private readonly objectiveNarrationSubscription: Subscription;
   private readonly pendingCheckpointSaves: string[] = [];
@@ -153,6 +155,13 @@ export class CampaignMissionDirector {
       },
       seenCinematics
     );
+    this.tutorialInputObserver = new CampaignTutorialInputObserver(
+      scene,
+      this.objectiveProjection,
+      this.cinematicPresentation,
+      () => this.runtime.snapshot(),
+      content.id === "dreams"
+    );
     this.presentationSubscription = this.worldAdapter.presentationRequests$.subscribe((request) => {
       if (request.kind === "checkpoint") this.pendingCheckpointSaves.push(request.id);
       else this.cinematicPresentation.handleRequest(request);
@@ -181,6 +190,7 @@ export class CampaignMissionDirector {
     if (!tickService) throw new Error("CampaignMissionDirector requires SimulationTickService");
     this.worldAdapter.activateRestoredResources();
     this.eventAdapter.start();
+    this.tutorialInputObserver.start();
     if (this.runtime.state.initialized) {
       tickService.fastForwardTo(this.runtime.state.integrity.lastProcessedTick);
     }
@@ -487,6 +497,7 @@ export class CampaignMissionDirector {
     this.tickSubscription?.unsubscribe();
     this.runtime.cancel("scene-shutdown");
     this.eventAdapter.destroy();
+    this.tutorialInputObserver.destroy();
     this.worldAdapter.destroy();
     this.presentationSubscription.unsubscribe();
     this.objectiveNarrationSubscription.unsubscribe();

@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { BehaviorSubject, Observable } from "rxjs";
+import { BehaviorSubject, Observable, Subject } from "rxjs";
 import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { getSelectedActors } from "../../data/scene-data";
 type GameObject = Phaser.GameObjects.GameObject;
@@ -11,6 +11,7 @@ type GameObject = Phaser.GameObjects.GameObject;
 export class SelectionTabHandler {
   private currentTabIndexSubject = new BehaviorSubject<number>(0);
   private groupedActorsSubject = new BehaviorSubject<GameObject[][]>([]);
+  private subgroupActivatedSubject = new Subject<{ readonly index: number; readonly source: "tab" | "portrait" }>();
 
   constructor(private readonly scene: ProbableWaffleScene) {
     this.setupKeyboardListener();
@@ -24,10 +25,24 @@ export class SelectionTabHandler {
   }
 
   /**
+   * Emits whenever the player explicitly activates a different subgroup via Tab or portrait click.
+   */
+  get subgroupActivated$(): Observable<{ readonly index: number; readonly source: "tab" | "portrait" }> {
+    return this.subgroupActivatedSubject.asObservable();
+  }
+
+  /**
    * Returns the grouped actors as an observable
    */
   get groupedActors$(): Observable<GameObject[][]> {
     return this.groupedActorsSubject.asObservable();
+  }
+
+  /**
+   * Returns true when the current selection contains more than one actor-type subgroup.
+   */
+  get hasMultipleGroups(): boolean {
+    return this.groupedActorsSubject.value.length > 1;
   }
 
   /**
@@ -74,6 +89,32 @@ export class SelectionTabHandler {
   }
 
   /**
+   * Activates a subgroup by index when it differs from the currently active group.
+   */
+  activateGroupByIndex(index: number, source: "tab" | "portrait"): boolean {
+    const groups = this.groupedActorsSubject.value;
+    if (groups.length <= 1) return false;
+    if (index < 0 || index >= groups.length) return false;
+    if (index === this.currentTabIndexSubject.value) return false;
+
+    this.currentTabIndexSubject.next(index);
+    this.subgroupActivatedSubject.next({ index, source });
+    return true;
+  }
+
+  /**
+   * Activates the subgroup that owns the given actor without replacing the full selection.
+   */
+  activateGroupForActor(actor: GameObject, source: "tab" | "portrait" = "portrait"): boolean {
+    const groups = this.groupedActorsSubject.value;
+    if (groups.length <= 1) return false;
+
+    const index = groups.findIndex((group) => group.includes(actor) || group[0]?.name === actor.name);
+    if (index === -1) return false;
+    return this.activateGroupByIndex(index, source);
+  }
+
+  /**
    * Cycles to the next tab group
    */
   nextTab(): void {
@@ -82,7 +123,7 @@ export class SelectionTabHandler {
 
     const currentIndex = this.currentTabIndexSubject.value;
     const nextIndex = (currentIndex + 1) % groups.length;
-    this.currentTabIndexSubject.next(nextIndex);
+    this.activateGroupByIndex(nextIndex, "tab");
   }
 
   /**
@@ -134,5 +175,6 @@ export class SelectionTabHandler {
     this.scene.input.keyboard?.off("keydown", this.handleKeyDown, this);
     this.currentTabIndexSubject.complete();
     this.groupedActorsSubject.complete();
+    this.subgroupActivatedSubject.complete();
   }
 }

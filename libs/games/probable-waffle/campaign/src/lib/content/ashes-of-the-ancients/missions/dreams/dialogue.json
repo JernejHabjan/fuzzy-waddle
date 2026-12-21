@@ -25,11 +25,11 @@
     },
     {
       "id": "tivara-rally-text",
-      "text": "Tivara, rally. Direct the captain toward the battle."
+      "text": "Select your Tivara units. Press M (or click Move) and left-click the battle marker, or right-click the ground to move."
     },
     {
       "id": "tivara-reminder-text",
-      "text": "The dream waits. Select the Tivara captain and command the charge."
+      "text": "Select the Tivara captain and right-click the battle marker, or use Move (M) and left-click ground."
     },
     {
       "id": "tivara-charge-text",
@@ -41,11 +41,11 @@
     },
     {
       "id": "skaduwee-rally-text",
-      "text": "Skaduwee, advance. Bring your captain to the same battlefield."
+      "text": "Select your Skaduwee forces for an attack-move: press A (or click Attack) and left-click ground toward battle. Right-click an enemy for a direct attack."
     },
     {
       "id": "skaduwee-reminder-text",
-      "text": "Command the Skaduwee captain toward the battle marker."
+      "text": "Use Attack (A) and left-click ground to attack-move into battle, or right-click an enemy directly."
     },
     {
       "id": "skaduwee-charge-text",
@@ -69,7 +69,7 @@
     },
     {
       "id": "direct-tivara-description",
-      "text": "Select the Tivara captain and issue an attack or move command toward the central battle."
+      "text": "Select the Tivara formation and move the captain toward the central battle (M / Move + left-click ground, or right-click ground)."
     },
     {
       "id": "command-tivara-charge-text",
@@ -81,7 +81,7 @@
     },
     {
       "id": "direct-skaduwee-description",
-      "text": "After the handoff, command the Skaduwee captain toward the same battle."
+      "text": "After the handoff, select the Skaduwee formation and attack-move toward battle (A / Attack + left-click ground) or right-click an enemy."
     },
     {
       "id": "command-skaduwee-charge-text",
@@ -171,17 +171,19 @@
     },
     {
       "id": "tivara-rally-line",
-      "speakerId": "tivara-captain",
+      "speakerId": "mission-narrator",
       "textId": "tivara-rally-text",
-      "text": "Tivara, rally. Direct the captain toward the battle.",
-      "delivery": "tutorial"
+      "text": "Select your Tivara units. Press M (or click Move) and left-click the battle marker, or right-click the ground to move.",
+      "delivery": "tutorial",
+      "minimumTicks": 160
     },
     {
       "id": "tivara-reminder-line",
       "speakerId": "mission-narrator",
       "textId": "tivara-reminder-text",
-      "text": "The dream waits. Select the Tivara captain and command the charge.",
-      "delivery": "tutorial"
+      "text": "Select the Tivara captain and right-click the battle marker, or use Move (M) and left-click ground.",
+      "delivery": "tutorial",
+      "minimumTicks": 140
     },
     {
       "id": "tivara-charge-line",
@@ -199,17 +201,19 @@
     },
     {
       "id": "skaduwee-rally-line",
-      "speakerId": "skaduwee-captain",
+      "speakerId": "mission-narrator",
       "textId": "skaduwee-rally-text",
-      "text": "Skaduwee, advance. Bring your captain to the same battlefield.",
-      "delivery": "tutorial"
+      "text": "Select your Skaduwee forces for an attack-move: press A (or click Attack) and left-click ground toward battle. Right-click an enemy for a direct attack.",
+      "delivery": "tutorial",
+      "minimumTicks": 180
     },
     {
       "id": "skaduwee-reminder-line",
       "speakerId": "mission-narrator",
       "textId": "skaduwee-reminder-text",
-      "text": "Command the Skaduwee captain toward the battle marker.",
-      "delivery": "tutorial"
+      "text": "Use Attack (A) and left-click ground to attack-move into battle, or right-click an enemy directly.",
+      "delivery": "tutorial",
+      "minimumTicks": 140
     },
     {
       "id": "skaduwee-charge-line",

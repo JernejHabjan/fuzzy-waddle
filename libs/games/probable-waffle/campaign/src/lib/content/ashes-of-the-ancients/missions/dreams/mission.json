@@ -148,7 +148,7 @@
           "id": "start-tivara-reminder",
           "kind": "start-timer",
           "timerId": "tivara-reminder",
-          "durationTicks": 1200
+          "durationTicks": 400
         }
       ],
       "exitActions": [
@@ -178,12 +178,12 @@
               "id": "restart-tivara-reminder",
               "kind": "start-timer",
               "timerId": "tivara-reminder",
-              "durationTicks": 1200
+              "durationTicks": 400
             }
           ],
           "firing": {
             "kind": "repeatable",
-            "cooldownTicks": 600
+            "cooldownTicks": 200
           },
           "priority": 0
         }
@@ -291,7 +291,7 @@
           "id": "start-skaduwee-reminder",
           "kind": "start-timer",
           "timerId": "skaduwee-reminder",
-          "durationTicks": 1200
+          "durationTicks": 400
         }
       ],
       "exitActions": [
@@ -321,12 +321,12 @@
               "id": "restart-skaduwee-reminder",
               "kind": "start-timer",
               "timerId": "skaduwee-reminder",
-              "durationTicks": 1200
+              "durationTicks": 400
             }
           ],
           "firing": {
             "kind": "repeatable",
-            "cooldownTicks": 600
+            "cooldownTicks": 200
           },
           "priority": 0
         }
@@ -725,7 +725,7 @@
             }
           },
           "inputPrompt": {
-            "action": "command.attack",
+            "action": "command.move",
             "seenPolicy": "collapse"
           }
         }
@@ -734,10 +734,6 @@
         "announceReveal": true,
         "announceCompletion": true,
         "showInTracker": true,
-        "narration": {
-          "revealLineId": "tivara-rally-line",
-          "completionLineId": "tivara-charge-line"
-        },
         "focus": {
           "kind": "region",
           "regionId": "battle-region"
@@ -784,7 +780,7 @@
             }
           },
           "inputPrompt": {
-            "action": "command.attack",
+            "action": "command.attackMove",
             "seenPolicy": "collapse"
           }
         }
@@ -793,10 +789,6 @@
         "announceReveal": true,
         "announceCompletion": true,
         "showInTracker": true,
-        "narration": {
-          "revealLineId": "skaduwee-rally-line",
-          "completionLineId": "skaduwee-charge-line"
-        },
         "focus": {
           "kind": "region",
           "regionId": "battle-region"
@@ -949,7 +941,7 @@
       },
       {
         "id": "tivara-rally",
-        "description": "Teach the first semantic command as the Tivara formation enters battle."
+        "description": "Teach selection and movement as the Tivara formation rallies toward battle."
       },
       {
         "id": "switch-to-skaduwee",
@@ -957,7 +949,7 @@
       },
       {
         "id": "skaduwee-rally",
-        "description": "Repeat the command lesson from the Skaduwee perspective."
+        "description": "Teach attack-move, direct attack, and mixed-selection subgroups from the Skaduwee perspective."
       },
       {
         "id": "battle-escalation",
@@ -1025,7 +1017,7 @@
       "spawnSets": ["dream-reinforcement-wave"]
     },
     "mechanics": [
-      "Semantic selection and attack-command tutorial",
+      "Narrator tutorial for selection, move, attack-move, direct attack, and mixed-selection subgroups",
       "Save-safe faction control perspective switching",
       "Scripted formation orders and difficulty-scaled volcanic damage",
       "Paused and directed skip-equivalent cinematics"

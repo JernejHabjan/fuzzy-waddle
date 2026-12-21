@@ -79,8 +79,10 @@ export interface MissionObjectiveCounterProgressDefinition {
 export type MissionSemanticInputAction =
   | "camera.pan"
   | "selection.primary"
+  | "selection.subgroup"
   | "command.move"
-  | "command.attack"
+  | "command.attackMove"
+  | "command.attackDirect"
   | "command.carry"
   | "interaction.primary";
 
