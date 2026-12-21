@@ -1,4 +1,5 @@
 import { loadMarketSave, storeMarketSave } from "./market-save.repository";
+import { environment } from "@fuzzy-waddle/environments/environment";
 import Phaser from "phaser";
 import { createMarketAnimations } from "./market-art";
 import { MarketAudio } from "./market-audio";
@@ -35,6 +36,9 @@ export default class MarketScene extends Phaser.Scene {
   private entry = "bed";
   private obstacles: MarketZone[] = [];
   private writable = false;
+  /** While a developer run is active, this holds the regular session and disables checkpoint writes. */
+  private regularSave?: MarketSave;
+  private hasRegularProgress = false;
   private ready = false;
   private lifetime?: AbortController;
   private toast?: string;
@@ -64,7 +68,9 @@ export default class MarketScene extends Phaser.Scene {
   }
 
   private startMarket(restored: MarketSave | null, signal: AbortSignal): void {
+    this.regularSave = undefined;
     this.save = restored ?? newMarketSave();
+    this.hasRegularProgress = !!restored;
     this.chapterBeforeChange = this.save.chapter;
     this.shownFestivalStall = flag(this.save, "festival-stall");
     const canvas = this.game.canvas;
@@ -81,6 +87,8 @@ export default class MarketScene extends Phaser.Scene {
       pause: () => this.togglePause(),
       resume: () => this.resume(),
       resumeTitle: () => this.resumeFromTitle(),
+      returnToTitle: () => this.showTitle(),
+      startCheckpoint: environment.production ? undefined : (save) => this.startCheckpoint(save),
       retry: () => this.retry(),
       newGame: () => this.newGame(),
       change: (key, persist) => this.changeSetting(key, persist),
@@ -107,11 +115,7 @@ export default class MarketScene extends Phaser.Scene {
     this.navigation = new MarketNavigation(this.ui, this.worldView, this.cameraView, this.combat);
     this.enter(this.save.safe.room, this.save.safe.entry, false);
     this.combat.restock(currentSnack(this.save));
-    this.ui.title(
-      !!restored,
-      this.save.settings,
-      this.writable ? undefined : "Storage unavailable. Progress this session will not be saved."
-    );
+    this.showTitle();
     this.inputState.setEnabled(false);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.fit, this);
     window.addEventListener("blur", this.onBlur, { signal });
@@ -338,7 +342,7 @@ export default class MarketScene extends Phaser.Scene {
 
   private showPause(): void {
     this.pauseInput();
-    this.ui.pause(this.save.settings, () => this.ui.settings(this.save.settings, () => this.showPause()));
+    this.ui.pause(() => this.ui.settings(this.save.settings, () => this.showPause()));
   }
 
   private pauseInput(): void {
@@ -354,6 +358,7 @@ export default class MarketScene extends Phaser.Scene {
   }
 
   private resumeFromTitle(): void {
+    if (!this.regularSave) this.hasRegularProgress = true;
     this.practiceRun = false;
     this.enter(this.save.safe.room, this.save.safe.entry, false);
     this.refill();
@@ -363,11 +368,37 @@ export default class MarketScene extends Phaser.Scene {
   private newGame(): void {
     const settings = { ...this.save.settings };
     this.save = { ...newMarketSave(), settings };
+    this.resetRunState();
+    this.resumeFromTitle();
+  }
+
+  private startCheckpoint(save: MarketSave): void {
+    this.regularSave = this.save;
+    this.save = save;
+    this.resetRunState();
+    this.resumeFromTitle();
+  }
+
+  private showTitle(): void {
+    if (this.regularSave) {
+      this.save = this.regularSave;
+      this.regularSave = undefined;
+      this.resetRunState();
+      this.practiceRun = false;
+      this.enter(this.save.safe.room, this.save.safe.entry, false);
+    }
+    this.ui.title(
+      this.hasRegularProgress,
+      this.save.settings,
+      this.writable ? undefined : "Storage unavailable. Progress this session will not be saved."
+    );
+  }
+
+  private resetRunState(): void {
     this.chapterBeforeChange = this.save.chapter;
-    this.shownFestivalStall = false;
+    this.shownFestivalStall = flag(this.save, "festival-stall");
     this.navigation.reset();
     this.toast = undefined;
-    this.resumeFromTitle();
   }
 
   private refill(persist = true): void {
@@ -400,7 +431,7 @@ export default class MarketScene extends Phaser.Scene {
   }
 
   private persist(): void {
-    if (!this.writable) return;
+    if (!this.writable || this.regularSave) return;
     const signal = this.lifetime?.signal;
     void storeMarketSave(this.save).catch(() => {
       if (!signal?.aborted) this.notice("This browser could not store your checkpoint.");

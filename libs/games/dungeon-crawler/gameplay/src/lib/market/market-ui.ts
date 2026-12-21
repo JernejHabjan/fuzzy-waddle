@@ -1,4 +1,5 @@
 import type { MarketPoint } from "./market-combat";
+import { marketDevCheckpoints } from "./market-dev-checkpoints";
 import { drawMarketPocketMap, marketMapPosition } from "./market-pocket-map";
 import type { MarketSave, MarketSettings } from "./market-save";
 import { marketDifficultySettings, type MarketDifficulty } from "./market-difficulty";
@@ -33,6 +34,8 @@ export interface MarketUiActions {
   pause: () => void;
   resume: () => void;
   resumeTitle: () => void;
+  returnToTitle: () => void;
+  startCheckpoint?: (save: MarketSave) => void;
   retry: () => void;
   newGame: () => void;
   change: (key: Exclude<keyof MarketSettings, "difficulty">, persist: boolean) => void;
@@ -205,6 +208,18 @@ export class MarketUi {
     this.choice("Settings", `Difficulty · ${marketDifficultySettings[settings.difficulty].label}`, () =>
       this.settings(settings, () => this.title(hasSave, settings, warning), false)
     );
+    const startCheckpoint = this.handlers.startCheckpoint;
+    if (startCheckpoint)
+      this.choice("Developer checkpoints", undefined, () => {
+        this.open("title", "Developer checkpoints", [
+          "Each checkpoint starts a temporary run. Return to the title to go back to your regular save."
+        ]);
+        for (const { label, detail, create } of marketDevCheckpoints) {
+          this.choice(label, detail, () => startCheckpoint(create(settings)));
+        }
+        this.choice("Back to title", undefined, () => this.title(hasSave, settings, warning));
+        this.focus();
+      });
     this.focus();
   }
 
@@ -223,11 +238,11 @@ export class MarketUi {
     } else if (!dialogue.options?.length) this.close();
   }
 
-  pause(settings: MarketSettings, onSettings: () => void): void {
+  pause(onSettings: () => void): void {
     this.open("pause", "Paused", ["The market will wait."]);
     this.choice("Resume", undefined, this.handlers.resume);
     this.choice("Settings", "Adjust difficulty, motion, flashes, sound and vibration.", onSettings);
-    this.choice("Return to title", "Continue later from the last safe entrance.", () => this.title(true, settings));
+    this.choice("Return to title", undefined, this.handlers.returnToTitle);
     this.focus();
   }
 
