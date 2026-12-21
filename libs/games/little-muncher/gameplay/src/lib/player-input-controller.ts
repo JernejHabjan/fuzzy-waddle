@@ -41,10 +41,11 @@ export class PlayerInputController {
     if (!this.littleMuncherScene.isPlayer) {
       return;
     }
-    this.littleMuncherScene.communicator.move?.sendWithStateChange(
-      this.littleMuncherScene.player.playerState.data.position,
-      this.setPosition
-    );
+    const position = this.littleMuncherScene.player.playerState.data.position;
+    if (this.worldWidth > 0) {
+      position.xNorm = Math.max(0, Math.min(1, position.x / this.worldWidth));
+    }
+    this.littleMuncherScene.communicator.move?.sendWithStateChange(position, this.setPosition);
   }
 
   handleCharacterMovement = (worldSpeed: number) => {
@@ -121,7 +122,21 @@ export class PlayerInputController {
 
   private setPosition = () => {
     const position = this.littleMuncherScene.player.playerState.data.position;
-    this.character.x = position.x;
+    const targetX =
+      position.xNorm !== undefined && this.worldWidth > 0 ? position.xNorm * this.worldWidth : position.x;
+
+    if (!this.littleMuncherScene.isPlayer && this.character.anims) {
+      const deltaX = targetX - this.character.x;
+      if (deltaX < -0.5) {
+        this.character.anims.play("character-walk-left", true);
+      } else if (deltaX > 0.5) {
+        this.character.anims.play("character-walk-right", true);
+      } else {
+        this.character.anims.play("character-walk-back", true);
+      }
+    }
+
+    this.character.x = targetX;
   };
 
   private destroy = () => {

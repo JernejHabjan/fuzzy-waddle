@@ -12,6 +12,7 @@ import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { WrapPipe } from "@fuzzy-waddle/platform-game-host/angular/pipes/wrap.pipe";
 import { LeaveButtonComponent } from "@fuzzy-waddle/platform-game-host/angular/components/leave-button/leave-button.component";
 import { HighScoreService } from "../../high-score/high-score.service";
+import { SpectateService } from "../../home/spectate/spectate.service";
 
 @Component({
   selector: "little-muncher-game-interface",
@@ -25,6 +26,7 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly communicatorService = inject(LittleMuncherCommunicatorService);
   private readonly highScoreService = inject(HighScoreService);
+  private readonly spectateService = inject(SpectateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
 
@@ -39,12 +41,21 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
     modalTitle: "Leave the game?",
     dismissButtonLabel: "Continue",
     closeButtonLabel: "Leave",
-    onClose: async () =>
-      await this.gameInstanceClientService
-        .stopLevel("localAndRemote")
-        .then(() => this.preventNavigateBack.allowNavigateBack())
+    onClose: async () => {
+      const gameInstanceId = this.gameInstanceClientService.gameInstanceId;
+      if (this.isPlayer) {
+        await this.gameInstanceClientService.stopLevel("localAndRemote");
+      } else {
+        if (gameInstanceId) {
+          await this.spectateService.leaveRoom(gameInstanceId);
+        }
+        await this.gameInstanceClientService.stopLevel("local");
+      }
+      this.preventNavigateBack.allowNavigateBack();
+    }
   };
   private scoreSubscription?: Subscription;
+  private remainingSubscription?: Subscription;
   private pauseSubscription?: Subscription;
 
   ngOnInit(): void {
@@ -69,7 +80,7 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
     this.score = this.gameInstanceClientService.gameInstance.players[0]!.playerState.data.score;
     this.scoreSubscription = this.communicatorService.score?.on.subscribe(async (event) => {
       this.score = event.score;
-      if (event.stage === "final") {
+      if (event.stage === "final" && this.isPlayer) {
         const hill = this.getHill();
         if (!hill) return;
         await this.highScoreService.postScore(Math.floor(this.score), hill);
@@ -86,7 +97,7 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
     }
     // set initial remaining:
     this.remaining = this.getRemaining(hill, gameState.data.climbedHeight);
-    this.scoreSubscription = this.communicatorService.timeClimbing?.on.subscribe((event) => {
+    this.remainingSubscription = this.communicatorService.timeClimbing?.on.subscribe((event) => {
       if (!hill) return;
       this.remaining = this.getRemaining(hill, event.timeClimbing);
       this.changeDetectorRef.detectChanges();
@@ -117,6 +128,7 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.scoreSubscription?.unsubscribe();
+    this.remainingSubscription?.unsubscribe();
     this.pauseSubscription?.unsubscribe();
   }
 

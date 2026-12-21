@@ -5,6 +5,7 @@ import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { SpectateService } from "./home/spectate/spectate.service";
 import { Subscription } from "rxjs";
 import { GameInstanceClientService } from "./main/communicators/game-instance-client.service";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { UserInstanceService } from "@fuzzy-waddle/platform-identity/client/profile/user-instance.service";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { HomeComponent } from "./home/home.component";
@@ -30,10 +31,12 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
   };
   protected readonly userInstanceService = inject(UserInstanceService);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
+  private readonly authService = inject(AuthService);
   private readonly spectateService = inject(SpectateService);
 
   @HostListener("window:beforeunload")
   async onBeforeUnload() {
+    await this.leaveSpectatingIfActive();
     await this.gameInstanceClientService.stopGame();
   }
 
@@ -47,9 +50,18 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
   }
 
   async ngOnDestroy(): Promise<void> {
+    await this.leaveSpectatingIfActive();
     await this.gameInstanceClientService.stopGame();
     this.spectateService.destroy();
     this.spectatorDisconnectedSubscription?.unsubscribe();
+  }
+
+  private async leaveSpectatingIfActive(): Promise<void> {
+    const gameInstance = this.gameInstanceClientService.gameInstance;
+    const gameInstanceId = this.gameInstanceClientService.gameInstanceId;
+    if (gameInstanceId && gameInstance?.isSpectator(this.authService.userId)) {
+      await this.spectateService.leaveRoom(gameInstanceId);
+    }
   }
 
   async ngOnInit(): Promise<void> {

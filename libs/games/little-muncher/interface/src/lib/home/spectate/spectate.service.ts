@@ -95,17 +95,20 @@ export class SpectateService implements SpectateServiceInterface {
     await this.gameInstanceClientService.openLevelSpectator(gameInstance);
   }
 
-  // todo use
   async leaveRoom(gameInstanceId: GameInstanceId) {
-    // create post with LittleMuncherGameInstance dto
+    if (!this.authService.isAuthenticated || !this.serverHealthService.serverAvailable) return;
     const url = environment.api + "api/little-muncher/spectator-leave";
-    await firstValueFrom(
-      this.httpClient.delete(url, {
-        body: {
-          gameInstanceId
-        } satisfies GameInstanceDataDto
-      })
-    );
+    try {
+      await firstValueFrom(
+        this.httpClient.delete(url, {
+          body: {
+            gameInstanceId
+          } satisfies GameInstanceDataDto
+        })
+      );
+    } catch {
+      // Allow local spectator cleanup to proceed even if the server is unreachable.
+    }
   }
 
   destroy(): void {
