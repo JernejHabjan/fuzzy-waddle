@@ -7,6 +7,7 @@ import type { ProbableWafflePlayerControllerData } from "./probable-waffle-playe
 import type { ProbableWafflePlayerState } from "./probable-waffle-player-state";
 import type { ProbableWafflePlayerController } from "./probable-waffle-player-controller";
 import { PlayerResourceObservation } from "./player-resource-observation";
+import { getEffectiveMaxHousing } from "../../probable-waffle/probable-waffle-game-mode-lobby";
 
 export class ProbableWafflePlayer extends BasePlayer<
   ProbableWafflePlayerStateData,
@@ -112,7 +113,8 @@ export class ProbableWafflePlayer extends BasePlayer<
     return resourceAmount >= amount;
   }
 
-  canAffordHousing(housingNeeded: number) {
-    return this.playerState.data.housing.currentHousing + housingNeeded <= this.playerState.data.housing.maxHousing;
+  canAffordHousing(housingNeeded: number, unitCap?: number) {
+    const effectiveMaxHousing = getEffectiveMaxHousing(this.playerState.data.housing.maxHousing, unitCap);
+    return this.playerState.data.housing.currentHousing + housingNeeded <= effectiveMaxHousing;
   }
 }

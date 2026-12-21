@@ -54,6 +54,13 @@
         <button class="btn btn-secondary toggle-setup" (click)="toggleGameSetup()">
           {{ showGameSetup ? "Hide" : "Show" }} Game Setup Options
         </button>
+        @if (matchRuleSummary.length) {
+          <div class="match-rule-summary" aria-label="Active match rules">
+            @for (chip of matchRuleSummary; track chip) {
+              <span class="rule-chip">{{ chip }}</span>
+            }
+          </div>
+        }
         <div [class.collapsed]="!showGameSetup" class="game-setup-content">
           <probable-waffle-game-mode-definition />
         </div>
