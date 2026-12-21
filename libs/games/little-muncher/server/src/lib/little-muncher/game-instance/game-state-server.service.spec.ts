@@ -45,10 +45,15 @@ describe("GameStateServerService", () => {
   it("caches worldSync snapshots from the active player", () => {
     const snapshot: LittleMuncherCommunicatorWorldSyncEvent = {
       seed: "seed-1",
+      simTimeMs: 500,
       objects: [{ id: 1, kind: "obstacle", type: "rock", xNorm: 0.4, yNorm: 0.25, bounced: false }],
       health: 3,
       poweredUp: false,
-      worldSpeedPerFrame: 0.5
+      worldSpeedPerFrame: 0.5,
+      scrollSpeedNormPerMs: 0.0005,
+      characterXNorm: 0.5,
+      characterAnim: "character-walk-back",
+      bgScrollNorm: -0.25
     };
 
     const ok = service.updateGameState(
@@ -65,7 +70,17 @@ describe("GameStateServerService", () => {
       {
         gameInstanceId: "gi-1",
         communicator: "worldSync",
-        payload: { seed: "bad", objects: [], health: 3, poweredUp: false, worldSpeedPerFrame: 0.5 }
+        payload: {
+          seed: "bad",
+          simTimeMs: 0,
+          objects: [],
+          health: 3,
+          poweredUp: false,
+          worldSpeedPerFrame: 0.5,
+          scrollSpeedNormPerMs: 0.0005,
+          characterXNorm: 0.5,
+          bgScrollNorm: 0
+        }
       },
       spectatorUser
     );
@@ -77,10 +92,14 @@ describe("GameStateServerService", () => {
   it("clears worldSnapshot and updates seed on reset", () => {
     gameInstance.gameState!.data.worldSnapshot = {
       seed: "seed-1",
+      simTimeMs: 1000,
       objects: [{ id: 2, kind: "powerUp", type: "cake1", xNorm: 0.5, yNorm: 0.5, bounced: false }],
       health: 2,
       poweredUp: true,
-      worldSpeedPerFrame: 1
+      worldSpeedPerFrame: 1,
+      scrollSpeedNormPerMs: 0.001,
+      characterXNorm: 0.5,
+      bgScrollNorm: -1
     };
 
     const ok = service.updateGameState(

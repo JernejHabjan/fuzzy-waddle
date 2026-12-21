@@ -9,6 +9,8 @@ export class PlayerInputController {
   private cursors?: Phaser.Types.Input.Keyboard.CursorKeys; // variable to store the cursor keys
   private swipeInput!: Swipe & { left: boolean; right: boolean };
   private worldWidth = 0;
+  private lastMoveSentAt = 0;
+  private readonly moveSendIntervalMs = 150;
 
   constructor(private readonly littleMuncherScene: LittleMuncherScene) {
     this.swipeInput = new Swipe(littleMuncherScene, { velocityThreshold: 500, dir: "left&right" }) as Swipe & {
@@ -37,7 +39,7 @@ export class PlayerInputController {
     }
   }
 
-  private send() {
+  private send(force = false) {
     if (!this.littleMuncherScene.isPlayer) {
       return;
     }
@@ -45,6 +47,14 @@ export class PlayerInputController {
     if (this.worldWidth > 0) {
       position.xNorm = Math.max(0, Math.min(1, position.x / this.worldWidth));
     }
+    // When spectators are connected, worldSync carries smooth interpolated characterXNorm + anim.
+    // Keep move updates throttled for initial-join fallback without flooding the socket at 60-144Hz.
+    const now = performance.now();
+    if (!force && (this.littleMuncherScene.hasActiveSpectators || now - this.lastMoveSentAt < this.moveSendIntervalMs)) {
+      this.setPosition();
+      return;
+    }
+    this.lastMoveSentAt = now;
     this.littleMuncherScene.communicator.move?.sendWithStateChange(position, this.setPosition);
   }
 
@@ -91,12 +101,12 @@ export class PlayerInputController {
       if (isCharacterOnRightSideOfScreen) return;
       // move character left by 1/3 of screen
       position.x += this.worldWidth / 3;
-      this.send();
+      this.send(true);
     } else if (this.swipeInput.left) {
       if (isCharacterOnLeftSideOfScreen) return;
       // move character right by 1/3 of screen
       position.x -= this.worldWidth / 3;
-      this.send();
+      this.send(true);
     }
   }
 
@@ -114,13 +124,16 @@ export class PlayerInputController {
     this.character.y = height - height / 8;
     if (this.littleMuncherScene.isPlayer) {
       position.x = this.worldWidth / 2;
-      this.send();
+      this.send(true);
     } else {
       this.setPosition();
     }
   };
 
   private setPosition = () => {
+    if (!this.littleMuncherScene.isPlayer && this.littleMuncherScene.hasWorldSync) {
+      return;
+    }
     const position = this.littleMuncherScene.player.playerState.data.position;
     const targetX =
       position.xNorm !== undefined && this.worldWidth > 0 ? position.xNorm * this.worldWidth : position.x;

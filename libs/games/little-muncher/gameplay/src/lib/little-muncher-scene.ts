@@ -1,6 +1,7 @@
 import { Scenes } from "./const/scenes";
 import {
   createLittleMuncherSeed,
+  type LittleMuncherCharacterAnim,
   type LittleMuncherCommunicatorScoreEvent,
   type LittleMuncherCommunicatorWorldSyncEvent,
   LittleMuncherGameMode,
@@ -27,6 +28,7 @@ import { Fireworks } from "@fuzzy-waddle/platform-game-host/phaser/components/fi
 import { LittleMuncherCommunicator } from "./communicators/little-muncher-communicator";
 import Phaser from "phaser";
 import { ImpactFeedback } from "./impact-feedback";
+import { type InterpolatedWorldFrame, SpectatorWorldInterpolator } from "./spectator-world-interpolator";
 export enum ObjectName {
   "obstacle" = "obstacle",
   "powerUp" = "powerUp"
@@ -78,7 +80,7 @@ export class LittleMuncherScene extends BaseScene<
   private readonly scoreBroadcastInterval = this.powerUpScore;
   private readonly scoreBroadcastIntervalLocally = this.scorePerSecond;
   private readonly climbedBroadcastIntervalLocally = this.climbedPerSecond;
-  private readonly worldSyncIntervalMs = 500;
+  private readonly worldSyncIntervalMs = 50;
   private worldWidth!: number;
   private worldSpeedPerFrame = this.initialWorldSpeedPerFrame; // pixels per frame
   private objectGroup: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody[] = [];
@@ -103,8 +105,20 @@ export class LittleMuncherScene extends BaseScene<
   private prevBroadcastClimbed = 0;
   private rng!: Phaser.Math.RandomDataGenerator;
   private nextObjectId = 1;
+  private nextEffectId = 1;
+  private simTimeMs = 0;
+  private pendingEffects: LittleMuncherWorldEffectEvent[] = [];
   private activeSpectators = new Set<string>();
   private worldSyncElapsedMs = 0;
+  private readonly spectatorInterpolator = new SpectatorWorldInterpolator();
+
+  get hasWorldSync(): boolean {
+    return this.spectatorInterpolator.hasSnapshots;
+  }
+
+  get hasActiveSpectators(): boolean {
+    return this.activeSpectators.size > 0;
+  }
 
   constructor() {
     super({ key: Scenes.MainScene });
@@ -174,22 +188,26 @@ export class LittleMuncherScene extends BaseScene<
         this.communicator.spectator?.subscribe((event) => {
           if (event.action === "joined") {
             this.activeSpectators.add(event.user_id);
-            this.broadcastWorldSnapshot(undefined, true);
+            this.broadcastWorldSnapshot(true);
           } else if (event.action === "left") {
             this.activeSpectators.delete(event.user_id);
           }
         })
       );
       if (this.activeSpectators.size > 0) {
-        this.broadcastWorldSnapshot(undefined, true);
+        this.broadcastWorldSnapshot(true);
       }
     } else {
       if (this.gameState.data.worldSnapshot) {
-        this.applyWorldSnapshot(this.gameState.data.worldSnapshot);
+        this.spectatorInterpolator.push(this.gameState.data.worldSnapshot);
+        const initialFrame = this.spectatorInterpolator.sample(0);
+        if (initialFrame) {
+          this.renderInterpolatedFrame(initialFrame);
+        }
       }
       this.subscribe(
         this.communicator.worldSync?.on.subscribe((snapshot) => {
-          this.applyWorldSnapshot(snapshot);
+          this.spectatorInterpolator.push(snapshot);
         })
       );
     }
@@ -320,24 +338,25 @@ export class LittleMuncherScene extends BaseScene<
 
     if (this.gameOverFlag) return;
 
-    const worldSpeedThisFrame = Math.round(this.worldSpeedPerFrame * delta);
-
-    this.playerInputController.handleCharacterMovement(worldSpeedThisFrame);
-
-    // move world objects down
-    this.objectGroup.forEach((sprite) => {
-      const bounced = Boolean(sprite.getData(ObjectProperty.bounced));
-      if (!bounced) {
-        sprite.y += worldSpeedThisFrame;
-      }
-    });
-    this.nonCollidableGroup.forEach((sprite: Phaser.Physics.Arcade.Sprite) => {
-      sprite.y += worldSpeedThisFrame;
-    });
-
-    this.background.tilePositionY -= worldSpeedThisFrame;
-
     if (this.isPlayer) {
+      this.simTimeMs += delta;
+      const worldSpeedThisFrame = this.worldSpeedPerFrame * delta;
+
+      this.playerInputController.handleCharacterMovement(worldSpeedThisFrame);
+
+      // move world objects down
+      this.objectGroup.forEach((sprite) => {
+        const bounced = Boolean(sprite.getData(ObjectProperty.bounced));
+        if (!bounced) {
+          sprite.y += worldSpeedThisFrame;
+        }
+      });
+      this.nonCollidableGroup.forEach((sprite: Phaser.Physics.Arcade.Sprite) => {
+        sprite.y += worldSpeedThisFrame;
+      });
+
+      this.background.tilePositionY -= worldSpeedThisFrame;
+
       // check for collision with random objects
       this.physics.overlap(this.character, this.objectGroup, this.objectCollisionHandler);
       this.objectGroup = this.objectGroup.filter((object) => object.active);
@@ -356,14 +375,19 @@ export class LittleMuncherScene extends BaseScene<
 
       if (this.activeSpectators.size > 0) {
         this.worldSyncElapsedMs += delta;
-        if (this.worldSyncElapsedMs >= this.worldSyncIntervalMs) {
+        if (this.worldSyncElapsedMs >= this.worldSyncIntervalMs || this.pendingEffects.length > 0) {
           this.worldSyncElapsedMs = 0;
           this.broadcastWorldSnapshot();
         }
+      } else {
+        this.pendingEffects = [];
       }
     } else {
-      // dispose of spectator sprites that scrolled off-screen before the next snapshot
-      this.objectGroup.forEach((object) => this.destroyOffScreenSprite(this.objectGroup, object));
+      const frame = this.spectatorInterpolator.sample(delta);
+      if (frame) {
+        this.renderInterpolatedFrame(frame);
+      }
+      // Dispose of flying birds that left the viewport
       this.nonCollidableGroup.forEach((object) => this.destroyOffScreenSprite(this.nonCollidableGroup, object));
     }
   }
@@ -476,10 +500,6 @@ export class LittleMuncherScene extends BaseScene<
     object.setData(ObjectProperty.birdFlying, false);
     this.objectGroup.push(object);
     object.name = name;
-
-    if (this.isPlayer && this.activeSpectators.size > 0) {
-      this.broadcastWorldSnapshot();
-    }
   };
 
   private spawnBird = (object: Phaser.Physics.Arcade.Sprite, forceSpawn = false) => {
@@ -505,23 +525,25 @@ export class LittleMuncherScene extends BaseScene<
     // do something with the object
     if (object.name === ObjectName.powerUp) {
       // add a power-up to the character
-      const effect = this.createWorldEffect("pickup", object.x, object.y, this.powerUpScore);
+      if (this.activeSpectators.size > 0) {
+        this.pendingEffects.push(this.createWorldEffect("pickup", object.x, object.y, this.powerUpScore));
+      }
       this.impactFeedback.pickup(object.x, object.y, this.powerUpScore);
       this.setupPowerUp(true);
       object.destroy();
-      this.broadcastWorldSnapshot(effect);
     } else if (object.name === ObjectName.obstacle) {
       if (!object.getData(ObjectProperty.bounced)) {
         this.manageBirdOnTreeCollision(object);
 
         if (this.poweredUp && object.getData(ObjectProperty.type) !== ObjectType.tree) {
           // bounce the object
-          const effect = this.createWorldEffect("smash", object.x, object.y);
+          if (this.activeSpectators.size > 0) {
+            this.pendingEffects.push(this.createWorldEffect("smash", object.x, object.y));
+          }
           this.impactFeedback.impact(object.x, object.y, true);
           const randomVelocityBetween4And5 = this.seededRandomByTime() + 4;
           object.body!.velocity.y = -this.objectVelocity * randomVelocityBetween4And5;
           object.setData(ObjectProperty.bounced, true);
-          this.broadcastWorldSnapshot(effect);
         } else {
           this.crashCharacter(character, object);
         }
@@ -573,13 +595,14 @@ export class LittleMuncherScene extends BaseScene<
   };
 
   private readonly crashCharacter = (character: Phaser.Physics.Arcade.Sprite, object: Phaser.Physics.Arcade.Sprite) => {
-    const effect = this.createWorldEffect("impact", object.x, object.y);
+    if (this.activeSpectators.size > 0) {
+      this.pendingEffects.push(this.createWorldEffect("impact", object.x, object.y));
+    }
     this.impactFeedback.explode(object.x, object.y);
     object.destroy();
     this.sound.playAudioSprite("character", "death1");
 
     if (this.poweredUp) {
-      this.broadcastWorldSnapshot(effect);
       return;
     }
     // reduce the character's health
@@ -592,7 +615,6 @@ export class LittleMuncherScene extends BaseScene<
       this.damageTintTimer?.remove();
       character.tint = 0xff0000;
     }
-    this.broadcastWorldSnapshot(effect);
   };
 
   private applyDamageTint(character: Phaser.Physics.Arcade.Sprite) {
@@ -609,12 +631,8 @@ export class LittleMuncherScene extends BaseScene<
       this.poweredUp = new Date();
       this.worldSpeedPerFrame = Math.min(this.worldSpeedPerFrame * 2, this.maxWorldSpeedPerFrame);
     } else {
-      const wasPoweredUp = Boolean(this.poweredUp);
       this.poweredUp = null;
       this.worldSpeedPerFrame = this.initialWorldSpeedPerFrame;
-      if (wasPoweredUp && this.isPlayer && this.activeSpectators.size > 0) {
-        this.broadcastWorldSnapshot();
-      }
     }
   }
 
@@ -699,7 +717,11 @@ export class LittleMuncherScene extends BaseScene<
     this.impactFeedback.clear();
     this.damageTintTimer?.remove();
     this.nextObjectId = 1;
+    this.nextEffectId = 1;
+    this.simTimeMs = 0;
+    this.pendingEffects = [];
     this.worldSyncElapsedMs = 0;
+    this.spectatorInterpolator.reset();
     this.initRng(incomingSeed ?? createLittleMuncherSeed());
 
     this.characterHealth = this.maxCharacterHealth;
@@ -740,7 +762,7 @@ export class LittleMuncherScene extends BaseScene<
     if (broadcast && this.isPlayer) {
       this.communicator.reset?.send({ reset: true, seed: this.gameState.data.seed });
       if (this.activeSpectators.size > 0) {
-        this.broadcastWorldSnapshot(undefined, true);
+        this.broadcastWorldSnapshot(true);
       }
     }
     this.gameOverFlag = false;
@@ -755,6 +777,7 @@ export class LittleMuncherScene extends BaseScene<
     const height = Math.max(1, this.cameras.main.height);
     const width = Math.max(1, this.worldWidth);
     return {
+      id: this.nextEffectId++,
       kind,
       xNorm: x / width,
       yNorm: y / height,
@@ -762,7 +785,15 @@ export class LittleMuncherScene extends BaseScene<
     };
   }
 
-  private broadcastWorldSnapshot(effect?: LittleMuncherWorldEffectEvent, force = false) {
+  private getCurrentCharacterAnim(): LittleMuncherCharacterAnim {
+    const key = this.character?.anims?.currentAnim?.key;
+    if (key === "character-walk-left" || key === "character-walk-right" || key === "character-walk-back") {
+      return key;
+    }
+    return "character-walk-back";
+  }
+
+  private broadcastWorldSnapshot(force = false) {
     if (!this.isPlayer) return;
     if (!force && this.activeSpectators.size === 0) return;
 
@@ -773,45 +804,55 @@ export class LittleMuncherScene extends BaseScene<
       .filter((sprite) => sprite.active)
       .map((sprite) => {
         const bird = sprite.getData(ObjectType.bird) as Phaser.Physics.Arcade.Sprite | undefined;
+        const bounced = Boolean(sprite.getData(ObjectProperty.bounced));
         return {
           id: Number(sprite.getData(ObjectProperty.id) ?? 0),
           kind: (sprite.name === ObjectName.powerUp ? "powerUp" : "obstacle") satisfies LittleMuncherObjectKind,
           type: (sprite.getData(ObjectProperty.type) as LittleMuncherObjectType) ?? ObjectType.rock,
           xNorm: sprite.x / width,
           yNorm: sprite.y / height,
-          bounced: Boolean(sprite.getData(ObjectProperty.bounced)),
+          vyNormPerMs: bounced ? sprite.body.velocity.y / 1000 / height : undefined,
+          bounced,
           hasBird: Boolean(bird?.active),
           birdFlying: Boolean(sprite.getData(ObjectProperty.birdFlying))
         };
       });
 
+    const effects = this.pendingEffects.length > 0 ? this.pendingEffects : undefined;
+    this.pendingEffects = [];
+
     const snapshot: LittleMuncherCommunicatorWorldSyncEvent = {
       seed: this.gameState.data.seed ?? "",
+      simTimeMs: this.simTimeMs,
       objects,
       health: this.characterHealth,
       poweredUp: Boolean(this.poweredUp),
       worldSpeedPerFrame: this.worldSpeedPerFrame,
+      scrollSpeedNormPerMs: this.worldSpeedPerFrame / height,
+      characterXNorm: Math.max(0, Math.min(1, this.character.x / width)),
+      characterAnim: this.getCurrentCharacterAnim(),
+      bgScrollNorm: this.background.tilePositionY / height,
       gameOver: this.gameOverState,
-      effect
+      effects
     };
 
     this.gameState.data.worldSnapshot = snapshot;
     this.communicator.worldSync?.sendToServer(snapshot);
   }
 
-  private applyWorldSnapshot(snapshot: LittleMuncherCommunicatorWorldSyncEvent) {
+  private renderInterpolatedFrame(frame: InterpolatedWorldFrame) {
     if (this.isPlayer) return;
 
-    if (snapshot.seed && snapshot.seed !== this.gameState.data.seed) {
-      this.initRng(snapshot.seed);
+    if (frame.seed && frame.seed !== this.gameState.data.seed) {
+      this.initRng(frame.seed);
     }
 
-    this.worldSpeedPerFrame = snapshot.worldSpeedPerFrame;
-    this.poweredUp = snapshot.poweredUp ? new Date() : null;
+    this.worldSpeedPerFrame = frame.worldSpeedPerFrame;
+    this.poweredUp = frame.poweredUp ? new Date() : null;
 
-    if (snapshot.health !== this.characterHealth) {
-      const lostHealth = snapshot.health < this.characterHealth;
-      this.characterHealth = snapshot.health;
+    if (frame.health !== this.characterHealth) {
+      const lostHealth = frame.health < this.characterHealth;
+      this.characterHealth = frame.health;
       this.uiCommunicator.setHealth.next(this.characterHealth);
       if (lostHealth) {
         this.applyDamageTint(this.character);
@@ -820,8 +861,15 @@ export class LittleMuncherScene extends BaseScene<
 
     const width = Math.max(1, this.worldWidth);
     const height = Math.max(1, this.cameras.main.height);
-    const seenIds = new Set<number>();
 
+    // Smoothly apply interpolated character position, animation, and background scroll
+    this.character.x = frame.characterXNorm * width;
+    if (!this.gameOverFlag && this.character.anims) {
+      this.character.anims.play(frame.characterAnim, true);
+    }
+    this.background.tilePositionY = frame.bgScrollNorm * height;
+
+    const seenIds = new Set<number>();
     const existingById = new Map<number, Phaser.Types.Physics.Arcade.SpriteWithDynamicBody>();
     for (const sprite of this.objectGroup) {
       if (!sprite.active) continue;
@@ -831,7 +879,7 @@ export class LittleMuncherScene extends BaseScene<
       }
     }
 
-    for (const obj of snapshot.objects) {
+    for (const obj of frame.objects) {
       seenIds.add(obj.id);
       const targetX = obj.xNorm * width;
       const targetY = obj.yNorm * height;
@@ -840,9 +888,6 @@ export class LittleMuncherScene extends BaseScene<
       if (existing) {
         existing.setPosition(targetX, targetY);
         existing.setData(ObjectProperty.bounced, obj.bounced);
-        if (obj.bounced && existing.body.velocity.y === 0) {
-          existing.body.velocity.y = -this.objectVelocity * 4.5;
-        }
         const bird = existing.getData(ObjectType.bird) as Phaser.Physics.Arcade.Sprite | undefined;
         if (bird?.active && !existing.getData(ObjectProperty.birdFlying)) {
           bird.setPosition(targetX, targetY - 40 * existing.scale);
@@ -858,9 +903,6 @@ export class LittleMuncherScene extends BaseScene<
         sprite.setData(ObjectProperty.type, obj.type);
         sprite.setData(ObjectProperty.bounced, obj.bounced);
         sprite.setData(ObjectProperty.birdFlying, false);
-        if (obj.bounced) {
-          sprite.body.velocity.y = -this.objectVelocity * 4.5;
-        }
         if (obj.type === ObjectType.tree && obj.hasBird) {
           this.spawnBird(sprite, true);
           if (obj.birdFlying) {
@@ -891,20 +933,20 @@ export class LittleMuncherScene extends BaseScene<
       return true;
     });
 
-    if (snapshot.effect) {
-      const effectX = snapshot.effect.xNorm * width;
-      const effectY = snapshot.effect.yNorm * height;
-      if (snapshot.effect.kind === "pickup") {
-        this.impactFeedback.pickup(effectX, effectY, snapshot.effect.score ?? this.powerUpScore);
-      } else if (snapshot.effect.kind === "smash") {
+    for (const effect of frame.effects) {
+      const effectX = effect.xNorm * width;
+      const effectY = effect.yNorm * height;
+      if (effect.kind === "pickup") {
+        this.impactFeedback.pickup(effectX, effectY, effect.score ?? this.powerUpScore);
+      } else if (effect.kind === "smash") {
         this.impactFeedback.impact(effectX, effectY, true);
       } else {
         this.impactFeedback.explode(effectX, effectY);
       }
     }
 
-    if (snapshot.gameOver && !this.gameOverFlag) {
-      this.gameOver(snapshot.gameOver === "victory");
+    if (frame.gameOver && !this.gameOverFlag) {
+      this.gameOver(frame.gameOver === "victory");
     }
   }
 
@@ -939,6 +981,8 @@ export class LittleMuncherScene extends BaseScene<
   protected override shutDown() {
     this.impactFeedback?.clear();
     this.damageTintTimer?.remove();
+    this.spectatorInterpolator.reset();
+    this.pendingEffects = [];
   }
 
   override destroy() {
