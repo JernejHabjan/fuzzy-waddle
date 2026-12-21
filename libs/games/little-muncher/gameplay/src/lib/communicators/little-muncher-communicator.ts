@@ -1,4 +1,5 @@
 import { Socket } from "ngx-socket-io";
+import { filter, type Observable } from "rxjs";
 import { type GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import {
   type LittleMuncherCommunicatorClimbingEvent,
@@ -6,8 +7,10 @@ import {
   type LittleMuncherCommunicatorResetEvent,
   type LittleMuncherCommunicatorScoreEvent,
   type LittleMuncherCommunicatorType,
+  type LittleMuncherCommunicatorWorldSyncEvent,
   LittleMuncherGatewayEvent,
-  LittleMuncherPosition
+  LittleMuncherPosition,
+  type LittleMuncherSpectatorEvent
 } from "@fuzzy-waddle/little-muncher-protocol";
 import { TwoWayCommunicator } from "@fuzzy-waddle/platform-game-host/communicators/two-way-communicator";
 import type { CommunicatorService } from "@fuzzy-waddle/platform-game-host/communicators/CommunicatorService";
@@ -18,6 +21,8 @@ export class LittleMuncherCommunicator implements CommunicatorService {
   timeClimbing?: TwoWayCommunicator<LittleMuncherCommunicatorClimbingEvent, LittleMuncherCommunicatorType>;
   pause?: TwoWayCommunicator<LittleMuncherCommunicatorPauseEvent, LittleMuncherCommunicatorType>;
   reset?: TwoWayCommunicator<LittleMuncherCommunicatorResetEvent, LittleMuncherCommunicatorType>;
+  worldSync?: TwoWayCommunicator<LittleMuncherCommunicatorWorldSyncEvent, LittleMuncherCommunicatorType>;
+  spectator?: Observable<LittleMuncherSpectatorEvent>;
 
   startCommunication(gameInstanceId: GameInstanceId, socket?: Socket) {
     this.move = new TwoWayCommunicator<LittleMuncherPosition, LittleMuncherCommunicatorType>(
@@ -50,6 +55,15 @@ export class LittleMuncherCommunicator implements CommunicatorService {
       gameInstanceId,
       socket
     );
+    this.worldSync = new TwoWayCommunicator<LittleMuncherCommunicatorWorldSyncEvent, LittleMuncherCommunicatorType>(
+      LittleMuncherGatewayEvent.LittleMuncherAction,
+      "worldSync",
+      gameInstanceId,
+      socket
+    );
+    this.spectator = socket
+      ?.fromEvent<LittleMuncherSpectatorEvent, any>(LittleMuncherGatewayEvent.Spectator)
+      .pipe(filter((event) => event.gameInstanceId === gameInstanceId));
   }
 
   stopCommunication() {
@@ -58,5 +72,7 @@ export class LittleMuncherCommunicator implements CommunicatorService {
     this.timeClimbing?.destroy();
     this.pause?.destroy();
     this.reset?.destroy();
+    this.worldSync?.destroy();
+    this.spectator = undefined;
   }
 }

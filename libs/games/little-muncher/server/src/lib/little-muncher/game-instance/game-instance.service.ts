@@ -48,9 +48,12 @@ export class GameInstanceService implements GameInstanceServiceInterface {
     const gameInstance = this.findGameInstance(body.gameInstanceId);
     if (!gameInstance) return;
     if (!this.checkIfPlayerIsCreator(gameInstance, user)) return;
-    gameInstance.initGame({
-      hill: body.level.hill
-    });
+    gameInstance.initGame(
+      {
+        hill: body.level.hill
+      },
+      body.seed
+    );
     gameInstance.gameInstanceMetadata.data.sessionState = GameSessionState.InProgress;
     console.log("Little Muncher - Game mode set on server", body.level.hill);
     this.gameInstanceGateway.emitRoom(this.getRoomEvent(gameInstance, "added"));
