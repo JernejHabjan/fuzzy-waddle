@@ -5,6 +5,7 @@ import { environment } from "@fuzzy-waddle/environments/environment";
 import { drawDebugPoint } from "../debug/debug-point";
 import { getActorComponent } from "../data/actor-component";
 import { ColliderComponent } from "../entity/components/movement/collider-component";
+import { RepresentableComponent } from "../entity/components/representable-component";
 import { type DynamicFootprintComponent, getDynamicFootprintComponentTypes } from "./dynamic-footprint-registry";
 
 function getDynamicFootprintComponent(
@@ -15,6 +16,21 @@ function getDynamicFootprintComponent(
     if (component) return component;
   }
   return undefined;
+}
+
+/**
+ * Returns explicit tile footprint offsets when an actor provides either a
+ * registered dynamic footprint component (e.g. gates, drawbridges) or a
+ * static `representable.tileFootprintOffsets` declaration (e.g. 2x2 towers).
+ */
+export function getExplicitTileFootprintOffsets(
+  gameObject: Phaser.GameObjects.GameObject
+): readonly Vector2Simple[] | undefined {
+  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
+  if (dynamicFootprint) {
+    return dynamicFootprint.getFootprintTileOffsets();
+  }
+  return getActorComponent(gameObject, RepresentableComponent)?.representableDefinition?.tileFootprintOffsets;
 }
 
 function getTileCoordsFromOffsets(
@@ -58,9 +74,9 @@ export function getTileCoordsUnderObject(
 ): Vector2Simple[] {
   const DEBUG = false;
 
-  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
-  if (dynamicFootprint) {
-    return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getFootprintTileOffsets());
+  const explicitFootprintOffsets = getExplicitTileFootprintOffsets(gameObject);
+  if (explicitFootprintOffsets) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, explicitFootprintOffsets);
   }
 
   const bounds = getGameObjectBounds(gameObject);
@@ -128,8 +144,8 @@ export function getCenterTileCoordUnderObject(
   tilemap: Phaser.Tilemaps.Tilemap,
   gameObject: Phaser.GameObjects.GameObject
 ): Vector2Simple | undefined {
-  const dynamicFootprint = getDynamicFootprintComponent(gameObject);
-  if (!dynamicFootprint) {
+  const explicitFootprintOffsets = getExplicitTileFootprintOffsets(gameObject);
+  if (!explicitFootprintOffsets) {
     // Regular footprints are symmetric around the origin tile, irrespective of collider size.
     const bounds = getGameObjectBounds(gameObject);
     if (!bounds) return undefined;
@@ -138,7 +154,7 @@ export function getCenterTileCoordUnderObject(
     return tile ? { x: tile.x, y: tile.y } : undefined;
   }
 
-  const coords = getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getFootprintTileOffsets());
+  const coords = getTileCoordsFromOffsets(tilemap, gameObject, explicitFootprintOffsets);
   if (coords.length === 0) return undefined;
   let totalX = 0;
   let totalY = 0;
