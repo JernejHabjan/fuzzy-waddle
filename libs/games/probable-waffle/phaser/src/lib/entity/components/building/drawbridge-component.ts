@@ -241,8 +241,8 @@ export class DrawbridgeComponent {
     this.syncFromGateState(true);
   }
 
-  private handleAttachedGateDestroyed(): void {
-    if (this.destroyed) return;
+  private handleAttachedGateDestroyed(_gate?: Phaser.GameObjects.GameObject, fromScene?: boolean): void {
+    if (this.destroyed || fromScene) return;
     if (!getActorComponent(this.gameObject, ConstructionSiteComponent)) {
       this.setData({ targetActorId: undefined });
       return;
@@ -310,7 +310,7 @@ export class DrawbridgeComponent {
     if (tilemap) pushUnitsOutOfTiles(this.gameObject, getTileCoordsUnderObject(tilemap, this.gameObject));
   }
 
-  private handleSelfDestroyed(): void {
+  private handleSelfDestroyed(_actor?: Phaser.GameObjects.GameObject, fromScene?: boolean): void {
     if (this.destroyed) return;
     const wasPassable = this.wasPassable;
     this.destroyed = true;
@@ -319,6 +319,8 @@ export class DrawbridgeComponent {
     this.gameObject.off(ActorDataChangedEvent, this.handleActorDataChanged, this);
     this.tickSubscription?.unsubscribe();
     this.tickSubscription = undefined;
+    // During scene teardown, cameras and tilemap layers can already be disposed.
+    if (fromScene) return;
 
     getActorComponent(this.gameObject, NavigableComponent)?.setActive(false);
     if (wasPassable) {

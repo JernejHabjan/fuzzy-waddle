@@ -5,7 +5,8 @@ import {
   GameSaveScope,
   ProbableWaffleGameInstance,
   type ProbableWaffleGameInstanceData,
-  ProbableWaffleGameInstanceType
+  ProbableWaffleGameInstanceType,
+  skirmishReplayCompatibilityError
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { type GameInstanceClientServiceInterface } from "./game-instance-client.service.interface";
@@ -20,6 +21,9 @@ export class GameInstanceClientService extends GameInstanceLobbyClient implement
     gameInstanceData: ProbableWaffleGameInstanceData,
     campaignSaveContext?: import("@fuzzy-waddle/probable-waffle-protocol").CampaignGameSaveContext
   ): Promise<void> {
+    if (gameInstanceData.gameInstanceMetadataData?.type === ProbableWaffleGameInstanceType.Replay) {
+      throw new Error("Open replay archives from the Skirmish replay list.");
+    }
     const restoredData = structuredClone(gameInstanceData);
     if (!restoredData.gameInstanceMetadataData) throw new Error("Save metadata is required");
     restoredData.gameInstanceMetadataData.startOptions.loadFromSave = true;
@@ -39,6 +43,7 @@ export class GameInstanceClientService extends GameInstanceLobbyClient implement
    * Campaign metadata and searchable save context derive from that same world, never later live state.
    */
   async saveGameInstance(data: SaveGamePayload): Promise<void> {
+    if (this.gameInstance?.gameInstanceMetadata.isReplay()) return;
     const gameInstanceData = structuredClone(data.gameInstanceData ?? this.gameInstance!.data);
     const requestedSave =
       data.kind === "autosave" || data.kind === "quicksave"
@@ -93,10 +98,19 @@ export class GameInstanceClientService extends GameInstanceLobbyClient implement
       thumbnail: data.thumbnail,
       gameInstanceData
     });
+    if (data.replay && !skirmishReplayCompatibilityError(data.replay.gameInstanceData)) {
+      try {
+        await this.gameSaveService.save({ ...data.replay, thumbnail: data.thumbnail });
+      } catch {
+        this.toastService.showWarning("Replay unavailable", "The match was saved, but its replay could not be stored.");
+      }
+    }
   }
 
   /** Name/filter the captured world's save; a later match must not supply its campaign scope or pause event bus. */
-  private async requestManualSaveName(boundary: ProbableWaffleGameInstanceData): Promise<SaveGameDialogResult | undefined> {
+  private async requestManualSaveName(
+    boundary: ProbableWaffleGameInstanceData
+  ): Promise<SaveGameDialogResult | undefined> {
     const events = this.probableWaffleCommunicatorService.allScenes;
     events.emit({
       name: "external-modal-pause-changed",
@@ -118,16 +132,21 @@ export class GameInstanceClientService extends GameInstanceLobbyClient implement
     }
   }
 
-  /**
-   * todo this is a prototype
-   */
+  /** Starts a detached local observer session after validating the archive. */
   async startReplay(gameInstanceData: ProbableWaffleGameInstanceData): Promise<void> {
-    const replayGameInstanceData = structuredClone(gameInstanceData);
-    this.normalizeReplayMetadata(replayGameInstanceData);
-    this.gameInstance = new ProbableWaffleGameInstance(replayGameInstanceData);
-    this.syncCurrentPlayerNumberFromGameInstance();
-    await this.startListeningToGameInstanceEvents();
-    await this.navigateToLobbyOrDirectlyToGame();
+    const error = skirmishReplayCompatibilityError(gameInstanceData);
+    if (error) throw new Error(error);
+    const replay = new ProbableWaffleGameInstance(structuredClone(gameInstanceData));
+    replay.gameInstanceMetadata.data.sessionState = GameSessionState.InProgress;
+    this.gameInstance = replay;
+    this.currentPlayerNumber = undefined;
+    try {
+      await this.startListeningToGameInstanceEvents();
+      if (this.gameInstance === replay) await this.navigateDirectlyToGame();
+    } catch (error) {
+      if (this.gameInstance === replay) await this.cleanupLocalGameState();
+      throw error;
+    }
   }
 
   closeExternalModal(): void {
@@ -161,17 +180,4 @@ export class GameInstanceClientService extends GameInstanceLobbyClient implement
       await this.router.navigate(["aota"]);
     }
   }
-
-  private normalizeReplayMetadata(replayGameInstanceData: ProbableWaffleGameInstanceData): void {
-    const metadata = replayGameInstanceData.gameInstanceMetadataData;
-    if (!metadata) {
-      throw new Error("Replay metadata is required to start replay playback");
-    }
-    metadata.type = ProbableWaffleGameInstanceType.Replay;
-    // Persisted replays can carry the original pre-game state from the recorded
-    // match. Playback should always boot directly into simulation instead of
-    // reusing live-session waiting UI such as "Waiting for players to join...".
-    metadata.sessionState = GameSessionState.InProgress;
-  }
-
 }

@@ -289,5 +289,11 @@ describe("DrawbridgeComponent", () => {
     expect(drawbridge.getOrientation()).toBe("bottomRight");
     expect(drawbridge.isLoweredPassable()).toBe(true);
     expect(setActive).toHaveBeenLastCalledWith(true);
+
+    const locate = jest.spyOn(tileUnderObject, "getTileCoordsUnderObject");
+    gateActor.emit(Phaser.GameObjects.Events.DESTROY, gateActor, true);
+    bridgeActor.emit(Phaser.GameObjects.Events.DESTROY, bridgeActor, true);
+    expect(locate).not.toHaveBeenCalled();
+    expect(setActive).toHaveBeenLastCalledWith(true);
   });
 });

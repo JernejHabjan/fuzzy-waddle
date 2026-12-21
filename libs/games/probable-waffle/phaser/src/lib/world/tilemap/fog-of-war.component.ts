@@ -1,3 +1,7 @@
+import { Subscription } from "rxjs";
+import { ReplayFogHistory } from "./fog-of-war/replay-fog-history";
+import { arePlayersAllied } from "../../data/player-relation";
+import { SimulationTickService } from "../services/simulation-tick.service";
 import { FogOfWarGraphics } from "./fog-of-war/fog-of-war-graphics";
 import { FogOfWarViewport } from "./fog-of-war/fog-of-war-viewport";
 import { FogScenery, type FogShade } from "./fog-of-war/fog-scenery";
@@ -6,12 +10,13 @@ import { NavigationService } from "../services/navigation.service";
 import { throttle } from "../../library/throttle";
 import { VisionComponent } from "../../entity/components/vision-component";
 import { getActorComponent } from "../../data/actor-component";
-import { getCurrentPlayerNumber, getPlayer, getPlayers } from "../../data/scene-data";
+import { emitEventSelection, getCurrentPlayerNumber, getPlayer, getPlayers } from "../../data/scene-data";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import {
   getGameObjectVisibility,
   getGameObjectCurrentTile,
-  isGameObjectActiveInActiveScene
+  isGameObjectActiveInActiveScene,
+  onSceneInitialized
 } from "../../data/game-object-helper";
 import { getTileCoordsUnderObject } from "../../library/tile-under-object";
 import { isAnyActorBaseTileVisible } from "./fog-of-war-visibility";
@@ -20,7 +25,10 @@ import { HealthComponent } from "../../entity/components/combat/components/healt
 import { getSceneService } from "../services/scene-component-helpers";
 import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { ContainableComponent } from "../../entity/components/building/containable-component";
-import { ProbableWaffleTerrainVisibility } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleTerrainVisibility
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { SelectableComponent } from "../../entity/components/selectable-component";
@@ -104,6 +112,13 @@ export class FogOfWarComponent {
   // Track actors with ID components for visibility management
   private playerActors: Map<string, GameObject> = new Map();
   private readonly actorFowVisibility = new WeakMap<GameObject, boolean>();
+  private readonly replaySubscriptions = new Subscription();
+  private replayVision?: ReplayFogHistory;
+  private get replayViewerPlayer(): number | undefined {
+    return this.replayVision
+      ? (this.scene as ProbableWaffleScene).baseGameData.replayPerspectivePlayerNumber
+      : undefined;
+  }
 
   // Cache for tile world positions to avoid repeated coordinate transformations
   private tileWorldPosCache: Map<number, { x: number; y: number }> = new Map();
@@ -176,6 +191,8 @@ export class FogOfWarComponent {
             : FogOfWarMode.PRE_EXPLORED;
     }
 
+    this.bindReplayVision(this.scene as ProbableWaffleScene);
+
     // Subscribe to navigation updates
     this.scene.events.on(
       NavigationService.UpdateNavigationEvent,
@@ -187,6 +204,7 @@ export class FogOfWarComponent {
     this.scene.events.on(ProjectileFiredSceneEvent, this.onProjectileFired, this);
     this.scene.events.on(TRAP_VISIBILITY_CHANGED_EVENT, this.onTrapVisibilityChanged, this);
     this.scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+    this.scene.events.once(Phaser.Scenes.Events.DESTROY, this.destroy, this);
 
     // Initial draw of fog
     this.drawInitialFog();
@@ -385,94 +403,15 @@ export class FogOfWarComponent {
     // Smart actor scanning - only rescans when needed (new/removed/moved actors)
     this.updatePlayerActorsIfNeeded();
 
-    // Preserve the combined faction vision sets even when an observer's presentation reveals the map.
-    const playerOwnedObjects: GameObject[] = [];
-    const visionPlayerNumbers = this.getVisionPlayerNumbers();
-
-    if (visionPlayerNumbers.length > 0) {
-      const index = this.actorIndex;
-      const owned = visionPlayerNumbers.flatMap((playerNumber) => index?.getOwnedActors(playerNumber) ?? []);
-      owned.forEach((child) => {
-        const healthComponent = getActorComponent(child, HealthComponent);
-        if (healthComponent && healthComponent.killed) return; // Skip dead actors
-        playerOwnedObjects.push(child);
-      });
-    }
-
-    // Calculate visible tiles for all player-owned objects
-    // Group objects by vision radius for better cache efficiency
-    const objectsByRadius = new Map<number, Array<{ obj: GameObject; tilePos: { x: number; y: number } }>>();
-
-    for (const obj of playerOwnedObjects) {
-      const visionComponent = getActorComponent(obj, VisionComponent);
-      if (!visionComponent) continue;
-
-      const radius = visionComponent.range;
-      if (radius <= 0) continue; // Skip objects with no vision
-
-      // Get object's tile position early to avoid repeated calls
-      const tilePos = getGameObjectCurrentTile(obj);
-      if (!tilePos) continue;
-
-      const group = objectsByRadius.get(radius) || [];
-      group.push({ obj, tilePos });
-      objectsByRadius.set(radius, group);
-    }
-
-    // Process objects grouped by radius
-    for (const [radius, objects] of objectsByRadius) {
-      for (const { obj, tilePos } of objects) {
-        const idComponent = getActorComponent(obj, IdComponent);
-        const cacheKey = idComponent?.id
-          ? `${idComponent.id}:${tilePos.x},${tilePos.y}:${radius}`
-          : `${tilePos.x},${tilePos.y}:${radius}`;
-
-        // Check cache first
-        let visionTiles = this.visionTilesCache.get(cacheKey);
-
-        if (!visionTiles) {
-          // Calculate tiles in vision radius using optimized circle algorithm
-          visionTiles = new Set<number>();
-
-          // Use Bresenham circle for edge tiles, then fill
-          const radiusSq = radius * radius;
-          for (let dx = -radius; dx <= radius; dx++) {
-            const dxSq = dx * dx;
-            for (let dy = -radius; dy <= radius; dy++) {
-              const distSq = dxSq + dy * dy;
-              if (distSq <= radiusSq) {
-                const x = tilePos.x + dx;
-                const y = tilePos.y + dy;
-                // Check if tile is within the valid grid bounds
-                if (
-                  x < this.startX ||
-                  y < this.startY ||
-                  x >= this.startX + this.gridWidth ||
-                  y >= this.startY + this.gridHeight
-                ) {
-                  continue;
-                }
-                const tileKey = this.getTileKey(x, y);
-                visionTiles.add(tileKey);
-              }
-            }
-          }
-
-          // Cache the result
-          this.visionTilesCache.set(cacheKey, visionTiles);
-
-          // Limit cache size to prevent memory issues
-          if (this.visionTilesCache.size > 500) {
-            // Remove oldest entries (first entries in the map)
-            const keysToDelete = Array.from(this.visionTilesCache.keys()).slice(0, 100);
-            keysToDelete.forEach((key) => this.visionTilesCache.delete(key));
-          }
-        }
-
-        // Add cached tiles to visible and explored
-        visionTiles.forEach((tileKey) => {
-          this.visibleTiles.add(tileKey);
-          this.exploredTiles.add(tileKey);
+    if (this.replayVision) {
+      const vision = this.replayVision.project(this.getReplayTeamPlayers());
+      this.visibleTiles = vision.visible;
+      this.exploredTiles = vision.explored;
+    } else {
+      for (const number of this.getVisionPlayerNumbers()) {
+        this.collectPlayerVision(number).forEach((tile) => {
+          this.visibleTiles.add(tile);
+          this.exploredTiles.add(tile);
         });
       }
     }
@@ -495,6 +434,99 @@ export class FogOfWarComponent {
     if (changedMapTiles.length > 0) {
       this.tilesVisibilityChanged?.emit({ fullRefresh: false, tiles: changedMapTiles });
     }
+  }
+
+  private bindReplayVision(scene: ProbableWaffleScene): void {
+    if (scene.baseGameData.gameInstance.gameInstanceMetadata?.data.type !== ProbableWaffleGameInstanceType.Replay) {
+      return;
+    }
+    const clock = getSceneService(scene, SimulationTickService);
+    if (!clock) return;
+    const history = new ReplayFogHistory();
+    this.replayVision = history;
+    const players = scene.players.flatMap((player) => (player.playerNumber === undefined ? [] : [player.playerNumber]));
+    const requestedPlayer = scene.baseGameData.replayViewer?.playerNumber;
+    scene.baseGameData.replayPerspectivePlayerNumber =
+      requestedPlayer !== undefined && players.includes(requestedPlayer) ? requestedPlayer : undefined;
+    const capture = () => history.capture(new Map(players.map((number) => [number, this.collectPlayerVision(number)])));
+
+    const initial = onSceneInitialized(
+      scene,
+      () => {
+        capture();
+        this.updateFogOfWar();
+      },
+      this
+    );
+    this.replaySubscriptions.add(initial);
+    // Sampling the fixed clock preserves exploration during accelerated seeks and for inactive perspectives.
+    this.replaySubscriptions.add(clock.completedTick$.subscribe(capture));
+    this.replaySubscriptions.add(
+      scene.communicator.allScenes.subscribe((event) => {
+        if (event.name !== "replay.vision") return;
+        const number = event.data.playerNumber;
+        if (number === this.replayViewerPlayer || (number !== undefined && !players.includes(number))) return;
+        scene.baseGameData.replayPerspectivePlayerNumber = number;
+        this.temporaryVisibilityTimers.forEach((_, id) => this.clearTemporaryActorVisibility(id));
+        emitEventSelection(scene, "selection.cleared");
+        this.updateFogOfWar();
+        this.redrawFogOfWar(true);
+        this.tilesVisibilityChanged.emit({ fullRefresh: true, tiles: [] });
+      })
+    );
+  }
+
+  private collectPlayerVision(playerNumber: number): Set<number> {
+    const visible = new Set<number>();
+    for (const actor of this.actorIndex?.getOwnedActors(playerNumber) ?? []) {
+      if (getActorComponent(actor, HealthComponent)?.killed) continue;
+      const radius = getActorComponent(actor, VisionComponent)?.range ?? 0;
+      if (radius <= 0) continue;
+      const position = getGameObjectCurrentTile(actor);
+      if (!position) continue;
+      this.getVisionFootprint(position.x, position.y, radius).forEach((tile) => visible.add(tile));
+    }
+    return visible;
+  }
+
+  /** All actors on the same tile with the same sight range share the geometry cache entry. */
+  private getVisionFootprint(tileX: number, tileY: number, radius: number): Set<number> {
+    const key = `${tileX},${tileY}:${radius}`;
+    const cached = this.visionTilesCache.get(key);
+    if (cached) return cached;
+    const tiles = new Set<number>();
+    const radiusSquared = radius * radius;
+    const endX = this.startX + this.gridWidth;
+    const endY = this.startY + this.gridHeight;
+    for (let x = Math.max(this.startX, tileX - radius); x <= tileX + radius && x < endX; x++) {
+      for (let y = Math.max(this.startY, tileY - radius); y <= tileY + radius && y < endY; y++) {
+        if ((x - tileX) ** 2 + (y - tileY) ** 2 <= radiusSquared) tiles.add(this.getTileKey(x, y));
+      }
+    }
+    this.visionTilesCache.set(key, tiles);
+    if (this.visionTilesCache.size > 500) {
+      Array.from(this.visionTilesCache.keys())
+        .slice(0, 100)
+        .forEach((expired) => this.visionTilesCache.delete(expired));
+    }
+    return tiles;
+  }
+
+  private getReplayTeamPlayers(): number[] {
+    const viewer = this.replayViewerPlayer;
+    if (viewer === undefined) return [];
+    return getPlayers(this.scene).flatMap(({ playerNumber }) =>
+      playerNumber !== undefined && arePlayersAllied(this.scene, viewer, playerNumber) ? [playerNumber] : []
+    );
+  }
+
+  /** Whether the replay has an active player perspective and should restrict markers to effective visibility. */
+  get hasReplayPerspective(): boolean {
+    return this.replayViewerPlayer !== undefined;
+  }
+
+  getActorReplayVisibility(actor: GameObject): boolean | undefined {
+    return this.actorFowVisibility.get(actor);
   }
 
   /** Decodes dirty fog tile keys into in-bounds tile coordinates for reactive HUD/minimap consumers. */
@@ -569,6 +601,7 @@ export class FogOfWarComponent {
     const actorId = knownActorId ?? getActorComponent(actor, IdComponent)?.id;
     if (!actorId || !isGameObjectActiveInActiveScene(actor)) return;
     const isVisible =
+      this.isSpectator ||
       this.fowMode === FogOfWarMode.ALL_VISIBLE ||
       this.isActorBaseVisible(actor) ||
       (this.temporaryVisibilityTimers.get(actorId)?.size ?? 0) > 0;
@@ -596,11 +629,13 @@ export class FogOfWarComponent {
   private onProjectileFired(payload: ProjectileFiredSceneEventPayload): void {
     const policy = temporaryActorVisibilityPolicy.projectileFiredAtCurrentPlayer;
     if (!policy.enabled || !isGameObjectActiveInActiveScene(payload.attacker)) return;
-    const currentPlayerNumber = getCurrentPlayerNumber(this.scene);
+    const currentPlayerNumber = this.replayViewerPlayer ?? getCurrentPlayerNumber(this.scene);
     const targetOwner = getActorComponent(payload.target, OwnerComponent)?.getOwner();
     if (
       currentPlayerNumber === undefined ||
-      targetOwner !== currentPlayerNumber ||
+      (this.replayVision
+        ? !arePlayersAllied(this.scene, currentPlayerNumber, targetOwner)
+        : targetOwner !== currentPlayerNumber) ||
       this.isActorBaseVisible(payload.attacker)
     ) {
       return;
@@ -639,18 +674,25 @@ export class FogOfWarComponent {
       visible = false;
     }
     // Armed enemy traps remain invisible to non-spectators even when fog of war is fully revealed.
-    const currentPlayerNumber = this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined;
+    const currentPlayerNumber =
+      this.replayViewerPlayer ?? (this.scene instanceof BaseScene ? getCurrentPlayerNumber(this.scene) : undefined);
     const concealedFromCurrentPlayer =
-      !this.isSpectator && isActorArmedGroundTrap(actor) && isActorConcealedFromPlayer(actor, currentPlayerNumber);
+      !this.isSpectator &&
+      (this.hasReplayPerspective || isActorArmedGroundTrap(actor)) &&
+      isActorConcealedFromPlayer(actor, currentPlayerNumber);
     if (concealedFromCurrentPlayer) {
       visible = false;
     }
     if (visionComponent) visionComponent.visibilityByCurrentPlayer = visible;
-    if (concealedFromCurrentPlayer) {
-      getActorComponent(actor, SelectableComponent)?.setSelected(false);
-    }
     getGameObjectVisibility(actor)?.setVisible(visible);
     const previousVisibility = this.actorFowVisibility?.get(actor);
+    if (!visible && previousVisibility && this.hasReplayPerspective) {
+      const id = getActorComponent(actor, IdComponent)?.id;
+      if (id && getActorComponent(actor, SelectableComponent)?.getSelected()) {
+        emitEventSelection(this.scene, "selection.removed", [id]);
+      }
+    }
+    if (concealedFromCurrentPlayer) getActorComponent(actor, SelectableComponent)?.setSelected(false);
     if (previousVisibility !== visible) {
       this.actorFowVisibility?.set(actor, visible);
       this.actorVisibilityChanged?.emit({ actor, visible });
@@ -688,7 +730,7 @@ export class FogOfWarComponent {
 
   /** Identifies observer clients without asking the player-only scene getter for a missing player. */
   private get isSpectator(): boolean {
-    return this.scene instanceof BaseScene && this.scene.isSpectator;
+    return this.scene instanceof BaseScene && this.scene.isSpectator && !this.hasReplayPerspective;
   }
 
   /** Returns all faction sources for observers and only the local faction for players. */
@@ -785,7 +827,7 @@ export class FogOfWarComponent {
   }
 
   public getTileVisibility(x: number, y: number): "visible" | "explored" | "unexplored" {
-    if (this.isSpectator) return "visible";
+    if (this.isSpectator || (this.replayVision && this.fowMode === FogOfWarMode.ALL_VISIBLE)) return "visible";
     const tileKey = this.getTileKey(x, y);
 
     if (this.visibleTiles.has(tileKey)) {
@@ -821,6 +863,9 @@ export class FogOfWarComponent {
   }
 
   private destroy(): void {
+    this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+    this.scene.events.off(Phaser.Scenes.Events.DESTROY, this.destroy, this);
+    this.replaySubscriptions.unsubscribe();
     this.scene?.events.off(
       NavigationService.UpdateNavigationEvent,
       this.throttleUpdateFogOfWarFrameNonDeterministic,

@@ -1,3 +1,4 @@
+import type { ReplaySpeed, ReplayViewerSettings } from "../../game-instance/probable-waffle/replay-viewer-settings";
 import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
 import type { ProbableWaffleGameInstanceMetadataData } from "../../game-instance/probable-waffle/game-instance-medatada";
 import type { ProbableWaffleGameModeData } from "../../game-instance/probable-waffle/game-mode";
@@ -636,6 +637,14 @@ export enum ProbableWaffleGatewayEvent {
  * and prevents incompatible free-form values at its boundaries.
  */
 export type AllScenesEventData =
+  | { name: "gameplay.visibilityChanged"; data: { visible: boolean } }
+  | { name: "replay.pause"; data: { paused: boolean } }
+  | { name: "replay.speed"; data: { speed: ReplaySpeed } }
+  | { name: "replay.seek"; data: { tick: number } }
+  | { name: "replay.rewind"; data: ReplayViewerSettings }
+  | { name: "replay.position"; data: { tick: number; seeking: boolean; paused: boolean } }
+  | { name: "replay.vision"; data: { playerNumber?: number } }
+  | { name: "replay.finished"; data: { error?: string } }
   | { name: "save-game"; data?: { kind: "manual" | "autosave" | "quicksave"; checkpointId?: string } }
   | { name: "external-modal-pause-changed"; data: { paused: boolean } }
   | { name: "chat-message-received"; data: ChatMessage }
@@ -649,6 +658,8 @@ export type AllScenesEventData =
   | { name: "debug-tools.toggle-campaign-panel"; data: { visible: boolean } }
   | {
       name:
+        | "replay.ready"
+        | "replay.diverged"
         | "restart-game"
         | "selection.deselect"
         | "quit"

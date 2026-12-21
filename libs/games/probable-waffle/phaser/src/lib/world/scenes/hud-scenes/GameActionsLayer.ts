@@ -419,7 +419,7 @@ export default class GameActionsLayer extends ProbableWaffleScene {
     this.handleLoadGame();
     this.handleSettings();
     this.handleRestart();
-    this.createPauseToggleButton();
+    if (!this.isReplay) this.createPauseToggleButton();
     this.handleButtonVisibility();
   }
 

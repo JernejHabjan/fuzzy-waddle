@@ -17,7 +17,7 @@ import type { ProbableWaffleReplayCommandBatch } from "./game-instance-medatada"
  * than an ad-hoc object so adapters, persistence, and callers remain compatible.
  */
 export interface ProbableWaffleGameStateData extends BaseData {
-  /** Local unsent relay input, detached at the save tick. Original execution identities must survive reload.
+  /** Local input awaiting application or relay, detached at the save tick with its original execution identities.
    * Server-accepted input belongs to the reconnect response tail and is not inferred from this client-local field.
    */
   pendingCommandBatches?: ProbableWaffleReplayCommandBatch[];

@@ -84,7 +84,8 @@ export class LoadGame {
   }
 
   private restoreCurrentPlayerData(): void {
-    const currentPlayer = this.scene.player;
+    if (this.scene.isSpectator) return;
+    const currentPlayer = this.scene.playerOrNull;
     if (!currentPlayer) return;
 
     const playerDefinition = currentPlayer.playerController.data.playerDefinition;

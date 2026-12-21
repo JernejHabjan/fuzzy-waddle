@@ -1,10 +1,11 @@
 import Phaser from "phaser";
-import { Subject } from "rxjs";
+import { Subject, type Subscription } from "rxjs";
 import {
   type GameCommand,
   type GameCommandSource,
   type GameCommandAuthorityState,
   ProbableWafflePlayerType,
+  isLocalSkirmish,
   type GameCommandInput,
   type GameCommandOutcome,
   type GameCommandOutcomeKind,
@@ -27,8 +28,8 @@ export type { AiGameCommandCorrelation } from "./ai-game-command-correlation";
 /**
  * Central command bus for all player- and AI-issued simulation commands.
  *
- * Single-player path: commands are stamped with the current tick and emitted
- * immediately on command$. No buffering or network I/O.
+ * Skirmish applies local input at the next tick opening in dispatch order.
+ * Other local modes apply immediately. Neither uses network I/O.
  *
  * Multiplayer path (activated by initMultiplayer()):
  *   1. dispatch() stamps the command for currentTick + INPUT_DELAY_TICKS (2),
@@ -53,6 +54,25 @@ export class CommandBusService {
   private readonly authority: CommandAuthority;
   private destroyed = false;
   private readonly transport: CommandLockstep;
+  private readonly pendingSkirmishCommands: ProbableWaffleReplayCommandBatch[] = [];
+  private skirmishTickSub?: Subscription;
+
+  /** Restores unsent local input and binds the same tick boundary used by the replay reader. */
+  initSkirmish(tickService: SimulationTickService): void {
+    const instance = this.scene.baseGameData.gameInstance;
+    if (!isLocalSkirmish(instance.data)) return;
+    if (instance.gameInstanceMetadata.isStartupLoad()) {
+      this.pendingSkirmishCommands.push(...structuredClone(instance.gameState?.data.pendingCommandBatches ?? []));
+    }
+    this.skirmishTickSub = tickService.openingTick$.subscribe(() => {
+      // Detach before application so commands dispatched by subscribers wait for the next tick.
+      const ready = this.pendingSkirmishCommands.splice(0);
+      for (const batch of ready) {
+        this.emitRecordedBatch(batch);
+        for (const command of batch.commands) this.authority.emitForApplication(command);
+      }
+    });
+  }
   constructor(private readonly scene: ProbableWaffleScene) {
     this.transport = new CommandLockstep(
       scene,
@@ -118,16 +138,14 @@ export class CommandBusService {
     }
 
     if (!this.transport.isMultiplayer) {
-      // Single-player: stamp and emit immediately
-      const tick = this.tickService?.currentTick ?? 0;
+      const currentTick = this.tickService?.currentTick ?? 0;
+      const tick = this.skirmishTickSub ? currentTick + 1 : currentTick;
       const stamped = this.authority.stampCommand(normalizedCommand, tick);
-      this.emitRecordedBatch({
-        tick,
-        playerNumber: stamped.playerNumber,
-        commands: [stamped]
-      });
+      const batch = { tick, playerNumber: stamped.playerNumber, commands: [stamped] };
+      if (this.skirmishTickSub) this.pendingSkirmishCommands.push(batch);
+      else this.emitRecordedBatch(batch);
       this.authority.reportOutcome(stamped, "dispatched", "accepted_for_dispatch");
-      this.authority.emitForApplication(stamped);
+      if (!this.skirmishTickSub) this.authority.emitForApplication(stamped);
       return { status: "dispatched", command: stamped };
     }
 
@@ -164,7 +182,9 @@ export class CommandBusService {
 
   /** Admits an AI intent through the normal bus while preserving exact command/outcome correlation. */
   dispatchAi(command: GameCommandInput, correlation: AiGameCommandCorrelation): GameCommandDispatchReceipt {
-    if (this.destroyed) return { status: "rejected", reason: "application_failed" };
+    if (this.destroyed || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
+      return { status: "rejected", reason: "application_failed" };
+    }
     // A local spectator can host the simulation while having no player input authority.
     if (this.scene.isSpectator) {
       const player = this.scene.players.find((candidate) => candidate.playerNumber === command.playerNumber);
@@ -195,7 +215,9 @@ export class CommandBusService {
 
   /** Immediate shared application for deterministic owners. An explicit source identifies a controller independently of player type. */
   dispatchDeterministic(command: GameCommandInput, source?: GameCommandSource): GameCommandDispatchReceipt {
-    if (this.destroyed) return { status: "rejected", reason: "application_failed" };
+    if (this.destroyed || this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
+      return { status: "rejected", reason: "application_failed" };
+    }
     const tick = this.tickService?.currentTick ?? 0;
     const inputError = getInputAddressError(this.scene, this.transport, command);
     if (inputError) {
@@ -272,6 +294,7 @@ export class CommandBusService {
   }
   /** Detached unsent input for the local save owner; never part of a peer-independent simulation digest. */
   getPendingCommandBatches(): ProbableWaffleReplayCommandBatch[] {
+    if (this.skirmishTickSub) return structuredClone(this.pendingSkirmishCommands);
     const owner = this.transport.localPlayerNumber;
     if (this.destroyed || owner === null) return [];
     if ([...this.transport.pendingOutbound.values()].reduce((sum, commands) => sum + commands.length, 0) > 2048)
@@ -300,6 +323,8 @@ export class CommandBusService {
     if (this.destroyed) return;
     this.destroyed = true;
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+    this.skirmishTickSub?.unsubscribe();
+    this.pendingSkirmishCommands.length = 0;
     this.transport.destroy();
     this._commandBatch$.complete();
     this._commandOutcome$.complete();

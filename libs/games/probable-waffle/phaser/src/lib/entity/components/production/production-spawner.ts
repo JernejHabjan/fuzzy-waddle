@@ -11,6 +11,7 @@ import type { ProductionQueueItem } from "@fuzzy-waddle/probable-waffle-gameplay
 import { getActorComponent } from "../../../data/actor-component";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { SceneActorCreator } from "../../../world/services/scene-actor-creator";
+import { SkirmishReplayPlayback } from "../../../world/services/replay/skirmish-replay-playback";
 import { getGameObjectBounds, getGameObjectLogicalTransform } from "../../../data/game-object-helper";
 import RallyPoint from "../../../prefabs/buildings/misc/RallyPoint";
 import { getPwActorDefinition } from "../../../prefabs/definitions/actor-definitions";
@@ -105,7 +106,10 @@ export function spawnProductionActor(
   const sceneActorCreator = getSceneService(gameObject.scene, SceneActorCreator);
   if (!sceneActorCreator) throw new Error("SceneActorCreator not found");
 
-  const create = () => sceneActorCreator.createFinishedActor(actorName, finalSpawnPosition, originalOwner);
+  const recordedId = queueItem?.commandContext
+    ? getSceneService(gameObject.scene, SkirmishReplayPlayback)?.getProductionActorId(queueItem.commandContext)
+    : undefined;
+  const create = () => sceneActorCreator.createFinishedActor(actorName, finalSpawnPosition, originalOwner, recordedId);
   const newGameObject = queueItem
     ? observeQueueCompletionAuthority({ producer: gameObject, item: queueItem }, create)
     : create();
