@@ -303,6 +303,7 @@
                 <key>files</key>
                 <array>
                     <filename>fly</filename>
+                    <filename>hazards</filename>
                     <filename>../../../../../../../apps/portal/src/metadata/shared/effects/blood-splatter</filename>
                 </array>
             </struct>
