@@ -83,4 +83,37 @@ describe("ScoreTableComponent", () => {
     expect(component["players"].length).toBe(1);
     expect(component["players"][0]!.playerName).toBe("Player 1");
   });
+
+  it("computes score bar percentages and column leaders across multiple players", () => {
+    const mockScores: PlayerScoreData[] = [
+      {
+        playerNumber: 1,
+        playerName: "Alice",
+        playerType: "Human",
+        factionType: "humans",
+        gameResult: "win",
+        eliminated: false,
+        finalScore: 1000,
+        metrics: { [STANDARD_METRICS.UNITS_KILLED]: 12 }
+      },
+      {
+        playerNumber: 2,
+        playerName: "Bot",
+        playerType: "AI",
+        factionType: "orcs",
+        gameResult: "loss",
+        eliminated: true,
+        finalScore: 250,
+        metrics: { [STANDARD_METRICS.UNITS_KILLED]: 4 }
+      }
+    ];
+
+    fixture.componentRef.setInput("playerScores", mockScores);
+    fixture.detectChanges();
+
+    expect(component["getScorePercent"](mockScores[0]!)).toBe(100);
+    expect(component["getScorePercent"](mockScores[1]!)).toBe(25);
+    expect(component["isLeader"](STANDARD_METRICS.UNITS_KILLED, 12)).toBe(true);
+    expect(component["isLeader"](STANDARD_METRICS.UNITS_KILLED, 4)).toBe(false);
+  });
 });

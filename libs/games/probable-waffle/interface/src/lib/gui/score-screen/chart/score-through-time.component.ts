@@ -31,6 +31,21 @@ export function formatSnapshotTimestamp(elapsedMs: number): string {
   return `${minutes}:${paddedSeconds}`;
 }
 
+function withAlpha(color: string, alpha: number): string {
+  const hex = color.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    const r = Number.parseInt(hex.slice(1, 3), 16);
+    const g = Number.parseInt(hex.slice(3, 5), 16);
+    const b = Number.parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  const rgbMatch = hex.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i);
+  if (rgbMatch) {
+    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+  }
+  return color;
+}
+
 @Component({
   selector: "probable-waffle-score-through-time",
   imports: [BaseChartDirective],
@@ -51,10 +66,10 @@ export class ScoreThroughTimeComponent implements OnInit {
   protected ready = false;
 
   protected readonly metricOptions: MetricOption[] = [
-    { value: "score", label: "Score Over Time" },
-    { value: "units", label: "Unit Count" },
-    { value: "buildings", label: "Building Count" },
-    { value: "resources", label: "Total Resources" },
+    { value: "score", label: "Score" },
+    { value: "units", label: "Units" },
+    { value: "buildings", label: "Buildings" },
+    { value: "resources", label: "Resources" },
     { value: "armyValue", label: "Army Value" }
   ];
 
@@ -72,33 +87,42 @@ export class ScoreThroughTimeComponent implements OnInit {
     string
   >["options"] = {
     responsive: true,
+    maintainAspectRatio: false,
     animation: false, // prevents crash when legend is clicked after chart destroys
+    interaction: {
+      mode: "index",
+      intersect: false
+    },
     plugins: {
       legend: {
         position: "top",
         labels: {
           color: "#f5ecd9",
           usePointStyle: true,
-          padding: 16
+          pointStyle: "circle",
+          padding: 18,
+          font: { size: 12, weight: 600 }
         }
       },
       tooltip: {
-        backgroundColor: "rgba(16, 19, 23, 0.95)",
-        titleColor: "#f0c46b",
+        backgroundColor: "rgba(13, 17, 22, 0.96)",
+        titleColor: "#f4d081",
         bodyColor: "#f5ecd9",
         borderColor: "rgba(240, 196, 107, 0.45)",
-        borderWidth: 1
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 8
       }
     },
     scales: {
       x: {
-        ticks: { color: "#c8b89b" },
-        grid: { color: "rgba(111, 85, 52, 0.2)" }
+        ticks: { color: "#b7a88e", maxTicksLimit: 12 },
+        grid: { color: "rgba(139, 109, 68, 0.14)" }
       },
       y: {
         beginAtZero: true,
-        ticks: { color: "#c8b89b" },
-        grid: { color: "rgba(111, 85, 52, 0.2)" }
+        ticks: { color: "#b7a88e" },
+        grid: { color: "rgba(139, 109, 68, 0.18)" }
       }
     }
   };
@@ -119,8 +143,9 @@ export class ScoreThroughTimeComponent implements OnInit {
     this.buildChart();
   }
 
-  protected onMetricChange(event: Event): void {
-    this.selectedMetric = (event.target as HTMLSelectElement).value as SnapshotMetric;
+  protected selectMetric(metric: SnapshotMetric): void {
+    if (this.selectedMetric === metric) return;
+    this.selectedMetric = metric;
     this.buildChart();
   }
 
@@ -169,6 +194,20 @@ export class ScoreThroughTimeComponent implements OnInit {
     }
   }
 
+  private createDataset(label: string, data: number[], color: string) {
+    return {
+      label,
+      data,
+      fill: "origin" as const,
+      borderColor: color,
+      backgroundColor: withAlpha(color, 0.12),
+      borderWidth: 2.5,
+      pointRadius: data.length > 30 ? 0 : 2.5,
+      pointHoverRadius: 5,
+      tension: 0.25
+    };
+  }
+
   private buildFromSnapshotDtos(snapshots: GameScoreSnapshotDto[]): void {
     const players = this.externalPlayers() ?? [];
     const gameInstanceId = this.externalGameInstanceId();
@@ -191,7 +230,7 @@ export class ScoreThroughTimeComponent implements OnInit {
         return this.extractMetricValue(ps);
       });
 
-      return { label, data, fill: false, borderColor: color, backgroundColor: color, tension: 0.15 };
+      return this.createDataset(label, data, color);
     });
 
     this.chartData = { labels, datasets };
@@ -223,7 +262,7 @@ export class ScoreThroughTimeComponent implements OnInit {
 
       const data = snapshots.map((snapshot) => this.extractMetricValue(snapshot.playerScores.get(playerNumber)));
 
-      return { label, data, fill: false, borderColor: color, backgroundColor: color, tension: 0.15 };
+      return this.createDataset(label, data, color);
     });
 
     // Assign a new object so ng2-charts detects the reference change and redraws

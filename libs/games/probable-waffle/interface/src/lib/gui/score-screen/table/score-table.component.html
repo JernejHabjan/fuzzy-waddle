@@ -85,20 +85,20 @@
           }
 
           @if (activeCategory() === "economy") {
-            <th colspan="3" class="group-header">Minerals</th>
-            <th colspan="3" class="group-header">Stone</th>
-            <th colspan="3" class="group-header">Wood</th>
-            <th colspan="3" class="group-header">Food</th>
+            <th colspan="3" class="group-header res-minerals">Minerals</th>
+            <th colspan="3" class="group-header res-stone">Stone</th>
+            <th colspan="3" class="group-header res-wood">Wood</th>
+            <th colspan="3" class="group-header res-food">Food</th>
             <th colspan="2" class="group-header">Infrastructure</th>
           }
 
           @if (activeCategory() === "all") {
             <th colspan="3" class="group-header">Units</th>
             <th colspan="3" class="group-header">Buildings</th>
-            <th colspan="3" class="group-header">Minerals</th>
-            <th colspan="3" class="group-header">Stone</th>
-            <th colspan="3" class="group-header">Wood</th>
-            <th colspan="3" class="group-header">Food</th>
+            <th colspan="3" class="group-header res-minerals">Minerals</th>
+            <th colspan="3" class="group-header res-stone">Stone</th>
+            <th colspan="3" class="group-header res-wood">Wood</th>
+            <th colspan="3" class="group-header res-food">Food</th>
             <th colspan="3" class="group-header">Combat</th>
             <th colspan="2" class="group-header">Peak</th>
           }
@@ -317,51 +317,145 @@
               </span>
             </td>
             <td class="score-cell">
-              <strong>{{ player.finalScore | number }}</strong>
+              <div class="score-value-wrap">
+                <strong>{{ player.finalScore | number }}</strong>
+                <div class="score-bar-track" aria-hidden="true">
+                  <span
+                    class="score-bar-fill"
+                    [style.width.%]="getScorePercent(player)"
+                    [style.background-color]="getPlayerColor(player)"
+                  ></span>
+                </div>
+              </div>
             </td>
 
             @if (activeCategory() === "overview") {
-              <td>{{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}</td>
-              <td>{{ getMetric(player, METRICS.UNITS_KILLED) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_PRODUCED, getMetric(player, METRICS.UNITS_PRODUCED))">
+                {{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_KILLED, getMetric(player, METRICS.UNITS_KILLED))">
+                {{ getMetric(player, METRICS.UNITS_KILLED) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.UNITS_LOST) | number }}</td>
-              <td>{{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}</td>
-              <td>{{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_CONSTRUCTED, getMetric(player, METRICS.BUILDINGS_CONSTRUCTED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}
+              </td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_DESTROYED, getMetric(player, METRICS.BUILDINGS_DESTROYED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.BUILDINGS_LOST) | number }}</td>
-              <td>{{ getTotalResourcesCollected(player) | number }}</td>
+              <td [class.stat-leader]="isLeader('totalCollected', getTotalResourcesCollected(player))">
+                {{ getTotalResourcesCollected(player) | number }}
+              </td>
               <td>{{ getTotalResourcesSpent(player) | number }}</td>
-              <td>{{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}</td>
-              <td>{{ getMetric(player, METRICS.HEALING_DONE) | number }}</td>
-              <td>{{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}</td>
-              <td>{{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.DAMAGE_DEALT, getMetric(player, METRICS.DAMAGE_DEALT))">
+                {{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.HEALING_DONE, getMetric(player, METRICS.HEALING_DONE))">
+                {{ getMetric(player, METRICS.HEALING_DONE) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.MAX_ARMY_SIZE, getMetric(player, METRICS.MAX_ARMY_SIZE))">
+                {{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}
+              </td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.MAX_BUILDING_COUNT, getMetric(player, METRICS.MAX_BUILDING_COUNT))
+                "
+              >
+                {{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}
+              </td>
             }
 
             @if (activeCategory() === "military") {
-              <td>{{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}</td>
-              <td>{{ getMetric(player, METRICS.UNITS_KILLED) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_PRODUCED, getMetric(player, METRICS.UNITS_PRODUCED))">
+                {{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_KILLED, getMetric(player, METRICS.UNITS_KILLED))">
+                {{ getMetric(player, METRICS.UNITS_KILLED) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.UNITS_LOST) | number }}</td>
-              <td>{{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_DESTROYED, getMetric(player, METRICS.BUILDINGS_DESTROYED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.BUILDINGS_LOST) | number }}</td>
-              <td>{{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.DAMAGE_DEALT, getMetric(player, METRICS.DAMAGE_DEALT))">
+                {{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.DAMAGE_RECEIVED) | number }}</td>
-              <td>{{ getMetric(player, METRICS.HEALING_DONE) | number }}</td>
-              <td>{{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.HEALING_DONE, getMetric(player, METRICS.HEALING_DONE))">
+                {{ getMetric(player, METRICS.HEALING_DONE) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.MAX_ARMY_SIZE, getMetric(player, METRICS.MAX_ARMY_SIZE))">
+                {{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}
+              </td>
             }
 
             @if (activeCategory() === "economy") {
-              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(
+                    METRICS.RESOURCES_COLLECTED_MINERALS,
+                    getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS)
+                  )
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_MINERALS) | number }}</td>
               <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_MINERALS) | number }}</td>
-              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_STONE) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.RESOURCES_COLLECTED_STONE, getMetric(player, METRICS.RESOURCES_COLLECTED_STONE))
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_STONE) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_STONE) | number }}</td>
               <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_STONE) | number }}</td>
-              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.RESOURCES_COLLECTED_WOOD, getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD))
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_WOOD) | number }}</td>
               <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_WOOD) | number }}</td>
-              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_FOOD) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.RESOURCES_COLLECTED_FOOD, getMetric(player, METRICS.RESOURCES_COLLECTED_FOOD))
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_FOOD) | number }}
+              </td>
               <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_FOOD) | number }}</td>
               <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_FOOD) | number }}</td>
-              <td>{{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}</td>
-              <td>{{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_CONSTRUCTED, getMetric(player, METRICS.BUILDINGS_CONSTRUCTED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}
+              </td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.MAX_BUILDING_COUNT, getMetric(player, METRICS.MAX_BUILDING_COUNT))
+                "
+              >
+                {{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}
+              </td>
             }
 
             @if (activeCategory() === "all") {

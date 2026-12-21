@@ -8,6 +8,7 @@ import {
   type OnInit,
   ChangeDetectionStrategy
 } from "@angular/core";
+import { DecimalPipe } from "@angular/common";
 import { ScoreTableComponent } from "./table/score-table.component";
 import { ScoreThroughTimeComponent } from "./chart/score-through-time.component";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
@@ -20,10 +21,13 @@ import {
   type CampaignGameContext,
   type CampaignVictoryCommitRequest,
   GameResultStatus,
+  GameSetupHelpers,
   type GameScoreSnapshotDto,
+  type PlayerScoreData,
   ProbableWaffleLevels,
   ProbableWafflePlayerType,
-  ProbableWaffleGameInstanceType
+  ProbableWaffleGameInstanceType,
+  STANDARD_METRICS
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { CampaignProgressService } from "../campaign/campaign-progress.service";
 import { CampaignProfileService } from "../campaign/campaign-profile.service";
@@ -32,8 +36,40 @@ import { Router } from "@angular/router";
 type OutcomeVariant = "victory" | "defeat" | "tie" | "quit" | "neutral";
 type SubmissionStatus = "idle" | "submitting" | "submitted" | "failed";
 
+interface ScoreBreakdownSegment {
+  label: string;
+  value: number;
+  percent: number;
+  colorClass: string;
+}
+
+interface MatchHonor {
+  title: string;
+  playerName: string;
+  playerColor: string;
+  value: number;
+  unit: string;
+}
+
+interface SpotlightSummary {
+  isSelf: boolean;
+  playerName: string;
+  rank: number;
+  totalPlayers: number;
+  finalScore: number;
+  unitsKilled: number;
+  unitsLost: number;
+  damageDealt: number;
+  healingDone: number;
+  resourcesCollected: number;
+  resourcesSpent: number;
+  maxArmy: number;
+  maxBuildings: number;
+  breakdown: ScoreBreakdownSegment[];
+}
+
 @Component({
-  imports: [ScoreTableComponent, ScoreThroughTimeComponent],
+  imports: [DecimalPipe, ScoreTableComponent, ScoreThroughTimeComponent],
   templateUrl: "./score-screen.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./score-screen.component.scss"]
@@ -55,8 +91,11 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
   protected gameTypeName = "";
   protected durationLabel = "";
   protected playerCount = 0;
+  protected outcomeEyebrow = "Match Complete";
   protected outcomeTitle = "Score Screen";
   protected outcomeVariant: OutcomeVariant = "neutral";
+  protected spotlight: SpotlightSummary | null = null;
+  protected matchHonors: MatchHonor[] = [];
   protected readonly submissionStatus = signal<SubmissionStatus>("idle");
 
   protected readonly rewardResult = this.campaignProfileService.lastCommitResult;
@@ -109,9 +148,11 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     const currentPlayerScore = playerScores.find(
       (score) => score.playerNumber === this.gameInstanceClientService.currentPlayerNumber
     );
-    this.resolveOutcomeBanner(currentPlayerScore?.gameResult, isSpectator);
-
     const campaignContext = gameInstance.gameInstanceMetadata.data.campaignContext;
+    this.resolveOutcomeBanner(currentPlayerScore?.gameResult, isSpectator, !!campaignContext);
+    this.spotlight = this.buildSpotlight(playerScores, currentPlayerScore, isSpectator);
+    this.matchHonors = this.buildMatchHonors(playerScores, gameInstance.gameInstanceMetadata.data.gameInstanceId);
+
     if (campaignContext) {
       this.campaignContext = campaignContext;
       const campaignState = gameInstance.gameState?.data.campaignMission;
@@ -206,7 +247,133 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     this.destroyed = true;
   }
 
-  private resolveOutcomeBanner(result: GameResultStatus | undefined, isSpectator: boolean): void {
+  private buildSpotlight(
+    allScores: PlayerScoreData[],
+    currentPlayerScore: PlayerScoreData | undefined,
+    isSpectator: boolean
+  ): SpotlightSummary | null {
+    if (allScores.length === 0) return null;
+    const sorted = [...allScores].sort((a, b) => b.finalScore - a.finalScore);
+    const target = !isSpectator && currentPlayerScore ? currentPlayerScore : sorted[0]!;
+    const rank = sorted.findIndex((p) => p.playerNumber === target.playerNumber) + 1;
+    const m = target.metrics;
+
+    const unitsPts =
+      (m[STANDARD_METRICS.UNITS_PRODUCED] || 0) * 10 + (m[STANDARD_METRICS.UNITS_KILLED] || 0) * 15;
+    const buildingsPts =
+      (m[STANDARD_METRICS.BUILDINGS_CONSTRUCTED] || 0) * 50 + (m[STANDARD_METRICS.BUILDINGS_DESTROYED] || 0) * 75;
+    const resourcesCollected =
+      (m[STANDARD_METRICS.RESOURCES_COLLECTED_MINERALS] || 0) +
+      (m[STANDARD_METRICS.RESOURCES_COLLECTED_STONE] || 0) +
+      (m[STANDARD_METRICS.RESOURCES_COLLECTED_WOOD] || 0) +
+      (m[STANDARD_METRICS.RESOURCES_COLLECTED_FOOD] || 0);
+    const resourcesSpent =
+      (m[STANDARD_METRICS.RESOURCES_SPENT_MINERALS] || 0) +
+      (m[STANDARD_METRICS.RESOURCES_SPENT_STONE] || 0) +
+      (m[STANDARD_METRICS.RESOURCES_SPENT_WOOD] || 0) +
+      (m[STANDARD_METRICS.RESOURCES_SPENT_FOOD] || 0);
+    const economyPts = Math.floor(resourcesCollected / 10);
+    const combatPts =
+      Math.floor((m[STANDARD_METRICS.DAMAGE_DEALT] || 0) / 100) +
+      Math.floor((m[STANDARD_METRICS.HEALING_DONE] || 0) / 100);
+    const totalPts = Math.max(1, unitsPts + buildingsPts + economyPts + combatPts);
+
+    const breakdown: ScoreBreakdownSegment[] = [
+      { label: "Units", value: unitsPts, percent: Math.round((unitsPts / totalPts) * 100), colorClass: "seg-units" },
+      {
+        label: "Buildings",
+        value: buildingsPts,
+        percent: Math.round((buildingsPts / totalPts) * 100),
+        colorClass: "seg-buildings"
+      },
+      {
+        label: "Economy",
+        value: economyPts,
+        percent: Math.round((economyPts / totalPts) * 100),
+        colorClass: "seg-economy"
+      },
+      {
+        label: "Combat",
+        value: combatPts,
+        percent: Math.round((combatPts / totalPts) * 100),
+        colorClass: "seg-combat"
+      }
+    ];
+
+    return {
+      isSelf: !isSpectator && !!currentPlayerScore,
+      playerName: target.playerName,
+      rank,
+      totalPlayers: allScores.length,
+      finalScore: target.finalScore,
+      unitsKilled: m[STANDARD_METRICS.UNITS_KILLED] || 0,
+      unitsLost: m[STANDARD_METRICS.UNITS_LOST] || 0,
+      damageDealt: m[STANDARD_METRICS.DAMAGE_DEALT] || 0,
+      healingDone: m[STANDARD_METRICS.HEALING_DONE] || 0,
+      resourcesCollected,
+      resourcesSpent,
+      maxArmy: m[STANDARD_METRICS.MAX_ARMY_SIZE] || 0,
+      maxBuildings: m[STANDARD_METRICS.MAX_BUILDING_COUNT] || 0,
+      breakdown
+    };
+  }
+
+  private buildMatchHonors(allScores: PlayerScoreData[], gameInstanceId?: string): MatchHonor[] {
+    if (allScores.length === 0) return [];
+    const sorted = [...allScores].sort((a, b) => b.finalScore - a.finalScore);
+    const totalPlayers = Math.max(sorted.length, ...sorted.map((p) => p.playerNumber), 1);
+    const colorOf = (p: PlayerScoreData) =>
+      GameSetupHelpers.getStringColorForPlayer(p.playerNumber, totalPlayers, gameInstanceId);
+
+    const pickLeader = (title: string, unit: string, selector: (p: PlayerScoreData) => number): MatchHonor | null => {
+      let best: PlayerScoreData | null = null;
+      let bestValue = 0;
+      for (const p of sorted) {
+        const value = selector(p);
+        if (value > bestValue) {
+          bestValue = value;
+          best = p;
+        }
+      }
+      if (!best || bestValue <= 0) return null;
+      return {
+        title,
+        playerName: best.playerName,
+        playerColor: colorOf(best),
+        value: bestValue,
+        unit
+      };
+    };
+
+    const candidates = [
+      pickLeader("Top Commander", "kills", (p) => p.metrics[STANDARD_METRICS.UNITS_KILLED] || 0),
+      pickLeader(
+        "Economic Powerhouse",
+        "gathered",
+        (p) =>
+          (p.metrics[STANDARD_METRICS.RESOURCES_COLLECTED_MINERALS] || 0) +
+          (p.metrics[STANDARD_METRICS.RESOURCES_COLLECTED_STONE] || 0) +
+          (p.metrics[STANDARD_METRICS.RESOURCES_COLLECTED_WOOD] || 0) +
+          (p.metrics[STANDARD_METRICS.RESOURCES_COLLECTED_FOOD] || 0)
+      ),
+      pickLeader("Master Builder", "built", (p) => p.metrics[STANDARD_METRICS.BUILDINGS_CONSTRUCTED] || 0),
+      pickLeader("Top Healer", "healed", (p) => p.metrics[STANDARD_METRICS.HEALING_DONE] || 0)
+    ];
+
+    return candidates.filter((h): h is MatchHonor => h !== null).slice(0, 4);
+  }
+
+  private resolveOutcomeBanner(
+    result: GameResultStatus | undefined,
+    isSpectator: boolean,
+    isCampaign: boolean
+  ): void {
+    this.outcomeEyebrow = isSpectator
+      ? "Observer Summary"
+      : isCampaign
+        ? "Campaign Chronicle"
+        : "Battle Report";
+
     if (isSpectator) {
       this.outcomeTitle = "Match Summary";
       this.outcomeVariant = "neutral";

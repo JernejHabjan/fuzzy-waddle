@@ -49,6 +49,41 @@ export class ScoreTableComponent implements OnInit {
     });
   });
 
+  protected readonly maxScore = computed<number>(() => {
+    const scores = this.sortedPlayers().map((p) => p.finalScore);
+    return Math.max(1, ...scores);
+  });
+
+  protected readonly columnLeaders = computed<Record<string, number>>(() => {
+    const list = this.sortedPlayers();
+    const leaders: Record<string, number> = {};
+    if (list.length < 2) return leaders;
+
+    const trackMax = (key: string, value: number) => {
+      if (value > (leaders[key] ?? 0)) {
+        leaders[key] = value;
+      }
+    };
+
+    for (const p of list) {
+      trackMax("totalCollected", this.getTotalResourcesCollected(p));
+      trackMax("totalSpent", this.getTotalResourcesSpent(p));
+      for (const metricKey of Object.values(STANDARD_METRICS)) {
+        trackMax(metricKey, p.metrics[metricKey] || 0);
+      }
+    }
+    return leaders;
+  });
+
+  protected getScorePercent(player: PlayerScoreData): number {
+    return Math.max(0, Math.min(100, Math.round((player.finalScore / this.maxScore()) * 100)));
+  }
+
+  protected isLeader(metricKey: string, value: number): boolean {
+    if (value <= 0) return false;
+    return this.columnLeaders()[metricKey] === value;
+  }
+
   protected readonly hasTeams = computed<boolean>(() => {
     const teams = new Set(this.sortedPlayers().map((p) => p.teamNumber).filter((t) => t !== undefined));
     return teams.size > 1;
