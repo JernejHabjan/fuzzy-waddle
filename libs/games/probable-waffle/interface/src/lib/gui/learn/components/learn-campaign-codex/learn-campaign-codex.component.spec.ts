@@ -40,21 +40,26 @@ describe("LearnCampaignCodexComponent", () => {
     return fixture;
   }
 
-  it("renders bestiary entries and filters bosses", () => {
+  it("renders only discovered bestiary entries and hides locked monsters", () => {
     const fixture = createFixture("bestiary");
-    expect(fixture.nativeElement.textContent).toContain("Riverland Cyclops");
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain("Riverland Cyclops");
+    expect(text).not.toContain("Dune Sand Worm");
   });
 
-  it("renders unlocked lore entries", () => {
+  it("renders only unlocked lore entries and hides locked lore", () => {
     const fixture = createFixture("lore");
-    expect(fixture.nativeElement.textContent).toContain("Canyon Crossing Inscription");
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain("Canyon Crossing Inscription");
+    expect(text).not.toContain("The Twin Crystals");
   });
 
-  it("renders mission mastery metrics including best time and casualties", () => {
+  it("renders only completed mission mastery metrics and hides locked missions", () => {
     const fixture = createFixture("mastery");
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain("Cyclops & Sheep");
     expect(text).toContain("5:00");
     expect(text).toContain("2");
+    expect(text).not.toContain("Joining Crystal");
   });
 });

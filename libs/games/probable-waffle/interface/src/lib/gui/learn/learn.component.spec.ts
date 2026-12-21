@@ -86,7 +86,8 @@ describe("LearnComponent", () => {
 
     expect(router.url).toBe("/aota/learn?section=campaign&tab=bestiary");
     expect(host.querySelector("probable-waffle-learn-campaign-codex")).toBeTruthy();
-    expect(host.textContent).toContain("Riverland Cyclops");
+    expect(host.textContent).toContain("No monsters discovered yet.");
+    expect(host.textContent).not.toContain("Riverland Cyclops");
   });
 
   it("inspects Tivara and Skaduwee via flat nav links and supports browser Back history across views", async () => {

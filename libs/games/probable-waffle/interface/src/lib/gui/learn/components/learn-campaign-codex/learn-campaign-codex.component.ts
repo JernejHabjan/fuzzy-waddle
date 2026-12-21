@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
-import { CampaignAvailability, type CampaignDifficulty } from "@fuzzy-waddle/probable-waffle-protocol";
+import { type CampaignDifficulty } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../../../components/atlas-sprite/atlas-sprite.component";
 import type {
   LearnCampaignBestiaryEntry,
@@ -12,11 +12,8 @@ import type {
 } from "../../models/learn-models";
 
 type BestiaryKindFilter = "all" | "monster" | "boss";
-type DiscoveryFilter = "all" | "discovered" | "undiscovered";
 type BonusScopeFilter = "all" | "global" | "hero" | "faction";
-type BonusStatusFilter = "all" | "earned" | "unowned";
-type MasteryDifficultyFilter = "all" | CampaignDifficulty | "uncompleted";
-type MasteryAvailabilityFilter = "all" | "playable" | "planned";
+type MasteryDifficultyFilter = "all" | CampaignDifficulty;
 type MasterySortKey =
   | "campaign-order"
   | "fastest-time"
@@ -35,8 +32,8 @@ const DIFFICULTY_RANK: Record<CampaignDifficulty, number> = { story: 1, normal: 
 
 /**
  * Campaign Codex & Mastery view inside the Learn encyclopedia.
- * Renders campaign bestiary (monsters/bosses), lore discovery, tome/permanent bonus history,
- * and mission mastery comparison filters derived from executable campaign content and profile state.
+ * Only renders unlocked/discovered bestiary entries, lore chronicles, discovered/earned bonuses,
+ * and completed mission mastery records so locked or future campaign content is never spoiled.
  */
 @Component({
   selector: "probable-waffle-learn-campaign-codex",
@@ -56,28 +53,23 @@ export class LearnCampaignCodexComponent {
 
   protected readonly tabs = CAMPAIGN_TABS;
   protected readonly bestiaryKindFilter = signal<BestiaryKindFilter>("all");
-  protected readonly discoveryFilter = signal<DiscoveryFilter>("all");
   protected readonly chapterFilter = signal<string>("all");
   protected readonly bonusScopeFilter = signal<BonusScopeFilter>("all");
-  protected readonly bonusStatusFilter = signal<BonusStatusFilter>("all");
   protected readonly masteryDifficultyFilter = signal<MasteryDifficultyFilter>("all");
-  protected readonly masteryAvailabilityFilter = signal<MasteryAvailabilityFilter>("all");
   protected readonly masterySort = signal<MasterySortKey>("campaign-order");
 
   protected readonly filteredBestiary = computed<readonly LearnCampaignBestiaryEntry[]>(() => {
     const kind = this.bestiaryKindFilter();
-    const discovery = this.discoveryFilter();
     const chapter = this.chapterFilter();
     const query = this.searchQuery().trim().toLowerCase();
     return this.snapshot().bestiary.filter((entry) => {
+      if (!entry.discovered) return false;
       if (kind !== "all" && entry.kind !== kind) return false;
-      if (discovery === "discovered" && !entry.discovered) return false;
-      if (discovery === "undiscovered" && entry.discovered) return false;
       if (chapter !== "all" && entry.chapterId !== chapter) return false;
       if (!query) return true;
       return (
         entry.name.toLowerCase().includes(query) ||
-        (entry.discovered && entry.summary.toLowerCase().includes(query)) ||
+        entry.summary.toLowerCase().includes(query) ||
         entry.chapterTitle.toLowerCase().includes(query)
       );
     });
@@ -87,38 +79,33 @@ export class LearnCampaignCodexComponent {
     const id = this.selectedEntryId();
     const list = this.filteredBestiary();
     if (id) {
-      const explicit = this.snapshot().bestiary.find((entry) => entry.id === id);
+      const explicit = list.find((entry) => entry.id === id);
       if (explicit) return explicit;
     }
     return list[0] ?? null;
   });
 
   protected readonly filteredLore = computed<readonly LearnCampaignLoreEntry[]>(() => {
-    const discovery = this.discoveryFilter();
     const chapter = this.chapterFilter();
     const query = this.searchQuery().trim().toLowerCase();
     return this.snapshot().lore.filter((entry) => {
-      if (discovery === "discovered" && !entry.discovered) return false;
-      if (discovery === "undiscovered" && entry.discovered) return false;
+      if (!entry.discovered) return false;
       if (chapter !== "all" && entry.chapterId !== chapter) return false;
       if (!query) return true;
       return (
         entry.title.toLowerCase().includes(query) ||
         entry.sourceLabel.toLowerCase().includes(query) ||
-        (entry.discovered && entry.body.toLowerCase().includes(query))
+        entry.body.toLowerCase().includes(query)
       );
     });
   });
 
   protected readonly filteredBonuses = computed<readonly LearnCampaignBonusEntry[]>(() => {
     const scope = this.bonusScopeFilter();
-    const status = this.bonusStatusFilter();
     const query = this.searchQuery().trim().toLowerCase();
     return this.snapshot().bonuses.filter((entry) => {
+      if (entry.status === "undiscovered") return false;
       if (scope !== "all" && entry.scope !== scope) return false;
-      const earned = entry.status === "permanent" || entry.status === "purchased";
-      if (status === "earned" && !earned) return false;
-      if (status === "unowned" && earned) return false;
       if (!query) return true;
       return (
         entry.name.toLowerCase().includes(query) ||
@@ -130,16 +117,13 @@ export class LearnCampaignCodexComponent {
   protected readonly filteredMastery = computed<readonly LearnCampaignMissionMasteryEntry[]>(() => {
     const chapter = this.chapterFilter();
     const difficulty = this.masteryDifficultyFilter();
-    const availability = this.masteryAvailabilityFilter();
     const sortKey = this.masterySort();
     const query = this.searchQuery().trim().toLowerCase();
 
     const filtered = this.snapshot().missionMastery.filter((entry) => {
+      if (!entry.completed) return false;
       if (chapter !== "all" && entry.chapterId !== chapter) return false;
-      if (availability === "playable" && entry.availability !== CampaignAvailability.Playable) return false;
-      if (availability === "planned" && entry.availability !== CampaignAvailability.Planned) return false;
-      if (difficulty === "uncompleted" && entry.completed) return false;
-      if (difficulty !== "all" && difficulty !== "uncompleted" && entry.bestDifficulty !== difficulty) return false;
+      if (difficulty !== "all" && entry.bestDifficulty !== difficulty) return false;
       if (!query) return true;
       return (
         entry.title.toLowerCase().includes(query) ||
@@ -170,16 +154,12 @@ export class LearnCampaignCodexComponent {
   });
 
   protected readonly masterySummary = computed(() => {
-    const missions = this.snapshot().missionMastery;
-    const playable = missions.filter((m) => m.availability === CampaignAvailability.Playable);
+    const completed = this.snapshot().missionMastery.filter((m) => m.completed);
     return {
-      completedTotal: missions.filter((m) => m.completed).length,
-      missionTotal: missions.length,
-      completedPlayable: playable.filter((m) => m.completed).length,
-      playableTotal: playable.length,
-      hardClears: missions.filter((m) => m.bestDifficulty === "hard").length,
-      challengesCompleted: missions.reduce((sum, m) => sum + m.completedChallengeCount, 0),
-      challengesTotal: missions.reduce((sum, m) => sum + m.totalChallengeCount, 0)
+      completedTotal: completed.length,
+      hardClears: completed.filter((m) => m.bestDifficulty === "hard").length,
+      challengesCompleted: completed.reduce((sum, m) => sum + m.completedChallengeCount, 0),
+      challengesTotal: completed.reduce((sum, m) => sum + m.totalChallengeCount, 0)
     };
   });
 
@@ -197,10 +177,6 @@ export class LearnCampaignCodexComponent {
 
   protected onMasteryDifficultyChange(event: Event): void {
     this.masteryDifficultyFilter.set((event.target as HTMLSelectElement).value as MasteryDifficultyFilter);
-  }
-
-  protected onMasteryAvailabilityChange(event: Event): void {
-    this.masteryAvailabilityFilter.set((event.target as HTMLSelectElement).value as MasteryAvailabilityFilter);
   }
 
   protected onMasterySortChange(event: Event): void {
