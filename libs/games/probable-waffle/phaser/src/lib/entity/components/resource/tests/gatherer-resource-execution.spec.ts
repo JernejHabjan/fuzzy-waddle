@@ -32,7 +32,7 @@ jest.mock("../../../../data/game-object-helper", () => ({
 }));
 
 function fixture() {
-  const actor = {} as Phaser.GameObjects.GameObject,
+  const actor = { scene: {} } as Phaser.GameObjects.GameObject,
     target = {} as Phaser.GameObjects.GameObject;
   const state = {
     carriedResourceType: ResourceType.Wood,
