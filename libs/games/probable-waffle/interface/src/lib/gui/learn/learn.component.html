@@ -53,6 +53,16 @@
         Game Mechanics
       </a>
 
+      <a
+        class="learn-nav-link"
+        [routerLink]="[]"
+        [queryParams]="{ section: 'campaign', tab: activeCampaignTab() }"
+        [class.active]="activeSection() === 'campaign'"
+        [attr.aria-current]="activeSection() === 'campaign' ? 'page' : null"
+      >
+        Campaign Codex
+      </a>
+
       @for (faction of catalog.factions; track faction.factionType) {
         <a
           class="learn-nav-link learn-nav-faction"
@@ -852,6 +862,16 @@
               }
             }
           }
+        }
+        @case ("campaign") {
+          <probable-waffle-learn-campaign-codex
+            [snapshot]="campaignCodexSnapshot()"
+            [activeTab]="activeCampaignTab()"
+            [searchQuery]="searchQuery()"
+            [selectedEntryId]="selectedCampaignEntryId()"
+            (selectTab)="onCampaignTabSelect($event)"
+            (selectEntry)="onCampaignEntrySelect($event)"
+          />
         }
       }
     </section>

@@ -1,7 +1,23 @@
 <div class="lobby-container aota-page">
   <div class="lobby-header">
-    <h2>Game Lobby</h2>
+    <h2>{{ isCampaignCoop ? "Co-op Campaign: " + campaignMissionTitle : "Game Lobby" }}</h2>
     <div class="lobby-actions">
+      @if (isCampaignCoop && campaignContext; as ctx) {
+        <div class="btn-group" role="group" aria-label="Co-op campaign difficulty">
+          @for (option of campaignDifficulties; track option) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.btn-primary]="(ctx.difficulty ?? 'normal') === option"
+              [class.btn-outline-secondary]="(ctx.difficulty ?? 'normal') !== option"
+              [disabled]="!isHost"
+              (click)="setCampaignDifficulty(option)"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+      }
       @if (isSkirmish) {
         <button class="btn btn-secondary" type="button" (click)="setWatching(!isWatching)">
           {{ isWatching ? "Play match" : "Watch AI match" }}
@@ -33,8 +49,10 @@
       <!-- Map Definition Section - Shown when a map is selected -->
       <div class="map-definition-section" [class.active]="selectedMapId">
         <div class="map-definition-header">
-          <h3>Selected Map</h3>
-          <button class="btn btn-sm btn-outline-secondary" (click)="deselectMap()">Change Map</button>
+          <h3>{{ isCampaignCoop ? "Mission Map" : "Selected Map" }}</h3>
+          @if (!isCampaignCoop) {
+            <button class="btn btn-sm btn-outline-secondary" (click)="deselectMap()">Change Map</button>
+          }
         </div>
         @if (selectedMapId) {
           <probable-waffle-map-definition />
@@ -49,22 +67,24 @@
         <probable-waffle-spectators-grid />
       </div>
 
-      <!-- Game Setup (Collapsible) -->
-      <div class="game-setup-section app-surface-panel-soft">
-        <button class="btn btn-secondary toggle-setup" (click)="toggleGameSetup()">
-          {{ showGameSetup ? "Hide" : "Show" }} Game Setup Options
-        </button>
-        @if (matchRuleSummary.length) {
-          <div class="match-rule-summary" aria-label="Active match rules">
-            @for (chip of matchRuleSummary; track chip) {
-              <span class="rule-chip">{{ chip }}</span>
-            }
+      <!-- Game Setup (Collapsible, hidden for authored campaign co-op missions) -->
+      @if (!isCampaignCoop) {
+        <div class="game-setup-section app-surface-panel-soft">
+          <button class="btn btn-secondary toggle-setup" (click)="toggleGameSetup()">
+            {{ showGameSetup ? "Hide" : "Show" }} Game Setup Options
+          </button>
+          @if (matchRuleSummary.length) {
+            <div class="match-rule-summary" aria-label="Active match rules">
+              @for (chip of matchRuleSummary; track chip) {
+                <span class="rule-chip">{{ chip }}</span>
+              }
+            </div>
+          }
+          <div [class.collapsed]="!showGameSetup" class="game-setup-content">
+            <probable-waffle-game-mode-definition />
           </div>
-        }
-        <div [class.collapsed]="!showGameSetup" class="game-setup-content">
-          <probable-waffle-game-mode-definition />
         </div>
-      </div>
+      }
     </div>
 
     <!-- Only show chat sidebar for self-hosted games -->

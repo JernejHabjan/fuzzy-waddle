@@ -421,6 +421,8 @@ export default class GameActionsLayer extends ProbableWaffleScene {
     this.handleRestart();
     if (!this.isReplay) this.createPauseToggleButton();
     this.handleButtonVisibility();
+    const hostSub = this.communicator.hostMigrated?.on.subscribe(() => this.handleButtonVisibility());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => hostSub?.unsubscribe());
   }
 
   private handleQuit() {
@@ -540,16 +542,23 @@ export default class GameActionsLayer extends ProbableWaffleScene {
     this.layoutButtonsAndBackground();
   }
 
+  private get isNetworkCoopCampaign(): boolean {
+    const metadata = this.baseGameData?.gameInstance?.gameInstanceMetadata?.data;
+    return Boolean(metadata?.campaignContext && (metadata.campaignContext.humanParticipantCount ?? 1) > 1);
+  }
+
   private get isVisibleSaveButton() {
-    return !this.isReplay && !this.isSpectator;
+    if (this.isReplay || this.isSpectator) return false;
+    if (this.isNetworkCoopCampaign && !this.baseGameData.gameInstance.isHost(this.baseGameData.user?.userId)) return false;
+    return true;
   }
 
   private get isVisibleLoadButton() {
-    return !this.isReplay && !this.isSpectator;
+    return !this.isReplay && !this.isSpectator && !this.isNetworkCoopCampaign;
   }
 
   private get isVisibleRestartButton() {
-    return !this.isReplay && !this.isSpectator;
+    return !this.isReplay && !this.isSpectator && !this.isNetworkCoopCampaign;
   }
 
   private handleButtonVisibility() {

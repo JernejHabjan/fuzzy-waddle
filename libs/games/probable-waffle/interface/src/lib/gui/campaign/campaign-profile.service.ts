@@ -548,6 +548,13 @@ function sortedCommitRequest(request: CampaignVictoryCommitRequest): CampaignVic
     completedObjectiveIds: [...request.completedObjectiveIds].sort(),
     seenCinematicIds: [...(request.seenCinematicIds ?? [])].sort(),
     discoveredRewardIds: [...request.discoveredRewardIds].sort(),
+    ...(request.mapGraphMutations?.length
+      ? {
+          mapGraphMutations: [...request.mapGraphMutations].sort((left, right) =>
+            left.mutationId.localeCompare(right.mutationId)
+          )
+        }
+      : {}),
     integrity: { ...request.integrity, invalidationReasons: [...request.integrity.invalidationReasons].sort() }
   };
 }

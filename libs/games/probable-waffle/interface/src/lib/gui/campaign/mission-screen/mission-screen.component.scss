@@ -190,10 +190,11 @@
 
 .mission-screen__difficulty,
 .mission-screen__loadouts,
-.mission-screen__upgrades {
+.mission-screen__upgrades,
+.mission-screen__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.65rem;
   align-items: center;
   margin-block: 0.75rem;
 }

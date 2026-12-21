@@ -163,14 +163,25 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
           : playerResult === GameResultStatus.Quit
             ? CampaignMissionOutcome.Abandoned
             : CampaignMissionOutcome.Defeat;
-      await this.campaignProgressService.recordResult(
-        campaignResultCommitRequest(
-          campaignContext,
-          campaignState,
-          outcome,
-          gameType === ProbableWaffleGameInstanceType.Replay
-        )
-      );
+      const isReplay = gameType === ProbableWaffleGameInstanceType.Replay;
+      const isJoiningCoopAlly =
+        !isReplay &&
+        (campaignContext.humanParticipantCount ?? 1) > 1 &&
+        Boolean(currentUser?.id) &&
+        gameInstance.gameInstanceMetadata.data.createdBy !== currentUser?.id;
+      try {
+        const effectiveContext = isJoiningCoopAlly
+          ? {
+              ...campaignContext,
+              runId: await this.campaignProgressService.startRun(campaignContext.missionId)
+            }
+          : campaignContext;
+        await this.campaignProgressService.recordResult(
+          campaignResultCommitRequest(effectiveContext, campaignState, outcome, isReplay)
+        );
+      } catch (error) {
+        console.error("Failed to commit campaign mission result", error);
+      }
     }
 
     const gameInstanceId = gameInstance.gameInstanceMetadata.data.gameInstanceId;
@@ -470,6 +481,13 @@ export function campaignResultCommitRequest(
       .map((cinematic) => cinematic.cinematicId)
       .sort(),
     discoveredRewardIds: [...(state?.claimedRewardIds ?? [])].sort(),
+    ...(state?.pendingMapMutations?.length
+      ? {
+          mapGraphMutations: [...state.pendingMapMutations].sort((left, right) =>
+            left.mutationId.localeCompare(right.mutationId)
+          )
+        }
+      : {}),
     difficulty: state?.difficulty.difficulty ?? context.difficulty ?? "normal",
     replayPlayback,
     integrity: state?.rewardIntegrity ?? { eligibleForRewards: true, invalidationReasons: [] }

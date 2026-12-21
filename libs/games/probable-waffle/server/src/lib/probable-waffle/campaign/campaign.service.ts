@@ -18,7 +18,10 @@ import {
   CampaignRewardCommitService,
   createInitialCampaignProfile,
   isCampaignProfile,
+  isCompositeMissionAction,
   mergeCampaignProfileData,
+  type MissionActionDefinition,
+  resolveCampaignMapGraph,
   respecCampaignProgression,
   saveCampaignLoadout
 } from "@fuzzy-waddle/probable-waffle-campaign";
@@ -129,7 +132,8 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
       canonicalJson(profile.activeLoadoutIds) !== canonicalJson([...new Set(profile.activeLoadoutIds)].sort()) ||
       canonicalJson(profile.seenCinematicIds) !== canonicalJson(current.seenCinematicIds) ||
       canonicalJson(profile.committedRunIds) !== canonicalJson(current.committedRunIds) ||
-      canonicalJson(profile.missionMastery) !== canonicalJson(current.missionMastery)
+      canonicalJson(profile.missionMastery) !== canonicalJson(current.missionMastery) ||
+      canonicalJson(profile.mapGraphState ?? null) !== canonicalJson(current.mapGraphState ?? null)
     ) {
       throw new ConflictException("Campaign profile update contains server-owned changes");
     }
@@ -207,8 +211,8 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
       throw new ConflictException("Campaign loadout snapshot identity is invalid");
     }
     const completed = new Set(profile.completedMissions.map((completion) => completion.missionId));
-    const requiresDeveloperOverride =
-      mission.availability !== "playable" || mission.prerequisites.some((prerequisite) => !completed.has(prerequisite));
+    const mapGraph = resolveCampaignMapGraph(AOTA_CAMPAIGN_CATALOG, completed, profile.profile.mapGraphState);
+    const requiresDeveloperOverride = mission.availability !== "playable" || !mapGraph.isMissionUnlocked(mission.id);
     if (requiresDeveloperOverride && !request.developerOverride) {
       throw new ConflictException("Campaign mission is locked or planned");
     }
@@ -256,10 +260,17 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
     }
     const current = await this.profile(userId);
     const runIntegrity = missionRunIntegrity(run.integrity);
+    const authorizedMapMutations = filterAuthorizedMapMutations(request.missionId, request.mapGraphMutations);
+    const sanitizedRequest: CampaignResultDto = {
+      ...request,
+      ...(authorizedMapMutations.length > 0
+        ? { mapGraphMutations: authorizedMapMutations }
+        : { mapGraphMutations: undefined })
+    };
     const commitRequest: CampaignResultDto = runIntegrity.eligibleForRewards
-      ? request
+      ? sanitizedRequest
       : {
-          ...request,
+          ...sanitizedRequest,
           integrity: {
             eligibleForRewards: false,
             invalidationReasons: [
@@ -311,7 +322,13 @@ export class CampaignServerService implements CampaignProfileServerServiceInterf
       ...profile,
       seenCinematicIds: [...new Set([...profile.seenCinematicIds, ...(request.seenCinematicIds ?? [])])].sort()
     };
-    profile = applyCampaignMissionMastery(profile, commitRequest, completedAt, request.durationSeconds);
+    profile = applyCampaignMissionMastery(
+      profile,
+      commitRequest,
+      completedAt,
+      request.durationSeconds,
+      request.casualties
+    );
     profile = { ...profile, committedRunIds: [...new Set([...profile.committedRunIds, request.runId])].sort() };
     const newClaimIds = profile.progression.rewardClaimIds.filter(
       (claimId) => !current.profile.progression.rewardClaimIds.includes(claimId)
@@ -427,6 +444,7 @@ function addLegacyMastery(
           ...(typeof metadata?.["durationSeconds"] === "number"
             ? { bestDurationSeconds: metadata["durationSeconds"] }
             : {}),
+          ...(typeof metadata?.["casualties"] === "number" ? { bestCasualties: metadata["casualties"] } : {}),
           completedObjectiveIds: stringArray(metadata?.["completedObjectiveIds"])
         }
       }
@@ -441,9 +459,11 @@ function campaignResultMetadata(request: CampaignResultDto): Json {
     baseProfileRevision: request.baseProfileRevision,
     difficulty: request.difficulty,
     durationSeconds: request.durationSeconds ?? null,
+    casualties: request.casualties ?? null,
     completedObjectiveIds: [...request.completedObjectiveIds].sort(),
     seenCinematicIds: [...(request.seenCinematicIds ?? [])].sort(),
     discoveredRewardIds: [...request.discoveredRewardIds].sort(),
+    mapGraphMutations: (request.mapGraphMutations ?? []) as unknown as Json,
     replayPlayback: request.replayPlayback,
     integrity: request.integrity
   };
@@ -508,4 +528,48 @@ function canonicalJson(value: unknown): string {
 
 function clientTable(provider: SupabaseProviderService, table: "probable_waffle_campaign_progress") {
   return provider.supabaseClient.from(table);
+}
+
+function collectAuthoredMapMutations(
+  actions: readonly MissionActionDefinition[],
+  output: Map<string, Extract<MissionActionDefinition, { readonly kind: "mutate-campaign-map" }>>
+): void {
+  for (const action of actions) {
+    if (action.kind === "mutate-campaign-map") {
+      output.set(action.mutationId, action);
+    } else if (isCompositeMissionAction(action)) {
+      collectAuthoredMapMutations(action.actions, output);
+    }
+    if (action.fallbackAction) {
+      collectAuthoredMapMutations([action.fallbackAction], output);
+    }
+  }
+}
+
+function filterAuthorizedMapMutations(
+  missionId: CampaignMissionId,
+  submitted: CampaignResultDto["mapGraphMutations"]
+): NonNullable<CampaignResultDto["mapGraphMutations"]> {
+  if (!submitted?.length) return [];
+  const mission = AOTA_CAMPAIGN_CONTENT_REGISTRY.getMission(missionId);
+  const authored = new Map<string, Extract<MissionActionDefinition, { readonly kind: "mutate-campaign-map" }>>();
+  for (const phase of mission.phases) {
+    collectAuthoredMapMutations(phase.entryActions ?? [], authored);
+    collectAuthoredMapMutations(phase.exitActions ?? [], authored);
+    for (const trigger of phase.triggers ?? []) {
+      collectAuthoredMapMutations(trigger.actions ?? [], authored);
+    }
+  }
+  return submitted.filter((candidate) => {
+    const allowed = authored.get(candidate.mutationId);
+    if (!allowed) return false;
+    return (
+      candidate.operation === allowed.operation &&
+      candidate.fromMissionId === allowed.fromMissionId &&
+      candidate.toMissionId === allowed.toMissionId &&
+      candidate.replacementMissionId === allowed.replacementMissionId &&
+      candidate.flagId === allowed.flagId &&
+      candidate.value === allowed.value
+    );
+  });
 }

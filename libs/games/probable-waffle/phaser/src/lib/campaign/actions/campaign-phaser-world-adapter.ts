@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { Subject } from "rxjs";
 import {
+  asCampaignContentId,
   type CampaignAllowedContentId,
   CampaignContentAllowanceService,
   type CampaignEncounterSpawnResult,
@@ -52,6 +53,7 @@ import { IndexedScenarioReferenceRegistry } from "../scenario/scenario-reference
 import { ScenarioActorReferenceComponent } from "../scenario/scenario-actor-reference.component";
 import { CampaignOwnedResourceRegistry } from "./campaign-owned-resource-registry";
 import { CampaignTrustedHookRegistry } from "./campaign-trusted-hook-registry";
+import { applyCampaignTerrainMutation, parsePersistedTerrainMutationState } from "./campaign-terrain-mutator";
 import { AiPlayerHandler } from "../../player/ai-controller/commands/ai-player-handler";
 
 /**
@@ -192,6 +194,8 @@ export class CampaignPhaserWorldAdapter
       }
       case "toggle-world-object":
         return this.toggleWorldObject(context, definition.actorId, definition.value);
+      case "mutate-terrain":
+        return this.mutateTerrain(context, definition);
       case "add-resource":
         emitResource(
           this.scene,
@@ -724,6 +728,32 @@ export class CampaignPhaserWorldAdapter
       targetPointId: definition.targetPointId,
       queue: definition.queue ?? definition.directive === "patrol"
     });
+  }
+
+  private mutateTerrain(
+    context: CampaignMissionActionContext,
+    definition: Extract<MissionActionDefinition, { readonly kind: "mutate-terrain" }>
+  ): CampaignMissionActionResult {
+    const region = definition.regionId ? this.scenarioRegistry?.region(definition.regionId) : undefined;
+    if (definition.regionId && !region) return missingReference(definition.regionId);
+    const resourceId = `terrain-mutation:${definition.mutationId}`;
+    const existing = parsePersistedTerrainMutationState(context.state.ownedResources[resourceId]?.state);
+    const applied = applyCampaignTerrainMutation(this.scene, definition, region, {
+      isRestore: false,
+      existingPreviousTiles: existing?.previousTiles
+    });
+    if (!applied) return executionFailed(`Campaign terrain mutation '${definition.mutationId}' resolved no tiles`);
+    this.resources.register(context.ownerToken, applied.resourceId, applied.revert);
+    return {
+      status: "completed",
+      ownedResources: [
+        {
+          resourceId: applied.resourceId,
+          kind: "terrain-mutation",
+          state: applied.persistedState as unknown as CampaignMissionRuntimeJsonValue
+        }
+      ]
+    };
   }
 
   private setAiEnabled(
@@ -1338,6 +1368,28 @@ export class CampaignPhaserWorldAdapter
         actor.setActive(active);
         (actor as unknown as Phaser.GameObjects.Components.Visible).setVisible?.(visible);
       });
+    } else if (resource.kind === "terrain-mutation") {
+      const persisted = parsePersistedTerrainMutationState(resource.state);
+      if (!persisted) return;
+      const applied = applyCampaignTerrainMutation(
+        this.scene,
+        {
+          id: asCampaignContentId<"action">(persisted.mutationId),
+          kind: "mutate-terrain",
+          mutationId: persisted.mutationId,
+          tiles: persisted.tiles,
+          tilesetName: persisted.tilesetName,
+          localTileId: persisted.localTileId,
+          tileIndex: persisted.tileIndex,
+          terrainType: persisted.terrainType,
+          navigationRestriction: persisted.navigationRestriction,
+          tint: persisted.tint
+        },
+        undefined,
+        { isRestore: true, existingPreviousTiles: persisted.previousTiles }
+      );
+      if (!applied) return;
+      this.resources.register(resource.ownerToken, resource.resourceId, applied.revert);
     } else if (resource.kind === "aoe") {
       const effectId = resource.state["effectId"];
       const definitionState = resource.state["definition"];

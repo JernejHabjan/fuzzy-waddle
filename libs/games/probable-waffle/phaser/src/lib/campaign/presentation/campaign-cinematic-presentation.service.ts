@@ -94,6 +94,12 @@ export interface CampaignCinematicViewState {
    * by {@link CampaignCinematicViewState} and must remain consistent across producers and consumers.
    */
   readonly skipProgress: number;
+  /** Co-op skip vote progress when multiple human participants are present. */
+  readonly skipVote?: {
+    readonly votedCount: number;
+    readonly requiredCount: number;
+    readonly localVoted: boolean;
+  };
   /**
    * collection value on {@link CampaignCinematicViewState}. Its element type defines the records that may cross
    * this boundary; preserve ordering or uniqueness whenever the owning workflow relies on it.
@@ -132,6 +138,8 @@ export interface CampaignCinematicPresentationCallbacks {
    * implementations.
    */
   cinematicFinished(cinematicId: string, skipped: boolean): void;
+  /** Optional co-op skip-vote hook; when provided, completing skip input submits a synchronized vote. */
+  cinematicSkipVoteRequested?(cinematicId: string): void;
 }
 
 /**
@@ -336,7 +344,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
       return;
     }
     if (this.view.skipMode === "tap") {
-      this.finishCinematic(true);
+      this.triggerSkip();
       return;
     }
     this.skipHeldAtMs ??= this.scene.time.now;
@@ -642,7 +650,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
         cameraMovement.setEnabled(false);
       }
     }
-    if (pauseSimulation) {
+    if (pauseSimulation && !this.callbacks.cinematicSkipVoteRequested) {
       getSceneService(this.scene, SimulationTickService)?.pauseTick(SimulationPauseReason.CampaignCinematic);
     }
   }
@@ -680,6 +688,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
       title: undefined,
       subtitle: undefined,
       canAcknowledge: false,
+      skipVote: undefined,
       letterbox: false,
       uiSuppressed: false,
       skipProgress: 0
@@ -700,7 +709,45 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     if (this.skipHeldAtMs === undefined || !this.request) return;
     const progress = cinematicHoldProgress(this.skipHeldAtMs, this.scene.time.now);
     this.patchView({ skipProgress: progress });
-    if (progress >= 1) this.finishCinematic(true);
+    if (progress >= 1) this.triggerSkip();
+  }
+
+  /** Updates the HUD skip-vote badge for multi-player co-op cinematics. */
+  setCoopSkipVoteStatus(cinematicId: string, votedCount: number, requiredCount: number, localVoted: boolean): void {
+    if (this.request?.definition.id !== cinematicId) return;
+    this.patchView({
+      skipVote: requiredCount > 1 ? { votedCount, requiredCount, localVoted } : undefined
+    });
+  }
+
+  /** Clears any active co-op skip-vote badge on the HUD. */
+  clearCoopSkipVoteStatus(): void {
+    if (this.view.skipVote) this.patchView({ skipVote: undefined });
+  }
+
+  /**
+   * Tears down local presentation after a synchronized lockstep completion/skip consensus
+   * without re-invoking `callbacks.cinematicFinished`.
+   */
+  forceFinishCinematic(cinematicId: string): void {
+    if (this.request?.definition.id !== cinematicId) {
+      this.clearCoopSkipVoteStatus();
+      return;
+    }
+    this.seenCinematics.markSeen(this.campaignId, this.request.definition.id);
+    this.cleanupPresentation();
+  }
+
+  private triggerSkip(): void {
+    const active = this.request;
+    if (!active) return;
+    this.skipHeldAtMs = undefined;
+    this.patchView({ skipProgress: 0 });
+    if (this.callbacks.cinematicSkipVoteRequested) {
+      this.callbacks.cinematicSkipVoteRequested(active.definition.id);
+      return;
+    }
+    this.finishCinematic(true);
   }
 
   private patchView(patch: Partial<CampaignCinematicViewState>): void {
