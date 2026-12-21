@@ -23,7 +23,8 @@ import {
   ObjectNames,
   type ProbableWaffleDayNightAsymmetryProfile,
   type ProbableWaffleDayNightCycleMode,
-  type ProbableWaffleDayNightPhase
+  type ProbableWaffleDayNightPhase,
+  resolveMatchDayNightMode
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../../data/actor-component";
 import { isGameObjectActiveInActiveScene } from "../../../data/game-object-helper";
@@ -89,8 +90,12 @@ export class DayNightCycleService {
     const cycle = lighting?.dayNightCycle;
     const isCampaign = Boolean(scene.baseGameData?.gameInstance?.gameInstanceMetadata?.data?.campaignContext);
 
-    this.enabled = (lighting?.enabled ?? true) && (cycle?.enabled ?? true);
-    this.mode = cycle?.mode ?? "standard";
+    const lobbyDayNightMode = isCampaign
+      ? "default"
+      : resolveMatchDayNightMode(scene.baseGameData?.gameInstance?.gameMode?.data?.dayNightMode);
+
+    this.enabled = (lighting?.enabled ?? true) && (lobbyDayNightMode !== "default" || (cycle?.enabled ?? true));
+    this.mode = lobbyDayNightMode === "default" ? (cycle?.mode ?? "standard") : lobbyDayNightMode;
     this.durationMs = Math.max(1_000, cycle?.durationMs ?? DEFAULT_DAY_NIGHT_CYCLE_DURATION_MS);
     this.startTimeNormalized = cycle?.startTimeNormalized ?? 0;
     this.asymmetryProfile = cycle?.asymmetryProfile ?? (isCampaign ? "campaign" : "skirmish");

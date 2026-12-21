@@ -3,5 +3,6 @@ export enum AssignProductionErrorCode {
   QueueFull = 2,
   InvalidProduct = 3,
   NoOwner = 4,
-  NotFinished
+  NotFinished = 5,
+  UnitCapReached = 6
 }

@@ -8,7 +8,18 @@ import { LobbyChatComponent } from "./lobby-chat/lobby-chat.component";
 import { MapBrowserComponent } from "./map-browser/map-browser.component";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { ProbableWaffleGameInstanceType, ProbableWaffleMapEnum } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleMapEnum,
+  ProbableWaffleTerrainVisibility,
+  resolveEliminationRule,
+  resolveGatherRateMultiplier,
+  resolveMatchDayNightMode,
+  resolveProbableWaffleTerrainVisibility,
+  resolveStartingResourcesPreset,
+  resolveTimeLimitMinutes,
+  resolveUnitCap
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { TriggerComponent } from "./trigger/trigger.component";
 
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
@@ -109,5 +120,44 @@ export class LobbyComponent implements OnInit {
 
   deselectMap() {
     this.selectedMapId = null;
+  }
+
+  protected get matchRuleSummary(): string[] {
+    const mode = this.gameInstanceClientService.gameInstance?.gameMode?.data;
+    if (!mode) return [];
+    const timeLimit = resolveTimeLimitMinutes(mode.tieConditions?.maximumTimeLimitInMinutes);
+    const unitCap = resolveUnitCap(mode.mapTuning?.unitCap);
+    const startingRes = resolveStartingResourcesPreset(mode.startingResources);
+    const gatherRate = resolveGatherRateMultiplier(mode.gatherRateMultiplier);
+    const visibility = resolveProbableWaffleTerrainVisibility(mode.terrainVisibility);
+    const elimination = resolveEliminationRule(mode.loseConditions);
+    const dayNight = resolveMatchDayNightMode(mode.dayNightMode);
+
+    const visibilityLabel =
+      visibility === ProbableWaffleTerrainVisibility.HideTerrain
+        ? "Fog"
+        : visibility === ProbableWaffleTerrainVisibility.AlwaysVisible
+          ? "All visible"
+          : "Explored";
+    const startingResLabel =
+      startingRes === "low"
+        ? "Low res"
+        : startingRes === "high"
+          ? "High res"
+          : startingRes === "deathmatch"
+            ? "Deathmatch"
+            : "Standard res";
+    const dayNightLabel =
+      dayNight === "always-day" ? "Always day" : dayNight === "always-night" ? "Always night" : "Default cycle";
+
+    return [
+      timeLimit === undefined ? "Time: Unlimited" : `Time: ${timeLimit}m`,
+      unitCap === undefined ? "Cap: Unlimited" : `Cap: ${unitCap}`,
+      startingResLabel,
+      `Gather: ${gatherRate}x`,
+      `Vision: ${visibilityLabel}`,
+      elimination === "all-actors" ? "Annihilation" : "Buildings",
+      dayNightLabel
+    ];
   }
 }
