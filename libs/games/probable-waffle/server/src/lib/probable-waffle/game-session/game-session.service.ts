@@ -103,7 +103,7 @@ export class GameSessionService implements GameSessionServiceInterface {
 
     let session = await this.getSession(gameInstanceId);
     if (!session) {
-      if (!sessionMeta?.mapId) {
+      if (sessionMeta?.mapId == null) {
         return { success: false, message: "Game session not found and insufficient data to create one" };
       }
 
@@ -184,15 +184,14 @@ export class GameSessionService implements GameSessionServiceInterface {
         }
 
         const metricValues = Object.entries(playerScore.metrics)
-          .filter(([, value]) => value > 0)
           .map(([metricKey, metricValue]) => ({
             score_record_id: scoreRecord.id,
             metric_definition_id: metricKeyToId.get(metricKey),
-            metric_value: metricValue
+            metric_value: Math.round(metricValue)
           }))
           .filter(
             (metric): metric is { score_record_id: number; metric_definition_id: number; metric_value: number } =>
-              metric.metric_definition_id !== undefined
+              metric.metric_definition_id !== undefined && metric.metric_value > 0
           );
 
         if (metricValues.length > 0) {

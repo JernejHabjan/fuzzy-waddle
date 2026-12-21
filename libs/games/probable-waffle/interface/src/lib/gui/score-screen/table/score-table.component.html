@@ -1,72 +1,491 @@
-<div class="score-table-wrapper">
-  <table class="table">
-    <thead>
-      <tr>
-        <th rowspan="2">Player</th>
-        <th rowspan="2">Result</th>
-        <th rowspan="2">Score</th>
-        <th colspan="3" class="group-header">Units</th>
-        <th colspan="3" class="group-header">Buildings</th>
-        <th colspan="3" class="group-header">Minerals</th>
-        <th colspan="3" class="group-header">Stone</th>
-        <th colspan="3" class="group-header">Wood</th>
-        <th colspan="3" class="group-header">Combat</th>
-        <th rowspan="2">Max Army</th>
-      </tr>
-      <tr>
-        <th title="Units Produced">Prod</th>
-        <th title="Units Killed">Kill</th>
-        <th title="Units Lost">Lost</th>
-        <th title="Buildings Constructed">Built</th>
-        <th title="Buildings Destroyed">Destr</th>
-        <th title="Buildings Lost">Lost</th>
-        <th title="Minerals Collected">Coll</th>
-        <th title="Minerals Spent">Spent</th>
-        <th title="Final Minerals">Final</th>
-        <th title="Stone Collected">Coll</th>
-        <th title="Stone Spent">Spent</th>
-        <th title="Final Stone">Final</th>
-        <th title="Wood Collected">Coll</th>
-        <th title="Wood Spent">Spent</th>
-        <th title="Final Wood">Final</th>
-        <th title="Damage Dealt">Dealt</th>
-        <th title="Damage Received">Recv</th>
-        <th title="Healing Done">Heal</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (player of players; track player.playerNumber) {
-        <tr [class.winner]="player.gameResult === 'win'" [class.loser]="player.gameResult === 'loss'">
-          <td>{{ player.playerName }}</td>
-          <td>
-            <span [class]="'result-badge result-' + player.gameResult">
-              {{ player.gameResult.toUpperCase() }}
-            </span>
-          </td>
-          <td>
-            <strong>{{ player.finalScore }}</strong>
-          </td>
-          <td>{{ getMetric(player, METRICS.UNITS_PRODUCED) }}</td>
-          <td>{{ getMetric(player, METRICS.UNITS_KILLED) }}</td>
-          <td>{{ getMetric(player, METRICS.UNITS_LOST) }}</td>
-          <td>{{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) }}</td>
-          <td>{{ getMetric(player, METRICS.BUILDINGS_DESTROYED) }}</td>
-          <td>{{ getMetric(player, METRICS.BUILDINGS_LOST) }}</td>
-          <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS) }}</td>
-          <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_MINERALS) }}</td>
-          <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_MINERALS) }}</td>
-          <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_STONE) }}</td>
-          <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_STONE) }}</td>
-          <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_STONE) }}</td>
-          <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD) }}</td>
-          <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_WOOD) }}</td>
-          <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_WOOD) }}</td>
-          <td>{{ getMetric(player, METRICS.DAMAGE_DEALT) }}</td>
-          <td>{{ getMetric(player, METRICS.DAMAGE_RECEIVED) }}</td>
-          <td>{{ getMetric(player, METRICS.HEALING_DONE) }}</td>
-          <td>{{ getMetric(player, METRICS.MAX_ARMY_SIZE) }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+<div class="score-table-controls">
+  <div class="category-pills" role="tablist" aria-label="Score table categories">
+    <button
+      type="button"
+      class="category-pill"
+      role="tab"
+      [attr.aria-selected]="activeCategory() === 'overview'"
+      [class.active]="activeCategory() === 'overview'"
+      (click)="setCategory('overview')"
+    >
+      Overview
+    </button>
+    <button
+      type="button"
+      class="category-pill"
+      role="tab"
+      [attr.aria-selected]="activeCategory() === 'military'"
+      [class.active]="activeCategory() === 'military'"
+      (click)="setCategory('military')"
+    >
+      Military
+    </button>
+    <button
+      type="button"
+      class="category-pill"
+      role="tab"
+      [attr.aria-selected]="activeCategory() === 'economy'"
+      [class.active]="activeCategory() === 'economy'"
+      (click)="setCategory('economy')"
+    >
+      Economy
+    </button>
+    <button
+      type="button"
+      class="category-pill"
+      role="tab"
+      [attr.aria-selected]="activeCategory() === 'all'"
+      [class.active]="activeCategory() === 'all'"
+      (click)="setCategory('all')"
+    >
+      All Stats
+    </button>
+  </div>
 </div>
+
+@if (players.length === 0) {
+  <div class="empty-state">
+    <p>No player score data available for this match.</p>
+  </div>
+} @else {
+  <div class="score-table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th rowspan="2" class="sticky-col sortable" (click)="toggleSort('playerName')">
+            Player{{ getSortIndicator("playerName") }}
+          </th>
+          @if (hasTeams()) {
+            <th rowspan="2" class="sortable" (click)="toggleSort('teamNumber')">
+              Team{{ getSortIndicator("teamNumber") }}
+            </th>
+          }
+          <th rowspan="2" class="sortable" (click)="toggleSort('gameResult')">
+            Result{{ getSortIndicator("gameResult") }}
+          </th>
+          <th rowspan="2" class="sortable" (click)="toggleSort('finalScore')">
+            Score{{ getSortIndicator("finalScore") }}
+          </th>
+
+          @if (activeCategory() === "overview") {
+            <th colspan="3" class="group-header">Units</th>
+            <th colspan="3" class="group-header">Buildings</th>
+            <th colspan="2" class="group-header">Resources</th>
+            <th colspan="2" class="group-header">Combat</th>
+            <th colspan="2" class="group-header">Peak</th>
+          }
+
+          @if (activeCategory() === "military") {
+            <th colspan="3" class="group-header">Units</th>
+            <th colspan="2" class="group-header">Buildings</th>
+            <th colspan="3" class="group-header">Combat</th>
+            <th rowspan="2" class="sortable" (click)="toggleSort(METRICS.MAX_ARMY_SIZE)">
+              Max Army{{ getSortIndicator(METRICS.MAX_ARMY_SIZE) }}
+            </th>
+          }
+
+          @if (activeCategory() === "economy") {
+            <th colspan="3" class="group-header res-minerals">Minerals</th>
+            <th colspan="3" class="group-header res-stone">Stone</th>
+            <th colspan="3" class="group-header res-wood">Wood</th>
+            <th colspan="3" class="group-header res-food">Food</th>
+            <th colspan="2" class="group-header">Infrastructure</th>
+          }
+
+          @if (activeCategory() === "all") {
+            <th colspan="3" class="group-header">Units</th>
+            <th colspan="3" class="group-header">Buildings</th>
+            <th colspan="3" class="group-header res-minerals">Minerals</th>
+            <th colspan="3" class="group-header res-stone">Stone</th>
+            <th colspan="3" class="group-header res-wood">Wood</th>
+            <th colspan="3" class="group-header res-food">Food</th>
+            <th colspan="3" class="group-header">Combat</th>
+            <th colspan="2" class="group-header">Peak</th>
+          }
+        </tr>
+        <tr>
+          @if (activeCategory() === "overview") {
+            <th title="Units Produced" class="sortable" (click)="toggleSort(METRICS.UNITS_PRODUCED)">
+              Prod{{ getSortIndicator(METRICS.UNITS_PRODUCED) }}
+            </th>
+            <th title="Units Killed" class="sortable" (click)="toggleSort(METRICS.UNITS_KILLED)">
+              Kill{{ getSortIndicator(METRICS.UNITS_KILLED) }}
+            </th>
+            <th title="Units Lost" class="sortable" (click)="toggleSort(METRICS.UNITS_LOST)">
+              Lost{{ getSortIndicator(METRICS.UNITS_LOST) }}
+            </th>
+            <th title="Buildings Constructed" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_CONSTRUCTED)">
+              Built{{ getSortIndicator(METRICS.BUILDINGS_CONSTRUCTED) }}
+            </th>
+            <th title="Buildings Destroyed" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_DESTROYED)">
+              Destr{{ getSortIndicator(METRICS.BUILDINGS_DESTROYED) }}
+            </th>
+            <th title="Buildings Lost" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_LOST)">
+              Lost{{ getSortIndicator(METRICS.BUILDINGS_LOST) }}
+            </th>
+            <th title="Total Resources Collected" class="sortable" (click)="toggleSort('totalCollected')">
+              Collected{{ getSortIndicator("totalCollected") }}
+            </th>
+            <th title="Total Resources Spent" class="sortable" (click)="toggleSort('totalSpent')">
+              Spent{{ getSortIndicator("totalSpent") }}
+            </th>
+            <th title="Damage Dealt" class="sortable" (click)="toggleSort(METRICS.DAMAGE_DEALT)">
+              Damage{{ getSortIndicator(METRICS.DAMAGE_DEALT) }}
+            </th>
+            <th title="Healing Done" class="sortable" (click)="toggleSort(METRICS.HEALING_DONE)">
+              Heal{{ getSortIndicator(METRICS.HEALING_DONE) }}
+            </th>
+            <th title="Max Army Size" class="sortable" (click)="toggleSort(METRICS.MAX_ARMY_SIZE)">
+              Army{{ getSortIndicator(METRICS.MAX_ARMY_SIZE) }}
+            </th>
+            <th title="Max Building Count" class="sortable" (click)="toggleSort(METRICS.MAX_BUILDING_COUNT)">
+              Bldgs{{ getSortIndicator(METRICS.MAX_BUILDING_COUNT) }}
+            </th>
+          }
+
+          @if (activeCategory() === "military") {
+            <th title="Units Produced" class="sortable" (click)="toggleSort(METRICS.UNITS_PRODUCED)">
+              Prod{{ getSortIndicator(METRICS.UNITS_PRODUCED) }}
+            </th>
+            <th title="Units Killed" class="sortable" (click)="toggleSort(METRICS.UNITS_KILLED)">
+              Kill{{ getSortIndicator(METRICS.UNITS_KILLED) }}
+            </th>
+            <th title="Units Lost" class="sortable" (click)="toggleSort(METRICS.UNITS_LOST)">
+              Lost{{ getSortIndicator(METRICS.UNITS_LOST) }}
+            </th>
+            <th title="Buildings Destroyed" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_DESTROYED)">
+              Destr{{ getSortIndicator(METRICS.BUILDINGS_DESTROYED) }}
+            </th>
+            <th title="Buildings Lost" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_LOST)">
+              Lost{{ getSortIndicator(METRICS.BUILDINGS_LOST) }}
+            </th>
+            <th title="Damage Dealt" class="sortable" (click)="toggleSort(METRICS.DAMAGE_DEALT)">
+              Dealt{{ getSortIndicator(METRICS.DAMAGE_DEALT) }}
+            </th>
+            <th title="Damage Received" class="sortable" (click)="toggleSort(METRICS.DAMAGE_RECEIVED)">
+              Recv{{ getSortIndicator(METRICS.DAMAGE_RECEIVED) }}
+            </th>
+            <th title="Healing Done" class="sortable" (click)="toggleSort(METRICS.HEALING_DONE)">
+              Heal{{ getSortIndicator(METRICS.HEALING_DONE) }}
+            </th>
+          }
+
+          @if (activeCategory() === "economy") {
+            <th title="Minerals Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_MINERALS)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_MINERALS) }}
+            </th>
+            <th title="Minerals Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_MINERALS)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_MINERALS) }}
+            </th>
+            <th title="Final Minerals" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_MINERALS)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_MINERALS) }}
+            </th>
+            <th title="Stone Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_STONE)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_STONE) }}
+            </th>
+            <th title="Stone Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_STONE)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_STONE) }}
+            </th>
+            <th title="Final Stone" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_STONE)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_STONE) }}
+            </th>
+            <th title="Wood Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_WOOD)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_WOOD) }}
+            </th>
+            <th title="Wood Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_WOOD)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_WOOD) }}
+            </th>
+            <th title="Final Wood" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_WOOD)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_WOOD) }}
+            </th>
+            <th title="Food Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_FOOD)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_FOOD) }}
+            </th>
+            <th title="Food Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_FOOD)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_FOOD) }}
+            </th>
+            <th title="Final Food" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_FOOD)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_FOOD) }}
+            </th>
+            <th title="Buildings Constructed" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_CONSTRUCTED)">
+              Built{{ getSortIndicator(METRICS.BUILDINGS_CONSTRUCTED) }}
+            </th>
+            <th title="Max Building Count" class="sortable" (click)="toggleSort(METRICS.MAX_BUILDING_COUNT)">
+              Max{{ getSortIndicator(METRICS.MAX_BUILDING_COUNT) }}
+            </th>
+          }
+
+          @if (activeCategory() === "all") {
+            <th title="Units Produced" class="sortable" (click)="toggleSort(METRICS.UNITS_PRODUCED)">
+              Prod{{ getSortIndicator(METRICS.UNITS_PRODUCED) }}
+            </th>
+            <th title="Units Killed" class="sortable" (click)="toggleSort(METRICS.UNITS_KILLED)">
+              Kill{{ getSortIndicator(METRICS.UNITS_KILLED) }}
+            </th>
+            <th title="Units Lost" class="sortable" (click)="toggleSort(METRICS.UNITS_LOST)">
+              Lost{{ getSortIndicator(METRICS.UNITS_LOST) }}
+            </th>
+            <th title="Buildings Constructed" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_CONSTRUCTED)">
+              Built{{ getSortIndicator(METRICS.BUILDINGS_CONSTRUCTED) }}
+            </th>
+            <th title="Buildings Destroyed" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_DESTROYED)">
+              Destr{{ getSortIndicator(METRICS.BUILDINGS_DESTROYED) }}
+            </th>
+            <th title="Buildings Lost" class="sortable" (click)="toggleSort(METRICS.BUILDINGS_LOST)">
+              Lost{{ getSortIndicator(METRICS.BUILDINGS_LOST) }}
+            </th>
+            <th title="Minerals Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_MINERALS)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_MINERALS) }}
+            </th>
+            <th title="Minerals Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_MINERALS)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_MINERALS) }}
+            </th>
+            <th title="Final Minerals" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_MINERALS)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_MINERALS) }}
+            </th>
+            <th title="Stone Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_STONE)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_STONE) }}
+            </th>
+            <th title="Stone Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_STONE)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_STONE) }}
+            </th>
+            <th title="Final Stone" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_STONE)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_STONE) }}
+            </th>
+            <th title="Wood Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_WOOD)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_WOOD) }}
+            </th>
+            <th title="Wood Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_WOOD)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_WOOD) }}
+            </th>
+            <th title="Final Wood" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_WOOD)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_WOOD) }}
+            </th>
+            <th title="Food Collected" class="sortable" (click)="toggleSort(METRICS.RESOURCES_COLLECTED_FOOD)">
+              Coll{{ getSortIndicator(METRICS.RESOURCES_COLLECTED_FOOD) }}
+            </th>
+            <th title="Food Spent" class="sortable" (click)="toggleSort(METRICS.RESOURCES_SPENT_FOOD)">
+              Spent{{ getSortIndicator(METRICS.RESOURCES_SPENT_FOOD) }}
+            </th>
+            <th title="Final Food" class="sortable" (click)="toggleSort(METRICS.FINAL_RESOURCES_FOOD)">
+              Final{{ getSortIndicator(METRICS.FINAL_RESOURCES_FOOD) }}
+            </th>
+            <th title="Damage Dealt" class="sortable" (click)="toggleSort(METRICS.DAMAGE_DEALT)">
+              Dealt{{ getSortIndicator(METRICS.DAMAGE_DEALT) }}
+            </th>
+            <th title="Damage Received" class="sortable" (click)="toggleSort(METRICS.DAMAGE_RECEIVED)">
+              Recv{{ getSortIndicator(METRICS.DAMAGE_RECEIVED) }}
+            </th>
+            <th title="Healing Done" class="sortable" (click)="toggleSort(METRICS.HEALING_DONE)">
+              Heal{{ getSortIndicator(METRICS.HEALING_DONE) }}
+            </th>
+            <th title="Max Army Size" class="sortable" (click)="toggleSort(METRICS.MAX_ARMY_SIZE)">
+              Army{{ getSortIndicator(METRICS.MAX_ARMY_SIZE) }}
+            </th>
+            <th title="Max Building Count" class="sortable" (click)="toggleSort(METRICS.MAX_BUILDING_COUNT)">
+              Bldgs{{ getSortIndicator(METRICS.MAX_BUILDING_COUNT) }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (player of players; track player.playerNumber) {
+          <tr
+            [class.winner]="player.gameResult === 'win'"
+            [class.loser]="player.gameResult === 'loss'"
+            [class.current-player]="player.playerNumber === resolvedCurrentPlayerNumber"
+          >
+            <td class="sticky-col player-cell">
+              <span class="player-color-dot" [style.background-color]="getPlayerColor(player)"></span>
+              <span class="player-name">{{ player.playerName }}</span>
+              @if (player.playerNumber === resolvedCurrentPlayerNumber) {
+                <span class="meta-badge you-badge">You</span>
+              }
+              @if (player.playerType === "AI") {
+                <span class="meta-badge ai-badge">AI</span>
+              }
+              @if (player.factionType && player.factionType !== "Unknown") {
+                <span class="faction-label">{{ formatFaction(player.factionType) }}</span>
+              }
+            </td>
+            @if (hasTeams()) {
+              <td>{{ player.teamNumber !== undefined ? "Team " + player.teamNumber : "—" }}</td>
+            }
+            <td>
+              <span [class]="'result-badge result-' + player.gameResult">
+                {{ formatResultLabel(player.gameResult) }}
+              </span>
+            </td>
+            <td class="score-cell">
+              <div class="score-value-wrap">
+                <strong>{{ player.finalScore | number }}</strong>
+                <div class="score-bar-track" aria-hidden="true">
+                  <span
+                    class="score-bar-fill"
+                    [style.width.%]="getScorePercent(player)"
+                    [style.background-color]="getPlayerColor(player)"
+                  ></span>
+                </div>
+              </div>
+            </td>
+
+            @if (activeCategory() === "overview") {
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_PRODUCED, getMetric(player, METRICS.UNITS_PRODUCED))">
+                {{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_KILLED, getMetric(player, METRICS.UNITS_KILLED))">
+                {{ getMetric(player, METRICS.UNITS_KILLED) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.UNITS_LOST) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_CONSTRUCTED, getMetric(player, METRICS.BUILDINGS_CONSTRUCTED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}
+              </td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_DESTROYED, getMetric(player, METRICS.BUILDINGS_DESTROYED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.BUILDINGS_LOST) | number }}</td>
+              <td [class.stat-leader]="isLeader('totalCollected', getTotalResourcesCollected(player))">
+                {{ getTotalResourcesCollected(player) | number }}
+              </td>
+              <td>{{ getTotalResourcesSpent(player) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.DAMAGE_DEALT, getMetric(player, METRICS.DAMAGE_DEALT))">
+                {{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.HEALING_DONE, getMetric(player, METRICS.HEALING_DONE))">
+                {{ getMetric(player, METRICS.HEALING_DONE) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.MAX_ARMY_SIZE, getMetric(player, METRICS.MAX_ARMY_SIZE))">
+                {{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}
+              </td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.MAX_BUILDING_COUNT, getMetric(player, METRICS.MAX_BUILDING_COUNT))
+                "
+              >
+                {{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}
+              </td>
+            }
+
+            @if (activeCategory() === "military") {
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_PRODUCED, getMetric(player, METRICS.UNITS_PRODUCED))">
+                {{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.UNITS_KILLED, getMetric(player, METRICS.UNITS_KILLED))">
+                {{ getMetric(player, METRICS.UNITS_KILLED) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.UNITS_LOST) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_DESTROYED, getMetric(player, METRICS.BUILDINGS_DESTROYED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.BUILDINGS_LOST) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.DAMAGE_DEALT, getMetric(player, METRICS.DAMAGE_DEALT))">
+                {{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.DAMAGE_RECEIVED) | number }}</td>
+              <td [class.stat-leader]="isLeader(METRICS.HEALING_DONE, getMetric(player, METRICS.HEALING_DONE))">
+                {{ getMetric(player, METRICS.HEALING_DONE) | number }}
+              </td>
+              <td [class.stat-leader]="isLeader(METRICS.MAX_ARMY_SIZE, getMetric(player, METRICS.MAX_ARMY_SIZE))">
+                {{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}
+              </td>
+            }
+
+            @if (activeCategory() === "economy") {
+              <td
+                [class.stat-leader]="
+                  isLeader(
+                    METRICS.RESOURCES_COLLECTED_MINERALS,
+                    getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS)
+                  )
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_MINERALS) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_MINERALS) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.RESOURCES_COLLECTED_STONE, getMetric(player, METRICS.RESOURCES_COLLECTED_STONE))
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_STONE) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_STONE) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_STONE) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.RESOURCES_COLLECTED_WOOD, getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD))
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_WOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_WOOD) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.RESOURCES_COLLECTED_FOOD, getMetric(player, METRICS.RESOURCES_COLLECTED_FOOD))
+                "
+              >
+                {{ getMetric(player, METRICS.RESOURCES_COLLECTED_FOOD) | number }}
+              </td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_FOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_FOOD) | number }}</td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.BUILDINGS_CONSTRUCTED, getMetric(player, METRICS.BUILDINGS_CONSTRUCTED))
+                "
+              >
+                {{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}
+              </td>
+              <td
+                [class.stat-leader]="
+                  isLeader(METRICS.MAX_BUILDING_COUNT, getMetric(player, METRICS.MAX_BUILDING_COUNT))
+                "
+              >
+                {{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}
+              </td>
+            }
+
+            @if (activeCategory() === "all") {
+              <td>{{ getMetric(player, METRICS.UNITS_PRODUCED) | number }}</td>
+              <td>{{ getMetric(player, METRICS.UNITS_KILLED) | number }}</td>
+              <td>{{ getMetric(player, METRICS.UNITS_LOST) | number }}</td>
+              <td>{{ getMetric(player, METRICS.BUILDINGS_CONSTRUCTED) | number }}</td>
+              <td>{{ getMetric(player, METRICS.BUILDINGS_DESTROYED) | number }}</td>
+              <td>{{ getMetric(player, METRICS.BUILDINGS_LOST) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_MINERALS) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_MINERALS) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_MINERALS) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_STONE) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_STONE) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_STONE) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_WOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_WOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_WOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_COLLECTED_FOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.RESOURCES_SPENT_FOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.FINAL_RESOURCES_FOOD) | number }}</td>
+              <td>{{ getMetric(player, METRICS.DAMAGE_DEALT) | number }}</td>
+              <td>{{ getMetric(player, METRICS.DAMAGE_RECEIVED) | number }}</td>
+              <td>{{ getMetric(player, METRICS.HEALING_DONE) | number }}</td>
+              <td>{{ getMetric(player, METRICS.MAX_ARMY_SIZE) | number }}</td>
+              <td>{{ getMetric(player, METRICS.MAX_BUILDING_COUNT) | number }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

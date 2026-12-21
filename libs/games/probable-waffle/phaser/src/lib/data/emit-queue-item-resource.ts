@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { emitResource, getCommunicator, isSnapshotApplyInProgress } from "./scene-data";
+import { ProbableWaffleSceneEventName } from "../world/services/recovery/probable-waffle-scene-events";
 import { QUEUE_RESOURCE_EMISSION_EVENT, type QueueResourceEmissionEvent } from "./queue-resource-emission-event";
 import type { QueueResourceEmissionScope } from "./queue-resource-emission-scope";
 import { sampleQueueResourceBalance, sampleQueueResourceVector } from "./queue-resource-samples";
@@ -19,6 +20,9 @@ export function emitQueueItemResource(scope: QueueResourceEmissionScope): void {
   const action = scope.operation === "cancellation_refund" ? "resource.added" : "resource.removed";
   if (!scene.events.listenerCount(QUEUE_RESOURCE_EMISSION_EVENT)) {
     emitResource(scene, action, scope.amounts, scope.playerNumber);
+    if (scope.operation === "cancellation_refund") {
+      scene.events.emit(ProbableWaffleSceneEventName.ScoreResourceRefund, scope.playerNumber, scope.amounts);
+    }
     return;
   }
   const operationId = (scopeSequences.get(scene) ?? 0) + 1;
@@ -49,6 +53,9 @@ export function emitQueueItemResource(scope: QueueResourceEmissionScope): void {
   try {
     scene.events.emit(QUEUE_RESOURCE_EMISSION_EVENT, { ...common, phase: "started" } satisfies QueueResourceEmissionEvent);
     emitResource(scene, action, scope.amounts, scope.playerNumber);
+    if (scope.operation === "cancellation_refund") {
+      scene.events.emit(ProbableWaffleSceneEventName.ScoreResourceRefund, scope.playerNumber, scope.amounts);
+    }
     returned = true;
   } finally {
     subscription?.unsubscribe();
