@@ -1,11 +1,52 @@
 :host {
   position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: var(--aota-text, #f5ecd9);
+  color-scheme: dark;
+}
+
+.replay-controls,
+.replay-finish {
+  background: var(--aota-panel-heavy, #101317);
+  border: 1px solid var(--aota-border, #4a3b28);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0.25rem 1rem #0008;
+}
+
+.replay-controls {
+  position: absolute;
   inset-block-start: 0.5rem;
   inset-inline-start: 0.5rem;
   z-index: 1;
   inline-size: min(41rem, calc(100% - 1rem));
-  background-color: rgba(var(--bs-body-bg-rgb), 0.94);
-  color: var(--bs-body-color);
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
+  pointer-events: auto;
+}
+
+.replay-timeline {
+  min-inline-size: 0;
+  accent-color: var(--aota-gold, #f0c46b);
+}
+
+.replay-finish {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  display: grid;
+  gap: 0.25rem;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 1rem);
+  padding: 1.25rem 2rem;
+  text-align: center;
+
+  strong {
+    color: var(--aota-gold, #f0c46b);
+    font-size: 1.375rem;
+  }
+}
+
+.replay-finish span,
+.replay-warning {
+  color: var(--aota-muted, #c8b89b);
 }

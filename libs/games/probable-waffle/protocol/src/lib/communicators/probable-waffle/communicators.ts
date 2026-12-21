@@ -637,6 +637,7 @@ export enum ProbableWaffleGatewayEvent {
  * and prevents incompatible free-form values at its boundaries.
  */
 export type AllScenesEventData =
+  | { name: "gameplay.visibilityChanged"; data: { visible: boolean } }
   | { name: "replay.pause"; data: { paused: boolean } }
   | { name: "replay.speed"; data: { speed: ReplaySpeed } }
   | { name: "replay.seek"; data: { tick: number } }

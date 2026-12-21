@@ -26,8 +26,13 @@ it("emits viewer controls, displays completion and keeps exit available", async 
   expect(emit).toHaveBeenCalledWith({ name: "replay.speed", data: { speed: 2 } });
   emitter.emit({ name: "replay.finished", data: {} });
   await fixture.whenStable();
-  expect(fixture.nativeElement.textContent).toContain("Replay finished");
+  expect(fixture.nativeElement.querySelector(".replay-finish").textContent).toContain("Replay finished");
   expect(buttons[0].disabled).toBe(true);
+  const timeline = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+  expect(timeline.disabled).toBe(false);
+  emitter.emit({ name: "replay.rewind", data: { paused: false, speed: 1, targetTick: 12 } });
+  await fixture.whenStable();
+  expect(fixture.nativeElement.querySelector(".replay-finish")).toBeNull();
   buttons[4].click();
   expect(emit).toHaveBeenCalledWith({ name: "quit" });
 });

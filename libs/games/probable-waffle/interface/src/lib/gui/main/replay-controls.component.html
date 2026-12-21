@@ -1,11 +1,11 @@
-<div class="d-flex flex-column gap-2 px-3 py-2" role="group" aria-label="Replay controls">
+<div class="replay-controls d-flex flex-column gap-2 px-3 py-2" role="group" aria-label="Replay controls">
   <div class="d-flex align-items-center gap-2">
     <label for="replay-timeline">Timeline</label>
     <input
       #timeline
       id="replay-timeline"
       type="range"
-      class="form-range flex-grow-1"
+      class="replay-timeline flex-grow-1"
       [min]="startTick()"
       [max]="endTick()"
       [value]="activeTick()"
@@ -55,13 +55,19 @@
     <button class="btn btn-secondary" type="button" (click)="exit()">Exit replay</button>
     @if (error(); as message) {
       <span role="alert">{{ message }}</span>
-    } @else if (seeking() || (!ready() && !finished())) {
-      <span role="status">{{ seeking() ? "Seeking…" : "Loading replay…" }}</span>
-    } @else if (finished()) {
-      <span role="status">Replay finished</span>
+    } @else if (seeking()) {
+      <span role="status">Seeking…</span>
     }
   </div>
   @if (diverged() && !error()) {
-    <span role="status">Playback may differ from the recording.</span>
+    <span class="replay-warning" role="status">Playback may differ from the recording.</span>
   }
 </div>
+@if (finished() && !error()) {
+  <div class="replay-finish" role="status">
+    <strong>Replay finished</strong>
+    @if (startTick() < endTick()) {
+      <span>Drag the timeline to resume playback.</span>
+    }
+  </div>
+}

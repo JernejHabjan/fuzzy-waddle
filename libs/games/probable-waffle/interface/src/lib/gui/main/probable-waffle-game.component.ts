@@ -43,11 +43,12 @@ import {
 })
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected readonly showDebugTools = !environment.production;
+  protected readonly gameplayVisible = signal(false);
   protected gameConfig?: Types.Core.GameConfig;
   protected gameData?: ProbableWaffleGameData;
   protected replayArchive?: ProbableWaffleGameInstanceData;
   protected readonly replayWorld = signal<ProbableWaffleGameData | undefined>(undefined);
-  private rewindSubscription?: Subscription;
+  private sceneEventsSubscription?: Subscription;
 
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly communicatorService = inject(ProbableWaffleCommunicatorService);
@@ -63,13 +64,15 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     void this.optionsService.init();
     this.setData();
-    this.rewindSubscription = this.communicatorService.allScenes.subscribe((event) => {
+    this.sceneEventsSubscription = this.communicatorService.allScenes.subscribe((event) => {
       if (event.name === "replay.rewind") this.rebuildReplay(event.data);
+      if (event.name === "gameplay.visibilityChanged") this.gameplayVisible.set(event.data.visible);
     });
 
     this.refreshSubscription = this.gameInstanceClientService.gameInstanceToGameComponentCommunicator.subscribe(
       (data) => {
         if (data === "refresh") {
+          this.gameplayVisible.set(false);
           this.clearMultiplayerTestHost();
           this.gameData = undefined;
           this.cdr.detectChanges();
@@ -125,6 +128,7 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   private rebuildReplay(settings: ReplayViewerSettings): void {
     const currentWorld = this.replayWorld();
     if (!currentWorld || !this.replayArchive) return;
+    this.gameplayVisible.set(false);
     this.clearMultiplayerTestHost();
     // Route local gameplay events to the same restored instance the new canvas simulates.
     const gameInstance = new ProbableWaffleGameInstance(structuredClone(this.replayArchive));
@@ -138,7 +142,7 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.refreshSubscription?.unsubscribe();
-    this.rewindSubscription?.unsubscribe();
+    this.sceneEventsSubscription?.unsubscribe();
     this.clearMultiplayerTestHost();
   }
 

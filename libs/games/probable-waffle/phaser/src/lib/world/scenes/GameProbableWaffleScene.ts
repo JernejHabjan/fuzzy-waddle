@@ -74,6 +74,7 @@ import { FlatViewService } from "../services/flat-view/flat-view.service";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
+  private releaseGameplayVisibility?: () => void;
 
   override init() {
     super.init();
@@ -241,11 +242,29 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     });
     this.sceneGameData.initializers.sceneInitialized.next(true);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
+    this.publishGameplayVisibility();
 
     if (!environment.production && !isReplay) {
       const achievementService = getSceneExternalComponent(this.scene.scene, AchievementPort);
       achievementService?.unlockAchievement(AchievementType.FIRST_VICTORY); // just for test
     }
+  }
+
+  private publishGameplayVisibility(): void {
+    const preload = this.scene.get("PreloadProbableWaffle");
+    const publish = (visible: boolean) =>
+      this.communicator.allScenes.emit({
+        name: "gameplay.visibilityChanged",
+        data: { visible }
+      });
+    const show = () => publish(true);
+    // Multiplayer can initialize the map behind the loading screen while waiting for peers.
+    if (preload?.sys.isActive()) preload.events.once(Phaser.Scenes.Events.SHUTDOWN, show);
+    else show();
+    this.releaseGameplayVisibility = () => {
+      preload?.events.off(Phaser.Scenes.Events.SHUTDOWN, show);
+      publish(false);
+    };
   }
 
   private getCameraMovementHandler(): CameraMovementHandler {
@@ -288,6 +307,8 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
   }
 
   private cleanup() {
+    this.releaseGameplayVisibility?.();
+    this.releaseGameplayVisibility = undefined;
     this.sceneGameData.components = [];
     this.sceneGameData.services = [];
     this.sceneGameData.systems = [];

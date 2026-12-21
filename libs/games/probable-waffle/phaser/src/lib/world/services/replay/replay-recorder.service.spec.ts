@@ -236,6 +236,24 @@ describe("Skirmish replay round trip", () => {
     jest.runAllTimers();
     expect(rebuilt.clock.currentTick).toBe(20);
     expect(rebuilt.observed).toEqual(live.observed);
+    expect(rebuilt.clock.isPaused).toBe(true);
+    let resumeFromEnd: ReplayViewerSettings | undefined;
+    rebuilt.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") resumeFromEnd = event.data;
+    });
+    rebuilt.allScenes.next({ name: "replay.seek", data: { tick: 20 } });
+    expect(resumeFromEnd).toBeUndefined();
+    rebuilt.allScenes.next({ name: "replay.seek", data: { tick: 12 } });
+    expect(resumeFromEnd).toEqual({ paused: false, speed: 2, playerNumber: 3, targetTick: 12 });
+    const resumed = createScene({ data: structuredClone(data), viewer: resumeFromEnd });
+    new ReplayPlaybackService().init(resumed.scene);
+    resumed.frame();
+    resumed.frame();
+    expect(resumed.clock.currentTick).toBe(12);
+    expect(resumed.clock.isPaused).toBe(false);
+    resumed.frame();
+    expect(resumed.clock.currentTick).toBeGreaterThan(12);
+    resumed.close();
     rebuilt.close();
     live.close();
   });

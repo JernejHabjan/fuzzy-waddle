@@ -121,6 +121,7 @@ export class SkirmishReplayPlayback {
     if (!Number.isSafeInteger(requestedTick)) return;
     const target = Math.min(this.endTick, Math.max(this.startTick, requestedTick));
     if (target < this.clock.currentTick) {
+      if (this.finished) this.settings = { ...this.settings, paused: false };
       this.rebuilding = true;
       this.clock.pauseTick(SimulationPauseReason.Manual);
       this.scene.communicator.allScenes.emit({ name: "replay.rewind", data: { ...this.settings, targetTick: target } });
@@ -171,7 +172,11 @@ export class SkirmishReplayPlayback {
   private publishPosition(): void {
     this.scene.communicator.allScenes.emit({
       name: "replay.position",
-      data: { tick: this.clock.currentTick, seeking: this.seekTick !== undefined, paused: this.settings.paused }
+      data: {
+        tick: this.clock.currentTick,
+        seeking: this.seekTick !== undefined,
+        paused: this.finished || this.settings.paused
+      }
     });
   }
 
