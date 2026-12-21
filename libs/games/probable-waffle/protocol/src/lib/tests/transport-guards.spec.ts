@@ -2,6 +2,7 @@ import { ProbableWaffleGameCommandTypes } from "../game-instance/probable-waffle
 import { ObjectNames } from "../game-instance/probable-waffle/object-names";
 import {
   isProbableWaffleGameCommand,
+  isProbableWaffleRecordedCommand,
   isProbableWaffleGameCommandOutcome,
   isProbableWaffleReplayPayload,
   isProbableWaffleSavePayload
@@ -160,4 +161,28 @@ describe("probable-waffle protocol transport guards", () => {
       })
     ).toBe(false);
   });
+});
+
+it("preserves local planner keys in recordings without widening the command relay", () => {
+  const command = {
+    type: "CONSTRUCT",
+    tick: 20,
+    playerNumber: 2,
+    actorIds: ["worker-1"],
+    actorName: "House",
+    tileVec3: { x: 8, y: 7, z: 0 },
+    siteKey: "house:8,7,0",
+    execution: {
+      schemaVersion: 1,
+      commandId: "2:0:1:match",
+      commitmentKey: "plan:8,7,0",
+      source: "ai",
+      authorityEpoch: 0,
+      sequence: 1,
+      intentId: "build:8,7,0",
+      effectId: "house:8,7,0"
+    }
+  };
+  expect(isProbableWaffleRecordedCommand(command)).toBe(true);
+  expect(isProbableWaffleGameCommand(command)).toBe(false);
 });

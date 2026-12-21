@@ -1,4 +1,4 @@
-import type { ProbableWaffleGameInstanceData } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { ProbableWaffleGameInstanceData, SaveGameRequest } from "@fuzzy-waddle/probable-waffle-protocol";
 
 /**
  * Defines the structured save game payload contract for this module. Its declared surface makes thumbnail,
@@ -8,6 +8,8 @@ import type { ProbableWaffleGameInstanceData } from "@fuzzy-waddle/probable-waff
 export interface SaveGamePayload {
   /** Detached completed-boundary world, captured before asynchronous thumbnail/name/codec work. */
   gameInstanceData?: ProbableWaffleGameInstanceData;
+  /** Optional archive captured at the same tick, persisted only when the live save succeeds. */
+  replay?: SaveGameRequest;
   /**
    * string thumbnail carried by {@link SaveGamePayload}. Treat it according to the owning contract’s validation
    * and presentation rules rather than assuming it is a stable identifier.

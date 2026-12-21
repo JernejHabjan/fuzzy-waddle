@@ -4,6 +4,7 @@ import { ProbableWaffleGameComponent } from "../probable-waffle-game.component";
 import { GameContainerTestingComponent } from "@fuzzy-waddle/platform-game-host/game-container/game-container.component.spec";
 import { gameInstanceClientServiceStub } from "../../../communicators/game-instance-client.service.stub";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
+import { ProbableWaffleCommunicatorService } from "../../../communicators/probable-waffle-communicator.service";
 import { GameContainerComponent } from "@fuzzy-waddle/platform-game-host/game-container/game-container.component";
 import { AchievementService } from "../../../services/achievement/achievement.service";
 import { achievementServiceStub } from "../../../services/achievement/achievement.service.stub";
@@ -64,6 +65,26 @@ describe("ProbableWaffleGameComponent", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
     expect(optionsService.init).toHaveBeenCalled();
+  });
+
+  it("only mounts live debug tools while the gameplay scene is visible", async () => {
+    fixture.destroy();
+    await gameInstanceClientServiceStub.createGameInstance(
+      "skirmish",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.Skirmish
+    );
+    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
+    fixture.detectChanges();
+    const events = TestBed.inject(ProbableWaffleCommunicatorService).allScenes;
+    const panel = () => fixture.nativeElement.querySelector("probable-waffle-debug-tools-panel");
+    expect(panel()).toBeNull();
+    events.emit({ name: "gameplay.visibilityChanged", data: { visible: true } });
+    fixture.detectChanges();
+    expect(panel()).not.toBeNull();
+    events.emit({ name: "gameplay.visibilityChanged", data: { visible: false } });
+    fixture.detectChanges();
+    expect(panel()).toBeNull();
   });
 
   it("publishes a separate local multiplayer observer without replacing the network seed", async () => {

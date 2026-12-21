@@ -15,6 +15,7 @@ import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { RandomService } from "../world/services/random.service";
 import { CommandBusService } from "../world/services/multiplayer/command-bus.service";
 import { SummonExpiryService } from "../entity/systems/summon-expiry.service";
+import { ReplayRecorderService } from "../world/services/replay/replay-recorder.service";
 import { DayNightCycleService } from "../world/services/day-night/day-night-cycle.service";
 
 export class SaveGame {
@@ -90,6 +91,8 @@ export class SaveGame {
 
       // Thumbnail capture and the save-name dialog may span many ticks. Never combine old actors with later live banks/AI.
       const gameInstanceData = structuredClone(this.scene.baseGameData.gameInstance.data);
+      const replay =
+        kind !== "autosave" ? getSceneService(this.scene, ReplayRecorderService)?.captureArchive() : undefined;
       const thumbnail = await this.takeScreenshot();
       if (this.disposed) return;
       this.scene.communicator.utilityEvents.emit({
@@ -98,6 +101,7 @@ export class SaveGame {
           thumbnail,
           gameInstanceData,
           kind,
+          ...(replay ? { replay } : {}),
           ...(request.checkpointId ? { checkpointId: request.checkpointId } : {})
         } satisfies SaveGamePayload
       });

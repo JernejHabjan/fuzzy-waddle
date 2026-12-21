@@ -347,6 +347,10 @@ export class MinimapActorMarkerRenderer {
     actor: Phaser.GameObjects.GameObject
   ): boolean {
     if (!fogOfWarComponent) return true;
+    if (fogOfWarComponent.hasReplayPerspective) {
+      const visibility = fogOfWarComponent.getActorReplayVisibility(actor);
+      if (visibility !== undefined) return visibility;
+    }
     if (fogOfWarComponent.getMode() === FogOfWarMode.ALL_VISIBLE) return true;
     const visionComponent = getActorComponent(actor, VisionComponent);
     if (visionComponent) return visionComponent.visibilityByCurrentPlayer;

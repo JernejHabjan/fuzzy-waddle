@@ -2,11 +2,17 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
+  signal,
   type OnDestroy,
   type OnInit,
   ChangeDetectionStrategy
 } from "@angular/core";
-import { ProbableWaffleUserInfo } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameInstance,
+  type ProbableWaffleGameInstanceData,
+  ProbableWaffleUserInfo,
+  type ReplayViewerSettings
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProbableWaffleCommunicatorService } from "../../communicators/probable-waffle-communicator.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
@@ -20,6 +26,7 @@ import { OptionsService } from "../options/options.service";
 import { AchievementService } from "../../services/achievement/achievement.service";
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { ReplayControlsComponent } from "./replay-controls.component";
 import { DebugToolsPanelComponent } from "../debug-tools/debug-tools-panel.component";
 import type { Game, Types } from "phaser";
 import {
@@ -30,14 +37,18 @@ import {
 
 @Component({
   templateUrl: "./probable-waffle-game.component.html",
-  imports: [GameContainerComponent, DebugToolsPanelComponent],
+  imports: [GameContainerComponent, DebugToolsPanelComponent, ReplayControlsComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  host: AngularHost.contentFlexFullHeight
+  host: { class: AngularHost.contentFlexFullHeight.class + " position-relative" }
 })
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected readonly showDebugTools = !environment.production;
+  protected readonly gameplayVisible = signal(false);
   protected gameConfig?: Types.Core.GameConfig;
   protected gameData?: ProbableWaffleGameData;
+  protected replayArchive?: ProbableWaffleGameInstanceData;
+  protected readonly replayWorld = signal<ProbableWaffleGameData | undefined>(undefined);
+  private sceneEventsSubscription?: Subscription;
 
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly communicatorService = inject(ProbableWaffleCommunicatorService);
@@ -53,10 +64,15 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     void this.optionsService.init();
     this.setData();
+    this.sceneEventsSubscription = this.communicatorService.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") this.rebuildReplay(event.data);
+      if (event.name === "gameplay.visibilityChanged") this.gameplayVisible.set(event.data.visible);
+    });
 
     this.refreshSubscription = this.gameInstanceClientService.gameInstanceToGameComponentCommunicator.subscribe(
       (data) => {
         if (data === "refresh") {
+          this.gameplayVisible.set(false);
           this.clearMultiplayerTestHost();
           this.gameData = undefined;
           this.cdr.detectChanges();
@@ -102,9 +118,31 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
       user: new ProbableWaffleUserInfo(this.authService.userId, this.gameInstanceClientService.currentPlayerNumber),
       avatarProvider: this.avatarProviderService
     } as const;
+
+    if (gameInstance.gameInstanceMetadata.isReplay()) {
+      this.replayArchive ??= structuredClone(gameInstance.data);
+      this.replayWorld.set(this.gameData);
+    }
   }
+
+  private rebuildReplay(settings: ReplayViewerSettings): void {
+    const currentWorld = this.replayWorld();
+    if (!currentWorld || !this.replayArchive) return;
+    this.gameplayVisible.set(false);
+    this.clearMultiplayerTestHost();
+    // Route local gameplay events to the same restored instance the new canvas simulates.
+    const gameInstance = new ProbableWaffleGameInstance(structuredClone(this.replayArchive));
+    this.gameInstanceClientService.gameInstance = gameInstance;
+    this.replayWorld.set({
+      ...currentWorld,
+      gameInstance,
+      replayViewer: settings
+    });
+  }
+
   ngOnDestroy(): void {
     this.refreshSubscription?.unsubscribe();
+    this.sceneEventsSubscription?.unsubscribe();
     this.clearMultiplayerTestHost();
   }
 
