@@ -3,7 +3,10 @@ import { BaseGameMode } from "@fuzzy-waddle/platform-game-sessions";
 import { ProbableWaffleMapEnum } from "../../probable-waffle/probable-waffle";
 import type {
   DifficultyModifiers,
+  GatherRateMultiplier,
   MapTuning,
+  MatchDayNightMode,
+  StartingResourcesPreset,
   TieConditions,
   LoseConditions,
   WinConditions
@@ -37,6 +40,12 @@ export interface ProbableWaffleGameModeData extends BaseData {
   loseConditions: LoseConditions;
   /** Resolved match rule; legacy/default data maps to the current pre-explored behavior. */
   terrainVisibility?: ProbableWaffleTerrainVisibility;
+  /** Starting economy scale applied to non-campaign matches. */
+  startingResources?: StartingResourcesPreset;
+  /** Harvest income multiplier applied to resource deposits. */
+  gatherRateMultiplier?: GatherRateMultiplier;
+  /** Optional override for the map's day-night cycle in non-campaign matches. */
+  dayNightMode?: MatchDayNightMode;
   /**
    * Optional scenario-authored UI policy persisted with the game mode. Absence is the
    * backwards-compatible signal to render the complete default HUD.

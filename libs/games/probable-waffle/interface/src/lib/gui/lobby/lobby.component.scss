@@ -222,6 +222,22 @@
   width: 100%;
 }
 
+.match-rule-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.rule-chip {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.78rem;
+  border-radius: 999px;
+  background-color: #101317;
+  color: #f5ecd9;
+  border: 1px solid rgba(111, 85, 52, 0.55);
+}
+
 .chat-section {
   flex: 1;
   display: flex;

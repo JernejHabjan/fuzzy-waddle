@@ -2,7 +2,11 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { GameModeDefinitionComponent } from "./game-mode-definition.component";
 import { FormsModule } from "@angular/forms";
 import { Component, provideZonelessChangeDetection } from "@angular/core";
-import { ProbableWaffleGameInstanceType, ProbableWaffleGameInstanceVisibility, ProbableWaffleMapEnum } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleGameInstanceVisibility,
+  ProbableWaffleMapEnum
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { gameInstanceClientServiceStub } from "../../../communicators/game-instance-client.service.stub";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -41,9 +45,11 @@ describe("GameModeDefinitionComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("sends each newly entered setup value", async () => {
+  it("sends each newly selected setup value", async () => {
     const instance = await service.createGameInstance(
-      "Lobby", ProbableWaffleGameInstanceVisibility.Public, ProbableWaffleGameInstanceType.SelfHosted
+      "Lobby",
+      ProbableWaffleGameInstanceVisibility.Public,
+      ProbableWaffleGameInstanceType.SelfHosted
     );
     if (!instance.gameMode) throw new Error("Expected game mode");
     instance.gameMode.data.map = ProbableWaffleMapEnum.RiverCrossing;
@@ -54,13 +60,34 @@ describe("GameModeDefinitionComponent", () => {
     fixture = TestBed.createComponent(GameModeDefinitionComponent);
     fixture.detectChanges();
     await fixture.whenStable();
-    const input = fixture.nativeElement.querySelector("#unitCap") as HTMLInputElement;
-    input.value = "150";
-    input.dispatchEvent(new Event("input"));
+
+    const unitCapSelect = fixture.nativeElement.querySelector("#unitCap") as HTMLSelectElement;
+    // Options: 50 (0), 75 (1), 100 (2), 150 (3), 200 (4), Unlimited (5)
+    unitCapSelect.selectedIndex = 3;
+    unitCapSelect.dispatchEvent(new Event("change"));
     expect(send).toHaveBeenLastCalledWith("mapTuning.unitCap", { mapTuning: { unitCap: 150 } });
-    input.value = "175";
-    input.dispatchEvent(new Event("input"));
-    expect(send).toHaveBeenLastCalledWith("mapTuning.unitCap", { mapTuning: { unitCap: 175 } });
+
+    unitCapSelect.selectedIndex = 5;
+    unitCapSelect.dispatchEvent(new Event("change"));
+    expect(send).toHaveBeenLastCalledWith("mapTuning.unitCap", { mapTuning: { unitCap: undefined } });
+
+    const timeLimitSelect = fixture.nativeElement.querySelector("#timeLimit") as HTMLSelectElement;
+    // Options: Unlimited (0), 15 (1), 30 (2), ...
+    timeLimitSelect.selectedIndex = 0;
+    timeLimitSelect.dispatchEvent(new Event("change"));
+    expect(send).toHaveBeenLastCalledWith("tieConditions.maximumTimeLimitInMinutes", {
+      tieConditions: { maximumTimeLimitInMinutes: undefined }
+    });
+
+    const gatherRateSelect = fixture.nativeElement.querySelector("#gatherRate") as HTMLSelectElement;
+    // Options: 0.75 (0), 1 (1), 1.5 (2), 2 (3)
+    gatherRateSelect.selectedIndex = 2;
+    gatherRateSelect.dispatchEvent(new Event("change"));
+    expect(send).toHaveBeenLastCalledWith("gatherRateMultiplier", { gatherRateMultiplier: 1.5 });
+
+    expect(fixture.nativeElement.querySelector("#aiAdvantageResources")).toBeNull();
+    expect(fixture.nativeElement.querySelector("#reducedIncome")).toBeNull();
+
     send.mockRestore();
     service.gameInstance = undefined;
   });
