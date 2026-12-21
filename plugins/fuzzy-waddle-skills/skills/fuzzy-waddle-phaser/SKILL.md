@@ -38,4 +38,4 @@ Use the [verification routes](../fuzzy-waddle-repo-workflow/references/verificat
 
 - When generating temporary AI placeholder images (e.g., loading screens or backdrops) for Probable Waffle, keep them thematic pixel art, at most `1920x1080` pixels, and quantized to at most `30` colors.
 - Stamp `"AI GENERATED"` visibly in the bottom-right corner of the image itself so it is obvious in-game that the asset must be replaced.
-- List every AI-generated placeholder asset in the tracking `assets-needed` GitHub issue (currently `#951`) and add a `TODO(#951)` comment at the code reference site.
+- List every AI-generated placeholder asset in the [placeholder asset inventory](../../../../docs/placeholder-assets.md) and add a TODO comment referencing that inventory at the code reference site. Update the inventory and remove the corresponding TODO when replacing an asset.
