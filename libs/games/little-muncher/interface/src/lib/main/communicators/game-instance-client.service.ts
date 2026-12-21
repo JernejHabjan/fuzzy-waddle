@@ -3,6 +3,7 @@ import { firstValueFrom } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { type GameInstanceDataDto, type GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import {
+  createLittleMuncherSeed,
   type LittleMuncherGameCreate,
   type LittleMuncherGameCreateDto,
   LittleMuncherGameInstance,
@@ -25,12 +26,14 @@ export class GameInstanceClientService implements GameInstanceClientServiceInter
   private readonly sceneCommunicatorClientService = inject(SceneCommunicatorClientService);
 
   gameInstance?: LittleMuncherGameInstance;
+  private ownGameInstance?: LittleMuncherGameInstance;
 
   async startGame(): Promise<void> {
     this.gameInstance = new LittleMuncherGameInstance({
       gameInstanceMetadataData: { createdBy: this.authService.userId },
       players: [{ playerControllerData: { userId: this.authService.userId } }]
     });
+    this.ownGameInstance = this.gameInstance;
     if (this.authService.isAuthenticated && this.serverHealthService.serverAvailable) {
       const url = environment.api + "api/little-muncher/start-game";
       const body: GameInstanceDataDto = { gameInstanceId: this.gameInstanceId! };
@@ -39,10 +42,11 @@ export class GameInstanceClientService implements GameInstanceClientServiceInter
   }
 
   async stopGame() {
-    if (!this.gameInstanceId) return;
+    const ownId = this.ownGameInstance?.gameInstanceMetadata?.data.gameInstanceId ?? this.gameInstanceId;
+    if (!ownId) return;
     if (this.authService.isAuthenticated && this.serverHealthService.serverAvailable) {
       const url = environment.api + "api/little-muncher/stop-game";
-      const body: GameInstanceDataDto = { gameInstanceId: this.gameInstanceId };
+      const body: GameInstanceDataDto = { gameInstanceId: ownId };
       await firstValueFrom(this.httpClient.delete<void>(url, { body }));
     }
     await this.stopLevel("local");
@@ -50,22 +54,27 @@ export class GameInstanceClientService implements GameInstanceClientServiceInter
 
   async startLevel(gameCreate: LittleMuncherGameCreate) {
     if (!this.gameInstanceId) return;
+    const seed = createLittleMuncherSeed();
     if (this.authService.isAuthenticated && this.serverHealthService.serverAvailable) {
       const url = environment.api + "api/little-muncher/start-level";
       const body: LittleMuncherGameCreateDto = {
         gameInstanceId: this.gameInstanceId,
+        seed,
         ...gameCreate
       };
       await firstValueFrom(this.httpClient.post<void>(url, body));
     }
-    await this.openLevel(gameCreate.level);
+    await this.openLevel(gameCreate.level, seed);
   }
 
-  async openLevel(littleMuncherLevel: LittleMuncherLevel): Promise<void> {
+  async openLevel(littleMuncherLevel: LittleMuncherLevel, seed?: string): Promise<void> {
     if (!this.gameInstance) return;
-    this.gameInstance.initGame({
-      hill: littleMuncherLevel.hill
-    });
+    this.gameInstance.initGame(
+      {
+        hill: littleMuncherLevel.hill
+      },
+      seed
+    );
     await this.openLevelCommunication(this.gameInstance.gameInstanceMetadata!.data.gameInstanceId!);
   }
 
@@ -84,10 +93,12 @@ export class GameInstanceClientService implements GameInstanceClientServiceInter
    */
   async stopLevel(removeFrom: "local" | "localAndRemote"): Promise<void> {
     if (!this.gameInstanceId) return;
+    const isSpectating = this.gameInstance?.isSpectator(this.authService.userId) ?? false;
     if (
       this.authService.isAuthenticated &&
       this.serverHealthService.serverAvailable &&
-      removeFrom === "localAndRemote"
+      removeFrom === "localAndRemote" &&
+      !isSpectating
     ) {
       const url = environment.api + "api/little-muncher/stop-level";
       const body: GameInstanceDataDto = {
@@ -97,6 +108,9 @@ export class GameInstanceClientService implements GameInstanceClientServiceInter
     }
     this.gameInstance!.stopLevel();
     this.sceneCommunicatorClientService.stopListeningToEvents();
+    if (isSpectating && this.ownGameInstance) {
+      this.gameInstance = this.ownGameInstance;
+    }
   }
 
   get gameInstanceId(): string | null {

@@ -1,9 +1,10 @@
-import { Component, inject, input, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, effect, inject, input, type OnInit, ChangeDetectionStrategy } from "@angular/core";
 
 import {
   type GameScoreSnapshot,
   type GameScoreSnapshotDto,
-  GameSetupHelpers
+  GameSetupHelpers,
+  type PlayerScoreSnapshot
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
@@ -11,11 +12,23 @@ import { ScoreDataService } from "../../../services/score-data.service";
 import { type ChartConfiguration, type ChartData, type ChartTypeRegistry, type DefaultDataPoint } from "chart.js";
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from "ng2-charts";
 
-type SnapshotMetric = "units" | "buildings" | "resources" | "armyValue";
+export type SnapshotMetric = "score" | "units" | "buildings" | "resources" | "armyValue";
 
 interface MetricOption {
   value: SnapshotMetric;
   label: string;
+}
+
+export function formatSnapshotTimestamp(elapsedMs: number): string {
+  const totalSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const paddedSeconds = seconds.toString().padStart(2, "0");
+  if (hours > 0) {
+    return `${hours}:${minutes.toString().padStart(2, "0")}:${paddedSeconds}`;
+  }
+  return `${minutes}:${paddedSeconds}`;
 }
 
 @Component({
@@ -38,13 +51,14 @@ export class ScoreThroughTimeComponent implements OnInit {
   protected ready = false;
 
   protected readonly metricOptions: MetricOption[] = [
-    { value: "units", label: "Unit Count" },
-    { value: "buildings", label: "Building Count" },
-    { value: "resources", label: "Total Resources" },
+    { value: "score", label: "Score" },
+    { value: "units", label: "Units" },
+    { value: "buildings", label: "Buildings" },
+    { value: "resources", label: "Resources" },
     { value: "armyValue", label: "Army Value" }
   ];
 
-  protected selectedMetric: SnapshotMetric = "units";
+  protected selectedMetric: SnapshotMetric = "score";
 
   // Reassigned on each build so ng2-charts detects the change
   protected chartData: ChartData<"line", Array<number | DefaultDataPoint<keyof ChartTypeRegistry>>, string> = {
@@ -58,40 +72,125 @@ export class ScoreThroughTimeComponent implements OnInit {
     string
   >["options"] = {
     responsive: true,
+    maintainAspectRatio: false,
     animation: false, // prevents crash when legend is clicked after chart destroys
+    interaction: {
+      mode: "index",
+      intersect: false
+    },
     plugins: {
-      legend: { position: "top" }
+      legend: {
+        position: "top",
+        labels: {
+          color: "#f5ecd9",
+          usePointStyle: true,
+          pointStyle: "circle",
+          padding: 18,
+          font: { size: 12, weight: 600 }
+        }
+      },
+      tooltip: {
+        backgroundColor: "rgba(13, 17, 22, 0.96)",
+        titleColor: "#f4d081",
+        bodyColor: "#f5ecd9",
+        borderColor: "rgba(240, 196, 107, 0.45)",
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 8
+      }
     },
     scales: {
-      y: { beginAtZero: true }
+      x: {
+        ticks: { color: "#b7a88e", maxTicksLimit: 12 },
+        grid: { color: "rgba(139, 109, 68, 0.14)" }
+      },
+      y: {
+        beginAtZero: true,
+        ticks: { color: "#b7a88e" },
+        grid: { color: "rgba(139, 109, 68, 0.18)" }
+      }
     }
   };
 
   protected readonly chartLegend = true;
   protected readonly chartType = "line" as const;
 
+  constructor() {
+    effect(() => {
+      this.externalSnapshots();
+      this.externalPlayers();
+      this.externalGameInstanceId();
+      this.buildChart();
+    });
+  }
+
   ngOnInit(): void {
     this.buildChart();
   }
 
-  protected onMetricChange(event: Event): void {
-    this.selectedMetric = (event.target as HTMLSelectElement).value as SnapshotMetric;
+  protected selectMetric(metric: SnapshotMetric): void {
+    if (this.selectedMetric === metric) return;
+    this.selectedMetric = metric;
     this.buildChart();
   }
 
   private buildChart(): void {
     const external = this.externalSnapshots();
     if (external && external.length > 0) {
+      if (this.selectedMetric === "score" && !this.hasScoreInDtos(external)) {
+        this.selectedMetric = "units";
+      }
       this.buildFromSnapshotDtos(external);
       return;
     }
 
     const snapshots = this.scoreDataService.getScoreSnapshots();
     if (snapshots.length > 0) {
+      if (this.selectedMetric === "score" && !this.hasScoreInSnapshots(snapshots)) {
+        this.selectedMetric = "units";
+      }
       this.buildFromSnapshots(snapshots);
     } else {
       this.ready = false;
     }
+  }
+
+  private hasScoreInDtos(snapshots: GameScoreSnapshotDto[]): boolean {
+    return snapshots.some((s) => s.playerScores.some((ps) => typeof ps.score === "number"));
+  }
+
+  private hasScoreInSnapshots(snapshots: GameScoreSnapshot[]): boolean {
+    return snapshots.some((s) => Array.from(s.playerScores.values()).some((ps) => typeof ps.score === "number"));
+  }
+
+  private extractMetricValue(ps: PlayerScoreSnapshot | undefined): number {
+    if (!ps) return 0;
+    switch (this.selectedMetric) {
+      case "score":
+        return ps.score ?? 0;
+      case "units":
+        return ps.unitsCount;
+      case "buildings":
+        return ps.buildingsCount;
+      case "resources":
+        return ps.totalResources;
+      case "armyValue":
+        return ps.armyValue;
+    }
+  }
+
+  private createDataset(label: string, data: number[], color: string) {
+    return {
+      label,
+      data,
+      fill: false,
+      borderColor: color,
+      backgroundColor: color,
+      borderWidth: 2.5,
+      pointRadius: data.length > 30 ? 0 : 3,
+      pointHoverRadius: 6,
+      tension: 0.25
+    };
   }
 
   private buildFromSnapshotDtos(snapshots: GameScoreSnapshotDto[]): void {
@@ -104,7 +203,7 @@ export class ScoreThroughTimeComponent implements OnInit {
     ).sort((a, b) => a - b);
 
     const startTime = snapshots[0]?.timestamp ?? 0;
-    const labels = snapshots.map((s) => `${Math.floor((s.timestamp - startTime) / 1000)}s`);
+    const labels = snapshots.map((s) => formatSnapshotTimestamp(s.timestamp - startTime));
 
     const datasets = playerNumbers.map((playerNumber) => {
       const playerInfo = players.find((p) => p.playerNumber === playerNumber);
@@ -113,20 +212,10 @@ export class ScoreThroughTimeComponent implements OnInit {
 
       const data = snapshots.map((snapshot) => {
         const ps = snapshot.playerScores.find((p) => p.playerNumber === playerNumber);
-        if (!ps) return 0;
-        switch (this.selectedMetric) {
-          case "units":
-            return ps.unitsCount;
-          case "buildings":
-            return ps.buildingsCount;
-          case "resources":
-            return ps.totalResources;
-          case "armyValue":
-            return ps.armyValue;
-        }
+        return this.extractMetricValue(ps);
       });
 
-      return { label, data, fill: false, borderColor: color, backgroundColor: color, tension: 0.1 };
+      return this.createDataset(label, data, color);
     });
 
     this.chartData = { labels, datasets };
@@ -138,37 +227,27 @@ export class ScoreThroughTimeComponent implements OnInit {
     const gameInstanceId = gameInstance?.gameInstanceMetadata?.data?.gameInstanceId;
     const players = gameInstance?.players ?? [];
 
-    const playerNumbers: PlayerNumber[] = [];
+    const playerNumbersSet = new Set<PlayerNumber>();
     snapshots.forEach((s) => {
-      s.playerScores.forEach((_, num) => {
-        if (!playerNumbers.includes(num)) playerNumbers.push(num);
-      });
+      s.playerScores.forEach((_, num) => playerNumbersSet.add(num));
     });
+    const playerNumbers = Array.from(playerNumbersSet).sort((a, b) => a - b);
 
     const startTime = snapshots[0]?.timestamp ?? 0;
-    const labels = snapshots.map((s) => `${Math.floor((s.timestamp - startTime) / 1000)}s`);
+    const labels = snapshots.map((s) => formatSnapshotTimestamp(s.timestamp - startTime));
 
     const datasets = playerNumbers.map((playerNumber) => {
       const player = players.find((p) => p.playerNumber === playerNumber);
       const label = player?.playerController?.data?.playerDefinition?.player?.playerName ?? `Player ${playerNumber}`;
-      const color = GameSetupHelpers.getStringColorForPlayer(playerNumber, players.length, gameInstanceId);
+      const color = GameSetupHelpers.getStringColorForPlayer(
+        playerNumber,
+        Math.max(players.length, playerNumbers.length, 1),
+        gameInstanceId
+      );
 
-      const data = snapshots.map((snapshot) => {
-        const ps = snapshot.playerScores.get(playerNumber);
-        if (!ps) return 0;
-        switch (this.selectedMetric) {
-          case "units":
-            return ps.unitsCount;
-          case "buildings":
-            return ps.buildingsCount;
-          case "resources":
-            return ps.totalResources;
-          case "armyValue":
-            return ps.armyValue;
-        }
-      });
+      const data = snapshots.map((snapshot) => this.extractMetricValue(snapshot.playerScores.get(playerNumber)));
 
-      return { label, data, fill: false, borderColor: color, backgroundColor: color, tension: 0.1 };
+      return this.createDataset(label, data, color);
     });
 
     // Assign a new object so ng2-charts detects the reference change and redraws

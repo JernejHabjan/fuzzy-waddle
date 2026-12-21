@@ -12,10 +12,13 @@ import {
 import {
   type GameCommandExecution,
   type CancelProductionCommand,
+  ObjectNames,
   ProbableWaffleGameCommandTypes,
   type ProductionComponentData,
+  resolveUnitCap,
   ResourceType
 } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import type { ActorId, PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import { HealthComponent } from "../combat/components/health-component";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
@@ -424,7 +427,27 @@ export class ProductionComponent {
       if (!canPayAllResources) return AssignProductionErrorCode.NotEnoughResources;
     }
 
+    if (!this.canCompleteProductionHousing(item.actorName)) {
+      return AssignProductionErrorCode.UnitCapReached;
+    }
+
     return null;
+  }
+
+  /**
+   * Enforces the match-configured unit cap without breaking isolated production tests that have no houses.
+   */
+  public canCompleteProductionHousing(actorName: ObjectNames): boolean {
+    const owner = this.ownerComponent?.getOwner();
+    if (owner === undefined) return true;
+    const player = getPlayer(this.gameObject.scene, owner);
+    if (!player) return true;
+    const scene = this.gameObject.scene as Partial<ProbableWaffleScene>;
+    const unitCap = resolveUnitCap(scene.baseGameData?.gameInstance?.gameMode?.data?.mapTuning?.unitCap);
+    if (unitCap === undefined) return true;
+    const housingNeeded = getPwActorDefinition(actorName, null)?.components?.housingCost?.housingNeeded ?? 0;
+    if (housingNeeded <= 0) return true;
+    return player.playerState.data.housing.currentHousing + housingNeeded <= unitCap;
   }
 
   private destroy() {

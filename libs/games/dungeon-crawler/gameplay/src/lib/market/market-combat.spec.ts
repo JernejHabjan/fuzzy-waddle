@@ -1,4 +1,5 @@
 import { MarketCombat, type MarketCombatInput, type MarketEncounter, type MarketPoint } from "./market-combat";
+import type { MarketDifficulty } from "./market-difficulty";
 
 const bounds = { x: 0, y: 0, width: 360, height: 220 };
 const player = { x: 100, y: 100 };
@@ -13,9 +14,9 @@ const neutral: MarketCombatInput = {
   tea: false
 };
 
-function start(encounter: Omit<MarketEncounter, "bounds">): MarketCombat {
+function start(encounter: Omit<MarketEncounter, "bounds">, difficulty?: MarketDifficulty): MarketCombat {
   const combat = new MarketCombat();
-  combat.enter({ ...encounter, bounds });
+  combat.enter({ ...encounter, bounds }, difficulty);
   return combat;
 }
 
@@ -29,6 +30,39 @@ function advance(
 }
 
 describe("Market Below combat", () => {
+  it("defaults to Normal, filters encounter variants, and applies difficulty when restocking", () => {
+    const encounter: Omit<MarketEncounter, "bounds"> = {
+      enemies: [
+        { id: "slime", kind: "slime", x: 75, y: 100 },
+        { id: "spore", kind: "spore", x: 160, y: 100, requiresDifficulty: "normal" },
+        { id: "sentinel", kind: "sentinel", x: 225, y: 100, requiresDifficulty: "hard" }
+      ]
+    };
+    const story = start(encounter, "story");
+    const normal = start(encounter);
+    const hard = start(encounter, "hard");
+    expect(story.enemies.map(({ hp }) => hp)).toEqual([1]);
+    expect(normal.enemies.map(({ hp }) => hp)).toEqual([2, 2]);
+    expect(hard.enemies.map(({ hp }) => hp)).toEqual([3, 3, 4]);
+    for (const combat of [story, normal, hard]) {
+      combat.restock();
+      advance(combat, 380);
+    }
+    expect([story.hearts, story.tea, normal.hearts, normal.tea, hard.hearts, hard.tea]).toEqual([5, 3, 4, 2, 4, 1]);
+    const firstWarningEnds = [story, normal, hard].map((combat) => combat.enemies[0]!.phaseUntil);
+    expect(firstWarningEnds[0]).toBeGreaterThan(firstWarningEnds[1]!);
+    expect(firstWarningEnds[1]).toBeGreaterThan(firstWarningEnds[2]!);
+  });
+
+  it("locks a spore's ranged burst to the original target without moving the spore", () => {
+    const combat = start({ enemies: [{ id: "spore", kind: "spore", x: 40, y: 100 }] });
+    expect(advance(combat, 380).events.map(({ type }) => type)).toEqual(["warn-spore"]);
+    expect(combat.warnings[0]?.area).toEqual({ shape: "circle", center: player, radius: 29 });
+    expect(advance(combat, 800, { x: 150, y: 100 }).events).toEqual([]);
+    expect(advance(combat, 100).events.map(({ type }) => type)).toEqual(["hit"]);
+    expect(combat.enemies[0]).toMatchObject({ x: 40, y: 100 });
+  });
+
   it("locks a slime's landing ring through windup and protects against overlapping damage", () => {
     const combat = start({
       enemies: [

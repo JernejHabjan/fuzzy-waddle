@@ -89,6 +89,7 @@ export class TwoWayCommunicator<T, K> {
             console.error("Communicator received from socket event is undefined", event);
           }
           if (event.communicator !== this.communicator) return;
+          if (event.gameInstanceId && event.gameInstanceId !== gameInstanceId) return;
           this.onSubject.next(event.payload);
         })
       );

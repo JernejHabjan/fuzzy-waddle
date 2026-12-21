@@ -1,3 +1,5 @@
+import { loadMarketSave, storeMarketSave } from "./market-save.repository";
+import { environment } from "@fuzzy-waddle/environments/environment";
 import Phaser from "phaser";
 import { createMarketAnimations } from "./market-art";
 import { MarketAudio } from "./market-audio";
@@ -5,18 +7,12 @@ import { MarketCamera } from "./market-camera";
 import { MarketCombat, type MarketCombatEvent, type MarketPoint } from "./market-combat";
 import { MarketCombatView } from "./market-combat-view";
 import { dispatchEncounter } from "./market-dispatch";
+import type { MarketDifficulty } from "./market-difficulty";
 import { MarketInput } from "./market-input";
 import { MarketNavigation } from "./market-navigation";
 import { flag } from "./market-room-design";
 import { MarketRoomView, marketDirection } from "./market-room-view";
-import {
-  addMarketFlag,
-  loadMarketSave,
-  newMarketSave,
-  storeMarketSave,
-  type MarketSave,
-  type MarketSettings
-} from "./market-save";
+import { addMarketFlag, newMarketSave, type MarketSave, type MarketSettings } from "./market-save";
 import { currentSnack, marketStory, recordClear } from "./market-story";
 import type { MarketOption } from "./market-story-types";
 import { MarketUi } from "./market-ui";
@@ -39,6 +35,11 @@ export default class MarketScene extends Phaser.Scene {
   private room = marketRooms.inn;
   private entry = "bed";
   private obstacles: MarketZone[] = [];
+  private writable = false;
+  /** While a developer run is active, this holds the regular session and disables checkpoint writes. */
+  private regularSave?: MarketSave;
+  private hasRegularProgress = false;
+  private ready = false;
   private lifetime?: AbortController;
   private toast?: string;
   private toastUntil = 0;
@@ -56,8 +57,20 @@ export default class MarketScene extends Phaser.Scene {
   create(): void {
     createMarketAnimations(this);
     this.lifetime = new AbortController();
-    const restored = loadMarketSave();
+    const signal = this.lifetime.signal;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.dispose, this);
+    this.events.once(Phaser.Scenes.Events.DESTROY, this.releaseHost, this);
+    void loadMarketSave().then(({ save, writable }) => {
+      if (signal.aborted) return;
+      this.writable = writable;
+      this.startMarket(save, signal);
+    });
+  }
+
+  private startMarket(restored: MarketSave | null, signal: AbortSignal): void {
+    this.regularSave = undefined;
     this.save = restored ?? newMarketSave();
+    this.hasRegularProgress = !!restored;
     this.chapterBeforeChange = this.save.chapter;
     this.shownFestivalStall = flag(this.save, "festival-stall");
     const canvas = this.game.canvas;
@@ -66,13 +79,22 @@ export default class MarketScene extends Phaser.Scene {
     this.ui = new MarketUi(parent, {
       use: () => this.interact(),
       map: () => this.openMap(),
+      trackVault: () => {
+        if (this.ui.modeActive) return;
+        this.navigation.trackVault();
+        this.openMap();
+      },
       pause: () => this.togglePause(),
       resume: () => this.resume(),
       resumeTitle: () => this.resumeFromTitle(),
+      returnToTitle: () => this.showTitle(),
+      startCheckpoint: environment.production ? undefined : (save) => this.startCheckpoint(save),
       retry: () => this.retry(),
       newGame: () => this.newGame(),
-      change: (key) => this.changeSetting(key),
-      pin: (landmark) => this.navigation.togglePin(landmark, this.save, this.room.id)
+      change: (key, persist) => this.changeSetting(key, persist),
+      difficulty: (difficulty, persist) => this.changeDifficulty(difficulty, persist),
+      dialoguePage: (speaker, page) => this.audio.dialogue(speaker, page, this.save.settings),
+      pin: (landmark) => this.navigation.togglePin(landmark, this.save, this.room.id, this.player)
     });
     this.inputState = new MarketInput(
       canvas,
@@ -93,18 +115,16 @@ export default class MarketScene extends Phaser.Scene {
     this.navigation = new MarketNavigation(this.ui, this.worldView, this.cameraView, this.combat);
     this.enter(this.save.safe.room, this.save.safe.entry, false);
     this.combat.restock(currentSnack(this.save));
-    this.ui.title(!!restored);
+    this.showTitle();
     this.inputState.setEnabled(false);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.fit, this);
-    window.addEventListener("blur", this.onBlur, { signal: this.lifetime.signal });
-    document.addEventListener("visibilitychange", this.onVisibility, { signal: this.lifetime.signal });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.dispose, this);
-    // The host can destroy the game directly on route exit, bypassing scene shutdown.
-    this.events.once(Phaser.Scenes.Events.DESTROY, this.releaseHost, this);
+    window.addEventListener("blur", this.onBlur, { signal });
+    document.addEventListener("visibilitychange", this.onVisibility, { signal });
+    this.ready = true;
   }
 
   override update(time: number, elapsed: number): void {
-    if (!this.ui) return;
+    if (!this.ready) return;
     this.lastTime = time;
     if (!this.ui.modeActive) this.step(Math.min(35, elapsed));
     this.worldView.updateEffects(time, this.room, this.save);
@@ -123,6 +143,7 @@ export default class MarketScene extends Phaser.Scene {
     const frame = this.combat.step(delta, this.player, input, {
       snack: currentSnack(this.save),
       charm: this.save.choices.charm,
+      pulseTuned: flag(this.save, "vault-reward"),
       pulseUnlocked: flag(this.save, "poster")
     });
     const length = Math.max(1, Math.hypot(input.moveX, input.moveY));
@@ -192,13 +213,13 @@ export default class MarketScene extends Phaser.Scene {
       refreshEncounter: () => this.refreshEncounter(),
       enterWell: () => {
         if (!this.save.doors.includes("well-stairs")) this.save.doors.push("well-stairs");
-        this.refill();
         this.enter("landing", "well");
+        this.refill();
       },
       practice: () => {
         this.practiceRun = true;
-        this.refill(false);
         this.enter("picnic-drill", "common", false);
+        this.refill(false);
         this.notice("Practice • Unload all three plates.");
       }
     });
@@ -246,7 +267,7 @@ export default class MarketScene extends Phaser.Scene {
     const encounter = this.practiceRun
       ? { ...dispatchEncounter, practice: true }
       : (this.room.encounter?.(this.save) ?? null);
-    this.combat.enter(encounter);
+    this.combat.enter(encounter, this.save.settings.difficulty);
     this.combatView.reset();
   }
 
@@ -281,7 +302,7 @@ export default class MarketScene extends Phaser.Scene {
     }
     if (event.type === "defeat") {
       this.pauseInput();
-      this.ui.defeat(this.practiceRun);
+      this.ui.defeat(this.practiceRun, this.save.settings);
     }
   }
 
@@ -292,7 +313,6 @@ export default class MarketScene extends Phaser.Scene {
 
   private say(speaker: string, pages: readonly string[], options?: readonly MarketOption[]): void {
     this.pauseInput();
-    this.audio.cue("read", this.save.settings);
     this.ui.dialogue({ speaker, pages, options });
   }
 
@@ -307,11 +327,15 @@ export default class MarketScene extends Phaser.Scene {
       return;
     }
     this.pauseInput();
-    this.navigation.showMap(this.save, this.room.id);
+    this.navigation.showMap(this.save, this.room.id, this.player);
   }
 
   private togglePause(): void {
     if (this.ui.modeActive === "title" || this.ui.modeActive === "defeat") return;
+    if (this.ui.modeActive === "settings") {
+      this.ui.closeSettings();
+      return;
+    }
     if (this.ui.modeActive) this.resume();
     else this.showPause();
   }
@@ -328,11 +352,13 @@ export default class MarketScene extends Phaser.Scene {
 
   private resume(): void {
     this.audio.unlock();
+    this.audio.stopDialogue();
     this.ui.close();
     this.inputState.setEnabled(true);
   }
 
   private resumeFromTitle(): void {
+    if (!this.regularSave) this.hasRegularProgress = true;
     this.practiceRun = false;
     this.enter(this.save.safe.room, this.save.safe.entry, false);
     this.refill();
@@ -342,11 +368,37 @@ export default class MarketScene extends Phaser.Scene {
   private newGame(): void {
     const settings = { ...this.save.settings };
     this.save = { ...newMarketSave(), settings };
+    this.resetRunState();
+    this.resumeFromTitle();
+  }
+
+  private startCheckpoint(save: MarketSave): void {
+    this.regularSave = this.save;
+    this.save = save;
+    this.resetRunState();
+    this.resumeFromTitle();
+  }
+
+  private showTitle(): void {
+    if (this.regularSave) {
+      this.save = this.regularSave;
+      this.regularSave = undefined;
+      this.resetRunState();
+      this.practiceRun = false;
+      this.enter(this.save.safe.room, this.save.safe.entry, false);
+    }
+    this.ui.title(
+      this.hasRegularProgress,
+      this.save.settings,
+      this.writable ? undefined : "Storage unavailable. Progress this session will not be saved."
+    );
+  }
+
+  private resetRunState(): void {
     this.chapterBeforeChange = this.save.chapter;
-    this.shownFestivalStall = false;
+    this.shownFestivalStall = flag(this.save, "festival-stall");
     this.navigation.reset();
     this.toast = undefined;
-    this.resumeFromTitle();
   }
 
   private refill(persist = true): void {
@@ -355,25 +407,35 @@ export default class MarketScene extends Phaser.Scene {
   }
 
   private retry(): void {
-    this.refill(false);
     this.enter(this.room.id, this.entry, false);
+    this.refill(false);
     this.resume();
   }
 
   private exitPractice(): void {
     this.practiceRun = false;
-    this.refill(false);
     this.enter("village", "common", false);
+    this.refill(false);
     this.resume();
   }
 
-  private changeSetting(key: keyof MarketSettings): void {
+  private changeSetting(key: Exclude<keyof MarketSettings, "difficulty">, persist: boolean): void {
     this.save.settings[key] = !this.save.settings[key];
-    this.changed();
+    if (persist) this.changed();
+  }
+
+  private changeDifficulty(difficulty: MarketDifficulty, persist: boolean): void {
+    if (this.save.settings.difficulty === difficulty) return;
+    this.save.settings.difficulty = difficulty;
+    if (persist) this.persist();
   }
 
   private persist(): void {
-    if (!storeMarketSave(this.save)) this.notice("This browser could not store your checkpoint.");
+    if (!this.writable || this.regularSave) return;
+    const signal = this.lifetime?.signal;
+    void storeMarketSave(this.save).catch(() => {
+      if (!signal?.aborted) this.notice("This browser could not store your checkpoint.");
+    });
   }
 
   private notice(text: string): void {
@@ -391,6 +453,7 @@ export default class MarketScene extends Phaser.Scene {
   };
 
   private releaseHost(): void {
+    this.ready = false;
     this.lifetime?.abort();
     this.scale.off(Phaser.Scale.Events.RESIZE, this.fit, this);
     this.inputState?.destroy();

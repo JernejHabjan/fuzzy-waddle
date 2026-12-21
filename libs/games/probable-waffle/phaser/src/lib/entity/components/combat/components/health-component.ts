@@ -181,8 +181,20 @@ export class HealthComponent {
     this.presentation.showOnDamage();
   }
 
-  heal(amount: number) {
-    this.setHealthValue(Math.min(this.healthComponentData.health + amount, this.healthDefinition.maxHealth));
+  heal(amount: number, healInitiator?: Phaser.GameObjects.GameObject) {
+    if (amount <= 0 || !this.alive) return;
+    const previousHealth = this.healthComponentData.health;
+    const nextHealth = Math.min(previousHealth + amount, this.healthDefinition.maxHealth);
+    const appliedHeal = Math.max(0, nextHealth - previousHealth);
+    this.setHealthValue(nextHealth);
+    if (appliedHeal > 0) {
+      this.gameObject.scene?.events.emit(
+        ProbableWaffleSceneEventName.ScoreHeal,
+        this.gameObject,
+        appliedHeal,
+        healInitiator
+      );
+    }
   }
 
   /** Documents the destroy actor silently member and its declared contract at this boundary. */

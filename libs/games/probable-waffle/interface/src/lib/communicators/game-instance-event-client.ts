@@ -58,7 +58,10 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
         },
         mapTuning: { unitCap: 100 } satisfies MapTuning,
         difficultyModifiers: {} satisfies DifficultyModifiers,
-        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored
+        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored,
+        startingResources: "standard",
+        gatherRateMultiplier: 1,
+        dayNightMode: "default"
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
