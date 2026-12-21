@@ -18,13 +18,15 @@ describe("HostMigrationService AI and snapshot handoff", () => {
     jest.mocked(getCommunicator).mockReturnValue({ hostMigrated: { on: events } } as never);
     const advanceAuthorityEpoch = jest.fn();
     jest.mocked(getSceneService).mockReturnValue({
-      getAuthorityState: () => ({ authorityEpoch: 4 }), advanceAuthorityEpoch
+      getAuthorityState: () => ({ authorityEpoch: 4 }),
+      advanceAuthorityEpoch
     } as never);
     const setHostAuthorityActive = jest.fn();
     jest.mocked(getSceneSystem).mockReturnValue({ setHostAuthorityActive } as never);
     const snapshot = { init: jest.fn(), destroy: jest.fn() } as unknown as SnapshotService;
     const scene = {
       userId: "old-host",
+      players: [],
       baseGameData: { gameInstance: { gameInstanceMetadata: { isReplay: () => false } } },
       events: { once: jest.fn() }
     } as unknown as ProbableWaffleScene;

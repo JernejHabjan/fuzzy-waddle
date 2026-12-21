@@ -68,15 +68,15 @@ it("renders host changes received by a zoneless multiplayer lobby without a loca
   const host: HTMLElement = fixture.nativeElement;
   await new Promise<void>((resolve) => setTimeout(resolve));
   await fixture.whenStable();
-  const unitCap = host.querySelector<HTMLInputElement>("#unitCap");
-  expect(unitCap?.value).toBe("100");
+  const unitCap = host.querySelector<HTMLSelectElement>("#unitCap");
+  expect(unitCap?.selectedOptions[0]?.textContent?.trim()).toBe("100");
   expect(unitCap?.disabled).toBe(true);
 
   gameModeEvents.next({ ...event, property: "mapTuning.unitCap", data: { mapTuning: { unitCap: 150 } } });
   await fixture.whenStable();
 
   expect(instance.gameMode?.data.mapTuning.unitCap).toBe(150);
-  expect(unitCap?.value).toBe("150");
+  expect(unitCap?.selectedOptions[0]?.textContent?.trim()).toBe("150");
 
   playerEvents.next({
     ...event,
