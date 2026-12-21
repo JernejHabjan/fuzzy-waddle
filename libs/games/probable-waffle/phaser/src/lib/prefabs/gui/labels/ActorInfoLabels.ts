@@ -354,7 +354,7 @@ export default class ActorInfoLabels extends Phaser.GameObjects.Container {
     const actorIndex = getSceneService(this.mainSceneWithActors, ActorIndexSystem);
     handleActorPortraitClick(action, {
       tabHandler,
-      resolveActorById: (id) => actorIndex?.getActorById(id),
+      resolveActorById: (id) => actorIndex?.getActorById(id) ?? undefined,
       sendSelection: (actorId, shift, ctrl) => singleSelectionHandler.sendSelection("left", [actorId], shift, ctrl)
     });
   }
@@ -457,7 +457,7 @@ export function handleActorPortraitClick(
   action: ActorIconClickAction,
   deps: {
     readonly tabHandler?: Pick<SelectionTabHandler, "hasMultipleGroups" | "currentTabActors" | "activateGroupForActor">;
-    readonly resolveActorById: (actorObjectId: string) => Phaser.GameObjects.GameObject | undefined;
+    readonly resolveActorById: (actorObjectId: string) => Phaser.GameObjects.GameObject | null | undefined;
     readonly sendSelection: (actorObjectId: string, shift: boolean, ctrl: boolean) => void;
   }
 ): "subgroup" | "select" {
