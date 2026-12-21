@@ -1,9 +1,13 @@
 import Phaser from "phaser";
+import { AnimationsLizard, AssetsDungeon } from "../assets";
 import {
   marketActorOriginY,
   marketAnimation,
   marketArt,
   marketEffectAnimation,
+  marketLizardIdle,
+  marketLizardRun,
+  marketPropTexture,
   marketTexture,
   type MarketActorKey,
   type MarketArtAction,
@@ -11,10 +15,13 @@ import {
   type MarketArtKey
 } from "./market-art";
 import type { MarketCombat, MarketEnemy, MarketPoint } from "./market-combat";
+import { marketVaultAvailable } from "./market-errand";
 import { statueDirections } from "./market-library";
 import { flag } from "./market-room-design";
 import type { MarketSave } from "./market-save";
 import { paintMarketFlagstones, paintMarketMeadow } from "./market-terrain";
+import { drawMarketThreshold } from "./market-threshold";
+import { paintMarketVault } from "./market-vault-layout";
 import { atLeast } from "./market-village";
 import { marketSpotVisible } from "./market-world";
 import { marketTileSize, point, type MarketRoom } from "./market-world-types";
@@ -25,6 +32,8 @@ const enemyActors: Record<MarketEnemy["kind"], MarketActorKey> = {
   slime: "slime",
   bat: "bat",
   archer: "archer",
+  sentinel: "ogre",
+  spore: "slime",
   till: "mimic",
   bram: "ogre"
 };
@@ -80,20 +89,41 @@ export class MarketRoomView {
     }
     for (const spot of room.spots) {
       if (!marketSpotVisible(room, spot, save)) continue;
-      if (spot.art) {
-        const sprite = this.drawProp(spot.art, spot.at, spot.art === "ogre" ? 1.65 : 1, save);
+      if (
+        spot.door &&
+        (spot.art === "door" || spot.art === "stair" || spot.art === "entrance" || spot.art === "entrance2")
+      ) {
+        this.roomObjects.push(...drawMarketThreshold(this.scene, room, spot, save));
+      } else if (spot.art) {
+        const sprite =
+          spot.art === "torch" && room.id === "lamp-vault"
+            ? this.scene.add
+                .image(spot.at.x, spot.at.y, marketTexture, marketArt.torch)
+                .setOrigin(0.5, 1)
+                .setDepth(spot.at.y + 1)
+                .setTint(0x887791)
+            : this.drawProp(spot.art, spot.at, spot.art === "ogre" ? 1.65 : 1, save);
         this.roomObjects.push(sprite);
         this.spots.set(spot.id, sprite);
       }
-      if (spot.sign)
-        this.roomObjects.push(
-          this.text(spot.at, spot.sign, spot.art === "entrance" || spot.art === "entrance2" ? 41 : 31)
-        );
+      if (spot.sign) {
+        const caveEntrance = spot.art === "entrance" || spot.art === "entrance2";
+        const offset = caveEntrance ? 41 : spot.door && !spot.art ? 69 : 31;
+        const label = this.text(spot.at, spot.sign, offset);
+        const half = label.width / 2 + 3;
+        label.x = Phaser.Math.Clamp(label.x, half, room.width * marketTileSize - half);
+        label.y = Math.max(label.y, label.height + 2);
+        this.roomObjects.push(label);
+      }
+      if (spot.id === "wick-vault" && marketVaultAvailable(save)) {
+        const badge = this.text({ x: spot.at.x - 16, y: spot.at.y }, "!", 30);
+        this.roomObjects.push(badge.setFontSize(13).setColor("#ffcc68").setDepth(4100));
+      }
     }
     this.effects = this.scene.add.graphics().setDepth(4000);
     this.roomObjects.push(this.effects);
     if (room.id === "village") this.decorateVillage(save);
-    if (room.kind === "stone") this.decorateStone(room, save);
+    if (room.kind === "stone" && room.id !== "lamp-vault") this.decorateStone(room, save);
     if (room.id === "registry") this.drawStatues(save);
   }
 
@@ -146,7 +176,7 @@ export class MarketRoomView {
     direction: MarketArtDirection,
     reduced: boolean
   ): void {
-    sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(Math.round(at.y) + 32);
+    sprite.setPosition(Math.round(at.x), Math.round(at.y)).setDepth(Math.round(at.y) + 2);
     const key = marketAnimation(kind, action, direction);
     if (!this.scene.anims.exists(key)) return;
     if (!reduced) sprite.play(key, true);
@@ -163,14 +193,33 @@ export class MarketRoomView {
       const alive = enemy.hp > 0 && !(combat.cleared && enemy.kind === "bram");
       let sprite = this.enemySprites.get(enemy.id);
       if (!sprite && alive) {
-        sprite = this.actor(key, enemy).setScale(enemy.kind === "bram" ? 1.65 : enemy.kind === "archer" ? 1.1 : 1);
+        sprite =
+          enemy.appearance === "lizard"
+            ? this.scene.add
+                .sprite(enemy.x, enemy.y, AssetsDungeon.lizard, AnimationsLizard.default)
+                .setOrigin(0.5, 0.95)
+                .setScale(1.25)
+            : this.actor(key, enemy).setScale(enemy.kind === "bram" ? 1.65 : enemy.kind === "archer" ? 1.1 : 1);
+        if (enemy.kind === "sentinel" && !enemy.appearance) sprite.setTint(0x9fe0fa);
+        if (enemy.kind === "spore") sprite.setTint(0xd9ed8a);
         this.enemySprites.set(enemy.id, sprite);
       }
       if (!sprite) continue;
       sprite.setVisible(alive);
       if (alive) {
+        if (enemy.appearance === "lizard") {
+          sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setDepth(Math.round(enemy.y) + 2);
+          if (enemy.facing.x) sprite.setFlipX(enemy.facing.x < 0);
+          if (!reduced) sprite.play(enemy.phase === "attack" ? marketLizardRun : marketLizardIdle, true);
+          else sprite.stop().setFrame(AnimationsLizard.default);
+          continue;
+        }
         const action =
-          enemy.phase === "attack" || enemy.phase === "warning" ? "attack" : enemy.phase === "idle" ? "walk" : "idle";
+          enemy.phase === "attack" || enemy.phase === "warning"
+            ? "attack"
+            : enemy.phase === "idle" && enemy.kind !== "spore"
+              ? "walk"
+              : "idle";
         this.moveActor(sprite, key, enemy, action, marketDirection(enemy.facing), reduced);
       }
     }
@@ -254,7 +303,7 @@ export class MarketRoomView {
     return this.scene.add
       .sprite(at.x, at.y, marketTexture, marketArt[kind])
       .setOrigin(0.5, marketActorOriginY[kind])
-      .setDepth(at.y + 32);
+      .setDepth(at.y + 2);
   }
 
   private flame(
@@ -296,8 +345,8 @@ export class MarketRoomView {
         .play(marketEffectAnimation.torch, true);
     }
     return this.scene.add
-      .image(at.x, at.y, marketTexture, marketArt[art])
-      .setOrigin(0.5, 1)
+      .image(at.x, at.y, marketPropTexture(art), marketArt[art])
+      .setOrigin(0.5, art === "scout" ? 0.875 : 1)
       .setDepth(at.y + 1)
       .setScale(scale);
   }
@@ -323,7 +372,9 @@ export class MarketRoomView {
       room.height * marketTileSize
     );
     if (!texture) return;
-    if (room.kind === "outside" || room.kind === "garden") {
+    if (room.id === "lamp-vault") {
+      paintMarketVault(texture);
+    } else if (room.kind === "outside" || room.kind === "garden") {
       paintMarketMeadow(texture.getContext(), room);
     } else {
       if (room.kind === "stone") paintMarketFlagstones(texture.getContext(), room);

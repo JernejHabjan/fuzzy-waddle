@@ -19,6 +19,8 @@ import { FlyFactory } from "./fly/fly.factory";
 import { type FlySquasherGameData } from "./fly-squasher-game-data";
 import { FlySquasherAudio } from "./audio";
 import { FlySquasherCommunicatorService } from "./fly-squasher-communicator.service";
+import { SPIKE_CONSTANTS } from "./hazards/spike-config";
+import { SpikeSystem } from "./hazards/spike.system";
 
 export class FlySquasherScene extends BaseScene<
   FlySquasherGameData,
@@ -46,6 +48,10 @@ export class FlySquasherScene extends BaseScene<
   private gameOverFlag = false;
   private gameOverText?: Phaser.GameObjects.Text;
   private retryText?: Phaser.GameObjects.Text;
+  private stunOverlay?: Phaser.GameObjects.Rectangle;
+  private stunText?: Phaser.GameObjects.Text;
+  private stunRemainingMs = 0;
+  private spikeSystem?: SpikeSystem;
   private bossSpawnProbability: number = 0;
   private flySquasherAudio = new FlySquasherAudio();
   constructor() {
@@ -87,12 +93,17 @@ export class FlySquasherScene extends BaseScene<
   override create() {
     super.create();
 
+    this.input.topOnly = true;
     new Scenery(this, this.flySquasherAudio);
     this.setupTexts();
+    this.setupStunFeedback();
+    this.spikeSystem = new SpikeSystem(this, this.level);
+    this.subscribe(this.spikeSystem.onSpikeHit.subscribe(this.handleSpikeHit));
     this.subscribe(
       this.onResize.subscribe(() => {
         this.handlePositionGameOverText();
         this.handlePositionHudTexts();
+        this.handlePositionStunFeedback();
       })
     );
 
@@ -153,14 +164,14 @@ export class FlySquasherScene extends BaseScene<
     const rnd = Math.random();
     if (this.rareBossSpawnProbability === 1 || rnd < this.bossSpawnProbability) {
       if (rnd > 1 - this.rareBossSpawnProbability) {
-        fly = FlyFactory.spawnFlyLargeBoss(this, this.worldSpeedState, this.flySquasherAudio);
+        fly = FlyFactory.spawnFlyLargeBoss(this, this.worldSpeedState, this.flySquasherAudio, this.canHitFly);
       } else {
-        fly = FlyFactory.spawnFlyBoss(this, this.worldSpeedState, this.flySquasherAudio);
+        fly = FlyFactory.spawnFlyBoss(this, this.worldSpeedState, this.flySquasherAudio, this.canHitFly);
       }
       // Reset boss spawn probability
       this.bossSpawnProbability = this.defaultBossSpawnProbability;
     } else {
-      fly = FlyFactory.spawnFly(this, this.worldSpeedState, this.flySquasherAudio);
+      fly = FlyFactory.spawnFly(this, this.worldSpeedState, this.flySquasherAudio, this.canHitFly);
       this.bossSpawnProbability += this.getBossSpawnProbability;
     }
     return fly;
@@ -208,17 +219,82 @@ export class FlySquasherScene extends BaseScene<
     this._scoreText.setText("Score: " + this._scoreNumber);
   };
 
+  private canHitFly = (): boolean => {
+    return !this.gameOverFlag && this.stunRemainingMs <= 0;
+  };
+
+  private handleSpikeHit = () => {
+    if (this.gameOverFlag || this.stunRemainingMs > 0) return;
+
+    this.stunRemainingMs = SPIKE_CONSTANTS.stunDurationMs;
+    this.updateStunVisuals();
+    this.cameras.main.shake(180, 0.01);
+    this.reducePlayerHealth();
+
+    if (this._livesNumber <= 0) {
+      this.triggerGameOver();
+    }
+  };
+
   private setupTexts() {
     this._scoreText = this.add.text(0, 0, "Score: " + this._scoreNumber, { color: "#00000" });
     this._livesText = this.add.text(0, 0, "Lives: " + this._livesNumber, { color: "#00000" });
-    this._livesText.setOrigin(1, 0);
-    this._scoreText.setOrigin(1, 0);
+    this._livesText.setOrigin(1, 0).setDepth(SPIKE_CONSTANTS.hudDepth);
+    this._scoreText.setOrigin(1, 0).setDepth(SPIKE_CONSTANTS.hudDepth);
     this.handlePositionHudTexts();
+  }
+
+  private setupStunFeedback() {
+    this.stunOverlay = this.add
+      .rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0xef4444, 0.2)
+      .setOrigin(0, 0)
+      .setDepth(SPIKE_CONSTANTS.hudDepth - 1)
+      .setVisible(false);
+
+    this.stunText = this.add
+      .text(0, 0, "OUCH! STUNNED", {
+        font: "bold 24px Arial",
+        color: "#dc2626",
+        stroke: "#ffffff",
+        strokeThickness: 4
+      })
+      .setOrigin(0.5)
+      .setDepth(SPIKE_CONSTANTS.hudDepth)
+      .setVisible(false);
+
+    this.handlePositionStunFeedback();
+  }
+
+  private handlePositionStunFeedback = () => {
+    const { width, height } = this.cameras.main;
+    this.stunOverlay?.setSize(width, height);
+    this.stunText?.setPosition(width / 2, Math.max(48, height * 0.14));
+  };
+
+  private updateStunVisuals() {
+    const stunned = this.stunRemainingMs > 0 && !this.gameOverFlag;
+    this.stunOverlay?.setVisible(stunned);
+    this.stunText?.setVisible(stunned);
   }
 
   override update(time: number, delta: number) {
     super.update(time, delta);
     if (this.gameOverFlag) return;
+
+    if (this.stunRemainingMs > 0) {
+      this.stunRemainingMs = Math.max(0, this.stunRemainingMs - delta);
+      this.updateStunVisuals();
+    }
+
+    const activeFlyTargets = this.flies
+      .filter((fly) => fly && !fly.destroyed && !fly.killed)
+      .map((fly) => ({
+        x: fly.x,
+        y: fly.y,
+        priority: fly.maxHealth
+      }));
+    const speedScale = this.worldSpeedState.worldSpeedPerFrame / this.worldSpeedState.initialWorldSpeedPerFrame;
+    this.spikeSystem?.update(delta, speedScale, activeFlyTargets);
 
     // Iterate through each fly in the flies array
     this.flies.forEach((fly, index) => {
@@ -230,15 +306,22 @@ export class FlySquasherScene extends BaseScene<
         this.reducePlayerHealth();
         fly.despawn();
 
-        if (this._livesNumber === 0) {
-          this.gameOver();
-          this.flies.forEach((fly) => fly.kill());
+        if (this._livesNumber <= 0) {
+          this.triggerGameOver();
         } else {
           this.flies.splice(index, 1);
           this.spawnFly();
         }
       }
     });
+  }
+
+  private triggerGameOver() {
+    this.stunRemainingMs = 0;
+    this.updateStunVisuals();
+    this.spikeSystem?.reset(this.level);
+    this.gameOver();
+    this.flies.forEach((fly) => fly.kill());
   }
 
   private reducePlayerHealth() {
@@ -248,10 +331,14 @@ export class FlySquasherScene extends BaseScene<
   }
 
   private gameOver() {
-    this.gameOverText = this.add.text(0, 0, "Game over", { font: "32px Arial", color: "#000000" });
+    this.gameOverText = this.add
+      .text(0, 0, "Game over", { font: "32px Arial", color: "#000000" })
+      .setDepth(SPIKE_CONSTANTS.hudDepth);
     this.gameOverText.setOrigin(0.5);
     // set retryText - countdown 3 seconds. after that allow retry
-    this.retryText = this.add.text(0, 0, "Retry in 3", { font: "32px Arial", color: "#000000" });
+    this.retryText = this.add
+      .text(0, 0, "Retry in 3", { font: "32px Arial", color: "#000000" })
+      .setDepth(SPIKE_CONSTANTS.hudDepth);
     this.retryText.setOrigin(0.5);
     setTimeout(() => {
       this.retryText!.setText("Retry in 2");
@@ -271,6 +358,9 @@ export class FlySquasherScene extends BaseScene<
   private resetGameState = () => {
     this._livesNumber = 3;
     this._scoreNumber = 0;
+    this.stunRemainingMs = 0;
+    this.updateStunVisuals();
+    this.spikeSystem?.reset(this.level);
     this.bossSpawnProbability = this.defaultBossSpawnProbability;
     this.worldSpeedState.worldSpeedPerFrame = this.worldSpeedState.initialWorldSpeedPerFrame;
     this._livesText.setText("Lives: " + this._livesNumber);
@@ -311,6 +401,9 @@ export class FlySquasherScene extends BaseScene<
 
   override destroy() {
     super.destroy();
+    this.spikeSystem?.destroy();
+    this.stunOverlay?.destroy();
+    this.stunText?.destroy();
     this.flies.forEach((fly) => fly.destroy());
   }
 }

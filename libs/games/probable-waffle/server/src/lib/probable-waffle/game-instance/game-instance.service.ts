@@ -57,7 +57,10 @@ export class GameInstanceService implements GameInstanceServiceInterface {
         },
         mapTuning: { unitCap: 100 } satisfies MapTuning,
         difficultyModifiers: {} satisfies DifficultyModifiers,
-        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored
+        terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored,
+        startingResources: "standard",
+        gatherRateMultiplier: 1,
+        dayNightMode: "default"
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });
@@ -249,11 +252,20 @@ export class GameInstanceService implements GameInstanceServiceInterface {
         if (!gameInstance.isHost(user.id)) {
           throw new ForbiddenException("Only the host can update match rules");
         }
-        if (
-          body.payload.property === "terrainVisibility" &&
-          gameInstance.gameInstanceMetadata.data.sessionState !== GameSessionState.NotStarted
-        ) {
-          throw new ForbiddenException("Terrain visibility cannot be changed after the match starts");
+        if (gameInstance.gameInstanceMetadata.data.sessionState !== GameSessionState.NotStarted) {
+          if (body.payload.property === "terrainVisibility") {
+            throw new ForbiddenException("Terrain visibility cannot be changed after the match starts");
+          }
+          if (
+            body.payload.property === "tieConditions.maximumTimeLimitInMinutes" ||
+            body.payload.property === "mapTuning.unitCap" ||
+            body.payload.property === "startingResources" ||
+            body.payload.property === "gatherRateMultiplier" ||
+            body.payload.property === "dayNightMode" ||
+            body.payload.property === "loseConditions"
+          ) {
+            throw new ForbiddenException("Match setup options cannot be changed after the match starts");
+          }
         }
         return;
       case "gameStateDataChange":

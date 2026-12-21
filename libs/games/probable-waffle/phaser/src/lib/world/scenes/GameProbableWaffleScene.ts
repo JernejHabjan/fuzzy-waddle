@@ -27,7 +27,13 @@ import { ScoreTracker } from "../state/ScoreTracker";
 import { getSceneExternalComponent } from "../services/scene-component-helpers";
 import { GameOptionsService } from "../../core/game-options.service";
 import { AchievementPort } from "@fuzzy-waddle/probable-waffle-gameplay";
-import { AchievementType, isLocalSkirmish } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  AchievementType,
+  isLocalSkirmish,
+  ResourceType,
+  resolveStartingResourcesPreset,
+  STARTING_RESOURCES_MULTIPLIERS
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { GameObjectActionAssigner } from "../../prefabs/gui/game-object-action-assigner";
 import { PlayerActionsHandler } from "../../player/human-controller/player-actions-handler";
@@ -104,6 +110,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
 
     const instance = this.baseGameData.gameInstance;
     const isReplay = instance.gameInstanceMetadata.isReplay();
+    this.applyMatchStartingResources();
     const startupData = instance.data;
     const recordingStart = isLocalSkirmish(startupData) ? structuredClone(startupData) : undefined;
     if (!isReplay) new SceneGameState(this);
@@ -278,6 +285,23 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       maximumCameraDistance: gameSettings.maximumCameraDistance,
       cursorOverGame: isTauri() // in Tauri the cursor is inside the window from startup; in browser let GAME_OVER set it
     });
+  }
+
+  /** Scales fresh non-campaign match starting resources according to the lobby preset. */
+  private applyMatchStartingResources(): void {
+    const metadata = this.baseGameData.gameInstance.gameInstanceMetadata;
+    if (metadata.data.campaignContext || metadata.isStartupLoad() || metadata.isReplay()) return;
+    const preset = resolveStartingResourcesPreset(this.baseGameData.gameInstance.gameMode?.data.startingResources);
+    if (preset === "standard") return;
+    const multiplier = STARTING_RESOURCES_MULTIPLIERS[preset];
+    const baseAmount = 500;
+    const targetAmount = Math.max(0, Math.round(baseAmount * multiplier));
+    for (const player of this.baseGameData.gameInstance.players) {
+      const resources = player.playerState.data.resources;
+      for (const resourceType of Object.values(ResourceType)) {
+        resources[resourceType] = targetAmount;
+      }
+    }
   }
 
   /** Applies the personal default only when no multiplayer command relay owns cadence. */

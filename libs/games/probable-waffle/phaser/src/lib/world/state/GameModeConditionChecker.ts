@@ -544,10 +544,20 @@ export class GameModeConditionChecker {
     this.markPlayerLeftOrKilled(this.currentPlayer);
     console.log(`Player ${this.currentPlayer.playerNumber} has quit the game.`);
 
-    // Update ScoreTracker
+    // Update ScoreTracker: only the quitting player gets Quit; already-eliminated players get Loss;
+    // still-active players remain Pending since the match may continue without us.
     const scoreTracker = getSceneSystem(this.scene, ScoreTracker);
     if (scoreTracker) {
-      scoreTracker.setPlayerResult(this.currentPlayerNumber, GameResultStatus.Quit);
+      this.getJoinedPlayers().forEach((player) => {
+        if (player.playerNumber === undefined) return;
+        if (player.playerNumber === this.currentPlayerNumber) {
+          scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Quit);
+        } else if (player.playerController.data.leftOrKilled) {
+          scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Loss);
+        } else {
+          scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Pending);
+        }
+      });
       scoreTracker.finalizeScores();
       scoreTracker.stop();
     }
@@ -576,6 +586,8 @@ export class GameModeConditionChecker {
       return;
     }
 
+    getSceneSystem(this.scene, ScoreTracker)?.setPlayerEliminated?.(player.playerNumber, Date.now());
+
     this.scene.communicator.playerChanged?.send({
       property: ProbableWafflePlayerDataChangeProperties.LeftOrKilledChanged,
       gameInstanceId: this.scene.gameInstanceId,
@@ -589,6 +601,12 @@ export class GameModeConditionChecker {
     });
   }
 
+  private getJoinedPlayers(): ProbableWafflePlayer[] {
+    return (this.players ?? getPlayersFromScene<ProbableWafflePlayer>(this.scene)).filter(
+      (player) => player.playerController.data.playerDefinition?.player.joined !== false
+    );
+  }
+
   private ensureCurrentPlayerPrepared() {
     if (this.currentPlayer && this.currentPlayerNumber !== undefined) {
       return;
@@ -598,16 +616,16 @@ export class GameModeConditionChecker {
   }
 
   private winGame() {
-    // Update ScoreTracker with results
+    // Update ScoreTracker with team-aware results
     const scoreTracker = getSceneSystem(this.scene, ScoreTracker);
     if (scoreTracker) {
-      scoreTracker.setPlayerResult(this.currentPlayerNumber, GameResultStatus.Win);
-
-      // Set enemy results
-      this.players.forEach((player) => {
-        if (player.playerNumber !== this.currentPlayerNumber) {
-          scoreTracker.setPlayerResult(player.playerNumber!, GameResultStatus.Loss);
-        }
+      const winningTeam = this.currentPlayer.playerController.data.playerDefinition?.team;
+      this.getJoinedPlayers().forEach((player) => {
+        if (player.playerNumber === undefined) return;
+        const isWinner =
+          player.playerNumber === this.currentPlayerNumber ||
+          (winningTeam !== undefined && player.playerController.data.playerDefinition?.team === winningTeam);
+        scoreTracker.setPlayerResult(player.playerNumber, isWinner ? GameResultStatus.Win : GameResultStatus.Loss);
       });
 
       scoreTracker.finalizeScores();
@@ -621,12 +639,10 @@ export class GameModeConditionChecker {
   }
 
   private loseGame() {
+    const joinedPlayers = this.getJoinedPlayers();
     const activeTeams = new Set(
-      this.players
-        .filter(
-          (player) =>
-            player.playerController.data.playerDefinition?.player.joined && !player.playerController.data.leftOrKilled
-        )
+      joinedPlayers
+        .filter((player) => !player.playerController.data.leftOrKilled)
         .map((player) => player.playerController.data.playerDefinition?.team)
     );
     if (
@@ -658,15 +674,29 @@ export class GameModeConditionChecker {
       );
       return;
     }
-    // Update ScoreTracker with results
+
+    const matchStillOngoing = activeTeams.size >= 2;
+    const winningTeam = activeTeams.size === 1 ? [...activeTeams][0] : undefined;
+
+    // Update ScoreTracker with team-aware results
     const scoreTracker = getSceneSystem(this.scene, ScoreTracker);
     if (scoreTracker) {
-      scoreTracker.setPlayerResult(this.currentPlayerNumber, GameResultStatus.Loss);
-
-      // Set enemy results (they won)
-      this.players.forEach((player) => {
-        if (player.playerNumber !== this.currentPlayerNumber && !player.playerController.data.leftOrKilled) {
-          scoreTracker.setPlayerResult(player.playerNumber!, GameResultStatus.Win);
+      joinedPlayers.forEach((player) => {
+        if (player.playerNumber === undefined) return;
+        if (player.playerNumber === this.currentPlayerNumber) {
+          scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Loss);
+        } else if (matchStillOngoing) {
+          scoreTracker.setPlayerResult(
+            player.playerNumber,
+            player.playerController.data.leftOrKilled ? GameResultStatus.Loss : GameResultStatus.Pending
+          );
+        } else if (
+          winningTeam !== undefined &&
+          player.playerController.data.playerDefinition?.team === winningTeam
+        ) {
+          scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Win);
+        } else {
+          scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Loss);
         }
       });
 
@@ -675,17 +705,22 @@ export class GameModeConditionChecker {
     }
 
     this.createEndGameLayer("You have lost the game.", () => {
-      this.broadcastScoreScreenTransition();
+      if (matchStillOngoing) {
+        this.navigateToScoreScreenLocally();
+      } else {
+        this.broadcastScoreScreenTransition();
+      }
     });
     this.stop();
   }
 
   private tieGame() {
-    // Update ScoreTracker with tie results for all players
+    // Update ScoreTracker with tie results for all joined players
     const scoreTracker = getSceneSystem(this.scene, ScoreTracker);
     if (scoreTracker) {
-      this.players.forEach((player) => {
-        scoreTracker.setPlayerResult(player.playerNumber!, GameResultStatus.Tie);
+      this.getJoinedPlayers().forEach((player) => {
+        if (player.playerNumber === undefined) return;
+        scoreTracker.setPlayerResult(player.playerNumber, GameResultStatus.Tie);
       });
 
       scoreTracker.finalizeScores();

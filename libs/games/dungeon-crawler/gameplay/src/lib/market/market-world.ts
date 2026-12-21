@@ -2,12 +2,15 @@ import type { MarketPoint } from "./market-combat";
 import { dispatch, guestTables, landing, picnicDrill, underground } from "./market-dispatch";
 import { gallery, reading, registry, stacks } from "./market-library";
 import { aisle, checkout, pantry, spices } from "./market-pantry";
-import { flag } from "./market-room-design";
+import { flag, marketSolidFootprint } from "./market-room-design";
 import type { MarketSave } from "./market-save";
+import { lampVault } from "./market-vault";
 import { inn, study, village } from "./market-village";
 import {
   marketTileSize,
   point,
+  zone,
+  type MarketProp,
   type MarketRoom,
   type MarketRoomId,
   type MarketSpot,
@@ -28,6 +31,7 @@ export const marketRooms: Readonly<Record<MarketRoomId, MarketRoom>> = {
   registry,
   landing,
   "under-market": underground,
+  "lamp-vault": lampVault,
   "guest-tables": guestTables,
   dispatch,
   "picnic-drill": picnicDrill
@@ -68,22 +72,33 @@ export function inZone(p: MarketPoint, zone: MarketZone, pad = 0): boolean {
   );
 }
 
+function footprint(at: MarketPoint, solid: NonNullable<MarketProp["solid"]>): MarketZone {
+  const [width, height] = solid;
+  return { x: at.x - width / 2, y: at.y - height * 0.8, width, height };
+}
+
 export function roomObstacles(room: MarketRoom, save: MarketSave): MarketZone[] {
   return [
     ...(room.walls ?? []),
     ...room.props.flatMap(({ at, solid, visible }) =>
-      solid && visible?.(save) !== false
-        ? [
-            {
-              x: at.x - solid[0] / 2,
-              y: at.y - solid[1] * 0.8,
-              width: solid[0],
-              height: solid[1]
-            }
-          ]
-        : []
-    )
+      solid && visible?.(save) !== false ? [footprint(at, solid)] : []
+    ),
+    ...room.spots.flatMap((spot) => {
+      const solid = spot.art && marketSolidFootprint(spot.art);
+      return solid && marketSpotVisible(room, spot, save) ? [footprint(spot.at, solid)] : [];
+    })
   ];
+}
+
+const closedCommon: readonly MarketZone[] = [
+  zone(-1, -1, 82, 13.6),
+  zone(-1, 12.6, 11, 7.4),
+  zone(18.5, 12.6, 43.5, 7.4),
+  zone(71, 12.6, 10, 7.4)
+];
+
+export function roomRestrictedZones(room: MarketRoom, save: MarketSave): readonly MarketZone[] {
+  return room.id === "village" && !flag(save, "gate-open") ? closedCommon : [];
 }
 
 export function roomWalkable(
@@ -101,12 +116,9 @@ export function roomWalkable(
   ) {
     return false;
   }
-  if (room.id === "village" && !flag(save, "gate-open")) {
-    // Both approaches can reach the lower stairs while the upper east/west trail remains fenced off.
-    const sideApproach =
-      (p.x > 10 * marketTileSize && p.x < 18.5 * marketTileSize) ||
-      (p.x > 62 * marketTileSize && p.x < 71 * marketTileSize);
-    if (p.y < 12.6 * marketTileSize || (p.y < 20 * marketTileSize && !sideApproach)) return false;
-  }
-  return obstacles.every((zone) => !inZone(p, zone, 4));
+  // The paths to Old Steps and East Gate stay open below the locked Common.
+  return (
+    roomRestrictedZones(room, save).every((zone) => !inZone(p, zone, 0.01)) &&
+    obstacles.every((zone) => !inZone(p, zone, 4))
+  );
 }

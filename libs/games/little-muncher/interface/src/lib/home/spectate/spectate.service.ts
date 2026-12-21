@@ -28,6 +28,7 @@ export class SpectateService implements SpectateServiceInterface {
 
   private spectateRoomsSubscription?: Subscription;
   rooms: LittleMuncherRoom[] = [];
+  roomsChanged: Subject<void> = new Subject<void>();
   spectatorDisconnected: Subject<void> = new Subject<void>();
 
   /**
@@ -40,11 +41,13 @@ export class SpectateService implements SpectateServiceInterface {
       if (roomEvent.action === "added") {
         if (roomEvent.room.gameInstanceMetadataData.createdBy === this.authService.userId) return;
         this.rooms.push(room);
+        this.roomsChanged.next();
       } else if (roomEvent.action === "removed") {
         this.rooms = this.rooms.filter(
           (room) =>
             room.gameInstanceMetadataData.gameInstanceId !== roomEvent.room.gameInstanceMetadataData.gameInstanceId
         );
+        this.roomsChanged.next();
         await this.handleRemovalOfSpectatedRoom(room);
       }
     });
@@ -75,6 +78,7 @@ export class SpectateService implements SpectateServiceInterface {
 
   async initiallyPullRooms(): Promise<void> {
     this.rooms = await this.getRooms();
+    this.roomsChanged.next();
   }
 
   async getRoomEvent(): Promise<Observable<LittleMuncherRoomEvent> | undefined> {
@@ -95,17 +99,20 @@ export class SpectateService implements SpectateServiceInterface {
     await this.gameInstanceClientService.openLevelSpectator(gameInstance);
   }
 
-  // todo use
   async leaveRoom(gameInstanceId: GameInstanceId) {
-    // create post with LittleMuncherGameInstance dto
+    if (!this.authService.isAuthenticated || !this.serverHealthService.serverAvailable) return;
     const url = environment.api + "api/little-muncher/spectator-leave";
-    await firstValueFrom(
-      this.httpClient.delete(url, {
-        body: {
-          gameInstanceId
-        } satisfies GameInstanceDataDto
-      })
-    );
+    try {
+      await firstValueFrom(
+        this.httpClient.delete(url, {
+          body: {
+            gameInstanceId
+          } satisfies GameInstanceDataDto
+        })
+      );
+    } catch {
+      // Allow local spectator cleanup to proceed even if the server is unreachable.
+    }
   }
 
   destroy(): void {

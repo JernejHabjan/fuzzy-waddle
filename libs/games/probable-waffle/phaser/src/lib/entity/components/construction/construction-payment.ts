@@ -6,6 +6,7 @@ import type { ProductionCostDefinition } from
 import { ConstructionStateEnum, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import { getActorComponent } from "../../../data/actor-component";
 import { emitResource, getPlayer } from "../../../data/scene-data";
+import { ProbableWaffleSceneEventName } from "../../../world/services/recovery/probable-waffle-scene-events";
 import { OwnerComponent } from "../owner-component";
 import { observeConstructionResource } from "./observe-construction-authority";
 
@@ -100,6 +101,11 @@ export function refundConstructionPayment(
       amounts: refundCosts,
       refundFactor: actualRefundFactor
     },
-    () => emitResource(gameObject.scene, "resource.added", refundCosts, owner)
+    () => {
+      emitResource(gameObject.scene, "resource.added", refundCosts, owner);
+      if (owner !== undefined) {
+        gameObject.scene.events.emit(ProbableWaffleSceneEventName.ScoreResourceRefund, owner, refundCosts);
+      }
+    }
   );
 }

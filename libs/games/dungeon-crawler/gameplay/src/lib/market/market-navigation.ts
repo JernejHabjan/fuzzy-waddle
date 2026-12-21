@@ -1,6 +1,8 @@
 import type { MarketCamera } from "./market-camera";
 import type { MarketCombat, MarketPoint } from "./market-combat";
-import { marketErrand, marketGuide } from "./market-errand";
+import { overlaps } from "./market-combat-geometry";
+import type { MarketWarningStyle } from "./market-combat-types";
+import { marketErrand, marketGuide, marketVaultAvailable, marketVaultErrand } from "./market-errand";
 import { flag } from "./market-room-design";
 import type { MarketRoomView } from "./market-room-view";
 import type { MarketSave } from "./market-save";
@@ -9,9 +11,22 @@ import type { MarketUi } from "./market-ui";
 import { marketSpotVisible, type MarketLandmarkId } from "./market-world";
 import { point, type MarketRoom, type MarketRoomId, type MarketSpot } from "./market-world-types";
 
+const warningHints: Record<MarketWarningStyle, string> = {
+  slime: "Slime landing • Leave the circle",
+  bat: "Bat dive • Step out of the lane",
+  archer: "Arrow incoming • Take cover or sidestep",
+  sentinel: "Sentinel charge • Step out of the lane",
+  spore: "Spore burst • Leave the circle",
+  till: "Till’s charge • Aim it at a marked barrel",
+  bram: "Bram’s charge • Aim it at an empty bay",
+  "wick-wall": "Fire wall • Move through the marked gap",
+  "wick-circle": "Fire circle • Move away"
+};
+
 /** Navigation owns transient map pins, the flour chase marker, and the local interaction prompt. */
 export class MarketNavigation {
   private pin?: MarketLandmarkId;
+  private trackingVault = false;
   private flourX = 29;
 
   constructor(
@@ -23,6 +38,7 @@ export class MarketNavigation {
 
   reset(): void {
     this.pin = undefined;
+    this.trackingVault = false;
     this.flourX = 29;
   }
 
@@ -56,34 +72,63 @@ export class MarketNavigation {
     const spot = this.nearest(room, save, player, practice);
     this.world.mark(spot?.id, spot && this.spotPoint(spot));
     const errand = marketErrand(save, room.id);
+    const vault = practice ? undefined : marketVaultErrand(save, room.id);
+    const available = !!vault && marketVaultAvailable(save);
+    const tracked = vault && (!available || this.trackingVault) ? vault : errand;
     const guide =
       save.chapter === "chase" && room.id === "village" && !this.pin
         ? this.flourSlime()
-        : marketGuide(room.id, save, this.pin, errand);
+        : marketGuide(room.id, save, this.pin, tracked);
     const returningReceipt =
       room.id === "village" && spot?.id === "bea" && save.doors.includes("receipt-taken") && save.chapter === "pantry";
+    const warning = this.combat.warnings.find(({ area, active }) => !active && overlaps(player, area));
+    const lizardWarning =
+      warning?.style === "sentinel" &&
+      this.combat.enemies.some((enemy) => enemy.id === warning.enemyId && enemy.appearance === "lizard");
     this.ui.hud({
       room: practice ? "Bram’s delivery drill" : room.name,
       subtitle: room.subtitle,
       hearts: this.combat.hearts,
       maxHearts: this.combat.maxHearts,
       tea: this.combat.tea,
+      maxTea: this.combat.maxTea,
       objective: practice ? "Unload all three plates" : errand.label,
+      vaultAvailable: available,
+      vaultStatus: vault && !available && vault.label !== errand.label ? `Lamp Vault · ${vault.label}` : undefined,
       prompt: returningReceipt ? "Return the bakery receipt" : spot?.label,
       pulse: flag(save, "poster"),
       dodge: this.combat.dodgeProgress,
       arrow: guide && !practice && !this.ui.modeActive ? this.camera.edgeArrow(guide) : undefined,
-      toast
+      toast: lizardWarning ? "Lizard charge • Step out of the lane" : warning ? warningHints[warning.style] : toast
     });
   }
 
-  togglePin(landmark: MarketLandmarkId, save: MarketSave, room: MarketRoomId): void {
-    this.pin = this.pin === landmark ? undefined : landmark;
-    this.showMap(save, room);
+  togglePin(landmark: MarketLandmarkId, save: MarketSave, room: MarketRoomId, player: MarketPoint): void {
+    this.pin = this.mapPin(save, room) === landmark ? undefined : landmark;
+    this.trackingVault = false;
+    this.showMap(save, room, player);
   }
 
-  showMap(save: MarketSave, room: MarketRoomId): void {
-    this.ui.map(save, this.pin, marketErrand(save, room).label, flag(save, "dot-help") ? enemyTells : []);
+  trackVault(): void {
+    this.pin = undefined;
+    this.trackingVault = true;
+  }
+
+  showMap(save: MarketSave, room: MarketRoomId, player: MarketPoint): void {
+    const vault = marketVaultErrand(save, room);
+    const guide =
+      this.trackingVault && marketVaultAvailable(save)
+        ? room === "village"
+          ? "Descend the well and talk to Wick in the underground square."
+          : "Talk to Wick on the left side of the underground square."
+        : vault && !marketVaultAvailable(save)
+          ? `Lamp Vault · ${vault.label}`
+          : marketErrand(save, room).label;
+    this.ui.map(save, room, player, this.mapPin(save, room), guide, flag(save, "dot-help") ? enemyTells : []);
+  }
+
+  private mapPin(save: MarketSave, room: MarketRoomId): MarketLandmarkId | undefined {
+    return this.pin ?? (room === "village" && this.trackingVault && marketVaultAvailable(save) ? "well" : undefined);
   }
 
   private spotPoint(spot: MarketSpot): MarketPoint {

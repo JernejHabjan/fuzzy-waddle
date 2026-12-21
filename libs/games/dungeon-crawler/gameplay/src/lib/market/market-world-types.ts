@@ -16,6 +16,7 @@ export type MarketRoomId =
   | "registry"
   | "landing"
   | "under-market"
+  | "lamp-vault"
   | "guest-tables"
   | "dispatch"
   | "picnic-drill";
