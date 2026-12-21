@@ -1,4 +1,8 @@
-import { HIGH_GROUND_THRESHOLD } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/high-ground-constants";
+import {
+  HIGH_GROUND_THRESHOLD,
+  TALL_HIGH_GROUND_BONUS_MULTIPLIER,
+  TALL_HIGH_GROUND_THRESHOLD
+} from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/high-ground-constants";
 import { getPwActorDefinition } from "@fuzzy-waddle/probable-waffle-phaser/prefabs/definitions/actor-definitions";
 import { DamageType, ObjectNames, ResourceType, StatusEffectType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { LearnMechanicArticle } from "../models/learn-models";
@@ -11,6 +15,7 @@ export function buildLearnMechanicsArticles(): readonly LearnMechanicArticle[] {
   const sandhold = getPwActorDefinition(ObjectNames.Sandhold, null);
   const olival = getPwActorDefinition(ObjectNames.Olival, null);
   const watchTower = getPwActorDefinition(ObjectNames.WatchTower, null);
+  const tallStoneTower = getPwActorDefinition(ObjectNames.TallStoneTower, null);
   const moat = getPwActorDefinition(ObjectNames.Moat, null);
   const commonBoat = getPwActorDefinition(ObjectNames.CommonBoat, null);
   const spikeTrap = getPwActorDefinition(ObjectNames.SpikeTrap, null);
@@ -19,6 +24,7 @@ export function buildLearnMechanicsArticles(): readonly LearnMechanicArticle[] {
   const mainHallHousing = sandhold?.components?.housing?.housingCapacity ?? 8;
   const houseHousing = olival?.components?.housing?.housingCapacity ?? 8;
   const towerHeight = watchTower?.components?.navigable?.navigableHeight ?? 104;
+  const tallTowerHeight = tallStoneTower?.components?.navigable?.navigableHeight ?? 220;
   const wallHeight = watchTower?.components?.navigable?.enterHeight ?? 64;
   const moatRefillSec = Math.round((moat?.components?.moat?.refillDurationMs ?? 6000) / 1000);
   const boatBaseCapacity = commonBoat?.components?.container?.capacity ?? 4;
@@ -115,17 +121,20 @@ export function buildLearnMechanicsArticles(): readonly LearnMechanicArticle[] {
         "Units positioned significantly higher than their targets gain bonus attack range based on their weapon's High Ground Range Bonus.",
       keyFacts: [
         { label: "Elevation Threshold", value: `${HIGH_GROUND_THRESHOLD} height units above target` },
-        { label: "Wall Walkway Height", value: `${wallHeight} elevation units` },
-        { label: "Watch Tower Height", value: `${towerHeight} elevation units` }
+        { label: "Tall Tower Tier", value: `${TALL_HIGH_GROUND_THRESHOLD}+ height units (${TALL_HIGH_GROUND_BONUS_MULTIPLIER}× range bonus)` },
+        { label: "Wall / Watch / Tall Stone", value: `${wallHeight} / ${towerHeight} / ${tallTowerHeight} elevation units` }
       ],
       details: [
         `An attacker positioned at least ${HIGH_GROUND_THRESHOLD} elevation units above its target unlocks its weapon's high-ground range bonus (+1 to +2 tiles for most ranged and siege weapons).`,
-        "Build Stairs beside Wooden or Stone Walls and Watch Towers so archers and casters can climb onto elevated walkways and command the battlefield.",
+        `Stationing units on a Tall Stone Tower or Tall Wooden Tower (${TALL_HIGH_GROUND_THRESHOLD}+ elevation units above ground) grants ${TALL_HIGH_GROUND_BONUS_MULTIPLIER}× the weapon's high-ground range bonus, trading structural durability for superior reach.`,
+        "Build Stairs beside Wooden or Stone Walls and Towers so archers and casters can climb onto elevated walkways and command the battlefield.",
         "Holding hills, ridges, and fortified battlements lets ranged defenders strike approaching armies before enemy ranged units can fire back."
       ],
       relatedActorIds: [
         ObjectNames.WatchTower,
+        ObjectNames.TallStoneTower,
         ObjectNames.WoodenTower,
+        ObjectNames.TallWoodenTower,
         ObjectNames.Wall,
         ObjectNames.Stairs,
         ObjectNames.SkaduweeRangedFemale,

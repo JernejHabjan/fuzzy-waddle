@@ -1,6 +1,9 @@
 import Phaser from "phaser";
 import type { AttackData } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/attack-data";
-import { HIGH_GROUND_THRESHOLD } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/high-ground-constants";
+import {
+  getHighGroundRangeBonusForElevationDelta,
+  HIGH_GROUND_THRESHOLD
+} from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/high-ground-constants";
 import { getActorComponent } from "../../../data/actor-component";
 import { RepresentableComponent } from "../representable-component";
 
@@ -50,9 +53,8 @@ export function getHighGroundRangeBonus(
   target: Phaser.GameObjects.GameObject,
   attack: Pick<AttackData, "highGroundRangeBonus">
 ): number {
-  if (!hasHighGroundAdvantage(attacker, target)) {
-    return 0;
-  }
+  const attackerZ = getActorElevation(attacker);
+  const targetZ = getActorElevation(target);
 
-  return attack.highGroundRangeBonus ?? 0;
+  return getHighGroundRangeBonusForElevationDelta(attackerZ - targetZ, attack.highGroundRangeBonus);
 }
