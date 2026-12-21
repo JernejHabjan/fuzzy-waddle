@@ -1,3 +1,4 @@
+import { MarketCombat } from "./market-combat";
 import { addMarketFlag, decodeMarketSave, newMarketSave } from "./market-save";
 import { marketStory, recordClear } from "./market-story";
 import type { MarketDialogue, MarketStoryContext } from "./market-story-types";
@@ -29,6 +30,45 @@ function harness(initial = newMarketSave()) {
 }
 
 describe("Market story", () => {
+  it("keeps the vault quest optional and resumes from a cleared vault checkpoint", () => {
+    const game = harness();
+    game.ctx.save.chapter = "dispatch";
+    const vault = marketRooms["lamp-vault"];
+    const entrance = marketRooms["under-market"].spots.find(({ id }) => id === "square-vault")?.door;
+    expect(entrance?.locked?.(game.ctx.save)).toContain("Wick");
+    game.use("wick-vault");
+    expect(entrance?.locked?.(game.ctx.save)).toContain("Wick");
+    game.choose("Help relight the vault");
+    expect(entrance?.locked?.(game.ctx.save)).toBeUndefined();
+    const combat = new MarketCombat();
+    const encounter = vault.encounter?.(game.ctx.save) ?? null;
+    combat.enter(encounter, "normal");
+    expect(combat.enemies).toHaveLength(3);
+    expect(combat.enemies.filter(({ appearance }) => appearance === "lizard")).toHaveLength(1);
+    combat.enter(encounter, "hard");
+    expect(combat.enemies.filter(({ appearance }) => appearance === "lizard")).toHaveLength(2);
+    game.use("vault-west-lamp");
+    expect(game.ctx.save.flags).not.toContain("vault-west-lamp");
+    recordClear(game.ctx.save, vault.id, { type: "clear", x: 0, y: 0 });
+    game.use("vault-west-lamp");
+    game.use("vault-heart");
+    expect(game.ctx.save.flags).not.toContain("vault-heart");
+    game.ctx.save.safe = { room: vault.id, entry: "square" };
+    const restored = decodeMarketSave(JSON.parse(JSON.stringify(game.ctx.save)));
+    if (!restored) throw new Error("Missing vault checkpoint");
+    expect(restored.safe).toEqual({ room: vault.id, entry: "square" });
+    expect(restored.flags).toContain("vault-west-lamp");
+    expect(vault.encounter?.(restored)).toBeNull();
+    const resumed = harness(restored);
+    resumed.use("vault-east-lamp");
+    resumed.use("vault-heart");
+    resumed.use("wick-vault");
+    resumed.use("wick-vault");
+    expect(resumed.ctx.save.flags.filter((flag) => flag === "vault-reward")).toHaveLength(1);
+    expect(resumed.ctx.restock).toHaveBeenCalledTimes(1);
+    expect(resumed.ctx.save.chapter).toBe("dispatch");
+  });
+
   it.each(["fed", "barrels"] as const)("returns the bakery after resolving Till via %s", (resolution) => {
     const first = harness();
     first.use("bea");

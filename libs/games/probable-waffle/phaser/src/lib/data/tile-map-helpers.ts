@@ -3,7 +3,11 @@ import { getActorComponent } from "./actor-component";
 import { getGameObjectBounds, getGameObjectCurrentTile } from "./game-object-helper";
 import { ColliderComponent } from "../entity/components/movement/collider-component";
 import { HealthComponent } from "../entity/components/combat/components/health-component";
-import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../library/tile-under-object";
+import {
+  getCenterTileCoordUnderObject,
+  getExplicitTileFootprintOffsets,
+  getTileCoordsUnderObject
+} from "../library/tile-under-object";
 import { getSceneComponent } from "../world/services/scene-component-helpers";
 import { TilemapComponent } from "../world/tilemap/tilemap.component";
 
@@ -236,13 +240,21 @@ function getOccupiedWorldPositions(
   child: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform,
   tileWidth: number
 ): { x: number; y: number }[] {
+  const tileHeight = tileWidth / 2;
+  const explicitOffsets = getExplicitTileFootprintOffsets(child);
+  if (explicitOffsets && explicitOffsets.length > 0) {
+    return explicitOffsets.map(({ x: i, y: j }) => ({
+      x: child.x + ((i - j) * tileWidth) / 2,
+      y: child.y + ((i + j) * tileHeight) / 2
+    }));
+  }
+
   const bounds = getGameObjectBounds(child);
   const reduction = getActorComponent(child, ColliderComponent)?.colliderDefinition?.colliderFactorReduction ?? 0;
   const effectiveWidth = bounds ? (reduction ? bounds.width * reduction : bounds.width) : 0;
   const onEachSide = Math.max(0, Math.floor(effectiveWidth / tileWidth / 2));
   if (onEachSide === 0) return [{ x: child.x, y: child.y }];
 
-  const tileHeight = tileWidth / 2;
   const positions: { x: number; y: number }[] = [];
   for (let i = -onEachSide; i <= onEachSide; i++) {
     for (let j = -onEachSide; j <= onEachSide; j++) {

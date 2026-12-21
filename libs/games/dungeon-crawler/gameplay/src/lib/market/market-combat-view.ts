@@ -19,6 +19,8 @@ const warningColors: Record<MarketWarningStyle, number> = {
   slime: 0xffd26f,
   bat: 0xe7bdff,
   archer: 0xff9c69,
+  sentinel: 0x9fe0fa,
+  spore: 0xd9ed8a,
   till: 0xfbbc79,
   bram: 0xffcf70,
   "wick-wall": 0xfb9364,
@@ -158,6 +160,10 @@ export class MarketCombatView {
           }
         } else {
           this.ground.strokeCircle(center.x, center.y, radius);
+          if (style === "spore") {
+            this.ground.lineBetween(center.x - 6, center.y, center.x + 6, center.y);
+            this.ground.lineBetween(center.x, center.y - 6, center.x, center.y + 6);
+          }
         }
         if (!reducedMotion && !active) {
           this.ground.lineStyle(1, color, 0.83).strokeCircle(center.x, center.y, radius * (1 - 0.68 * progress));
@@ -200,7 +206,7 @@ export class MarketCombatView {
         if (style !== "bat") this.ground.strokePath();
         for (let distance = 4; distance < length - 2; distance += style === "bram" ? 14 : 12) {
           const start = interpolate(area.from, area.to, distance / length);
-          if (style === "bram" || style === "till") {
+          if (style === "bram" || style === "till" || style === "sentinel") {
             this.ground.lineBetween(
               start.x + cross.x,
               start.y + cross.y,

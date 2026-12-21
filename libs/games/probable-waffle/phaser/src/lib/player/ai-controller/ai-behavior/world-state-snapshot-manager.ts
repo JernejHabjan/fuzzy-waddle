@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { PlayerAiBlackboard } from "../player-ai-blackboard";
-import { ObjectNames, ProbableWafflePlayer } from "@fuzzy-waddle/probable-waffle-protocol";
+import { getEffectiveMaxHousing, ObjectNames, ProbableWafflePlayer } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
 import { TechTreeService } from "../../../data/tech-tree/tech-tree.service";
@@ -122,7 +123,12 @@ export class WorldStateSnapshotManager {
   private refreshEconomyAndSupply() {
     this.blackboard.economy.resources = this.player.getResources();
 
-    this.blackboard.production.supply.max = this.player.playerState.data.housing.maxHousing;
+    const unitCap = (this.scene as Partial<ProbableWaffleScene>).baseGameData?.gameInstance?.gameMode?.data?.mapTuning
+      ?.unitCap;
+    this.blackboard.production.supply.max = getEffectiveMaxHousing(
+      this.player.playerState.data.housing.maxHousing,
+      unitCap
+    );
 
     this.blackboard.production.supply.used = this.player.playerState.data.housing.currentHousing;
 

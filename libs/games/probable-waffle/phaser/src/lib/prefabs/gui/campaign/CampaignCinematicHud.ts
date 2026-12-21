@@ -234,6 +234,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
   private readonly subscriptions = new Subscription();
   private progressGraphics: Phaser.GameObjects.Graphics;
   private portraitSprite?: Phaser.GameObjects.Sprite;
+  private skipVoteText?: Phaser.GameObjects.Text;
   private director?: CampaignMissionDirector;
   private currentView?: CampaignCinematicViewState;
   private searchQuery = "";
@@ -280,6 +281,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.skipRingBackground.setVisible(view.active);
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
+    this.renderSkipVote(view);
     this.logButton.setVisible(view.dialogueLog.length > 0 && !view.uiSuppressed);
     if (view.uiSuppressed) this.hideLog();
     this.renderLog();
@@ -315,6 +317,29 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     if (portrait.speakingAnimationKey && this.scene.anims.exists(portrait.speakingAnimationKey)) {
       this.portraitSprite.play(portrait.speakingAnimationKey);
     }
+  }
+
+  private renderSkipVote(view: CampaignCinematicViewState): void {
+    if (!view.active || !view.skipVote) {
+      this.skipVoteText?.setVisible(false);
+      return;
+    }
+    if (!this.skipVoteText) {
+      this.skipVoteText = this.scene.add.text(1240, 604, "", {
+        color: "#f1d6a4",
+        fontFamily: "disposabledroid",
+        fontSize: "16px",
+        stroke: "#000000",
+        strokeThickness: 2,
+        resolution: 10
+      });
+      this.skipVoteText.setOrigin(1, 0.5);
+      this.add(this.skipVoteText);
+    }
+    const { votedCount, requiredCount, localVoted } = view.skipVote;
+    this.skipVoteText
+      .setText(localVoted ? `Voted skip (${votedCount}/${requiredCount})` : `Skip vote (${votedCount}/${requiredCount})`)
+      .setVisible(true);
   }
 
   private drawSkipProgress(progress: number): void {

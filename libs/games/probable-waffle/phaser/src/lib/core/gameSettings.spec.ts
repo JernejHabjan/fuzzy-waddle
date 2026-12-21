@@ -10,7 +10,7 @@ describe("GameSettings", () => {
     expect(settings.lockToScreen).toBe(false);
     expect(settings.enabledMouseCornerMovement).toBe(false);
     expect(settings.enableSceneLightingEffects).toBe(false);
-    expect(settings.automaticallySaveReplays).toBe(false);
+    expect(settings.automaticallySaveReplays).toBe(true);
     expect(settings.profanityFilter).toBe(true);
     expect(settings.showPing).toBe(false);
     expect(settings.defaultCameraDistance).toBe(1);

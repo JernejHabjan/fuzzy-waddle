@@ -6,6 +6,7 @@ import { getCommunicator } from "../../../data/scene-data";
 import { getSceneService, getSceneSystem } from "../scene-component-helpers";
 import { SnapshotService } from "./snapshot.service";
 import { AiPlayerHandler } from "../../../player/ai-controller/commands/ai-player-handler";
+import { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import { createMultiplayerClientLogger } from "../multiplayer/multiplayer-client-logger";
 import { CommandBusService } from "../multiplayer/command-bus.service";
 
@@ -35,6 +36,10 @@ export class HostMigrationService {
       commandBus?.advanceAuthorityEpoch(authorityEpoch + 1);
       const isLocalHost = event.currentHostUserId === scene.userId;
       getSceneSystem(scene, AiPlayerHandler)?.setHostAuthorityActive(isLocalHost);
+      const newHostPlayer = scene.players.find((player) => player.playerController.data.userId === event.currentHostUserId);
+      if (newHostPlayer?.playerNumber !== undefined) {
+        getSceneService(scene, CampaignMissionDirector)?.notifyHostMigrated(newHostPlayer.playerNumber);
+      }
       if (!isLocalHost) {
         snapshotService.destroy();
         return;

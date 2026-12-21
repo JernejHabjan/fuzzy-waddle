@@ -22,6 +22,15 @@ import {
 import { isScenarioPresentationPolicy } from "../../game-instance/probable-waffle/scenario-presentation-policy";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { GameSetupHelpers } from "../../probable-waffle/game-setup.helpers";
+import {
+  createLoseConditionsForEliminationRule,
+  resolveEliminationRule,
+  resolveGatherRateMultiplier,
+  resolveMatchDayNightMode,
+  resolveStartingResourcesPreset,
+  resolveTimeLimitMinutes,
+  resolveUnitCap
+} from "../../probable-waffle/probable-waffle-game-mode-lobby";
 import type { ActorDefinition } from "../../game-instance/probable-waffle/game-state";
 
 export class ProbableWaffleListeners {
@@ -53,6 +62,9 @@ export class ProbableWaffleListeners {
       case "currentHostUserId":
         gameInstance.gameInstanceMetadata!.data.currentHostUserId = payload.data.currentHostUserId!;
         break;
+      case "campaignContext":
+        gameInstance.gameInstanceMetadata!.data.campaignContext = payload.data.campaignContext;
+        break;
       default:
         throw new Error("Unknown communicator for gameInstanceMetadataDataChange: " + payload.property);
     }
@@ -76,18 +88,28 @@ export class ProbableWaffleListeners {
         );
         break;
       case "tieConditions.maximumTimeLimitInMinutes":
-        gameInstance.gameMode!.data.tieConditions.maximumTimeLimitInMinutes =
-          payload.data.tieConditions!.maximumTimeLimitInMinutes;
+        gameInstance.gameMode!.data.tieConditions.maximumTimeLimitInMinutes = resolveTimeLimitMinutes(
+          payload.data.tieConditions?.maximumTimeLimitInMinutes
+        );
         break;
       case "mapTuning.unitCap":
-        gameInstance.gameMode!.data.mapTuning.unitCap = payload.data.mapTuning!.unitCap;
+        gameInstance.gameMode!.data.mapTuning.unitCap = resolveUnitCap(payload.data.mapTuning?.unitCap);
         break;
-      case "difficultyModifiers.aiAdvantageResources":
-        gameInstance.gameMode!.data.difficultyModifiers.aiAdvantageResources =
-          payload.data.difficultyModifiers!.aiAdvantageResources;
+      case "startingResources":
+        gameInstance.gameMode!.data.startingResources = resolveStartingResourcesPreset(payload.data.startingResources);
         break;
-      case "difficultyModifiers.reducedIncome":
-        gameInstance.gameMode!.data.difficultyModifiers.reducedIncome = payload.data.difficultyModifiers!.reducedIncome;
+      case "gatherRateMultiplier":
+        gameInstance.gameMode!.data.gatherRateMultiplier = resolveGatherRateMultiplier(
+          payload.data.gatherRateMultiplier
+        );
+        break;
+      case "dayNightMode":
+        gameInstance.gameMode!.data.dayNightMode = resolveMatchDayNightMode(payload.data.dayNightMode);
+        break;
+      case "loseConditions":
+        gameInstance.gameMode!.data.loseConditions = createLoseConditionsForEliminationRule(
+          resolveEliminationRule(payload.data.loseConditions)
+        );
         break;
       case "scenarioPresentation":
         if (!gameInstance.gameMode) throw new Error("Game mode empty");

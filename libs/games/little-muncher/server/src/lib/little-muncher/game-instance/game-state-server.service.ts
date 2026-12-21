@@ -3,8 +3,10 @@ import { type CommunicatorEvent } from "@fuzzy-waddle/platform-game-sessions";
 import {
   type LittleMuncherCommunicatorClimbingEvent,
   type LittleMuncherCommunicatorPauseEvent,
+  type LittleMuncherCommunicatorResetEvent,
   type LittleMuncherCommunicatorScoreEvent,
   type LittleMuncherCommunicatorType,
+  type LittleMuncherCommunicatorWorldSyncEvent,
   LittleMuncherPosition
 } from "@fuzzy-waddle/little-muncher-protocol";
 import { GameInstanceService } from "./game-instance.service";
@@ -52,15 +54,34 @@ export class GameStateServerService {
         console.log("updating pause", body.payload);
         console.log("pausing game");
         break;
-      case "reset":
+      case "reset": {
         if (!authUserPlayer) {
           console.log("User is not a player in this game instance");
           return false;
         }
+        const resetPayload = body.payload as LittleMuncherCommunicatorResetEvent | undefined;
         gameInstance.gameState!.data.climbedHeight = 0;
         gameInstance.gameState!.data.score = 0;
+        gameInstance.gameState!.data.pause = false;
+        gameInstance.gameState!.data.worldSnapshot = undefined;
+        if (resetPayload?.seed) {
+          gameInstance.gameState!.data.seed = resetPayload.seed;
+        }
         console.log("resetting game");
         break;
+      }
+      case "worldSync": {
+        if (!authUserPlayer) {
+          console.log("User is not a player in this game instance");
+          return false;
+        }
+        const snapshot = body.payload as LittleMuncherCommunicatorWorldSyncEvent;
+        gameInstance.gameState!.data.worldSnapshot = snapshot;
+        if (snapshot?.seed) {
+          gameInstance.gameState!.data.seed = snapshot.seed;
+        }
+        break;
+      }
       case "score":
         if (!authUserPlayer) {
           console.log("User is not a player in this game instance");

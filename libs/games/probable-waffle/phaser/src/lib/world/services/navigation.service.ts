@@ -279,6 +279,14 @@ export class NavigationService {
 
   private throttleUpdateNavigation = throttleWithTrailing(() => this.updateNavigation(true), 100);
 
+  /**
+   * Synchronously rebuilds tilemap/object navigation grids and clears path caches within the
+   * current simulation tick. Use this for deterministic runtime terrain mutations and restore.
+   */
+  public rebuildNavigationNow(): void {
+    this.updateNavigation(true);
+  }
+
   private updateNavigation(refreshTilemap = true) {
     this.provenance.beginRebuild();
     try {
@@ -477,6 +485,10 @@ export class NavigationService {
 
   getNavigableHeightAtTile(tile: Vector2Simple): number {
     return this.heightGraph.getNavigableHeightAtTile(tile);
+  }
+
+  getNavigableComponentAtTile(tile: Vector2Simple) {
+    return this.heightGraph.getNavigationCell(tile)?.navigableComponent;
   }
 
   /**

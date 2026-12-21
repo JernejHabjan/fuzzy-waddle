@@ -3,90 +3,125 @@
     <div class="options-grid">
       <!-- Time limit option -->
       <div class="option-item">
-        <label class="form-label" for="timeLimit">Time limit (minutes)</label>
-        <input
-          (ngModelChange)="
-            onValueChange('tieConditions.maximumTimeLimitInMinutes', {
-              tieConditions: { maximumTimeLimitInMinutes: $event }
-            })
-          "
-          [placeholder]="!gameMode.tieConditions.maximumTimeLimitInMinutes ? 'No time limit' : ''"
-          [(ngModel)]="gameMode.tieConditions.maximumTimeLimitInMinutes"
-          class="form-control"
+        <label class="form-label" for="timeLimit">Time limit</label>
+        <select
           id="timeLimit"
           name="timeLimit"
-          type="number"
+          class="form-select"
+          [ngModel]="resolvedTimeLimit"
+          (ngModelChange)="onTimeLimitChange($event)"
           [disabled]="!isHost"
-        />
+        >
+          @for (minutes of timeLimitOptions; track minutes) {
+            <option [ngValue]="minutes">
+              {{ minutes === undefined ? "Unlimited" : minutes + " minutes" }}
+            </option>
+          }
+        </select>
       </div>
 
       <!-- Unit cap option -->
       <div class="option-item">
         <label class="form-label" for="unitCap">Unit cap</label>
-        <input
-          (ngModelChange)="onValueChange('mapTuning.unitCap', { mapTuning: { unitCap: $event } })"
-          [placeholder]="!gameMode.mapTuning.unitCap ? 'No unit cap' : ''"
-          [(ngModel)]="gameMode.mapTuning.unitCap"
-          class="form-control"
+        <select
           id="unitCap"
           name="unitCap"
-          type="number"
+          class="form-select"
+          [ngModel]="resolvedUnitCap"
+          (ngModelChange)="onUnitCapChange($event)"
           [disabled]="!isHost"
-        />
+        >
+          @for (cap of unitCapOptions; track cap) {
+            <option [ngValue]="cap">
+              {{ cap === undefined ? "Unlimited" : cap }}
+            </option>
+          }
+        </select>
       </div>
 
-      <!-- AI Advantage Resources option -->
+      <!-- Starting resources option -->
+      <div class="option-item">
+        <label class="form-label" for="startingResources">Starting resources</label>
+        <select
+          id="startingResources"
+          name="startingResources"
+          class="form-select"
+          [ngModel]="resolvedStartingResources"
+          (ngModelChange)="onStartingResourcesChange($event)"
+          [disabled]="!isHost"
+        >
+          @for (option of startingResourceOptions; track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Gather rate option -->
+      <div class="option-item">
+        <label class="form-label" for="gatherRate">Gather rate</label>
+        <select
+          id="gatherRate"
+          name="gatherRate"
+          class="form-select"
+          [ngModel]="resolvedGatherRate"
+          (ngModelChange)="onGatherRateChange($event)"
+          [disabled]="!isHost"
+        >
+          @for (rate of gatherRateOptions; track rate) {
+            <option [ngValue]="rate">{{ formatGatherRateLabel(rate) }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Terrain visibility option -->
       <div class="option-item">
         <label class="form-label" for="terrainVisibility">Visibility</label>
         <select
           id="terrainVisibility"
           name="terrainVisibility"
           class="form-select"
-          [(ngModel)]="gameMode.terrainVisibility"
-          (ngModelChange)="onValueChange('terrainVisibility', { terrainVisibility: gameMode.terrainVisibility })"
+          [ngModel]="resolvedTerrainVisibility"
+          (ngModelChange)="onTerrainVisibilityChange($event)"
           [disabled]="!isHost"
         >
-          <option [ngValue]="terrainVisibility.Default">Default</option>
-          <option [ngValue]="terrainVisibility.HideTerrain">Hide terrain</option>
-          <option [ngValue]="terrainVisibility.MapExplored">Map explored</option>
-          <option [ngValue]="terrainVisibility.AlwaysVisible">Always visible</option>
+          <option [ngValue]="terrainVisibility.HideTerrain">Unexplored (Fog)</option>
+          <option [ngValue]="terrainVisibility.MapExplored">Explored terrain</option>
+          <option [ngValue]="terrainVisibility.AlwaysVisible">All visible</option>
         </select>
       </div>
 
-      <!-- AI Advantage Resources option -->
-      <div class="option-item checkbox-item">
-        <input
-          (ngModelChange)="
-            onValueChange('difficultyModifiers.aiAdvantageResources', {
-              difficultyModifiers: { aiAdvantageResources: $event }
-            })
-          "
-          [(ngModel)]="gameMode.difficultyModifiers.aiAdvantageResources"
-          class="form-check-input"
-          id="aiAdvantageResources"
-          name="additionalResources"
-          type="checkbox"
+      <!-- Elimination rule option -->
+      <div class="option-item">
+        <label class="form-label" for="eliminationRule">Elimination rule</label>
+        <select
+          id="eliminationRule"
+          name="eliminationRule"
+          class="form-select"
+          [ngModel]="resolvedEliminationRule"
+          (ngModelChange)="onEliminationRuleChange($event)"
           [disabled]="!isHost"
-        />
-        <label class="form-check-label" for="aiAdvantageResources">A.I. additional resources</label>
+        >
+          @for (option of eliminationRuleOptions; track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
       </div>
 
-      <!-- Reduced Income option -->
-      <div class="option-item checkbox-item">
-        <input
-          (ngModelChange)="
-            onValueChange('difficultyModifiers.reducedIncome', {
-              difficultyModifiers: { reducedIncome: $event }
-            })
-          "
-          [(ngModel)]="gameMode.difficultyModifiers.reducedIncome"
-          class="form-check-input"
-          id="reducedIncome"
-          name="reducedIncome"
-          type="checkbox"
+      <!-- Day / Night cycle option -->
+      <div class="option-item">
+        <label class="form-label" for="dayNightMode">Day / Night cycle</label>
+        <select
+          id="dayNightMode"
+          name="dayNightMode"
+          class="form-select"
+          [ngModel]="resolvedDayNightMode"
+          (ngModelChange)="onDayNightModeChange($event)"
           [disabled]="!isHost"
-        />
-        <label class="form-check-label" for="reducedIncome">Reduced income</label>
+        >
+          @for (option of dayNightOptions; track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
       </div>
     </div>
   </form>

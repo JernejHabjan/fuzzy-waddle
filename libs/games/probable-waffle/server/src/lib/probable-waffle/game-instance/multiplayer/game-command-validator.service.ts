@@ -310,7 +310,8 @@ export class GameCommandValidatorService {
     }
 
     const actorIds = this.readActorIds(payload.actorIds);
-    const actorIdsMayBeEmpty = type === ProbableWaffleGameCommandTypes.Concede;
+    const actorIdsMayBeEmpty =
+      type === ProbableWaffleGameCommandTypes.Concede || type === ProbableWaffleGameCommandTypes.CampaignCoopEvent;
     if (
       !actorIds ||
       (!actorIdsMayBeEmpty && actorIds.length === 0) ||
@@ -479,6 +480,25 @@ export class GameCommandValidatorService {
           return `invalid reason for CONCEDE`;
         }
         return null;
+      case ProbableWaffleGameCommandTypes.CampaignCoopEvent: {
+        const eventKind = (payload as { eventKind?: unknown }).eventKind;
+        const targetId = (payload as { targetId?: unknown }).targetId;
+        const skipped = (payload as { skipped?: unknown }).skipped;
+        if (
+          eventKind !== "cinematic-skip-vote" &&
+          eventKind !== "cinematic-finished" &&
+          eventKind !== "dialogue-acknowledged"
+        ) {
+          return `invalid eventKind for CAMPAIGN_COOP_EVENT`;
+        }
+        if (typeof targetId !== "string" || targetId.length === 0 || targetId.length > 160) {
+          return `invalid targetId for CAMPAIGN_COOP_EVENT`;
+        }
+        if (skipped !== undefined && typeof skipped !== "boolean") {
+          return `invalid skipped flag for CAMPAIGN_COOP_EVENT`;
+        }
+        return null;
+      }
     }
   }
 

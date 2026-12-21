@@ -29,7 +29,10 @@ export const pantry: MarketRoom = {
       ? null
       : {
           bounds: zone(1.35, 1.35, 19.3, 10.2),
-          enemies: [{ id: "pantry-slime", kind: "slime", ...point(11, 6) }]
+          enemies: [
+            { id: "pantry-slime", kind: "slime", ...point(11, 6) },
+            { id: "pantry-bat", kind: "bat", ...point(15, 5), requiresDifficulty: "hard" }
+          ]
         }
 };
 
@@ -46,7 +49,7 @@ export const aisle: MarketRoom = {
     door("aisle-pantry", "Pantry stairs", 12, 13.6, "pantry", "aisle"),
     door("aisle-spices", "Spice room", 1.5, 8, "spices", "aisle", undefined, "door"),
     door("aisle-checkout", "Checkout", 19, 1.4, "checkout", "aisle", (save) =>
-      flag(save, "aisle-cleared") ? undefined : "The bat is guarding this aisle."
+      flag(save, "aisle-cleared") ? undefined : "Clear the monsters guarding this aisle."
     )
   ],
   encounter: (save) =>
@@ -55,7 +58,10 @@ export const aisle: MarketRoom = {
       : {
           bounds: zone(1.35, 1.35, 21.3, 11.3),
           cover: floorBarrels.map(({ at }) => ({ x: at.x - 6, y: at.y - 11, width: 12, height: 12 })),
-          enemies: [{ id: "aisle-bat", kind: "bat", ...point(12.5, 5) }]
+          enemies: [
+            { id: "aisle-bat", kind: "bat", ...point(12.5, 5) },
+            { id: "aisle-slime", kind: "slime", ...point(17, 7.5), requiresDifficulty: "normal" }
+          ]
         }
 };
 
@@ -95,7 +101,10 @@ export const spices: MarketRoom = {
       ? null
       : {
           bounds: zone(1.35, 1.35, 17.3, 10.3),
-          enemies: [{ id: "spice-slime", kind: "slime", ...point(10, 7) }]
+          enemies: [
+            { id: "spice-spore", kind: "spore", ...point(10, 7) },
+            { id: "spice-slime", kind: "slime", ...point(7, 5), requiresDifficulty: "normal" }
+          ]
         }
 };
 

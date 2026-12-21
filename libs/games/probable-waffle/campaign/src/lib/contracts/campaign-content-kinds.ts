@@ -46,6 +46,8 @@ export const CAMPAIGN_ACTION_KINDS = [
   "complete-construction",
   "destroy-building",
   "toggle-world-object",
+  "mutate-terrain",
+  "mutate-campaign-map",
   "add-resource",
   "remove-resource",
   "transfer-resource",

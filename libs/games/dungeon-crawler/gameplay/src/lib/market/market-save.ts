@@ -1,3 +1,4 @@
+import type { MarketDifficulty } from "./market-difficulty";
 import type { MarketRoomId } from "./market-world-types";
 
 export const openingSteps = [
@@ -48,6 +49,12 @@ export const marketFlags = [
   "parcels",
   "square-cleared",
   "landing-cleared",
+  "vault-commission",
+  "vault-cleared",
+  "vault-west-lamp",
+  "vault-east-lamp",
+  "vault-heart",
+  "vault-reward",
   "festival-first-delivery",
   "festival-decor",
   "dessert-a",
@@ -84,6 +91,7 @@ export const marketRoomIds = [
   "registry",
   "landing",
   "under-market",
+  "lamp-vault",
   "guest-tables",
   "dispatch"
 ] as const satisfies readonly MarketRoomId[];
@@ -93,11 +101,12 @@ export const marketSettingsDefaults = {
   noFlashes: false,
   music: true,
   effects: true,
-  vibration: false
+  vibration: false,
+  difficulty: "normal" as MarketDifficulty
 };
 export type MarketSettings = typeof marketSettingsDefaults;
 
-/** Only restartable story facts enter local storage. Active attacks and their timers belong to a room attempt. */
+/** Only restartable story facts enter persistent storage. Active attacks and their timers belong to a room attempt. */
 export interface MarketSave {
   version: 1;
   chapter: MarketChapter;
@@ -124,8 +133,6 @@ export function newMarketSave(): MarketSave {
     settings: { ...marketSettingsDefaults, reducedMotion, noFlashes: reducedMotion }
   };
 }
-
-const storageKey = "fuzzy-waddle.the-market-below";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -163,7 +170,9 @@ export function decodeMarketSave(raw: unknown): MarketSave | null {
   if (isRecord(raw.settings)) {
     for (const key of Object.keys(marketSettingsDefaults) as (keyof MarketSettings)[]) {
       const value = raw.settings[key];
-      if (typeof value === "boolean") save.settings[key] = value;
+      if (key === "difficulty") {
+        if (value === "story" || value === "hard" || value === "normal") save.settings.difficulty = value;
+      } else if (typeof value === "boolean") save.settings[key] = value;
     }
   }
   return save;
@@ -171,21 +180,4 @@ export function decodeMarketSave(raw: unknown): MarketSave | null {
 
 export function addMarketFlag(save: MarketSave, flag: MarketFlag): void {
   if (!save.flags.includes(flag)) save.flags.push(flag);
-}
-
-export function loadMarketSave(): MarketSave | null {
-  try {
-    return decodeMarketSave(JSON.parse(globalThis.localStorage.getItem(storageKey) ?? "null"));
-  } catch {
-    return null;
-  }
-}
-
-export function storeMarketSave(save: MarketSave): boolean {
-  try {
-    globalThis.localStorage.setItem(storageKey, JSON.stringify(save));
-    return true;
-  } catch {
-    return false;
-  }
 }

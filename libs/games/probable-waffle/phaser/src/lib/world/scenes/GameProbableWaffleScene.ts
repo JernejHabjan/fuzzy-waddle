@@ -27,7 +27,13 @@ import { ScoreTracker } from "../state/ScoreTracker";
 import { getSceneExternalComponent } from "../services/scene-component-helpers";
 import { GameOptionsService } from "../../core/game-options.service";
 import { AchievementPort } from "@fuzzy-waddle/probable-waffle-gameplay";
-import { AchievementType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  AchievementType,
+  isLocalSkirmish,
+  ResourceType,
+  resolveStartingResourcesPreset,
+  STARTING_RESOURCES_MULTIPLIERS
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { GameObjectActionAssigner } from "../../prefabs/gui/game-object-action-assigner";
 import { PlayerActionsHandler } from "../../player/human-controller/player-actions-handler";
@@ -74,6 +80,7 @@ import { FlatViewService } from "../services/flat-view/flat-view.service";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
+  private releaseGameplayVisibility?: () => void;
 
   override init() {
     super.init();
@@ -101,15 +108,22 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
 
     const lightingService = new SceneLightingService(this);
 
-    new SceneGameState(this);
+    const instance = this.baseGameData.gameInstance;
+    const isReplay = instance.gameInstanceMetadata.isReplay();
+    this.applyMatchStartingResources();
+    const startupData = instance.data;
+    const recordingStart = isLocalSkirmish(startupData) ? structuredClone(startupData) : undefined;
+    if (!isReplay) new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
     const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
     new GameObjectActionAssigner(this);
-    new SaveGame(this);
-    new RestartGame(this, hud);
+    if (!isReplay) {
+      new SaveGame(this);
+      new RestartGame(this, hud);
+    }
     const gameModeConditionChecker = new GameModeConditionChecker(this);
     this.sceneGameData.systems.push(new ScoreTracker(this)); // Track player scores for score screen
     const creator = new SceneActorCreator(this);
@@ -123,7 +137,8 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const savedDayNightElapsedMs = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
       ? this.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs
       : undefined;
-    const simTickService = new SimulationTickService(this, savedTick);
+    const simTickService = new SimulationTickService(this, savedTick, Boolean(recordingStart) || isReplay);
+    commandBusService.initSkirmish(simTickService);
     const dayNightCycleService = new DayNightCycleService(this, savedDayNightElapsedMs, simTickService);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
     const campaignContentAllowances = new CampaignContentAllowanceService();
@@ -188,7 +203,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       hud.initializeCampaignObjectives(campaignMissionDirector);
       hud.initializeCampaignPresentation(campaignMissionDirector);
     }
-    if (!environment.production) {
+    if (!environment.production && !isReplay) {
       this.sceneGameData.services.push(new DebugToolsService(this));
     }
     if (!this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
@@ -198,6 +213,12 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
     this.sceneGameData.services.push(new AmbientFloraService(this, this.tilemap));
     this.sceneGameData.services.push(new WeatherService(this));
+
+    if (recordingStart) {
+      const recorder = new ReplayRecorderService();
+      recorder.init(this, recordingStart);
+      this.sceneGameData.services.push(recorder);
+    }
 
     creator.initInitialActors();
     // Populate the index after initial actors are in place
@@ -211,7 +232,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
 
     // Desync detection: hash state every 20 ticks and compare with peers (MP only).
     stateHashService.init(this);
-    if (!environment.production && multiplayerDiagnosticsRequested()) {
+    if (!environment.production && !isReplay && multiplayerDiagnosticsRequested()) {
       this.sceneGameData.services.push(new AiMultiplayerDiagnostics(this, commandBusService));
     }
     // Snapshot service: host keeps a rolling snapshot for reconnect / late spectator catch-up.
@@ -219,7 +240,6 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     // Reconnect service: non-host clients request a snapshot when they rejoin after a drop.
     new ReconnectService().init(this);
     new HostMigrationService().init(this, snapshotService);
-    new ReplayRecorderService().init(this);
 
     super.create();
 
@@ -229,11 +249,29 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     });
     this.sceneGameData.initializers.sceneInitialized.next(true);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
+    this.publishGameplayVisibility();
 
-    if (!environment.production) {
+    if (!environment.production && !isReplay) {
       const achievementService = getSceneExternalComponent(this.scene.scene, AchievementPort);
       achievementService?.unlockAchievement(AchievementType.FIRST_VICTORY); // just for test
     }
+  }
+
+  private publishGameplayVisibility(): void {
+    const preload = this.scene.get("PreloadProbableWaffle");
+    const publish = (visible: boolean) =>
+      this.communicator.allScenes.emit({
+        name: "gameplay.visibilityChanged",
+        data: { visible }
+      });
+    const show = () => publish(true);
+    // Multiplayer can initialize the map behind the loading screen while waiting for peers.
+    if (preload?.sys.isActive()) preload.events.once(Phaser.Scenes.Events.SHUTDOWN, show);
+    else show();
+    this.releaseGameplayVisibility = () => {
+      preload?.events.off(Phaser.Scenes.Events.SHUTDOWN, show);
+      publish(false);
+    };
   }
 
   private getCameraMovementHandler(): CameraMovementHandler {
@@ -249,9 +287,26 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     });
   }
 
+  /** Scales fresh non-campaign match starting resources according to the lobby preset. */
+  private applyMatchStartingResources(): void {
+    const metadata = this.baseGameData.gameInstance.gameInstanceMetadata;
+    if (metadata.data.campaignContext || metadata.isStartupLoad() || metadata.isReplay()) return;
+    const preset = resolveStartingResourcesPreset(this.baseGameData.gameInstance.gameMode?.data.startingResources);
+    if (preset === "standard") return;
+    const multiplier = STARTING_RESOURCES_MULTIPLIERS[preset];
+    const baseAmount = 500;
+    const targetAmount = Math.max(0, Math.round(baseAmount * multiplier));
+    for (const player of this.baseGameData.gameInstance.players) {
+      const resources = player.playerState.data.resources;
+      for (const resourceType of Object.values(ResourceType)) {
+        resources[resourceType] = targetAmount;
+      }
+    }
+  }
+
   /** Applies the personal default only when no multiplayer command relay owns cadence. */
   private applyDefaultSinglePlayerSpeed(simulationTickService: SimulationTickService): void {
-    if (hasMultiplayerCommandRelay(this)) return;
+    if (hasMultiplayerCommandRelay(this) || this.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) return;
     const setting =
       getSceneExternalComponent(this, GameOptionsService)?.gameSettings.defaultSinglePlayerSpeed ?? "normal";
     const scale = setting === "slow" ? 0.75 : setting === "fast" ? 1.5 : 1;
@@ -276,6 +331,8 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
   }
 
   private cleanup() {
+    this.releaseGameplayVisibility?.();
+    this.releaseGameplayVisibility = undefined;
     this.sceneGameData.components = [];
     this.sceneGameData.services = [];
     this.sceneGameData.systems = [];

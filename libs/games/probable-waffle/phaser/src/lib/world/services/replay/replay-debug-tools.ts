@@ -9,9 +9,12 @@ import type {
  */
 export function buildReplayTickDigest(
   tick: number,
-  tickBatches: readonly ProbableWaffleReplayCommandBatch[]
+  tickBatches: readonly ProbableWaffleReplayCommandBatch[],
+  dispatchOrder = false
 ): ProbableWaffleReplayTickDigest {
-  const sortedBatches = [...tickBatches].sort((left, right) => left.playerNumber - right.playerNumber);
+  const sortedBatches = dispatchOrder
+    ? tickBatches
+    : [...tickBatches].sort((left, right) => left.playerNumber - right.playerNumber);
   const playerDigests: Record<number, string> = {};
   let commandCount = 0;
   for (const batch of sortedBatches) {
@@ -19,9 +22,9 @@ export function buildReplayTickDigest(
     playerDigests[batch.playerNumber] = djb2(stableSerialize(batch.commands));
   }
 
-  const digestInput = sortedBatches
-    .map((batch) => `${batch.playerNumber}:${playerDigests[batch.playerNumber]}`)
-    .join("|");
+  const digestInput = dispatchOrder
+    ? stableSerialize(JSON.parse(JSON.stringify(sortedBatches.map((batch) => [batch.playerNumber, batch.commands]))))
+    : sortedBatches.map((batch) => `${batch.playerNumber}:${playerDigests[batch.playerNumber]}`).join("|");
   return {
     tick,
     digest: djb2(digestInput),

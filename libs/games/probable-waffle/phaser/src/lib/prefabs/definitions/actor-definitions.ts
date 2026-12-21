@@ -9,9 +9,11 @@ import { frostForgeDefinition } from "../buildings/skaduwee/FrostForge/frost-for
 import { infantryInnDefinition } from "../buildings/skaduwee/InfantryInn/infantry-inn.definition";
 import { wallDefinition } from "../buildings/tivara/wall/wall.definition";
 import { watchTowerDefinition } from "../buildings/tivara/WatchTower/watch-tower.definition";
+import { tallStoneTowerDefinition } from "../buildings/tivara/tall-stone-tower/tall-stone-tower.definition";
 import { stairsDefinition } from "../buildings/tivara/stairs/stairs.definition";
 import { woodenWallDefinition } from "../buildings/shared/wooden-wall/wooden-wall.definition";
 import { woodenTowerDefinition } from "../buildings/shared/wooden-tower/wooden-tower.definition";
+import { tallWoodenTowerDefinition } from "../buildings/shared/tall-wooden-tower/tall-wooden-tower.definition";
 import { woodenStairsDefinition } from "../buildings/shared/wooden-stairs/wooden-stairs.definition";
 import { woodenGateDefinition } from "../buildings/shared/wooden-gate/wooden-gate.definition";
 import { spikeTrapDefinition } from "../buildings/shared/spike-trap/spike-trap.definition";
@@ -292,9 +294,11 @@ export const pwActorDefinitions: {
   Field: fieldDefinition,
   Stairs: stairsDefinition,
   WatchTower: watchTowerDefinition,
+  TallStoneTower: tallStoneTowerDefinition,
   Wall: wallDefinition,
   WoodenStairs: woodenStairsDefinition,
   WoodenTower: woodenTowerDefinition,
+  TallWoodenTower: tallWoodenTowerDefinition,
   WoodenWall: woodenWallDefinition,
   WoodenGate: woodenGateDefinition,
   SpikeTrap: spikeTrapDefinition,

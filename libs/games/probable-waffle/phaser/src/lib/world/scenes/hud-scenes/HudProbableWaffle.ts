@@ -38,6 +38,7 @@ import { getSceneInitializers, getSceneService } from "../../services/scene-comp
 import { resolveHudElementVisibility } from "./hud-visibility-state";
 import { FlatViewService } from "../../services/flat-view/flat-view.service";
 import { resolveHudFactionSkin } from "../../../prefabs/gui/hud-faction-skin";
+import MatchTimerLabel from "../../../prefabs/gui/labels/MatchTimerLabel";
 /* END-USER-IMPORTS */
 
 export default class HudProbableWaffle extends ProbableWaffleScene {
@@ -193,6 +194,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
   private flatViewTooltip?: Phaser.GameObjects.Text;
   private flatViewSubscription?: Subscription;
   private flatViewInitSubscription?: Subscription;
+  private matchTimerLabel?: MatchTimerLabel;
 
   probableWaffleScene?: ProbableWaffleScene;
   override preload() {
@@ -228,6 +230,9 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
     this.idleWorkersButton.setup(this.probableWaffleScene!);
     this.dayNightClockLabel.initializeWithParentScene(this.probableWaffleScene!);
+    this.matchTimerLabel = new MatchTimerLabel(this, this.scale.width / 2, 26);
+    this.add.existing(this.matchTimerLabel);
+    this.matchTimerLabel.initializeWithParentScene(this.probableWaffleScene!);
     this.chatNotification.initializeWithParentScene(this.probableWaffleScene!, this.chatButton);
     this.hudDiagnostics.setup(this.probableWaffleScene!);
     this.createMinimapSignalButton();
@@ -248,6 +253,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.resources_container.setScenarioPresentationPolicy(
         probableWaffleScene.baseGameData.gameInstance.gameMode?.data.scenarioPresentation
       );
+      this.matchTimerLabel?.initializeWithParentScene(probableWaffleScene);
       this.applyHudVisibility();
     }
     this.bindFlatViewService();
@@ -373,6 +379,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.chatButton.setVisible(state.elements.chatButton);
     this.campaignObjectivesHud.setPresentationVisible(state.elements.campaignObjectives);
     this.dayNightClockLabel.setSuppressed(state.suppressDynamicOverlays);
+    this.matchTimerLabel?.setSuppressed(state.suppressDynamicOverlays);
     this.chatNotification.setSuppressed(state.suppressDynamicOverlays);
 
     const minimapSignalController = this.probableWaffleScene
@@ -458,6 +465,8 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       this.flatViewButton?.destroy();
       this.flatViewButton = undefined;
       this.flatViewButtonBg = undefined;
+      this.matchTimerLabel?.destroy();
+      this.matchTimerLabel = undefined;
       this.connectionRecovery?.destroy();
     });
   }
@@ -484,6 +493,12 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.game_actions_container.x = this.scale.width - 10;
     this.game_actions_container.y = 10;
     this.game_actions_container.scale = sceneWidth > this.actorInfoSmallScreenBreakpoint ? 2 : 1.5;
+
+    if (this.matchTimerLabel) {
+      const isCompact = sceneWidth <= this.actorInfoSmallScreenBreakpoint;
+      this.matchTimerLabel.setScale(isCompact ? 0.85 : 1);
+      this.matchTimerLabel.setPosition(this.scale.width / 2, isCompact ? 22 : 26);
+    }
 
     // set minimap to bottom left
     this.minimap_container.x = 0;
@@ -539,7 +554,13 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     const bottom = frame.bottom - 22 * minimap.scaleY;
 
     // Bounds include the workers' sleep marks and the chat badge.
-    const place = (button: Phaser.GameObjects.Container, x: number, y: number, fromRight: boolean, fromBottom: boolean) => {
+    const place = (
+      button: Phaser.GameObjects.Container,
+      x: number,
+      y: number,
+      fromRight: boolean,
+      fromBottom: boolean
+    ) => {
       const bounds = button.getBounds();
       button.x += (x - (fromRight ? bounds.right : bounds.left)) / minimap.scaleX;
       button.y += (y - (fromBottom ? bounds.bottom : bounds.top)) / minimap.scaleY;
@@ -556,7 +577,9 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
 
     const overlayY = minimap.visible ? frame.top - 8 : this.scale.height - this.dayNightClockBottomMargin;
     this.dayNightClockLabel.setPosition(12, overlayY);
-    const messageY = this.dayNightClockLabel.visible ? overlayY - this.dayNightClockLabel.getBounds().height - 6 : overlayY;
+    const messageY = this.dayNightClockLabel.visible
+      ? overlayY - this.dayNightClockLabel.getBounds().height - 6
+      : overlayY;
     this.hudMessages.setPosition(10, messageY);
     this.chatNotification
       .setPosition(10, messageY)
@@ -755,6 +778,7 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     this.minimapSignalTooltip?.destroy();
     this.flatViewButton?.destroy();
     this.flatViewTooltip?.destroy();
+    this.matchTimerLabel?.destroy();
     super.destroy();
   }
 

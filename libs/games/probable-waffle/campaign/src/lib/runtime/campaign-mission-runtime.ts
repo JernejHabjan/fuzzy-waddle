@@ -2019,7 +2019,8 @@ export function serializeCampaignMissionRuntimeStateFamilies(
       triggerStates: state.triggerStates,
       pendingEvents: state.pendingEvents,
       actionContinuations: state.actionContinuations,
-      ownedResources: state.ownedResources
+      ownedResources: state.ownedResources,
+      pendingMapMutations: state.pendingMapMutations ?? []
     }),
     encounters: serialize(state.encounters),
     rewardsIntegrity: serialize({

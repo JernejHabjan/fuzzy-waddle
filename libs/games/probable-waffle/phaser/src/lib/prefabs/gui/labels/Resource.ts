@@ -6,7 +6,12 @@ import Phaser from "phaser";
 /* START-USER-IMPORTS */
 import { getCurrentPlayerNumber, getPlayer, listenToPlayerChangedChanged } from "../../../data/scene-data";
 import { Subscription } from "rxjs";
-import { ProbableWafflePlayer } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  getEffectiveMaxHousing,
+  ProbableWafflePlayer,
+  resolveUnitCap
+} from "@fuzzy-waddle/probable-waffle-protocol";
+import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import ActorDefinitionTooltip from "./ActorDefinitionTooltip";
 import { getGameObjectBounds } from "../../../data/game-object-helper";
 import type { TooltipInfo } from "./tooltip-info";
@@ -94,16 +99,34 @@ export default class Resource extends Phaser.GameObjects.Container {
         return resources.minerals.toString();
       case "food":
         return resources.food.toString();
-      case "housing":
+      case "housing": {
         const housing = this.player.playerState.data.housing;
-        return housing.currentHousing + "/" + housing.maxHousing;
+        const effectiveMax = getEffectiveMaxHousing(housing.maxHousing, this.getMatchUnitCap());
+        return housing.currentHousing + "/" + effectiveMax;
+      }
       default:
         return "";
     }
   }
 
+  private getMatchUnitCap(): number | undefined {
+    const scene = this.scene as Partial<ProbableWaffleScene>;
+    return resolveUnitCap(scene.baseGameData?.gameInstance?.gameMode?.data?.mapTuning?.unitCap);
+  }
+
   private assignResourceText = () => {
     this.resource_text.text = this.getPlayerResource();
+    if (this.type === "housing" && this.player) {
+      const housing = this.player.playerState.data.housing;
+      const effectiveMax = getEffectiveMaxHousing(housing.maxHousing, this.getMatchUnitCap());
+      if (effectiveMax > 0 && housing.currentHousing >= effectiveMax) {
+        this.resource_text.setColor("#ff6b6b");
+      } else if (effectiveMax > 0 && effectiveMax - housing.currentHousing <= 5) {
+        this.resource_text.setColor("#ffd166");
+      } else {
+        this.resource_text.setColor("#ffffff");
+      }
+    }
   };
 
   /**
@@ -140,7 +163,7 @@ export default class Resource extends Phaser.GameObjects.Container {
     if (!resourceBounds) return;
 
     const tooltip = new ActorDefinitionTooltip(this.scene, 0, 0);
-    tooltip.setup(this.housingTooltipInfo);
+    tooltip.setup(this.buildHousingTooltipInfo());
     this.scene.add.existing(tooltip);
 
     const tooltipBounds = tooltip.getBackgroundBounds();
@@ -158,6 +181,23 @@ export default class Resource extends Phaser.GameObjects.Container {
     tooltip.setPosition(x, resourceBounds.bottom - tooltipBounds.top + margin);
     this.housingTooltip = tooltip;
   };
+
+  private buildHousingTooltipInfo(): TooltipInfo {
+    if (!this.player) return this.housingTooltipInfo;
+    const housing = this.player.playerState.data.housing;
+    const unitCap = this.getMatchUnitCap();
+    const effectiveMax = getEffectiveMaxHousing(housing.maxHousing, unitCap);
+    const capDetail =
+      unitCap === undefined
+        ? "No match unit cap."
+        : housing.maxHousing > unitCap
+          ? `Match unit cap: ${unitCap} (built housing: ${housing.maxHousing}).`
+          : `Match unit cap: ${unitCap}.`;
+    return {
+      ...this.housingTooltipInfo,
+      description: `Population: ${housing.currentHousing}/${effectiveMax}. ${capDetail} Build housing before training more units.`
+    };
+  }
 
   private destroyHousingTooltip(): void {
     this.housingTooltipDelay?.remove(false);

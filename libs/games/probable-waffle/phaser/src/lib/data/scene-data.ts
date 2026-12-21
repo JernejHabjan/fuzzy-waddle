@@ -1,3 +1,4 @@
+import { getGameObjectVisibility } from "./game-object-helper";
 import Phaser, { Scene } from "phaser";
 import { type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import {
@@ -128,6 +129,13 @@ export function getCurrentPlayerNumber(scene: Scene): number | undefined {
   );
 }
 
+/** Replay perspective can reveal allied information without changing who locally owns commands. */
+export function getVisibilityViewerPlayerNumber(scene: Scene): number | undefined {
+  const replayPlayer =
+    scene instanceof ProbableWaffleScene ? scene.baseGameData.replayPerspectivePlayerNumber : undefined;
+  return replayPlayer ?? getCurrentPlayerNumber(scene);
+}
+
 export function getCommunicator(scene: Scene): ProbableWaffleCommunicatorServiceInterface {
   if (!scene) {
     console.error("Scene is undefined");
@@ -201,11 +209,7 @@ export function sendPlayerStateEvent(
   communicator.playerChanged?.send(event);
 }
 
-export function emitEventSelection(
-  scene: Phaser.Scene,
-  property: SpectatorSelectionProperty,
-  actorIds?: string[]
-) {
+export function emitEventSelection(scene: Phaser.Scene, property: SpectatorSelectionProperty, actorIds?: string[]) {
   if (!(scene instanceof ProbableWaffleScene)) throw new Error("Scene is not of type ProbableWaffleScene");
   if (scene.isSpectator) {
     const state = getSpectatorSelectionState(scene);
@@ -381,7 +385,10 @@ export function getSelectableSceneChildren(scene: Phaser.Scene): Phaser.GameObje
     (actor) =>
       hasActorComponent(actor, SelectableComponent) &&
       hasActorComponent(actor, IdComponent) &&
-      actor.getData("campaign.selectable") !== false
+      actor.getData("campaign.selectable") !== false &&
+      (!(scene instanceof ProbableWaffleScene) ||
+        scene.baseGameData.replayPerspectivePlayerNumber === undefined ||
+        getGameObjectVisibility(actor)?.visible !== false)
   );
 }
 

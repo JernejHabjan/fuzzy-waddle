@@ -53,9 +53,12 @@ export class LittleMuncherGameInstance extends GameInstance<
     );
   }
 
-  initGame(gameModeData: LittleMuncherGameModeData) {
+  initGame(gameModeData: LittleMuncherGameModeData, seed?: string) {
     this.gameMode = new LittleMuncherGameMode(gameModeData);
     this.gameState = new LittleMuncherGameState();
+    if (seed) {
+      this.gameState.data.seed = seed;
+    }
     this.gameInstanceMetadata.data.sessionState = GameSessionState.InProgress;
   }
 }

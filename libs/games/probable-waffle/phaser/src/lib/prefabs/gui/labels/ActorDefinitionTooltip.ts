@@ -5,7 +5,13 @@ import Phaser from "phaser";
 
 /* START-USER-IMPORTS */
 import { IconHelper } from "./IconHelper";
-import { type ResourceType, type ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type ProbableWaffleGameMode,
+  type ResourceType,
+  type ObjectNames,
+  ResearchType
+} from "@fuzzy-waddle/probable-waffle-protocol";
+import { getGameModeFromScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import ActorInfoLabel from "./ActorInfoLabel";
 import ActorDetails from "./ActorDetails";
 import Resource from "./Resource";
@@ -261,10 +267,16 @@ export default class ActorDefinitionTooltip extends Phaser.GameObjects.Container
       });
 
       if (housingCost) {
+        let unitCap: number | undefined;
+        try {
+          unitCap = getGameModeFromScene<ProbableWaffleGameMode>(this.scene)?.data?.mapTuning?.unitCap;
+        } catch {
+          unitCap = undefined;
+        }
         resourceLabels.push({
           label: this.resourceLabels[resourceLabels.length]!,
           cost: housingCost,
-          canAfford: player?.canAffordHousing(housingCost) ?? true,
+          canAfford: player?.canAffordHousing(housingCost, unitCap) ?? true,
           texture: "resource_icons/food.png" // housing icon
         });
       }
