@@ -1,3 +1,4 @@
+import type { ReplaySpeed, ReplayViewerSettings } from "../../game-instance/probable-waffle/replay-viewer-settings";
 import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
 import type { ProbableWaffleGameInstanceMetadataData } from "../../game-instance/probable-waffle/game-instance-medatada";
 import type { ProbableWaffleGameModeData } from "../../game-instance/probable-waffle/game-mode";
@@ -637,7 +638,11 @@ export enum ProbableWaffleGatewayEvent {
  */
 export type AllScenesEventData =
   | { name: "replay.pause"; data: { paused: boolean } }
-  | { name: "replay.speed"; data: { speed: 0.5 | 1 | 2 } }
+  | { name: "replay.speed"; data: { speed: ReplaySpeed } }
+  | { name: "replay.seek"; data: { tick: number } }
+  | { name: "replay.rewind"; data: ReplayViewerSettings }
+  | { name: "replay.position"; data: { tick: number; seeking: boolean; paused: boolean } }
+  | { name: "replay.vision"; data: { playerNumber?: number } }
   | { name: "replay.finished"; data: { error?: string } }
   | { name: "save-game"; data?: { kind: "manual" | "autosave" | "quicksave"; checkpointId?: string } }
   | { name: "external-modal-pause-changed"; data: { paused: boolean } }

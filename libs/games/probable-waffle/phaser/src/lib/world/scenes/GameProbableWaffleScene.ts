@@ -129,7 +129,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const savedDayNightElapsedMs = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
       ? this.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs
       : undefined;
-    const simTickService = new SimulationTickService(this, savedTick);
+    const simTickService = new SimulationTickService(this, savedTick, Boolean(recordingStart) || isReplay);
     commandBusService.initSkirmish(simTickService);
     const dayNightCycleService = new DayNightCycleService(this, savedDayNightElapsedMs, simTickService);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();

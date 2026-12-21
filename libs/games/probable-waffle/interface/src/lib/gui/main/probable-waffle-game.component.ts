@@ -2,11 +2,17 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
+  signal,
   type OnDestroy,
   type OnInit,
   ChangeDetectionStrategy
 } from "@angular/core";
-import { ProbableWaffleUserInfo } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameInstance,
+  type ProbableWaffleGameInstanceData,
+  ProbableWaffleUserInfo,
+  type ReplayViewerSettings
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProbableWaffleCommunicatorService } from "../../communicators/probable-waffle-communicator.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
@@ -39,6 +45,9 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected readonly showDebugTools = !environment.production;
   protected gameConfig?: Types.Core.GameConfig;
   protected gameData?: ProbableWaffleGameData;
+  protected replayArchive?: ProbableWaffleGameInstanceData;
+  protected readonly replayWorld = signal<ProbableWaffleGameData | undefined>(undefined);
+  private rewindSubscription?: Subscription;
 
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly communicatorService = inject(ProbableWaffleCommunicatorService);
@@ -54,6 +63,9 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     void this.optionsService.init();
     this.setData();
+    this.rewindSubscription = this.communicatorService.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") this.rebuildReplay(event.data);
+    });
 
     this.refreshSubscription = this.gameInstanceClientService.gameInstanceToGameComponentCommunicator.subscribe(
       (data) => {
@@ -103,9 +115,30 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
       user: new ProbableWaffleUserInfo(this.authService.userId, this.gameInstanceClientService.currentPlayerNumber),
       avatarProvider: this.avatarProviderService
     } as const;
+
+    if (gameInstance.gameInstanceMetadata.isReplay()) {
+      this.replayArchive ??= structuredClone(gameInstance.data);
+      this.replayWorld.set(this.gameData);
+    }
   }
+
+  private rebuildReplay(settings: ReplayViewerSettings): void {
+    const currentWorld = this.replayWorld();
+    if (!currentWorld || !this.replayArchive) return;
+    this.clearMultiplayerTestHost();
+    // Route local gameplay events to the same restored instance the new canvas simulates.
+    const gameInstance = new ProbableWaffleGameInstance(structuredClone(this.replayArchive));
+    this.gameInstanceClientService.gameInstance = gameInstance;
+    this.replayWorld.set({
+      ...currentWorld,
+      gameInstance,
+      replayViewer: settings
+    });
+  }
+
   ngOnDestroy(): void {
     this.refreshSubscription?.unsubscribe();
+    this.rewindSubscription?.unsubscribe();
     this.clearMultiplayerTestHost();
   }
 

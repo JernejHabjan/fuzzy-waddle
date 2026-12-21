@@ -38,6 +38,15 @@ export class SimulationTickService {
   private accumulated = 0;
   private readonly pauseReasons = new Set<SimulationPauseReason>();
   private simulationTimeScale = 1;
+  private replaySeekTarget?: number;
+  private scheduledTick?: ReturnType<typeof setTimeout>;
+
+  /** Processes a bounded batch of ordinary simulation ticks per rendered frame until the target is reached. */
+  seekReplayTo(tick: number | undefined): void {
+    this.cancelScheduledTick();
+    this.replaySeekTarget = tick !== undefined && tick > this.currentTick ? tick : undefined;
+    this.accumulated = 0;
+  }
   private frontierObserver?: { close: (capturedAtTick: number) => void; lost: (reason: string) => void };
 
   /** Test-owned observer runs after increment, before next-tick subscribers. Failure detaches without stopping gameplay. */
@@ -62,13 +71,15 @@ export class SimulationTickService {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    initialTick = 0
+    initialTick = 0,
+    private readonly settleBetweenTicks = false
   ) {
     if (!Number.isSafeInteger(initialTick) || initialTick < 0) throw new Error("invalid_initial_simulation_tick");
     // Restore before registering update consumers; absolute deadlines must never see a fresh opening clock.
     this.currentTick = initialTick;
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.onUpdateFrameNonDeterministic, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+    scene.events.once(Phaser.Scenes.Events.DESTROY, this.destroy, this);
   }
 
   /** Documents the pause tick member and its declared contract at this boundary. */
@@ -126,23 +137,59 @@ export class SimulationTickService {
 
   private onUpdateFrameNonDeterministic(_time: number, delta: number): void {
     if (this.isPaused) return;
-    this.accumulated += delta * this.simulationTimeScale;
+    const seekTarget = this.replaySeekTarget;
+    if (seekTarget === undefined) this.accumulated += delta * this.simulationTimeScale;
+    if (this.settleBetweenTicks || seekTarget !== undefined) {
+      const remainingTicks =
+        seekTarget === undefined
+          ? Math.floor(this.accumulated / SimulationTickService.TICK_INTERVAL_MS)
+          : seekTarget - this.currentTick;
+      if (this.scheduledTick === undefined && remainingTicks > 0) {
+        this.stepSettledBatch(seekTarget, this.currentTick + Math.min(8, remainingTicks));
+      }
+      return;
+    }
     while (!this.isPaused && this.accumulated >= SimulationTickService.TICK_INTERVAL_MS) {
       this.accumulated -= SimulationTickService.TICK_INTERVAL_MS;
-      this.currentTick++;
-      try {
-        this.frontierObserver?.close(this.currentTick);
-      } catch {
-        this.loseFrontier("simulation_frontier_listener_failed");
-      }
-      this.openingTick.next(this.currentTick);
-      this.tick$.next(this.currentTick);
-      this.completedTick.next(this.currentTick);
+      this.stepTick();
     }
   }
 
+  private cancelScheduledTick(): void {
+    clearTimeout(this.scheduledTick);
+    this.scheduledTick = undefined;
+  }
+
+  /** Skirmish orders can finish in Promise continuations. Live play, replay and seeks all let them settle at their original tick. */
+  private stepSettledBatch(target: number | undefined, lastTick: number): void {
+    this.scheduledTick = undefined;
+    if (this.isPaused || this.replaySeekTarget !== target) return;
+    if (target === undefined) this.accumulated -= SimulationTickService.TICK_INTERVAL_MS;
+    this.stepTick();
+    if (this.replaySeekTarget !== target) return;
+    if (this.currentTick === target) this.replaySeekTarget = undefined;
+    else if (!this.isPaused && this.currentTick < lastTick) {
+      this.scheduledTick = setTimeout(() => this.stepSettledBatch(target, lastTick), 0);
+    }
+  }
+
+  private stepTick(): void {
+    this.currentTick++;
+    try {
+      this.frontierObserver?.close(this.currentTick);
+    } catch {
+      this.loseFrontier("simulation_frontier_listener_failed");
+    }
+    this.openingTick.next(this.currentTick);
+    this.tick$.next(this.currentTick);
+    this.completedTick.next(this.currentTick);
+  }
+
   private destroy(): void {
+    this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
+    this.scene.events.off(Phaser.Scenes.Events.DESTROY, this.destroy, this);
     this.loseFrontier("simulation_clock_shutdown");
+    this.seekReplayTo(undefined);
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.onUpdateFrameNonDeterministic, this);
     this.openingTick.complete();
     this.tick$.complete();

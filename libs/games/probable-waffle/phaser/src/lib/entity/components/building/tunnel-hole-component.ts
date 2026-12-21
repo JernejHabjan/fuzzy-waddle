@@ -5,7 +5,7 @@ import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getActorComponent } from "../../../data/actor-component";
 import { onObjectReady } from "../../../data/game-object-helper";
 import { arePlayersAllied } from "../../../data/player-relation";
-import { getCurrentPlayerNumber } from "../../../data/scene-data";
+import { getVisibilityViewerPlayerNumber } from "../../../data/scene-data";
 import { OwnerComponent } from "../owner-component";
 import { SelectableComponent } from "../selectable-component";
 import { HealthComponent } from "../combat/components/health-component";
@@ -86,7 +86,7 @@ export class TunnelHoleComponent {
 
     let canView = true;
     if (this.gameObject.scene instanceof ProbableWaffleScene) {
-      const viewerPlayer = getCurrentPlayerNumber(this.gameObject.scene);
+      const viewerPlayer = getVisibilityViewerPlayerNumber(this.gameObject.scene);
       const holeOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
       if (viewerPlayer !== undefined && holeOwner !== undefined) {
         canView = arePlayersAllied(this.gameObject.scene, viewerPlayer, holeOwner);

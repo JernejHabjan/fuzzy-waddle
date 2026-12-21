@@ -10,6 +10,7 @@ import {
   skirmishReplayCompatibilityError,
   type AllScenesEventData,
   type GameCommand,
+  type ReplayViewerSettings,
   type ProbableWaffleGameInstanceData
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameSavePort } from "@fuzzy-waddle/probable-waffle-gameplay";
@@ -21,7 +22,14 @@ import { SimulationTickService } from "../simulation-tick.service";
 import { ReplayRecorderService } from "./replay-recorder.service";
 import { ReplayPlaybackService } from "./replay-playback.service";
 
-function createScene(options: { data?: ProbableWaffleGameInstanceData; autoSave?: boolean } = {}) {
+function createScene(
+  options: {
+    data?: ProbableWaffleGameInstanceData;
+    autoSave?: boolean;
+    viewer?: ReplayViewerSettings;
+    asyncApplication?: boolean;
+  } = {}
+) {
   const scene = commandBusTestScene();
   const gameInstance = options.data ? new ProbableWaffleGameInstance(options.data) : scene.baseGameData.gameInstance;
   if (!options.data) {
@@ -41,6 +49,7 @@ function createScene(options: { data?: ProbableWaffleGameInstanceData; autoSave?
   const onShutdown = new Subject<void>();
   Object.assign(scene.baseGameData, {
     gameInstance,
+    replayViewer: options.viewer,
     components: [settings, Object.assign(Object.create(GameSavePort.prototype), { save })]
   });
   Object.defineProperties(scene, {
@@ -53,7 +62,7 @@ function createScene(options: { data?: ProbableWaffleGameInstanceData; autoSave?
   });
 
   const bus = new CommandBusService(scene);
-  const clock = new SimulationTickService(scene, gameInstance.gameState?.data.simulationTick);
+  const clock = new SimulationTickService(scene, gameInstance.gameState?.data.simulationTick, true);
   scene.getSceneGameData().services.push(bus, clock);
   bus.initSkirmish(clock);
   const observed: Array<{ tick: number; player: number; charge: number }> = [];
@@ -61,7 +70,8 @@ function createScene(options: { data?: ProbableWaffleGameInstanceData; autoSave?
   clock.tick$.subscribe(() => {
     charge *= 2;
   });
-  bus.command$.subscribe((command) => {
+  bus.command$.subscribe(async (command) => {
+    if (options.asyncApplication) await Promise.resolve();
     charge = charge * 3 + command.playerNumber;
     observed.push({ tick: clock.currentTick, player: command.playerNumber, charge });
     bus.reportOutcome(command, "applied", "applied");
@@ -74,7 +84,10 @@ function createScene(options: { data?: ProbableWaffleGameInstanceData; autoSave?
     observed,
     save,
     allScenes,
-    frame: (delta = 50) => scene.events.emit(Phaser.Scenes.Events.UPDATE, 0, delta),
+    frame: (delta = 50, settle = true) => {
+      scene.events.emit(Phaser.Scenes.Events.UPDATE, 0, delta);
+      if (settle) jest.runAllTimers();
+    },
     close: () => {
       onShutdown.next();
       scene.events.emit(Phaser.Scenes.Events.SHUTDOWN);
@@ -100,6 +113,8 @@ function issue(bus: CommandBusService, playerNumber: number): GameCommand {
 }
 
 describe("Skirmish replay round trip", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
   it("persists applied commands in input order and plays through the recorded terminal tick at a different speed", () => {
     const live = createScene();
     const recorder = new ReplayRecorderService();
@@ -138,6 +153,7 @@ describe("Skirmish replay round trip", () => {
     playback.frame(100);
     expect(playback.observed).toEqual(live.observed);
     expect(playback.clock.currentTick).toBe(5);
+    jest.runAllTimers();
     expect(statuses).toEqual([{ name: "replay.finished", data: {} }]);
     playback.allScenes.next({ name: "replay.pause", data: { paused: false } });
     playback.frame();
@@ -145,11 +161,143 @@ describe("Skirmish replay round trip", () => {
     playback.close();
     expect(playback.save).not.toHaveBeenCalled();
 
+    const interrupted = createScene({ data: structuredClone(data) });
+    const staleFinished = jest.fn();
+    interrupted.allScenes.subscribe((event) => {
+      if (event.name === "replay.finished") staleFinished();
+    });
+    new ReplayPlaybackService().init(interrupted.scene);
+    interrupted.frame(200);
+    interrupted.frame(50, false);
+    interrupted.scene.events.emit(Phaser.Scenes.Events.DESTROY);
+    jest.runAllTimers();
+    expect(staleFinished).not.toHaveBeenCalled();
+
     const damaged = structuredClone(data);
     const replay = damaged.gameInstanceMetadataData?.startOptions.replayData;
     if (!replay?.debugData) throw new Error("Missing replay integrity data");
     Reflect.set(replay.debugData.tickDigests, 0, null);
     expect(skirmishReplayCompatibilityError(damaged)).toContain("invalid command integrity data");
+  });
+
+  it("seeks across every tick, stops on target, and rebuilds backwards from the same archive", () => {
+    const live = createScene();
+    const recorder = new ReplayRecorderService();
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    live.frame(400);
+    live.frame(100);
+    issue(live.bus, 2);
+    live.frame(400);
+    live.frame(100);
+    const archive = recorder.captureArchive();
+    if (!archive) throw new Error("Missing replay archive");
+    const data = archive.gameInstanceData;
+
+    const first = createScene({ data: structuredClone(data) });
+    new ReplayPlaybackService().init(first.scene);
+    first.allScenes.next({ name: "replay.pause", data: { paused: true } });
+    first.allScenes.next({ name: "replay.vision", data: { playerNumber: 3 } });
+    first.allScenes.next({ name: "replay.speed", data: { speed: 2 } });
+    first.allScenes.next({ name: "replay.seek", data: { tick: 17 } });
+    first.frame(50, false);
+    expect(first.clock.currentTick).toBe(1);
+    jest.runAllTimers();
+    expect(first.clock.currentTick).toBe(8);
+    first.frame();
+    jest.runAllTimers();
+    first.frame();
+    jest.runAllTimers();
+    expect(first.clock.currentTick).toBe(17);
+    expect(first.clock.isPaused).toBe(true);
+    expect(first.observed).toEqual(live.observed);
+
+    let rewind: ReplayViewerSettings | undefined;
+    first.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") rewind = event.data;
+    });
+    first.allScenes.next({ name: "replay.seek", data: { tick: 5 } });
+    expect(rewind).toEqual({ paused: true, speed: 2, playerNumber: 3, targetTick: 5 });
+    first.close();
+
+    const rebuilt = createScene({ data: structuredClone(data), viewer: rewind });
+    new ReplayPlaybackService().init(rebuilt.scene);
+    rebuilt.frame();
+    jest.runAllTimers();
+    expect(rebuilt.clock.currentTick).toBe(5);
+    expect(rebuilt.clock.isPaused).toBe(true);
+    expect(rebuilt.observed).toEqual([]);
+    rebuilt.allScenes.next({ name: "replay.seek", data: { tick: 999 } });
+    rebuilt.frame();
+    jest.runAllTimers();
+    rebuilt.frame();
+    jest.runAllTimers();
+    expect(rebuilt.clock.currentTick).toBe(20);
+    expect(rebuilt.observed).toEqual(live.observed);
+    rebuilt.close();
+    live.close();
+  });
+
+  it("settles asynchronous command outcomes at the same tick during playback and seeks", async () => {
+    const live = createScene({ asyncApplication: true });
+    const recorder = new ReplayRecorderService();
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    issue(live.bus, 2);
+    live.frame(150, false);
+    await jest.runAllTimersAsync();
+    const archive = recorder.captureArchive();
+    if (!archive) throw new Error("Missing replay archive");
+
+    for (const seek of [false, true]) {
+      const fixture = createScene({ data: structuredClone(archive.gameInstanceData), asyncApplication: true });
+      const statuses: AllScenesEventData[] = [];
+      fixture.allScenes.subscribe((event) => {
+        if (event.name === "replay.finished") statuses.push(event);
+      });
+      new ReplayPlaybackService().init(fixture.scene);
+      if (seek) fixture.allScenes.next({ name: "replay.seek", data: { tick: 3 } });
+      fixture.frame(150, false);
+      await jest.runAllTimersAsync();
+      expect(fixture.observed).toEqual(live.observed);
+      expect(statuses).toEqual([{ name: "replay.finished", data: {} }]);
+      fixture.close();
+    }
+
+    live.close();
+  });
+
+  it("checks movement settlement identity across frames while rejecting changed outcomes", () => {
+    const live = createScene();
+    const recorder = new ReplayRecorderService();
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    const command = issue(live.bus, 2);
+    live.frame(150);
+    live.bus.reportOutcome(command, "completed", "applied");
+    live.frame();
+    const archive = recorder.captureArchive();
+    if (!archive) throw new Error("Missing replay archive");
+
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    for (const kind of ["completed", "failed"] as const) {
+      const fixture = createScene({ data: structuredClone(archive.gameInstanceData) });
+      const statuses: AllScenesEventData[] = [];
+      fixture.allScenes.subscribe((event) => {
+        if (event.name === "replay.finished") statuses.push(event);
+      });
+      new ReplayPlaybackService().init(fixture.scene);
+      fixture.frame(100);
+      fixture.bus.reportOutcome(command, kind, kind === "completed" ? "applied" : "application_failed");
+      fixture.frame(100);
+      expect(statuses).toEqual([
+        {
+          name: "replay.finished",
+          data: kind === "completed" ? {} : { error: "Playback diverged from the recording at tick 2." }
+        }
+      ]);
+      fixture.close();
+    }
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+    live.close();
   });
 
   it("captures a saved segment at its detached frontier even when automatic archives are disabled", () => {

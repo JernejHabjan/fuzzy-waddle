@@ -1,9 +1,19 @@
 @if (gameData && gameConfig) {
-  @if (gameData.gameInstance.gameInstanceMetadata.isReplay()) {
-    <probable-waffle-replay-controls />
-  }
-  <fuzzy-waddle-game-container [gameConfig]="gameConfig" [gameData]="gameData" />
-  @if (showDebugTools && !gameData.gameInstance.gameInstanceMetadata.isReplay()) {
-    <probable-waffle-debug-tools-panel />
+  @if (replayArchive) {
+    <probable-waffle-replay-controls [archive]="replayArchive" />
+    @for (world of [replayWorld()]; track world) {
+      @if (world) {
+        <fuzzy-waddle-game-container
+          [gameConfig]="gameConfig"
+          [gameData]="world"
+          [fullscreenOnInit]="!world.replayViewer"
+        />
+      }
+    }
+  } @else {
+    <fuzzy-waddle-game-container [gameConfig]="gameConfig" [gameData]="gameData" />
+    @if (showDebugTools) {
+      <probable-waffle-debug-tools-panel />
+    }
   }
 }

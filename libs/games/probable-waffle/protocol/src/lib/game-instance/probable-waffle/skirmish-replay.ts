@@ -2,7 +2,7 @@ import type { ProbableWaffleGameInstanceData } from "./game-instance";
 import { ProbableWaffleGameInstanceType } from "./game-instance-medatada";
 import { ProbableWafflePlayerType } from "./probable-waffle-player-type";
 import { ProbableWaffleLevels } from "../../probable-waffle/probable-waffle";
-import { isProbableWaffleGameCommand } from "../../transport-guards";
+import { isProbableWaffleRecordedCommand } from "../../transport-guards";
 
 export const SKIRMISH_REPLAY_COMPATIBILITY = "skirmish-tick-v1";
 export const SKIRMISH_REPLAY_FORMAT = "2";
@@ -97,7 +97,7 @@ export function skirmishReplayCompatibilityError(data: ProbableWaffleGameInstanc
     commandTicks.add(batch.tick);
     for (const command of batch.commands) {
       if (
-        !isProbableWaffleGameCommand(command) ||
+        !isProbableWaffleRecordedCommand(command) ||
         command.tick !== batch.tick ||
         command.playerNumber !== batch.playerNumber ||
         !command.execution ||
@@ -116,6 +116,11 @@ export function skirmishReplayCompatibilityError(data: ProbableWaffleGameInstanc
   ) {
     return "The recording has invalid command integrity data.";
   }
-  if (!Array.isArray(replay.commandOutcomes)) return "The recording is missing its command outcomes.";
+  if (
+    !Array.isArray(replay.commandOutcomes) ||
+    !replay.commandOutcomes.every((outcome) => outcome && seen.has(outcome.commandId))
+  ) {
+    return "The recording has invalid command outcomes.";
+  }
   return undefined;
 }

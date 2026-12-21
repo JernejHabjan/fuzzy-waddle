@@ -1,0 +1,64 @@
+<div class="d-flex flex-column gap-2 px-3 py-2" role="group" aria-label="Replay controls">
+  <div class="d-flex align-items-center gap-2">
+    <label for="replay-timeline">Timeline</label>
+    <input
+      #timeline
+      id="replay-timeline"
+      type="range"
+      class="form-range flex-grow-1"
+      [min]="startTick()"
+      [max]="endTick()"
+      [value]="activeTick()"
+      [attr.aria-valuetext]="timeLabel()"
+      [disabled]="!canSeek() || startTick() === endTick()"
+      (input)="preview(timeline.valueAsNumber)"
+      (change)="seek(timeline.valueAsNumber)"
+      (pointercancel)="preview(undefined)"
+      (blur)="preview(undefined)"
+    />
+    <output for="replay-timeline" class="text-nowrap" aria-live="off">{{ timeLabel() }} / {{ durationLabel() }}</output>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <button class="btn btn-primary" type="button" [disabled]="!canPlay()" (click)="togglePause()">
+      {{ paused() ? "Resume" : "Pause" }}
+    </button>
+    @for (option of speeds; track option) {
+      <button
+        class="btn btn-secondary"
+        type="button"
+        [disabled]="!canPlay()"
+        [attr.aria-pressed]="speed() === option"
+        (click)="setSpeed(option)"
+      >
+        {{ option }}×
+      </button>
+    }
+    <label for="replay-visibility">Visibility</label>
+    <select
+      #visibility
+      id="replay-visibility"
+      class="form-select w-auto"
+      [value]="perspective()"
+      [disabled]="!ready() || !!error()"
+      (change)="setPerspective(visibility.value)"
+    >
+      <option value="all">All players</option>
+      @for (player of players(); track player.playerNumber) {
+        <option [value]="player.playerNumber">
+          {{ player.playerName || "Player " + player.playerNumber }}
+          @if (player.team !== undefined) {
+            (Team {{ player.team }})
+          }
+        </option>
+      }
+    </select>
+    <button class="btn btn-secondary" type="button" (click)="exit()">Exit replay</button>
+    @if (error(); as message) {
+      <span role="alert">{{ message }}</span>
+    } @else if (seeking() || (!ready() && !finished())) {
+      <span role="status">{{ seeking() ? "Seeking…" : "Loading replay…" }}</span>
+    } @else if (finished()) {
+      <span role="status">Replay finished</span>
+    }
+  </div>
+</div>

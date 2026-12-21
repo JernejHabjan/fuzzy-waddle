@@ -4,6 +4,8 @@ import {
   type GameCommandOutcome,
   type ProbableWaffleReplayCommandBatch,
   type ProbableWaffleReplayData,
+  type ReplayViewerSettings,
+  skirmishReplayStartTick,
   skirmishReplayCompatibilityError
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
@@ -16,10 +18,17 @@ import { buildReplayTickDigest } from "./replay-debug-tools";
 export class SkirmishReplayPlayback {
   private readonly subscriptions = new Subscription();
   private readonly batches = new Map<number, ProbableWaffleReplayCommandBatch[]>();
-  private readonly comparedCommands = new Set<string>();
-  private nextOutcome = 0;
+  private readonly commandTicks = new Map<string, number>();
+  private readonly remainingOutcomes = new Map<string, GameCommandOutcome[]>();
   private finished = false;
-  private clock: SimulationTickService;
+  private failed = false;
+  private rebuilding = false;
+  private finalOutcomeCheck?: ReturnType<typeof setTimeout>;
+  private readonly clock: SimulationTickService;
+  private readonly startTick: number;
+  private readonly endTick: number;
+  private settings: ReplayViewerSettings;
+  private seekTick?: number;
 
   constructor(
     private readonly scene: ProbableWaffleScene,
@@ -29,6 +38,9 @@ export class SkirmishReplayPlayback {
     const commandBus = getSceneService(scene, CommandBusService);
     if (!clock || !commandBus) throw new Error("Skirmish replay playback requires the command bus and clock");
     this.clock = clock;
+    this.startTick = skirmishReplayStartTick(scene.baseGameData.gameInstance.data);
+    this.endTick = replay.endTick ?? this.startTick;
+    this.settings = scene.baseGameData.replayViewer ?? { paused: false, speed: 1 };
     const compatibilityError = skirmishReplayCompatibilityError(scene.baseGameData.gameInstance.data);
     if (compatibilityError) {
       this.finish(compatibilityError);
@@ -39,8 +51,13 @@ export class SkirmishReplayPlayback {
       current.push(batch);
       this.batches.set(batch.tick, current);
       for (const command of batch.commands) {
-        if (command.execution) this.comparedCommands.add(command.execution.commandId);
+        if (command.execution) this.commandTicks.set(command.execution.commandId, batch.tick);
       }
+    }
+    for (const outcome of replay.commandOutcomes ?? []) {
+      const expected = this.remainingOutcomes.get(outcome.commandId) ?? [];
+      expected.push(outcome);
+      this.remainingOutcomes.set(outcome.commandId, expected);
     }
     const digests = replay.debugData?.tickDigests ?? [];
     if (
@@ -58,47 +75,135 @@ export class SkirmishReplayPlayback {
       })
     );
     this.subscriptions.add(commandBus.commandOutcome$.subscribe((outcome) => this.checkOutcome(outcome)));
+    this.subscriptions.add(clock.completedTick$.subscribe((tick) => this.onCompletedTick(tick)));
     this.subscriptions.add(
-      clock.completedTick$.subscribe((tick) => {
-        if (tick !== replay.endTick) return;
+      scene.communicator.allScenes.subscribe((event) => {
+        if (this.failed || this.rebuilding || this.finalOutcomeCheck !== undefined) return;
+        switch (event.name) {
+          case "replay.pause":
+            this.settings = { ...this.settings, paused: event.data.paused };
+            this.applyPause();
+            break;
+          case "replay.speed":
+            this.settings = { ...this.settings, speed: event.data.speed };
+            this.applySpeed();
+            break;
+          case "replay.vision":
+            this.settings = { ...this.settings, playerNumber: event.data.playerNumber };
+            break;
+          case "replay.seek":
+            this.seek(event.data.tick);
+            break;
+        }
+      })
+    );
+    const dispose = () => this.subscriptions.unsubscribe();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, dispose);
+    scene.events.once(Phaser.Scenes.Events.DESTROY, dispose);
+    this.subscriptions.add(() => {
+      scene.events.off(Phaser.Scenes.Events.SHUTDOWN, dispose);
+      scene.events.off(Phaser.Scenes.Events.DESTROY, dispose);
+    });
+    this.subscriptions.add(() => clearTimeout(this.finalOutcomeCheck));
+    this.applySpeed();
+    scene.communicator.allScenes.emit({ name: "replay.ready" });
+    if (this.settings.targetTick !== undefined) this.seek(this.settings.targetTick);
+    else this.publishPosition();
+
+    if (clock.currentTick === this.endTick) this.onCompletedTick(clock.currentTick);
+    else this.applyPause();
+  }
+
+  private seek(requestedTick: number): void {
+    if (!Number.isSafeInteger(requestedTick)) return;
+    const target = Math.min(this.endTick, Math.max(this.startTick, requestedTick));
+    if (target < this.clock.currentTick) {
+      this.rebuilding = true;
+      this.clock.pauseTick(SimulationPauseReason.Manual);
+      this.scene.communicator.allScenes.emit({ name: "replay.rewind", data: { ...this.settings, targetTick: target } });
+      return;
+    }
+
+    this.seekTick = target > this.clock.currentTick ? target : undefined;
+    this.clock.seekReplayTo(this.seekTick);
+    this.applyPause();
+    this.publishPosition();
+  }
+
+  private onCompletedTick(tick: number): void {
+    if (this.failed) return;
+    if (tick === this.seekTick) {
+      this.seekTick = undefined;
+      this.applyPause();
+      this.publishPosition();
+    }
+    if (tick === this.endTick) {
+      this.clock.pauseTick(SimulationPauseReason.Manual);
+      // A save at this tick can include outcomes posted by command microtasks after the tick callback.
+      this.finalOutcomeCheck = setTimeout(() => {
+        this.finalOutcomeCheck = undefined;
         this.finish(
-          this.nextOutcome === replay.commandOutcomes?.length
+          this.remainingOutcomes.size === 0
             ? undefined
             : "Playback ended before all recorded command outcomes were reproduced."
         );
-      })
-    );
-    this.subscriptions.add(
-      scene.communicator.allScenes.subscribe((event) => {
-        if (this.finished) return;
-        if (event.name === "replay.pause") {
-          if (event.data.paused) clock.pauseTick(SimulationPauseReason.Manual);
-          else clock.resumeTick(SimulationPauseReason.Manual);
-        }
-        if (event.name === "replay.speed") {
-          const speed = event.data.speed;
-          clock.setSimulationTimeScale(speed);
-          scene.time.timeScale = speed;
-          scene.tweens.timeScale = speed;
-        }
-      })
-    );
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.subscriptions.unsubscribe());
-    if (clock.currentTick === replay.endTick) this.finish();
-    else scene.communicator.allScenes.emit({ name: "replay.ready" });
+      }, 0);
+    } else if (tick % 5 === 0) {
+      this.publishPosition();
+    }
+  }
+
+  private applyPause(): void {
+    if (this.finished || (this.settings.paused && this.seekTick === undefined)) {
+      this.clock.pauseTick(SimulationPauseReason.Manual);
+    } else {
+      this.clock.resumeTick(SimulationPauseReason.Manual);
+    }
+  }
+
+  private applySpeed(): void {
+    const { speed } = this.settings;
+    this.clock.setSimulationTimeScale(speed);
+    this.scene.time.timeScale = speed;
+    this.scene.tweens.timeScale = speed;
+  }
+
+  private publishPosition(): void {
+    this.scene.communicator.allScenes.emit({
+      name: "replay.position",
+      data: { tick: this.clock.currentTick, seeking: this.seekTick !== undefined, paused: this.settings.paused }
+    });
   }
 
   private checkOutcome(actual: GameCommandOutcome): void {
-    if (this.finished || actual.kind === "dispatched" || !this.comparedCommands.has(actual.commandId)) return;
-    const expected = this.replay.commandOutcomes?.[this.nextOutcome++];
-    if (JSON.stringify(expected) !== JSON.stringify(actual)) {
+    const commandTick = this.commandTicks.get(actual.commandId);
+    if (this.finished || actual.kind === "dispatched" || commandTick === undefined) return;
+    const pending = this.remainingOutcomes.get(actual.commandId);
+    const expectedIndex = pending?.findIndex((expected) => this.matchesOutcome(expected, actual, commandTick)) ?? -1;
+    if (!pending || expectedIndex < 0) {
+      console.warn("[Replay] Command outcome mismatch", { expected: pending, actual });
       this.finish(`Playback diverged from the recording at tick ${actual.tick}.`);
+      return;
     }
+    pending.splice(expectedIndex, 1);
+    if (!pending.length) this.remainingOutcomes.delete(actual.commandId);
+  }
+
+  private matchesOutcome(expected: GameCommandOutcome, actual: GameCommandOutcome, commandTick: number): boolean {
+    // Movement completion callbacks can cross a render frame during a seek. Check their effects and identities
+    // without treating the notification's delivery tick like a synchronous application or rejection tick.
+    const settlement = actual.kind === "completed" || actual.kind === "failed" || actual.kind === "cancelled";
+    const deferred = settlement && (expected.tick > commandTick || actual.tick > commandTick);
+    return JSON.stringify(expected) === JSON.stringify(deferred ? { ...actual, tick: expected.tick } : actual);
   }
 
   private finish(error?: string): void {
     if (this.finished) return;
     this.finished = true;
+    this.failed = error !== undefined;
+    this.seekTick = undefined;
+    this.clock.seekReplayTo(undefined);
+    this.publishPosition();
     this.clock.pauseTick(SimulationPauseReason.Manual);
     this.scene.communicator.allScenes.emit({ name: "replay.finished", data: { error } });
   }
