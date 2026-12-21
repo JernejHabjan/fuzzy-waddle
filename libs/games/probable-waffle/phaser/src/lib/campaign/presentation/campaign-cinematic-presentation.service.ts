@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { BehaviorSubject } from "rxjs";
 import {
+  asCampaignContentId,
   buildCampaignDialogueProjection,
   CampaignCinematicPresentationService,
   type CampaignDialogueLineProjection,
@@ -206,6 +207,8 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
   private readonly text: ReturnType<typeof createMissionTextResolver>;
   private runtimeState: CampaignMissionRuntimeState;
   private activeDialogue?: ActiveDialogue;
+  private localTutorialHintId?: string;
+  private localTutorialHintTimer?: Phaser.Time.TimerEvent;
   private request?: MissionCinematicPresentationRequest;
   private cueIndex = 0;
   private cueTimer?: Phaser.Time.TimerEvent;
@@ -275,6 +278,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
   }
 
   play(request: MissionCinematicPresentationRequest): void {
+    this.clearLocalTutorialHint();
     this.suspendStandaloneDialogue();
     this.cleanupPresentation(false);
     this.request = request;
@@ -351,12 +355,55 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
   }
 
   acknowledgeDialogue(): void {
+    if (this.localTutorialHintId && !this.activeDialogue) {
+      this.clearLocalTutorialHint();
+      return;
+    }
     if (!this.activeDialogue || !this.view.canAcknowledge) return;
     this.finishActiveDialogue();
   }
 
+  /**
+   * Displays a local-only tutorial hint in the Narrator subtitle surface when no cinematic or
+   * authored dialogue is active. Never emits deterministic runtime dialogue events.
+   */
+  presentLocalTutorialHint(hintId: string, text: string, durationMs = 7500): boolean {
+    if (this.destroyed || this.request || this.activeDialogue) return false;
+    this.clearLocalTutorialHint();
+    this.localTutorialHintId = hintId;
+    this.patchView({
+      subtitle: {
+        lineId: asCampaignContentId<"dialogue-line">(hintId),
+        ownerToken: `local-hint:${hintId}`,
+        speakerName: "Narrator",
+        text,
+        delivery: "tutorial",
+        portraitFallback: "Narrator"
+      },
+      subtitleOptional: false,
+      canAcknowledge: false
+    });
+    this.localTutorialHintTimer = this.scene.time.delayedCall(durationMs, () => {
+      this.clearLocalTutorialHint(hintId);
+    });
+    return true;
+  }
+
+  /** Clears the active local-only tutorial hint without touching authored dialogue state. */
+  clearLocalTutorialHint(hintId?: string): void {
+    if (!this.localTutorialHintId) return;
+    if (hintId && this.localTutorialHintId !== hintId) return;
+    this.localTutorialHintTimer?.destroy();
+    this.localTutorialHintTimer = undefined;
+    this.localTutorialHintId = undefined;
+    if (!this.activeDialogue) {
+      this.patchView({ subtitle: undefined, subtitleOptional: undefined, canAcknowledge: false });
+    }
+  }
+
   destroy(): void {
     if (this.destroyed) return;
+    this.clearLocalTutorialHint();
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.updateFrameNonDeterministic, this);
     this.cleanupPresentation(false);
     this.queue.clear();
@@ -425,6 +472,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     cinematic: boolean,
     onComplete?: () => void
   ): void {
+    this.clearLocalTutorialHint();
     this.cancelActiveDialogue(false);
     const messageId = `dialogue:${ownerToken}:${line.id}`;
     this.activeDialogue = { messageId, line, ownerToken, cinematic, onComplete };
