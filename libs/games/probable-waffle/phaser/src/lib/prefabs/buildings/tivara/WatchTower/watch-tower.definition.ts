@@ -44,7 +44,11 @@ export const watchTowerDefinition = {
       // The tower stands visually higher than walls, but its walkway connects at wall height.
       exitHeight: 64,
       // can be accessed from the stairs or a wall
-      enterHeight: 64
+      enterHeight: 64,
+      elevationTransition: {
+        mode: "fade",
+        durationMultiplier: 1.5
+      }
     },
     health: {
       physicalState: ActorPhysicalType.Structural,

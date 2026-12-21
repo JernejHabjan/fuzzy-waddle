@@ -49,7 +49,11 @@ export const woodenTowerDefinition = {
     navigable: {
       navigableHeight: 104,
       exitHeight: 64,
-      enterHeight: 64
+      enterHeight: 64,
+      elevationTransition: {
+        mode: "fade",
+        durationMultiplier: 1.5
+      }
     },
     health: {
       physicalState: ActorPhysicalType.Structural,

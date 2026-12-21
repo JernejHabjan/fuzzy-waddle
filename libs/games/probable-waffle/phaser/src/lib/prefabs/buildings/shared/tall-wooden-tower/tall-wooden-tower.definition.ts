@@ -52,7 +52,11 @@ export const tallWoodenTowerDefinition = {
     navigable: {
       navigableHeight: 196,
       exitHeight: 64,
-      enterHeight: 64
+      enterHeight: 64,
+      elevationTransition: {
+        mode: "fade",
+        durationMultiplier: 1.8
+      }
     },
     health: {
       physicalState: ActorPhysicalType.Structural,

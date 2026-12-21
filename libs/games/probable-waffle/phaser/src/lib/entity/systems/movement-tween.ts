@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { Vector2Simple, Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type { NavigableElevationTransitionDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-definition";
 import type { PathMoveConfig } from "@fuzzy-waddle/probable-waffle-gameplay/entity/systems/path-move-config";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../data/actor-component";
@@ -99,13 +100,17 @@ export class MovementTween {
       onStop?.();
     };
 
+    const startZ = getActorComponent(this.runtime.gameObject, RepresentableComponent)?.logicalWorldTransform.z ?? 0;
+    const elevationTransition = this.resolveElevationTransition(tile, startZ, navigableHeight);
+
     return this.startMovementTween(
       newLogicalTransform,
       config,
       wrappedOnComplete,
       wrappedOnStop,
       1,
-      new MovementStepInterruptedError(tile)
+      new MovementStepInterruptedError(tile),
+      elevationTransition
     ).catch((error) => {
       releaseStep();
       throw error;
@@ -192,7 +197,8 @@ export class MovementTween {
     onComplete?: (() => void) | (() => Promise<void>),
     onStop?: () => void,
     tileDistanceMultiplier = 1,
-    interruptedStep?: MovementStepInterruptedError
+    interruptedStep?: MovementStepInterruptedError,
+    elevationTransition?: NavigableElevationTransitionDefinition
   ): Promise<void> {
     const scene = this.runtime.gameObject.scene;
     if (!isGameObjectActiveInActiveScene(this.runtime.gameObject) || !scene) {
@@ -216,17 +222,27 @@ export class MovementTween {
       const baseDuration = actorTranslateComponent?.actorTranslateDefinition?.tileMoveDuration;
       if (typeof baseDuration !== "number") return reject("No tile move duration defined");
       const standardStepDistance = this.getStandardStepDistance();
-      const duration = this.calculateDuration(
+      const rawDuration = this.calculateDuration(
         baseDuration,
         logicalTransform,
         newLogicalTransform,
         standardStepDistance,
         tileDistanceMultiplier
       );
+      const duration = elevationTransition
+        ? rawDuration * Math.max(1, elevationTransition.durationMultiplier ?? 1.6)
+        : rawDuration;
       const startTransform = { ...logicalTransform };
+      const baseAlpha = this.getActorAlpha();
       const startTime = getInterpolatedSimulationNow(scene);
       const startSimulationTime = getSimulationNow(scene);
       let settled = false;
+
+      const restoreAlpha = () => {
+        if (elevationTransition) {
+          this.setActorAlpha(baseAlpha);
+        }
+      };
 
       const cleanup = () => {
         scene.events.off(Phaser.Scenes.Events.UPDATE, updateMovement);
@@ -242,6 +258,7 @@ export class MovementTween {
         }
         settled = true;
         cleanup();
+        restoreAlpha();
         logicalTransform.x = newLogicalTransform.x;
         logicalTransform.y = newLogicalTransform.y;
         logicalTransform.z = newLogicalTransform.z;
@@ -262,6 +279,7 @@ export class MovementTween {
         }
         settled = true;
         cleanup();
+        restoreAlpha();
         if (
           settleAtSimulationPosition &&
           isGameObjectActiveInActiveScene(this.runtime.gameObject) &&
@@ -271,10 +289,15 @@ export class MovementTween {
           // step destination or leaving a non-deterministic render-interpolated frame position.
           const elapsed = Math.max(0, getSimulationNow(scene) - startSimulationTime);
           const progress = duration <= 0 ? 1 : Phaser.Math.Clamp(elapsed / duration, 0, 1);
+          const settledZ = elevationTransition
+            ? progress < 0.5
+              ? startTransform.z
+              : newLogicalTransform.z
+            : Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress);
           this.tweenUpdate({
             x: Phaser.Math.Linear(startTransform.x, newLogicalTransform.x, progress),
             y: Phaser.Math.Linear(startTransform.y, newLogicalTransform.y, progress),
-            z: Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress)
+            z: settledZ
           });
         }
         if (onStop) {
@@ -298,7 +321,19 @@ export class MovementTween {
         const progress = duration <= 0 ? 1 : Phaser.Math.Clamp(elapsed / duration, 0, 1);
         logicalTransform.x = Phaser.Math.Linear(startTransform.x, newLogicalTransform.x, progress);
         logicalTransform.y = Phaser.Math.Linear(startTransform.y, newLogicalTransform.y, progress);
-        logicalTransform.z = Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress);
+        if (elevationTransition) {
+          const { z, alpha } = this.sampleElevationFade(
+            startTransform.z,
+            newLogicalTransform.z,
+            progress,
+            elevationTransition,
+            baseAlpha
+          );
+          logicalTransform.z = z;
+          this.setActorAlpha(alpha);
+        } else {
+          logicalTransform.z = Phaser.Math.Linear(startTransform.z, newLogicalTransform.z, progress);
+        }
         this.tweenUpdate(logicalTransform);
         throttledTweenUpdate?.();
         config?.onUpdate?.();
@@ -366,5 +401,66 @@ export class MovementTween {
     }
 
     return duration;
+  }
+
+  private resolveElevationTransition(
+    destinationTile: Vector2Simple,
+    startZ: number,
+    targetZ: number
+  ): NavigableElevationTransitionDefinition | undefined {
+    if (startZ === targetZ) return undefined;
+    if (getActorComponent(this.runtime.gameObject, FlyingComponent)) return undefined;
+
+    const navigationService = this.runtime.navigationService;
+    if (!navigationService?.getNavigableComponentAtTile) return undefined;
+
+    const toTransition = navigationService.getNavigableComponentAtTile(destinationTile)?.navigableDefinition
+      .elevationTransition;
+    if (toTransition?.mode === "fade") return toTransition;
+
+    const currentTile = getGameObjectCurrentTile(this.runtime.gameObject);
+    if (!currentTile) return undefined;
+
+    const fromTransition = navigationService.getNavigableComponentAtTile(currentTile)?.navigableDefinition
+      .elevationTransition;
+    if (fromTransition?.mode === "fade") return fromTransition;
+
+    return undefined;
+  }
+
+  private sampleElevationFade(
+    startZ: number,
+    endZ: number,
+    progress: number,
+    transition: NavigableElevationTransitionDefinition,
+    baseAlpha: number
+  ): { z: number; alpha: number } {
+    const fadeOutEnd = Phaser.Math.Clamp(transition.fadeOutFraction ?? 0.25, 0.05, 0.45);
+    const fadeInStart = 1 - Phaser.Math.Clamp(transition.fadeInFraction ?? 0.25, 0.05, 0.45);
+
+    let alpha: number;
+    if (progress < fadeOutEnd) {
+      alpha = baseAlpha * (1 - progress / fadeOutEnd);
+    } else if (progress < fadeInStart) {
+      alpha = 0;
+    } else {
+      alpha = baseAlpha * ((progress - fadeInStart) / (1 - fadeInStart));
+    }
+
+    // Switch elevation at the midpoint while the actor is fully invisible inside the structure.
+    const z = progress < 0.5 ? startZ : endZ;
+    return { z, alpha: Phaser.Math.Clamp(alpha, 0, baseAlpha) };
+  }
+
+  private getActorAlpha(): number {
+    const actor = this.runtime.gameObject as unknown as Partial<Phaser.GameObjects.Components.AlphaSingle>;
+    return typeof actor.alpha === "number" ? actor.alpha : 1;
+  }
+
+  private setActorAlpha(alpha: number): void {
+    const actor = this.runtime.gameObject as unknown as Partial<Phaser.GameObjects.Components.AlphaSingle>;
+    if (typeof actor.setAlpha === "function") {
+      actor.setAlpha(alpha);
+    }
   }
 }

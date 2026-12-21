@@ -479,6 +479,10 @@ export class NavigationService {
     return this.heightGraph.getNavigableHeightAtTile(tile);
   }
 
+  getNavigableComponentAtTile(tile: Vector2Simple) {
+    return this.heightGraph.getNavigationCell(tile)?.navigableComponent;
+  }
+
   /**
    * Finds the closest unoccupied and navigable tile to the given tile position that is also reachable via pathfinding.
    * Unoccupied means no actor sits on the tile (regardless of collider).

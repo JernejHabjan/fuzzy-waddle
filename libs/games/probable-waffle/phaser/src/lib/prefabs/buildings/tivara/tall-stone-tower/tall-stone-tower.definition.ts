@@ -53,7 +53,11 @@ export const tallStoneTowerDefinition = {
       navigableHeight: 220,
       // Connects cleanly to standard walls and stairs at wall height.
       exitHeight: 64,
-      enterHeight: 64
+      enterHeight: 64,
+      elevationTransition: {
+        mode: "fade",
+        durationMultiplier: 1.8
+      }
     },
     health: {
       physicalState: ActorPhysicalType.Structural,

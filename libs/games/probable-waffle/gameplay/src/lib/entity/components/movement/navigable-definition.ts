@@ -6,6 +6,30 @@ export interface HeightDirectionPortDefinition {
 }
 
 /**
+ * Optional visual transition applied when a ground unit steps onto or off an
+ * elevated navigable surface with a different z-height (for example, entering
+ * or exiting a tower interior instead of floating up the exterior wall).
+ */
+export interface NavigableElevationTransitionDefinition {
+  mode: "fade";
+  /**
+   * Multiplier applied to the step's movement duration to represent climbing
+   * inside the structure (defaults to 1.6).
+   */
+  durationMultiplier?: number;
+  /**
+   * Normalized fraction of the step spent fading out (0..0.5, defaults to 0.25).
+   */
+  fadeOutFraction?: number;
+  /**
+   * Normalized fraction of the step spent fading in (0..0.5, defaults to 0.25).
+   * The remaining middle interval (`1 - fadeOutFraction - fadeInFraction`) is
+   * the hidden gap while the unit climbs internally.
+   */
+  fadeInFraction?: number;
+}
+
+/**
  * Static navigation contract for elevated structures. Simple surfaces can rely
  * on one enter/exit pair, while walls and stairs override it per direction.
  */
@@ -35,4 +59,8 @@ export interface NavigableDefinition {
    * low-side and high-side ports while simple surfaces can use enterHeight/exitHeight.
    */
   directionPorts?: Partial<Record<keyof NavigablePath, HeightDirectionPortDefinition>>;
+  /**
+   * Optional visual transition when entering or exiting this surface across a z-height change.
+   */
+  elevationTransition?: NavigableElevationTransitionDefinition;
 }
