@@ -1,57 +1,109 @@
 <div class="container mt-4 overflow-auto aota-data-page">
   <div class="card-container aota-card-shell">
-    <h2 class="text-center text-primary mb-3">Score Screen</h2>
+    <header class="score-header mb-4">
+      <h2 [class]="'outcome-banner outcome-' + outcomeVariant">{{ outcomeTitle }}</h2>
 
-    <ul class="nav nav-tabs mb-3">
-      <li class="nav-item">
-        <a class="nav-link" [class.active]="activeTab === 'scoreTable'" (click)="changeTab('scoreTable')"
-          >Score Table</a
+      @if (mapName || gameTypeName || durationLabel || playerCount > 0) {
+        <div class="match-meta">
+          @if (gameTypeName) {
+            <span class="meta-pill">{{ gameTypeName }}</span>
+          }
+          @if (mapName) {
+            <span class="meta-pill">{{ mapName }}</span>
+          }
+          @if (durationLabel) {
+            <span class="meta-pill">Duration: {{ durationLabel }}</span>
+          }
+          @if (playerCount > 0) {
+            <span class="meta-pill">{{ playerCount }} Player{{ playerCount > 1 ? "s" : "" }}</span>
+          }
+          @if (submissionStatus() === "submitting") {
+            <span class="meta-pill status-pill">Recording match…</span>
+          } @else if (submissionStatus() === "submitted") {
+            <span class="meta-pill status-pill status-ok">Match recorded</span>
+          } @else if (submissionStatus() === "failed") {
+            <span class="meta-pill status-pill status-warn">Could not record match</span>
+          }
+        </div>
+      }
+    </header>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button
+          type="button"
+          class="nav-link"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'scoreTable'"
+          [class.active]="activeTab === 'scoreTable'"
+          (click)="changeTab('scoreTable')"
         >
+          Score Table
+        </button>
       </li>
-      <li class="nav-item">
-        <a class="nav-link" [class.active]="activeTab === 'chart'" (click)="changeTab('chart')">Stats Over Time</a>
+      <li class="nav-item" role="presentation">
+        <button
+          type="button"
+          class="nav-link"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'chart'"
+          [class.active]="activeTab === 'chart'"
+          (click)="changeTab('chart')"
+        >
+          Stats Over Time
+        </button>
       </li>
     </ul>
 
     @if (activeTab === "scoreTable") {
-      <probable-waffle-score-table />
+      <probable-waffle-score-table
+        [currentPlayerNumber]="currentPlayerNumber"
+        [gameInstanceId]="gameInstanceId"
+      />
     }
     @if (activeTab === "chart") {
       <probable-waffle-score-through-time />
     }
 
     @if (campaignContext) {
-      <section class="mt-4" aria-label="Campaign result">
+      <section class="campaign-result-section mt-4" aria-label="Campaign result">
         <h3>Campaign Result</h3>
         @if (rewardResult(); as rewards) {
-          <p>Reward status: {{ rewards.status }}</p>
-          <p>Newly earned: {{ rewards.appliedRewardIds.length }}</p>
+          <p class="mb-1">Reward status: <strong>{{ rewards.status }}</strong></p>
+          <p class="mb-2">Newly earned: {{ rewards.appliedRewardIds.length }}</p>
           @if (rewards.appliedRewardIds.length) {
-            <ul>
+            <ul class="reward-list">
               @for (rewardId of rewards.appliedRewardIds; track rewardId) {
-                <li>{{ rewardId }}</li>
+                <li>{{ formatRewardLabel(rewardId) }}</li>
               }
             </ul>
           }
           @if (rewards.rejectionReason) {
-            <p role="alert">{{ rewards.rejectionReason }}</p>
+            <p role="alert" class="text-warning">{{ rewards.rejectionReason }}</p>
           }
         } @else {
           <p>Rewards are pending synchronization.</p>
         }
         @if (missionMastery(); as mastery) {
-          <p>
+          <p class="mastery-summary">
             Mastery: {{ mastery.bestDifficulty }} · {{ mastery.completedObjectiveIds.length }} objective(s) ·
             {{ mastery.completionCount }} completion(s)
           </p>
         }
-        <button type="button" class="btn btn-outline-secondary" (click)="returnToCampaign(true)">Replay Mission</button>
-        <button type="button" class="btn btn-primary ms-2" (click)="returnToCampaign(false)">Continue Journey</button>
+        <div class="score-actions mt-3">
+          <button type="button" class="btn btn-outline-secondary" (click)="returnToCampaign(true)">
+            Replay Mission
+          </button>
+          <button type="button" class="btn btn-primary" (click)="returnToCampaign(false)">Continue Journey</button>
+        </div>
       </section>
+    } @else {
+      <div class="score-actions mt-4">
+        @if (isSkirmish) {
+          <button type="button" class="btn btn-outline-secondary" (click)="returnToSkirmish()">New Skirmish</button>
+        }
+        <button type="button" class="btn btn-primary" (click)="leave()">Leave</button>
+      </div>
     }
-
-    <div class="mt-4">
-      <button class="btn btn-primary" (click)="leave()">Leave</button>
-    </div>
   </div>
 </div>

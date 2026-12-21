@@ -26,6 +26,7 @@ export interface PlayerScoreSnapshot {
   buildingsCount: number;
   totalResources: number;
   armyValue: number;
+  score?: number;
 }
 
 /**
@@ -71,12 +72,15 @@ export const STANDARD_METRICS = {
   RESOURCES_COLLECTED_MINERALS: "resources_collected_minerals",
   RESOURCES_COLLECTED_STONE: "resources_collected_stone",
   RESOURCES_COLLECTED_WOOD: "resources_collected_wood",
+  RESOURCES_COLLECTED_FOOD: "resources_collected_food",
   RESOURCES_SPENT_MINERALS: "resources_spent_minerals",
   RESOURCES_SPENT_STONE: "resources_spent_stone",
   RESOURCES_SPENT_WOOD: "resources_spent_wood",
+  RESOURCES_SPENT_FOOD: "resources_spent_food",
   FINAL_RESOURCES_MINERALS: "final_resources_minerals",
   FINAL_RESOURCES_STONE: "final_resources_stone",
   FINAL_RESOURCES_WOOD: "final_resources_wood",
+  FINAL_RESOURCES_FOOD: "final_resources_food",
   // Combat
   DAMAGE_DEALT: "damage_dealt",
   DAMAGE_RECEIVED: "damage_received",
