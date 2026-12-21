@@ -1,5 +1,7 @@
 import type { MarketCamera } from "./market-camera";
 import type { MarketCombat, MarketPoint } from "./market-combat";
+import { overlaps } from "./market-combat-geometry";
+import type { MarketWarningStyle } from "./market-combat-types";
 import { marketErrand, marketGuide } from "./market-errand";
 import { flag } from "./market-room-design";
 import type { MarketRoomView } from "./market-room-view";
@@ -8,6 +10,18 @@ import { enemyTells } from "./market-story-underground";
 import type { MarketUi } from "./market-ui";
 import { marketSpotVisible, type MarketLandmarkId } from "./market-world";
 import { point, type MarketRoom, type MarketRoomId, type MarketSpot } from "./market-world-types";
+
+const warningHints: Record<MarketWarningStyle, string> = {
+  slime: "Slime landing • Leave the circle",
+  bat: "Bat dive • Step out of the lane",
+  archer: "Arrow incoming • Take cover or sidestep",
+  sentinel: "Sentinel charge • Step out of the lane",
+  spore: "Spore burst • Leave the circle",
+  till: "Till’s charge • Aim it at a marked barrel",
+  bram: "Bram’s charge • Aim it at an empty bay",
+  "wick-wall": "Fire wall • Move through the marked gap",
+  "wick-circle": "Fire circle • Move away"
+};
 
 /** Navigation owns transient map pins, the flour chase marker, and the local interaction prompt. */
 export class MarketNavigation {
@@ -62,28 +76,30 @@ export class MarketNavigation {
         : marketGuide(room.id, save, this.pin, errand);
     const returningReceipt =
       room.id === "village" && spot?.id === "bea" && save.doors.includes("receipt-taken") && save.chapter === "pantry";
+    const warning = this.combat.warnings.find(({ area, active }) => !active && overlaps(player, area));
     this.ui.hud({
       room: practice ? "Bram’s delivery drill" : room.name,
       subtitle: room.subtitle,
       hearts: this.combat.hearts,
       maxHearts: this.combat.maxHearts,
       tea: this.combat.tea,
+      maxTea: this.combat.maxTea,
       objective: practice ? "Unload all three plates" : errand.label,
       prompt: returningReceipt ? "Return the bakery receipt" : spot?.label,
       pulse: flag(save, "poster"),
       dodge: this.combat.dodgeProgress,
       arrow: guide && !practice && !this.ui.modeActive ? this.camera.edgeArrow(guide) : undefined,
-      toast
+      toast: warning ? warningHints[warning.style] : toast
     });
   }
 
-  togglePin(landmark: MarketLandmarkId, save: MarketSave, room: MarketRoomId): void {
+  togglePin(landmark: MarketLandmarkId, save: MarketSave, room: MarketRoomId, player: MarketPoint): void {
     this.pin = this.pin === landmark ? undefined : landmark;
-    this.showMap(save, room);
+    this.showMap(save, room, player);
   }
 
-  showMap(save: MarketSave, room: MarketRoomId): void {
-    this.ui.map(save, this.pin, marketErrand(save, room).label, flag(save, "dot-help") ? enemyTells : []);
+  showMap(save: MarketSave, room: MarketRoomId, player: MarketPoint): void {
+    this.ui.map(save, room, player, this.pin, marketErrand(save, room).label, flag(save, "dot-help") ? enemyTells : []);
   }
 
   private spotPoint(spot: MarketSpot): MarketPoint {

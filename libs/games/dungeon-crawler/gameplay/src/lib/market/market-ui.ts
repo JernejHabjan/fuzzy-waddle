@@ -1,7 +1,11 @@
+import type { MarketPoint } from "./market-combat";
+import { drawMarketPocketMap, marketMapPosition } from "./market-pocket-map";
 import type { MarketSave, MarketSettings } from "./market-save";
+import { marketDifficultySettings, type MarketDifficulty } from "./market-difficulty";
 import type { MarketDialogue, MarketOption } from "./market-story-types";
 import { marketUiCss } from "./market-ui-css";
-import { marketLandmarkLock, marketLandmarks, type MarketLandmarkId } from "./market-world";
+import { marketLandmarkLock, marketLandmarks, marketRooms, type MarketLandmarkId } from "./market-world";
+import type { MarketRoomId } from "./market-world-types";
 
 type MarketPanel = "title" | "dialogue" | "pause" | "map" | "defeat" | "settings";
 
@@ -11,6 +15,7 @@ export interface MarketHud {
   hearts: number;
   maxHearts: number;
   tea: number;
+  maxTea: number;
   objective: string;
   prompt?: string;
   pulse: boolean;
@@ -27,7 +32,9 @@ export interface MarketUiActions {
   resumeTitle: () => void;
   retry: () => void;
   newGame: () => void;
-  change: (key: keyof MarketSettings) => void;
+  change: (key: Exclude<keyof MarketSettings, "difficulty">, persist: boolean) => void;
+  difficulty: (difficulty: MarketDifficulty, persist: boolean) => void;
+  dialoguePage: (speaker: string, page: string) => void;
   pin: (landmark: MarketLandmarkId) => void;
 }
 
@@ -70,6 +77,7 @@ export class MarketUi {
   private readonly dodgeAction = this.action("dodge", "Dodge");
   private mode?: MarketPanel;
   private currentDialogue?: MarketDialogue;
+  private backFromSettings?: () => void;
   private page = 0;
   private lastHud?: MarketHud;
   private readonly originalPosition: string;
@@ -143,7 +151,8 @@ export class MarketUi {
       this.hearts.textContent = "♥".repeat(hud.hearts) + "♡".repeat(hud.maxHearts - hud.hearts);
       this.hearts.setAttribute("aria-label", `${hud.hearts} of ${hud.maxHearts} hearts`);
     }
-    if (hud.tea !== previous?.tea) this.tea.textContent = `${hud.tea} / 2 tea sips`;
+    if (hud.tea !== previous?.tea || hud.maxTea !== previous?.maxTea)
+      this.tea.textContent = `${hud.tea} / ${hud.maxTea} tea sips`;
     if (hud.objective !== previous?.objective) this.objective.textContent = hud.objective;
     if (hud.prompt !== previous?.prompt) this.useLabel.textContent = hud.prompt ?? "";
     if (hud.toast !== previous?.toast) this.toast.textContent = hud.toast ?? "";
@@ -160,11 +169,15 @@ export class MarketUi {
     this.dodgeAction.style.setProperty("--dodge", `${Math.round(hud.dodge * 100)}%`);
   }
 
-  title(hasSave: boolean): void {
+  title(hasSave: boolean, settings: MarketSettings, warning?: string): void {
     this.open(
       "title",
       "The Market Below",
-      ["Three market stalls have vanished. The well is taking orders.", "Grab your lunch and go downstairs."],
+      [
+        "Three market stalls have vanished. The well is taking orders.",
+        "Grab your lunch and go downstairs.",
+        ...(warning ? [warning] : [])
+      ],
       "A Glasswick adventure"
     );
     if (hasSave) {
@@ -172,10 +185,13 @@ export class MarketUi {
       this.choice("New delivery", "Start Pip’s first morning again.", () => {
         this.open("title", "Start a new delivery?", ["This replaces the current story save on this device."]);
         this.choice("Start over", undefined, this.handlers.newGame);
-        this.choice("Keep my save", undefined, () => this.title(true));
+        this.choice("Keep my save", undefined, () => this.title(true, settings, warning));
         this.focus();
       });
     } else this.choice("Start delivery", "Meet Bea at the market.", this.handlers.resumeTitle);
+    this.choice("Settings", `Difficulty · ${marketDifficultySettings[settings.difficulty].label}`, () =>
+      this.settings(settings, () => this.title(hasSave, settings, warning), false)
+    );
     this.focus();
   }
 
@@ -194,54 +210,94 @@ export class MarketUi {
     } else if (!dialogue.options?.length) this.close();
   }
 
-  pause(onSettings: () => void): void {
+  pause(settings: MarketSettings, onSettings: () => void): void {
     this.open("pause", "Paused", ["The market will wait."]);
     this.choice("Resume", undefined, this.handlers.resume);
-    this.choice("Settings", "Adjust motion, flashes, sound and vibration.", onSettings);
-    this.choice("Return to title", "Continue later from the last safe entrance.", () => this.title(true));
+    this.choice("Settings", "Adjust difficulty, motion, flashes, sound and vibration.", onSettings);
+    this.choice("Return to title", "Continue later from the last safe entrance.", () => this.title(true, settings));
     this.focus();
   }
 
-  settings(settings: MarketSettings, back: () => void): void {
+  settings(settings: MarketSettings, back: () => void, persist = true): void {
     this.open("settings", "Settings");
-    const labels: Record<keyof MarketSettings, string> = {
+    this.backFromSettings = back;
+    const difficulties = element("fieldset", "market-difficulty");
+    difficulties.append(element("legend", undefined, "Difficulty"));
+    const buttons = element("div", "market-difficulty-buttons");
+    const detail = element("small");
+    detail.setAttribute("aria-live", "polite");
+    const available = Object.keys(marketDifficultySettings) as MarketDifficulty[];
+    for (const difficulty of available) {
+      const button = element("button", "market-setting", marketDifficultySettings[difficulty].label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(settings.difficulty === difficulty));
+      button.addEventListener("click", () => {
+        this.handlers.difficulty(difficulty, persist);
+        for (const option of buttons.children) option.setAttribute("aria-pressed", String(option === button));
+        detail.textContent = marketDifficultySettings[difficulty].description;
+      });
+      buttons.append(button);
+    }
+    detail.textContent = marketDifficultySettings[settings.difficulty].description;
+    difficulties.append(buttons, detail, element("small", undefined, "Applies on room entry or retry."));
+    this.panel.append(difficulties);
+    type Toggle = Exclude<keyof MarketSettings, "difficulty">;
+    const labels: Record<Toggle, string> = {
       reducedMotion: "Reduced motion",
       noFlashes: "Disable flashing",
       music: "Music",
       effects: "Sound effects",
       vibration: "Vibration"
     };
-    for (const key of Object.keys(labels) as (keyof MarketSettings)[]) {
+    for (const key of Object.keys(labels) as Toggle[]) {
       const button = element("button", "market-setting", labels[key]);
       button.type = "button";
       button.setAttribute("aria-pressed", String(settings[key]));
       const value = element("span", undefined, settings[key] ? "On" : "Off");
       button.append(value);
       button.addEventListener("click", () => {
-        this.handlers.change(key);
+        this.handlers.change(key, persist);
         value.textContent = settings[key] ? "On" : "Off";
         button.setAttribute("aria-pressed", String(settings[key]));
       });
       this.panel.append(button);
     }
-    this.choice("Back", undefined, back);
+    this.choice("Back", undefined, () => this.closeSettings());
     this.focus();
   }
 
-  map(save: MarketSave, pin: MarketLandmarkId | undefined, objective: string, tells: readonly string[]): void {
+  closeSettings(): void {
+    const back = this.backFromSettings;
+    this.backFromSettings = undefined;
+    back?.();
+  }
+
+  map(
+    save: MarketSave,
+    roomId: MarketRoomId,
+    player: MarketPoint,
+    pin: MarketLandmarkId | undefined,
+    objective: string,
+    tells: readonly string[]
+  ): void {
     this.open("map", "Pocket map", [objective]);
+    if (roomId !== "village") {
+      const room = marketRooms[roomId];
+      const detail = element("details", "market-map-detail");
+      const local = element("div", "market-map-local");
+      local.innerHTML = drawMarketPocketMap(room, save, player);
+      detail.append(element("summary", undefined, `Current room · ${room.name}`), local);
+      this.panel.append(detail);
+    }
+    const village = marketRooms.village;
     const diagram = element("div", "market-map-plate");
-    diagram.innerHTML = `<svg aria-hidden="true" viewBox="0 0 80 54" preserveAspectRatio="none">
-      <path d="M0 49Q8 37 2 29T2 2H79V54H0Z" fill="#eed39c"/>
-      <path d="M40 43H18L14 27V12M14 27H66V12M66 27L62 43H40V27" stroke="#ad845b" stroke-width="1.2" fill="none"/>
-      <path d="M14 12L40 7L66 12" stroke="${save.flags.includes("gate-open") ? "#8d795c" : "#b7987d"}"
-        stroke-dasharray="${save.flags.includes("gate-open") ? "0" : "1.5 2"}" stroke-width="1.2" fill="none"/>
-      <path d="M5 8l2-4 2 4m63 6l2-4 2 4M7 39l2-4 2 4m63 2 2-4 2 4" stroke="#af9766" fill="none"/>
-    </svg>`;
+    diagram.style.aspectRatio = `${village.width} / ${village.height}`;
+    diagram.innerHTML = drawMarketPocketMap(village, save);
     for (const landmark of marketLandmarks) {
       const node = element("button", "market-pin");
-      node.style.left = `${landmark.at.x / 12.8}%`;
-      node.style.top = `${landmark.at.y / 9.05}%`;
+      const at = marketMapPosition(village, landmark.at);
+      node.style.left = `${at.x}%`;
+      node.style.top = `${at.y}%`;
       const visited =
         landmark.id === "old-steps"
           ? save.visited.includes("pantry")
@@ -253,7 +309,7 @@ export class MarketUi {
       const locked = marketLandmarkLock(landmark.id, save);
       node.append(
         element("span", undefined, locked ? "×" : visited ? "◆" : "◇"),
-        document.createTextNode(landmark.label)
+        element("strong", undefined, landmark.label)
       );
       if (locked) {
         node.disabled = true;
@@ -264,8 +320,18 @@ export class MarketUi {
       node.addEventListener("click", () => this.handlers.pin(landmark.id));
       diagram.append(node);
     }
+    if (roomId === "village") {
+      const marker = element("span", "market-map-position");
+      const at = marketMapPosition(village, player);
+      marker.style.left = `${at.x}%`;
+      marker.style.top = `${at.y}%`;
+      marker.setAttribute("role", "img");
+      marker.setAttribute("aria-label", "Your position");
+      diagram.append(marker);
+    }
     this.panel.append(diagram);
     const help = element("p", "market-map-help");
+    help.append(element("small", undefined, "● Your position   ·   Hatched areas are closed"));
     help.append(
       element(
         "small",
@@ -298,11 +364,14 @@ export class MarketUi {
     this.focus();
   }
 
-  defeat(practice: boolean): void {
+  defeat(practice: boolean, settings: MarketSettings): void {
     this.open("defeat", practice ? "A plate slipped!" : "Take a breather", [
       practice ? "The drill is ready for another run." : "Retry from the room entrance with full hearts and tea."
     ]);
     this.choice("Retry", undefined, this.handlers.retry);
+    this.choice("Settings", "Change difficulty before retrying.", () =>
+      this.settings(settings, () => this.defeat(practice, settings))
+    );
     this.focus();
   }
 
@@ -334,7 +403,9 @@ export class MarketUi {
   private showDialoguePage(): void {
     const dialogue = this.currentDialogue;
     if (!dialogue) return;
-    this.open("dialogue", dialogue.speaker, [dialogue.pages[this.page] ?? ""]);
+    const page = dialogue.pages[this.page] ?? "";
+    this.open("dialogue", dialogue.speaker, [page]);
+    this.handlers.dialoguePage(dialogue.speaker, page);
     if (this.page < dialogue.pages.length - 1) this.choice("Continue", undefined, () => this.advanceDialogue());
     else if (dialogue.options?.length) {
       for (const option of dialogue.options) this.dialogueChoice(option);
@@ -352,8 +423,8 @@ export class MarketUi {
 
   private trapFocus = (event: KeyboardEvent): void => {
     if (event.key !== "Tab") return;
-    const buttons = Array.from(this.panel.querySelectorAll<HTMLButtonElement>("button:enabled"));
-    const active = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const buttons = Array.from(this.panel.querySelectorAll<HTMLElement>("button:enabled, summary"));
+    const active = buttons.indexOf(document.activeElement as HTMLElement);
     if (!buttons.length || (active !== -1 && active > 0 && active < buttons.length - 1)) return;
     if ((event.shiftKey && active === 0) || (!event.shiftKey && active === buttons.length - 1)) {
       event.preventDefault();

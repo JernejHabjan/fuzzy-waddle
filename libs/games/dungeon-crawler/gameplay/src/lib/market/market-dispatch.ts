@@ -26,7 +26,7 @@ export const underground: MarketRoom = {
   kind: "stone",
   width: 29,
   height: 17,
-  entries: { landing: point(14, 13.9), guests: point(3.2, 8), dispatch: point(22, 3.15) },
+  entries: { landing: point(14, 13.9), guests: point(3.2, 8), dispatch: point(22, 3.15), vault: point(4, 3.3) },
   props: [
     prop("stallBakery", 6, 4.5, [24, 15]),
     prop("stallBooks", 12, 4.5, [24, 15]),
@@ -43,7 +43,11 @@ export const underground: MarketRoom = {
     door("square-landing", "Well landing", 14, 15.6, "landing", "square"),
     door("square-guests", "Guest tables", 1.5, 8, "guest-tables", "square", undefined, "door"),
     door("square-dispatch", "Dispatch hall", 22, 1.5, "dispatch", "square"),
-    spot("below-skeleton", "Talk to the customer", 8, 11.1, "skeleton"),
+    door("square-vault", "Lamp vault", 4, 1.7, "lamp-vault", "square", (save) =>
+      flag(save, "vault-commission") ? undefined : "Wick has the vault key."
+    ),
+    spot("below-skeleton", "Talk to Rook", 8, 11.1, "skeleton", "Rook"),
+    spot("wick-vault", "Talk to Wick about the vault", 6.4, 7.5, "wizard", "Wick"),
     spot("below-vendor", "Talk to the tea seller", 22.8, 11.1, "goblin"),
     spot("dispatch-orders", "Read the parcel orders", 17.6, 6.4, "receipt"),
     spot("below-supplies", "Refill and save", 11.9, 11.3, "tea")

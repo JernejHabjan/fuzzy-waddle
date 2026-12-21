@@ -1,3 +1,5 @@
+import type { MarketDifficulty } from "./market-difficulty";
+
 export interface MarketPoint {
   x: number;
   y: number;
@@ -8,11 +10,12 @@ export interface MarketRect extends MarketPoint {
   height: number;
 }
 
-export type MarketEnemyKind = "slime" | "bat" | "archer" | "till" | "bram";
+export type MarketEnemyKind = "slime" | "bat" | "archer" | "spore" | "sentinel" | "till" | "bram";
 
 export interface MarketEnemySpawn extends MarketPoint {
   id: string;
   kind: MarketEnemyKind;
+  requiresDifficulty?: Exclude<MarketDifficulty, "story">;
 }
 
 export interface MarketEncounter {
@@ -30,6 +33,7 @@ export interface MarketCombatOptions {
   charm?: "swing" | "dodge";
   snack?: MarketSnack;
   pulseUnlocked?: boolean;
+  pulseTuned?: boolean;
 }
 
 export interface MarketCombatInput {
@@ -93,6 +97,7 @@ export interface MarketCombatWarning {
 }
 
 export interface MarketEnemy extends MarketEnemySpawn {
+  difficulty: MarketDifficulty;
   hp: number;
   maxHp: number;
   phase: "idle" | "warning" | "attack" | "recover";

@@ -1,5 +1,7 @@
 import { type Scene } from "phaser";
 import { marketArtAnimations } from "./market-art-animations";
+import { vaultTilesPath, vaultTilesTexture } from "./market-vault-layout";
+import { marketTileSize } from "./market-world-types";
 
 const artDirectory = "assets/dungeon-crawler/market";
 export const marketTexture = "market-art";
@@ -127,6 +129,10 @@ export const marketEffectAnimation = {
 
 export function preloadMarketArt(scene: Scene): void {
   scene.load.atlas(marketTexture, `${artDirectory}/market.png`, `${artDirectory}/market.json`);
+  scene.load.spritesheet(vaultTilesTexture, vaultTilesPath, {
+    frameWidth: marketTileSize,
+    frameHeight: marketTileSize
+  });
 }
 
 /** The animation manager belongs to the game and survives scene restarts. */
