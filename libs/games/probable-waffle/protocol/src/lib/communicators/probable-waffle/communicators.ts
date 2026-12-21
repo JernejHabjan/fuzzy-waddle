@@ -658,6 +658,7 @@ export type AllScenesEventData =
   | {
       name:
         | "replay.ready"
+        | "replay.diverged"
         | "restart-game"
         | "selection.deselect"
         | "quit"

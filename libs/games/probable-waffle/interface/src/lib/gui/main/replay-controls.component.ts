@@ -12,7 +12,8 @@ import { ProbableWaffleCommunicatorService } from "../../communicators/probable-
 @Component({
   selector: "probable-waffle-replay-controls",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: "./replay-controls.component.html"
+  templateUrl: "./replay-controls.component.html",
+  styleUrl: "./replay-controls.component.scss"
 })
 export class ReplayControlsComponent {
   readonly archive = input.required<ProbableWaffleGameInstanceData>();
@@ -23,6 +24,7 @@ export class ReplayControlsComponent {
   protected readonly ready = signal(false);
   protected readonly finished = signal(false);
   protected readonly error = signal<string | undefined>(undefined);
+  protected readonly diverged = signal(false);
   protected readonly seeking = signal(false);
   protected readonly perspective = signal("all");
   private readonly tick = signal<number | undefined>(undefined);
@@ -61,6 +63,9 @@ export class ReplayControlsComponent {
           this.ready.set(false);
           this.finished.set(false);
           this.seeking.set(true);
+          break;
+        case "replay.diverged":
+          this.diverged.set(true);
           break;
         case "replay.finished":
           this.finished.set(true);

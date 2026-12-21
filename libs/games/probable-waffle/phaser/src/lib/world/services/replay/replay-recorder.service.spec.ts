@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import {
   GameSaveKind,
   GameSaveScope,
+  ObjectNames,
   ProbableWaffleGameCommandTypes,
   ProbableWaffleGameInstance,
   ProbableWaffleGameInstanceType,
@@ -21,6 +22,8 @@ import { commandBusTestScene } from "../multiplayer/tests/command-bus-test-scene
 import { SimulationTickService } from "../simulation-tick.service";
 import { ReplayRecorderService } from "./replay-recorder.service";
 import { ReplayPlaybackService } from "./replay-playback.service";
+import { SkirmishReplayPlayback } from "./skirmish-replay-playback";
+import { getSceneService } from "../scene-component-helpers";
 
 function createScene(
   options: {
@@ -265,7 +268,7 @@ describe("Skirmish replay round trip", () => {
     live.close();
   });
 
-  it("checks movement settlement identity across frames while rejecting changed outcomes", () => {
+  it("checks movement settlement identity across frames and reports divergence without interrupting playback", () => {
     const live = createScene();
     const recorder = new ReplayRecorderService();
     recorder.init(live.scene, structuredClone(live.gameInstance.data));
@@ -281,22 +284,64 @@ describe("Skirmish replay round trip", () => {
       const fixture = createScene({ data: structuredClone(archive.gameInstanceData) });
       const statuses: AllScenesEventData[] = [];
       fixture.allScenes.subscribe((event) => {
-        if (event.name === "replay.finished") statuses.push(event);
+        if (event.name === "replay.finished" || event.name === "replay.diverged") statuses.push(event);
       });
       new ReplayPlaybackService().init(fixture.scene);
       fixture.frame(100);
       fixture.bus.reportOutcome(command, kind, kind === "completed" ? "applied" : "application_failed");
       fixture.frame(100);
-      expect(statuses).toEqual([
-        {
-          name: "replay.finished",
-          data: kind === "completed" ? {} : { error: "Playback diverged from the recording at tick 2." }
-        }
-      ]);
+      expect(statuses).toEqual(
+        kind === "completed"
+          ? [{ name: "replay.finished", data: {} }]
+          : [{ name: "replay.diverged" }, { name: "replay.finished", data: {} }]
+      );
+      expect(fixture.clock.currentTick).toBe(4);
       fixture.close();
     }
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+    live.close();
+  });
+
+  it("uses the recorded production output id so later commands can address the spawned unit", () => {
+    const live = createScene();
+    const recorder = new ReplayRecorderService();
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    const execution = {
+      schemaVersion: 1,
+      source: "ai",
+      commandId: "2:0:0:authority-test",
+      commitmentKey: "test-production",
+      authorityEpoch: 0,
+      sequence: 0
+    } as const;
+    const command = {
+      type: ProbableWaffleGameCommandTypes.Production,
+      actorName: ObjectNames.SkaduweeWorker,
+      playerNumber: 2,
+      actorIds: ["producer"],
+      tick: 1,
+      execution
+    } satisfies GameCommand;
+    const context = { execution, playerNumber: 2, actorIds: command.actorIds };
+    const batch = { tick: 1, playerNumber: 2, commands: [command] };
+    live.bus.emitRecordedBatch(batch);
+    live.frame();
+    live.bus.playReplayBatch(batch);
+    live.bus.reportOutcome(command, "completed", "applied", command.actorIds, ["sim-a933b128"]);
+    live.frame();
+    const archive = recorder.captureArchive();
+    if (!archive) throw new Error("Missing replay archive");
+
+    const fixture = createScene({ data: archive.gameInstanceData });
+    new ReplayPlaybackService().init(fixture.scene);
+    const playback = getSceneService(fixture.scene, SkirmishReplayPlayback);
+    fixture.frame();
+    expect(playback?.getProductionActorId({ ...context, actorIds: ["different-producer"] })).toBeUndefined();
+    expect(playback?.getProductionActorId(context)).toBe("sim-a933b128");
+    fixture.bus.reportOutcome(command, "completed", "applied", command.actorIds, ["sim-a933b128"]);
+    expect(playback?.getProductionActorId(context)).toBeUndefined();
+    fixture.close();
     live.close();
   });
 

@@ -66,6 +66,10 @@ it("previews the scrub time while playback moves and seeks on commit", async () 
   emitter.emit({ name: "replay.ready" });
   await fixture.whenStable();
   const timeline = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+  emitter.emit({ name: "replay.diverged" });
+  await fixture.whenStable();
+  expect(fixture.nativeElement.textContent).toContain("Playback may differ from the recording.");
+  expect(timeline.disabled).toBe(false);
   timeline.value = "1230";
   timeline.dispatchEvent(new Event("input"));
   emitter.emit({ name: "replay.position", data: { tick: 20, seeking: false, paused: false } });

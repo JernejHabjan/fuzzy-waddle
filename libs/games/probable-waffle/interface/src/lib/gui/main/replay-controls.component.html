@@ -61,4 +61,7 @@
       <span role="status">Replay finished</span>
     }
   </div>
+  @if (diverged() && !error()) {
+    <span role="status">Playback may differ from the recording.</span>
+  }
 </div>

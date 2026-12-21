@@ -39,7 +39,7 @@ import {
   templateUrl: "./probable-waffle-game.component.html",
   imports: [GameContainerComponent, DebugToolsPanelComponent, ReplayControlsComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  host: AngularHost.contentFlexFullHeight
+  host: { class: AngularHost.contentFlexFullHeight.class + " position-relative" }
 })
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected readonly showDebugTools = !environment.production;

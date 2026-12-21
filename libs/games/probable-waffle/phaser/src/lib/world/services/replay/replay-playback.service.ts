@@ -62,7 +62,7 @@ export class ReplayPlaybackService {
     }
 
     if (replayData.compatibilityVersion === SKIRMISH_REPLAY_COMPATIBILITY) {
-      new SkirmishReplayPlayback(scene, replayData);
+      scene.getSceneGameData().services.push(new SkirmishReplayPlayback(scene, replayData));
       return;
     }
 

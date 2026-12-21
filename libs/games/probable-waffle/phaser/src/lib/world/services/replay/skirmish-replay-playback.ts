@@ -1,5 +1,6 @@
 import { Subscription } from "rxjs";
 import Phaser from "phaser";
+import type { UnifiedQueueItem } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/queue/queue-item";
 import {
   type GameCommandOutcome,
   type ProbableWaffleReplayCommandBatch,
@@ -10,6 +11,7 @@ import {
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { CommandBusService } from "../multiplayer/command-bus.service";
+import { ActorIndexSystem } from "../ActorIndexSystem";
 import { getSceneService } from "../scene-component-helpers";
 import { SimulationPauseReason, SimulationTickService } from "../simulation-tick.service";
 import { buildReplayTickDigest } from "./replay-debug-tools";
@@ -22,6 +24,7 @@ export class SkirmishReplayPlayback {
   private readonly remainingOutcomes = new Map<string, GameCommandOutcome[]>();
   private finished = false;
   private failed = false;
+  private divergenceReported = false;
   private rebuilding = false;
   private finalOutcomeCheck?: ReturnType<typeof setTimeout>;
   private readonly clock: SimulationTickService;
@@ -142,11 +145,8 @@ export class SkirmishReplayPlayback {
       // A save at this tick can include outcomes posted by command microtasks after the tick callback.
       this.finalOutcomeCheck = setTimeout(() => {
         this.finalOutcomeCheck = undefined;
-        this.finish(
-          this.remainingOutcomes.size === 0
-            ? undefined
-            : "Playback ended before all recorded command outcomes were reproduced."
-        );
+        if (this.remainingOutcomes.size) this.reportDivergence();
+        this.finish();
       }, 0);
     } else if (tick % 5 === 0) {
       this.publishPosition();
@@ -175,18 +175,43 @@ export class SkirmishReplayPlayback {
     });
   }
 
+  /** Production uses the recorded identity so later commands can still reference the unit if its spawn tile changed. */
+  getProductionActorId(context: UnifiedQueueItem["commandContext"]): string | undefined {
+    if (!context || this.finished) return undefined;
+    const outcome = this.remainingOutcomes
+      .get(context.execution.commandId)
+      ?.find(
+        (candidate) =>
+          candidate.kind === "completed" &&
+          candidate.reason === "applied" &&
+          candidate.playerNumber === context.playerNumber &&
+          candidate.worldLinkIds.length === 1 &&
+          candidate.actorIds.length === context.actorIds.length &&
+          candidate.actorIds.every((id, index) => id === context.actorIds[index])
+      );
+    const id = outcome?.worldLinkIds[0];
+    if (id && !getSceneService(this.scene, ActorIndexSystem)?.getActorById(id)) return id;
+    return undefined;
+  }
+
   private checkOutcome(actual: GameCommandOutcome): void {
     const commandTick = this.commandTicks.get(actual.commandId);
     if (this.finished || actual.kind === "dispatched" || commandTick === undefined) return;
     const pending = this.remainingOutcomes.get(actual.commandId);
     const expectedIndex = pending?.findIndex((expected) => this.matchesOutcome(expected, actual, commandTick)) ?? -1;
     if (!pending || expectedIndex < 0) {
-      console.warn("[Replay] Command outcome mismatch", { expected: pending, actual });
-      this.finish(`Playback diverged from the recording at tick ${actual.tick}.`);
+      if (!this.divergenceReported) console.warn("[Replay] Command outcome mismatch", { expected: pending, actual });
+      this.reportDivergence();
       return;
     }
     pending.splice(expectedIndex, 1);
     if (!pending.length) this.remainingOutcomes.delete(actual.commandId);
+  }
+
+  private reportDivergence(): void {
+    if (this.divergenceReported) return;
+    this.divergenceReported = true;
+    this.scene.communicator.allScenes.emit({ name: "replay.diverged" });
   }
 
   private matchesOutcome(expected: GameCommandOutcome, actual: GameCommandOutcome, commandTick: number): boolean {
