@@ -193,6 +193,8 @@ import SpikeTrap from "../../../prefabs/buildings/shared/spike-trap/SpikeTrap";
 import ThinIcePiranhasTrap from "../../../prefabs/buildings/skaduwee/ThinIcePiranhasTrap";
 import TunnelingBadger from "../../../prefabs/characters/shared/TunnelingBadger/TunnelingBadger";
 /* START-USER-IMPORTS */
+import TallStoneTower from "../../../prefabs/buildings/tivara/tall-stone-tower/TallStoneTower";
+import TallWoodenTower from "../../../prefabs/buildings/shared/tall-wooden-tower/TallWoodenTower";
 import GameProbableWaffleScene from "../GameProbableWaffleScene";
 import { MAP_RENDER_DEPTH } from "../../tilemap/tilemap.component";
 /* END-USER-IMPORTS */
@@ -2604,6 +2606,28 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // tunnelingBadger_2 (components)
     const tunnelingBadger_2EditorOwner = new EditorOwner(tunnelingBadger_2);
     tunnelingBadger_2EditorOwner.owner_id = "2";
+
+    // tallStoneTower_1 & stairs
+    const tallStoneTower_1 = new TallStoneTower(this, -128, 624);
+    this.add.existing(tallStoneTower_1);
+    const tallStoneTower_1EditorOwner = new EditorOwner(tallStoneTower_1);
+    tallStoneTower_1EditorOwner.owner_id = "1";
+
+    const tallStoneTowerStairs_1 = new Stairs(this, -160, 608);
+    this.add.existing(tallStoneTowerStairs_1);
+    const tallStoneTowerStairs_1EditorOwner = new EditorOwner(tallStoneTowerStairs_1);
+    tallStoneTowerStairs_1EditorOwner.owner_id = "1";
+
+    // tallWoodenTower_1 & wooden stairs
+    const tallWoodenTower_1 = new TallWoodenTower(this, -128, 720);
+    this.add.existing(tallWoodenTower_1);
+    const tallWoodenTower_1EditorOwner = new EditorOwner(tallWoodenTower_1);
+    tallWoodenTower_1EditorOwner.owner_id = "1";
+
+    const tallWoodenTowerStairs_1 = new WoodenStairs(this, -160, 704);
+    this.add.existing(tallWoodenTowerStairs_1);
+    const tallWoodenTowerStairs_1EditorOwner = new EditorOwner(tallWoodenTowerStairs_1);
+    tallWoodenTowerStairs_1EditorOwner.owner_id = "1";
 
     this.tilemap = tilemap;
 
