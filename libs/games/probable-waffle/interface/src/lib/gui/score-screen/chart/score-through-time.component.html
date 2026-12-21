@@ -1,19 +1,27 @@
 <div class="chart-container">
-  <div class="chart-controls">
-    <label for="metric-select">Show:</label>
-    <select id="metric-select" (change)="onMetricChange($event)">
-      @for (opt of metricOptions; track opt.value) {
-        <option [value]="opt.value" [selected]="opt.value === selectedMetric">{{ opt.label }}</option>
-      }
-    </select>
+  <div class="chart-controls" role="tablist" aria-label="Timeline chart metric">
+    @for (opt of metricOptions; track opt.value) {
+      <button
+        type="button"
+        class="metric-pill"
+        role="tab"
+        [attr.aria-selected]="opt.value === selectedMetric"
+        [class.active]="opt.value === selectedMetric"
+        (click)="selectMetric(opt.value)"
+      >
+        {{ opt.label }}
+      </button>
+    }
   </div>
 
   @if (ready) {
     @if (chartData.labels!.length > 1) {
-      <canvas baseChart [data]="chartData" [options]="chartOptions" [legend]="chartLegend" [type]="chartType"></canvas>
+      <div class="chart-stage">
+        <canvas baseChart [data]="chartData" [options]="chartOptions" [legend]="chartLegend" [type]="chartType"></canvas>
+      </div>
     } @else {
       <div class="no-data">
-        <p>No timeline data available. Data is captured every 5 seconds during gameplay.</p>
+        <p>No timeline data available. Data is captured at match start, every 5 seconds, and at match end.</p>
       </div>
     }
   } @else {

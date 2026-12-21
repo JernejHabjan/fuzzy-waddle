@@ -57,15 +57,19 @@ describe("ScoreScreenComponent", () => {
     const session = jest
       .spyOn(TestBed.inject(AuthService), "session", "get")
       .mockReturnValue({ user: { id: "viewer" } } as never);
-    const last = jest.spyOn(TestBed.inject(ScoreSubmissionService), "isLastHumanPlayer");
+    const submit = jest.spyOn(TestBed.inject(ScoreSubmissionService), "submitScores");
     try {
       await component.ngOnInit();
-      expect(last).not.toHaveBeenCalled();
+      expect(submit).not.toHaveBeenCalled();
     } finally {
       gameInstanceClientServiceStub.gameInstance = undefined;
       session.mockRestore();
-      last.mockRestore();
+      submit.mockRestore();
     }
+  });
+
+  it("formats reward slugs into readable labels", () => {
+    expect(component["formatRewardLabel"]("prologue-dreams_story")).toBe("Prologue Dreams Story");
   });
 
   it("projects completed campaign objectives into stable result order", () => {
