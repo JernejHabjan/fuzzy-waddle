@@ -1,23 +1,23 @@
 # Placeholder Assets to Replace
 
-This inventory tracks AI-generated and synthesized placeholder assets awaiting replacement. Update it when adding or replacing placeholders. Existing `TODO(#951)` comments refer to the original tracking issue; remove them as the corresponding assets are replaced.
+This inventory tracks AI-generated and synthesized placeholders awaiting final human-authored artwork or audio. Add new placeholders here, and remove entries and corresponding code TODOs as assets are replaced. Existing `TODO(#951)` comments refer to the original tracking issue.
 
-Migrated from [issue #951](https://github.com/JernejHabjan/fuzzy-waddle/issues/951), including its asset-tracking comments.
+Migrated from [issue #951](https://github.com/JernejHabjan/fuzzy-waddle/issues/951), including its asset-tracking comments. Paths are relative to the repository root; brace expressions list variants.
 
-## Summary
+## Probable Waffle
 
-Several Probable Waffle loading screen, campaign background, spell icon, spell SFX, actor SFX, and status-effect visual assets are currently AI-generated or synthesized placeholders and need to be replaced with final human-authored artwork/audio.
-
-All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI GENERATED`** in the bottom-right corner so they remain visibly flagged in-game until replaced.
-
-## AI-Generated & Synthesized Assets to Replace
+Replacement artwork should match the Ashes of the Ancients / Probable Waffle pixel-art style. Newly added skirmish/multiplayer loading backgrounds are stamped `AI GENERATED` in the bottom-right corner until replaced.
 
 ### Skirmish / Multiplayer Loading Backgrounds
+
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/loading/skirmish-river-valley.png`
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/loading/skirmish-volcanic-highlands.png`
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/loading/skirmish-coastal-citadel.png`
 
+**Replacement:** max resolution `1920x1080` (16:9), max palette `30` colors; remove `AI GENERATED` corner watermark and linked `TODO` comments in `loading-screen-model.ts`
+
 ### Campaign Chapter & Mission Board Images
+
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/campaign/chapters/prologue-the-dream.png`
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/campaign/chapters/two-homelands.png`
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/campaign/chapters/crystal-war.png`
@@ -29,7 +29,21 @@ All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI 
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/campaign/mission-boards/united-against-volcano.png`
 - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/campaign/mission-boards/the-betrayal.png`
 
+**Replacement:** Use a maximum resolution of `1920x1080` (16:9) and a maximum palette of `30` colors.
+
+### Faction HUD backplates for #302
+
+Replace these six AI-generated placeholder textures with final faction artwork. Each texture uses at most 20 colors. The live minimap, actor details, and command buttons retain their existing panel layout and input.
+
+- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/tivara-minimap.png`
+- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/tivara-details.png`
+- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/tivara-actions.png`
+- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/skaduwee-minimap.png`
+- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/skaduwee-details.png`
+- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/skaduwee-actions.png`
+
 ### Spell & Research Icons (`32x32`, ≤ 15 colors, packed in `factions` atlas — introduced in #778)
+
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/snowstorm.png`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/firestorm.png`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/frost_nova.png`
@@ -42,7 +56,10 @@ All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI 
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/wendigo_branches.png`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/wendigo_stomp.png`
 
+**Replacement:** `32x32` pixel art, transparent background, max `15` colors; repack `factions.tps` and remove `TODO(#951)` comments in `spell-definitions.ts`, `research-definitions.ts`, and `healing-totem.definition.ts`
+
 ### Synthesized Placeholder Spell SFX (packed in `shared actor actions` audio sprite — introduced in #778)
+
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/surstromming-splat.mp3`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/medusa-gaze.mp3`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/banshee-scream.mp3`
@@ -51,7 +68,10 @@ All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI 
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/wendigo-stomp.mp3`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/dig-tunnel.mp3`
 
+**Replacement:** rebuild `shared actor actions` audio sprite and remove `TODO(#951)` comments in `shared-actor-actions-sfx.ts` and `spell-definitions.ts`
+
 ### Synthesized Placeholder Actor SFX (introduced in #337)
+
 - **Animals / critters (`actors animals` audio sprite — `actor-animals-sfx.ts`):**
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/actors/animals/badger/badger-selection-{1,2}.mp3`
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/actors/animals/black-grouse/black-grouse-selection-{1,2}.mp3`
@@ -90,10 +110,14 @@ All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI 
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/actors/mobs/warrior-{select,move,attack,damage,death}.mp3`
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/actors/mobs/alchemist-{select,move,attack,damage,death}.mp3`
 
+**Replacement:** rebuild `actors animals`, `actors buildings`, `actors boats`, and `actors mobs` audio sprites via `node ./apps/portal/src/metadata/sfx/generate-audio-sprites.js` and remove `TODO(#951)` comments in `actor-animals-sfx.ts`, `actor-buildings-sfx.ts`, `actor-boats-sfx.ts`, and `actor-mobs-sfx.ts`
+
 ### Status-Effect Looping Visuals (`status-effect-visual-component.ts` — tracked from #778)
+
 - Replace placeholder `EffectsAnims.ANIM_IMPACT_*` animations for `Stunned`, `Frozen`, `Slowed`, `Burning`, `Poisoned`, and `Regenerating` with bespoke looping status-effect visuals in `effects.tps` / `anims/effects.json`.
 
 ### Flying Potter / Alchemist Isometric Carpet, Vase Break Effect & Vase SFX (packed in `factions` atlas & `shared actor actions` audio sprite — introduced in #953)
+
 - **Isometric waving flying carpet (`64x64`, 6 frames × 2 iso orientations, packed in `factions` atlas — `tivara_alchemist_anims.ts` / `alchemist-carpet-visual.ts`):**
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/characters/tivara/alchemist_carpet/sw/{1,2,3,4,5,6}.png`
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/characters/tivara/alchemist_carpet/ne/{1,2,3,4,5,6}.png`
@@ -103,23 +127,7 @@ All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI 
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/vase-throw.mp3`
   - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sfx/shared actor actions/vase-break.mp3`
 
-## Art Requirements for Replacements
-
-- Thematic Ashes of the Ancients / Probable Waffle pixel-art style
-- Backgrounds: max resolution `1920x1080` (16:9), max palette `30` colors; remove `AI GENERATED` corner watermark and linked `TODO` comments in `loading-screen-model.ts`
-- Spell icons: `32x32` pixel art, transparent background, max `15` colors; repack `factions.tps` and remove `TODO(#951)` comments in `spell-definitions.ts`, `research-definitions.ts`, and `healing-totem.definition.ts`
-- Spell SFX: rebuild `shared actor actions` audio sprite and remove `TODO(#951)` comments in `shared-actor-actions-sfx.ts` and `spell-definitions.ts`
-- Actor SFX: rebuild `actors animals`, `actors buildings`, `actors boats`, and `actors mobs` audio sprites via `node ./apps/portal/src/metadata/sfx/generate-audio-sprites.js` and remove `TODO(#951)` comments in `actor-animals-sfx.ts`, `actor-buildings-sfx.ts`, `actor-boats-sfx.ts`, and `actor-mobs-sfx.ts`
-- Flying Potter / Alchemist carpet & vase break sprites: replace isometric carpet frames (`64x64`, transparent background) and vase break frames (`48x48`, transparent background), repack `factions.tps` via TexturePacker, rebuild `shared actor actions` audio sprite for `vase-throw.mp3` / `vase-break.mp3`, and remove `TODO(#951)` comments in `tivara_alchemist_anims.ts`, `alchemist-carpet-visual.ts`, `effects.ts`, `shared-actor-actions-sfx.ts`, and `weapon-definitions.ts`
-
-## Related
-
-- Introduced skirmish/multiplayer placeholder loading backgrounds in #722 / PR #945.
-- Introduced placeholder spell icons, spell SFX, and status-effect visual tracking in #778.
-- Introduced synthesized placeholder actor SFX for buildings, critters, boats, siege selection, mobs, and units in #337.
-- Introduced AI-generated isometric flying carpet, vase break effect, and synthesized vase throw/break SFX in #953.
-
-## Additional Tracked Assets
+**Replacement:** replace isometric carpet frames (`64x64`, transparent background) and vase break frames (`48x48`, transparent background), repack `factions.tps` via TexturePacker, rebuild `shared actor actions` audio sprite for `vase-throw.mp3` / `vase-break.mp3`, and remove `TODO(#951)` comments in `tivara_alchemist_anims.ts`, `alchemist-carpet-visual.ts`, `effects.ts`, `shared-actor-actions-sfx.ts`, and `weapon-definitions.ts`
 
 ### Sand Worm Spell Placeholder Assets (introduced in #526)
 
@@ -133,21 +141,19 @@ All newly added skirmish/multiplayer loading backgrounds are stamped with **`AI 
 
 **Replacement notes:** Repack `factions.tps` and `effects.tps` via TexturePacker, rebuild `probableWaffleSharedActorActions` via `node ./apps/portal/src/metadata/sfx/generate-audio-sprites.js probableWaffleSharedActorActions`, and remove `TODO(#951)` comments in `effects.ts`, `spell-definitions.ts`, `research-definitions.ts`, and `shared-actor-actions-sfx.ts`.
 
-### Faction HUD backplates for #302
+## Fly Squasher
 
-Replace these six AI-generated placeholder textures with final faction artwork. Each texture uses at most 20 colors. The live minimap, actor details, and command buttons retain their existing panel layout and input.
-
-- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/tivara-minimap.png`
-- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/tivara-details.png`
-- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/tivara-actions.png`
-- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/skaduwee-minimap.png`
-- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/skaduwee-details.png`
-- `libs/games/probable-waffle/phaser/src/assets/probable-waffle/hud/skaduwee-actions.png`
-
-### Fly Squasher Pop-Up Spike Sprites (introduced in #385)
+### Pop-Up Spike Sprites (introduced in #385)
 
 - **Synthesized placeholder spike hazard sprites** (`64x64`, transparent background, ≤ 16 colors, packed in `fly-squasher-spritesheet` via `texture-packer.tps`):
   - `libs/games/fly-squasher/gameplay/src/metadata/fly-squasher/hazards/spike-warning.png` (`hazards/spike-warning`)
   - `libs/games/fly-squasher/gameplay/src/metadata/fly-squasher/hazards/spike-active.png` (`hazards/spike-active`)
 - **Code reference:** `TODO(#951)` in `libs/games/fly-squasher/gameplay/src/lib/hazards/spike-prefab.ts`.
 - **Replacement notes:** Replace both `64x64` PNGs with final human-authored pixel art, run `pnpm assets:generate`, and remove the `TODO(#951)` comment.
+
+## Related
+
+- Introduced skirmish/multiplayer placeholder loading backgrounds in #722 / PR #945.
+- Introduced placeholder spell icons, spell SFX, and status-effect visual tracking in #778.
+- Introduced synthesized placeholder actor SFX for buildings, critters, boats, siege selection, mobs, and units in #337.
+- Introduced AI-generated isometric flying carpet, vase break effect, and synthesized vase throw/break SFX in #953.
