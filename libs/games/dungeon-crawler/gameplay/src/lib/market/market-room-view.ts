@@ -1,9 +1,13 @@
 import Phaser from "phaser";
+import { AnimationsLizard, AssetsDungeon } from "../assets";
 import {
   marketActorOriginY,
   marketAnimation,
   marketArt,
   marketEffectAnimation,
+  marketLizardIdle,
+  marketLizardRun,
+  marketPropTexture,
   marketTexture,
   type MarketActorKey,
   type MarketArtAction,
@@ -11,6 +15,7 @@ import {
   type MarketArtKey
 } from "./market-art";
 import type { MarketCombat, MarketEnemy, MarketPoint } from "./market-combat";
+import { marketVaultAvailable } from "./market-errand";
 import { statueDirections } from "./market-library";
 import { flag } from "./market-room-design";
 import type { MarketSave } from "./market-save";
@@ -110,6 +115,10 @@ export class MarketRoomView {
         label.y = Math.max(label.y, label.height + 2);
         this.roomObjects.push(label);
       }
+      if (spot.id === "wick-vault" && marketVaultAvailable(save)) {
+        const badge = this.text({ x: spot.at.x - 16, y: spot.at.y }, "!", 30);
+        this.roomObjects.push(badge.setFontSize(13).setColor("#ffcc68").setDepth(4100));
+      }
     }
     this.effects = this.scene.add.graphics().setDepth(4000);
     this.roomObjects.push(this.effects);
@@ -184,14 +193,27 @@ export class MarketRoomView {
       const alive = enemy.hp > 0 && !(combat.cleared && enemy.kind === "bram");
       let sprite = this.enemySprites.get(enemy.id);
       if (!sprite && alive) {
-        sprite = this.actor(key, enemy).setScale(enemy.kind === "bram" ? 1.65 : enemy.kind === "archer" ? 1.1 : 1);
-        if (enemy.kind === "sentinel") sprite.setTint(0x9fe0fa);
+        sprite =
+          enemy.appearance === "lizard"
+            ? this.scene.add
+                .sprite(enemy.x, enemy.y, AssetsDungeon.lizard, AnimationsLizard.default)
+                .setOrigin(0.5, 0.95)
+                .setScale(1.25)
+            : this.actor(key, enemy).setScale(enemy.kind === "bram" ? 1.65 : enemy.kind === "archer" ? 1.1 : 1);
+        if (enemy.kind === "sentinel" && !enemy.appearance) sprite.setTint(0x9fe0fa);
         if (enemy.kind === "spore") sprite.setTint(0xd9ed8a);
         this.enemySprites.set(enemy.id, sprite);
       }
       if (!sprite) continue;
       sprite.setVisible(alive);
       if (alive) {
+        if (enemy.appearance === "lizard") {
+          sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setDepth(Math.round(enemy.y) + 2);
+          if (enemy.facing.x) sprite.setFlipX(enemy.facing.x < 0);
+          if (!reduced) sprite.play(enemy.phase === "attack" ? marketLizardRun : marketLizardIdle, true);
+          else sprite.stop().setFrame(AnimationsLizard.default);
+          continue;
+        }
         const action =
           enemy.phase === "attack" || enemy.phase === "warning"
             ? "attack"
@@ -323,8 +345,8 @@ export class MarketRoomView {
         .play(marketEffectAnimation.torch, true);
     }
     return this.scene.add
-      .image(at.x, at.y, marketTexture, marketArt[art])
-      .setOrigin(0.5, 1)
+      .image(at.x, at.y, marketPropTexture(art), marketArt[art])
+      .setOrigin(0.5, art === "scout" ? 0.875 : 1)
       .setDepth(at.y + 1)
       .setScale(scale);
   }

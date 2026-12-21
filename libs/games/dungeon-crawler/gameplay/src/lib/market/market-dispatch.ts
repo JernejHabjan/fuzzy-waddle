@@ -15,6 +15,7 @@ export const landing: MarketRoom = {
     door("landing-well", "Back to the well", 9, 11.6, "village", "well"),
     door("landing-square", "Underground square", 9, 1.5, "under-market", "landing"),
     spot("landing-checkpoint", "Refill and save", 14, 9.5, "tea"),
+    spot("landing-scout", "Talk to Faune", 6.4, 5.8, "scout", "Faune"),
     spot("landing-note", "Read the delivery address", 4.2, 8.6, "sign")
   ]
 };

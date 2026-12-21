@@ -64,6 +64,13 @@ function claimHeart({ save, say, changed }: MarketStoryContext): void {
 
 export const vaultStory: Record<string, MarketStoryHandler> = {
   "wick-vault": wickVault,
+  "landing-scout": ({ save, say }) =>
+    say(
+      "Faune",
+      flag(save, "vault-reward")
+        ? ["The old vault's lamps are glowing again. I can finally see what I've been tripping over."]
+        : ["I saw green lizards by the old vault. Wick keeps the key. You'll find him on the left side of the square."]
+    ),
   "below-skeleton": ({ save, say }) =>
     say(
       "Rook",

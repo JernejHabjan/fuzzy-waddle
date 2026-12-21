@@ -15,6 +15,7 @@ export type MarketEnemyKind = "slime" | "bat" | "archer" | "spore" | "sentinel" 
 export interface MarketEnemySpawn extends MarketPoint {
   id: string;
   kind: MarketEnemyKind;
+  appearance?: "lizard";
   requiresDifficulty?: Exclude<MarketDifficulty, "story">;
 }
 

@@ -1,4 +1,4 @@
-import { marketErrand, marketGuide } from "./market-errand";
+import { marketErrand, marketGuide, marketVaultAvailable, marketVaultErrand } from "./market-errand";
 import { drawMarketPocketMap, marketMapPosition } from "./market-pocket-map";
 import { addMarketFlag, newMarketSave } from "./market-save";
 import { entryPoint, marketRooms, marketSpotVisible, roomWalkable } from "./market-world";
@@ -112,6 +112,28 @@ describe("Market rooms", () => {
     expect(marketGuide("village", closed, "common", goal)).toEqual(point(66, 14));
     addMarketFlag(closed, "gate-open");
     expect(marketGuide("village", closed, "common", goal)).toEqual(point(40, 8));
+  });
+
+  it("guides the vault quest from the festival to Wick, through the vault and back", () => {
+    const festival = newMarketSave();
+    festival.chapter = "festival";
+    festival.flags.push("poster");
+    expect(marketVaultErrand(festival, "village")).toBeUndefined();
+    addMarketFlag(festival, "festival-first-delivery");
+    expect(marketVaultAvailable(festival)).toBe(true);
+    const offer = marketVaultErrand(festival, "village")!;
+    expect(marketGuide("village", festival, undefined, offer)).toEqual(point(40, 30));
+    expect(marketGuide("landing", festival, undefined, offer)).toEqual(point(9, 1.5));
+    addMarketFlag(festival, "vault-commission");
+    expect(marketVaultAvailable(festival)).toBe(false);
+    const accepted = marketVaultErrand(festival, "under-market")!;
+    expect(marketGuide("under-market", festival, undefined, accepted)).toEqual(point(4, 1.7));
+    addMarketFlag(festival, "vault-cleared");
+    expect(marketVaultErrand(festival, "lamp-vault")?.label).toBe("Relight the west lamp");
+    addMarketFlag(festival, "vault-heart");
+    expect(marketVaultErrand(festival, "lamp-vault")?.label).toBe("Return the heart to Wick");
+    addMarketFlag(festival, "vault-reward");
+    expect(marketVaultErrand(festival, "under-market")).toBeUndefined();
   });
 
   it("uses a safe room entrance when a checkpoint names an inherited property", () => {

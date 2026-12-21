@@ -15,6 +15,8 @@ const propFootprints: Partial<Record<MarketArtKey, readonly [number, number]>> =
   bed: [45, 20],
   picnic: [24, 14],
   chest: [13, 10],
+  vaultChest: [13, 10],
+  vaultChestOpen: [13, 10],
   stump: [11, 8],
   vase: [10, 8],
   well: [27, 16],

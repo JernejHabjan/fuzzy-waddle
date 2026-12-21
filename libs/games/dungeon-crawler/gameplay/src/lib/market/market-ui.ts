@@ -17,6 +17,8 @@ export interface MarketHud {
   tea: number;
   maxTea: number;
   objective: string;
+  vaultAvailable: boolean;
+  vaultStatus?: string;
   prompt?: string;
   pulse: boolean;
   arrow?: { x: number; y: number; angle: number };
@@ -27,6 +29,7 @@ export interface MarketHud {
 export interface MarketUiActions {
   use: () => void;
   map: () => void;
+  trackVault: () => void;
   pause: () => void;
   resume: () => void;
   resumeTitle: () => void;
@@ -64,6 +67,8 @@ export class MarketUi {
   private readonly hearts = element("span", "market-hearts");
   private readonly tea = element("span", "market-tea");
   private readonly objective = element("div", "market-objective");
+  private readonly vaultOffer = element("button", "market-vault-offer", "Side quest available · Lamp Vault");
+  private readonly vaultStatus = element("div", "market-vault-status");
   private readonly arrow = element("div", "market-arrow", "➤");
   private readonly use = element("button", "market-use");
   private readonly useLabel = element("span");
@@ -97,6 +102,11 @@ export class MarketUi {
     const tools = element("div", "market-tools");
     tools.append(this.tool("Map", "M", handlers.map), this.tool("Pause", "Esc", handlers.pause));
     this.top.append(vitals, heading, tools);
+    const objectives = element("div", "market-objectives");
+    this.vaultOffer.type = "button";
+    this.vaultOffer.hidden = this.vaultStatus.hidden = true;
+    this.vaultOffer.addEventListener("click", handlers.trackVault);
+    objectives.append(this.objective, this.vaultOffer, this.vaultStatus);
     const controls = element("div", "market-controls");
     this.stick.append(this.base, this.thumb);
     this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.action("attack", "Swing"));
@@ -114,7 +124,7 @@ export class MarketUi {
     this.root.append(
       this.style,
       this.top,
-      this.objective,
+      objectives,
       this.arrow,
       controls,
       this.use,
@@ -154,6 +164,9 @@ export class MarketUi {
     if (hud.tea !== previous?.tea || hud.maxTea !== previous?.maxTea)
       this.tea.textContent = `${hud.tea} / ${hud.maxTea} tea sips`;
     if (hud.objective !== previous?.objective) this.objective.textContent = hud.objective;
+    if (hud.vaultStatus !== previous?.vaultStatus) this.vaultStatus.textContent = hud.vaultStatus ?? "";
+    this.vaultOffer.hidden = !hud.vaultAvailable;
+    this.vaultStatus.hidden = !hud.vaultStatus;
     if (hud.prompt !== previous?.prompt) this.useLabel.textContent = hud.prompt ?? "";
     if (hud.toast !== previous?.toast) this.toast.textContent = hud.toast ?? "";
     this.use.hidden = !hud.prompt;

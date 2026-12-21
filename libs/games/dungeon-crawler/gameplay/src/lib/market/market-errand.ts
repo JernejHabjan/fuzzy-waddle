@@ -14,6 +14,20 @@ import { point, type MarketRoomId, type MarketSpot } from "./market-world-types"
 type Errand = { label: string; room: MarketRoomId; at: MarketPoint };
 const errand = (label: string, room: MarketRoomId, x: number, y: number): Errand => ({ label, room, at: point(x, y) });
 
+export function marketVaultAvailable(save: MarketSave): boolean {
+  return flag(save, "festival-first-delivery") && !flag(save, "vault-commission");
+}
+
+export function marketVaultErrand(save: MarketSave, room: MarketRoomId): Errand | undefined {
+  if (marketVaultAvailable(save)) {
+    return errand("Find Wick in the underground square", "under-market", 6.4, 7.5);
+  }
+  if (!flag(save, "vault-commission") || flag(save, "vault-reward")) return undefined;
+  if (flag(save, "vault-heart")) return errand("Return the heart to Wick", "under-market", 6.4, 7.5);
+  if (room === "lamp-vault") return marketErrand(save, room);
+  return errand("Take the northwest stairs", "lamp-vault", 6.5, 12.5);
+}
+
 export function marketErrand(save: MarketSave, room: MarketRoomId): Errand {
   if (room === "lamp-vault") {
     if (!flag(save, "vault-cleared")) return errand("Drive off the vault monsters", room, 12.5, 10.5);

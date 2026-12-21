@@ -1,9 +1,11 @@
 import { type Scene } from "phaser";
+import { AnimationsFaune, AssetsDungeon } from "../assets";
 import { marketArtAnimations } from "./market-art-animations";
 import { vaultTilesPath, vaultTilesTexture } from "./market-vault-layout";
 import { marketTileSize } from "./market-world-types";
 
 const artDirectory = "assets/dungeon-crawler/market";
+const legacyDirectory = "assets/dungeon-crawler";
 export const marketTexture = "market-art";
 
 /** Native-scale atlas frames, with terrain at 16 px and props aligned to their bottom edge. */
@@ -75,11 +77,27 @@ export const marketArt = {
   door: "door-0",
   trap: "trap-0",
   chest: "chest-0",
+  scout: AnimationsFaune.default,
+  vaultChest: "chest_empty_open_anim_f0.png",
+  vaultChestOpen: "chest_empty_open_anim_f2.png",
   fireWall: "fireWall-3",
   fireCircle: "fireCircle-0"
 } as const;
 
 export type MarketArtKey = keyof typeof marketArt;
+
+const legacyPropTextures: Partial<Record<MarketArtKey, AssetsDungeon>> = {
+  scout: AssetsDungeon.faune,
+  vaultChest: AssetsDungeon.treasure,
+  vaultChestOpen: AssetsDungeon.treasure
+};
+
+export function marketPropTexture(art: MarketArtKey): string {
+  return legacyPropTextures[art] ?? marketTexture;
+}
+
+export const marketLizardIdle = "market-lizard-idle";
+export const marketLizardRun = "market-lizard-run";
 
 /** Horizontal origin is centered. Feet and shadows sit above padding reserved for attack poses. */
 export const marketActorOriginY = {
@@ -129,6 +147,17 @@ export const marketEffectAnimation = {
 
 export function preloadMarketArt(scene: Scene): void {
   scene.load.atlas(marketTexture, `${artDirectory}/market.png`, `${artDirectory}/market.json`);
+  scene.load.multiatlas(AssetsDungeon.faune, `${legacyDirectory}/character/fauna.json`, `${legacyDirectory}/character`);
+  scene.load.atlas(
+    AssetsDungeon.lizard,
+    `${legacyDirectory}/enemies/lizard.png`,
+    `${legacyDirectory}/enemies/lizard.json`
+  );
+  scene.load.atlas(
+    AssetsDungeon.treasure,
+    `${legacyDirectory}/items/treasure.png`,
+    `${legacyDirectory}/items/treasure.json`
+  );
   scene.load.spritesheet(vaultTilesTexture, vaultTilesPath, {
     frameWidth: marketTileSize,
     frameHeight: marketTileSize
@@ -137,6 +166,21 @@ export function preloadMarketArt(scene: Scene): void {
 
 /** The animation manager belongs to the game and survives scene restarts. */
 export function createMarketAnimations(scene: Scene): void {
+  for (const [key, action] of [
+    [marketLizardIdle, "idle"],
+    [marketLizardRun, "run"]
+  ] as const) {
+    if (scene.anims.exists(key)) continue;
+    scene.anims.create({
+      key,
+      frameRate: 12,
+      repeat: -1,
+      frames: [0, 1, 2, 3].map((index) => ({
+        key: AssetsDungeon.lizard,
+        frame: `lizard_m_${action}_anim_f${index}.png`
+      }))
+    });
+  }
   for (const [stem, [frameRate, loop, sequence]] of Object.entries(marketArtAnimations)) {
     const key = `market-${stem}`;
     if (scene.anims.exists(key)) continue;

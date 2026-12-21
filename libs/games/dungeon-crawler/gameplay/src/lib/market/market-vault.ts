@@ -14,9 +14,16 @@ const vaultEncounter: MarketEncounter = {
   bounds: zone(3, 3, 22, 11),
   cover: vaultWalls,
   enemies: [
-    { id: "vault-sentinel", kind: "sentinel", ...point(12.5, 10.5) },
+    { id: "vault-lizard", kind: "sentinel", appearance: "lizard", ...point(12.5, 10.5) },
     { id: "vault-bat", kind: "bat", ...point(16, 5.5) },
-    { id: "vault-spore", kind: "spore", ...point(20, 7.5) }
+    { id: "vault-spore", kind: "spore", ...point(20, 7.5) },
+    {
+      id: "vault-lizard-east",
+      kind: "sentinel",
+      appearance: "lizard",
+      requiresDifficulty: "hard",
+      ...point(18.5, 10.5)
+    }
   ]
 };
 
@@ -33,7 +40,8 @@ export const lampVault: MarketRoom = {
     ...vaultLamps.map(({ at: [x, y], lit }) => ({
       ...prop("torch", x, y),
       visible: (save: MarketSave) => flag(save, lit)
-    }))
+    })),
+    { ...prop("vaultChestOpen", 15.5, 4.5), visible: (save) => flag(save, "vault-heart") }
   ],
   spots: [
     door("vault-square", "Underground square", 4.5, 12.5, "under-market", "vault"),
@@ -42,7 +50,7 @@ export const lampVault: MarketRoom = {
       visible: (save: MarketSave) => !flag(save, lit)
     })),
     {
-      ...spot("vault-heart", "Open the lamp chest", 15.5, 4.5, "chest", "Lamp chest"),
+      ...spot("vault-heart", "Open the lamp chest", 15.5, 4.5, "vaultChest", "Lamp chest"),
       visible: (save: MarketSave) => !flag(save, "vault-heart")
     }
   ],

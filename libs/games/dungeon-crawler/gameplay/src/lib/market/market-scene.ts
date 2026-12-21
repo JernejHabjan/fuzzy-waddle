@@ -73,6 +73,11 @@ export default class MarketScene extends Phaser.Scene {
     this.ui = new MarketUi(parent, {
       use: () => this.interact(),
       map: () => this.openMap(),
+      trackVault: () => {
+        if (this.ui.modeActive) return;
+        this.navigation.trackVault();
+        this.openMap();
+      },
       pause: () => this.togglePause(),
       resume: () => this.resume(),
       resumeTitle: () => this.resumeFromTitle(),

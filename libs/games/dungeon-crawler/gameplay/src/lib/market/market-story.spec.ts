@@ -1,3 +1,4 @@
+import { MarketCombat } from "./market-combat";
 import { addMarketFlag, decodeMarketSave, newMarketSave } from "./market-save";
 import { marketStory, recordClear } from "./market-story";
 import type { MarketDialogue, MarketStoryContext } from "./market-story-types";
@@ -39,7 +40,13 @@ describe("Market story", () => {
     expect(entrance?.locked?.(game.ctx.save)).toContain("Wick");
     game.choose("Help relight the vault");
     expect(entrance?.locked?.(game.ctx.save)).toBeUndefined();
-    expect(vault.encounter?.(game.ctx.save)?.enemies).toHaveLength(3);
+    const combat = new MarketCombat();
+    const encounter = vault.encounter?.(game.ctx.save) ?? null;
+    combat.enter(encounter, "normal");
+    expect(combat.enemies).toHaveLength(3);
+    expect(combat.enemies.filter(({ appearance }) => appearance === "lizard")).toHaveLength(1);
+    combat.enter(encounter, "hard");
+    expect(combat.enemies.filter(({ appearance }) => appearance === "lizard")).toHaveLength(2);
     game.use("vault-west-lamp");
     expect(game.ctx.save.flags).not.toContain("vault-west-lamp");
     recordClear(game.ctx.save, vault.id, { type: "clear", x: 0, y: 0 });
