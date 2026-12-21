@@ -36,7 +36,7 @@ export const gallery: MarketRoom = {
     door("gallery-reading", "Reading room", 10, 13.6, "reading", "gallery"),
     door("gallery-stacks", "Quiet stacks", 1.5, 7.5, "stacks", "gallery", undefined, "door"),
     door("gallery-registry", "Registry", 19, 1.5, "registry", "gallery", (save) =>
-      flag(save, "gallery-cleared") ? undefined : "The archer still guards the registry."
+      flag(save, "gallery-cleared") ? undefined : "Clear the archer and any sentinels to open the registry."
     ),
     spot("gallery-reminder", "Read Dot’s sign", 4.4, 11.1, "sign")
   ],
@@ -46,7 +46,10 @@ export const gallery: MarketRoom = {
       : {
           bounds: zone(1.35, 1.35, 21.3, 11.1),
           cover: [{ x: galleryCover.at.x - 7, y: galleryCover.at.y - 12, width: 14, height: 12 }],
-          enemies: [{ id: "gallery-archer", kind: "archer", ...point(15, 6) }]
+          enemies: [
+            { id: "gallery-archer", kind: "archer", ...point(15, 6) },
+            { id: "gallery-sentinel", kind: "sentinel", ...point(9, 6), requiresDifficulty: "normal" }
+          ]
         }
 };
 
@@ -113,6 +116,10 @@ export const registry: MarketRoom = {
       ? null
       : {
           bounds: zone(1.35, 1.35, 21.3, 12.4),
-          enemies: [{ id: "registry-bat", kind: "bat", ...point(13, 9) }]
+          enemies: [
+            { id: "registry-bat", kind: "bat", ...point(13, 9) },
+            { id: "registry-spore", kind: "spore", ...point(9, 6), requiresDifficulty: "normal" },
+            { id: "registry-sentinel", kind: "sentinel", ...point(17, 7), requiresDifficulty: "hard" }
+          ]
         }
 };

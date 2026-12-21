@@ -1,6 +1,7 @@
 import type { MarketPoint } from "./market-combat";
 import { flag } from "./market-room-design";
 import type { MarketSave } from "./market-save";
+import { vaultLamps } from "./market-vault";
 import {
   marketLandmarkLock,
   marketLandmarks,
@@ -13,7 +14,32 @@ import { point, type MarketRoomId, type MarketSpot } from "./market-world-types"
 type Errand = { label: string; room: MarketRoomId; at: MarketPoint };
 const errand = (label: string, room: MarketRoomId, x: number, y: number): Errand => ({ label, room, at: point(x, y) });
 
+export function marketVaultAvailable(save: MarketSave): boolean {
+  return flag(save, "festival-first-delivery") && !flag(save, "vault-commission");
+}
+
+export function marketVaultErrand(save: MarketSave, room: MarketRoomId): Errand | undefined {
+  if (marketVaultAvailable(save)) {
+    return errand("Find Wick in the underground square", "under-market", 6.4, 7.5);
+  }
+  if (!flag(save, "vault-commission") || flag(save, "vault-reward")) return undefined;
+  if (flag(save, "vault-heart")) return errand("Return the heart to Wick", "under-market", 6.4, 7.5);
+  if (room === "lamp-vault") return marketErrand(save, room);
+  return errand("Take the northwest stairs", "lamp-vault", 6.5, 12.5);
+}
+
 export function marketErrand(save: MarketSave, room: MarketRoomId): Errand {
+  if (room === "lamp-vault") {
+    if (!flag(save, "vault-cleared")) return errand("Drive off the vault monsters", room, 12.5, 10.5);
+    const cold = vaultLamps.find(({ lit }) => !flag(save, lit));
+    if (cold) return errand(`Relight the ${cold.side.toLowerCase()} lamp`, room, cold.at[0], cold.at[1]);
+    if (!flag(save, "vault-heart")) return errand("Recover the lamp heart", room, 15.5, 4.5);
+    if (!flag(save, "vault-reward")) return errand("Return the heart to Wick", "under-market", 6.4, 7.5);
+    return errand("Return to the underground square", room, 4.5, 12.5);
+  }
+  if (room === "under-market" && flag(save, "vault-heart") && !flag(save, "vault-reward")) {
+    return errand("Return the heart to Wick", room, 6.4, 7.5);
+  }
   switch (save.chapter) {
     case "breakfast":
       return errand("Meet Bea at the market", "village", 33, 37.1);
