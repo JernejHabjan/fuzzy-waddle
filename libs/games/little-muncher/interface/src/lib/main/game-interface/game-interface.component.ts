@@ -52,6 +52,7 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
         await this.gameInstanceClientService.stopLevel("local");
       }
       this.preventNavigateBack.allowNavigateBack();
+      this.changeDetectorRef.markForCheck();
     }
   };
   private scoreSubscription?: Subscription;

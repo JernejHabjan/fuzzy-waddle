@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectorRef, Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { type LittleMuncherGameCreate } from "@fuzzy-waddle/little-muncher-protocol";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
@@ -33,6 +33,7 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly authService = inject(AuthService);
   private readonly spectateService = inject(SpectateService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   @HostListener("window:beforeunload")
   async onBeforeUnload() {
@@ -42,10 +43,12 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
 
   async startLevel(gameCreate: LittleMuncherGameCreate): Promise<void> {
     this.loading = true;
+    this.changeDetectorRef.markForCheck();
     try {
       await this.gameInstanceClientService.startLevel(gameCreate);
     } finally {
       this.loading = false;
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -67,6 +70,7 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
   async ngOnInit(): Promise<void> {
     this.userInstanceService.setVisitedGame("little-muncher");
     await this.gameInstanceClientService.startGame();
+    this.changeDetectorRef.markForCheck();
     await this.spectateService.listenToRoomEvents();
     this.spectatorDisconnectedSubscription = this.spectateService.spectatorDisconnected.subscribe(() => {
       this.toastData = {
@@ -74,6 +78,7 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
         title: "Game Disconnected",
         text: "You have been disconnected from the game"
       };
+      this.changeDetectorRef.markForCheck();
     });
   }
 
