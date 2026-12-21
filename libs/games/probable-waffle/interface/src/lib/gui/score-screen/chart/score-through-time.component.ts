@@ -31,21 +31,6 @@ export function formatSnapshotTimestamp(elapsedMs: number): string {
   return `${minutes}:${paddedSeconds}`;
 }
 
-function withAlpha(color: string, alpha: number): string {
-  const hex = color.trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
-    const r = Number.parseInt(hex.slice(1, 3), 16);
-    const g = Number.parseInt(hex.slice(3, 5), 16);
-    const b = Number.parseInt(hex.slice(5, 7), 16);
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-  const rgbMatch = hex.match(/^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i);
-  if (rgbMatch) {
-    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
-  }
-  return color;
-}
-
 @Component({
   selector: "probable-waffle-score-through-time",
   imports: [BaseChartDirective],
@@ -198,12 +183,12 @@ export class ScoreThroughTimeComponent implements OnInit {
     return {
       label,
       data,
-      fill: "origin" as const,
+      fill: false,
       borderColor: color,
-      backgroundColor: withAlpha(color, 0.12),
+      backgroundColor: color,
       borderWidth: 2.5,
-      pointRadius: data.length > 30 ? 0 : 2.5,
-      pointHoverRadius: 5,
+      pointRadius: data.length > 30 ? 0 : 3,
+      pointHoverRadius: 6,
       tension: 0.25
     };
   }
