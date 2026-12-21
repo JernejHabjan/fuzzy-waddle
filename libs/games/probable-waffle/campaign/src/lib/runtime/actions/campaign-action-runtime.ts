@@ -753,6 +753,23 @@ function registerStateExecutors(registry: CampaignActionExecutorRegistry): void 
     })
   );
   registry.register(
+    stateExecutor("mutate-campaign-map", (context, definition) => {
+      if (definition.kind !== "mutate-campaign-map") return;
+      const pending = (context.state.pendingMapMutations ??= []);
+      if (pending.some((entry) => entry.mutationId === definition.mutationId)) return;
+      pending.push({
+        mutationId: definition.mutationId,
+        operation: definition.operation,
+        ...(definition.fromMissionId ? { fromMissionId: definition.fromMissionId } : {}),
+        ...(definition.toMissionId ? { toMissionId: definition.toMissionId } : {}),
+        ...(definition.replacementMissionId ? { replacementMissionId: definition.replacementMissionId } : {}),
+        ...(definition.flagId ? { flagId: definition.flagId } : {}),
+        ...(definition.value !== undefined ? { value: definition.value } : {})
+      });
+      pending.sort((left, right) => left.mutationId.localeCompare(right.mutationId));
+    })
+  );
+  registry.register(
     stateExecutor("request-outcome", (context, definition) => {
       if (definition.kind === "request-outcome") context.state.status = definition.outcome;
     })

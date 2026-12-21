@@ -2,6 +2,7 @@ import type {
   CampaignArtworkDefinition,
   CampaignChapterId,
   CampaignId,
+  CampaignMapGraphDefinition,
   CampaignMissionId,
   CampaignMissionLayout
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -85,4 +86,6 @@ export interface CampaignDefinition {
    * boundary; preserve ordering or uniqueness whenever the owning workflow relies on it.
    */
   readonly chapters: readonly CampaignContentChapterDefinition[];
+  /** Optional authored map-graph edges overriding default prerequisite-derived routing. */
+  readonly mapGraph?: CampaignMapGraphDefinition;
 }

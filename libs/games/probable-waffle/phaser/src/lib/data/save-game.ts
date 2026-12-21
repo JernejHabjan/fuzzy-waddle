@@ -49,12 +49,16 @@ export class SaveGame {
     if (this.disposed || this.saveInProgress || this.scene.isSpectator) return;
     if (kind === "autosave" && !request.checkpointId && !this.canAutosave()) return;
     const tickService = getSceneService(this.scene, SimulationTickService);
+    const metadata = this.scene.baseGameData.gameInstance.gameInstanceMetadata.data;
+    const isNetworkCoop = Boolean(metadata.campaignContext && (metadata.campaignContext.humanParticipantCount ?? 1) > 1);
     const eligibility = evaluateCampaignSaveEligibility({
       sceneActive: this.scene.sys.isActive(),
-      sessionState: this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState,
+      sessionState: metadata.sessionState,
       runtime: this.scene.baseGameData.gameInstance.gameState?.data.campaignMission,
       pauseReasons: tickService?.getPauseReasons() ?? [],
-      request: { kind, checkpointId: request.checkpointId }
+      request: { kind, checkpointId: request.checkpointId },
+      isNetworkCoop,
+      isHost: this.scene.isHost
     });
     if (!eligibility.eligible) {
       if (kind !== "autosave") {

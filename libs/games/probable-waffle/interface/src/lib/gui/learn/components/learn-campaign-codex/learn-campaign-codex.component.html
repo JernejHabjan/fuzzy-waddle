@@ -1,0 +1,324 @@
+<section class="campaign-codex" aria-label="Campaign Codex and Mastery">
+  <nav class="codex-subnav" aria-label="Campaign codex sections">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        class="codex-tab-btn"
+        [class.active]="activeTab() === tab.id"
+        (click)="onTabClick(tab.id)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </nav>
+
+  @switch (activeTab()) {
+    @case ("bestiary") {
+      <div class="codex-toolbar">
+        <div class="filter-group" role="group" aria-label="Threat category">
+          <button
+            type="button"
+            class="chip"
+            [class.active]="bestiaryKindFilter() === 'all'"
+            (click)="bestiaryKindFilter.set('all')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="bestiaryKindFilter() === 'monster'"
+            (click)="bestiaryKindFilter.set('monster')"
+          >
+            Monsters
+          </button>
+          <button
+            type="button"
+            class="chip"
+            [class.active]="bestiaryKindFilter() === 'boss'"
+            (click)="bestiaryKindFilter.set('boss')"
+          >
+            Bosses
+          </button>
+        </div>
+
+        <select class="codex-select" aria-label="Filter by chapter" [value]="chapterFilter()" (change)="onChapterChange($event)">
+          <option value="all">All Chapters</option>
+          @for (chapter of snapshot().chapters; track chapter.id) {
+            <option [value]="chapter.id">{{ chapter.title }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="bestiary-workspace">
+        <div class="bestiary-grid">
+          @for (entry of filteredBestiary(); track entry.id) {
+            <button
+              type="button"
+              class="bestiary-card"
+              [class.selected]="selectedBestiaryEntry()?.id === entry.id"
+              (click)="onSelectEntry(entry.id)"
+            >
+              <div class="bestiary-card-head">
+                @if (entry.sprite; as sprite) {
+                  <fuzzy-waddle-atlas-sprite
+                    [atlasKey]="sprite.atlasKey"
+                    [spriteName]="sprite.frame"
+                    [width]="36"
+                    [height]="36"
+                    [preserveAspect]="true"
+                    [fallbackLabel]="entry.name"
+                  />
+                }
+                <div class="bestiary-meta">
+                  <strong>{{ entry.name }}</strong>
+                  <span class="badge" [class.boss]="entry.kind === 'boss'">{{ entry.kind }}</span>
+                </div>
+              </div>
+              <p class="bestiary-chapter">{{ entry.chapterTitle }}</p>
+            </button>
+          } @empty {
+            <p class="empty-state">No monsters discovered yet. Complete campaign missions to record field notes.</p>
+          }
+        </div>
+
+        @if (selectedBestiaryEntry(); as entry) {
+          <article class="bestiary-detail">
+            <header class="detail-head">
+              <h3>{{ entry.name }}</h3>
+              <span class="badge" [class.boss]="entry.kind === 'boss'">{{ entry.kind }}</span>
+            </header>
+            <p class="detail-chapter">{{ entry.chapterTitle }}</p>
+            <p class="detail-summary">{{ entry.summary }}</p>
+            <dl class="stat-grid">
+              <div>
+                <dt>Health</dt>
+                <dd>{{ entry.maxHealth ?? "—" }}</dd>
+              </div>
+              <div>
+                <dt>Armor</dt>
+                <dd>{{ entry.maxArmour ?? "—" }}</dd>
+              </div>
+              <div>
+                <dt>Speed</dt>
+                <dd>{{ entry.moveSpeedLabel }}</dd>
+              </div>
+              <div>
+                <dt>Damage</dt>
+                <dd>{{ entry.primaryDamage ?? "—" }}</dd>
+              </div>
+            </dl>
+          </article>
+        }
+      </div>
+    }
+
+    @case ("lore") {
+      <div class="codex-toolbar">
+        <select class="codex-select" aria-label="Filter lore by chapter" [value]="chapterFilter()" (change)="onChapterChange($event)">
+          <option value="all">All Chapters</option>
+          @for (chapter of snapshot().chapters; track chapter.id) {
+            <option [value]="chapter.id">{{ chapter.title }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="lore-list">
+        @for (entry of filteredLore(); track entry.id) {
+          <article class="lore-card">
+            <header class="lore-head">
+              <h3>{{ entry.title }}</h3>
+              <span class="badge">{{ entry.sourceLabel }}</span>
+            </header>
+            <p class="lore-chapter">{{ entry.chapterTitle }}</p>
+            <p class="lore-body">{{ entry.body }}</p>
+          </article>
+        } @empty {
+          <p class="empty-state">No lore unlocked yet. Complete campaign missions and optional objectives to uncover chronicle entries.</p>
+        }
+      </div>
+    }
+
+    @case ("progression") {
+      <div class="kpi-strip">
+        @for (balance of snapshot().walletBalances; track balance.currencyId) {
+          <div class="kpi-card">
+            <span class="kpi-label">{{ balance.label }}</span>
+            <strong class="kpi-value">{{ balance.amount }}</strong>
+          </div>
+        }
+        <div class="kpi-card">
+          <span class="kpi-label">Campaign Unlocks</span>
+          <strong class="kpi-value">{{ snapshot().unlockIds.length }}</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Claimed Rewards</span>
+          <strong class="kpi-value">{{ snapshot().rewardHistory.length }}</strong>
+        </div>
+      </div>
+
+      <div class="codex-toolbar">
+        <div class="filter-group">
+          <button type="button" class="chip" [class.active]="bonusScopeFilter() === 'all'" (click)="bonusScopeFilter.set('all')">
+            All Scopes
+          </button>
+          <button type="button" class="chip" [class.active]="bonusScopeFilter() === 'global'" (click)="bonusScopeFilter.set('global')">
+            Global
+          </button>
+          <button type="button" class="chip" [class.active]="bonusScopeFilter() === 'hero'" (click)="bonusScopeFilter.set('hero')">
+            Hero
+          </button>
+          <button type="button" class="chip" [class.active]="bonusScopeFilter() === 'faction'" (click)="bonusScopeFilter.set('faction')">
+            Faction
+          </button>
+        </div>
+      </div>
+
+      <section class="progression-section">
+        <h3>Tomes &amp; Permanent Bonuses</h3>
+        @if (filteredBonuses().length > 0) {
+          <div class="bonus-grid">
+            @for (bonus of filteredBonuses(); track bonus.id) {
+              <article class="bonus-card">
+                <header>
+                  <strong>{{ bonus.name }}</strong>
+                  <span class="badge">{{ bonus.scope }}</span>
+                  <span class="badge">{{ bonus.status }}</span>
+                </header>
+                @if (bonus.modifiers.length > 0) {
+                  <ul class="modifier-list">
+                    @for (mod of bonus.modifiers; track mod) {
+                      <li>{{ mod }}</li>
+                    }
+                  </ul>
+                }
+                @if (bonus.sourceMissionTitle) {
+                  <p class="bonus-source">Source: {{ bonus.sourceMissionTitle }}</p>
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-state">No stat tomes or permanent bonuses discovered yet. Complete campaign missions to earn bonuses.</p>
+        }
+      </section>
+
+      <section class="progression-section">
+        <h3>Reward Claim History</h3>
+        @if (snapshot().rewardHistory.length > 0) {
+          <ul class="history-list">
+            @for (claim of snapshot().rewardHistory; track claim.claimId) {
+              <li>
+                <strong>{{ claim.rewardLabel }}</strong>
+                <span class="badge">{{ claim.rewardKind }}</span>
+                <span class="history-mission">{{ claim.missionTitle }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty-state">No one-time campaign rewards claimed yet.</p>
+        }
+      </section>
+    }
+
+    @case ("mastery") {
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <span class="kpi-label">Missions Cleared</span>
+          <strong class="kpi-value">{{ masterySummary().completedTotal }}</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Hard Clears</span>
+          <strong class="kpi-value">{{ masterySummary().hardClears }}</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Optional Objectives</span>
+          <strong class="kpi-value">{{ masterySummary().challengesCompleted }} / {{ masterySummary().challengesTotal }}</strong>
+        </div>
+      </div>
+
+      <div class="codex-toolbar">
+        <select class="codex-select" aria-label="Filter mastery by chapter" [value]="chapterFilter()" (change)="onChapterChange($event)">
+          <option value="all">All Chapters</option>
+          @for (chapter of snapshot().chapters; track chapter.id) {
+            <option [value]="chapter.id">{{ chapter.title }}</option>
+          }
+        </select>
+
+        <select
+          class="codex-select"
+          aria-label="Filter mastery by difficulty"
+          [value]="masteryDifficultyFilter()"
+          (change)="onMasteryDifficultyChange($event)"
+        >
+          <option value="all">All Difficulties</option>
+          <option value="hard">Hard</option>
+          <option value="normal">Normal</option>
+          <option value="story">Story</option>
+        </select>
+
+        <select class="codex-select" aria-label="Sort mastery records" [value]="masterySort()" (change)="onMasterySortChange($event)">
+          <option value="campaign-order">Sort: Campaign Order</option>
+          <option value="fastest-time">Sort: Fastest Clear</option>
+          <option value="fewest-casualties">Sort: Fewest Casualties</option>
+          <option value="highest-difficulty">Sort: Highest Difficulty</option>
+          <option value="challenge-completion">Sort: Challenges Completed</option>
+        </select>
+      </div>
+
+      <p class="informational-note">
+        Best time and casualty records are informational mastery metrics and do not lock progression.
+      </p>
+
+      <div class="mastery-list">
+        @for (entry of filteredMastery(); track entry.missionId) {
+          <article class="mastery-card completed">
+            <header class="mastery-head">
+              <div>
+                <h3>{{ entry.order }}. {{ entry.title }}</h3>
+                <p class="mastery-meta">{{ entry.chapterTitle }} • {{ entry.faction }}</p>
+              </div>
+              <div class="mastery-badges">
+                <span class="badge">{{ entry.bestDifficulty ?? "Completed" }}</span>
+                <a class="mission-link" [routerLink]="['/aota/campaign', entry.chapterId]">Open Chapter</a>
+              </div>
+            </header>
+
+            <dl class="stat-grid">
+              <div>
+                <dt>Best Time</dt>
+                <dd>{{ formatDuration(entry.bestDurationSeconds) }}</dd>
+              </div>
+              <div>
+                <dt>Best Casualties</dt>
+                <dd>{{ entry.bestCasualties ?? "—" }}</dd>
+              </div>
+              <div>
+                <dt>Clears</dt>
+                <dd>{{ entry.completionCount }}</dd>
+              </div>
+              <div>
+                <dt>Challenges</dt>
+                <dd>{{ entry.completedChallengeCount }} / {{ entry.totalChallengeCount }}</dd>
+              </div>
+            </dl>
+
+            @if (entry.challenges.length > 0) {
+              <ul class="challenge-list">
+                @for (challenge of entry.challenges; track challenge.id) {
+                  <li [class.done]="challenge.completed">
+                    <span>{{ challenge.completed ? "✓" : "○" }}</span>
+                    <span>{{ challenge.title }}</span>
+                    <span class="badge">{{ challenge.kind }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        } @empty {
+          <p class="empty-state">No missions mastered yet. Complete campaign missions to record your best times, casualties, and challenges.</p>
+        }
+      </div>
+    }
+  }
+</section>

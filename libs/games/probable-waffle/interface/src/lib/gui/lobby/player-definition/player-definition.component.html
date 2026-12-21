@@ -1,9 +1,9 @@
 @if (map) {
   <div class="card-container player-definition-container">
-    <div class="general-title">Players</div>
+    <div class="general-title">{{ isCampaignCoop ? "Co-op Party" : "Players" }}</div>
 
     <div class="player-grid">
-      @for (player of players; track player) {
+      @for (player of visiblePlayers; track player) {
         <div class="player-card" [style.border-color]="getColorForPlayer(player)">
           <div class="player-header">
             <div class="player-color" [style.background-color]="getColorForPlayer(player)"></div>
@@ -23,7 +23,7 @@
               </div>
             }
             <div class="player-actions">
-              @if (!getPlayerIsCreator(player) && !getPlayerIsCurrentPlayer(player) && isHost) {
+              @if (!isCampaignCoop && !getPlayerIsCreator(player) && !getPlayerIsCurrentPlayer(player) && isHost) {
                 <button
                   (click)="removePlayer(player.playerNumber!)"
                   aria-label="Remove player"
@@ -38,7 +38,7 @@
             <div class="detail-row">
               <div class="detail-label">Type:</div>
               <div class="detail-value">
-                {{ PlayerTypeDefinitions.playerTypeLookup[definition(player).playerType] }}
+                {{ getPlayerTypeLabel(player) }}
                 @if (definition(player).playerType === PlayerType.NetworkOpen) {
                   <fa-icon [icon]="faSpinner" animation="spin" />
                 }
@@ -71,23 +71,27 @@
 
             <div class="detail-row">
               <label class="detail-label" for="faction-{{ player.playerNumber }}">Faction:</label>
-              <select
-                (ngModelChange)="changeFaction(player)"
-                [(ngModel)]="definition(player).factionType"
-                class="form-select detail-value"
-                id="faction-{{ player.playerNumber }}"
-                [disabled]="!isHost && !getPlayerIsCurrentPlayer(player)"
-              >
-                <option [ngValue]="undefined">Random</option>
-                @for (factionTypeType of FactionDefinitions.factions; track factionTypeType) {
-                  <option [ngValue]="factionTypeType.value.factionType">
-                    {{ factionTypeType.value.name }}
-                  </option>
-                }
-              </select>
+              @if (isCampaignCoop) {
+                <div class="detail-value">{{ getFactionName(player) }}</div>
+              } @else {
+                <select
+                  (ngModelChange)="changeFaction(player)"
+                  [(ngModel)]="definition(player).factionType"
+                  class="form-select detail-value"
+                  id="faction-{{ player.playerNumber }}"
+                  [disabled]="!isHost && !getPlayerIsCurrentPlayer(player)"
+                >
+                  <option [ngValue]="undefined">Random</option>
+                  @for (factionTypeType of FactionDefinitions.factions; track factionTypeType) {
+                    <option [ngValue]="factionTypeType.value.factionType">
+                      {{ factionTypeType.value.name }}
+                    </option>
+                  }
+                </select>
+              }
             </div>
 
-            @if (teams.length) {
+            @if (teams.length && !isCampaignCoop) {
               <div class="detail-row">
                 <label class="detail-label" for="team-{{ player.playerNumber }}">Team:</label>
                 <select
@@ -129,7 +133,7 @@
       }
     </div>
 
-    @if (!allFilled && isHost) {
+    @if (!allFilled && isHost && !isCampaignCoop) {
       <div class="add-player-card">
         <div class="add-player-title">Add a player</div>
         <div class="add-player-options">

@@ -1,4 +1,6 @@
 import type {
+  CampaignMapMutationOperation,
+  CampaignMissionId,
   DamageType,
   ObjectNames,
   ResearchType,
@@ -240,6 +242,29 @@ export type MissionActionDefinition =
       readonly kind: "toggle-world-object";
       readonly actorId: ScenarioActorId;
       readonly value: boolean;
+    })
+  | (MissionActionDefinitionBase & {
+      readonly kind: "mutate-terrain";
+      readonly mutationId: string;
+      readonly regionId?: ScenarioRegionId;
+      readonly tiles?: readonly { readonly x: number; readonly y: number }[];
+      readonly tilesetName?: string;
+      readonly localTileId?: number;
+      readonly tileIndex?: number;
+      readonly terrainType?: string;
+      readonly navigationRestriction?: boolean;
+      readonly tint?: number;
+      readonly displaceUnits?: boolean;
+    })
+  | (MissionActionDefinitionBase & {
+      readonly kind: "mutate-campaign-map";
+      readonly mutationId: string;
+      readonly operation: CampaignMapMutationOperation;
+      readonly fromMissionId?: CampaignMissionId;
+      readonly toMissionId?: CampaignMissionId;
+      readonly replacementMissionId?: CampaignMissionId;
+      readonly flagId?: string;
+      readonly value?: string | number | boolean;
     })
   | (MissionActionDefinitionBase & {
       readonly kind: "add-resource" | "remove-resource";
