@@ -251,10 +251,11 @@
                 <button
                   type="button"
                   class="btn btn-outline-primary ms-2"
-                  [disabled]="launchInProgress()"
+                  [disabled]="launchInProgress() || !coopOnlineAvailable"
+                  [title]="coopUnavailableReason"
                   (click)="hostCoopMission()"
                 >
-                  Host Co-op
+                  {{ coopOnlineAvailable ? "Host Co-op" : "Host Co-op (Online Required)" }}
                 </button>
               }
             }
@@ -301,10 +302,11 @@
                 <button
                   type="button"
                   class="btn btn-outline-primary ms-2"
-                  [disabled]="launchInProgress()"
+                  [disabled]="launchInProgress() || !coopOnlineAvailable"
+                  [title]="coopUnavailableReason"
                   (click)="hostCoopMission()"
                 >
-                  Host Co-op
+                  {{ coopOnlineAvailable ? "Host Co-op" : "Host Co-op (Online Required)" }}
                 </button>
               }
             }

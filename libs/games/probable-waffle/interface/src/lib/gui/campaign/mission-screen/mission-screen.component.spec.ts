@@ -7,6 +7,8 @@ import { CampaignProfileService } from "../campaign-profile.service";
 import { CampaignProfileServiceStub } from "../campaign-profile.service.stub";
 import { GameSaveService } from "../../../services/game-save/game-save.service";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
+import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { of } from "rxjs";
 
 describe("MissionScreenComponent", () => {
@@ -32,7 +34,9 @@ describe("MissionScreenComponent", () => {
         { provide: CampaignLaunchService, useValue: new CampaignLaunchServiceStub() },
         { provide: CampaignProfileService, useValue: new CampaignProfileServiceStub() },
         { provide: GameSaveService, useValue: gameSaveService },
-        { provide: GameInstanceClientService, useValue: { loadSavedGameData: async () => undefined } }
+        { provide: GameInstanceClientService, useValue: { loadSavedGameData: async () => undefined } },
+        { provide: AuthService, useValue: { isAuthenticated: false } },
+        { provide: ServerHealthService, useValue: { serverAvailable: false } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(MissionScreenComponent);

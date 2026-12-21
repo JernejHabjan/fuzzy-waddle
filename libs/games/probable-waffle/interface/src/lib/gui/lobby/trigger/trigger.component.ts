@@ -64,6 +64,26 @@ export class TriggerComponent {
     );
   }
 
+  protected get isCampaignCoop(): boolean {
+    return Boolean(
+      this.isSelfHosted &&
+        this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.campaignContext
+    );
+  }
+
+  protected get hasRequiredCoopHumans(): boolean {
+    if (!this.isCampaignCoop) return true;
+    const required =
+      this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.campaignContext?.humanParticipantCount ??
+      2;
+    const joinedHumans = (this.gameInstanceClientService.gameInstance?.players ?? []).filter(
+      (player) =>
+        player.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human &&
+        player.playerController.data.playerDefinition?.player.joined
+    );
+    return joinedHumans.length >= required;
+  }
+
   protected get allPlayersReady(): boolean {
     const players = this.gameInstanceClientService.gameInstance?.players || [];
     // Consider AI players always ready
@@ -138,6 +158,14 @@ export class TriggerComponent {
 
       if (!this.mapSelected) {
         this.toastService.showWarning("Map Required", "Please select a map before starting the game.");
+        return;
+      }
+
+      if (this.isCampaignCoop && !this.hasRequiredCoopHumans) {
+        this.toastService.showWarning(
+          "Co-op Ally Required",
+          "Wait for your co-op ally to join the lobby before starting the mission."
+        );
         return;
       }
 

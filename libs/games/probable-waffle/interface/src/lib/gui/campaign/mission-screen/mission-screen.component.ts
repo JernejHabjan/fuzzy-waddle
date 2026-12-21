@@ -7,6 +7,8 @@ import { CampaignLaunchService } from "../campaign-launch.service";
 import { CampaignProfileService } from "../campaign-profile.service";
 import { GameSaveService } from "../../../services/game-save/game-save.service";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
+import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import {
   CampaignFaction,
@@ -40,6 +42,8 @@ export class MissionScreenComponent implements OnInit {
   private readonly campaignProfileService = inject(CampaignProfileService);
   private readonly gameSaveService = inject(GameSaveService);
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
+  private readonly authService = inject(AuthService, { optional: true });
+  private readonly serverHealthService = inject(ServerHealthService, { optional: true });
   protected readonly continueSaveAvailable = signal(false);
   protected readonly launchInProgress = signal(false);
   protected readonly launchError = signal<string | undefined>(undefined);
@@ -85,6 +89,14 @@ export class MissionScreenComponent implements OnInit {
     const mission = this.selectedMission();
     return mission ? Boolean(AOTA_CAMPAIGN_CONTENT_REGISTRY.getMission(mission.id).coop) : false;
   });
+  protected get coopOnlineAvailable(): boolean {
+    return Boolean(this.authService?.isAuthenticated && this.serverHealthService?.serverAvailable);
+  }
+  protected get coopUnavailableReason(): string {
+    if (!this.authService?.isAuthenticated) return "Sign in to host a co-op campaign lobby.";
+    if (!this.serverHealthService?.serverAvailable) return "Online multiplayer server is currently unavailable.";
+    return "";
+  }
   protected readonly developerOverride = computed(() => {
     const mission = this.selectedMission();
     if (!mission || environment.production) return false;

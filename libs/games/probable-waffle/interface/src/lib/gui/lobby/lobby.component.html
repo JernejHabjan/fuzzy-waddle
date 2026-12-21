@@ -49,7 +49,7 @@
       <!-- Map Definition Section - Shown when a map is selected -->
       <div class="map-definition-section" [class.active]="selectedMapId">
         <div class="map-definition-header">
-          <h3>Selected Map</h3>
+          <h3>{{ isCampaignCoop ? "Mission Map" : "Selected Map" }}</h3>
           @if (!isCampaignCoop) {
             <button class="btn btn-sm btn-outline-secondary" (click)="deselectMap()">Change Map</button>
           }
