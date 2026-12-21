@@ -229,7 +229,6 @@ export const undergroundStory: Record<string, MarketStoryHandler> = {
   "registry-book": registry,
   "landing-note": (ctx) =>
     ctx.say("Well delivery address", ["Dispatch Hall via the underground square. Visitor tables on the left."]),
-  "below-skeleton": (ctx) => ctx.say("Patient customer", ["The change turned up. It was in my other rib."]),
   "dispatch-orders": (ctx) =>
     ctx.say("Dispatch manifest", ["One loaf. Three whole shops. Someone added a box around the wrong word."]),
   "festival-cache": (ctx) => {

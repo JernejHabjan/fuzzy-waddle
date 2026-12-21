@@ -1,10 +1,12 @@
 import type { MarketCombatCue } from "./market-combat";
 import type { MarketSettings } from "./market-save";
 
-const notes: Partial<Record<MarketCombatCue | "read" | "vanish", readonly number[]>> = {
+const notes: Partial<Record<MarketCombatCue | "vanish", readonly number[]>> = {
   "warn-slime": [290, 440],
   "warn-bat": [640, 450],
   "warn-archer": [760, 760, 545],
+  "warn-sentinel": [225, 225, 155],
+  "warn-spore": [345, 530, 390],
   "warn-till": [185, 344],
   "warn-bram": [103, 103],
   "warn-wick": [420, 487, 330],
@@ -20,7 +22,6 @@ const notes: Partial<Record<MarketCombatCue | "read" | "vanish", readonly number
   barrel: [112, 82],
   clear: [391, 524, 659],
   defeat: [290, 190, 130],
-  read: [440, 554],
   vanish: [798, 598, 453]
 };
 const melodies = {
@@ -34,6 +35,7 @@ export class MarketAudio {
   private context?: AudioContext;
   private musicGain?: GainNode;
   private fxGain?: GainNode;
+  private voiceGain?: GainNode;
   private beat = 0;
   private nextBeat = 0;
   private tune: keyof typeof melodies = "surface";
@@ -69,7 +71,7 @@ export class MarketAudio {
     if (index % 4 === 0) this.play(note / 2, this.context.currentTime, 0.38, 0.018, this.musicGain, "triangle");
   }
 
-  cue(name: MarketCombatCue | "read" | "vanish", settings: MarketSettings): void {
+  cue(name: MarketCombatCue | "vanish", settings: MarketSettings): void {
     if (settings.vibration && name === "hit" && typeof navigator.vibrate === "function") navigator.vibrate(38);
     if (!this.context || !this.fxGain || !settings.effects || this.context.state !== "running") return;
     const sequence = notes[name];
@@ -82,11 +84,36 @@ export class MarketAudio {
     sequence.forEach((note, index) => this.play(note, start + gap * index, gap * 1.8, volume, output, shape));
   }
 
+  dialogue(speaker: string, page: string, settings: MarketSettings): void {
+    this.stopDialogue();
+    const ctx = this.context;
+    if (!ctx || !this.fxGain || !settings.effects || ctx.state !== "running" || !page.trim()) return;
+
+    const voice = ctx.createGain();
+    voice.connect(this.fxGain);
+    this.voiceGain = voice;
+    const speakerSeed = Array.from(speaker).reduce((seed, character) => seed + character.charCodeAt(0), 0);
+    const pitch = 230 + (speakerSeed % 10) * 32;
+    const syllables = page.match(/[^\s]+/g)?.slice(0, 10) ?? [];
+    syllables.forEach((word, index) => {
+      const step = (word.charCodeAt(0) + word.length) % 7;
+      const note = pitch * 2 ** (step / 12);
+      this.play(note, ctx.currentTime + 0.06 * index, 0.043, 0.027, voice, "square");
+    });
+  }
+
+  stopDialogue(): void {
+    if (!this.voiceGain) return;
+    this.voiceGain.disconnect();
+    this.voiceGain = undefined;
+  }
+
   mute(): void {
     if (this.musicGain) this.musicGain.gain.value = 0;
   }
 
   destroy(): void {
+    this.stopDialogue();
     if (this.context) void this.context.close().catch(() => undefined);
     this.context = undefined;
   }

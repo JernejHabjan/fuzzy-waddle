@@ -7,11 +7,12 @@ const storyTitles: Partial<Record<MarketFlag, string>> = {
   recipe: "Spiced apple buns",
   "wood-cache": "Mint tea recipe",
   "festival-decor": "Festival bunting",
+  "vault-reward": "Wick’s tuned pulse",
   "bram-medal": "Bram’s picnic ribbon"
 };
 const refreshments = (ctx: MarketStoryContext, name: string) => {
   ctx.restock();
-  ctx.say(name, ["Two fresh sips for the road."]);
+  ctx.say(name, ["Your tea is topped up for the road."]);
 };
 
 function chooseCharms(ctx: MarketStoryContext): void {
