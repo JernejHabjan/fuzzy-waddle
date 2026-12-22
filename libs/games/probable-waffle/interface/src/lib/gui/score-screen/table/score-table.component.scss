@@ -184,10 +184,13 @@
 }
 
 .player-cell {
+  min-width: 170px;
+}
+
+.player-cell-content {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 170px;
 }
 
 .player-color-dot {
