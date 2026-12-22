@@ -1,0 +1,154 @@
+@if (friends.active()) {
+  <details class="friends">
+    <summary class="nav-link">
+      Friends
+      @if (inboundCount(); as count) {
+        <span class="badge rounded-pill text-bg-light">{{ count }}</span>
+      }
+    </summary>
+    <section class="friends-content" aria-label="Friends and requests">
+      @if (!friends.available()) {
+        <p class="feedback" role="status">Connecting to friends…</p>
+      }
+      <form [formGroup]="searchForm" (ngSubmit)="search()">
+        <label class="form-label" for="friends-username">Find by username</label>
+        <div class="actions">
+          <input
+            class="form-control form-control-sm"
+            id="friends-username"
+            type="search"
+            [formControl]="username"
+            maxlength="30"
+          />
+          <button class="btn btn-primary btn-sm" type="submit" [disabled]="username.invalid || searching()">
+            Search
+          </button>
+        </div>
+      </form>
+      @if (result(); as profile) {
+        <div class="search-result">
+          <strong>{{ profile.displayName }}</strong>
+          @if (resultRelationship(); as relationship) {
+            <p class="feedback">
+              {{ relationship.direction === direction.Friend ? "Already friends" : "Friend request pending" }}
+            </p>
+          } @else {
+            <div class="actions">
+              <button
+                class="btn btn-primary btn-sm"
+                type="button"
+                [disabled]="changing()"
+                (click)="change({ action: 'request', userId: profile.id })"
+              >
+                Send request
+              </button>
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                [disabled]="changing()"
+                (click)="change({ action: 'block', userId: profile.id })"
+              >
+                Block
+              </button>
+            </div>
+          }
+        </div>
+      }
+      @if (status()) {
+        <p class="feedback" role="status">{{ status() }}</p>
+      }
+      <ul class="people">
+        @for (relationship of relationships(); track relationship.id) {
+          <li>
+            <strong>{{ relationship.user.displayName }}</strong>
+            @switch (relationship.direction) {
+              @case (direction.Friend) {
+                <span
+                  class="presence"
+                  [class.online]="friends.snapshot()?.friends?.[relationship.user.id] === 'online'"
+                >
+                  {{ friends.snapshot()?.friends?.[relationship.user.id]?.replaceAll("_", " ") ?? "Unknown" }}
+                </span>
+                <details #friendActions class="friend-actions">
+                  <summary [attr.aria-label]="'More actions for ' + relationship.user.displayName">
+                    <span aria-hidden="true">⋯</span>
+                  </summary>
+                  <div class="friend-actions-list">
+                    <button
+                      type="button"
+                      [disabled]="changing()"
+                      (click)="
+                        friendActions.open = false; change({ action: 'remove', relationshipId: relationship.id })
+                      "
+                    >
+                      Remove friend
+                    </button>
+                    <button
+                      type="button"
+                      [disabled]="changing()"
+                      (click)="friendActions.open = false; change({ action: 'block', userId: relationship.user.id })"
+                    >
+                      Block
+                    </button>
+                  </div>
+                </details>
+              }
+              @case (direction.Inbound) {
+                <div class="actions">
+                  <button
+                    class="btn btn-primary btn-sm"
+                    type="button"
+                    [disabled]="changing()"
+                    (click)="change({ action: 'accept', relationshipId: relationship.id })"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    class="btn btn-outline-secondary btn-sm"
+                    type="button"
+                    [disabled]="changing()"
+                    (click)="change({ action: 'decline', relationshipId: relationship.id })"
+                  >
+                    Decline
+                  </button>
+                </div>
+              }
+              @case (direction.Outbound) {
+                <button
+                  class="btn btn-outline-secondary btn-sm"
+                  type="button"
+                  [disabled]="changing()"
+                  (click)="change({ action: 'cancel', relationshipId: relationship.id })"
+                >
+                  Cancel request
+                </button>
+              }
+            }
+          </li>
+        } @empty {
+          @if (friends.available()) {
+            <li class="empty">You have no friends or requests yet.</li>
+          }
+        }
+      </ul>
+      @if (friends.snapshot()?.blocks?.length) {
+        <h2>Blocked players</h2>
+        <ul class="people">
+          @for (blocked of friends.snapshot()?.blocks; track blocked.user.id) {
+            <li>
+              <strong>{{ blocked.user.displayName }}</strong>
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                [disabled]="changing()"
+                (click)="change({ action: 'unblock', userId: blocked.user.id })"
+              >
+                Unblock
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </details>
+}

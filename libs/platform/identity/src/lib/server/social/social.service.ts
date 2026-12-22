@@ -6,6 +6,7 @@ import {
   NotFoundException
 } from "@nestjs/common";
 import type { AuthUser } from "@supabase/supabase-js";
+import { Subject } from "rxjs";
 import { SocialFriendAction } from "@fuzzy-waddle/platform-database-schema";
 import { type FriendRelationship, type PublicSocialProfile, type SocialSnapshot } from "../../social/friendship";
 import { asFriendshipId, asSocialUserId, type SocialUserId } from "../../social/social-identifiers";
@@ -29,6 +30,9 @@ const SOCIAL_ERROR_MESSAGES: Record<string, string> = {
 
 @Injectable()
 export class SocialService implements SocialServiceInterface {
+  private readonly changes = new Subject<readonly SocialUserId[]>();
+  readonly relationshipChanges = this.changes.asObservable();
+
   constructor(private readonly repository: SocialRepository) {}
 
   async findUser(user: AuthUser, username: string): Promise<PublicSocialProfile | null> {
@@ -52,6 +56,7 @@ export class SocialService implements SocialServiceInterface {
       )
     );
     if (!relationship) throw new InternalServerErrorException("Friend request did not return a relationship");
+    this.notify(this.actorId(user), relationship.user.id);
     return relationship;
   }
 
@@ -65,6 +70,7 @@ export class SocialService implements SocialServiceInterface {
       )
     );
     if (!relationship) throw new InternalServerErrorException("Accept did not return a relationship");
+    this.notify(this.actorId(user), relationship.user.id);
     return relationship;
   }
 
@@ -81,21 +87,31 @@ export class SocialService implements SocialServiceInterface {
   }
 
   async blockUser(user: AuthUser, body: SocialUserTargetDto): Promise<void> {
-    await this.execute(() =>
-      this.repository.applyFriendAction(this.actorId(user), SocialFriendAction.Block, this.userId(body.targetUserId))
-    );
+    const actor = this.actorId(user);
+    const target = this.userId(body.targetUserId);
+    await this.execute(() => this.repository.applyFriendAction(actor, SocialFriendAction.Block, target));
+    this.notify(actor, target);
   }
 
   async unblockUser(user: AuthUser, targetUserId: string): Promise<void> {
-    await this.execute(() =>
-      this.repository.applyFriendAction(this.actorId(user), SocialFriendAction.Unblock, this.userId(targetUserId))
-    );
+    const actor = this.actorId(user);
+    const target = this.userId(targetUserId);
+    await this.execute(() => this.repository.applyFriendAction(actor, SocialFriendAction.Unblock, target));
+    this.notify(actor, target);
   }
 
   private async mutateRelationship(user: AuthUser, action: SocialFriendAction, relationshipId: string): Promise<void> {
-    await this.execute(() =>
-      this.repository.applyFriendAction(this.actorId(user), action, undefined, this.relationshipId(relationshipId))
-    );
+    const actor = this.actorId(user);
+    const id = this.relationshipId(relationshipId);
+    // Deletion returns no row, so capture the recipient while the relationship is readable.
+    const snapshot = await this.getSnapshot(user);
+    const target = snapshot.relationships.find((entry) => entry.id === id)?.user.id;
+    await this.execute(() => this.repository.applyFriendAction(actor, action, undefined, id));
+    this.notify(actor, target);
+  }
+
+  private notify(actor: SocialUserId, target?: SocialUserId): void {
+    this.changes.next(target ? [actor, target] : [actor]);
   }
 
   private actorId(user: AuthUser): SocialUserId {

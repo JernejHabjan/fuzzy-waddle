@@ -4,6 +4,7 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
 import { RouterOutlet } from "@angular/router";
+import { FriendsService } from "./social/friends.service";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angular/components/toast-container.component";
 import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
@@ -28,6 +29,11 @@ export class AppComponent implements OnInit {
   protected readonly titlebarPadding = computed(() =>
     isTauri() && !this.tauriService.windowIsFullscreen() ? "32px" : "0"
   );
+
+  constructor() {
+    // Start presence for signed-in deep links as well as visits to the portal home.
+    inject(FriendsService);
+  }
 
   ngOnInit() {
     // Don't block rendering - let health check and auth run in background
