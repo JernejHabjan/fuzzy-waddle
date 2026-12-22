@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { signal } from "@angular/core";
-import { asSocialUserId } from "@fuzzy-waddle/platform-identity";
+import { asFriendshipId, asSocialUserId, FriendshipDirection } from "@fuzzy-waddle/platform-identity";
+import { FriendRelationshipStatus } from "@fuzzy-waddle/platform-database-schema";
 import { FriendsPanelComponent } from "./friends-panel.component";
 import { FriendsService } from "./friends.service";
 import { friendsServiceStub } from "./friends.service.stub";
@@ -34,5 +35,47 @@ describe("FriendsPanelComponent", () => {
     );
     button?.click();
     expect(change).toHaveBeenCalledWith({ action: "request", userId: profile.id });
+  });
+  it("keeps friend management in a collapsed disclosure and removes the selected friend", async () => {
+    const id = asFriendshipId("relationship");
+    const userId = asSocialUserId("friend");
+    const change = jest.fn().mockResolvedValue(undefined);
+    await TestBed.configureTestingModule({
+      imports: [FriendsPanelComponent],
+      providers: [
+        {
+          provide: FriendsService,
+          useValue: {
+            ...friendsServiceStub,
+            active: signal(true),
+            available: signal(true),
+            change,
+            snapshot: signal({
+              friends: { [userId]: "online" },
+              blocks: [],
+              relationships: [
+                {
+                  id,
+                  status: FriendRelationshipStatus.Accepted,
+                  direction: FriendshipDirection.Friend,
+                  user: { id: userId, displayName: "Test Friend", username: "testfriend", avatarUrl: null }
+                }
+              ]
+            })
+          }
+        }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(FriendsPanelComponent);
+    fixture.detectChanges();
+
+    const disclosure: HTMLDetailsElement = fixture.nativeElement.querySelector(".friend-actions");
+    expect(disclosure.open).toBe(false);
+    expect(disclosure.querySelector("summary")?.getAttribute("aria-label")).toBe("More actions for Test Friend");
+    disclosure.open = true;
+    disclosure.querySelector("button")?.click();
+    expect(disclosure.open).toBe(false);
+    expect(change).toHaveBeenCalledWith({ action: "remove", relationshipId: id });
+    await fixture.whenStable();
   });
 });

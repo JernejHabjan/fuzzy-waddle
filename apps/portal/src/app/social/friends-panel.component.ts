@@ -24,6 +24,10 @@ export class FriendsPanelComponent {
   protected readonly status = signal("");
   protected readonly direction = FriendshipDirection;
   protected readonly relationships = computed(() => this.friends.snapshot()?.relationships ?? []);
+  protected readonly resultRelationship = computed(() => {
+    const userId = this.result()?.id;
+    return this.relationships().find((relationship) => relationship.user.id === userId);
+  });
   protected readonly inboundCount = computed(
     () => this.relationships().filter((relationship) => relationship.direction === FriendshipDirection.Inbound).length
   );
