@@ -25,6 +25,21 @@
     object-fit: cover;
   }
 
+  &:has(> .game-icon) {
+    display: grid;
+    place-items: center;
+    aspect-ratio: auto;
+    min-height: clamp(200px, 30vw, 280px);
+    padding: 1rem 1rem 3.5rem;
+    background-color: $dark;
+  }
+
+  .featured-image.game-icon {
+    width: clamp(112px, 27vw, 192px);
+    height: auto;
+    object-fit: contain;
+  }
+
   .featured-title {
     position: absolute;
     bottom: 0;
@@ -88,6 +103,12 @@
       width: 100%;
       height: 100px;
       object-fit: cover;
+
+      &.game-icon {
+        object-fit: scale-down;
+        background-color: $dark;
+        border-radius: $app-border-radius;
+      }
     }
 
     .game-title {

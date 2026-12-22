@@ -12,7 +12,7 @@
 
 .home-container {
   position: relative;
-  min-height: 100vh;
+  min-height: 100svh;
   height: auto;
   overflow-x: clip;
   overflow-y: auto;
@@ -48,7 +48,7 @@
   height: auto;
   align-items: center;
   justify-content: space-between;
-  min-height: 100vh;
+  min-height: 100svh;
   padding: 3rem 3rem 3rem 0;
   gap: 3rem;
   pointer-events: none;
@@ -88,7 +88,7 @@
   .home-content {
     flex-direction: column;
     justify-content: flex-start;
-    min-height: 100vh;
+    min-height: 100svh;
     padding: 2rem 1rem 3rem;
     gap: 3rem;
   }
@@ -117,8 +117,8 @@
   }
 
   .home-content {
-    padding: 1.5rem 0.75rem 2rem;
-    gap: 2rem;
+    padding: 1rem 1.25rem 2rem;
+    gap: 1rem;
     align-items: center;
   }
 
