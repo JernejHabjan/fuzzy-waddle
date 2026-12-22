@@ -118,6 +118,11 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     border-bottom: 1px solid rgba(240, 196, 107, 0.24);
+
+    // Keep scrolling cells from showing through the frozen player header.
+    &.sticky-col {
+      background-color: #211e17;
+    }
   }
 
   thead tr:first-child th.res-minerals {
@@ -147,11 +152,6 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     border-bottom: 1px solid rgba(139, 109, 68, 0.3);
-  }
-
-  // The spanning player header needs an opaque fill above the scrolling columns.
-  thead th.sticky-col[rowspan] {
-    background-color: #211e17;
   }
 
   tbody tr {
