@@ -1,5 +1,6 @@
 import { inject } from "@angular/core";
 import { Router, type Routes } from "@angular/router";
+import { loginRoute } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { AppRoleGuard } from "@fuzzy-waddle/platform-identity/client/auth/app-role.guard";
 import { LevelGuard } from "@fuzzy-waddle/fly-squasher-interface/choose-level/level.guard";
@@ -109,6 +110,7 @@ const trumpDefenseRoutes = [
 // docs for render.com: https://render.com/docs/deploy-create-react-app#using-client-side-routing
 // docs for azure: https://learn.microsoft.com/en-us/azure/static-web-apps/configuration?WT.mc_id=javascript-17844-cxa#fallback-routes
 export const portalRoutes = [
+  loginRoute,
   {
     path: "",
     loadComponent: () => import("./home/page/home-page.component").then((m) => m.HomePageComponent),

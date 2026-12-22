@@ -2,8 +2,8 @@
   <div class="card-container aota-card-shell">
     @if (!authService.isAuthenticated) {
       <div class="text-center">
-        <p>Not authenticated. Please Login to continue</p>
-        <button routerLink="" class="btn btn-primary m-1" type="button">Home</button>
+        <p>Please sign in to continue.</p>
+        <a [routerLink]="loginUrl" class="btn btn-primary">Sign In</a>
       </div>
     } @else if (serverHealthService.serverChecking) {
       <div class="text-center">

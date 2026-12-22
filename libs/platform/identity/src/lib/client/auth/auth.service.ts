@@ -2,19 +2,13 @@ import { inject, Injectable, signal } from "@angular/core";
 import { type Session } from "@supabase/supabase-js";
 import { DataAccessService } from "../data-access.service";
 import { type AuthServiceInterface } from "./auth.service.interface";
-import {
-  BehaviorSubject,
-  filter,
-  firstValueFrom,
-  map,
-  Subject,
-  take,
-  takeUntil,
-  timeout,
-  type Observable
-} from "rxjs";
+import { BehaviorSubject, filter, firstValueFrom, map, Subject, take, takeUntil, timeout, type Observable } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { DESKTOP_AUTH_BRIDGE } from "./desktop-auth-bridge";
+import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
+
+/** Tracks an outgoing web sign-in in this tab across the provider redirect. */
+const WEB_SIGN_IN_PENDING = "fuzzy-waddle.google-sign-in-pending";
 
 /** Deep-link scheme registered in tauri.conf.json → plugins.deep-link.desktop.schemes */
 const TAURI_DEEP_LINK_SCHEME = "com.fuzzywaddle.probablewaffle";
@@ -99,8 +93,11 @@ export class AuthService implements AuthServiceInterface {
   }
   readonly isDesktopSignInPending = signal(false);
 
-  private readonly dataAccessService = inject(DataAccessService);
   private readonly desktopAuthBridge = inject(DESKTOP_AUTH_BRIDGE, { optional: true });
+  // Read the callback before Supabase initializes and removes its query parameters.
+  private webSignInCallback = this.readWebSignInCallback();
+  private readonly dataAccessService = inject(DataAccessService);
+  private readonly toastService = inject(ToastService);
   private desktopSignInAttempt: DesktopSignInAttempt | null = null;
 
   private readonly sessionState = signal<Session | null>(null);
@@ -140,16 +137,40 @@ export class AuthService implements AuthServiceInterface {
       return;
     }
 
+    sessionStorage.setItem(WEB_SIGN_IN_PENDING, "true");
     const signInPromise = (this.processing = this.dataAccessService.supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.href }
+      // Keep using the site's allow-listed base URL when starting from the login page.
+      options: { redirectTo: document.baseURI }
     }));
 
-    const { error } = await signInPromise;
-    if (error) {
-      console.error("error", error);
+    try {
+      const { error } = await signInPromise;
+      if (error) throw error;
+    } catch (error) {
+      sessionStorage.removeItem(WEB_SIGN_IN_PENDING);
+      this.showGoogleSignInOutcome(false);
+      console.error("[AuthService] Google sign-in failed:", error);
+    } finally {
+      this.processing = null;
     }
-    this.processing = null;
+  }
+
+  private readWebSignInCallback(): "code" | "error" | null {
+    if (this.desktopAuthBridge?.isDesktop || sessionStorage.getItem(WEB_SIGN_IN_PENDING) !== "true") return null;
+
+    const url = new URL(window.location.href);
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (url.searchParams.has("error") || fragment.has("error")) return "error";
+    return url.searchParams.has("code") ? "code" : null;
+  }
+
+  private showGoogleSignInOutcome(signedIn: boolean): void {
+    if (signedIn) {
+      this.toastService.showSuccess("Signed in", "You’re signed in with Google.");
+    } else {
+      this.toastService.showError("Sign-in failed", "Try signing in with Google again.");
+    }
   }
 
   /** Cancels only the active desktop OAuth wait; an already-open system browser remains user-owned. */
@@ -245,8 +266,10 @@ export class AuthService implements AuthServiceInterface {
 
     try {
       await signInPromise;
+      if (!attempt.cancelled) this.showGoogleSignInOutcome(this.isAuthenticated);
     } catch (err) {
       if (!attempt.cancelled) {
+        this.showGoogleSignInOutcome(false);
         console.error("[AuthService] Tauri sign-in failed:", err);
       }
     } finally {
@@ -330,15 +353,24 @@ export class AuthService implements AuthServiceInterface {
   }
 
   async autoSignIn(): Promise<Session | null> {
-    const signInPromise = (this.processing = this.dataAccessService.supabase.auth.getSession());
-    const { data, error } = await signInPromise;
+    const callback = this.webSignInCallback;
+    this.webSignInCallback = null;
+    if (callback) sessionStorage.removeItem(WEB_SIGN_IN_PENDING);
 
-    if (error) {
-      console.error("error", error);
+    const signInPromise = (this.processing = this.dataAccessService.supabase.auth.getSession());
+    try {
+      const { data, error } = await signInPromise;
+      if (error) console.error("[AuthService] Could not restore the session:", error);
+      this.updateSession(data.session);
+      if (callback) this.showGoogleSignInOutcome(callback === "code" && !error && data.session !== null);
+      return data.session;
+    } catch (error) {
+      if (callback) this.showGoogleSignInOutcome(false);
+      console.error("[AuthService] Could not restore the session:", error);
+      return null;
+    } finally {
+      if (this.processing === signInPromise) this.processing = null;
     }
-    this.updateSession(data.session);
-    this.processing = null;
-    return data.session;
   }
 
   async ensureAuthReady(): Promise<Session | null> {

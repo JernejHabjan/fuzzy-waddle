@@ -84,17 +84,10 @@
         <h3 class="menu-section-title">Account</h3>
         <div class="section-buttons">
           @if (!authService.isAuthenticated) {
-            @if (authService.isDesktopSignInPending()) {
-              <button class="menu-button" (click)="authService.cancelSignIn()">
-                <span class="menu-button-text">Cancel Sign In</span>
-                <span class="menu-button-description">Stop waiting for the browser</span>
-              </button>
-            } @else if (!authService.processing) {
-              <button class="menu-button" (click)="authService.signInWithGoogle()">
-                <span class="menu-button-text"><fa-icon [icon]="faGoogle" /> Sign In</span>
-                <span class="menu-button-description">Sign in with Google</span>
-              </button>
-            }
+            <a class="menu-button" [routerLink]="loginUrl">
+              <span class="menu-button-text">Sign In</span>
+              <span class="menu-button-description">Sign in with Google</span>
+            </a>
           }
           @if (!authService.processing && authService.isAuthenticated) {
             <a class="menu-button" routerLink="/aota/profile">

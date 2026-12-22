@@ -1,3 +1,4 @@
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from "@angular/core";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
@@ -44,6 +45,7 @@ interface AchievementCategory {
   standalone: true
 })
 export class ProgressComponent implements OnInit {
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly authService = inject(AuthService);
   protected readonly serverHealthService = inject(ServerHealthService);
   protected readonly achievementService = inject(AchievementService);

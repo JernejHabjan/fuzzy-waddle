@@ -20,6 +20,7 @@
         </div>
       }
     </a>
+    <ng-content select="[nav-primary-action]" />
     @if (hasActions()) {
       <button
         [attr.aria-expanded]="!actionsCollapsed()"

@@ -6,7 +6,8 @@
       <div class="w-100">
         @if (!authService.isAuthenticated && !isViewingOtherUser()) {
           <div class="server-health">
-            <p>Not authenticated. Please Login to continue</p>
+            <p>Please sign in to continue.</p>
+            <a [routerLink]="loginUrl" class="btn btn-primary">Sign In</a>
           </div>
         } @else {
           @if (serverHealthService.serverChecking) {
