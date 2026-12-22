@@ -282,42 +282,6 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       gameStateData: {} as ProbableWaffleGameStateData
     });
 
-    const teamConfiguration = matchMakingDto.teamConfiguration ?? MatchmakingTeamConfiguration.FreeForAll;
-    const player = this.getNewPlayer(newGameInstance, user.id, matchMakingDto.factionType, teamConfiguration);
-    newGameInstance.addPlayer(player);
-
-    this.pendingMatchmakingGameInstances.push({
-      gameInstance: newGameInstance,
-      commonMapPoolIds: matchMakingDto.mapPoolIds,
-      teamConfiguration
-    });
-    this.gameInstanceService.addGameInstance(newGameInstance, user);
-
-    console.log(
-      "Ashes of the Ancients - Game instance created for matchmaking",
-      this.pendingMatchmakingGameInstances.length
-    );
-  }
-
-  private findGameInstanceForMatchMaking(
-    matchMakingDto: RequestGameSearchForMatchMakingDto
-  ): PendingMatchmakingGameInstance | null {
-    const requestedTeamConfig = matchMakingDto.teamConfiguration ?? MatchmakingTeamConfiguration.FreeForAll;
-    const availableMatchmakingGameInstances = this.pendingMatchmakingGameInstances.filter(
-      (gi) =>
-        gi.gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.NotStarted &&
-        gi.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Matchmaking &&
-        gi.teamConfiguration === requestedTeamConfig
-    );
-
-    // find game instance that has at least 1 map in common
-    // noinspection UnnecessaryLocalVariableJS
-    const foundGameInstanceWithCommonMap = availableMatchmakingGameInstances.find((gi) => {
-      const mapPoolIds = gi.commonMapPoolIds;
-      // noinspection UnnecessaryLocalVariableJS
-      const hasCommonMap = matchMakingDto.mapPoolIds.some((mapId) => mapPoolIds.includes(mapId));
-      return hasCommonMap;
-    });
     let playerNumber = 0;
     const assignedToTeam = new Map<number, number>();
     const userIds: string[] = [];
