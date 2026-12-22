@@ -4,6 +4,7 @@ import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { RouterLink } from "@angular/router";
+import { FriendsPanelComponent } from "../../../social/friends-panel.component";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import { getRoleIcon, getRoleLabel } from "@fuzzy-waddle/platform-identity/client/utils/app-role-presentation";
@@ -14,7 +15,7 @@ import type { CurrentUserProfileDto } from "@fuzzy-waddle/platform-identity";
   templateUrl: "./home-page-nav.component.html",
   styleUrls: ["./home-page-nav.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FaIconComponent, HomeNavComponent, RouterLink]
+  imports: [FaIconComponent, HomeNavComponent, RouterLink, FriendsPanelComponent]
 })
 export class HomePageNavComponent implements OnInit {
   protected readonly faGoogle = faGoogle;

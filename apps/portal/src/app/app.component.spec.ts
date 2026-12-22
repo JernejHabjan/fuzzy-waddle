@@ -8,6 +8,8 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { SwRefreshTestingComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component.spec";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
 import { provideRouter } from "@angular/router";
+import { FriendsService } from "./social/friends.service";
+import { friendsServiceStub } from "./social/friends.service.stub";
 
 describe("AppComponent", () => {
   beforeEach(async () => {
@@ -16,6 +18,7 @@ describe("AppComponent", () => {
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        { provide: FriendsService, useValue: friendsServiceStub },
         {
           provide: ServerHealthService,
           useValue: serverHealthServiceStub
