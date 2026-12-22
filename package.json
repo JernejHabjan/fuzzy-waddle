@@ -1,6 +1,6 @@
 {
   "name": "fuzzy-waddle",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "UNLICENSED",
   "scripts": {
     "start": "nx run-many --all --target=serve",
