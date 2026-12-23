@@ -132,6 +132,7 @@ export class FogOfWarComponent {
   private sceneryFogNeedsFullRefresh = true;
   private readonly sceneryTileCache = new WeakMap<GameObject, Vector2Simple | null>();
   private lastThrottledUpdateAtMs = -Infinity;
+  private lastVisionSignature = "";
 
   // Track which tiles need to be redrawn (dirty tiles)
   private dirtyTiles: Set<number> = new Set();
@@ -311,6 +312,7 @@ export class FogOfWarComponent {
     this.visionTilesCache.clear();
     this.actorPositionCache.clear();
     this.sceneryFogNeedsFullRefresh = true;
+    this.lastVisionSignature = "";
     this.markNeedsFullScan();
     this.updateFogOfWar();
   }
@@ -330,7 +332,10 @@ export class FogOfWarComponent {
   public setMode(mode: FogOfWarMode): void {
     const modeChanged = this.fowMode !== mode;
     this.fowMode = mode;
-    if (modeChanged) this.sceneryFogNeedsFullRefresh = true;
+    if (modeChanged) {
+      this.sceneryFogNeedsFullRefresh = true;
+      this.lastVisionSignature = "";
+    }
     this.updateFogOfWar();
     this.redrawFogOfWar(true);
     if (modeChanged) {
@@ -387,24 +392,22 @@ export class FogOfWarComponent {
    * It updates only local rendering/projection state and keeps campaign-specific fog overrides explicit so skirmish behavior is unchanged.
    */
   public updateFogOfWar(): void {
-    // Store previous visible state for dirty tile tracking; avoid cloning exploredTiles in live mode
-    // since exploredTiles only grows during live play.
-    this.previousVisibleTiles = new Set(this.visibleTiles);
-    this.dirtyTiles.clear();
-
-    // Clear previous visible tiles
-    this.visibleTiles.clear();
-
     // Smart actor scanning - only rescans when needed (new/removed actors)
     this.updatePlayerActorsIfNeeded();
 
     if (this.replayVision) {
+      this.previousVisibleTiles = new Set(this.visibleTiles);
       this.previousExploredTiles = new Set(this.exploredTiles);
+      this.dirtyTiles.clear();
       const vision = this.replayVision.project(this.getReplayTeamPlayers());
       this.visibleTiles = vision.visible;
       this.exploredTiles = vision.explored;
       this.calculateDirtyTiles(true);
     } else {
+      // Collect active vision sources once and skip the expensive tile-set rebuild
+      // when no owned/allied vision source changed tile position or sight range.
+      const visionSources: Array<{ x: number; y: number; radius: number }> = [];
+      let signature = "";
       for (const number of this.getVisionPlayerNumbers()) {
         for (const actor of this.actorIndex?.getOwnedActors(number) ?? []) {
           if (getActorComponent(actor, HealthComponent)?.killed) continue;
@@ -412,14 +415,32 @@ export class FogOfWarComponent {
           if (radius <= 0) continue;
           const position = getGameObjectCurrentTile(actor);
           if (!position) continue;
-          const footprint = this.getVisionFootprint(position.x, position.y, radius);
-          for (let i = 0; i < footprint.length; i++) {
-            const tile = footprint[i]!;
-            this.visibleTiles.add(tile);
-            if (!this.exploredTiles.has(tile)) {
-              this.exploredTiles.add(tile);
-              this.dirtyTiles.add(tile);
-            }
+          visionSources.push({ x: position.x, y: position.y, radius });
+          signature += `${position.x},${position.y},${radius};`;
+        }
+      }
+
+      if (signature === this.lastVisionSignature && !this.sceneryFogNeedsFullRefresh && this.visibleTiles.size > 0) {
+        this.dirtyTiles.clear();
+        // Vision tiles are unchanged; only refresh actor visibility (e.g., moving enemies).
+        this.updateActorsVisibility();
+        return;
+      }
+      this.lastVisionSignature = signature;
+
+      this.previousVisibleTiles = new Set(this.visibleTiles);
+      this.dirtyTiles.clear();
+      this.visibleTiles.clear();
+
+      for (let s = 0; s < visionSources.length; s++) {
+        const src = visionSources[s]!;
+        const footprint = this.getVisionFootprint(src.x, src.y, src.radius);
+        for (let i = 0; i < footprint.length; i++) {
+          const tile = footprint[i]!;
+          this.visibleTiles.add(tile);
+          if (!this.exploredTiles.has(tile)) {
+            this.exploredTiles.add(tile);
+            this.dirtyTiles.add(tile);
           }
         }
       }
