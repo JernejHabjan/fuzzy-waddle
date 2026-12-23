@@ -299,15 +299,13 @@ function searchDomainRoute(
   requiredClearance: number,
   allowUnknown = false
 ): readonly AiAccessNodeId[] | undefined {
-  const queue: AiAccessNodeId[][] = [[source.nodeId]];
+  const queue: AiAccessNodeId[] = [source.nodeId];
   let queueCursor = 0;
-  const visited = new Set<AiAccessNodeId>([source.nodeId]);
+  const parent = new Map<AiAccessNodeId, AiAccessNodeId | null>([[source.nodeId, null]]);
   while (queueCursor < queue.length) {
-    const path = queue[queueCursor];
+    const current = queue[queueCursor];
     queueCursor += 1;
-    if (!path) break;
-    const current = path[path.length - 1];
-    if (!current) continue;
+    if (!current) break;
     const neighbors = incidentLinks(graph, current)
       .filter(
         (link) =>
@@ -318,11 +316,18 @@ function searchDomainRoute(
       .map((link) => (link.fromNodeId === current ? link.toNodeId : link.fromNodeId))
       .sort();
     for (const neighbor of neighbors) {
-      if (visited.has(neighbor)) continue;
-      const next = [...path, neighbor];
-      if (neighbor === destination.nodeId) return next;
-      visited.add(neighbor);
-      queue.push(next);
+      if (parent.has(neighbor)) continue;
+      parent.set(neighbor, current);
+      if (neighbor === destination.nodeId) {
+        const path: AiAccessNodeId[] = [];
+        let cursor: AiAccessNodeId | null | undefined = neighbor;
+        while (cursor) {
+          path.push(cursor);
+          cursor = parent.get(cursor);
+        }
+        return path.reverse();
+      }
+      queue.push(neighbor);
     }
   }
   return undefined;
