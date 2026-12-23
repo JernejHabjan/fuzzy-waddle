@@ -1,10 +1,12 @@
 import { inject, Injectable, signal } from "@angular/core";
-import { Subscription } from "rxjs";
+import { HttpClient } from "@angular/common/http";
+import { catchError, exhaustMap, type Observable, of, Subscription, timer } from "rxjs";
+import { AuthenticatedSocketService } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
-import { RoomsService } from "../../../communicators/rooms/rooms.service";
 import {
   FactionType,
   getMapMaxPlayers,
+  type MatchmakingActivity,
   MatchmakingTeamConfiguration,
   type ProbableWaffleGameFoundEvent,
   ProbableWaffleLevels
@@ -42,13 +44,16 @@ export class MatchmakingService implements IMatchmakingService {
     this.navigatingTextState.set(value);
   }
   readonly matchmakingOptions: MatchmakingOptions;
-  private readonly roomsService = inject(RoomsService);
+  private readonly http = inject(HttpClient);
+  private readonly sockets = inject(AuthenticatedSocketService);
   readonly gameInstanceClientService = inject(GameInstanceClientService);
   private gameFoundSubscription?: Subscription;
   private countdownTimers: number[] = [];
   private readonly excludeDevMaps = true;
 
   constructor() {
+    const levels = this.levels;
+    this.nrOfPlayersOptions = [...new Set(levels.map((level) => level.nrOfPlayers))].sort((a, b) => a - b);
     const firstNrOfPlayersOption = this.nrOfPlayersOptions[0];
     if (!firstNrOfPlayersOption) {
       throw new Error("No levels available for matchmaking");
@@ -57,7 +62,7 @@ export class MatchmakingService implements IMatchmakingService {
       factionType: this.lastPlayedFactionType,
       nrOfPlayers: firstNrOfPlayersOption,
       teamConfiguration: MatchmakingTeamConfiguration.FreeForAll,
-      levels: this.levels
+      levels
     };
     this.nrOfPlayersChanged(firstNrOfPlayersOption);
   }
@@ -67,17 +72,24 @@ export class MatchmakingService implements IMatchmakingService {
     this.gameFound = false;
     this.navigatingText = undefined;
     this.searching = false;
-    await this.roomsService.init();
+    await this.sockets.getSocket();
   }
 
   async destroy(): Promise<void> {
     this.clearCountdownTimers();
-    this.roomsService.destroy();
     if (this.gameFound) {
       this.gameFoundSubscription?.unsubscribe();
       return;
     }
     await this.cancelSearching();
+  }
+
+  /** The lobby owns the subscription and stops polling when it is destroyed. */
+  watchActivity(): Observable<MatchmakingActivity | null> {
+    const url = environment.api + "api/probable-waffle/matchmaking/activity";
+    return timer(0, 10_000).pipe(
+      exhaustMap(() => this.http.get<MatchmakingActivity>(url, { timeout: 8000 }).pipe(catchError(() => of(null))))
+    );
   }
 
   private get lastPlayedFactionType(): FactionType | null {
@@ -112,14 +124,10 @@ export class MatchmakingService implements IMatchmakingService {
       }));
   }
 
-  get nrOfPlayersOptions(): number[] {
-    const options = new Set<number>();
-    Object.values(ProbableWaffleLevels)
-      .filter((level) => !level.testOnly)
-      .forEach((level) => {
-        options.add(getMapMaxPlayers(level.mapInfo));
-      });
-    return Array.from(options);
+  readonly nrOfPlayersOptions: readonly number[];
+
+  get availableLevels(): MatchmakingLevel[] {
+    return this.matchmakingOptions.levels.filter((level) => level.enabled);
   }
 
   async startSearching() {
@@ -171,12 +179,9 @@ export class MatchmakingService implements IMatchmakingService {
 
   teamConfigurationChanged(teamConfig: MatchmakingTeamConfiguration) {
     this.matchmakingOptions.teamConfiguration = teamConfig;
-    this.updateMapAvailability();
   }
 
-  /**
-   * Update map availability based on current player count and team configuration
-   */
+  /** Select the full compatible map pool when the player count changes. */
   private updateMapAvailability() {
     const nrOfPlayers = this.matchmakingOptions.nrOfPlayers;
     this.matchmakingOptions.levels.forEach((level) => {
@@ -243,7 +248,7 @@ export class MatchmakingService implements IMatchmakingService {
     }
   }
 
-  checkedChanged(level: MatchmakingLevel) {
-    this.matchmakingOptions.levels.find((l) => l.id === level.id)!.checked = !level.checked;
+  toggleMap(level: MatchmakingLevel) {
+    if (level.enabled && !this.searching && !this.gameFound) level.checked = !level.checked;
   }
 }

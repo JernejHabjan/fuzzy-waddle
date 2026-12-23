@@ -15,6 +15,7 @@ import { RoomServerService } from "./game-room/room-server.service";
 import { ChatModule } from "@fuzzy-waddle/platform-chat/server/chat/chat.module";
 import { GameSessionModule } from "./game-session/game-session.module";
 import { AuthModule } from "@fuzzy-waddle/platform-identity/server/auth/auth.module";
+import { SocialModule } from "@fuzzy-waddle/platform-identity/server/social/social.module";
 import { PlayerDisconnectTrackerService } from "./game-instance/multiplayer/player-disconnect-tracker.service";
 import { PauseStateValidatorService } from "./game-instance/multiplayer/pause-state-validator.service";
 import { PlayerStateValidatorService } from "./game-instance/multiplayer/player-state-validator.service";
@@ -29,7 +30,7 @@ import { PlayerPreferencesService } from "./player-preferences/player-preference
 import { MinimapSignalValidatorService } from "./game-instance/multiplayer/minimap-signal-validator.service";
 
 @Module({
-  imports: [AuthModule, ChatModule, GameSessionModule],
+  imports: [AuthModule, ChatModule, GameSessionModule, SocialModule],
   providers: [
     GameInstanceGateway,
     RoomGateway,

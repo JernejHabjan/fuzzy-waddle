@@ -1,11 +1,14 @@
 import { TestBed } from "@angular/core/testing";
 
 import { MatchmakingService } from "../matchmaking.service";
-import { RoomsService } from "../../../../communicators/rooms/rooms.service";
-import { roomsServiceStub } from "../../../../communicators/rooms/rooms.service.stub";
+import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { AuthenticatedSocketService } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service";
+import { createAuthenticatedSocketServiceStub } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service.stub";
 import { GameInstanceClientService } from "../../../../communicators/game-instance-client.service";
 import { gameInstanceClientServiceStub } from "../../../../communicators/game-instance-client.service.stub";
 import { ProbableWaffleMapEnum } from "@fuzzy-waddle/probable-waffle-protocol";
+import { environment } from "@fuzzy-waddle/environments/environment";
 
 describe("MatchmakingService", () => {
   let service: MatchmakingService;
@@ -13,10 +16,9 @@ describe("MatchmakingService", () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        {
-          provide: RoomsService,
-          useValue: roomsServiceStub
-        },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthenticatedSocketService, useValue: createAuthenticatedSocketServiceStub },
         {
           provide: GameInstanceClientService,
           useValue: gameInstanceClientServiceStub
@@ -31,6 +33,33 @@ describe("MatchmakingService", () => {
   });
 
   it("never offers test-only maps in multiplayer matchmaking", () => {
-    expect(service.matchmakingOptions.levels.some((level) => level.id === ProbableWaffleMapEnum.AiOpenEconomy)).toBe(false);
+    expect(service.matchmakingOptions.levels.some((level) => level.id === ProbableWaffleMapEnum.AiOpenEconomy)).toBe(
+      false
+    );
+  });
+
+  it("polls again after a failed request and stops when the lobby unsubscribes", () => {
+    jest.useFakeTimers();
+    const http = TestBed.inject(HttpTestingController);
+    const request = { method: "GET", url: environment.api + "api/probable-waffle/matchmaking/activity" };
+    const next = jest.fn();
+    const subscription = service.watchActivity().subscribe(next);
+    try {
+      jest.advanceTimersByTime(0);
+      http.expectOne(request).flush(null, { status: 503, statusText: "Unavailable" });
+      expect(next).toHaveBeenLastCalledWith(null);
+
+      jest.advanceTimersByTime(10_000);
+      const counts = { online: 5, searching: 2, inGame: 3 };
+      http.expectOne(request).flush(counts);
+      expect(next).toHaveBeenLastCalledWith(counts);
+
+      subscription.unsubscribe();
+      jest.advanceTimersByTime(10_000);
+      http.verify();
+    } finally {
+      subscription.unsubscribe();
+      jest.useRealTimers();
+    }
   });
 });

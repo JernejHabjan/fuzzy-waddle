@@ -6,6 +6,7 @@ import {
   getMapMaxPlayers,
   getRandomFactionType,
   type MapTuning,
+  type MatchmakingActivity,
   MatchmakingTeamConfiguration,
   type PendingMatchmakingGameInstance,
   type PositionPlayerDefinition,
@@ -30,6 +31,8 @@ import { GameInstanceService } from "../game-instance/game-instance.service";
 import { RoomServerService } from "../game-room/room-server.service";
 import { GameInstanceGateway } from "../game-instance/game-instance.gateway";
 import { GameSessionService } from "../game-session/game-session.service";
+import { GameInstanceHolderService } from "../game-instance/game-instance-holder.service";
+import { PresenceService } from "@fuzzy-waddle/platform-identity/server/social/presence.service";
 
 @Injectable()
 export class MatchmakingService implements MatchmakingServiceInterface {
@@ -39,8 +42,42 @@ export class MatchmakingService implements MatchmakingServiceInterface {
     private readonly gameInstanceService: GameInstanceService,
     private readonly roomServerService: RoomServerService,
     private readonly gameInstanceGateway: GameInstanceGateway,
-    private readonly gameSessionService: GameSessionService
+    private readonly gameSessionService: GameSessionService,
+    private readonly gameInstanceHolderService: GameInstanceHolderService,
+    private readonly presenceService: PresenceService
   ) {}
+
+  /** Use the queue and game state directly so hidden rooms and multi-player queues are counted correctly. */
+  getActivity(): MatchmakingActivity {
+    const online = new Set<UserId>(this.presenceService.onlineUserIds());
+    const inGame = new Set<UserId>();
+    for (const game of this.gameInstanceHolderService.openGameInstances) {
+      const state = game.gameInstanceMetadata.data.sessionState;
+      if (
+        state !== GameSessionState.MovingPlayersToGame &&
+        state !== GameSessionState.StartingTheGame &&
+        state !== GameSessionState.InProgress
+      ) {
+        continue;
+      }
+      for (const player of game.players) {
+        const { userId, playerDefinition } = player.playerController.data;
+        if (userId && online.has(userId) && playerDefinition?.playerType === ProbableWafflePlayerType.Human) {
+          inGame.add(userId);
+        }
+      }
+    }
+
+    const searching = new Set<UserId>();
+    for (const { gameInstance } of this.pendingMatchmakingGameInstances) {
+      if (gameInstance.gameInstanceMetadata.data.sessionState !== GameSessionState.NotStarted) continue;
+      for (const player of gameInstance.players) {
+        const { userId } = player.playerController.data;
+        if (userId && online.has(userId) && !inGame.has(userId)) searching.add(userId);
+      }
+    }
+    return { online: online.size, searching: searching.size, inGame: inGame.size };
+  }
   /**
    * remove game instances that have been started more than N time ago
    */

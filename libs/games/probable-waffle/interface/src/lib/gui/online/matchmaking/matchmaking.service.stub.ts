@@ -1,6 +1,7 @@
 import { FactionType, MatchmakingTeamConfiguration } from "@fuzzy-waddle/probable-waffle-protocol";
 import { type IMatchmakingService } from "./matchmaking.service.interface";
 import type { MatchmakingLevel } from "./matchmaking-level";
+import { of } from "rxjs";
 
 export const matchmakingServiceStub = {
   searching: false,
@@ -11,10 +12,11 @@ export const matchmakingServiceStub = {
     levels: []
   },
   gameFound: false,
+  watchActivity: () => of({ online: 0, searching: 0, inGame: 0 }),
   cancelSearching(): Promise<void> {
     return Promise.resolve();
   },
-  checkedChanged(level: MatchmakingLevel) {
+  toggleMap(level: MatchmakingLevel) {
     //
   },
   nrOfPlayersChanged(nr: number) {},

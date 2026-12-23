@@ -19,6 +19,7 @@ export * from "./lib/game-instance/probable-waffle/player";
 export * from "./lib/game-instance/probable-waffle/player-resource-mutation";
 export * from "./lib/game-instance/probable-waffle/player-resource-observation";
 export * from "./lib/game-instance/probable-waffle/room";
+export type { MatchmakingActivity } from "./lib/game-instance/probable-waffle/matchmaking-activity";
 export * from "./lib/game-instance/probable-waffle/game-instance-medatada";
 export * from "./lib/game-instance/probable-waffle/skirmish-replay";
 export * from "./lib/game-instance/probable-waffle/replay-viewer-settings";
