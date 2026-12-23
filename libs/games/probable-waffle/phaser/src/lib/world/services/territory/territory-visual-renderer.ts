@@ -55,6 +55,11 @@ export class TerritoryVisualRenderer {
   private dirty = true;
   private elapsedSinceFogRefreshMs = 0;
   private destroyed = false;
+  private lastCamLeft = Number.NaN;
+  private lastCamTop = Number.NaN;
+  private lastCamRight = Number.NaN;
+  private lastCamBottom = Number.NaN;
+  private static readonly BORDER_CULL_MARGIN_PX = 128;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -131,6 +136,27 @@ export class TerritoryVisualRenderer {
       }
     }
 
+    const view = this.scene.cameras?.main?.worldView;
+    if (view) {
+      const margin = TerritoryVisualRenderer.BORDER_CULL_MARGIN_PX;
+      const left = view.left - margin;
+      const top = view.top - margin;
+      const right = view.right + margin;
+      const bottom = view.bottom + margin;
+      if (
+        left !== this.lastCamLeft ||
+        top !== this.lastCamTop ||
+        right !== this.lastCamRight ||
+        bottom !== this.lastCamBottom
+      ) {
+        this.lastCamLeft = left;
+        this.lastCamTop = top;
+        this.lastCamRight = right;
+        this.lastCamBottom = bottom;
+        this.dirty = true;
+      }
+    }
+
     if (this.dirty) {
       this.dirty = false;
       this.redrawBorders(territory);
@@ -143,6 +169,12 @@ export class TerritoryVisualRenderer {
     const fog = getSceneComponent(this.scene, FogOfWarComponent);
     const halfW = this.tilemap.tileWidth / 2;
     const halfH = this.tilemap.tileHeight / 2;
+    const view = this.scene.cameras?.main?.worldView;
+    const margin = TerritoryVisualRenderer.BORDER_CULL_MARGIN_PX;
+    const minX = view ? view.left - margin : -Infinity;
+    const maxX = view ? view.right + margin : Infinity;
+    const minY = view ? view.top - margin : -Infinity;
+    const maxY = view ? view.bottom + margin : Infinity;
 
     for (let y = 0; y < grid.height; y++) {
       for (let x = 0; x < grid.width; x++) {
@@ -151,6 +183,7 @@ export class TerritoryVisualRenderer {
         if (fog && fog.getTileVisibility(x, y) === "unexplored") continue;
 
         const world = IsoHelper.isometricTileToWorldXY(this.scene, x, y);
+        if (world.x < minX || world.x > maxX || world.y < minY || world.y > maxY) continue;
         if (tileState.contested) {
           this.drawContestedTile(world.x, world.y, halfW, halfH);
           continue;
@@ -202,9 +235,14 @@ export class TerritoryVisualRenderer {
         const dw = Math.max(4, Math.round(halfW * sizeScale));
         const dh = Math.max(2, Math.round(halfH * sizeScale));
 
-        const diamond = new Phaser.Geom.Polygon([px, py - dh, px + dw, py, px, py + dh, px - dw, py]);
         this.edgeGraphics.fillStyle(s === 1 ? highlightColor : fillColor, 0.72);
-        this.edgeGraphics.fillPoints(diamond.points, true);
+        this.edgeGraphics.beginPath();
+        this.edgeGraphics.moveTo(px, py - dh);
+        this.edgeGraphics.lineTo(px + dw, py);
+        this.edgeGraphics.lineTo(px, py + dh);
+        this.edgeGraphics.lineTo(px - dw, py);
+        this.edgeGraphics.closePath();
+        this.edgeGraphics.fillPath();
       }
     }
   }
