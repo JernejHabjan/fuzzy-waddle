@@ -31,8 +31,39 @@ export function hasKnownGroundRoute(
   return createGroundRouteLookup(observation).hasRoute(sourceNodeId, targetNodeId);
 }
 
+type ObservedMapCell = NonNullable<NonNullable<AiObservation["map"]>["constructionCells"]>[number];
+
+const cellByXYCache = new WeakMap<AiObservation, ReadonlyMap<string, ObservedMapCell>>();
+const groundRouteLookupCache = new WeakMap<
+  AiObservation,
+  {
+    readonly hasRoute: (sourceNodeId: AiAccessNodeId, targetNodeId: AiAccessNodeId) => boolean | undefined;
+    readonly positionReachableFrom: (member: AiObservedActor, position: Vector3Simple) => boolean | undefined;
+  }
+>();
+
+function getCellByXY(observation: AiObservation, x: number, y: number): ObservedMapCell | undefined {
+  let index = cellByXYCache.get(observation);
+  if (!index) {
+    const map = new Map<string, ObservedMapCell>();
+    for (const cell of observation.map?.constructionCells ?? []) {
+      const key = `${cell.position.x},${cell.position.y}`;
+      if (!map.has(key)) map.set(key, cell);
+    }
+    for (const cell of observation.map?.tacticalCells ?? []) {
+      const key = `${cell.position.x},${cell.position.y}`;
+      if (!map.has(key)) map.set(key, cell);
+    }
+    index = map;
+    cellByXYCache.set(observation, index);
+  }
+  return index.get(`${x},${y}`);
+}
+
 /** Builds one indexed route query for the immutable observation used by a tactical decision. */
 export function createGroundRouteLookup(observation: AiObservation) {
+  const cached = groundRouteLookupCache.get(observation);
+  if (cached) return cached;
   const graph = observation.map?.accessGraph;
   const nodes = new Map(graph?.nodes.map((node) => [node.nodeId, node]) ?? []);
   const adjacency = new Map<AiAccessNodeId, AiAccessNodeId[]>();
@@ -49,12 +80,13 @@ export function createGroundRouteLookup(observation: AiObservation) {
       }
     }
   }
-  const cellsByPosition = new Map(
-    [...(observation.map?.constructionCells ?? []), ...(observation.map?.tacticalCells ?? [])].map((cell) => [
-      `${cell.position.x},${cell.position.y},${cell.position.z}`,
-      cell.groundAccessNodeId
-    ])
-  );
+  const cellsByPosition = new Map<string, AiAccessNodeId | undefined>();
+  for (const cell of observation.map?.constructionCells ?? []) {
+    cellsByPosition.set(`${cell.position.x},${cell.position.y},${cell.position.z}`, cell.groundAccessNodeId);
+  }
+  for (const cell of observation.map?.tacticalCells ?? []) {
+    cellsByPosition.set(`${cell.position.x},${cell.position.y},${cell.position.z}`, cell.groundAccessNodeId);
+  }
   const reachableBySource = new Map<AiAccessNodeId, Set<AiAccessNodeId>>();
   const hasRoute = (sourceNodeId: AiAccessNodeId, targetNodeId: AiAccessNodeId): boolean | undefined => {
     if (graph?.status !== "ready") return undefined;
@@ -92,7 +124,9 @@ export function createGroundRouteLookup(observation: AiObservation) {
     if (graph?.status === "ready") return hasRoute(sourceNodeId, destinationNodeId) === true;
     return graph ? sourceNodeId === destinationNodeId : undefined;
   };
-  return { hasRoute, positionReachableFrom };
+  const lookup = { hasRoute, positionReachableFrom };
+  groundRouteLookupCache.set(observation, lookup);
+  return lookup;
 }
 
 /** Uses a completed graph when available; while it is pending, only trust movement within a known region. */
@@ -110,9 +144,7 @@ export function legalForMembers(
   members: readonly AiObservedActor[]
 ): boolean {
   if (harmfulAt(position, observation)) return false;
-  const cell = [...(observation.map?.constructionCells ?? []), ...(observation.map?.tacticalCells ?? [])].find(
-    (candidate) => candidate.position.x === position.x && candidate.position.y === position.y
-  );
+  const cell = getCellByXY(observation, position.x, position.y);
   if (!cell) return members.every((member) => movementDomains(member).includes("air"));
   return members.every((member) =>
     movementDomains(member).some(
@@ -136,9 +168,10 @@ export function safeRetreatPosition(
   const cells = observation.map?.constructionCells ?? [];
   const candidates = anchors.slice(0, 4).flatMap((anchor) => [
     ...cells
-      .map((cell) => cell.position)
-      .sort((left, right) => distance(left, anchor) - distance(right, anchor))
-      .slice(0, MAX_RETREAT_CANDIDATES),
+      .map((cell) => ({ position: cell.position, dist: distance(cell.position, anchor) }))
+      .sort((left, right) => left.dist - right.dist)
+      .slice(0, MAX_RETREAT_CANDIDATES)
+      .map((entry) => entry.position),
     anchor
   ]);
   const allLegalCandidates = candidates.filter(
@@ -165,20 +198,32 @@ export function safeRetreatPosition(
     return position ? [position] : [];
   });
   if (visibleThreats.length === 0) return legalCandidates[0] ?? null;
-  const nearestThreat = (candidate: Vector3Simple) =>
-    Math.min(...visibleThreats.map((threat) => distance(candidate, threat)));
-  const nearestAnchor = (candidate: Vector3Simple) => Math.min(...anchors.map((anchor) => distance(candidate, anchor)));
-  return (
-    legalCandidates.sort(
-      (left, right) =>
-        nearestThreat(right) - nearestThreat(left) ||
-        (protectedBasePosition
-          ? distance(left, protectedBasePosition) - distance(right, protectedBasePosition)
-          : nearestAnchor(left) - nearestAnchor(right)) ||
-        left.x - right.x ||
-        left.y - right.y
-    )[0] ?? null
+  const scored = legalCandidates.map((candidate) => {
+    let minThreat = Number.POSITIVE_INFINITY;
+    for (const threat of visibleThreats) {
+      const d = distance(candidate, threat);
+      if (d < minThreat) minThreat = d;
+    }
+    let anchorDist: number;
+    if (protectedBasePosition) {
+      anchorDist = distance(candidate, protectedBasePosition);
+    } else {
+      anchorDist = Number.POSITIVE_INFINITY;
+      for (const anchor of anchors) {
+        const d = distance(candidate, anchor);
+        if (d < anchorDist) anchorDist = d;
+      }
+    }
+    return { candidate, minThreat, anchorDist };
+  });
+  scored.sort(
+    (left, right) =>
+      right.minThreat - left.minThreat ||
+      left.anchorDist - right.anchorDist ||
+      left.candidate.x - right.candidate.x ||
+      left.candidate.y - right.candidate.y
   );
+  return scored[0]?.candidate ?? null;
 }
 
 export function formationPositions(

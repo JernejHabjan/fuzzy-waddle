@@ -69,6 +69,58 @@ describe("brain canonical state and migration", () => {
     expect(digestCanonicalAiValue(canonicalSecond)).toBe(digestCanonicalAiValue(canonicalPermuted));
   });
 
+  it("preserves already-sorted accessGraph.links identity so WeakMap route caches remain warm", () => {
+    const base = createAiTestObservation();
+    const links = [
+      {
+        linkId: "access:link:ground:a:b",
+        fromNodeId: "access:region:ground:a" as const,
+        toNodeId: "access:region:ground:b" as const,
+        domain: "ground" as const,
+        clearance: 2,
+        distanceCost: 1,
+        knowledge: "known_static" as const
+      },
+      {
+        linkId: "access:link:ground:b:c",
+        fromNodeId: "access:region:ground:b" as const,
+        toNodeId: "access:region:ground:c" as const,
+        domain: "ground" as const,
+        clearance: 2,
+        distanceCost: 1,
+        knowledge: "known_static" as const
+      }
+    ];
+    const observation = {
+      ...base,
+      map: {
+        bounds: { status: "unknown" as const, reason: "not_supported" as const },
+        staticRevision: 1,
+        frontierAccessNodeIds: [],
+        scoutCoverageAccessNodeIds: [],
+        dynamicObstacleActorIds: [],
+        regionGeneration: { generation: 1, status: "ready" as const, continuationCursor: 0 },
+        accessGraph: {
+          schemaVersion: 1 as const,
+          generation: 1,
+          status: "ready" as const,
+          staticRevision: 1,
+          dynamicRevision: 1,
+          threatRevision: 1,
+          builtTick: 0,
+          continuationCursor: 0,
+          nodes: [],
+          links,
+          transferPoints: [],
+          unknownNodeIds: []
+        }
+      }
+    };
+
+    const canonical = canonicalizeAiObservation(observation);
+    expect(canonical.map?.accessGraph?.links).toBe(links);
+  });
+
   it("rejects invalid numeric values during canonical serialization", () =>
     expect(() => serializeCanonicalAiValue({ score: Number.NaN })).toThrow("invalid_ai_number:$.score"));
 

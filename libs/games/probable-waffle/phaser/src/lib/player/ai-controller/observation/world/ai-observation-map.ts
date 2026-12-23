@@ -4,6 +4,7 @@ import type { AiAccessNodeId, AiObservedActor, AiObservation } from "@fuzzy-wadd
 import { getActorComponent } from "../../../../data/actor-component";
 import { getTileCoordsUnderObject } from "../../../../library/tile-under-object";
 import { OwnerComponent } from "../../../../entity/components/owner-component";
+import { ActorTranslateComponent } from "../../../../entity/components/movement/actor-translate-component";
 import { ColliderComponent } from "../../../../entity/components/movement/collider-component";
 import { NavigableComponent } from "../../../../entity/components/movement/navigable-component";
 import { projectAiScoutCoverage, observeAiScoutSearchPoints } from "../knowledge/ai-scout-coverage";
@@ -311,7 +312,8 @@ export function permittedAiObservationTopology(
     .flatMap((actor) => {
       const liveActor = liveById.get(actor.actorId);
       if (!liveActor || !liveActor.active || liveActor.scene !== scene) return [];
-      const collider = getActorComponent(liveActor, ColliderComponent)?.colliderDefinition?.enabled === true;
+      const isMobile = getActorComponent(liveActor, ActorTranslateComponent) !== undefined;
+      const collider = !isMobile && getActorComponent(liveActor, ColliderComponent)?.colliderDefinition?.enabled === true;
       const navigableComponent = getActorComponent(liveActor, NavigableComponent);
       const navigable = navigableComponent !== undefined;
       if (!collider && !navigable) return [];
