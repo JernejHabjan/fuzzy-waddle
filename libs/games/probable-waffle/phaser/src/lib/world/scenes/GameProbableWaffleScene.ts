@@ -64,6 +64,7 @@ import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { SceneLightingService } from "../services/lighting/scene-lighting.service";
 import { DayNightCycleService } from "../services/day-night/day-night-cycle.service";
 import { WeatherService } from "../services/weather/weather.service";
+import { SceneFrustumCuller } from "../services/scene-frustum-culler";
 import { TerritoryService } from "../services/territory/territory.service";
 import { TerritoryVisualRenderer } from "../services/territory/territory-visual-renderer";
 import { AmbientFloraService } from "../services/ambient/ambient-flora.service";
@@ -213,6 +214,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     this.sceneGameData.services.push(new TerritoryVisualRenderer(this, this.tilemap));
     this.sceneGameData.services.push(new AmbientFloraService(this, this.tilemap));
     this.sceneGameData.services.push(new WeatherService(this));
+    this.sceneGameData.services.push(new SceneFrustumCuller(this));
 
     if (recordingStart) {
       const recorder = new ReplayRecorderService();

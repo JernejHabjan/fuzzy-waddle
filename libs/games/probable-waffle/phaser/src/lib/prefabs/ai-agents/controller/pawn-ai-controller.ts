@@ -1,6 +1,6 @@
 import { PlayerPawnAiControllerMdsl, PlayerPawnIdleMdsl } from "../behaviors/player-pawn-ai-controller.mdsl";
 import { StationaryPawnAiControllerMdsl, StationaryPawnIdleMdsl } from "../behaviors/stationary-pawn-ai-controller.mdsl";
-import { BehaviourTree, type BehaviourTreeOptions } from "mistreevous";
+import { BehaviourTree, State, type BehaviourTreeOptions } from "mistreevous";
 import Phaser from "phaser";
 import { PawnAiBlackboard } from "./pawn-ai-blackboard";
 import { PlayerPawnAiControllerAgent } from "./player-pawn-ai-controller.agent";
@@ -110,13 +110,54 @@ export class PawnAiController {
 
   private stepBehaviourTree() {
     try {
-      this.activeTree = this.getTreeForStep();
-      this.activeTree.step();
+      if (!this.tryStepIdleFastPath()) {
+        this.activeTree = this.getTreeForStep();
+        this.activeTree.step();
+      }
     } catch (e) {
       console.log(e, "Error stepping behaviour tree");
     }
     this.elapsedTime = 0;
     this.updateDebuggerText();
+  }
+
+  /**
+   * Evaluates idle pawns without instantiating or resetting a mistreevous BehaviourTree on every step.
+   * Mirrors PlayerPawnIdleMdsl and StationaryPawnIdleMdsl exactly, falling back to mistreevous for
+   * spell-capable actors or water transports with pending boarders.
+   */
+  private tryStepIdleFastPath(): boolean {
+    if (this.activeTree?.isRunning()) return false;
+    if (this.blackboard.getCurrentOrder() || this.blackboard.anyOrderInQueue()) return false;
+
+    const isStationary = this.pawnAiDefinition.type === AiType.Stationary;
+    if (isStationary) {
+      if (!StationaryPawnIdleMdsl.includes("AutoAssignStationaryOrder")) return false;
+    } else if (!PlayerPawnIdleMdsl.includes("AutoAssignNewOrder")) {
+      return false;
+    }
+
+    if (this.agent.IsStunned()) return true;
+    if (this.agent.HasSpellComponent()) return false;
+
+    if (isStationary) {
+      if (!this.agent.HasAttackComponent()) return true;
+      if (this.agent.Attacked() && this.agent.AssignEnemyInRange("retaliation") === State.SUCCEEDED) {
+        return true;
+      }
+      this.agent.AssignEnemyInRange("vision");
+      return true;
+    }
+
+    if (this.agent.IsWaterUnit() && this.agent.HasContainerComponent() && this.agent.HasPendingBoarders()) {
+      return false;
+    }
+    if (!this.agent.HasAttackComponent() || this.agent.HasHarvestComponent()) return true;
+    if (this.agent.Attacked() && this.agent.AssignEnemy("retaliation") === State.SUCCEEDED) {
+      return true;
+    }
+    this.agent.AssignEnemy("vision");
+    return true;
   }
 
   /** Continue a running action on its original tree, even if a command was queued while it was waiting. */

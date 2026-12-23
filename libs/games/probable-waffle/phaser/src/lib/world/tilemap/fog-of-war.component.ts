@@ -7,7 +7,6 @@ import { FogOfWarViewport } from "./fog-of-war/fog-of-war-viewport";
 import { FogScenery, type FogShade } from "./fog-of-war/fog-scenery";
 import Phaser from "phaser";
 import { NavigationService } from "../services/navigation.service";
-import { throttle } from "../../library/throttle";
 import { VisionComponent } from "../../entity/components/vision-component";
 import { getActorComponent } from "../../data/actor-component";
 import { emitEventSelection, getCurrentPlayerNumber, getPlayer, getPlayers } from "../../data/scene-data";
@@ -123,13 +122,14 @@ export class FogOfWarComponent {
   // Cache for tile world positions to avoid repeated coordinate transformations
   private tileWorldPosCache: Map<number, { x: number; y: number }> = new Map();
 
-  // Cache for vision tiles per object - key: "objectId:tileX,tileY:radius", value: Set<tileKey>
-  private visionTilesCache: Map<string, Set<number>> = new Map();
+  // Cache for vision tiles per object - key: "tileX,tileY:radius", value: packed tileKey array
+  private visionTilesCache: Map<string, readonly number[]> = new Map();
 
-  // Dirty tracking to avoid unnecessary actor rescanning
-  private actorPositionCache: Map<string, { x: number; y: number }> = new Map();
-  private dirtyActors: Set<string> = new Set(); // Actor IDs that moved or changed
   private needsFullActorScan: boolean = true; // Force full scan on first update
+  private sceneryFogNeedsFullRefresh = true;
+  private readonly sceneryTileCache = new WeakMap<GameObject, Vector2Simple | null>();
+  private lastThrottledUpdateAtMs = -Infinity;
+  private lastVisionSignature = "";
 
   // Track which tiles need to be redrawn (dirty tiles)
   private dirtyTiles: Set<number> = new Set();
@@ -261,7 +261,7 @@ export class FogOfWarComponent {
     const currentActors = this.actorIndex.getAllIdActors();
     const currentActorIds = new Set<string>();
 
-    // Quick pass: identify new actors and mark moved actors as dirty
+    // Quick pass: identify new actors
     for (const actor of currentActors) {
       const idComponent = getActorComponent(actor, IdComponent);
       const resourceSourceComponent = getActorComponent(actor, ResourceSourceComponent);
@@ -272,24 +272,8 @@ export class FogOfWarComponent {
 
         currentActorIds.add(id);
 
-        // Check if this is a new actor
         if (!this.playerActors.has(id)) {
           this.playerActors.set(id, actor);
-          this.dirtyActors.add(id);
-        } else {
-          // Check if actor moved (only for actors with vision)
-          const visionComponent = getActorComponent(actor, VisionComponent);
-          if (visionComponent && visionComponent.range > 0) {
-            const currentTile = getGameObjectCurrentTile(actor);
-            if (currentTile) {
-              const cachedPos = this.actorPositionCache.get(id);
-              if (!cachedPos || cachedPos.x !== currentTile.x || cachedPos.y !== currentTile.y) {
-                // Actor moved - mark as dirty
-                this.dirtyActors.add(id);
-                this.actorPositionCache.set(id, { x: currentTile.x, y: currentTile.y });
-              }
-            }
-          }
         }
       }
     }
@@ -299,20 +283,15 @@ export class FogOfWarComponent {
       if (!currentActorIds.has(id) || !isGameObjectActiveInActiveScene(actor)) {
         this.playerActors.delete(id);
         this.clearTemporaryActorVisibility(id);
-        this.actorPositionCache.delete(id);
-        this.dirtyActors.add(id); // Mark as dirty to recalculate vision
       }
     }
   }
 
   /**
-   * Marks all actors as dirty, forcing vision recalculation
+   * Forces vision recalculation on the next fog-of-war update.
    */
   public markAllActorsDirty(): void {
-    this.dirtyActors.clear();
-    for (const id of this.playerActors.keys()) {
-      this.dirtyActors.add(id);
-    }
+    this.lastVisionSignature = "";
   }
 
   /**
@@ -325,7 +304,8 @@ export class FogOfWarComponent {
   /** Rebind same-ID replacements and apply local visibility before the next render. */
   public refreshAfterSnapshot(): void {
     this.visionTilesCache.clear();
-    this.actorPositionCache.clear();
+    this.sceneryFogNeedsFullRefresh = true;
+    this.lastVisionSignature = "";
     this.markNeedsFullScan();
     this.updateFogOfWar();
   }
@@ -345,6 +325,10 @@ export class FogOfWarComponent {
   public setMode(mode: FogOfWarMode): void {
     const modeChanged = this.fowMode !== mode;
     this.fowMode = mode;
+    if (modeChanged) {
+      this.sceneryFogNeedsFullRefresh = true;
+      this.lastVisionSignature = "";
+    }
     this.updateFogOfWar();
     this.redrawFogOfWar(true);
     if (modeChanged) {
@@ -386,47 +370,84 @@ export class FogOfWarComponent {
     this.redrawFogOfWar(true);
   }
 
-  private throttleUpdateFogOfWarFrameNonDeterministic = throttle(this.updateFogOfWar.bind(this), 100);
+  private readonly throttleUpdateFogOfWarFrameNonDeterministic = (): void => {
+    const now =
+      typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+    const simScale = getSceneService(this.scene, SimulationTickService)?.getSimulationTimeScale() ?? 1;
+    const minIntervalMs = simScale >= 10 ? 250 : 100;
+    if (now - this.lastThrottledUpdateAtMs < minIntervalMs) return;
+    this.lastThrottledUpdateAtMs = now;
+    this.updateFogOfWar();
+  };
 
   /**
    * Recomputes fog visibility from current actor ownership, sight, terrain, and campaign policy.
    * It updates only local rendering/projection state and keeps campaign-specific fog overrides explicit so skirmish behavior is unchanged.
    */
   public updateFogOfWar(): void {
-    // Store previous state for dirty tile tracking
-    this.previousVisibleTiles = new Set(this.visibleTiles);
-    this.previousExploredTiles = new Set(this.exploredTiles);
-
-    // Clear previous visible tiles
-    this.visibleTiles.clear();
-
-    // Smart actor scanning - only rescans when needed (new/removed/moved actors)
+    // Smart actor scanning - only rescans when needed (new/removed actors)
     this.updatePlayerActorsIfNeeded();
 
     if (this.replayVision) {
+      this.previousVisibleTiles = new Set(this.visibleTiles);
+      this.previousExploredTiles = new Set(this.exploredTiles);
+      this.dirtyTiles.clear();
       const vision = this.replayVision.project(this.getReplayTeamPlayers());
       this.visibleTiles = vision.visible;
       this.exploredTiles = vision.explored;
+      this.calculateDirtyTiles(true);
     } else {
+      // Collect active vision sources once and skip the expensive tile-set rebuild
+      // when no owned/allied vision source changed tile position or sight range.
+      const visionSources: Array<{ x: number; y: number; radius: number }> = [];
+      let signature = "";
       for (const number of this.getVisionPlayerNumbers()) {
-        this.collectPlayerVision(number).forEach((tile) => {
-          this.visibleTiles.add(tile);
-          this.exploredTiles.add(tile);
-        });
+        for (const actor of this.actorIndex?.getOwnedActors(number) ?? []) {
+          if (getActorComponent(actor, HealthComponent)?.killed) continue;
+          const radius = getActorComponent(actor, VisionComponent)?.range ?? 0;
+          if (radius <= 0) continue;
+          const position = getGameObjectCurrentTile(actor);
+          if (!position) continue;
+          visionSources.push({ x: position.x, y: position.y, radius });
+          signature += `${position.x},${position.y},${radius};`;
+        }
       }
+
+      if (signature === this.lastVisionSignature && !this.sceneryFogNeedsFullRefresh && this.visibleTiles.size > 0) {
+        this.dirtyTiles.clear();
+        // Vision tiles are unchanged; only refresh actor visibility (e.g., moving enemies).
+        this.updateActorsVisibility();
+        return;
+      }
+      this.lastVisionSignature = signature;
+
+      this.previousVisibleTiles = new Set(this.visibleTiles);
+      this.dirtyTiles.clear();
+      this.visibleTiles.clear();
+
+      for (let s = 0; s < visionSources.length; s++) {
+        const src = visionSources[s]!;
+        const footprint = this.getVisionFootprint(src.x, src.y, src.radius);
+        for (let i = 0; i < footprint.length; i++) {
+          const tile = footprint[i]!;
+          this.visibleTiles.add(tile);
+          if (!this.exploredTiles.has(tile)) {
+            this.exploredTiles.add(tile);
+            this.dirtyTiles.add(tile);
+          }
+        }
+      }
+      this.calculateDirtyTiles(false);
     }
 
-    // Clear dirty actors set after processing
-    // NOTE: dirtyActors is intentionally not cleared here anymore because it is not used by updateFogOfWar();
-    // clearing it would add overhead without affecting current fog-of-war behavior.
-
-    // Calculate dirty tiles (tiles that changed state)
-    this.calculateDirtyTiles();
     const changedMapTiles = this.collectDirtyMapTiles();
 
     // Update actor visibility based on fog of war
     this.updateActorsVisibility();
-    this.updateSceneryFog();
+    if (this.sceneryFogNeedsFullRefresh || this.dirtyTiles.size > 0) {
+      this.updateSceneryFog();
+      this.sceneryFogNeedsFullRefresh = false;
+    }
 
     // Redraw only changed fog-of-war tiles
     this.redrawFogOfWar();
@@ -469,6 +490,7 @@ export class FogOfWarComponent {
         scene.baseGameData.replayPerspectivePlayerNumber = number;
         this.temporaryVisibilityTimers.forEach((_, id) => this.clearTemporaryActorVisibility(id));
         emitEventSelection(scene, "selection.cleared");
+        this.sceneryFogNeedsFullRefresh = true;
         this.updateFogOfWar();
         this.redrawFogOfWar(true);
         this.tilesVisibilityChanged.emit({ fullRefresh: true, tiles: [] });
@@ -484,23 +506,24 @@ export class FogOfWarComponent {
       if (radius <= 0) continue;
       const position = getGameObjectCurrentTile(actor);
       if (!position) continue;
-      this.getVisionFootprint(position.x, position.y, radius).forEach((tile) => visible.add(tile));
+      const footprint = this.getVisionFootprint(position.x, position.y, radius);
+      for (let i = 0; i < footprint.length; i++) visible.add(footprint[i]!);
     }
     return visible;
   }
 
   /** All actors on the same tile with the same sight range share the geometry cache entry. */
-  private getVisionFootprint(tileX: number, tileY: number, radius: number): Set<number> {
+  private getVisionFootprint(tileX: number, tileY: number, radius: number): readonly number[] {
     const key = `${tileX},${tileY}:${radius}`;
     const cached = this.visionTilesCache.get(key);
     if (cached) return cached;
-    const tiles = new Set<number>();
+    const tiles: number[] = [];
     const radiusSquared = radius * radius;
     const endX = this.startX + this.gridWidth;
     const endY = this.startY + this.gridHeight;
     for (let x = Math.max(this.startX, tileX - radius); x <= tileX + radius && x < endX; x++) {
       for (let y = Math.max(this.startY, tileY - radius); y <= tileY + radius && y < endY; y++) {
-        if ((x - tileX) ** 2 + (y - tileY) ** 2 <= radiusSquared) tiles.add(this.getTileKey(x, y));
+        if ((x - tileX) ** 2 + (y - tileY) ** 2 <= radiusSquared) tiles.push(this.getTileKey(x, y));
       }
     }
     this.visionTilesCache.set(key, tiles);
@@ -550,28 +573,28 @@ export class FogOfWarComponent {
   /**
    * Calculate which tiles need to be redrawn based on visibility changes
    */
-  private calculateDirtyTiles(): void {
-    this.dirtyTiles.clear();
-
+  private calculateDirtyTiles(diffExplored = true): void {
     // Find tiles that changed visibility state
-    this.visibleTiles.forEach((tileKey) => {
+    for (const tileKey of this.visibleTiles) {
       if (!this.previousVisibleTiles.has(tileKey)) {
         this.dirtyTiles.add(tileKey);
       }
-    });
+    }
 
-    this.previousVisibleTiles.forEach((tileKey) => {
+    for (const tileKey of this.previousVisibleTiles) {
       if (!this.visibleTiles.has(tileKey)) {
         this.dirtyTiles.add(tileKey);
       }
-    });
+    }
 
-    // Find tiles that changed explored state
-    this.exploredTiles.forEach((tileKey) => {
-      if (!this.previousExploredTiles.has(tileKey)) {
-        this.dirtyTiles.add(tileKey);
+    if (diffExplored) {
+      // Find tiles that changed explored state (needed when replay swaps explored sets)
+      for (const tileKey of this.exploredTiles) {
+        if (!this.previousExploredTiles.has(tileKey)) {
+          this.dirtyTiles.add(tileKey);
+        }
       }
-    });
+    }
   }
 
   /**
@@ -620,9 +643,11 @@ export class FogOfWarComponent {
 
   /** Returns whether at least one logical base tile currently belongs to the visible-tile set. */
   private isActorBaseVisible(actor: GameObject): boolean {
-    return isAnyActorBaseTileVisible(getTileCoordsUnderObject(this.tilemap, actor), this.visibleTiles, (x, y) =>
-      this.getTileKey(x, y)
-    );
+    const cachedFootprint =
+      typeof this.actorIndex?.getActorFootprint === "function" ? this.actorIndex.getActorFootprint(actor) : undefined;
+    const tiles =
+      cachedFootprint && cachedFootprint.length > 0 ? cachedFootprint : getTileCoordsUnderObject(this.tilemap, actor);
+    return isAnyActorBaseTileVisible(tiles, this.visibleTiles, (x, y) => this.getTileKey(x, y));
   }
 
   /** Handles the local projectile notification without introducing it into deterministic simulation state. */
@@ -711,7 +736,11 @@ export class FogOfWarComponent {
         !getActorComponent(object, VisionComponent) &&
         getActorComponent(object, OwnerComponent)?.getOwner() === undefined
       ) {
-        const tile = getGameObjectCurrentTile(object);
+        let tile = this.sceneryTileCache?.get(object);
+        if (tile === undefined) {
+          tile = getGameObjectCurrentTile(object) ?? null;
+          this.sceneryTileCache?.set(object, tile);
+        }
         if (tile) {
           const visibility = this.getTileVisibility(tile.x, tile.y);
           shade = visibility === "visible" ? undefined : visibility === "explored" ? explored : unexplored;
@@ -745,23 +774,41 @@ export class FogOfWarComponent {
   }
 
   /**
-   * Draws an isometric diamond shape at the specified world coordinates
+   * Draws a contiguous run of `runLength` isometric diamond tiles along +x as a single 4-vertex parallelogram.
+   * For runLength === 1 this is identical to a single diamond tile; for runLength > 1 it eliminates
+   * (runLength - 1) separate fillPath/earcut triangulations in GraphicsWebGLRenderer.
    */
-  private drawIsometricTile(x: number, y: number, width: number, height: number, color: number, alpha: number): void {
-    this.fowLayer.fillStyle(color, alpha);
+  private drawIsometricTileSpan(
+    x: number,
+    y: number,
+    runLength: number,
+    width: number,
+    height: number,
+    color: number,
+    alpha: number,
+    setStyle: boolean
+  ): void {
+    if (setStyle) {
+      this.fowLayer.fillStyle(color, alpha);
+    }
 
-    // Calculate the four points of the diamond
     const halfWidth = width / 2;
     const halfHeight = height / 2;
 
-    // Draw diamond shape
     this.fowLayer.beginPath();
-    this.fowLayer.moveTo(x + halfWidth, y); // Top point
-    this.fowLayer.lineTo(x + width, y + halfHeight); // Right point
-    this.fowLayer.lineTo(x + halfWidth, y + height); // Bottom point
-    this.fowLayer.lineTo(x, y + halfHeight); // Left point
+    this.fowLayer.moveTo(x + halfWidth, y); // Top of first tile
+    this.fowLayer.lineTo(x + (runLength + 1) * halfWidth, y + runLength * halfHeight); // Right of last tile
+    this.fowLayer.lineTo(x + runLength * halfWidth, y + (runLength + 1) * halfHeight); // Bottom of last tile
+    this.fowLayer.lineTo(x, y + halfHeight); // Left of first tile
     this.fowLayer.closePath();
     this.fowLayer.fillPath();
+  }
+
+  /**
+   * Draws an isometric diamond shape at the specified world coordinates
+   */
+  private drawIsometricTile(x: number, y: number, width: number, height: number, color: number, alpha: number): void {
+    this.drawIsometricTileSpan(x, y, 1, width, height, color, alpha, true);
   }
 
   private refreshFogForCamera(camera: Phaser.Cameras.Scene2D.Camera): void {
@@ -791,15 +838,84 @@ export class FogOfWarComponent {
 
     const endX = this.startX + this.gridWidth;
     const endY = this.startY + this.gridHeight;
+    const useBatchedSpans = this.drawTileAtWorldPos === FogOfWarComponent.prototype.drawTileAtWorldPos;
+
+    if (!useBatchedSpans) {
+      for (let y = this.startY; y < endY; y++) {
+        for (let x = this.startX; x < endX; x++) {
+          const tileKey = this.getTileKey(x, y);
+          const worldPos = this.tileWorldPosCache.get(tileKey);
+
+          if (worldPos && this.renderViewport.intersectsTile(worldPos.x, worldPos.y)) {
+            this.drawTileAtWorldPos(worldPos.x, worldPos.y, tileKey, alphaUnexplored);
+          }
+        }
+      }
+      this.dirtyTiles.clear();
+      return;
+    }
+
+    const halfWidth = this.tileWidth / 2;
+    const halfHeight = this.tileHeight / 2;
+    let currentShade = 0; // 0 = unset, 1 = explored, 2 = unexplored
+
     for (let y = this.startY; y < endY; y++) {
+      let runShade = 0;
+      let runStartX = 0;
+      let runStartY = 0;
+      let runLength = 0;
+
+      const flushRun = () => {
+        if (runLength === 0) return;
+        const color = runShade === 1 ? this.COLOR_EXPLORED : this.COLOR_UNEXPLORED;
+        const alpha = runShade === 1 ? this.ALPHA_EXPLORED : alphaUnexplored;
+        const styleChanged = runShade !== currentShade;
+        currentShade = runShade;
+        this.drawIsometricTileSpan(
+          runStartX,
+          runStartY,
+          runLength,
+          this.tileWidth,
+          this.tileHeight,
+          color,
+          alpha,
+          styleChanged
+        );
+        runShade = 0;
+        runLength = 0;
+      };
+
       for (let x = this.startX; x < endX; x++) {
         const tileKey = this.getTileKey(x, y);
         const worldPos = this.tileWorldPosCache.get(tileKey);
 
-        if (worldPos && this.renderViewport.intersectsTile(worldPos.x, worldPos.y)) {
-          this.drawTileAtWorldPos(worldPos.x, worldPos.y, tileKey, alphaUnexplored);
+        if (!worldPos || !this.renderViewport.intersectsTile(worldPos.x, worldPos.y)) {
+          flushRun();
+          continue;
+        }
+
+        const shade = this.visibleTiles.has(tileKey) ? 0 : this.exploredTiles.has(tileKey) ? 1 : 2;
+        if (shade === 0) {
+          flushRun();
+          continue;
+        }
+
+        if (
+          runLength > 0 &&
+          shade === runShade &&
+          worldPos.x === runStartX + runLength * halfWidth &&
+          worldPos.y === runStartY + runLength * halfHeight
+        ) {
+          runLength++;
+        } else {
+          flushRun();
+          runShade = shade;
+          runStartX = worldPos.x;
+          runStartY = worldPos.y;
+          runLength = 1;
         }
       }
+      flushRun();
     }
 
     // Clear dirty tiles set after redraw
@@ -843,8 +959,8 @@ export class FogOfWarComponent {
     this.exploredTiles.clear();
     this.visibleTiles.clear();
     this.visionTilesCache.clear();
-    this.actorPositionCache.clear();
-    this.dirtyActors.clear();
+    this.sceneryFogNeedsFullRefresh = true;
+    this.lastVisionSignature = "";
     this.needsFullActorScan = true;
     this.drawInitialFog();
     this.tilesVisibilityChanged?.emit({ fullRefresh: true, tiles: [] });
@@ -860,6 +976,7 @@ export class FogOfWarComponent {
    */
   public clearVisionCache(): void {
     this.visionTilesCache.clear();
+    this.lastVisionSignature = "";
   }
 
   private destroy(): void {
@@ -879,8 +996,6 @@ export class FogOfWarComponent {
     this.visionTilesCache.clear();
     this.tileWorldPosCache.clear();
     this.playerActors.clear();
-    this.actorPositionCache.clear();
-    this.dirtyActors.clear();
     this.temporaryVisibilityTimers.forEach((_, actorId) => this.clearTemporaryActorVisibility(actorId));
     this.tilesVisibilityChanged?.complete();
     this.actorVisibilityChanged?.complete();
