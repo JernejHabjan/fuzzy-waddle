@@ -67,13 +67,7 @@ export class NavigationObjectRoutes {
       const occupancy = getSceneService(this.scene, MovementOccupancyService);
       // Sample current footprints/steps once. Choosing an already occupied endpoint guarantees needless
       // fallback for consecutive rallies even when another legal endpoint beside the same target is free.
-      const blocked = new Set(
-        actorId && occupancy
-          ? occupancy
-              .getDynamicBlockersForActor(actorId)
-              .map((entry) => `${entry.tile.x},${entry.tile.y},${entry.heightLayer}`)
-          : []
-      );
+      const blocked = this.getBlockedOccupancyKeys(occupancy, actorId);
       // Range-limited object queries answer "which reachable tile gets me within
       // radius of this footprint?" even when the target structure itself is
       // navigable.
@@ -124,21 +118,37 @@ export class NavigationObjectRoutes {
     const fromTile = getCenterTileCoordUnderObject(this.tilemap, gameObject);
     if (!fromTile) return null;
 
-    // Step 2: Find the closest navigable tile around the building within the radius.
-    // The target object's own footprint stays blocked; callers move beside it,
-    // not into the occupied structure tiles.
-    const candidates = this.getPathCandidates(gameObject, targetGameObject, fromTile, radiusTiles);
-    if (candidates.length === 0) {
+    // Step 2: Try the closest navigable tile around the target first.
+    // Most queries succeed on the primary candidate, avoiding a duplicate scan for alternatives.
+    const closest = this.navigation.closestNavigableTileBetweenGameObjectsInRadius(
+      gameObject,
+      targetGameObject,
+      radiusTiles
+    );
+    if (!closest) {
       return null; // No native target tile is available
     }
 
     const terrainType = this.getUnitTerrainType(gameObject);
-    let path: Vector2Simple[] | null = null;
-    let pathTarget = candidates[0]!;
-    for (const candidate of candidates) {
-      pathTarget = candidate;
-      path = await this.findPathForTerrain(fromTile, candidate, terrainType);
-      if (path) break;
+    let pathTarget = closest;
+    let path = await this.findPathForTerrain(fromTile, closest, terrainType);
+    let candidateCount = 1;
+
+    if (!path) {
+      const alternatives = this.getAlternativePathCandidates(
+        gameObject,
+        targetGameObject,
+        fromTile,
+        closest,
+        terrainType,
+        radiusTiles
+      );
+      candidateCount += alternatives.length;
+      for (const candidate of alternatives) {
+        pathTarget = candidate;
+        path = await this.findPathForTerrain(fromTile, candidate, terrainType);
+        if (path) break;
+      }
     }
 
     if (this.DEBUG_OBJECT_TARGET_PATHS) {
@@ -147,7 +157,7 @@ export class NavigationObjectRoutes {
       console.log(
         `[ObjectTargetPath] actor=${gameObject.name} target=${targetGameObject.name} ` +
           `from=${fromTile.x},${fromTile.y} chosen=${pathTarget.x},${pathTarget.y} ` +
-          `candidates=${candidates.length} center=${centerTile?.x ?? "?"},${centerTile?.y ?? "?"} ` +
+          `candidates=${candidateCount} center=${centerTile?.x ?? "?"},${centerTile?.y ?? "?"} ` +
           `targetTiles=[${getTileCoordsUnderObject(this.tilemap, targetGameObject)
             .map((tile) => `${tile.x},${tile.y}`)
             .join(";")}] path=${pathString}`
@@ -159,33 +169,21 @@ export class NavigationObjectRoutes {
     return path;
   }
 
-  private getPathCandidates(
+  private getAlternativePathCandidates(
     gameObject: Phaser.GameObjects.GameObject,
     targetGameObject: Phaser.GameObjects.GameObject,
     fromTile: Vector2Simple,
+    closest: Vector2Simple,
+    terrainType: MovementTerrainType,
     radiusTiles?: number
   ): Vector2Simple[] {
-    const closest = this.navigation.closestNavigableTileBetweenGameObjectsInRadius(
-      gameObject,
-      targetGameObject,
-      radiusTiles
-    );
-    if (!closest) return [];
-
-    const terrainType = this.getUnitTerrainType(gameObject);
-    const targetTiles = getTileCoordsUnderObject(this.tilemap, targetGameObject);
     const navigableTarget = !!getActorComponent(targetGameObject, NavigableComponent);
-    if (navigableTarget && (radiusTiles === undefined || radiusTiles <= 0)) return [closest];
+    if (navigableTarget && (radiusTiles === undefined || radiusTiles <= 0)) return [];
 
+    const targetTiles = getTileCoordsUnderObject(this.tilemap, targetGameObject);
     const actorId = getActorComponent(gameObject, IdComponent)?.id;
     const occupancy = getSceneService(this.scene, MovementOccupancyService);
-    const blocked = new Set(
-      actorId && occupancy
-        ? occupancy
-            .getDynamicBlockersForActor(actorId)
-            .map((entry) => `${entry.tile.x},${entry.tile.y},${entry.heightLayer}`)
-        : []
-    );
+    const blocked = this.getBlockedOccupancyKeys(occupancy, actorId);
     const alternatives = this.selection.getNavigableTilesAroundBlockedTilesInRadius(
       fromTile,
       targetTiles,
@@ -200,14 +198,26 @@ export class NavigationObjectRoutes {
           }
         : undefined
     );
-    const ordered = [closest, ...alternatives];
-    const seen = new Set<string>();
-    return ordered.filter((tile) => {
+    const seen = new Set<string>([`${closest.x},${closest.y}`]);
+    return alternatives.filter((tile) => {
       const key = `${tile.x},${tile.y}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
+  }
+
+  private getBlockedOccupancyKeys(
+    occupancy: MovementOccupancyService | undefined,
+    actorId: string | undefined
+  ): ReadonlySet<string> {
+    if (!actorId || !occupancy) return new Set();
+    if (typeof occupancy.getDynamicBlockerKeySetForActor === "function") {
+      return occupancy.getDynamicBlockerKeySetForActor(actorId);
+    }
+    return new Set(
+      occupancy.getDynamicBlockersForActor(actorId).map((entry) => `${entry.tile.x},${entry.tile.y},${entry.heightLayer}`)
+    );
   }
 
   private logMissingObjectTargetPath(

@@ -588,6 +588,24 @@ export const pwActorDefinitions: {
   HealingTotem: healingTotemDefinition
 };
 
+const leveledActorDefinitionCache = new Map<string, PrefabDefinition>();
+const representableLevelOverrideCache = new Map<string, boolean>();
+
+/**
+ * Returns true only when the actor's static definition has a level override that modifies `components.representable`.
+ * Allows hot bounds lookups to skip researched-level queries for actors whose bounds never change with level.
+ */
+export function hasRepresentableLevelOverride(name: ObjectNames | string): boolean {
+  const cached = representableLevelOverrideCache.get(name);
+  if (cached !== undefined) return cached;
+  const overrides = pwActorDefinitions[name as ObjectNames]?.meta?.levelOverrides;
+  const hasOverride = overrides
+    ? Object.values(overrides).some((override) => override?.components?.representable !== undefined)
+    : false;
+  representableLevelOverrideCache.set(name, hasOverride);
+  return hasOverride;
+}
+
 /**
  * Returns the actor definition for the given name, optionally with level overrides applied.
  * Use this everywhere instead of direct pwActorDefinitions[name] access.
@@ -598,5 +616,10 @@ export function getPwActorDefinition(name: ObjectNames | string, level: number |
   const base = pwActorDefinitions[name as ObjectNames];
   if (!base) return undefined;
   if (!level || level <= 1) return base;
-  return applyLevelOverrides(base, level);
+  const cacheKey = `${name}:${level}`;
+  const cached = leveledActorDefinitionCache.get(cacheKey);
+  if (cached) return cached;
+  const merged = applyLevelOverrides(base, level);
+  leveledActorDefinitionCache.set(cacheKey, merged);
+  return merged;
 }
