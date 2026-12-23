@@ -1,5 +1,8 @@
 import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { getHighGroundRangeBonusForElevationDelta } from "../../../../../entity/components/combat/high-ground-constants";
+import {
+  getHighGroundRangeBonusForElevationDelta,
+  TALL_HIGH_GROUND_BONUS_MULTIPLIER
+} from "../../../../../entity/components/combat/high-ground-constants";
 import type { AiObservation, AiObservedActor } from "../../../contracts/observation/ai-observation";
 import { observedAiProducerThreats } from "../../construction/ai-producer-safety";
 
@@ -37,7 +40,8 @@ export function aiEconomySiteSafety(observation: AiObservation): EconomySiteSafe
     if (groundAttacks.length === 0) continue;
     let maxReach = 0;
     for (const attack of groundAttacks) {
-      const reach = attack.range + Math.max(0, attack.highGroundRangeBonus ?? 0) + 2;
+      const maxBonus = Math.max(0, attack.highGroundRangeBonus ?? 0) * TALL_HIGH_GROUND_BONUS_MULTIPLIER;
+      const reach = attack.range + maxBonus + 1;
       if (reach > maxReach) maxReach = reach;
     }
     const origin = threat.logicalPosition.value;

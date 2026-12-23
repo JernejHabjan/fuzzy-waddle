@@ -102,11 +102,12 @@ export class HealthBarBatchRenderer {
 
     const camera = this.scene.cameras?.main;
     const view = camera?.worldView;
+    const hasView = !!view && view.right > view.left && view.bottom > view.top;
     const margin = HealthBarBatchRenderer.CULL_MARGIN_PX;
-    const left = view ? view.left - margin : -Infinity;
-    const top = view ? view.top - margin : -Infinity;
-    const right = view ? view.right + margin : Infinity;
-    const bottom = view ? view.bottom + margin : Infinity;
+    const left = hasView ? view.left - margin : -Infinity;
+    const top = hasView ? view.top - margin : -Infinity;
+    const right = hasView ? view.right + margin : Infinity;
+    const bottom = hasView ? view.bottom + margin : Infinity;
 
     const cameraMoved =
       left !== this.lastLeft || top !== this.lastTop || right !== this.lastRight || bottom !== this.lastBottom;
@@ -169,7 +170,11 @@ export class HealthBarBatchRenderer {
     for (let i = 0; i < visibleBars.length; i++) {
       const bar = visibleBars[i]!;
       const b = bar.border;
-      this.graphics.fillRect(bar.x + b, bar.y + b, bar.width - 2 * b, bar.height - 2 * b);
+      const innerWidth = bar.width - 2 * b;
+      const innerHeight = bar.height - 2 * b;
+      if (innerWidth > 0 && innerHeight > 0) {
+        this.graphics.fillRect(bar.x + b, bar.y + b, innerWidth, innerHeight);
+      }
     }
 
     // Pass 3: colored fills (only switch fillStyle when color changes)

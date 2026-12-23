@@ -27,10 +27,14 @@ export class SceneFrustumCuller {
   private lastRight = Number.NaN;
   private lastBottom = Number.NaN;
 
+  private static readonly POST_UPDATE_EVENT = Phaser.Scenes.Events.POST_UPDATE ?? "postupdate";
+  private static readonly SHUTDOWN_EVENT = Phaser.Scenes.Events.SHUTDOWN ?? "shutdown";
+  private static readonly DESTROY_EVENT = Phaser.Scenes.Events.DESTROY ?? "destroy";
+
   constructor(private readonly scene: Phaser.Scene) {
-    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.cullMainCamera, this);
-    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
-    scene.events.once(Phaser.Scenes.Events.DESTROY, this.destroy, this);
+    scene.events.on(SceneFrustumCuller.POST_UPDATE_EVENT, this.cullMainCamera, this);
+    scene.events.once(SceneFrustumCuller.SHUTDOWN_EVENT, this.destroy, this);
+    scene.events.once(SceneFrustumCuller.DESTROY_EVENT, this.destroy, this);
   }
 
   private cullMainCamera(): void {
@@ -38,6 +42,7 @@ export class SceneFrustumCuller {
     const cam = this.scene.cameras?.main;
     if (!cam) return;
     const view = cam.worldView;
+    if (!view || view.right <= view.left || view.bottom <= view.top) return;
     const camBit = cam.id;
     const margin = SceneFrustumCuller.CULL_MARGIN_PX;
     const left = view.left - margin;
@@ -82,8 +87,8 @@ export class SceneFrustumCuller {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
-    this.scene.events?.off(Phaser.Scenes.Events.POST_UPDATE, this.cullMainCamera, this);
-    this.scene.events?.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
-    this.scene.events?.off(Phaser.Scenes.Events.DESTROY, this.destroy, this);
+    this.scene.events?.off(SceneFrustumCuller.POST_UPDATE_EVENT, this.cullMainCamera, this);
+    this.scene.events?.off(SceneFrustumCuller.SHUTDOWN_EVENT, this.destroy, this);
+    this.scene.events?.off(SceneFrustumCuller.DESTROY_EVENT, this.destroy, this);
   }
 }

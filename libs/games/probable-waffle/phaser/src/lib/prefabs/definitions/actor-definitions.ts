@@ -598,7 +598,9 @@ const representableLevelOverrideCache = new Map<string, boolean>();
 export function hasRepresentableLevelOverride(name: ObjectNames | string): boolean {
   const cached = representableLevelOverrideCache.get(name);
   if (cached !== undefined) return cached;
-  const overrides = pwActorDefinitions[name as ObjectNames]?.meta?.levelOverrides;
+  const base = pwActorDefinitions[name as ObjectNames];
+  if (!base) return false;
+  const overrides = base.meta?.levelOverrides;
   const hasOverride = overrides
     ? Object.values(overrides).some((override) => override?.components?.representable !== undefined)
     : false;
@@ -608,6 +610,7 @@ export function hasRepresentableLevelOverride(name: ObjectNames | string): boole
 
 /**
  * Returns the actor definition for the given name, optionally with level overrides applied.
+ * Returned definitions are shared cached instances and must be treated as read-only by callers.
  * Use this everywhere instead of direct pwActorDefinitions[name] access.
  * @param name - The actor ObjectName
  * @param level - The level to apply overrides for (> 1 triggers level-specific overrides), or null for base definition

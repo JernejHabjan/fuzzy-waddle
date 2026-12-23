@@ -58,7 +58,8 @@ export function reachableAiConstructionTiles(
 ): ReadonlySet<string> {
   const reachable = new Set<string>();
   if (builder.logicalPosition.status !== "known") return reachable;
-  const rawCells = observation.map?.constructionCells ?? [];
+  const rawCells = observation.map?.constructionCells;
+  if (!rawCells || rawCells.length === 0) return reachable;
   let cells = constructionCellsByArray.get(rawCells);
   if (!cells) {
     cells = new Map(rawCells.map((cell) => [cell.tileKey, cell]));

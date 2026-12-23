@@ -246,10 +246,8 @@ export class MinimapActorMarkerRenderer {
   }
 
   releaseAll(): void {
-    if (this.actorMarkers.size > 0) {
-      this.actorMarkers.clear();
-      this.graphicsDirty = true;
-    }
+    this.actorMarkers.clear();
+    this.graphicsDirty = false;
     this.markerGraphics?.clear();
     this.actorOccupiedTileKeys.clear();
     this.actorsByTileKey.clear();

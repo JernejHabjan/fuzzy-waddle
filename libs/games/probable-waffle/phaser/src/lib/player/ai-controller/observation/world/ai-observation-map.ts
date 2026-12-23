@@ -22,10 +22,12 @@ type GameObject = Phaser.GameObjects.GameObject;
 
 /**
  * Per-pipeline cache for navigation-derived tile queries and static unowned navigable scenery.
- * Invalidated on NavigationService.UpdateNavigationEvent or tilemap identity changes.
+ * Invalidated on NavigationService.UpdateNavigationEvent, navigation revision changes, or tilemap identity changes.
  */
 export interface AiObservationMapCache {
   tilemap?: Phaser.Tilemaps.Tilemap;
+  navigation?: NavigationService;
+  navigationRevision?: number;
   readonly groundBaseNavigable: Map<string, boolean>;
   readonly waterNavigable: Map<string, boolean>;
   readonly navigableHeight: Map<string, number>;
@@ -42,16 +44,32 @@ export function createAiObservationMapCache(): AiObservationMapCache {
 
 export function clearAiObservationMapCache(cache: AiObservationMapCache): void {
   cache.tilemap = undefined;
+  cache.navigation = undefined;
+  cache.navigationRevision = undefined;
   cache.groundBaseNavigable.clear();
   cache.waterNavigable.clear();
   cache.navigableHeight.clear();
   cache.neutralNavigableTileKeys = undefined;
 }
 
-function syncMapCacheTilemap(cache: AiObservationMapCache | undefined, tilemap: Phaser.Tilemaps.Tilemap): void {
-  if (!cache || cache.tilemap === tilemap) return;
-  clearAiObservationMapCache(cache);
-  cache.tilemap = tilemap;
+function syncMapCache(
+  cache: AiObservationMapCache | undefined,
+  tilemap: Phaser.Tilemaps.Tilemap | undefined,
+  navigation: NavigationService | undefined
+): void {
+  if (!cache) return;
+  const navRev =
+    typeof navigation?.getNavigationRevision === "function" ? navigation.getNavigationRevision() : undefined;
+  if (
+    cache.tilemap !== tilemap ||
+    cache.navigation !== navigation ||
+    (navRev !== undefined && cache.navigationRevision !== navRev)
+  ) {
+    clearAiObservationMapCache(cache);
+    cache.tilemap = tilemap;
+    cache.navigation = navigation;
+    cache.navigationRevision = navRev;
+  }
 }
 
 function createFootprintLookup(
@@ -95,7 +113,7 @@ export function projectAiObservationMap(
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const navigation = getSceneService(scene, NavigationService);
   const territory = playerNumber !== undefined ? getSceneService(scene, TerritoryService) : undefined;
-  if (tilemap) syncMapCacheTilemap(mapCache, tilemap);
+  syncMapCache(mapCache, tilemap, navigation);
   const isBaseGroundNavigable = (x: number, y: number, tileKey: string): boolean => {
     if (!navigation) return false;
     const cached = mapCache?.groundBaseNavigable.get(tileKey);
@@ -364,11 +382,12 @@ export function permittedAiObservationTopology(
   readonly navigableTileKeys: ReadonlySet<string>;
 } {
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
+  const navigation = getSceneService(scene, NavigationService);
   const blockedTileKeys = new Set<string>();
   const navigableTileKeys = new Set<string>();
   const getFootprint = tilemap ? createFootprintLookup(scene, tilemap) : undefined;
   if (tilemap) {
-    syncMapCacheTilemap(mapCache, tilemap);
+    syncMapCache(mapCache, tilemap, navigation);
     let neutralNavigable = mapCache?.neutralNavigableTileKeys;
     if (!neutralNavigable) {
       const collected = new Set<string>();

@@ -135,6 +135,9 @@ export class NavigationObjectRoutes {
     let candidateCount = 1;
 
     if (!path) {
+      if (!isGameObjectActiveInActiveScene(gameObject) || !isGameObjectActiveInActiveScene(targetGameObject)) {
+        return null;
+      }
       const alternatives = this.getAlternativePathCandidates(
         gameObject,
         targetGameObject,

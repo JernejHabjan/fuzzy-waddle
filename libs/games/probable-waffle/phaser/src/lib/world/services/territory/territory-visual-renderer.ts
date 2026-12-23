@@ -137,7 +137,7 @@ export class TerritoryVisualRenderer {
     }
 
     const view = this.scene.cameras?.main?.worldView;
-    if (view) {
+    if (view && view.right > view.left && view.bottom > view.top) {
       const margin = TerritoryVisualRenderer.BORDER_CULL_MARGIN_PX;
       const left = view.left - margin;
       const top = view.top - margin;
@@ -170,11 +170,12 @@ export class TerritoryVisualRenderer {
     const halfW = this.tilemap.tileWidth / 2;
     const halfH = this.tilemap.tileHeight / 2;
     const view = this.scene.cameras?.main?.worldView;
+    const hasView = !!view && view.right > view.left && view.bottom > view.top;
     const margin = TerritoryVisualRenderer.BORDER_CULL_MARGIN_PX;
-    const minX = view ? view.left - margin : -Infinity;
-    const maxX = view ? view.right + margin : Infinity;
-    const minY = view ? view.top - margin : -Infinity;
-    const maxY = view ? view.bottom + margin : Infinity;
+    const minX = hasView ? view.left - margin : -Infinity;
+    const maxX = hasView ? view.right + margin : Infinity;
+    const minY = hasView ? view.top - margin : -Infinity;
+    const maxY = hasView ? view.bottom + margin : Infinity;
 
     for (let y = 0; y < grid.height; y++) {
       for (let x = 0; x < grid.width; x++) {

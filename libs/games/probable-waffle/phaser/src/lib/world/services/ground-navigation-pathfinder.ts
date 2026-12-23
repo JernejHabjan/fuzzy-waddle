@@ -3,14 +3,13 @@ import { js as EasyStar } from "easystarjs";
 import { NavigationProvenance } from "./navigation-provenance";
 import type { NavigationNativeQuery } from "./navigation-native-query";
 import type { NavigationHeightGraph } from "./navigation-height-graph";
+import { NavigationConnectedComponents } from "./navigation-connected-components";
 
 /** Owns native ground EasyStar queries and a one-second cache whose routes are isolated from movement consumers. */
 export class GroundNavigationPathfinder {
   private readonly easyStar = new EasyStar();
   private grid: number[][] = [];
-  private componentGrid = new Int32Array(0);
-  private componentWidth = 0;
-  private componentHeight = 0;
+  private readonly connectedComponents = new NavigationConnectedComponents();
   private blockerEngine?: EasyStar;
   // Movement consumes paths with shift(); cached routes must retain their original tiles for later range probes.
   private readonly pathCache = new Map<
@@ -60,7 +59,7 @@ export class GroundNavigationPathfinder {
       return this.copyPath(cached.path);
     }
 
-    if (!this.canPotentiallyReach(fromTileXY, toTileXY)) {
+    if (!this.connectedComponents.canPotentiallyReach(fromTileXY, toTileXY)) {
       this.pathCache.set(cacheKey, { path: null, timestamp: now, query });
       this.provenance.completed(query);
       if (this.pathCache.size > 1000) {
@@ -128,7 +127,7 @@ export class GroundNavigationPathfinder {
     to: Vector2Simple,
     blockedKeys: ReadonlySet<string>
   ): Promise<Vector2Simple[] | null> {
-    if (!this.canPotentiallyReach(from, to)) {
+    if (!this.connectedComponents.canPotentiallyReach(from, to)) {
       const query = this.provenance.query("ground_overlay", from, to, "bypass", null);
       this.provenance.completed(query);
       return Promise.resolve(null);
@@ -197,95 +196,12 @@ export class GroundNavigationPathfinder {
   /** Configures the already-built grid and graph; the scene owner clears caches after the complete setup. */
   setup(grid: number[][]) {
     this.grid = grid;
-    this.rebuildConnectedComponents(grid);
+    this.connectedComponents.rebuild(grid, (val) => val === 0);
     this.blockerEngine = undefined;
     this.easyStar.setGrid(grid);
     this.easyStar.setAcceptableTiles([0]);
     this.easyStar.enableDiagonals();
     this.heightGraph.configureStatic(this.easyStar);
     this.provenance.configured("ground");
-  }
-
-  /**
-   * Computes 8-connected components of passable (0) tiles in O(W*H).
-   * Used as a sound necessary-condition fast-reject before invoking EasyStar A*.
-   */
-  private rebuildConnectedComponents(grid: number[][]): void {
-    const height = grid.length;
-    const width = grid[0]?.length ?? 0;
-    this.componentWidth = width;
-    this.componentHeight = height;
-    if (width === 0 || height === 0) {
-      this.componentGrid = new Int32Array(0);
-      return;
-    }
-    const components = new Int32Array(width * height);
-    const queue = new Int32Array(width * height);
-    let nextComponentId = 0;
-
-    for (let y = 0; y < height; y++) {
-      const row = grid[y];
-      if (!row) continue;
-      for (let x = 0; x < width; x++) {
-        const startIdx = y * width + x;
-        if (row[x] !== 0 || components[startIdx] !== 0) continue;
-        const componentId = ++nextComponentId;
-        components[startIdx] = componentId;
-        let head = 0;
-        let tail = 0;
-        queue[tail++] = startIdx;
-        while (head < tail) {
-          const idx = queue[head++]!;
-          const cy = Math.floor(idx / width);
-          const cx = idx - cy * width;
-          for (let dy = -1; dy <= 1; dy++) {
-            const ny = cy + dy;
-            if (ny < 0 || ny >= height) continue;
-            const nRow = grid[ny];
-            if (!nRow) continue;
-            const rowOffset = ny * width;
-            for (let dx = -1; dx <= 1; dx++) {
-              if (dx === 0 && dy === 0) continue;
-              const nx = cx + dx;
-              if (nx < 0 || nx >= width) continue;
-              const nIdx = rowOffset + nx;
-              if (nRow[nx] === 0 && components[nIdx] === 0) {
-                components[nIdx] = componentId;
-                queue[tail++] = nIdx;
-              }
-            }
-          }
-        }
-      }
-    }
-    this.componentGrid = components;
-  }
-
-  private canPotentiallyReach(from: Vector2Simple, to: Vector2Simple): boolean {
-    const width = this.componentWidth;
-    const height = this.componentHeight;
-    if (width === 0 || height === 0) return true;
-    if (from.x === to.x && from.y === to.y) return true;
-    if (from.x < 0 || from.y < 0 || from.x >= width || from.y >= height) return false;
-    if (to.x < 0 || to.y < 0 || to.x >= width || to.y >= height) return false;
-
-    const toComp = this.componentGrid[to.y * width + to.x]!;
-    if (toComp === 0) return false;
-
-    const fromComp = this.componentGrid[from.y * width + from.x]!;
-    if (fromComp !== 0) return fromComp === toComp;
-
-    // EasyStar allows starting from a blocked tile if an adjacent neighbor is passable.
-    for (let dy = -1; dy <= 1; dy++) {
-      const ny = from.y + dy;
-      if (ny < 0 || ny >= height) continue;
-      for (let dx = -1; dx <= 1; dx++) {
-        if (dx === 0 && dy === 0) continue;
-        const nx = from.x + dx;
-        if (nx < 0 || nx >= width) continue;
-        if (this.componentGrid[ny * width + nx] === toComp) return true;
-      }
-    }
-    return false;
   }
 }

@@ -77,8 +77,30 @@ describe("HealthBarBatchRenderer", () => {
     events.emit(postUpdate);
     expect(graphics.clear).toHaveBeenCalledTimes(1);
 
+    // markDirty triggers a redraw on the next frame
+    renderer.markDirty();
+    events.emit(postUpdate);
+    expect(graphics.clear).toHaveBeenCalledTimes(2);
+
+    // Panning camera to bring offScreen bar into view triggers redraw
+    const view = (scene.cameras.main as { worldView: { left: number; top: number; right: number; bottom: number } })
+      .worldView;
+    view.left = 1800;
+    view.right = 2400;
+    view.top = 1800;
+    view.bottom = 2400;
+    events.emit(postUpdate);
+    expect(graphics.clear).toHaveBeenCalledTimes(3);
+
+    // unregister marks dirty and removes the entry from subsequent draws
+    renderer.unregister(offScreen);
+    events.emit(postUpdate);
+    expect(graphics.clear).toHaveBeenCalledTimes(4);
+
     // Cleanup on shutdown destroys graphics and detaches
     events.emit(Phaser.Scenes.Events.SHUTDOWN ?? "shutdown");
     expect(graphics.destroy).toHaveBeenCalledTimes(1);
+    events.emit(postUpdate);
+    expect(graphics.clear).toHaveBeenCalledTimes(4);
   });
 });

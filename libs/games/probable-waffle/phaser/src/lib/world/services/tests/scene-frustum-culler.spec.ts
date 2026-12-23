@@ -16,8 +16,11 @@ describe("SceneFrustumCuller", () => {
       children: { list: [onScreenSprite, offScreenContainer, hudImage, graphics] }
     } as unknown as Phaser.Scene;
 
+    const postUpdate = Phaser.Scenes.Events.POST_UPDATE ?? "postupdate";
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN ?? "shutdown";
+
     new SceneFrustumCuller(scene);
-    events.emit(Phaser.Scenes.Events.POST_UPDATE);
+    events.emit(postUpdate);
 
     expect(onScreenSprite.cameraFilter).toBe(0);
     expect(offScreenContainer.cameraFilter).toBe(1);
@@ -31,10 +34,19 @@ describe("SceneFrustumCuller", () => {
     worldView.right = 2300;
     worldView.top = 1700;
     worldView.bottom = 2300;
-    events.emit(Phaser.Scenes.Events.POST_UPDATE);
+    events.emit(postUpdate);
     expect(offScreenContainer.cameraFilter).toBe(0);
     expect(onScreenSprite.cameraFilter).toBe(1);
 
-    events.emit(Phaser.Scenes.Events.SHUTDOWN);
+    events.emit(shutdown);
+    expect(events.listenerCount(postUpdate)).toBe(0);
+
+    // Subsequent POST_UPDATE after shutdown does not mutate cameraFilter
+    worldView.left = 0;
+    worldView.right = 800;
+    worldView.top = 0;
+    worldView.bottom = 600;
+    events.emit(postUpdate);
+    expect(onScreenSprite.cameraFilter).toBe(1);
   });
 });

@@ -3,7 +3,11 @@ import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 
 type Actor = Phaser.GameObjects.GameObject;
 
-/** Coarse buckets over authoritative center tiles, updated lazily for actors that moved or changed footprint. */
+/**
+ * Coarse buckets over authoritative center tiles, updated lazily for actors that moved or changed footprint.
+ * Packed integer bucket keys are exact and collision-free for bucket coordinates in [-32768, 32767]
+ * (tile coordinates in [-262144, 262143]).
+ */
 export class ActorSpatialIndex {
   private static readonly bucketSize = 8;
   private static readonly keyOffset = 32768;

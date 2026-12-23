@@ -28,6 +28,7 @@ export class TechTreeService {
 
   constructor(private readonly campaignAllowances?: CampaignContentAllowanceService) {
     this.graph = TechTreeBuilder.build();
+    this.campaignAllowances?.subscribe(() => this.unitLevelCache.clear());
     // Validate tech tree structure on initialization
     if (!environment.production) {
       const errors = this.validateTechTree();

@@ -215,6 +215,7 @@ export class AiObservationPipeline {
     // Save loading can finish registering restored navigable actors after the controller state is applied.
     // The first capture reads the complete live topology, so those load-only notifications are redundant.
     this.ignoreNavigationChangesUntilCapture = true;
+    clearAiObservationMapCache(this.mapCache);
     this.memory.clear();
     for (const contact of normalized.contacts) this.memory.set(contact.actorId, cloneRememberedContact(contact));
   }

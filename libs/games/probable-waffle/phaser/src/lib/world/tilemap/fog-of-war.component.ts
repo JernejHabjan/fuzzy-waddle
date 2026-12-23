@@ -125,9 +125,6 @@ export class FogOfWarComponent {
   // Cache for vision tiles per object - key: "tileX,tileY:radius", value: packed tileKey array
   private visionTilesCache: Map<string, readonly number[]> = new Map();
 
-  // Dirty tracking to avoid unnecessary actor rescanning
-  private actorPositionCache: Map<string, { x: number; y: number }> = new Map();
-  private dirtyActors: Set<string> = new Set(); // Actor IDs that moved or changed
   private needsFullActorScan: boolean = true; // Force full scan on first update
   private sceneryFogNeedsFullRefresh = true;
   private readonly sceneryTileCache = new WeakMap<GameObject, Vector2Simple | null>();
@@ -291,13 +288,10 @@ export class FogOfWarComponent {
   }
 
   /**
-   * Marks all actors as dirty, forcing vision recalculation
+   * Forces vision recalculation on the next fog-of-war update.
    */
   public markAllActorsDirty(): void {
-    this.dirtyActors.clear();
-    for (const id of this.playerActors.keys()) {
-      this.dirtyActors.add(id);
-    }
+    this.lastVisionSignature = "";
   }
 
   /**
@@ -310,7 +304,6 @@ export class FogOfWarComponent {
   /** Rebind same-ID replacements and apply local visibility before the next render. */
   public refreshAfterSnapshot(): void {
     this.visionTilesCache.clear();
-    this.actorPositionCache.clear();
     this.sceneryFogNeedsFullRefresh = true;
     this.lastVisionSignature = "";
     this.markNeedsFullScan();
@@ -966,8 +959,8 @@ export class FogOfWarComponent {
     this.exploredTiles.clear();
     this.visibleTiles.clear();
     this.visionTilesCache.clear();
-    this.actorPositionCache.clear();
-    this.dirtyActors.clear();
+    this.sceneryFogNeedsFullRefresh = true;
+    this.lastVisionSignature = "";
     this.needsFullActorScan = true;
     this.drawInitialFog();
     this.tilesVisibilityChanged?.emit({ fullRefresh: true, tiles: [] });
@@ -983,6 +976,7 @@ export class FogOfWarComponent {
    */
   public clearVisionCache(): void {
     this.visionTilesCache.clear();
+    this.lastVisionSignature = "";
   }
 
   private destroy(): void {
@@ -1002,8 +996,6 @@ export class FogOfWarComponent {
     this.visionTilesCache.clear();
     this.tileWorldPosCache.clear();
     this.playerActors.clear();
-    this.actorPositionCache.clear();
-    this.dirtyActors.clear();
     this.temporaryVisibilityTimers.forEach((_, actorId) => this.clearTemporaryActorVisibility(actorId));
     this.tilesVisibilityChanged?.complete();
     this.actorVisibilityChanged?.complete();

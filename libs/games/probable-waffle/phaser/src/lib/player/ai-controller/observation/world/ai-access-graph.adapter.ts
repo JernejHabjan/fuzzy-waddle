@@ -23,7 +23,6 @@ export class AiAccessGraphAdapter {
   private cachedRevision = -1;
   private cached?: BuiltAiAccessGraph;
   private readonly resolvedGroundNodeCache = new Map<string, AiAccessNodeId | null>();
-  private readonly resolvedWaterNodeCache = new Map<string, AiAccessNodeId | null>();
   private pendingRevision = -1;
   private pendingCursor = 0;
   private pendingCells: Parameters<typeof buildAiAccessGraph>[0]["cells"][number][] = [];
@@ -63,7 +62,6 @@ export class AiAccessGraphAdapter {
       this.cached = undefined;
       this.cachedRevision = -1;
       this.resolvedGroundNodeCache.clear();
-      this.resolvedWaterNodeCache.clear();
       this.searchPoints = [];
     }
     const totalCells = tilemap.width * tilemap.height;
@@ -115,7 +113,6 @@ export class AiAccessGraphAdapter {
       });
       this.cachedRevision = revision;
       this.resolvedGroundNodeCache.clear();
-      this.resolvedWaterNodeCache.clear();
       this.searchPoints = buildAiScoutSearchPoints(this.pendingCells, this.cached.groundNodeByTileKey);
       this.pendingRevision = -1;
       this.pendingCursor = 0;
@@ -132,11 +129,7 @@ export class AiAccessGraphAdapter {
     if (domains.includes("air") && built.airNodeId) return built.airNodeId;
     const key = `${tile.x},${tile.y}`;
     if (domains.includes("water")) {
-      let water = this.resolvedWaterNodeCache.get(key);
-      if (water === undefined) {
-        water = built.waterNodeByTileKey.get(key) ?? null;
-        this.resolvedWaterNodeCache.set(key, water);
-      }
+      const water = built.waterNodeByTileKey.get(key);
       if (water) return water;
     }
     const cachedGround = this.resolvedGroundNodeCache.get(key);

@@ -7,7 +7,7 @@ import { ActorData, ActorDataKey } from "./actor-data";
  * Optimized for performance - called frequently in hot paths (100+ calls per frame).
  *
  * Performance optimizations:
- * - Single getData call
+ * - Direct `actor.data.list` lookup with `getData` fallback for custom mocks
  * - Early return pattern
  * - Inline type assertion
  * - No unnecessary intermediate variables
