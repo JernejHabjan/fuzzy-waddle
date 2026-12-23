@@ -34,7 +34,8 @@ export function projectAiObservedActor(
   visibility: AiObservedActor["visibility"],
   tick: number,
   owned: boolean,
-  accessGraphAdapter: AiAccessGraphAdapter
+  accessGraphAdapter: AiAccessGraphAdapter,
+  resolveAccessNode = true
 ): AiObservedActor {
   const level = getResearchedLevelForActor(actor) ?? 1;
   const actorOwner = getActorComponent(actor, OwnerComponent)?.getOwner() ?? null;
@@ -53,10 +54,12 @@ export function projectAiObservedActor(
   const logicalPosition = tilePosition
     ? knownValue({ x: tilePosition.x, y: tilePosition.y, z: worldPosition?.z ?? 0 }, tick)
     : unknownValue("not_observed");
-  const accessNode = accessGraphAdapter.resolveNodeId(
-    getGameObjectCurrentTile(actor),
-    capabilities.flatMap((capability) => capability.domains).filter(uniqueDomain)
-  );
+  const accessNode = resolveAccessNode
+    ? accessGraphAdapter.resolveNodeId(
+        tilePosition,
+        capabilities.flatMap((capability) => capability.domains).filter(uniqueDomain)
+      )
+    : undefined;
   const accessNodeId = accessNode ? knownValue(accessNode, tick) : unknownValue("query_pending");
   const containable = getActorComponent(actor, ContainableComponent);
   const container = getActorComponent(actor, ContainerComponent);

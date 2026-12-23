@@ -181,30 +181,54 @@ function canProduceTransport(
   );
 }
 
+interface ObservationTransportCapabilityCache {
+  readonly catalog: AiCapabilityCatalog;
+  readonly waterTransportSeats: number;
+  readonly airTransportSeats: number;
+  readonly canProduceWaterTransport: boolean;
+  readonly canProduceAirTransport: boolean;
+}
+
+const transportCapabilityByObservation = new WeakMap<AiObservation, ObservationTransportCapabilityCache>();
+
+function getObservationTransportCapability(
+  observation: AiObservation,
+  catalog: AiCapabilityCatalog
+): ObservationTransportCapabilityCache {
+  const cached = transportCapabilityByObservation.get(observation);
+  if (cached && cached.catalog === catalog) return cached;
+  let waterTransportSeats = 0;
+  let airTransportSeats = 0;
+  for (const actor of observation.actors) {
+    if (actor.relation !== "self" || actor.containerState?.status !== "known") continue;
+    const { capacity, mobileDomains } = actor.containerState.value;
+    if (mobileDomains.includes("water")) waterTransportSeats += capacity;
+    if (mobileDomains.includes("air")) airTransportSeats += capacity;
+  }
+  const entry: ObservationTransportCapabilityCache = {
+    catalog,
+    waterTransportSeats,
+    airTransportSeats,
+    canProduceWaterTransport: canProduceTransport(observation, catalog, "water"),
+    canProduceAirTransport: canProduceTransport(observation, catalog, "air")
+  };
+  transportCapabilityByObservation.set(observation, entry);
+  return entry;
+}
+
 export function routeCapability(
   observation: AiObservation,
   members: readonly AiObservedActor[],
   catalog: AiCapabilityCatalog
 ): AiRouteCapability {
-  const transports = observation.actors.filter(
-    (actor) => actor.relation === "self" && actor.containerState?.status === "known"
-  );
-  const seats = (domain: AiDomain) =>
-    transports
-      .filter(
-        (actor) => actor.containerState?.status === "known" && actor.containerState.value.mobileDomains.includes(domain)
-      )
-      .reduce(
-        (total, actor) => total + (actor.containerState?.status === "known" ? actor.containerState.value.capacity : 0),
-        0
-      );
+  const transport = getObservationTransportCapability(observation, catalog);
   return {
     moverDomains: [...new Set(members.flatMap(domains))].sort(),
     targetDomains: [...new Set(members.flatMap(targetDomains))].sort(),
-    waterTransportSeats: seats("water"),
-    airTransportSeats: seats("air"),
-    canProduceWaterTransport: canProduceTransport(observation, catalog, "water"),
-    canProduceAirTransport: canProduceTransport(observation, catalog, "air"),
+    waterTransportSeats: transport.waterTransportSeats,
+    airTransportSeats: transport.airTransportSeats,
+    canProduceWaterTransport: transport.canProduceWaterTransport,
+    canProduceAirTransport: transport.canProduceAirTransport,
     requiredPassengerSeats: Math.max(1, members.length),
     requiredClearance: 1
   };

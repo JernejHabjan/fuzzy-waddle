@@ -22,6 +22,7 @@ export class AiAccessGraphAdapter {
   private static readonly CELL_BUDGET_PER_OBSERVATION = 4096;
   private cachedRevision = -1;
   private cached?: BuiltAiAccessGraph;
+  private readonly resolvedGroundNodeCache = new Map<string, AiAccessNodeId | null>();
   private pendingRevision = -1;
   private pendingCursor = 0;
   private pendingCells: Parameters<typeof buildAiAccessGraph>[0]["cells"][number][] = [];
@@ -60,6 +61,7 @@ export class AiAccessGraphAdapter {
       // lets live continuation read stale routes while a freshly loaded adapter has none.
       this.cached = undefined;
       this.cachedRevision = -1;
+      this.resolvedGroundNodeCache.clear();
       this.searchPoints = [];
     }
     const totalCells = tilemap.width * tilemap.height;
@@ -110,6 +112,7 @@ export class AiAccessGraphAdapter {
         cells: this.pendingCells
       });
       this.cachedRevision = revision;
+      this.resolvedGroundNodeCache.clear();
       this.searchPoints = buildAiScoutSearchPoints(this.pendingCells, this.cached.groundNodeByTileKey);
       this.pendingRevision = -1;
       this.pendingCursor = 0;
@@ -129,8 +132,13 @@ export class AiAccessGraphAdapter {
       const water = built.waterNodeByTileKey.get(key);
       if (water) return water;
     }
+    const cachedGround = this.resolvedGroundNodeCache.get(key);
+    if (cachedGround !== undefined) return cachedGround ?? undefined;
     const directGround = built.groundNodeByTileKey.get(key);
-    if (directGround) return directGround;
+    if (directGround) {
+      this.resolvedGroundNodeCache.set(key, directGround);
+      return directGround;
+    }
     // Static buildings often occupy a blocked center tile. Resolve their firing/
     // service region from the closest legal adjacent ground tile deterministically.
     const candidates: { nodeId: AiAccessNodeId; distance: number; x: number; y: number }[] = [];
@@ -144,13 +152,15 @@ export class AiAccessGraphAdapter {
       }
       if (candidates.length) break;
     }
-    return candidates.sort(
+    const resolved = candidates.sort(
       (left, right) =>
         left.distance - right.distance ||
         left.y - right.y ||
         left.x - right.x ||
         left.nodeId.localeCompare(right.nodeId)
     )[0]?.nodeId;
+    this.resolvedGroundNodeCache.set(key, resolved ?? null);
+    return resolved;
   }
 
   private captureCell(

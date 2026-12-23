@@ -11,22 +11,30 @@ import type HudProbableWaffle from "../../world/scenes/hud-scenes/HudProbableWaf
 import { FogOfWarMode, type FogOfWarComponent } from "../../world/tilemap/fog-of-war.component";
 import type { MinimapLayout } from "./minimap-layout";
 
+interface MinimapMarkerDiamond {
+  readonly cx: number;
+  readonly cy: number;
+  readonly color: number;
+}
+
 /**
- * Renders and incrementally updates pooled actor markers on the minimap.
+ * Renders and incrementally updates batched actor markers on the minimap using a single Graphics
+ * overlay (eliminating hundreds of per-tile Polygon display objects in HudProbableWaffle).
  * Maintains occupied tile indices (for FULL_EXPLORATION fog reveals) and per-owner building counts
  * (for last-enemy-building highlighting) without full-scene scans on incremental updates.
  */
 export class MinimapActorMarkerRenderer {
   private readonly blackColor = new Phaser.Display.Color(0, 0, 0);
-  private readonly actorMarkers = new Map<Phaser.GameObjects.GameObject, Phaser.GameObjects.Polygon[]>();
-  private readonly actorMarkerPool: Phaser.GameObjects.Polygon[] = [];
+  private readonly actorMarkers = new Map<Phaser.GameObjects.GameObject, MinimapMarkerDiamond[]>();
   private readonly actorOccupiedTileKeys = new Map<Phaser.GameObjects.GameObject, number[]>();
   private readonly actorsByTileKey = new Map<number, Set<Phaser.GameObjects.GameObject>>();
   private readonly trackedBuildingOwner = new Map<Phaser.GameObjects.GameObject, PlayerNumber>();
   private readonly buildingsByOwner = new Map<PlayerNumber, Set<Phaser.GameObjects.GameObject>>();
 
-  private markerDiamondPixelWidth?: number;
-  private markerDiamondPixelHeight?: number;
+  private markerGraphics?: Phaser.GameObjects.Graphics;
+  private markerDiamondPixelWidth = 0;
+  private markerDiamondPixelHeight = 0;
+  private graphicsDirty = false;
 
   constructor(private readonly lastBuildingsThreshold: number) {}
 
@@ -44,7 +52,9 @@ export class MinimapActorMarkerRenderer {
     cellSizeChanged: boolean
   ): void {
     if (cellSizeChanged) {
-      this.resizeMarkerPolygons(layout);
+      this.markerDiamondPixelWidth = layout.pixelWidth;
+      this.markerDiamondPixelHeight = layout.pixelHeight;
+      this.graphicsDirty = true;
     }
 
     const activeSet = new Set(actors);
@@ -63,6 +73,7 @@ export class MinimapActorMarkerRenderer {
     for (const actor of actors) {
       this.syncActor(hudScene, fogOfWarComponent, actor, currentPlayer, layout, tilemap);
     }
+    this.flushGraphics(hudScene, layout);
   }
 
   syncActor(
@@ -107,30 +118,79 @@ export class MinimapActorMarkerRenderer {
       return;
     }
 
-    const existing = this.actorMarkers.get(actor) ?? [];
-    while (existing.length < visibleTiles.length) {
-      existing.push(this.acquireActorMarkerDiamond(hudScene, layout, color.color));
-    }
-    while (existing.length > visibleTiles.length) {
-      const extra = existing.pop();
-      if (!extra) break;
-      extra.setVisible(false);
-      this.actorMarkerPool.push(extra);
-    }
+    this.markerDiamondPixelWidth = layout.pixelWidth;
+    this.markerDiamondPixelHeight = layout.pixelHeight;
 
+    const markers: MinimapMarkerDiamond[] = [];
     for (let index = 0; index < visibleTiles.length; index++) {
       const tile = visibleTiles[index];
-      const diamond = existing[index];
-      if (!tile || !diamond) continue;
+      if (!tile) continue;
       const isoX = layout.offsetX + (tile.x - tile.y) * (layout.pixelWidth / 2);
       const isoY = (tile.x + tile.y) * (layout.pixelHeight / 2);
-      diamond.setPosition(layout.x + isoX + layout.pixelWidth / 2, layout.y + isoY + layout.pixelHeight / 2);
-      diamond.setFillStyle(color.color, 1);
-      diamond.setAlpha(1);
-      diamond.setVisible(true);
+      markers.push({
+        cx: layout.x + isoX + layout.pixelWidth / 2,
+        cy: layout.y + isoY + layout.pixelHeight / 2,
+        color: color.color
+      });
     }
 
-    this.actorMarkers.set(actor, existing);
+    this.actorMarkers.set(actor, markers);
+    this.graphicsDirty = true;
+  }
+
+  /** Replays all active minimap actor markers into a single Graphics object when dirty. */
+  flushGraphics(hudScene: HudProbableWaffle, layout?: MinimapLayout): void {
+    if (!this.graphicsDirty) return;
+    this.graphicsDirty = false;
+
+    if (layout) {
+      this.markerDiamondPixelWidth = layout.pixelWidth;
+      this.markerDiamondPixelHeight = layout.pixelHeight;
+    }
+
+    if (this.actorMarkers.size === 0) {
+      this.markerGraphics?.clear();
+      return;
+    }
+
+    if (!this.markerGraphics && typeof hudScene.add?.graphics === "function") {
+      this.markerGraphics = hudScene.add.graphics();
+    }
+    const graphics = this.markerGraphics;
+    if (!graphics) return;
+
+    graphics.clear();
+    const halfW = this.markerDiamondPixelWidth / 2;
+    const halfH = this.markerDiamondPixelHeight / 2;
+    if (halfW <= 0 || halfH <= 0) return;
+
+    // Group markers by color to minimize fillStyle transitions
+    const byColor = new Map<number, MinimapMarkerDiamond[]>();
+    for (const markers of this.actorMarkers.values()) {
+      for (let i = 0; i < markers.length; i++) {
+        const m = markers[i]!;
+        let group = byColor.get(m.color);
+        if (!group) {
+          group = [];
+          byColor.set(m.color, group);
+        }
+        group.push(m);
+      }
+    }
+
+    for (const [fillColor, group] of byColor) {
+      graphics.fillStyle(fillColor, 1);
+      for (let i = 0; i < group.length; i++) {
+        const { cx, cy } = group[i]!;
+        graphics.beginPath();
+        graphics.moveTo(cx, cy - halfH);
+        graphics.lineTo(cx + halfW, cy);
+        graphics.lineTo(cx, cy + halfH);
+        graphics.lineTo(cx - halfW, cy);
+        graphics.closePath();
+        graphics.fillPath();
+      }
+    }
   }
 
   /**
@@ -186,9 +246,9 @@ export class MinimapActorMarkerRenderer {
   }
 
   releaseAll(): void {
-    for (const actor of Array.from(this.actorMarkers.keys())) {
-      this.releaseActorMarkers(actor);
-    }
+    this.actorMarkers.clear();
+    this.graphicsDirty = false;
+    this.markerGraphics?.clear();
     this.actorOccupiedTileKeys.clear();
     this.actorsByTileKey.clear();
     this.trackedBuildingOwner.clear();
@@ -196,52 +256,22 @@ export class MinimapActorMarkerRenderer {
   }
 
   destroy(): void {
-    this.actorMarkers.forEach((markers) => markers.forEach((diamond) => diamond.destroy()));
     this.actorMarkers.clear();
-    this.actorMarkerPool.forEach((diamond) => diamond.destroy());
-    this.actorMarkerPool.length = 0;
+    this.markerGraphics?.destroy();
+    this.markerGraphics = undefined;
     this.actorOccupiedTileKeys.clear();
     this.actorsByTileKey.clear();
     this.trackedBuildingOwner.clear();
     this.buildingsByOwner.clear();
-    this.markerDiamondPixelWidth = undefined;
-    this.markerDiamondPixelHeight = undefined;
-  }
-
-  private acquireActorMarkerDiamond(
-    hudScene: HudProbableWaffle,
-    layout: MinimapLayout,
-    fillColor: number
-  ): Phaser.GameObjects.Polygon {
-    const pooled = this.actorMarkerPool.pop();
-    if (pooled) {
-      if (this.markerDiamondPixelWidth !== layout.pixelWidth || this.markerDiamondPixelHeight !== layout.pixelHeight) {
-        pooled.setTo(this.createLocalDiamondPoints(layout.pixelWidth, layout.pixelHeight));
-      }
-      return pooled;
-    }
-    const localPoints = this.createLocalDiamondPoints(layout.pixelWidth, layout.pixelHeight);
-    this.markerDiamondPixelWidth = layout.pixelWidth;
-    this.markerDiamondPixelHeight = layout.pixelHeight;
-    return hudScene.add.polygon(0, 0, localPoints, fillColor, 1);
-  }
-
-  private resizeMarkerPolygons(layout: MinimapLayout): void {
-    const localPoints = this.createLocalDiamondPoints(layout.pixelWidth, layout.pixelHeight);
-    this.markerDiamondPixelWidth = layout.pixelWidth;
-    this.markerDiamondPixelHeight = layout.pixelHeight;
-    this.actorMarkers.forEach((markers) => markers.forEach((diamond) => diamond.setTo(localPoints)));
-    this.actorMarkerPool.forEach((diamond) => diamond.setTo(localPoints));
+    this.markerDiamondPixelWidth = 0;
+    this.markerDiamondPixelHeight = 0;
+    this.graphicsDirty = false;
   }
 
   private releaseActorMarkers(actor: Phaser.GameObjects.GameObject): void {
-    const markers = this.actorMarkers.get(actor);
-    if (!markers) return;
-    for (const diamond of markers) {
-      diamond.setVisible(false);
-      this.actorMarkerPool.push(diamond);
+    if (this.actorMarkers.delete(actor)) {
+      this.graphicsDirty = true;
     }
-    this.actorMarkers.delete(actor);
   }
 
   private updateActorOccupiedTiles(
@@ -385,14 +415,5 @@ export class MinimapActorMarkerRenderer {
       return tiles;
     }
     return tiles.filter((tile) => fogOfWarComponent.getTileVisibility(tile.x, tile.y) !== "unexplored");
-  }
-
-  private createLocalDiamondPoints(pixelWidth: number, pixelHeight: number): Vector2Simple[] {
-    return [
-      { x: 0, y: pixelHeight / 2 },
-      { x: pixelWidth / 2, y: 0 },
-      { x: pixelWidth, y: pixelHeight / 2 },
-      { x: pixelWidth / 2, y: pixelHeight }
-    ];
   }
 }

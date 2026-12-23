@@ -188,12 +188,7 @@ describe("MinimapReactiveController", () => {
       f.gameEvents.emit(Phaser.Scenes.Events.UPDATE);
       f.hudEvents.emit(Phaser.Scenes.Events.UPDATE);
     }
-    const idleOps = f.polygons.reduce(
-      (sum, poly) =>
-        sum + poly.setFillStyle.mock.calls.length + poly.setPosition.mock.calls.length + poly.setTo.mock.calls.length,
-      0
-    );
-    expect(idleOps).toBe(0);
+    expect(f.markerGraphics.clear).not.toHaveBeenCalled();
     expect(f.createCanvas).toHaveBeenCalledTimes(1);
     expect(f.terrainEdits).not.toHaveBeenCalled();
     expect(f.upload).not.toHaveBeenCalled();
@@ -206,27 +201,21 @@ describe("MinimapReactiveController", () => {
     f.emitDirtyTiles([{ x: 5, y: 6 }]);
     f.emitActorMoved(movedActor, { x: 0, y: 0 }, { x: 1, y: 0 });
 
-    const incrementalFillCalls = f.polygons.reduce((sum, poly) => sum + poly.setFillStyle.mock.calls.length, 0);
-    const incrementalPosCalls = f.polygons.reduce((sum, poly) => sum + poly.setPosition.mock.calls.length, 0);
-    const incrementalTriangulationCalls = f.polygons.reduce((sum, poly) => sum + poly.setTo.mock.calls.length, 0);
-
     expect(f.terrainEdits).toHaveBeenCalledTimes(1);
     expect(f.terrainEdits).toHaveBeenCalledWith(5, 6, 1, 1);
     expect(f.upload).toHaveBeenCalledTimes(1);
-    expect(incrementalFillCalls).toBe(1);
-    expect(incrementalPosCalls).toBe(1);
-    expect(incrementalTriangulationCalls).toBe(0);
+    expect(f.markerGraphics.clear).toHaveBeenCalledTimes(1);
+    expect(f.markerGraphics.fillPath).toHaveBeenCalledTimes(50);
+    expect(f.polygons).toHaveLength(0);
 
-    // Resizing reprojects the same terrain texture and resizes only the marker polygons.
+    // Resizing reprojects the same terrain texture and redraws the single batched marker Graphics.
     f.resetPolygonOpCounts();
     f.terrainEdits.mockClear();
     f.upload.mockClear();
     f.scale.width = 700;
     f.controller.redrawFull();
-    const fullRedrawFillCalls = f.polygons.reduce((sum, poly) => sum + poly.setFillStyle.mock.calls.length, 0);
-    const fullRedrawSetToCalls = f.polygons.reduce((sum, poly) => sum + poly.setTo.mock.calls.length, 0);
-    expect(fullRedrawFillCalls).toBe(50);
-    expect(fullRedrawSetToCalls).toBe(50);
+    expect(f.markerGraphics.clear).toHaveBeenCalledTimes(1);
+    expect(f.markerGraphics.fillPath).toHaveBeenCalledTimes(50);
     expect(f.terrainEdits).toHaveBeenCalledTimes(mapSize * mapSize);
     expect(f.upload).toHaveBeenCalledTimes(1);
     expect(f.createCanvas).toHaveBeenCalledTimes(1);
@@ -302,8 +291,9 @@ describe("MinimapReactiveController", () => {
     f.scale.width = 1280;
     f.controller.redrawFull();
     expect(f.image.setVisible).toHaveBeenLastCalledWith(true);
-    expect(f.getVisibleActorPolygons()).toEqual([marker]);
-    expect({ x: marker.x, y: marker.y }).not.toEqual(previousPosition);
+    const rebuiltMarkers = f.getVisibleActorPolygons();
+    expect(rebuiltMarkers).toHaveLength(1);
+    expect({ x: rebuiltMarkers[0]!.x, y: rebuiltMarkers[0]!.y }).not.toEqual(previousPosition);
     expect(f.createCanvas).toHaveBeenCalledTimes(1);
     f.controller.destroy();
   });

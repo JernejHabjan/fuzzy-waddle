@@ -3,13 +3,19 @@ import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 
 type Actor = Phaser.GameObjects.GameObject;
 
-/** Coarse buckets over authoritative center tiles, updated lazily for actors that moved or changed footprint. */
+/**
+ * Coarse buckets over authoritative center tiles, updated lazily for actors that moved or changed footprint.
+ * Packed integer bucket keys are exact and collision-free for bucket coordinates in [-32768, 32767]
+ * (tile coordinates in [-262144, 262143]).
+ */
 export class ActorSpatialIndex {
   private static readonly bucketSize = 8;
+  private static readonly keyOffset = 32768;
+  private static readonly keyStride = 65536;
   private readonly order = new Map<Actor, number>();
   private readonly dirty = new Set<Actor>();
-  private readonly bucketByActor = new Map<Actor, string>();
-  private readonly buckets = new Map<string, Set<Actor>>();
+  private readonly bucketByActor = new Map<Actor, number>();
+  private readonly buckets = new Map<number, Set<Actor>>();
   private readonly unpositioned = new Set<Actor>();
   private nextOrder = 0;
 
@@ -29,17 +35,31 @@ export class ActorSpatialIndex {
   }
 
   nearby(center: Vector2Simple, radius: number, readTile: (actor: Actor) => Vector2Simple | null | undefined): Actor[] {
-    for (const actor of this.dirty) this.updatePosition(actor, readTile(actor));
-    this.dirty.clear();
+    if (this.dirty.size > 0) {
+      for (const actor of this.dirty) this.updatePosition(actor, readTile(actor));
+      this.dirty.clear();
+    }
 
     const size = ActorSpatialIndex.bucketSize;
-    const actors = [...this.unpositioned];
-    for (let y = Math.floor((center.y - radius) / size); y <= Math.floor((center.y + radius) / size); y++) {
-      for (let x = Math.floor((center.x - radius) / size); x <= Math.floor((center.x + radius) / size); x++) {
-        const bucket = this.buckets.get(`${x},${y}`);
-        if (bucket) actors.push(...bucket);
+    const minY = Math.floor((center.y - radius) / size);
+    const maxY = Math.floor((center.y + radius) / size);
+    const minX = Math.floor((center.x - radius) / size);
+    const maxX = Math.floor((center.x + radius) / size);
+
+    const actors: Actor[] = [];
+    if (this.unpositioned.size > 0) {
+      for (const actor of this.unpositioned) actors.push(actor);
+    }
+    for (let y = minY; y <= maxY; y++) {
+      const rowKey = (y + ActorSpatialIndex.keyOffset) * ActorSpatialIndex.keyStride + ActorSpatialIndex.keyOffset;
+      for (let x = minX; x <= maxX; x++) {
+        const bucket = this.buckets.get(rowKey + x);
+        if (bucket) {
+          for (const actor of bucket) actors.push(actor);
+        }
       }
     }
+    if (actors.length <= 1) return actors;
     // Preserve registration order for consumers that observe candidate order.
     return actors.sort((left, right) => (this.order.get(left) ?? 0) - (this.order.get(right) ?? 0));
   }
@@ -60,7 +80,11 @@ export class ActorSpatialIndex {
       return;
     }
     const size = ActorSpatialIndex.bucketSize;
-    const key = tile && `${Math.floor(tile.x / size)},${Math.floor(tile.y / size)}`;
+    const key =
+      tile !== undefined
+        ? (Math.floor(tile.y / size) + ActorSpatialIndex.keyOffset) * ActorSpatialIndex.keyStride +
+          (Math.floor(tile.x / size) + ActorSpatialIndex.keyOffset)
+        : undefined;
     if (key !== undefined && key === this.bucketByActor.get(actor)) return;
     this.removePosition(actor);
     if (key === undefined) {

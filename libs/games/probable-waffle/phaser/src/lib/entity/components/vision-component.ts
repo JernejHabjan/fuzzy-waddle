@@ -65,16 +65,20 @@ export class VisionComponent {
     const owner = currentActorOwnerComponent?.getOwner();
     if (!owner) return [];
 
-    // Use indexed enemy candidates to avoid expensive scene scans
-    const actorIndex = getSceneService(this.gameObject.scene, ActorIndexSystem);
-    const candidates = actorIndex ? actorIndex.getEnemyCandidates(this.gameObject, this.range) : [];
+    // Hoist effective vision range and owner checks out of per-candidate filtering.
+    const effectiveRange = this.range;
+    const viewerScene = this.gameObject.scene;
+    const actorIndex = getSceneService(viewerScene, ActorIndexSystem);
+    const candidates = actorIndex ? actorIndex.getEnemyCandidates(this.gameObject, effectiveRange) : [];
 
     const tempEnemies = candidates.filter((c) => {
-      // within vision range
-      return this.isActorVisible(c as GameObject);
+      if (!c.active || c.scene !== viewerScene) return false;
+      if (isActorConcealedFromPlayer(c, owner)) return false;
+      const distance = DistanceHelper.getTileDistanceBetweenGameObjects(this.gameObject, c);
+      return distance !== null && distance <= effectiveRange;
     });
 
-    this.visibleEnemies = tempEnemies as GameObject[];
+    this.visibleEnemies = tempEnemies;
     return this.visibleEnemies;
   }
 
