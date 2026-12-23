@@ -31,7 +31,7 @@
     aspect-ratio: auto;
     min-height: clamp(200px, 30vw, 280px);
     padding: 1rem 1rem 3.5rem;
-    background-color: $dark;
+    background-color: $app-accent-warm-contrast;
   }
 
   .featured-image.game-icon {
@@ -106,7 +106,7 @@
 
       &.game-icon {
         object-fit: scale-down;
-        background-color: $dark;
+        background-color: $app-accent-warm-contrast;
         border-radius: $app-border-radius;
       }
     }
