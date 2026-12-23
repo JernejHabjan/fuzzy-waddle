@@ -781,23 +781,41 @@ export class FogOfWarComponent {
   }
 
   /**
-   * Draws an isometric diamond shape at the specified world coordinates
+   * Draws a contiguous run of `runLength` isometric diamond tiles along +x as a single 4-vertex parallelogram.
+   * For runLength === 1 this is identical to a single diamond tile; for runLength > 1 it eliminates
+   * (runLength - 1) separate fillPath/earcut triangulations in GraphicsWebGLRenderer.
    */
-  private drawIsometricTile(x: number, y: number, width: number, height: number, color: number, alpha: number): void {
-    this.fowLayer.fillStyle(color, alpha);
+  private drawIsometricTileSpan(
+    x: number,
+    y: number,
+    runLength: number,
+    width: number,
+    height: number,
+    color: number,
+    alpha: number,
+    setStyle: boolean
+  ): void {
+    if (setStyle) {
+      this.fowLayer.fillStyle(color, alpha);
+    }
 
-    // Calculate the four points of the diamond
     const halfWidth = width / 2;
     const halfHeight = height / 2;
 
-    // Draw diamond shape
     this.fowLayer.beginPath();
-    this.fowLayer.moveTo(x + halfWidth, y); // Top point
-    this.fowLayer.lineTo(x + width, y + halfHeight); // Right point
-    this.fowLayer.lineTo(x + halfWidth, y + height); // Bottom point
-    this.fowLayer.lineTo(x, y + halfHeight); // Left point
+    this.fowLayer.moveTo(x + halfWidth, y); // Top of first tile
+    this.fowLayer.lineTo(x + (runLength + 1) * halfWidth, y + runLength * halfHeight); // Right of last tile
+    this.fowLayer.lineTo(x + runLength * halfWidth, y + (runLength + 1) * halfHeight); // Bottom of last tile
+    this.fowLayer.lineTo(x, y + halfHeight); // Left of first tile
     this.fowLayer.closePath();
     this.fowLayer.fillPath();
+  }
+
+  /**
+   * Draws an isometric diamond shape at the specified world coordinates
+   */
+  private drawIsometricTile(x: number, y: number, width: number, height: number, color: number, alpha: number): void {
+    this.drawIsometricTileSpan(x, y, 1, width, height, color, alpha, true);
   }
 
   private refreshFogForCamera(camera: Phaser.Cameras.Scene2D.Camera): void {
@@ -827,15 +845,84 @@ export class FogOfWarComponent {
 
     const endX = this.startX + this.gridWidth;
     const endY = this.startY + this.gridHeight;
+    const useBatchedSpans = this.drawTileAtWorldPos === FogOfWarComponent.prototype.drawTileAtWorldPos;
+
+    if (!useBatchedSpans) {
+      for (let y = this.startY; y < endY; y++) {
+        for (let x = this.startX; x < endX; x++) {
+          const tileKey = this.getTileKey(x, y);
+          const worldPos = this.tileWorldPosCache.get(tileKey);
+
+          if (worldPos && this.renderViewport.intersectsTile(worldPos.x, worldPos.y)) {
+            this.drawTileAtWorldPos(worldPos.x, worldPos.y, tileKey, alphaUnexplored);
+          }
+        }
+      }
+      this.dirtyTiles.clear();
+      return;
+    }
+
+    const halfWidth = this.tileWidth / 2;
+    const halfHeight = this.tileHeight / 2;
+    let currentShade = 0; // 0 = unset, 1 = explored, 2 = unexplored
+
     for (let y = this.startY; y < endY; y++) {
+      let runShade = 0;
+      let runStartX = 0;
+      let runStartY = 0;
+      let runLength = 0;
+
+      const flushRun = () => {
+        if (runLength === 0) return;
+        const color = runShade === 1 ? this.COLOR_EXPLORED : this.COLOR_UNEXPLORED;
+        const alpha = runShade === 1 ? this.ALPHA_EXPLORED : alphaUnexplored;
+        const styleChanged = runShade !== currentShade;
+        currentShade = runShade;
+        this.drawIsometricTileSpan(
+          runStartX,
+          runStartY,
+          runLength,
+          this.tileWidth,
+          this.tileHeight,
+          color,
+          alpha,
+          styleChanged
+        );
+        runShade = 0;
+        runLength = 0;
+      };
+
       for (let x = this.startX; x < endX; x++) {
         const tileKey = this.getTileKey(x, y);
         const worldPos = this.tileWorldPosCache.get(tileKey);
 
-        if (worldPos && this.renderViewport.intersectsTile(worldPos.x, worldPos.y)) {
-          this.drawTileAtWorldPos(worldPos.x, worldPos.y, tileKey, alphaUnexplored);
+        if (!worldPos || !this.renderViewport.intersectsTile(worldPos.x, worldPos.y)) {
+          flushRun();
+          continue;
+        }
+
+        const shade = this.visibleTiles.has(tileKey) ? 0 : this.exploredTiles.has(tileKey) ? 1 : 2;
+        if (shade === 0) {
+          flushRun();
+          continue;
+        }
+
+        if (
+          runLength > 0 &&
+          shade === runShade &&
+          worldPos.x === runStartX + runLength * halfWidth &&
+          worldPos.y === runStartY + runLength * halfHeight
+        ) {
+          runLength++;
+        } else {
+          flushRun();
+          runShade = shade;
+          runStartX = worldPos.x;
+          runStartY = worldPos.y;
+          runLength = 1;
         }
       }
+      flushRun();
     }
 
     // Clear dirty tiles set after redraw
