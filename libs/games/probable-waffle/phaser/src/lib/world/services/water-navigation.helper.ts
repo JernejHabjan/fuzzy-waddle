@@ -12,6 +12,9 @@ import { TerrainGridBuilder } from "./terrain-grid-builder";
 export class WaterNavigationHelper {
   private readonly easyStar: EasyStar;
   private waterGrid: number[][] = [];
+  private componentGrid = new Int32Array(0);
+  private componentWidth = 0;
+  private componentHeight = 0;
   private pathCache = new Map<
     string,
     {
@@ -32,6 +35,7 @@ export class WaterNavigationHelper {
 
   setup(tileData: Phaser.Tilemaps.Tile[][]): void {
     this.waterGrid = TerrainGridBuilder.buildWaterGrid(tileData);
+    this.rebuildConnectedComponents(this.waterGrid);
     this.easyStar.setGrid(this.waterGrid);
     // Accept both deep water (0) and shore tiles (2); shore is costly to discourage coast-hugging
     this.easyStar.setAcceptableTiles([0, TerrainGridBuilder.SHORE_TILE]);
@@ -58,6 +62,13 @@ export class WaterNavigationHelper {
     if (hit && cached) {
       this.provenance.completed(query);
       return Promise.resolve(this.copyPath(cached.path));
+    }
+
+    if (!this.canPotentiallyReach(from, to)) {
+      this.pathCache.set(key, { path: null, timestamp: now, query });
+      this.provenance.completed(query);
+      if (this.pathCache.size > 500) this.cleanCache(now);
+      return Promise.resolve(null);
     }
 
     return new Promise((resolve) => {
@@ -186,5 +197,87 @@ export class WaterNavigationHelper {
     for (const [key, value] of this.pathCache.entries()) {
       if (now - value.timestamp >= this.CACHE_TTL_MS) this.pathCache.delete(key);
     }
+  }
+
+  private isPassableWaterValue(val: number | undefined): boolean {
+    return val === 0 || val === TerrainGridBuilder.SHORE_TILE;
+  }
+
+  private rebuildConnectedComponents(grid: number[][]): void {
+    const height = grid.length;
+    const width = grid[0]?.length ?? 0;
+    this.componentWidth = width;
+    this.componentHeight = height;
+    if (width === 0 || height === 0) {
+      this.componentGrid = new Int32Array(0);
+      return;
+    }
+    const components = new Int32Array(width * height);
+    const queue = new Int32Array(width * height);
+    let nextComponentId = 0;
+
+    for (let y = 0; y < height; y++) {
+      const row = grid[y];
+      if (!row) continue;
+      for (let x = 0; x < width; x++) {
+        const startIdx = y * width + x;
+        if (!this.isPassableWaterValue(row[x]) || components[startIdx] !== 0) continue;
+        const componentId = ++nextComponentId;
+        components[startIdx] = componentId;
+        let head = 0;
+        let tail = 0;
+        queue[tail++] = startIdx;
+        while (head < tail) {
+          const idx = queue[head++]!;
+          const cy = Math.floor(idx / width);
+          const cx = idx - cy * width;
+          for (let dy = -1; dy <= 1; dy++) {
+            const ny = cy + dy;
+            if (ny < 0 || ny >= height) continue;
+            const nRow = grid[ny];
+            if (!nRow) continue;
+            const rowOffset = ny * width;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = cx + dx;
+              if (nx < 0 || nx >= width) continue;
+              const nIdx = rowOffset + nx;
+              if (this.isPassableWaterValue(nRow[nx]) && components[nIdx] === 0) {
+                components[nIdx] = componentId;
+                queue[tail++] = nIdx;
+              }
+            }
+          }
+        }
+      }
+    }
+    this.componentGrid = components;
+  }
+
+  private canPotentiallyReach(from: Vector2Simple, to: Vector2Simple): boolean {
+    const width = this.componentWidth;
+    const height = this.componentHeight;
+    if (width === 0 || height === 0) return true;
+    if (from.x === to.x && from.y === to.y) return true;
+    if (from.x < 0 || from.y < 0 || from.x >= width || from.y >= height) return false;
+    if (to.x < 0 || to.y < 0 || to.x >= width || to.y >= height) return false;
+
+    const toComp = this.componentGrid[to.y * width + to.x]!;
+    if (toComp === 0) return false;
+
+    const fromComp = this.componentGrid[from.y * width + from.x]!;
+    if (fromComp !== 0) return fromComp === toComp;
+
+    for (let dy = -1; dy <= 1; dy++) {
+      const ny = from.y + dy;
+      if (ny < 0 || ny >= height) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const nx = from.x + dx;
+        if (nx < 0 || nx >= width) continue;
+        if (this.componentGrid[ny * width + nx] === toComp) return true;
+      }
+    }
+    return false;
   }
 }
