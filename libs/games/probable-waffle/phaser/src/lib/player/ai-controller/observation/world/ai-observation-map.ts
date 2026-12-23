@@ -10,6 +10,7 @@ import { NavigableComponent } from "../../../../entity/components/movement/navig
 import { projectAiScoutCoverage, observeAiScoutSearchPoints } from "../knowledge/ai-scout-coverage";
 import { VisionComponent } from "../../../../entity/components/vision-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
+import { ActorIndexSystem } from "../../../../world/services/ActorIndexSystem";
 import { NavigationService } from "../../../../world/services/navigation.service";
 import { TerritoryService } from "../../../../world/services/territory/territory.service";
 import { getSceneComponent, getSceneService } from "../../../../world/services/scene-component-helpers";
@@ -18,6 +19,54 @@ import { knownValue, unknownValue } from "../ai-observation-values";
 import { observedConstructionOccupancy, observedStaticConstructionOccupancy } from "./observed-construction-occupancy";
 
 type GameObject = Phaser.GameObjects.GameObject;
+
+/**
+ * Per-pipeline cache for navigation-derived tile queries and static unowned navigable scenery.
+ * Invalidated on NavigationService.UpdateNavigationEvent or tilemap identity changes.
+ */
+export interface AiObservationMapCache {
+  tilemap?: Phaser.Tilemaps.Tilemap;
+  readonly groundBaseNavigable: Map<string, boolean>;
+  readonly waterNavigable: Map<string, boolean>;
+  readonly navigableHeight: Map<string, number>;
+  neutralNavigableTileKeys?: ReadonlySet<string>;
+}
+
+export function createAiObservationMapCache(): AiObservationMapCache {
+  return {
+    groundBaseNavigable: new Map(),
+    waterNavigable: new Map(),
+    navigableHeight: new Map()
+  };
+}
+
+export function clearAiObservationMapCache(cache: AiObservationMapCache): void {
+  cache.tilemap = undefined;
+  cache.groundBaseNavigable.clear();
+  cache.waterNavigable.clear();
+  cache.navigableHeight.clear();
+  cache.neutralNavigableTileKeys = undefined;
+}
+
+function syncMapCacheTilemap(cache: AiObservationMapCache | undefined, tilemap: Phaser.Tilemaps.Tilemap): void {
+  if (!cache || cache.tilemap === tilemap) return;
+  clearAiObservationMapCache(cache);
+  cache.tilemap = tilemap;
+}
+
+function createFootprintLookup(
+  scene: Phaser.Scene,
+  tilemap: Phaser.Tilemaps.Tilemap
+): (actor: GameObject) => readonly Vector2Simple[] {
+  const actorIndex = getSceneService(scene, ActorIndexSystem);
+  if (typeof actorIndex?.getActorFootprint !== "function") {
+    return (actor) => getTileCoordsUnderObject(tilemap, actor);
+  }
+  return (actor) => {
+    const cached = actorIndex.getActorFootprint(actor);
+    return cached.length > 0 ? cached : getTileCoordsUnderObject(tilemap, actor);
+  };
+}
 
 const BASE_MAIN_ANCHOR_RADIUS = 12;
 const MAIN_ANCHOR_RADIUS_STEP = 4;
@@ -40,11 +89,37 @@ export function projectAiObservationMap(
   staticScoutSearchPoints?: NonNullable<NonNullable<AiObservation["map"]>["scoutSearchPoints"]>,
   resolveGroundNodeId: (tile: Vector2Simple) => AiAccessNodeId | undefined = () => undefined,
   largestBuildableFootprintRadius = 0,
-  playerNumber?: PlayerNumber
+  playerNumber?: PlayerNumber,
+  mapCache?: AiObservationMapCache
 ): NonNullable<AiObservation["map"]> {
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const navigation = getSceneService(scene, NavigationService);
   const territory = playerNumber !== undefined ? getSceneService(scene, TerritoryService) : undefined;
+  if (tilemap) syncMapCacheTilemap(mapCache, tilemap);
+  const isBaseGroundNavigable = (x: number, y: number, tileKey: string): boolean => {
+    if (!navigation) return false;
+    const cached = mapCache?.groundBaseNavigable.get(tileKey);
+    if (cached !== undefined) return cached;
+    const value = navigation.isTileGridWithoutBlockingObjectsNavigable({ x, y });
+    mapCache?.groundBaseNavigable.set(tileKey, value);
+    return value;
+  };
+  const isWaterNavigable = (x: number, y: number, tileKey: string): boolean => {
+    if (!navigation) return false;
+    const cached = mapCache?.waterNavigable.get(tileKey);
+    if (cached !== undefined) return cached;
+    const value = navigation.isTileNavigable({ x, y }, MovementTerrainType.Water);
+    mapCache?.waterNavigable.set(tileKey, value);
+    return value;
+  };
+  const getNavigableHeight = (x: number, y: number, tileKey: string): number => {
+    if (!navigation) return 0;
+    const cached = mapCache?.navigableHeight.get(tileKey);
+    if (cached !== undefined) return cached;
+    const value = navigation.getNavigableHeightAtTile({ x, y }) ?? 0;
+    mapCache?.navigableHeight.set(tileKey, value);
+    return value;
+  };
   const dynamicObstacleActorIds = actors
     .filter((actor) => actor.visibility !== "last_seen")
     .filter((actor) => {
@@ -103,8 +178,9 @@ export function projectAiObservationMap(
     .slice(0, 4);
   const included = new Set<string>();
   if (tilemap && navigation) {
-    const occupied = observedConstructionOccupancy(tilemap, actors, liveById);
-    const staticallyOccupied = observedStaticConstructionOccupancy(tilemap, actors, liveById);
+    const getFootprint = createFootprintLookup(scene, tilemap);
+    const occupied = observedConstructionOccupancy(tilemap, actors, liveById, getFootprint);
+    const staticallyOccupied = observedStaticConstructionOccupancy(tilemap, actors, liveById, getFootprint);
     const cellCache = new Map<string, NonNullable<NonNullable<AiObservation["map"]>["constructionCells"]>[number]>();
     const cellAt = (x: number, y: number) => {
       if (x < 0 || y < 0 || x >= tilemap.width || y >= tilemap.height) return undefined;
@@ -117,9 +193,9 @@ export function projectAiObservationMap(
       const cell = {
         tileKey,
         position: { x, y, z: 0 },
-        groundPassable: !terrainBlocked && navigation.isTileGridWithoutBlockingObjectsNavigable({ x, y }),
-        waterPassable: navigation.isTileNavigable({ x, y }, MovementTerrainType.Water),
-        elevation: observedNavigable ? (navigation.getNavigableHeightAtTile({ x, y }) ?? 0) : 0,
+        groundPassable: !terrainBlocked && isBaseGroundNavigable(x, y, tileKey),
+        waterPassable: isWaterNavigable(x, y, tileKey),
+        elevation: observedNavigable ? getNavigableHeight(x, y, tileKey) : 0,
         observedBlocked: terrainBlocked || occupied.has(tileKey),
         staticBlocked: staticallyOccupied.has(tileKey),
         ...(groundAccessNodeId ? { groundAccessNodeId } : {}),
@@ -223,13 +299,13 @@ export function projectAiObservationMap(
           const observedNavigable = permittedTopology.navigableTileKeys.has(tileKey);
           const observedBlocked = permittedTopology.blockedTileKeys.has(tileKey);
           const groundAccessNodeId = resolveGroundNodeId({ x, y });
+          const elevation = observedNavigable ? getNavigableHeight(x, y, tileKey) : 0;
           tacticalCells.push({
             tileKey,
-            position: { x, y, z: observedNavigable ? (navigation.getNavigableHeightAtTile({ x, y }) ?? 0) : 0 },
-            groundPassable:
-              !observedBlocked && (observedNavigable || navigation.isTileGridWithoutBlockingObjectsNavigable({ x, y })),
-            waterPassable: navigation.isTileNavigable({ x, y }, MovementTerrainType.Water),
-            elevation: observedNavigable ? (navigation.getNavigableHeightAtTile({ x, y }) ?? 0) : 0,
+            position: { x, y, z: elevation },
+            groundPassable: !observedBlocked && (observedNavigable || isBaseGroundNavigable(x, y, tileKey)),
+            waterPassable: isWaterNavigable(x, y, tileKey),
+            elevation,
             observedBlocked,
             ...(groundAccessNodeId ? { groundAccessNodeId } : {})
           });
@@ -280,7 +356,8 @@ export function projectAiObservationMap(
 export function permittedAiObservationTopology(
   scene: Phaser.Scene,
   actors: readonly AiObservedActor[],
-  liveById: ReadonlyMap<ActorId, GameObject>
+  liveById: ReadonlyMap<ActorId, GameObject>,
+  mapCache?: AiObservationMapCache
 ): {
   readonly revision: number;
   readonly blockedTileKeys: ReadonlySet<string>;
@@ -289,23 +366,32 @@ export function permittedAiObservationTopology(
   const tilemap = getSceneComponent(scene, TilemapComponent)?.tilemap;
   const blockedTileKeys = new Set<string>();
   const navigableTileKeys = new Set<string>();
+  const getFootprint = tilemap ? createFootprintLookup(scene, tilemap) : undefined;
   if (tilemap) {
-    scene.children.each((child) => {
-      if (!child.active || child.scene !== scene) return;
-      if (!getActorComponent(child, NavigableComponent) || getActorComponent(child, OwnerComponent)) return;
-      const footprint = getTileCoordsUnderObject(tilemap, child);
-      if (footprint.length === 0) return;
-      const { shrinkX, shrinkY } = NavigableComponent.handleNavigable(child);
-      const minX = Math.min(...footprint.map((tile) => tile.x));
-      const maxX = Math.max(...footprint.map((tile) => tile.x));
-      const minY = Math.min(...footprint.map((tile) => tile.y));
-      const maxY = Math.max(...footprint.map((tile) => tile.y));
-      for (const tile of footprint) {
-        if (tile.x < minX + shrinkX || tile.x > maxX - shrinkX) continue;
-        if (tile.y < minY + shrinkY || tile.y > maxY - shrinkY) continue;
-        navigableTileKeys.add(`${tile.x},${tile.y}`);
-      }
-    });
+    syncMapCacheTilemap(mapCache, tilemap);
+    let neutralNavigable = mapCache?.neutralNavigableTileKeys;
+    if (!neutralNavigable) {
+      const collected = new Set<string>();
+      scene.children.each((child) => {
+        if (!child.active || child.scene !== scene) return;
+        if (!getActorComponent(child, NavigableComponent) || getActorComponent(child, OwnerComponent)) return;
+        const footprint = getTileCoordsUnderObject(tilemap, child);
+        if (footprint.length === 0) return;
+        const { shrinkX, shrinkY } = NavigableComponent.handleNavigable(child);
+        const minX = Math.min(...footprint.map((tile) => tile.x));
+        const maxX = Math.max(...footprint.map((tile) => tile.x));
+        const minY = Math.min(...footprint.map((tile) => tile.y));
+        const maxY = Math.max(...footprint.map((tile) => tile.y));
+        for (const tile of footprint) {
+          if (tile.x < minX + shrinkX || tile.x > maxX - shrinkX) continue;
+          if (tile.y < minY + shrinkY || tile.y > maxY - shrinkY) continue;
+          collected.add(`${tile.x},${tile.y}`);
+        }
+      });
+      neutralNavigable = collected;
+      if (mapCache) mapCache.neutralNavigableTileKeys = neutralNavigable;
+    }
+    neutralNavigable.forEach((key) => navigableTileKeys.add(key));
   }
   const input = actors
     .filter((actor) => actor.visibility !== "last_seen")
@@ -318,8 +404,8 @@ export function permittedAiObservationTopology(
       const navigable = navigableComponent !== undefined;
       if (!collider && !navigable) return [];
       const tile = actor.logicalPosition.status === "known" ? actor.logicalPosition.value : undefined;
-      if (tilemap) {
-        for (const occupiedTile of getTileCoordsUnderObject(tilemap, liveActor)) {
+      if (tilemap && getFootprint) {
+        for (const occupiedTile of getFootprint(liveActor)) {
           const key = `${occupiedTile.x},${occupiedTile.y}`;
           if (collider) blockedTileKeys.add(key);
           if (navigable) navigableTileKeys.add(key);

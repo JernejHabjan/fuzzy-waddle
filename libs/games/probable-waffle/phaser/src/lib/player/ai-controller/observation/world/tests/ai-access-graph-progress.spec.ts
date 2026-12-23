@@ -116,4 +116,32 @@ describe("bounded access graph progress", () => {
       adapter.resolveNodeId({ x: 1, y: 1 }, ["ground"])
     );
   });
+
+  it("caches resolved ground nodes per topology revision and invalidates on rebuild", () => {
+    const { adapter } = fixture(10);
+    const graph1 = adapter.advanceGraph(20, 0, {
+      revision: 1,
+      blockedTileKeys: new Set(["5,5"]),
+      navigableTileKeys: new Set()
+    });
+    expect(graph1?.status).toBe("ready");
+
+    const first = adapter.resolveNodeId({ x: 5, y: 5 }, ["ground"]);
+    const second = adapter.resolveNodeId({ x: 5, y: 5 }, ["ground"]);
+    expect(first).toBeDefined();
+    expect(second).toBe(first);
+
+    // Block an entire isolated pocket around (5,5) so revision 2 has no nearby ground node.
+    const blockedPocket = new Set<string>();
+    for (let y = 0; y < 10; y++) {
+      for (let x = 0; x < 10; x++) blockedPocket.add(`${x},${y}`);
+    }
+    const graph2 = adapter.advanceGraph(40, 0, {
+      revision: 2,
+      blockedTileKeys: blockedPocket,
+      navigableTileKeys: new Set()
+    });
+    expect(graph2?.status).toBe("ready");
+    expect(adapter.resolveNodeId({ x: 5, y: 5 }, ["ground"])).toBeUndefined();
+  });
 });

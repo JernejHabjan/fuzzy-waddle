@@ -29,7 +29,12 @@ import { AiAccessGraphAdapter } from "./world/ai-access-graph.adapter";
 import type { AiObservationDebugSnapshot } from "./ai-observation-debug-snapshot";
 import { projectAiObservedActor } from "./ai-observation-actor-projector";
 import { projectCatalogEntry, projectAvailableCatalogEntries } from "./catalog/ai-observation-catalog";
-import { permittedAiObservationTopology, projectAiObservationMap } from "./world/ai-observation-map";
+import {
+  clearAiObservationMapCache,
+  createAiObservationMapCache,
+  permittedAiObservationTopology,
+  projectAiObservationMap
+} from "./world/ai-observation-map";
 import { compareAccessProductCandidates, projectAccessProduct } from "./world/ai-observation-access-product";
 import {
   countUnknownFacts,
@@ -83,6 +88,7 @@ export class AiObservationPipeline {
   private navigationInvalidationListener?: () => void;
   private ignoreNavigationChangesUntilCapture = false;
   private readonly accessGraphAdapter: AiAccessGraphAdapter;
+  private readonly mapCache = createAiObservationMapCache();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -91,6 +97,7 @@ export class AiObservationPipeline {
   ) {
     this.accessGraphAdapter = new AiAccessGraphAdapter(scene);
     this.navigationInvalidationListener = () => {
+      clearAiObservationMapCache(this.mapCache);
       if (this.ignoreNavigationChangesUntilCapture) return;
       this.queryInputRevision += 1;
       this.invalidationDebt = accumulateObservationInvalidationDebt(this.invalidationDebt);
@@ -244,7 +251,8 @@ export class AiObservationPipeline {
         visibility,
         tick,
         owned,
-        this.accessGraphAdapter
+        this.accessGraphAdapter,
+        false
       );
       projectedActors.push(projection);
       liveById.set(actorId, actor);
@@ -263,7 +271,7 @@ export class AiObservationPipeline {
     projectAvailableCatalogEntries(this.scene, this.player, playerNumber, catalogEntries);
 
     diagnostics.stage = "permitted_topology";
-    const permittedTopology = permittedAiObservationTopology(this.scene, projectedActors, liveById);
+    const permittedTopology = permittedAiObservationTopology(this.scene, projectedActors, liveById, this.mapCache);
     diagnostics.stage = "access_graph";
     const accessGraph = this.accessGraphAdapter.advanceGraph(tick, this.knowledgeRevision, permittedTopology);
     diagnostics.stage = "access_node_projection";
@@ -311,7 +319,8 @@ export class AiObservationPipeline {
       this.accessGraphAdapter.getScoutSearchPoints(),
       (tile) => this.accessGraphAdapter.resolveNodeId(tile, ["ground"]),
       largestBuildableFootprintRadius,
-      playerNumber
+      playerNumber,
+      this.mapCache
     );
     diagnostics.stage = "resources_and_obligations";
     const finishResourceRead = beginAiResourceInputRead(this.scene, this.player);
@@ -423,6 +432,7 @@ export class AiObservationPipeline {
   }
 
   private destroy(): void {
+    clearAiObservationMapCache(this.mapCache);
     if (this.navigationInvalidationListener) {
       this.scene.events.off(NavigationService.UpdateNavigationEvent, this.navigationInvalidationListener);
       this.navigationInvalidationListener = undefined;

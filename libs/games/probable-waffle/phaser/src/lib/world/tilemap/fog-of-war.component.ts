@@ -7,7 +7,6 @@ import { FogOfWarViewport } from "./fog-of-war/fog-of-war-viewport";
 import { FogScenery, type FogShade } from "./fog-of-war/fog-scenery";
 import Phaser from "phaser";
 import { NavigationService } from "../services/navigation.service";
-import { throttle } from "../../library/throttle";
 import { VisionComponent } from "../../entity/components/vision-component";
 import { getActorComponent } from "../../data/actor-component";
 import { emitEventSelection, getCurrentPlayerNumber, getPlayer, getPlayers } from "../../data/scene-data";
@@ -130,6 +129,9 @@ export class FogOfWarComponent {
   private actorPositionCache: Map<string, { x: number; y: number }> = new Map();
   private dirtyActors: Set<string> = new Set(); // Actor IDs that moved or changed
   private needsFullActorScan: boolean = true; // Force full scan on first update
+  private sceneryFogNeedsFullRefresh = true;
+  private readonly sceneryTileCache = new WeakMap<GameObject, Vector2Simple | null>();
+  private lastThrottledUpdateAtMs = -Infinity;
 
   // Track which tiles need to be redrawn (dirty tiles)
   private dirtyTiles: Set<number> = new Set();
@@ -326,6 +328,7 @@ export class FogOfWarComponent {
   public refreshAfterSnapshot(): void {
     this.visionTilesCache.clear();
     this.actorPositionCache.clear();
+    this.sceneryFogNeedsFullRefresh = true;
     this.markNeedsFullScan();
     this.updateFogOfWar();
   }
@@ -345,6 +348,7 @@ export class FogOfWarComponent {
   public setMode(mode: FogOfWarMode): void {
     const modeChanged = this.fowMode !== mode;
     this.fowMode = mode;
+    if (modeChanged) this.sceneryFogNeedsFullRefresh = true;
     this.updateFogOfWar();
     this.redrawFogOfWar(true);
     if (modeChanged) {
@@ -386,7 +390,15 @@ export class FogOfWarComponent {
     this.redrawFogOfWar(true);
   }
 
-  private throttleUpdateFogOfWarFrameNonDeterministic = throttle(this.updateFogOfWar.bind(this), 100);
+  private readonly throttleUpdateFogOfWarFrameNonDeterministic = (): void => {
+    const now =
+      typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
+    const simScale = getSceneService(this.scene, SimulationTickService)?.getSimulationTimeScale() ?? 1;
+    const minIntervalMs = simScale >= 10 ? 250 : 100;
+    if (now - this.lastThrottledUpdateAtMs < minIntervalMs) return;
+    this.lastThrottledUpdateAtMs = now;
+    this.updateFogOfWar();
+  };
 
   /**
    * Recomputes fog visibility from current actor ownership, sight, terrain, and campaign policy.
@@ -426,7 +438,10 @@ export class FogOfWarComponent {
 
     // Update actor visibility based on fog of war
     this.updateActorsVisibility();
-    this.updateSceneryFog();
+    if (this.sceneryFogNeedsFullRefresh || this.dirtyTiles.size > 0) {
+      this.updateSceneryFog();
+      this.sceneryFogNeedsFullRefresh = false;
+    }
 
     // Redraw only changed fog-of-war tiles
     this.redrawFogOfWar();
@@ -469,6 +484,7 @@ export class FogOfWarComponent {
         scene.baseGameData.replayPerspectivePlayerNumber = number;
         this.temporaryVisibilityTimers.forEach((_, id) => this.clearTemporaryActorVisibility(id));
         emitEventSelection(scene, "selection.cleared");
+        this.sceneryFogNeedsFullRefresh = true;
         this.updateFogOfWar();
         this.redrawFogOfWar(true);
         this.tilesVisibilityChanged.emit({ fullRefresh: true, tiles: [] });
@@ -620,9 +636,11 @@ export class FogOfWarComponent {
 
   /** Returns whether at least one logical base tile currently belongs to the visible-tile set. */
   private isActorBaseVisible(actor: GameObject): boolean {
-    return isAnyActorBaseTileVisible(getTileCoordsUnderObject(this.tilemap, actor), this.visibleTiles, (x, y) =>
-      this.getTileKey(x, y)
-    );
+    const cachedFootprint =
+      typeof this.actorIndex?.getActorFootprint === "function" ? this.actorIndex.getActorFootprint(actor) : undefined;
+    const tiles =
+      cachedFootprint && cachedFootprint.length > 0 ? cachedFootprint : getTileCoordsUnderObject(this.tilemap, actor);
+    return isAnyActorBaseTileVisible(tiles, this.visibleTiles, (x, y) => this.getTileKey(x, y));
   }
 
   /** Handles the local projectile notification without introducing it into deterministic simulation state. */
@@ -711,7 +729,11 @@ export class FogOfWarComponent {
         !getActorComponent(object, VisionComponent) &&
         getActorComponent(object, OwnerComponent)?.getOwner() === undefined
       ) {
-        const tile = getGameObjectCurrentTile(object);
+        let tile = this.sceneryTileCache?.get(object);
+        if (tile === undefined) {
+          tile = getGameObjectCurrentTile(object) ?? null;
+          this.sceneryTileCache?.set(object, tile);
+        }
         if (tile) {
           const visibility = this.getTileVisibility(tile.x, tile.y);
           shade = visibility === "visible" ? undefined : visibility === "explored" ? explored : unexplored;
