@@ -40,4 +40,9 @@ describe("CampaignComponent", () => {
     expect(fixture.nativeElement.querySelectorAll("fuzzy-waddle-campaign-chapter-card").length).toBe(5);
     expect(fixture.nativeElement.textContent).toContain("Profile:");
   });
+
+  it("links guests to sign in from the campaign profile", () => {
+    const signIn = fixture.nativeElement.querySelector("a[href='/login']");
+    expect(signIn?.textContent.trim()).toBe("Sign In");
+  });
 });

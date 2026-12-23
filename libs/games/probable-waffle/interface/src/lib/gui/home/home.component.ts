@@ -1,21 +1,29 @@
 import { Component, type OnInit, viewChild, ChangeDetectionStrategy } from "@angular/core";
 
 import { HomeBackgroundEffectComponent } from "./home-background-effect/home-background-effect.component";
-import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { MainMenuButtonsComponent } from "./main-menu-buttons/main-menu-buttons.component";
 import { TitleComponent } from "./title/title.component";
 import { BannerComponent } from "./banner/banner.component";
 import { ModalComponent } from "@fuzzy-waddle/platform-game-host/angular/components/modal/modal.component";
 import { type ModalConfig } from "@fuzzy-waddle/platform-game-host/angular/components/modal/modal-config";
+import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 
 @Component({
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss"],
-  imports: [HomeBackgroundEffectComponent, MainMenuButtonsComponent, TitleComponent, BannerComponent, ModalComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  host: AngularHost.contentFlexFullHeight
+  imports: [
+    HomeBackgroundEffectComponent,
+    HomeNavComponent,
+    MainMenuButtonsComponent,
+    TitleComponent,
+    BannerComponent,
+    ModalComponent
+  ],
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class HomeComponent implements OnInit {
+  protected readonly isTauri = isTauri;
   private readonly mobileWarningModal = viewChild<ModalComponent>("mobileWarningModal");
 
   private readonly MOBILE_WARNING_DISMISSED_KEY = "aota_mobile_warning_dismissed";

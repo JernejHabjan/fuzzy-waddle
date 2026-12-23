@@ -1,7 +1,8 @@
 import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import type { OnInit } from "@angular/core";
 import { Component, inject, input, signal, ChangeDetectionStrategy } from "@angular/core";
-import { Router, RouterLink } from "@angular/router";
+import { RouterLink } from "@angular/router";
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { DatePipe } from "@angular/common";
 import {
   type GameSessionDetails,
@@ -16,7 +17,7 @@ import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/se
 
 @Component({
   selector: "probable-waffle-match-details",
-  imports: [DatePipe, ScoreTableComponent, ScoreThroughTimeComponent, RouterLink],
+  imports: [DatePipe, HomeNavComponent, ScoreTableComponent, ScoreThroughTimeComponent, RouterLink],
   templateUrl: "./match-details.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./match-details.component.scss"
@@ -26,7 +27,6 @@ export class MatchDetailsComponent implements OnInit {
   private readonly matchHistoryService = inject(MatchHistoryService);
   protected readonly authService = inject(AuthService);
   protected readonly serverHealthService = inject(ServerHealthService);
-  private readonly router = inject(Router);
 
   // Route parameter
   readonly gameInstanceId = input.required<string>();
@@ -95,9 +95,5 @@ export class MatchDetailsComponent implements OnInit {
       return `${hours}h ${minutes}m ${secs}s`;
     }
     return `${minutes}m ${secs}s`;
-  }
-
-  protected handleBack(): void {
-    this.router.navigate(["/aota/match-history"]);
   }
 }

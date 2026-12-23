@@ -6,6 +6,7 @@ import { AppRoleGuard } from "@fuzzy-waddle/platform-identity/client/auth/app-ro
 import { LevelGuard } from "@fuzzy-waddle/fly-squasher-interface/choose-level/level.guard";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { probableWaffleRoutes } from "@fuzzy-waddle/probable-waffle-interface/probable-waffle.routes";
+import { confirmGameExit } from "@fuzzy-waddle/platform-game-host/angular/guards/confirm-game-exit.guard";
 
 /** In Tauri the only published game is Probable Waffle — redirect root to /aota. */
 const tauriHomeRedirect = () => (isTauri() ? inject(Router).createUrlTree(["/aota"]) : true);
@@ -16,6 +17,7 @@ const littleMuncherRoutes = [
     children: [
       {
         path: "",
+        canDeactivate: [confirmGameExit],
         loadComponent: async () => {
           // Phaser 4's ESM entry does not expose the global Rex Swipe requires.
           const phaserModule = await import("phaser");
@@ -59,7 +61,8 @@ const flySquasherRoutes = [
         path: "play/:level",
         loadComponent: () =>
           import("@fuzzy-waddle/fly-squasher-interface/main/main.component").then((m) => m.MainComponent),
-        canActivate: [LevelGuard]
+        canActivate: [LevelGuard],
+        canDeactivate: [confirmGameExit]
       },
       {
         path: "high-score",
@@ -84,6 +87,7 @@ const dungeonCrawlerRoutes = [
     children: [
       {
         path: "",
+        canDeactivate: [confirmGameExit],
         loadComponent: () =>
           import("@fuzzy-waddle/dungeon-crawler-interface/dungeon-crawler.component").then(
             (m) => m.DungeonCrawlerComponent
@@ -97,6 +101,7 @@ const dungeonCrawlerRoutes = [
 const trumpDefenseRoutes = [
   {
     path: "trump-defense",
+    canDeactivate: [confirmGameExit],
     loadComponent: () =>
       import("@fuzzy-waddle/trump-defense-interface/trump-defense.component").then((m) => m.TrumpDefenseComponent)
   }

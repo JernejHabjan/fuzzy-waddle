@@ -1,5 +1,11 @@
 @use "variables" as *;
 
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
 .home-background {
   position: absolute;
   top: 0;
@@ -12,10 +18,10 @@
 
 .home-container {
   position: relative;
-  min-height: 100svh;
-  height: auto;
-  overflow-x: clip;
-  overflow-y: auto;
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: clip;
   background-color: #14171c;
 
   &::before,
@@ -45,10 +51,8 @@
   z-index: 2;
   display: flex;
   width: 100%;
-  height: auto;
   align-items: center;
   justify-content: space-between;
-  min-height: 100svh;
   padding: 3rem 3rem 3rem 0;
   gap: 3rem;
   pointer-events: none;
@@ -88,7 +92,6 @@
   .home-content {
     flex-direction: column;
     justify-content: flex-start;
-    min-height: 100svh;
     padding: 2rem 1rem 3rem;
     gap: 3rem;
   }
@@ -107,9 +110,6 @@
 
 @media (max-width: 768px) {
   .home-container {
-    overflow-x: hidden;
-    overflow-y: auto;
-
     &::before,
     &::after {
       inset: 0.75rem;

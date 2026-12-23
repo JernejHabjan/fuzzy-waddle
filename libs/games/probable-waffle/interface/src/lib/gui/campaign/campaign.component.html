@@ -1,10 +1,13 @@
-<fuzzy-waddle-home-nav routerLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
+<fuzzy-waddle-home-nav homeLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
 <main class="aota-campaign-surface campaign-overview">
   <header class="campaign-overview__header">
     <p class="campaign-overview__eyebrow">Campaign</p>
     <h1>Ashes of the Ancients</h1>
     <p>Choose a chapter to follow the story.</p>
     <p>Profile: {{ profileSyncState() }}</p>
+    @if (!authService.isAuthenticated) {
+      <a class="btn btn-outline-primary" [routerLink]="loginUrl">Sign In</a>
+    }
     @if (profileError()) {
       <p role="alert">{{ profileError() }}</p>
     }

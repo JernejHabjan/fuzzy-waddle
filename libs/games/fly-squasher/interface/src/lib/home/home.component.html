@@ -1,4 +1,8 @@
-<fuzzy-waddle-home-nav routerLink="/" title="Fly Squasher" [showBack]="true" />
+<fuzzy-waddle-home-nav homeLink="/" title="Fly Squasher" [showBack]="true">
+  @if (!authService.isAuthenticated) {
+    <a nav-primary-action [routerLink]="loginUrl" class="btn btn-light ms-auto">Sign In</a>
+  }
+</fuzzy-waddle-home-nav>
 
 <fuzzy-waddle-center-wrapper>
   <div class="fly-home">

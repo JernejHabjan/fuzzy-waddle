@@ -12,6 +12,7 @@ import { BaseGame } from "../phaser/game/base-game";
 import type { Types } from "phaser";
 import { type BaseGameData } from "../phaser/game/base-game-data";
 import { GameContainerElement } from "./game-container";
+import { confirmGameUnload } from "../../angular/handlers/confirm-game-unload";
 
 @Component({
   selector: "fuzzy-waddle-game-container",
@@ -19,7 +20,7 @@ import { GameContainerElement } from "./game-container";
   styleUrls: ["./game-container.component.scss"],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  host: { class: "d-flex flex-column h-100" }
+  host: { class: "d-flex flex-column h-100", "(window:beforeunload)": "onBeforeUnload($event)" }
 })
 export class GameContainerComponent implements OnInit, OnDestroy {
   protected readonly GameContainerElement = GameContainerElement;
@@ -41,6 +42,10 @@ export class GameContainerComponent implements OnInit, OnDestroy {
         // Browsers can deny fullscreen without a user gesture. The hosted game remains usable.
       }
     }
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    confirmGameUnload(event);
   }
 
   @ViewChild("gameContainerElement")

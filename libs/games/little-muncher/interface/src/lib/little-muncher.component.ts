@@ -1,4 +1,12 @@
-import { ChangeDetectorRef, Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  ChangeDetectionStrategy
+} from "@angular/core";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { type LittleMuncherGameCreate } from "@fuzzy-waddle/little-muncher-protocol";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
@@ -35,8 +43,8 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
   private readonly spectateService = inject(SpectateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  @HostListener("window:beforeunload")
-  async onBeforeUnload() {
+  @HostListener("window:pagehide")
+  async onPageHide() {
     await this.leaveSpectatingIfActive();
     await this.gameInstanceClientService.stopGame();
   }
@@ -57,6 +65,10 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
     await this.gameInstanceClientService.stopGame();
     this.spectateService.destroy();
     this.spectatorDisconnectedSubscription?.unsubscribe();
+  }
+
+  hasActiveGame(): boolean {
+    return this.loading || Boolean(this.gameInstanceClientService.gameInstance?.gameMode && !this.notPlaying);
   }
 
   private async leaveSpectatingIfActive(): Promise<void> {

@@ -6,8 +6,6 @@
   gap: 1.5rem;
   padding: 1.25rem;
   width: min(440px, calc(100vw - 2rem));
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
   background-color: rgba(19, 23, 28, 0.94);
   border: 1px solid rgba(111, 85, 52, 0.7);
   border-radius: 1.25rem;
@@ -18,19 +16,6 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.35rem;
-}
-
-@media (min-width: 1201px) {
-  .main-menu {
-    max-height: 80vh;
-  }
-}
-
-@media (max-width: 1200px) {
-  .main-menu {
-    max-height: none;
-    overflow: visible;
-  }
 }
 
 .menu-section {

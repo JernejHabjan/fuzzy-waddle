@@ -40,4 +40,11 @@ describe("MatchDetailsComponent", () => {
     const link = fixture.nativeElement.querySelector('a[href="/login"]');
     expect(link?.textContent).toContain("Sign In");
   });
+
+  it("shows one toolbar back link with match history as the fallback", () => {
+    fixture.detectChanges();
+    const links = fixture.nativeElement.querySelectorAll('nav a[href="/aota/match-history"]');
+    expect(links).toHaveLength(1);
+    expect(links[0].textContent).toContain("Back");
+  });
 });

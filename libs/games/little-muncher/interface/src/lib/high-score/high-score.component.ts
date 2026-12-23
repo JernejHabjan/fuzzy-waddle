@@ -10,7 +10,6 @@ import { faExclamationTriangle, faSpinner } from "@fortawesome/free-solid-svg-ic
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { RouterLink } from "@angular/router";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular/components/center-wrapper/center-wrapper.component";
@@ -19,7 +18,7 @@ import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular
   selector: "little-muncher-high-score",
   templateUrl: "./high-score.component.html",
   styleUrls: ["./high-score.component.scss"],
-  imports: [FaIconComponent, RouterLink, HomeNavComponent, CenterWrapperComponent],
+  imports: [FaIconComponent, HomeNavComponent, CenterWrapperComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: AngularHost.contentFlexFullHeight
 })

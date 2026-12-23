@@ -1,4 +1,6 @@
-<div class="container mt-4 overflow-auto aota-data-page">
+<fuzzy-waddle-home-nav homeLink="/aota/match-history" title="Ashes of the Ancients" [showBack]="true" />
+
+<div class="container mt-4 aota-data-page">
   <div class="card-container aota-card-shell">
     @if (!authService.isAuthenticated) {
       <div class="text-center">
@@ -20,12 +22,10 @@
     } @else if (error()) {
       <div class="text-center text-danger">
         <p>{{ error() }}</p>
-        <button class="btn btn-primary mt-2" (click)="handleBack()">Back to Match History</button>
       </div>
     } @else if (gameDetails()) {
       <div class="match-details">
         <div class="match-header">
-          <button class="btn btn-secondary mb-3" (click)="handleBack()">← Back to Match History</button>
           <h2 class="text-center text-primary mb-4">Match Details</h2>
         </div>
 

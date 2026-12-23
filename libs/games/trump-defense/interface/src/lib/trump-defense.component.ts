@@ -9,7 +9,9 @@ import {
   viewChild,
   type OnDestroy
 } from "@angular/core";
-import { Location } from "@angular/common";
+import { AppBackService } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
+import { GameExitConfirmationService } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service";
+import { confirmGameUnload } from "@fuzzy-waddle/platform-game-host/angular/handlers/confirm-game-unload";
 import {
   buildWall,
   buyTower,
@@ -44,13 +46,15 @@ import { ViewportInput } from "./viewport-input";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: "td-shell",
+    "(window:beforeunload)": "onBeforeUnload($event)",
     "(window:keydown)": "onKeydown($event)",
     "(window:resize)": "landscapePrompt.refresh()",
     "(window:orientationchange)": "landscapePrompt.refresh()"
   }
 })
 export class TrumpDefenseComponent implements OnDestroy {
-  private readonly location = inject(Location);
+  private readonly appBack = inject(AppBackService);
+  private readonly gameExit = inject(GameExitConfirmationService);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>("viewport");
   private readonly audio = new GameAudio();
   private readonly input = new ViewportInput(
@@ -131,9 +135,22 @@ export class TrumpDefenseComponent implements OnDestroy {
 
   protected readonly setShowcase = (visual: TutorialShowcaseSelection): void => this.scene?.setShowcase(visual);
 
-  /** First returns from a level to the picker; the picker delegates to browser history. */
-  protected readonly goBack = (): void =>
-    this.phase() === "selecting" ? this.location.back() : this.returnToSelection();
+  hasActiveGame(): boolean {
+    return ["loading", "tutorial", "playing", "paused"].includes(this.phase());
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasActiveGame()) confirmGameUnload(event);
+  }
+
+  /** Returns from a level to the picker before leaving the game page. */
+  protected async goBack(): Promise<void> {
+    if (this.phase() === "selecting") {
+      this.appBack.back("/");
+    } else if (!this.hasActiveGame() || (await this.gameExit.confirm())) {
+      this.returnToSelection();
+    }
+  }
 
   protected chooseLevel(index: 1 | 2 | 3): void {
     if (!this.unlockedLevels().includes(index)) return;
