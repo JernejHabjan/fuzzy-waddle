@@ -49,28 +49,36 @@ function nearestPassableKey(
   position: Vector3Simple,
   clearanceRadiusTiles: number
 ): string | null {
-  const candidates = [...cells.values()]
-    .filter((cell) => cell.groundPassable && !blocked.has(cell.tileKey))
-    .map((cell) => ({
-      cell,
-      distance: Math.abs(cell.position.x - position.x) + Math.abs(cell.position.y - position.y)
-    }))
-    .filter((candidate) => {
-      for (let dy = -clearanceRadiusTiles; dy <= clearanceRadiusTiles; dy++) {
-        for (let dx = -clearanceRadiusTiles; dx <= clearanceRadiusTiles; dx++) {
-          const key = `${candidate.cell.position.x + dx},${candidate.cell.position.y + dy}`;
-          if (!cells.get(key)?.groundPassable || blocked.has(key)) return false;
+  const minX = Math.floor(position.x) - 2;
+  const maxX = Math.ceil(position.x) + 2;
+  const minY = Math.floor(position.y) - 2;
+  const maxY = Math.ceil(position.y) + 2;
+  const candidates: { cell: ConstructionCell; distance: number }[] = [];
+  for (let y = minY; y <= maxY; y += 1) {
+    for (let x = minX; x <= maxX; x += 1) {
+      const cell = cells.get(`${x},${y}`);
+      if (!cell || !cell.groundPassable || blocked.has(cell.tileKey)) continue;
+      const dist = Math.abs(cell.position.x - position.x) + Math.abs(cell.position.y - position.y);
+      if (dist > 2) continue;
+      let clear = true;
+      for (let dy = -clearanceRadiusTiles; dy <= clearanceRadiusTiles && clear; dy += 1) {
+        for (let dx = -clearanceRadiusTiles; dx <= clearanceRadiusTiles; dx += 1) {
+          const key = `${cell.position.x + dx},${cell.position.y + dy}`;
+          if (!cells.get(key)?.groundPassable || blocked.has(key)) {
+            clear = false;
+            break;
+          }
         }
       }
-      return true;
-    })
-    .filter((candidate) => candidate.distance <= 2)
-    .sort(
-      (left, right) =>
-        left.distance - right.distance ||
-        left.cell.position.y - right.cell.position.y ||
-        left.cell.position.x - right.cell.position.x
-    );
+      if (clear) candidates.push({ cell, distance: dist });
+    }
+  }
+  candidates.sort(
+    (left, right) =>
+      left.distance - right.distance ||
+      left.cell.position.y - right.cell.position.y ||
+      left.cell.position.x - right.cell.position.x
+  );
   return candidates[0]?.cell.tileKey ?? null;
 }
 

@@ -39,7 +39,7 @@ export class AiCommandReconciliation {
   ) {
     if (!Number.isSafeInteger(decisionIntervalTicks) || decisionIntervalTicks < 1)
       throw new Error("ai_reconciliation_invalid_cadence");
-    this.authorityEpoch = commandBus.getAuthorityState().authorityEpoch;
+    this.authorityEpoch = commandBus.getAuthorityEpoch?.() ?? commandBus.getAuthorityState().authorityEpoch;
     this.outcomeSubscription = commandBus.commandOutcome$.subscribe((outcome) => {
       if (outcome.playerNumber === this.playerNumber)
         deliverAiCommandOutcome(commandBus, outcome, (value) => this.observeOutcome(value));
@@ -48,41 +48,50 @@ export class AiCommandReconciliation {
 
   observeTick(tick: number): void {
     if (this.destroyed) return;
-    const authority = this.commandBus.getAuthorityState();
-    const currentAuthorityEpoch = authority.authorityEpoch;
+    const currentAuthorityEpoch =
+      this.commandBus.getAuthorityEpoch?.() ?? this.commandBus.getAuthorityState().authorityEpoch;
     if (currentAuthorityEpoch > this.authorityEpoch) this.synchronizeAuthority();
+    if (this.pending.size === 0) {
+      if (this.health === "reconciling") this.health = "healthy";
+      return;
+    }
     // Query the existing authoritative lifecycle checkpoint, not the present output actor. A completed output may be gone.
-    if (
-      tick % this.decisionIntervalTicks === 0 &&
-      [...this.pending.values()].some((entry) => tick - entry.dispatched.tick >= 2 * this.decisionIntervalTicks)
-    ) {
-      const history = readAiCommandOutcomeHistory(this.commandBus, this.playerNumber, authority.outcomes);
-      for (const outcome of history ?? []) {
-        const pending = this.pending.get(outcome.commandId);
-        if (
-          pending &&
-          outcome.playerNumber === this.playerNumber &&
-          outcome.authorityEpoch === pending.dispatched.authorityEpoch &&
-          outcome.sequence === pending.dispatched.sequence &&
-          outcome.commitmentKey === pending.dispatched.commitmentKey &&
-          outcome.kind !== "dispatched"
-        )
-          this.observeOutcome(outcome);
+    if (tick % this.decisionIntervalTicks === 0) {
+      let hasStalePending = false;
+      for (const entry of this.pending.values()) {
+        if (tick - entry.dispatched.tick >= 2 * this.decisionIntervalTicks) {
+          hasStalePending = true;
+          break;
+        }
+      }
+      if (hasStalePending) {
+        const authority = this.commandBus.getAuthorityState();
+        const history = readAiCommandOutcomeHistory(this.commandBus, this.playerNumber, authority.outcomes);
+        for (const outcome of history ?? []) {
+          const pending = this.pending.get(outcome.commandId);
+          if (
+            pending &&
+            outcome.playerNumber === this.playerNumber &&
+            outcome.authorityEpoch === pending.dispatched.authorityEpoch &&
+            outcome.sequence === pending.dispatched.sequence &&
+            outcome.commitmentKey === pending.dispatched.commitmentKey &&
+            outcome.kind !== "dispatched"
+          )
+            this.observeOutcome(outcome);
+        }
       }
     }
-    const expired = [...this.pending.values()]
-      .filter((entry) => {
-        const timeout = entry.applicationObserved
-          ? AiCommandReconciliation.LOST_ACTIVE_OUTCOME_TICKS
-          : AiCommandReconciliation.LOST_OUTCOME_TICKS;
-        return tick - entry.lastProgressTick >= timeout;
-      })
-      .sort(
-        (left, right) =>
-          left.dispatched.sequence - right.dispatched.sequence ||
-          left.dispatched.commandId.localeCompare(right.dispatched.commandId)
-      );
-    if (expired.length) {
+    let hasExpired = false;
+    for (const entry of this.pending.values()) {
+      const timeout = entry.applicationObserved
+        ? AiCommandReconciliation.LOST_ACTIVE_OUTCOME_TICKS
+        : AiCommandReconciliation.LOST_OUTCOME_TICKS;
+      if (tick - entry.lastProgressTick >= timeout) {
+        hasExpired = true;
+        break;
+      }
+    }
+    if (hasExpired) {
       this.health = "technical_fault";
       // A timeout diagnoses uncertainty. It cannot manufacture a terminal outcome or release an unknown paid effect.
     }
