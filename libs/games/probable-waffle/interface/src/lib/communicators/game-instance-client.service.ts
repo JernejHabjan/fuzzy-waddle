@@ -169,12 +169,14 @@ export class GameInstanceClientService extends GameInstanceLobbyClient implement
     await this.router.navigate(["aota"]);
   }
 
-  async leaveScoreScreen(navigateHome: boolean = true): Promise<void> {
-    // Leaving results means this player is done consuming the finished match.
-    // The server's existing player.left handling tears the instance down only
-    // after the last human has left, so avoid sending global Stopped here.
+  /** Releases the local match without sending a stop event to other players. */
+  async leaveCurrentMatch(): Promise<void> {
     await this.disconnectSelfFromCurrentGame();
     await this.cleanupLocalGameState();
+  }
+
+  async leaveScoreScreen(navigateHome: boolean = true): Promise<void> {
+    await this.leaveCurrentMatch();
 
     if (navigateHome) {
       await this.router.navigate(["aota"]);

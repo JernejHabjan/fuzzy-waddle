@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inje
 import { FormsModule } from "@angular/forms";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { environment } from "@fuzzy-waddle/environments/environment";
-import { RouterLink } from "@angular/router";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import { OptionsService } from "./options.service";
@@ -15,7 +14,7 @@ import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/
 @Component({
   templateUrl: "./options.component.html",
   styleUrls: ["./options.component.scss"],
-  imports: [FormsModule, RouterLink, HomeNavComponent, FaIconComponent],
+  imports: [FormsModule, HomeNavComponent, FaIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     ...AngularHost.contentFlexFullHeight,

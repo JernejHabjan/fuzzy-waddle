@@ -5,7 +5,7 @@ import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angula
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/auth.service.stub";
 import { FontAwesomeTestingModule } from "@fortawesome/angular-fontawesome/testing";
-import { provideRouter } from "@angular/router";
+import { provideRouter, Router } from "@angular/router";
 
 describe("HomeComponent", () => {
   let component: HomeComponent;
@@ -34,5 +34,14 @@ describe("HomeComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("links guests to the shared sign-in page", () => {
+    const navigate = jest.spyOn(TestBed.inject(Router), "navigateByUrl").mockResolvedValue(true);
+    const signIn = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>("a[href='/login']");
+    expect(signIn?.textContent?.trim()).toBe("Sign In");
+    signIn?.click();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][0].toString()).toBe("/login");
   });
 });

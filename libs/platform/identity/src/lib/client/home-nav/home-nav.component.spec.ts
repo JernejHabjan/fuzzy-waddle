@@ -3,11 +3,17 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { HomeNavComponent } from "./home-nav.component";
 import { Component, input, ChangeDetectionStrategy } from "@angular/core";
 import { provideRouter } from "@angular/router";
+import { AppBackService } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
 
-@Component({ selector: "fuzzy-waddle-home-nav", template: "<ng-content />", standalone: true, changeDetection: ChangeDetectionStrategy.Eager,
- imports: [] })
+@Component({
+  selector: "fuzzy-waddle-home-nav",
+  template: "<ng-content />",
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: []
+})
 export class HomeNavTestingComponent {
-  readonly routerLink = input<string>("/");
+  readonly homeLink = input<string>("/");
   readonly title = input<string>("Fuzzy Waddle");
   readonly imgSrc = input<string>("assets/icons/fuzzy-waddle.svg");
   readonly showBack = input(false);
@@ -44,5 +50,17 @@ describe("HomeNavComponent", () => {
 
     expect(fixture.nativeElement.querySelector(".home-nav-logo")).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain("Return to previous hub");
+  });
+
+  it("calls shared back navigation with the toolbar fallback", () => {
+    const back = jest.spyOn(TestBed.inject(AppBackService), "back").mockImplementation(() => {});
+    fixture.componentRef.setInput("showBack", true);
+    fixture.componentRef.setInput("homeLink", "/aota");
+    fixture.detectChanges();
+
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>("a[href='/aota']");
+    expect(link).not.toBeNull();
+    link?.click();
+    expect(back).toHaveBeenCalledWith("/aota");
   });
 });

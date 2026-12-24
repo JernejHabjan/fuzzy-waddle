@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal, type OnInit } from "@angular/core";
-import { RouterLink } from "@angular/router";
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 import {
   type GameSaveRecord,
@@ -17,7 +17,7 @@ import { DatePipe } from "@angular/common";
 
 @Component({
   selector: "probable-waffle-replay",
-  imports: [RouterLink, DatePipe],
+  imports: [HomeNavComponent, DatePipe],
   templateUrl: "./replay.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ["./replay.component.scss"]

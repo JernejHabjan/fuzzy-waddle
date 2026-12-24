@@ -1,3 +1,5 @@
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import type { OnInit } from "@angular/core";
 import { Component, inject, signal, ChangeDetectionStrategy } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
@@ -9,12 +11,13 @@ import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/se
 
 @Component({
   selector: "probable-waffle-match-history-page",
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, HomeNavComponent],
   templateUrl: "./match-history-page.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./match-history-page.component.scss"
 })
 export class MatchHistoryPageComponent implements OnInit {
+  protected readonly loginUrl = LOGIN_URL;
   private readonly matchHistoryService = inject(MatchHistoryService);
   protected readonly authService = inject(AuthService);
   protected readonly serverHealthService = inject(ServerHealthService);
@@ -92,9 +95,5 @@ export class MatchHistoryPageComponent implements OnInit {
 
   protected get hasMore(): boolean {
     return this.currentPage() * this.limit < this.total();
-  }
-
-  protected handleBack(): void {
-    this.router.navigate(["/aota"]);
   }
 }
