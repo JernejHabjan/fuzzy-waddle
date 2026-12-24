@@ -22,11 +22,12 @@ export default class HealingTotem extends Phaser.GameObjects.Container {
     this.scaleX = 2;
     this.scaleY = 2;
 
-    // totem
-    const totem = scene.add.image(0, 0, "environment_1", "humid/Dark_totem_dark_shadow1.png");
-    totem.scaleX = 0.25;
-    totem.scaleY = 0.25;
-    totem.setOrigin(0.5, 0.8);
+    // totem (TODO(#951) Replace AI-generated placeholder sprites listed in docs/placeholder-assets.md)
+    const totem = scene.add.sprite(0, 0, "factions", "buildings/skaduwee/healing_totem/healing_totem1.png");
+    totem.scaleX = 0.5;
+    totem.scaleY = 0.5;
+    totem.setOrigin(0.5, 0.85);
+    totem.play("buildings/skaduwee/healing_totem/healing_totem");
     this.add(totem);
 
     this.totem = totem;
@@ -36,7 +37,7 @@ export default class HealingTotem extends Phaser.GameObjects.Container {
     /* END-USER-CTR-CODE */
   }
 
-  private totem: Phaser.GameObjects.Image;
+  private totem: Phaser.GameObjects.Sprite;
 
   /* START-USER-CODE */
   override name = ObjectNames.HealingTotem;

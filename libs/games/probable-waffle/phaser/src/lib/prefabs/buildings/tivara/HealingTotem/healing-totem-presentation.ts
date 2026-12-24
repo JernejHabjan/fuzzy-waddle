@@ -18,7 +18,7 @@ export class HealingTotemPresentation {
 
   constructor(
     private readonly totem: Phaser.GameObjects.Container,
-    private readonly sprite: Phaser.GameObjects.Image
+    private readonly sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite
   ) {
     totem.once(HealthComponent.KilledEvent, this.fade, this);
     totem.once(Phaser.GameObjects.Events.DESTROY, this.destroy, this);
