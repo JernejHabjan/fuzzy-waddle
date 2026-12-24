@@ -84,17 +84,10 @@
         <h3 class="menu-section-title">Account</h3>
         <div class="section-buttons">
           @if (!authService.isAuthenticated) {
-            @if (authService.isDesktopSignInPending()) {
-              <button class="menu-button" (click)="authService.cancelSignIn()">
-                <span class="menu-button-text">Cancel Sign In</span>
-                <span class="menu-button-description">Stop waiting for the browser</span>
-              </button>
-            } @else if (!authService.processing) {
-              <button class="menu-button" (click)="authService.signInWithGoogle()">
-                <span class="menu-button-text"><fa-icon [icon]="faGoogle" /> Sign In</span>
-                <span class="menu-button-description">Sign in with Google</span>
-              </button>
-            }
+            <a class="menu-button" [routerLink]="loginUrl">
+              <span class="menu-button-text">Sign In</span>
+              <span class="menu-button-description">Sign in with Google</span>
+            </a>
           }
           @if (!authService.processing && authService.isAuthenticated) {
             <a class="menu-button" routerLink="/aota/profile">
@@ -127,18 +120,14 @@
       </div>
     </div>
 
-    <div class="menu-section menu-section-footer">
-      @if (isTauri) {
+    @if (isTauri) {
+      <div class="menu-section menu-section-footer">
         <button class="menu-button back-button" (click)="quit()">
           <span class="menu-button-text">Quit</span>
           <span class="menu-button-description">Exit to desktop</span>
         </button>
-      } @else {
-        <button class="menu-button back-button" routerLink="/">
-          <span class="menu-button-text">Back</span>
-        </button>
-      }
-    </div>
+      </div>
+    }
   </div>
 
   @if (isTauri && appVersion()) {

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type OnInit } from "@angular/core";
 import type { CampaignChapterId } from "@fuzzy-waddle/probable-waffle-protocol";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
+import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { AOTA_CAMPAIGN_CATALOG } from "./campaign-catalog";
 import { ChapterCardComponent } from "./chapter-card/chapter-card.component";
 import type { CampaignChapterCardState } from "./chapter-card/campaign-chapter-card-state";
@@ -13,13 +15,15 @@ import { CampaignProfileService } from "./campaign-profile.service";
   selector: "fuzzy-waddle-campaign",
   templateUrl: "./campaign.component.html",
   styleUrls: ["./campaign.component.scss"],
-  imports: [HomeNavComponent, ChapterCardComponent],
+  imports: [HomeNavComponent, ChapterCardComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CampaignComponent implements OnInit {
   private readonly campaignProgressService = inject(CampaignProgressService);
   private readonly campaignProfileService = inject(CampaignProfileService);
   private readonly router = inject(Router);
+  protected readonly authService = inject(AuthService);
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly catalog = AOTA_CAMPAIGN_CATALOG;
   protected readonly recommendedMission = this.campaignProgressService.recommendedMission;
   protected readonly profileSyncState = this.campaignProfileService.syncState;

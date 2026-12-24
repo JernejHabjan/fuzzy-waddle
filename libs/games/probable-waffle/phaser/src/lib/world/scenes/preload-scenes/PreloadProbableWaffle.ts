@@ -126,6 +126,8 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.campaignView?.layout(width, height);
     this.matchView?.layout(width, height);
 
+    const compact = width < 760 || height < 460;
+    this.loadingText.setFontSize(compact ? 16 : 22);
     const barWidth = this.progressBarBg.width;
     const barHeight = this.progressBarBg.height;
     const barX = Math.round(width / 2 - barWidth / 2);
@@ -145,7 +147,7 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
       const rightEdge = Math.round((width + contentWidth) / 2);
       const headerY = Math.max(22, Math.round(height * 0.05));
 
-      this.aotaLogo.setScale(width < 760 ? 1.25 : 1.75);
+      this.aotaLogo.setVisible(!compact).setScale(1.75);
       this.aotaLogo.setPosition(rightEdge, headerY + 4);
     }
   }

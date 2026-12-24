@@ -1,11 +1,13 @@
-<div class="container mt-4 overflow-auto aota-data-page">
+<fuzzy-waddle-home-nav homeLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
+
+<div class="container mt-4 aota-data-page">
   <div class="card-container aota-card-shell">
     <h2 class="text-center text-primary mb-4">Match History</h2>
 
     @if (!authService.isAuthenticated) {
       <div class="text-center">
-        <p>Not authenticated. Please Login to continue</p>
-        <button routerLink="" class="btn btn-primary m-1" type="button">Home</button>
+        <p>Please sign in to continue.</p>
+        <a [routerLink]="loginUrl" class="btn btn-primary">Sign In</a>
       </div>
     } @else if (serverHealthService.serverChecking) {
       <div class="text-center">
@@ -84,9 +86,5 @@
         <p class="text-muted">Play some games to see your match history here!</p>
       </div>
     }
-
-    <div class="mt-4">
-      <button class="btn btn-primary" (click)="handleBack()">Back to Menu</button>
-    </div>
   </div>
 </div>

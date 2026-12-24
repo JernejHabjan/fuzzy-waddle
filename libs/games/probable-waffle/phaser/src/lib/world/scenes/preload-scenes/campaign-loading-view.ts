@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { getLoadingScreenLayout } from "./loading-screen-layout";
 import { LoadingMapPreview } from "./loading-map-preview";
 import type { LoadingScreenModel } from "./loading-screen-model";
 
@@ -156,66 +157,72 @@ export class CampaignLoadingView {
     }
     this.backdrop.fillRect(0, 0, width, height);
 
-    const outerMarginX = Math.max(28, Math.min(72, Math.round(width * 0.06)));
-    const contentWidth = Math.min(1160, width - outerMarginX * 2);
-    const startX = Math.round((width - contentWidth) / 2);
-    const headerY = Math.max(24, Math.round(height * 0.06));
+    const header = getLoadingScreenLayout(width, height, 0, 0.42);
+    const headerY = header.compact ? 12 : Math.max(24, Math.round(height * 0.06));
 
-    this.badgeText.setPosition(startX, headerY);
-    this.titleText.setWordWrapWidth(contentWidth, true);
-    this.titleText.setPosition(startX, headerY + 20);
-    this.subtitleText.setWordWrapWidth(contentWidth, true);
-    this.subtitleText.setPosition(startX, this.titleText.y + this.titleText.height + 6);
+    this.badgeText.setPosition(header.mapX, headerY);
+    this.titleText
+      .setFontSize(header.compact ? 28 : 40)
+      .setWordWrapWidth(Math.max(1, header.contentWidth - (header.compact ? 0 : 132)), true)
+      .setPosition(header.mapX, headerY + 20);
+    this.subtitleText
+      .setFontSize(header.compact ? 13 : 16)
+      .setWordWrapWidth(header.contentWidth, true)
+      .setPosition(header.mapX, this.titleText.y + this.titleText.height + 6);
 
-    const bodyTop = Math.max(headerY + 104, this.subtitleText.y + this.subtitleText.height + 16);
-    const footerReserved = 108;
-    const bodyHeight = Math.max(220, height - bodyTop - footerReserved);
-    const gap = 24;
-    const leftWidth = Math.round(contentWidth * 0.42);
-    const rightWidth = contentWidth - leftWidth - gap;
-    const rightX = startX + leftWidth + gap;
+    const bodyTop = this.subtitleText.y + this.subtitleText.height + (header.compact ? 10 : 16);
+    const layout = getLoadingScreenLayout(width, height, bodyTop, 0.42);
+    const { panelX, panelWidth } = layout;
+    // On short portrait screens, preserve room for the briefing and continue button.
+    const showMap = !layout.stacked || layout.panelHeight >= 130;
+    const panelY = showMap ? layout.panelY : bodyTop;
+    const panelHeight = layout.panelHeight + (layout.panelY - panelY);
 
     this.panelGraphics.clear();
     // Briefing panel background
     this.panelGraphics.fillStyle(0x111827, 0.88);
-    this.panelGraphics.fillRoundedRect(rightX, bodyTop, rightWidth, bodyHeight, 10);
+    this.panelGraphics.fillRoundedRect(panelX, panelY, panelWidth, panelHeight, 10);
     this.panelGraphics.lineStyle(1.5, 0x334155, 0.9);
-    this.panelGraphics.strokeRoundedRect(rightX, bodyTop, rightWidth, bodyHeight, 10);
+    this.panelGraphics.strokeRoundedRect(panelX, panelY, panelWidth, panelHeight, 10);
     // Gold accent top border on briefing panel
     this.panelGraphics.fillStyle(0xfbbf24, 0.85);
-    this.panelGraphics.fillRect(rightX + 16, bodyTop, 96, 3);
+    this.panelGraphics.fillRect(panelX + 16, panelY, 96, 3);
 
-    const mapHeight = Math.max(160, bodyHeight - 30);
-    this.mapPreview.layout(startX, bodyTop, leftWidth, mapHeight);
-    this.mapCaptionText.setPosition(startX + 4, bodyTop + mapHeight + 8);
+    const mapHeight = layout.compact ? layout.mapHeight : Math.max(0, panelHeight - 24);
+    this.mapPreview.setVisible(showMap);
+    if (showMap) this.mapPreview.layout(layout.mapX, bodyTop, layout.mapWidth, mapHeight);
+    this.mapCaptionText.setVisible(!layout.compact);
+    this.mapCaptionText.setPosition(layout.mapX + 4, bodyTop + mapHeight + 8);
 
-    const pad = 22;
-    const textWrapWidth = Math.max(180, rightWidth - pad * 2);
-    this.briefingHeaderText.setPosition(rightX + pad, bodyTop + pad);
-    this.briefingBodyText.setWordWrapWidth(textWrapWidth, true);
-    this.briefingBodyText.setPosition(rightX + pad, bodyTop + pad + 26);
+    const pad = layout.compact ? 10 : 22;
+    const textWrapWidth = Math.max(1, panelWidth - pad * 2);
+    this.briefingHeaderText.setPosition(panelX + pad, panelY + pad);
+    const briefingTop = panelY + pad + (layout.compact ? 20 : 26);
+    const panelBottom = panelY + panelHeight - pad;
+    const briefingFontSize = layout.compact ? 14 : 18;
+    this.briefingBodyText
+      .setFontSize(briefingFontSize)
+      .setMaxLines(0)
+      .setWordWrapWidth(textWrapWidth, true)
+      .setPosition(panelX + pad, briefingTop);
+    if (this.briefingBodyText.height > panelBottom - briefingTop) {
+      this.briefingBodyText.setMaxLines(Math.max(1, Math.floor((panelBottom - briefingTop) / (briefingFontSize + 6))));
+    }
+    this.briefingBodyText.setVisible(briefingTop + this.briefingBodyText.height <= panelBottom);
 
-    let cursorY = this.briefingBodyText.y + this.briefingBodyText.height + 24;
-    const panelBottom = bodyTop + bodyHeight - pad;
+    let cursorY = briefingTop + this.briefingBodyText.height + (layout.compact ? 8 : 24);
     if (this.objectivesHeaderText) {
-      if (cursorY + 24 > panelBottom) {
-        this.briefingBodyText.setFontSize(15);
-        cursorY = this.briefingBodyText.y + this.briefingBodyText.height + 16;
-      } else {
-        this.briefingBodyText.setFontSize(18);
-      }
-
       const showObjectives = cursorY + 20 <= panelBottom;
       this.objectivesHeaderText.setVisible(showObjectives);
       if (showObjectives) {
-        this.objectivesHeaderText.setPosition(rightX + pad, cursorY);
+        this.objectivesHeaderText.setPosition(panelX + pad, cursorY);
         cursorY += 24;
       }
       for (const objectiveText of this.objectiveTexts) {
         objectiveText.setWordWrapWidth(textWrapWidth, true);
         if (showObjectives && cursorY + objectiveText.height <= panelBottom) {
           objectiveText.setVisible(true);
-          objectiveText.setPosition(rightX + pad, cursorY);
+          objectiveText.setPosition(panelX + pad, cursorY);
           cursorY += objectiveText.height + 8;
         } else {
           objectiveText.setVisible(false);
@@ -231,12 +238,14 @@ export class CampaignLoadingView {
       return;
     }
 
-    const buttonWidth = Math.min(380, Math.max(260, width - 64));
+    const buttonWidth = Math.max(1, Math.min(380, width - 24));
+    const compact = width < 760 || height < 460;
     const buttonHeight = 48;
     const centerX = Math.round(width / 2);
     const centerY = Math.round(height - 54);
 
     this.continueContainer.setPosition(centerX, centerY);
+    this.continueText?.setText(compact ? "CONTINUE" : "PRESS SPACE TO CONTINUE");
     this.continueBg.clear();
     this.continueBg.fillStyle(0x1e293b, 0.95);
     this.continueBg.fillRoundedRect(-buttonWidth / 2, -buttonHeight / 2, buttonWidth, buttonHeight, 8);

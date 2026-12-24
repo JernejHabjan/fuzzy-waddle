@@ -1,3 +1,4 @@
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -18,6 +19,7 @@ import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
   host: AngularHost.contentFlexFullHeight
 })
 export class OnlineComponent {
+  protected readonly loginUrl = LOGIN_URL;
   protected selectedTab: string = "join";
   protected selectedMode: "custom" | "matchmaking" | null = null;
   protected readonly serverHealthService = inject(ServerHealthService);

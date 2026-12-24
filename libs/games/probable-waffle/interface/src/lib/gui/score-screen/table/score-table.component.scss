@@ -23,7 +23,10 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 
   &:hover {
     color: #f5ecd9;
@@ -105,7 +108,6 @@
 
   thead .sticky-col {
     z-index: 3;
-    background-color: #211e17;
   }
 
   thead tr:first-child th {
@@ -116,6 +118,11 @@
     text-transform: uppercase;
     letter-spacing: 0.06em;
     border-bottom: 1px solid rgba(240, 196, 107, 0.24);
+
+    // Keep scrolling cells from showing through the frozen player header.
+    &.sticky-col {
+      background-color: #211e17;
+    }
   }
 
   thead tr:first-child th.res-minerals {
@@ -177,10 +184,13 @@
 }
 
 .player-cell {
+  min-width: 170px;
+}
+
+.player-cell-content {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 170px;
 }
 
 .player-color-dot {
