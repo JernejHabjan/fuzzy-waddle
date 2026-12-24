@@ -2,104 +2,15 @@ import { inject } from "@angular/core";
 import { Router, type Routes } from "@angular/router";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { AppRoleGuard } from "@fuzzy-waddle/platform-identity/client/auth/app-role.guard";
-import { LevelGuard } from "@fuzzy-waddle/fly-squasher-interface/choose-level/level.guard";
+import { dungeonCrawlerRoutes } from "@fuzzy-waddle/dungeon-crawler-interface/dungeon-crawler.routes";
+import { flySquasherRoutes } from "@fuzzy-waddle/fly-squasher-interface/fly-squasher.routes";
+import { littleMuncherRoutes } from "@fuzzy-waddle/little-muncher-interface/little-muncher.routes";
+import { trumpDefenseRoutes } from "@fuzzy-waddle/trump-defense-interface/trump-defense.routes";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { probableWaffleRoutes } from "@fuzzy-waddle/probable-waffle-interface/probable-waffle.routes";
 
 /** In Tauri the only published game is Probable Waffle — redirect root to /aota. */
 const tauriHomeRedirect = () => (isTauri() ? inject(Router).createUrlTree(["/aota"]) : true);
-
-const littleMuncherRoutes = [
-  {
-    path: "little-muncher",
-    children: [
-      {
-        path: "",
-        loadComponent: async () => {
-          // Phaser 4's ESM entry does not expose the global Rex Swipe requires.
-          const phaserModule = await import("phaser");
-          Reflect.set(globalThis, "Phaser", phaserModule.default);
-
-          const { LittleMuncherComponent } = await import(
-            "@fuzzy-waddle/little-muncher-interface/little-muncher.component"
-          );
-          return LittleMuncherComponent;
-        }
-      },
-      {
-        path: "high-score",
-        loadComponent: () =>
-          import("@fuzzy-waddle/little-muncher-interface/high-score/high-score.component").then(
-            (m) => m.HighScoreComponent
-          )
-      },
-      { path: "**", redirectTo: "" }
-    ]
-  }
-] satisfies Routes;
-
-const flySquasherRoutes = [
-  {
-    path: "fly-squasher",
-    children: [
-      {
-        path: "",
-        loadComponent: () =>
-          import("@fuzzy-waddle/fly-squasher-interface/home/home.component").then((m) => m.HomeComponent)
-      },
-      {
-        path: "choose-level",
-        loadComponent: () =>
-          import("@fuzzy-waddle/fly-squasher-interface/choose-level/choose-level.component").then(
-            (m) => m.ChooseLevelComponent
-          )
-      },
-      {
-        path: "play/:level",
-        loadComponent: () =>
-          import("@fuzzy-waddle/fly-squasher-interface/main/main.component").then((m) => m.MainComponent),
-        canActivate: [LevelGuard]
-      },
-      {
-        path: "high-score",
-        loadComponent: () =>
-          import("@fuzzy-waddle/fly-squasher-interface/high-score/high-score.component").then(
-            (m) => m.HighScoreComponent
-          )
-      },
-      {
-        path: "options",
-        loadComponent: () =>
-          import("@fuzzy-waddle/fly-squasher-interface/options/options.component").then((m) => m.OptionsComponent)
-      },
-      { path: "**", redirectTo: "" }
-    ]
-  }
-] satisfies Routes;
-
-const dungeonCrawlerRoutes = [
-  {
-    path: "dungeon-crawler",
-    children: [
-      {
-        path: "",
-        loadComponent: () =>
-          import("@fuzzy-waddle/dungeon-crawler-interface/dungeon-crawler.component").then(
-            (m) => m.DungeonCrawlerComponent
-          )
-      },
-      { path: "**", redirectTo: "" }
-    ]
-  }
-] satisfies Routes;
-
-const trumpDefenseRoutes = [
-  {
-    path: "trump-defense",
-    loadComponent: () =>
-      import("@fuzzy-waddle/trump-defense-interface/trump-defense.component").then((m) => m.TrumpDefenseComponent)
-  }
-] satisfies Routes;
 
 // useHash: true // not needed
 // when deployed, set a rewrite rule for SPA application:
