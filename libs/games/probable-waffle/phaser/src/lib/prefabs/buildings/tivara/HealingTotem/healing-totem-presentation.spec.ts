@@ -43,10 +43,12 @@ function createTotemPresentation() {
   const events = new Phaser.Events.EventEmitter();
   const totem = { visible: true, scene, once: events.once.bind(events), scaleX: 2, scaleY: 2, depth: 100 };
   const sprite = {
-    texture: { key: "healing-totem" },
-    frame: { name: "__BASE" },
+    x: 0,
+    y: -18.5,
+    texture: { key: "factions" },
+    frame: { name: "buildings/skaduwee/healing_totem/healing_totem1.png" },
     originX: 0.5,
-    originY: 0.9,
+    originY: 0.5,
     scaleX: 0.5,
     scaleY: 0.5
   };
@@ -96,6 +98,12 @@ it("fades the visible sprite and ring after removal and hides both if fog return
     onUpdate(): void;
     onComplete(): void;
   };
+  expect(scene.add.image).toHaveBeenCalledWith(
+    64,
+    63,
+    "factions",
+    "buildings/skaduwee/healing_totem/healing_totem1.png"
+  );
   expect(tween.targets).toEqual([afterimage, aura]);
   expect(tween.alpha).toBe(0);
   expect(aura.destroy).not.toHaveBeenCalled();

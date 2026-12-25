@@ -17,7 +17,6 @@ import {
   buyTower,
   createGame,
   selectTile,
-  stepGame,
   togglePause,
   upgradeTower,
   type ActionResult,
@@ -35,6 +34,7 @@ import { emptyHud, levelChoices } from "./trump-defense-ui-config";
 import type { TutorialShowcaseSelection } from "@fuzzy-waddle/trump-defense-gameplay";
 import type { TrumpDefensePhase } from "./trump-defense-ui-state";
 import { LandscapePromptState } from "./landscape-prompt-state";
+import { drainGameSounds, SimulationFrameStepper } from "./trump-defense-frame";
 import { handleTrumpDefenseKeydown } from "./trump-defense-shortcuts";
 import { ViewportInput } from "./viewport-input";
 
@@ -65,8 +65,7 @@ export class TrumpDefenseComponent implements OnDestroy {
   private game: GameState | null = null;
   private frameId = 0;
   private showcaseFrameId = 0;
-  private lastFrame = 0;
-  private accumulator = 0;
+  private readonly frameStepper = new SimulationFrameStepper();
   private destroyed = false;
   private loadToken = 0;
 
@@ -158,29 +157,14 @@ export class TrumpDefenseComponent implements OnDestroy {
   }
 
   private schedule(): void {
-    this.lastFrame = 0;
-    this.accumulator = 0;
+    this.frameStepper.reset();
     cancelAnimationFrame(this.frameId);
     this.frameId = requestAnimationFrame(this.frame);
   }
 
   private readonly frame = (now: number): void => {
     if (this.destroyed || this.phase() !== "playing" || !this.game || !this.scene) return;
-    const elapsed = this.lastFrame ? Math.min(250, now - this.lastFrame) : 0;
-    this.lastFrame = now;
-    this.accumulator += elapsed;
-    while (this.accumulator >= 100 && this.game.status === "playing") {
-      stepGame(this.game, 100);
-      for (const sound of this.game.sounds.splice(0)) this.audio.play(sound, this.scene.cameraX);
-      this.scene.sync(this.game);
-      this.accumulator -= 100;
-    }
-    this.audio.updateCameraArea(
-      this.scene.cameraX,
-      this.game.level.grid.width * this.game.level.grid.tileSize,
-      this.scene.cameraHeight
-    );
-    this.scene.render();
+    this.frameStepper.advance(now, this.game, this.scene, this.audio);
     this.updateHud();
     if (this.game.status === "lost") {
       this.phase.set("lost");
@@ -199,8 +183,7 @@ export class TrumpDefenseComponent implements OnDestroy {
   private apply(result: ActionResult): void {
     if (!this.game) return;
     this.message.set(result.message);
-    for (const sound of this.game.sounds) this.audio.play(sound, this.scene?.cameraX ?? 64);
-    this.game.sounds.length = 0;
+    drainGameSounds(this.game, this.audio, this.scene?.cameraX ?? 64);
     this.scene?.sync(this.game);
     this.scene?.render();
     this.updateHud();

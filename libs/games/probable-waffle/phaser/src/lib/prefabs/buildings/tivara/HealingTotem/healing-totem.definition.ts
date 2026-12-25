@@ -14,7 +14,7 @@ export const healingTotemDefinition = {
       color: 0x00ff88
     },
     owner: {
-      color: [{ originalColor: 0x00ff88, epsilon: 0.15 }]
+      color: [{ originalColor: 0x0044dd, epsilon: 0.15 }]
     },
     vision: {
       range: 4
