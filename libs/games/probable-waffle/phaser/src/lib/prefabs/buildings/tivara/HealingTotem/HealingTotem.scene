@@ -32,9 +32,9 @@
                         "key": "factions",
                         "frame": "buildings/skaduwee/healing_totem/healing_totem1.png"
                     },
+                    "y": -18.5,
                     "scaleX": 0.5,
                     "scaleY": 0.5,
-                    "originY": 0.85,
                     "animationPlayMethod": 1,
                     "animationKey": "buildings/skaduwee/healing_totem/healing_totem"
                 }

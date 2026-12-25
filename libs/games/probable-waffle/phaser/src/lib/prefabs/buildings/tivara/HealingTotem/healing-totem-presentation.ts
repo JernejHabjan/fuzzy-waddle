@@ -73,7 +73,12 @@ export class HealingTotemPresentation {
     this.aura = undefined;
     this.destroy();
     const afterimage = scene.add
-      .image(position.x, position.y, this.sprite.texture.key, this.sprite.frame.name)
+      .image(
+        position.x + (this.sprite.x ?? 0) * this.totem.scaleX,
+        position.y + (this.sprite.y ?? 0) * this.totem.scaleY,
+        this.sprite.texture.key,
+        this.sprite.frame.name
+      )
       .setOrigin(this.sprite.originX, this.sprite.originY)
       .setScale(this.totem.scaleX * this.sprite.scaleX, this.totem.scaleY * this.sprite.scaleY)
       .setDepth(this.totem.depth);
