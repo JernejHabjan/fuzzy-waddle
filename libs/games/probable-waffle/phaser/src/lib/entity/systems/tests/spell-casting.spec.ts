@@ -357,7 +357,7 @@ describe("SpellCastingSystem Surströmming execution", () => {
     expect(h.system.isValidTarget(spell, command.tileVec3, "ally")).toBe(true);
     h.command$.next({ ...command, targetObjectId: "enemy" });
     h.command$.next({ ...command, targetObjectId: "ally" });
-    expect(h.allyHealth.heal).toHaveBeenCalledWith(30);
+    expect(h.allyHealth.heal).toHaveBeenCalledWith(30, h.caster);
     expect(h.enemyHealth.heal).not.toHaveBeenCalled();
     expect(h.spellComponent.startCooldown).toHaveBeenCalledTimes(1);
   });

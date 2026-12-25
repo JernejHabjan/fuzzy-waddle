@@ -27,6 +27,19 @@ export class ImpactFeedback {
     this.burst(x, y, powered ? 0xffe26b : 0xff755e);
   }
 
+  explode(x: number, y: number) {
+    this.scene.sound.play("lm-impact", { volume: 0.7 });
+    this.scene.cameras.main.shake(175, 0.006);
+
+    const flash = this.scene.add.circle(x, y, 16, 0xfff0a6, 0.95).setDepth(11);
+    this.animate(flash, { scale: 2.8, alpha: 0, duration: 220 });
+
+    const fireball = this.scene.add.circle(x, y, 14, 0xff6b35, 0.85).setDepth(10);
+    this.animate(fireball, { scale: 3.4, alpha: 0, duration: 360 });
+
+    this.burst(x, y, 0xff755e);
+  }
+
   /** Clear transient objects and their tweens when a run is reset or the scene ends. */
   clear() {
     for (const effect of this.effects) {

@@ -2,6 +2,7 @@ import { IsArray, IsBoolean, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID
 import {
   CAMPAIGN_MISSION_IDS,
   type CampaignDifficulty,
+  type CampaignMapMutationRecord,
   type CampaignProfile,
   type CampaignMissionId,
   CampaignMissionOutcome
@@ -23,10 +24,12 @@ export class CampaignResultDto {
   @IsIn([...CAMPAIGN_MISSION_IDS]) missionId!: CampaignMissionId;
   @IsIn(Object.values(CampaignMissionOutcome)) outcome!: CampaignMissionOutcome;
   @IsOptional() @IsInt() @Min(0) durationSeconds?: number;
+  @IsOptional() @IsInt() @Min(0) casualties?: number;
   @IsInt() @Min(1) missionRevision!: number;
   @IsInt() @Min(0) baseProfileRevision!: number;
   @IsArray() @IsString({ each: true }) completedObjectiveIds!: string[];
   @IsOptional() @IsArray() @IsString({ each: true }) seenCinematicIds?: string[];
+  @IsOptional() @IsArray() mapGraphMutations?: CampaignMapMutationRecord[];
   @IsArray() @IsString({ each: true }) discoveredRewardIds!: string[];
   @IsIn(["story", "normal", "hard"]) difficulty!: CampaignDifficulty;
   @IsBoolean() replayPlayback!: boolean;

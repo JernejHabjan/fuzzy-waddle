@@ -112,7 +112,7 @@ export const village: MarketRoom = {
   },
   paths: [
     zone(12, 12, 5, 20),
-    zone(10, 28, 58, 5),
+    zone(8.7, 28, 59.3, 5),
     zone(64, 12, 5, 31),
     zone(12, 30, 5, 22),
     zone(14, 47, 54, 4),
@@ -131,10 +131,10 @@ export const village: MarketRoom = {
     ...flourTrail,
     ...stalls,
     ...signMushrooms,
-    prop("house", 18, 48, [35, 20]),
-    prop("house2", 62, 48, [35, 20]),
-    prop("house2", 27, 47, [32, 16]),
-    prop("house", 56, 49, [32, 16]),
+    prop("house", 18, 48),
+    prop("house2", 62, 48),
+    prop("house2", 27, 47),
+    prop("house", 56, 49),
     prop("barrel", 13, 29, [9, 9]),
     prop("barrel", 13.5, 25, [9, 9]),
     prop("barrel", 18, 27, [9, 9]),
@@ -152,8 +152,8 @@ export const village: MarketRoom = {
     { ...prop("banner", 36, 11), visible: (save) => save.choices.venue === "common" }
   ],
   spots: [
-    door("inn-door", "Glasswick Inn", 18, 48.8, "inn", "door", undefined, "door"),
-    door("study-door", "Cartographer’s study", 62, 48.8, "study", "door", undefined, "door"),
+    { ...door("inn-door", "Glasswick Inn", 18, 48.8, "inn", "door"), art: undefined },
+    { ...door("study-door", "Cartographer’s study", 62, 48.8, "study", "door"), art: undefined },
     door(
       "old-steps",
       "Old Steps",

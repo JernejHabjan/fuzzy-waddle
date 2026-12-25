@@ -5,6 +5,7 @@ import { createAiTestOwnedActor } from
 import { getActorComponent } from "../../../../../data/actor-component";
 import { getGameObjectCurrentTile } from "../../../../../data/game-object-helper";
 import { getTileCoordsUnderObject } from "../../../../../library/tile-under-object";
+import { ActorTranslateComponent } from "../../../../../entity/components/movement/actor-translate-component";
 import { ColliderComponent } from "../../../../../entity/components/movement/collider-component";
 import { getSceneComponent, getSceneService } from "../../../../../world/services/scene-component-helpers";
 import { permittedAiObservationTopology, projectAiObservationMap } from "../ai-observation-map";
@@ -158,4 +159,62 @@ it("includes producer-sized placement space beyond the original home-anchor wind
 
   expect(map.constructionCells?.some((cell) => cell.tileKey === "24,5" && cell.groundPassable)).toBe(true);
   expect(openHome.constructionCells?.some((cell) => cell.tileKey === "28,5")).toBe(false);
+});
+
+it("excludes mobile actors from static topology revision hashing so walking units do not invalidate the access graph", () => {
+  const scene = { children: { each: () => undefined } } as unknown as Phaser.Scene;
+  const mobile = { active: true, scene } as unknown as Phaser.GameObjects.GameObject;
+  const building = { active: true, scene } as unknown as Phaser.GameObjects.GameObject;
+  jest.mocked(getSceneComponent).mockReturnValue({ tilemap: { width: 16, height: 16 } } as never);
+  jest.mocked(getTileCoordsUnderObject).mockImplementation((_tilemap, obj) =>
+    obj === building ? [{ x: 2, y: 2 }] : [{ x: 5, y: 5 }]
+  );
+  jest.mocked(getActorComponent).mockImplementation((actor, component) => {
+    if (component === ColliderComponent) return { colliderDefinition: { enabled: true } } as never;
+    if (component === ActorTranslateComponent && actor === mobile) return {} as never;
+    return undefined;
+  });
+
+  const beforeMove = permittedAiObservationTopology(
+    scene,
+    [
+      {
+        actorId: "building",
+        visibility: "owned",
+        logicalPosition: { status: "known", value: { x: 2, y: 2, z: 0 }, observedTick: 20 }
+      } as never,
+      {
+        actorId: "unit",
+        visibility: "owned",
+        logicalPosition: { status: "known", value: { x: 5, y: 5, z: 0 }, observedTick: 20 }
+      } as never
+    ],
+    new Map([
+      ["building", building],
+      ["unit", mobile]
+    ])
+  );
+  const afterMove = permittedAiObservationTopology(
+    scene,
+    [
+      {
+        actorId: "building",
+        visibility: "owned",
+        logicalPosition: { status: "known", value: { x: 2, y: 2, z: 0 }, observedTick: 40 }
+      } as never,
+      {
+        actorId: "unit",
+        visibility: "owned",
+        logicalPosition: { status: "known", value: { x: 6, y: 5, z: 0 }, observedTick: 40 }
+      } as never
+    ],
+    new Map([
+      ["building", building],
+      ["unit", mobile]
+    ])
+  );
+
+  expect(beforeMove.blockedTileKeys.has("2,2")).toBe(true);
+  expect(beforeMove.blockedTileKeys.has("5,5")).toBe(false);
+  expect(afterMove.revision).toBe(beforeMove.revision);
 });

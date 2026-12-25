@@ -1,10 +1,12 @@
 import { inject } from "@angular/core";
 import { Router, type Routes } from "@angular/router";
+import { loginRoute } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { AppRoleGuard } from "@fuzzy-waddle/platform-identity/client/auth/app-role.guard";
 import { LevelGuard } from "@fuzzy-waddle/fly-squasher-interface/choose-level/level.guard";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { probableWaffleRoutes } from "@fuzzy-waddle/probable-waffle-interface/probable-waffle.routes";
+import { confirmGameExit } from "@fuzzy-waddle/platform-game-host/angular/guards/confirm-game-exit.guard";
 
 /** In Tauri the only published game is Probable Waffle — redirect root to /aota. */
 const tauriHomeRedirect = () => (isTauri() ? inject(Router).createUrlTree(["/aota"]) : true);
@@ -15,6 +17,7 @@ const littleMuncherRoutes = [
     children: [
       {
         path: "",
+        canDeactivate: [confirmGameExit],
         loadComponent: async () => {
           // Phaser 4's ESM entry does not expose the global Rex Swipe requires.
           const phaserModule = await import("phaser");
@@ -58,7 +61,8 @@ const flySquasherRoutes = [
         path: "play/:level",
         loadComponent: () =>
           import("@fuzzy-waddle/fly-squasher-interface/main/main.component").then((m) => m.MainComponent),
-        canActivate: [LevelGuard]
+        canActivate: [LevelGuard],
+        canDeactivate: [confirmGameExit]
       },
       {
         path: "high-score",
@@ -83,6 +87,7 @@ const dungeonCrawlerRoutes = [
     children: [
       {
         path: "",
+        canDeactivate: [confirmGameExit],
         loadComponent: () =>
           import("@fuzzy-waddle/dungeon-crawler-interface/dungeon-crawler.component").then(
             (m) => m.DungeonCrawlerComponent
@@ -96,6 +101,7 @@ const dungeonCrawlerRoutes = [
 const trumpDefenseRoutes = [
   {
     path: "trump-defense",
+    canDeactivate: [confirmGameExit],
     loadComponent: () =>
       import("@fuzzy-waddle/trump-defense-interface/trump-defense.component").then((m) => m.TrumpDefenseComponent)
   }
@@ -109,6 +115,7 @@ const trumpDefenseRoutes = [
 // docs for render.com: https://render.com/docs/deploy-create-react-app#using-client-side-routing
 // docs for azure: https://learn.microsoft.com/en-us/azure/static-web-apps/configuration?WT.mc_id=javascript-17844-cxa#fallback-routes
 export const portalRoutes = [
+  loginRoute,
   {
     path: "",
     loadComponent: () => import("./home/page/home-page.component").then((m) => m.HomePageComponent),

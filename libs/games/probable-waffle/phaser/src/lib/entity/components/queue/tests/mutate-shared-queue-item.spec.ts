@@ -76,6 +76,7 @@ function fixture(research = false) {
         })
   };
   queue.registerProductionComponent({
+    canCompleteProductionHousing: () => true,
     emitQueueChange: jest.fn(),
     emitProductionProgress: jest.fn(),
     handleProductionRefund: () => log.push("refund"),
@@ -127,6 +128,7 @@ describe("shared physical queue mutation authority", () => {
       );
     const spawn = jest.fn().mockReturnValueOnce(null).mockReturnValueOnce("next-unit");
     f.queue.registerProductionComponent({
+      canCompleteProductionHousing: () => true,
       emitQueueChange: jest.fn(),
       emitProductionProgress: jest.fn(),
       handleProductionComplete: spawn

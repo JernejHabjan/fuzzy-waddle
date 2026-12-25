@@ -43,8 +43,36 @@
       "profileOwnership": "none",
       "economy": "none",
       "fogPolicy": "omniscient-ai"
+    },
+    {
+      "slotId": "tivara-ally",
+      "controller": "human",
+      "singlePlayerSubstitution": "absent",
+      "faction": 1,
+      "teamId": "tivara-party",
+      "requiredForVictory": false,
+      "profileOwnership": "independent",
+      "economy": "none",
+      "fogPolicy": "normal"
     }
   ],
+  "coop": {
+    "schemaVersion": 1,
+    "participants": [
+      {
+        "slotId": "tivara-ally",
+        "controller": "human",
+        "requiredForVictory": true,
+        "profileOwnership": "independent"
+      }
+    ],
+    "playerCountDifficulty": [
+      { "participantCount": 1, "waveSizeScale": 1, "resourceScale": 1 },
+      { "participantCount": 2, "waveSizeScale": 1.5, "resourceScale": 1 }
+    ],
+    "failurePolicy": "all-required-heroes",
+    "disconnectedPlayerPolicy": "pause-for-reconnect"
+  },
   "progressionAllowance": {
     "maxStoryChapter": "two-homelands",
     "allowedActorIds": ["TivaraMacemanMale"],
@@ -1239,7 +1267,7 @@
           "id": "defeat-bridge-blockers",
           "textId": "defeat-bridge-blockers-text",
           "complete": { "kind": "encounter", "encounterId": "bridge-blockers", "state": "completed" },
-          "inputPrompt": { "action": "command.attack", "seenPolicy": "collapse" }
+          "inputPrompt": { "action": "command.attackDirect", "seenPolicy": "collapse" }
         }
       ],
       "display": {

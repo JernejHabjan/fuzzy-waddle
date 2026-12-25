@@ -64,14 +64,23 @@
 
 @media (max-width: 768px) {
   .game-title {
-    padding: 1.5rem 1.25rem;
+    width: 100%;
+    padding: 1rem 0.75rem;
+  }
+
+  .title-logo {
+    width: clamp(5rem, 19vw, 8rem);
+    margin-bottom: 0.5rem;
   }
 
   .title-main {
-    font-size: clamp(2.5rem, 10vw, 4rem);
+    font-size: clamp(1.75rem, 7vw, 3.25rem);
+    letter-spacing: 0.04em;
+    text-wrap: balance;
   }
 
   .title-tagline {
     font-size: clamp(0.875rem, 3vw, 1.125rem);
+    margin-top: 0.5rem;
   }
 }

@@ -1,4 +1,4 @@
-import { provideZonelessChangeDetection } from "@angular/core";
+import { Component, provideZonelessChangeDetection } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { AppComponent } from "./app.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
@@ -7,7 +7,13 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/auth.service.stub";
 import { SwRefreshTestingComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component.spec";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
+import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface";
 import { provideRouter } from "@angular/router";
+import { FriendsService } from "./social/friends.service";
+import { friendsServiceStub } from "./social/friends.service.stub";
+
+@Component({ selector: "probable-waffle-party-invite-toasts", template: "" })
+class PartyInviteToastsStub {}
 
 describe("AppComponent", () => {
   beforeEach(async () => {
@@ -16,6 +22,7 @@ describe("AppComponent", () => {
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([]),
+        { provide: FriendsService, useValue: friendsServiceStub },
         {
           provide: ServerHealthService,
           useValue: serverHealthServiceStub
@@ -28,10 +35,10 @@ describe("AppComponent", () => {
     })
       .overrideComponent(AppComponent, {
         remove: {
-          imports: [SwRefreshComponent]
+          imports: [SwRefreshComponent, PartyInviteToastsComponent]
         },
         add: {
-          imports: [SwRefreshTestingComponent]
+          imports: [SwRefreshTestingComponent, PartyInviteToastsStub]
         }
       })
       .compileComponents();

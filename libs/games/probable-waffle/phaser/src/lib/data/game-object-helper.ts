@@ -9,7 +9,7 @@ import { SelectableComponent } from "../entity/components/selectable-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent, getActorComponents } from "./actor-component";
 import { RepresentableComponent } from "../entity/components/representable-component";
-import { getPwActorDefinition } from "../prefabs/definitions/actor-definitions";
+import { getPwActorDefinition, hasRepresentableLevelOverride } from "../prefabs/definitions/actor-definitions";
 import { getResearchedLevelForActor } from "./actor-level-utils";
 import { ActorTranslateComponent } from "../entity/components/movement/actor-translate-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
@@ -39,8 +39,8 @@ export function isGameObjectActiveInActiveScene(
 export function getGameObjectBounds(gameObject?: Phaser.GameObjects.GameObject): Phaser.Geom.Rectangle | null {
   if (!gameObject) return null;
   if (!isGameObjectActiveInActiveScene(gameObject)) return getGameObjectBoundsRaw(gameObject);
-  const representable = getPwActorDefinition(gameObject.name, getResearchedLevelForActor(gameObject))?.components
-    ?.representable;
+  const level = hasRepresentableLevelOverride(gameObject.name) ? getResearchedLevelForActor(gameObject) : null;
+  const representable = getPwActorDefinition(gameObject.name, level)?.components?.representable;
   if (!representable) {
     const rawBounds = getGameObjectBoundsRaw(gameObject);
     if (!rawBounds) throw new Error(`Bounds not found for gameObject ${gameObject.name}`);

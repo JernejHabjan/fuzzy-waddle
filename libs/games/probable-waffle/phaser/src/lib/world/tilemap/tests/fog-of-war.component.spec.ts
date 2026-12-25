@@ -1,4 +1,5 @@
 import { FogOfWarComponent, FogOfWarMode } from "../fog-of-war.component";
+import { ReplayFogHistory } from "../fog-of-war/replay-fog-history";
 import { FogOfWarViewport } from "../fog-of-war/fog-of-war-viewport";
 import * as actorComponents from "../../../data/actor-component";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
@@ -230,8 +231,7 @@ it("rescans a same-ID replacement synchronously and preserves explored tiles", (
   const oldActor = { active: false };
   const replacement = { active: true };
   const playerActors = new Map([["reused-id", oldActor]]);
-  const visionTilesCache = new Map([["old-vision", new Set([42])]]);
-  const actorPositionCache = new Map([["reused-id", { x: 1, y: 1 }]]);
+  const visionTilesCache = new Map([["old-vision", [42]]]);
   const lookup = jest
     .spyOn(actorComponents, "getActorComponent")
     .mockImplementation((actor, component) =>
@@ -243,7 +243,7 @@ it("rescans a same-ID replacement synchronously and preserves explored tiles", (
   Object.assign(fog, {
     playerActors,
     visionTilesCache,
-    actorPositionCache,
+    lastVisionSignature: "1,1,4;",
     actorIndex: { getAllIdActors: () => [replacement] }
   });
   try {
@@ -251,10 +251,45 @@ it("rescans a same-ID replacement synchronously and preserves explored tiles", (
     expect(update).toHaveBeenCalledTimes(1);
     expect(playerActors.get("reused-id")).toBe(replacement);
     expect(visionTilesCache.size).toBe(0);
-    expect(actorPositionCache.size).toBe(0);
+    expect(Reflect.get(fog, "lastVisionSignature")).toBe("");
     expect([...explored]).toEqual([42, 43]);
   } finally {
     update.mockRestore();
     lookup.mockRestore();
   }
+});
+
+it("projects allied vision and exploration without revealing another team's discovered tiles", () => {
+  const history = new ReplayFogHistory();
+  history.capture(
+    new Map([
+      [1, new Set([1])],
+      [2, new Set([2])],
+      [3, new Set([3])]
+    ])
+  );
+  history.capture(
+    new Map([
+      [1, new Set([4])],
+      [2, new Set([5])],
+      [3, new Set([6])]
+    ])
+  );
+  expect(history.project([1, 2])).toEqual({ visible: new Set([4, 5]), explored: new Set([1, 2, 4, 5]) });
+  expect(history.project([3])).toEqual({ visible: new Set([6]), explored: new Set([3, 6]) });
+});
+
+it("resolves the selected player's allies while retaining spectator authority", () => {
+  const { fog } = fixture();
+  const scene = Object.create(BaseScene.prototype);
+  Object.defineProperty(scene, "isSpectator", { value: true });
+  const players = [1, 2, 3].map((playerNumber) => ({
+    playerNumber,
+    playerController: { data: { playerDefinition: { team: playerNumber === 3 ? 2 : 1 } } }
+  }));
+  Object.assign(scene, { baseGameData: { gameInstance: { players }, replayPerspectivePlayerNumber: 1 } });
+  Reflect.set(fog, "scene", scene);
+  Reflect.set(fog, "replayVision", new ReplayFogHistory());
+  expect(Reflect.get(fog, "getReplayTeamPlayers").call(fog)).toEqual([1, 2]);
+  expect(scene.isSpectator).toBe(true);
 });

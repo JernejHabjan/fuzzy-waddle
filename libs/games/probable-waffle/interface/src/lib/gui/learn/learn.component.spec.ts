@@ -52,7 +52,7 @@ describe("LearnComponent", () => {
     const navLinks = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).map((el) =>
       el.textContent?.trim()
     );
-    expect(navLinks).toEqual(["Overview", "Game Mechanics", "Tivara", "Skaduwee"]);
+    expect(navLinks).toEqual(["Overview", "Game Mechanics", "Campaign Codex", "Tivara", "Skaduwee"]);
     expect(host.querySelector(".learn-nav-link.active")?.textContent?.trim()).toBe("Overview");
   });
 
@@ -71,6 +71,23 @@ describe("LearnComponent", () => {
     expect(host.querySelector(".faction-subnav")).toBeNull();
     expect(host.textContent).toContain("Core Game Mechanics");
     expect(host.textContent).toContain("High Ground & Wall Elevation");
+  });
+
+  it("opens the Campaign Codex section via URL query params and renders bestiary and mastery tabs", async () => {
+    const host: HTMLElement = harness.routeNativeElement!;
+    const campaignLink = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).find((el) =>
+      el.textContent?.includes("Campaign Codex")
+    );
+    expect(campaignLink).toBeTruthy();
+
+    campaignLink?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe("/aota/learn?section=campaign&tab=bestiary");
+    expect(host.querySelector("probable-waffle-learn-campaign-codex")).toBeTruthy();
+    expect(host.textContent).toContain("No monsters discovered yet.");
+    expect(host.textContent).not.toContain("Riverland Cyclops");
   });
 
   it("inspects Tivara and Skaduwee via flat nav links and supports browser Back history across views", async () => {

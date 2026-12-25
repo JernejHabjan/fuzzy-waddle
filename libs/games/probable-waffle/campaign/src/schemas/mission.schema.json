@@ -2570,6 +2570,8 @@
                 "complete-construction",
                 "destroy-building",
                 "toggle-world-object",
+                "mutate-terrain",
+                "mutate-campaign-map",
                 "add-resource",
                 "remove-resource",
                 "transfer-resource",
@@ -2657,6 +2659,79 @@
             "actorId": {
               "$ref": "#/$defs/campaignId",
               "description": "Stable actor Id that links this definition to another authored campaign record."
+            },
+            "mutationId": {
+              "$ref": "#/$defs/campaignId",
+              "description": "Stable identifier for a deterministic terrain or campaign map-graph mutation."
+            },
+            "tiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["x", "y"],
+                "properties": {
+                  "x": { "type": "integer", "minimum": 0 },
+                  "y": { "type": "integer", "minimum": 0 }
+                }
+              },
+              "description": "Explicit tile coordinates targeted by a terrain mutation."
+            },
+            "tilesetName": {
+              "type": "string",
+              "description": "Optional tileset name for runtime terrain tile replacement."
+            },
+            "localTileId": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Optional local tile ID inside the tileset for runtime terrain replacement."
+            },
+            "tileIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Optional global tile index for runtime terrain replacement."
+            },
+            "terrainType": {
+              "type": "string",
+              "description": "Optional terrainType property applied to mutated tiles."
+            },
+            "navigationRestriction": {
+              "type": "boolean",
+              "description": "Optional navigationRestriction flag applied to mutated tiles."
+            },
+            "tint": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Optional Phaser tint color applied to mutated tiles."
+            },
+            "displaceUnits": {
+              "type": "boolean",
+              "description": "Whether standing non-flying units should be displaced when terrain becomes blocked."
+            },
+            "operation": {
+              "enum": [
+                "unlock-route",
+                "close-route",
+                "replace-route",
+                "set-world-flag",
+                "clear-world-flag"
+              ],
+              "description": "Dynamic campaign map-graph mutation operation."
+            },
+            "fromMissionId": {
+              "$ref": "#/$defs/campaignId",
+              "description": "Source mission ID for a dynamic campaign map-graph edge mutation."
+            },
+            "toMissionId": {
+              "$ref": "#/$defs/campaignId",
+              "description": "Target mission ID for a dynamic campaign map-graph edge mutation."
+            },
+            "replacementMissionId": {
+              "$ref": "#/$defs/campaignId",
+              "description": "Replacement target mission ID for replace-route mutations."
+            },
+            "flagId": {
+              "$ref": "#/$defs/campaignId",
+              "description": "Campaign-scoped world flag identifier."
             },
             "carrierActorId": {
               "$ref": "#/$defs/campaignId",
@@ -3410,6 +3485,50 @@
                 "required": [
                   "actorId",
                   "value"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "mutate-terrain",
+                    "description": "Discriminator selecting the exact contract variant and its valid companion fields."
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "mutationId": {
+                    "description": "Mutation Id is required by this action variant."
+                  }
+                },
+                "required": [
+                  "mutationId"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "mutate-campaign-map",
+                    "description": "Discriminator selecting the exact contract variant and its valid companion fields."
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "mutationId": {
+                    "description": "Mutation Id is required by this action variant."
+                  },
+                  "operation": {
+                    "description": "Operation is required by this action variant."
+                  }
+                },
+                "required": [
+                  "mutationId",
+                  "operation"
                 ]
               }
             },
@@ -4556,8 +4675,10 @@
                     "enum": [
                       "camera.pan",
                       "selection.primary",
+                      "selection.subgroup",
                       "command.move",
-                      "command.attack",
+                      "command.attackMove",
+                      "command.attackDirect",
                       "command.carry",
                       "interaction.primary"
                     ],

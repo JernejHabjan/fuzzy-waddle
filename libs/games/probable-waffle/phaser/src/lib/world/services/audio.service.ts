@@ -9,7 +9,7 @@ import { SpatialAudioTracker } from "./spatial-audio-tracker";
 
 export class AudioService {
   private readonly playAudioAlsoOnBlur = true;
-  private readonly skaduweeOst = ["land-of-ice", "winter-tale"];
+  private readonly skaduweeOst = ["land-of-ice", "winter-tale", "peaceful-spirit"];
   private readonly ost = [...this.skaduweeOst];
   private ostQueue: string[] = [];
 

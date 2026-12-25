@@ -1,8 +1,6 @@
-import { addMarketFlag, decodeMarketSave, loadMarketSave, newMarketSave, storeMarketSave } from "./market-save";
+import { addMarketFlag, decodeMarketSave, newMarketSave } from "./market-save";
 
 describe("Market checkpoint", () => {
-  afterEach(() => localStorage.removeItem("fuzzy-waddle.the-market-below"));
-
   it("round trips a progressed checkpoint and leaves combat state to the room", () => {
     const save = newMarketSave();
     save.chapter = "dispatch";
@@ -14,10 +12,10 @@ describe("Market checkpoint", () => {
     save.settings.music = false;
     for (const key of ["receipt", "bookmark", "poster", "gate-open"] as const) addMarketFlag(save, key);
     addMarketFlag(save, "receipt");
-    expect(storeMarketSave(save)).toBe(true);
-    expect(loadMarketSave()).toEqual(save);
-    expect(loadMarketSave()?.flags.filter((value) => value === "receipt")).toHaveLength(1);
-    expect(loadMarketSave()).not.toHaveProperty("hearts");
+    const restored = decodeMarketSave(JSON.parse(JSON.stringify(save)));
+    expect(restored).toEqual(save);
+    expect(restored?.flags.filter((value) => value === "receipt")).toHaveLength(1);
+    expect(restored).not.toHaveProperty("hearts");
   });
 
   it("normalizes malformed optional fields and rejects unknown save versions", () => {

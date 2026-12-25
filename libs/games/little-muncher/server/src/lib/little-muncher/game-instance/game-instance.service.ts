@@ -26,8 +26,16 @@ export class GameInstanceService implements GameInstanceServiceInterface {
   constructor(private readonly gameInstanceGateway: GameInstanceGateway) {}
 
   async startGame(body: GameInstanceDataDto, user: User) {
+    const displayName =
+      (typeof user.user_metadata?.["display_name"] === "string" && user.user_metadata["display_name"].trim()) ||
+      (typeof user.user_metadata?.["full_name"] === "string" && user.user_metadata["full_name"].trim()) ||
+      undefined;
     const newGameInstance = new LittleMuncherGameInstance({
-      gameInstanceMetadataData: { gameInstanceId: body.gameInstanceId, createdBy: user.id },
+      gameInstanceMetadataData: {
+        gameInstanceId: body.gameInstanceId,
+        createdBy: user.id,
+        name: displayName
+      },
       players: [{ playerControllerData: { userId: user.id } }]
     });
     this.openGameInstances.push(newGameInstance);
@@ -38,9 +46,13 @@ export class GameInstanceService implements GameInstanceServiceInterface {
     const gameInstance = this.findGameInstance(body.gameInstanceId);
     if (!gameInstance) return;
     if (!this.checkIfPlayerIsCreator(gameInstance, user)) return;
+    const wasInProgress = gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.InProgress;
     this.openGameInstances = this.openGameInstances.filter(
-      (gameInstance) => gameInstance.gameInstanceMetadata.data.gameInstanceId !== body.gameInstanceId
+      (gi) => gi.gameInstanceMetadata.data.gameInstanceId !== body.gameInstanceId
     );
+    if (wasInProgress) {
+      this.gameInstanceGateway.emitRoom(this.getRoomEvent(gameInstance, "removed"));
+    }
     console.log("Little Muncher - Game instance deleted on server. Remaining: " + this.openGameInstances.length);
   }
 
@@ -48,9 +60,12 @@ export class GameInstanceService implements GameInstanceServiceInterface {
     const gameInstance = this.findGameInstance(body.gameInstanceId);
     if (!gameInstance) return;
     if (!this.checkIfPlayerIsCreator(gameInstance, user)) return;
-    gameInstance.initGame({
-      hill: body.level.hill
-    });
+    gameInstance.initGame(
+      {
+        hill: body.level.hill
+      },
+      body.seed
+    );
     gameInstance.gameInstanceMetadata.data.sessionState = GameSessionState.InProgress;
     console.log("Little Muncher - Game mode set on server", body.level.hill);
     this.gameInstanceGateway.emitRoom(this.getRoomEvent(gameInstance, "added"));

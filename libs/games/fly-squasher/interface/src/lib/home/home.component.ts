@@ -1,5 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
@@ -18,6 +19,7 @@ import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular
   host: AngularHost.contentFlexFullHeight
 })
 export class HomeComponent {
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly faExclamationTriangle = faExclamationTriangle;
   protected readonly featureList = [
     "Chain score runs across fly patterns and dirty kitchen layouts.",

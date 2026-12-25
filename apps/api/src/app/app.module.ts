@@ -5,7 +5,8 @@ import { ConfigModule } from "@nestjs/config";
 import { ChatModule } from "@fuzzy-waddle/platform-chat/server/chat/chat.module";
 import { LittleMuncherModule } from "@fuzzy-waddle/little-muncher-server";
 import { APP_GUARD } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
+import { TransportThrottlerGuard } from "./transport-throttler.guard";
 import { FlySquasherModule } from "@fuzzy-waddle/fly-squasher-server";
 import { ProbableWaffleModule } from "@fuzzy-waddle/probable-waffle-server";
 import { AchievementsModule } from "./achievements/achievements.module";
@@ -39,7 +40,7 @@ import { SocialModule } from "@fuzzy-waddle/platform-identity/server/social/soci
       // https://docs.nestjs.com/security/rate-limiting
       // https://github.com/nestjs/throttler
       provide: APP_GUARD,
-      useClass: ThrottlerGuard
+      useClass: TransportThrottlerGuard
     }
   ]
 })

@@ -41,7 +41,9 @@ function fixture(remainingTime = 100) {
     log.push(`pay:${item.remainingTime}`);
     return true;
   });
+  const canCompleteProductionHousing = jest.fn(() => true);
   queue.registerProductionComponent({
+    canCompleteProductionHousing,
     handlePayOverTimePayment: pay,
     emitQueueChange: jest.fn(),
     emitProductionProgress: () => log.push(`ui:${item.remainingTime}`),
@@ -56,7 +58,7 @@ function fixture(remainingTime = 100) {
       present: queue.allItems.includes(event.item)
     });
   });
-  return { ticks, actor, queue, item, pay, log, events };
+  return { ticks, actor, queue, item, pay, log, events, canCompleteProductionHousing };
 }
 
 describe("shared queue progress authority", () => {
@@ -69,6 +71,18 @@ describe("shared queue progress authority", () => {
     expect(f.log).toEqual(["started:50", "pay:50", "advanced:0", "ui:0"]);
     expect(f.events.at(-1)).toEqual({ phase: "advanced", remaining: 0, present: true });
     expect(f.queue.allItems).toEqual([]);
+  });
+
+  it("holds completed work at the housing cap and completes once capacity is available", () => {
+    const f = fixture(50);
+    f.canCompleteProductionHousing.mockReturnValue(false);
+    f.ticks.next(1);
+    expect(f.item.remainingTime).toBe(0);
+    expect(f.queue.allItems).toEqual([f.item]);
+    f.canCompleteProductionHousing.mockReturnValue(true);
+    f.ticks.next(2);
+    expect(f.queue.allItems).toEqual([]);
+    expect(f.pay).toHaveBeenCalledTimes(1);
   });
 
   it("denied payment preserves the head and progress; an emitter exception propagates before mutation", () => {

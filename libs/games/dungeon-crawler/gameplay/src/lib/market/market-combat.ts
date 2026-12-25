@@ -31,6 +31,7 @@ import type {
   MarketSnack
 } from "./market-combat-types";
 import { MarketWickHazards } from "./market-wick-hazards";
+import { marketDifficultySettings, type MarketDifficulty } from "./market-difficulty";
 
 export type {
   MarketCombatCue,
@@ -47,7 +48,6 @@ export type {
 const ATTACK_RECOVERY = 340;
 const ATTACK_QUEUE = 120;
 const DODGE_PROTECTION = 200;
-const HIT_GRACE = 900;
 const STAGGER_REQUIRED = 4;
 const PARCELS_REQUIRED = 3;
 
@@ -64,6 +64,7 @@ export class MarketCombat {
   facing: MarketPoint = { x: 0, y: 1 };
 
   private now = 0;
+  private difficulty: MarketDifficulty = "normal";
   private encounter: MarketEncounter | null = null;
   private events: MarketCombatEvent[] = [];
   private attackAt = 0;
@@ -92,6 +93,10 @@ export class MarketCombat {
     return clamp(1 - (this.dodgeAt - this.now) / this.dodgeDuration, 0, 1);
   }
 
+  get maxTea(): number {
+    return marketDifficultySettings[this.difficulty].tea;
+  }
+
   get staggerProgress(): number {
     return this.stagger / STAGGER_REQUIRED;
   }
@@ -113,9 +118,16 @@ export class MarketCombat {
     return warnings;
   }
 
-  enter(encounter: MarketEncounter | null): void {
+  enter(encounter: MarketEncounter | null, difficulty: MarketDifficulty = this.difficulty): void {
+    this.difficulty = difficulty;
+    this.updateSupplyLimits();
     this.encounter = encounter;
-    this.enemies = encounter?.enemies.map((enemy, index) => spawnMarketEnemy(enemy, this.now, index)) ?? [];
+    this.enemies =
+      encounter?.enemies
+        .filter(
+          ({ requiresDifficulty }) => !requiresDifficulty || difficulty === "hard" || difficulty === requiresDifficulty
+        )
+        .map((enemy, index) => spawnMarketEnemy(enemy, this.now, index, difficulty)) ?? [];
     this.bays = encounter?.bays?.map((bay) => ({ ...bay, lit: false })) ?? [];
     this.barrels = encounter?.barrels?.map((barrel) => ({ ...barrel, broken: false })) ?? [];
     this.cleared = false;
@@ -136,9 +148,9 @@ export class MarketCombat {
 
   restock(snack?: MarketSnack): void {
     this.snack = snack;
-    this.maxHearts = snack === "apple-bread" ? 5 : 4;
+    this.updateSupplyLimits();
     this.hearts = this.maxHearts;
-    this.tea = 2;
+    this.tea = this.maxTea;
     this.pepperUsed = false;
     this.pepperReady = false;
   }
@@ -170,7 +182,8 @@ export class MarketCombat {
     }
     this.heldTea = input.tea;
     if (input.dodge && this.now >= this.dodgeAt) this.dodge(player, move, options);
-    if (active && input.pulse && options.pulseUnlocked && this.now >= this.pulseAt) this.pulse(player);
+    if (active && input.pulse && options.pulseUnlocked && this.now >= this.pulseAt)
+      this.pulse(player, options.pulseTuned);
     if (active && !this.cleared) this.attack(player, input.attack, explicitAim, target, options);
     if (active && this.encounter && !this.cleared) {
       this.advanceEnemies(this.encounter, player, priorTime);
@@ -195,10 +208,15 @@ export class MarketCombat {
   private updateSnack(snack: MarketSnack | undefined): void {
     if (!snack || this.snack === snack) return;
     this.snack = snack;
-    this.maxHearts = snack === "apple-bread" ? 5 : 4;
-    this.hearts = Math.min(this.hearts, this.maxHearts);
+    this.updateSupplyLimits();
     this.pepperUsed = false;
     this.pepperReady = false;
+  }
+
+  private updateSupplyLimits(): void {
+    this.maxHearts = marketDifficultySettings[this.difficulty].hearts + Number(this.snack === "apple-bread");
+    this.hearts = Math.min(this.hearts, this.maxHearts);
+    this.tea = Math.min(this.tea, this.maxTea);
   }
 
   private pauseEncounter(elapsed: number): void {
@@ -301,8 +319,8 @@ export class MarketCombat {
     this.checkClear(player);
   }
 
-  private pulse(player: MarketPoint): void {
-    this.pulseAt = this.now + 1700;
+  private pulse(player: MarketPoint, tuned = false): void {
+    this.pulseAt = this.now + (tuned ? 1200 : 1700);
     this.emit("pulse", player);
     for (const enemy of this.enemies) {
       if (enemy.hp <= 0 || magnitude(offset(player, enemy)) > 76 || !this.hasLine(player, enemy)) continue;
@@ -379,7 +397,7 @@ export class MarketCombat {
     }
     if (this.now < this.graceUntil || !this.hearts) return "protected";
     this.hearts--;
-    this.graceUntil = this.now + HIT_GRACE;
+    this.graceUntil = this.now + marketDifficultySettings[this.difficulty].hitGrace;
     this.recoilUntil = this.now + 95;
     const away = unit(offset(source, player));
     this.recoilVelocity = { x: away.x * 104, y: away.y * 104 };

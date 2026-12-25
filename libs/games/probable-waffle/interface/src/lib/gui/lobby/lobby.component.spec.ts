@@ -21,6 +21,8 @@ import { SpectatorsGridComponent } from "./spectators-grid/spectators-grid.compo
 import { LobbyChatComponent } from "./lobby-chat/lobby-chat.component";
 import { MapBrowserComponent } from "./map-browser/map-browser.component";
 import { MapBrowserTestingComponent } from "./map-browser/tests/map-browser.component.spec";
+import { PartyClientService } from "../../social/party-client.service";
+import { partyClientServiceStub } from "../../social/party-client.service.stub";
 
 @Component({ selector: "probable-waffle-lobby", template: "", standalone: true, imports: [] })
 export class LobbyTestingComponent {}
@@ -35,7 +37,11 @@ describe("ProbableWaffleLobbyLobbyComponent", () => {
     lobbyStateChanges = new Subject<void>();
     service = { ...gameInstanceClientServiceStub, lobbyStateChanges };
     await TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), { provide: GameInstanceClientService, useValue: service }],
+      providers: [
+        provideZonelessChangeDetection(),
+        { provide: GameInstanceClientService, useValue: service },
+        { provide: PartyClientService, useValue: partyClientServiceStub }
+      ],
       imports: [LobbyComponent]
     })
       .overrideComponent(LobbyComponent, {

@@ -75,4 +75,41 @@ describe("GameSaveCodecService", () => {
     expect(restored.gameState?.data.pendingCommandBatches).toEqual(game.gameState.data.pendingCommandBatches);
     expect(restored.players[0]?.playerState.data.aiBehaviorTreeState).toEqual(player.playerState.data.aiBehaviorTreeState);
   });
+
+  it("preserves scoreData and scoreSnapshots Maps across save encode/decode", async () => {
+    const game = new ProbableWaffleGameInstance();
+    game.gameState = new ProbableWaffleGameState({
+      actors: [],
+      pause: false,
+      score: 0,
+      scoreData: new Map([
+        [
+          1,
+          {
+            playerNumber: 1,
+            playerName: "Alice",
+            playerType: "Human",
+            factionType: "humans",
+            gameResult: "pending",
+            eliminated: false,
+            finalScore: 120,
+            metrics: { units_produced: 5 }
+          }
+        ]
+      ]),
+      scoreSnapshots: [
+        {
+          timestamp: 5000,
+          playerScores: new Map([[1, { unitsCount: 5, buildingsCount: 2, totalResources: 400, armyValue: 50, score: 120 }]])
+        }
+      ]
+    });
+
+    const codec = TestBed.inject(GameSaveCodecService);
+    const encoded = await codec.encode(game.data);
+    const restored = new ProbableWaffleGameInstance(await codec.decode(encoded));
+
+    expect(restored.gameState?.data.scoreData?.get(1)?.metrics["units_produced"]).toBe(5);
+    expect(restored.gameState?.data.scoreSnapshots?.[0]?.playerScores.get(1)?.score).toBe(120);
+  });
 });

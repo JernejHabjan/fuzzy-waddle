@@ -61,6 +61,7 @@ export interface LittleMuncherGameCreate {
 
 export interface LittleMuncherGameCreateDto extends LittleMuncherGameCreate {
   gameInstanceId: GameInstanceId;
+  seed?: string;
 }
 
 export class LittleMuncherScoreDto {

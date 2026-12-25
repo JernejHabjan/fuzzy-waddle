@@ -6,17 +6,24 @@ import {
   type CampaignDeveloperCommand,
   type CampaignDeveloperCommandResult,
   type CampaignDiagnosticsService,
+  type CampaignHostSaveDecision,
   CampaignMissionRuntime,
   type CampaignMissionRuntimeEffect,
-  DefaultCampaignDiagnosticsService
+  DefaultCampaignDiagnosticsService,
+  evaluateCinematicSkipConsensus,
+  InMemoryCampaignCinematicSkipVotePort,
+  LocalCampaignHostCoordinationPort,
+  type MissionCoopOverride
 } from "@fuzzy-waddle/probable-waffle-campaign";
 import type {
+  CampaignCoopEventCommand,
   CampaignMissionOutcome,
   CampaignMissionRuntimeEvent,
   CampaignMissionRuntimeState
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { ProbableWaffleGameCommandTypes, ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { ProbableWaffleScene } from "../core/probable-waffle.scene";
+import { CommandBusService } from "../world/services/multiplayer/command-bus.service";
 import { getSceneService } from "../world/services/scene-component-helpers";
 import { SimulationPauseReason, SimulationTickService } from "../world/services/simulation-tick.service";
 import {
@@ -31,6 +38,7 @@ import {
   LocalCampaignSeenCinematicStore,
   PhaserCampaignCinematicPresentationService
 } from "./presentation/campaign-cinematic-presentation.service";
+import { CampaignTutorialInputObserver } from "./presentation/campaign-tutorial-input-observer";
 import { IndexedScenarioReferenceRegistry } from "./scenario/scenario-reference-registry";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { evaluateCampaignSaveEligibility } from "../data/campaign-save-eligibility";
@@ -60,9 +68,13 @@ export class CampaignMissionDirector {
   private runtime: CampaignMissionRuntime;
   private readonly worldAdapter: CampaignPhaserWorldAdapter;
   private readonly eventAdapter: CampaignWorldEventAdapter;
+  private readonly tutorialInputObserver: CampaignTutorialInputObserver;
   private readonly presentationSubscription: Subscription;
   private readonly objectiveNarrationSubscription: Subscription;
   private readonly pendingCheckpointSaves: string[] = [];
+  private readonly hostCoordination: LocalCampaignHostCoordinationPort;
+  private readonly skipVotePort = new InMemoryCampaignCinematicSkipVotePort();
+  private readonly skipVoteStartedAtTick = new Map<string, number>();
   private tickSubscription?: Subscription;
   private started = false;
 
@@ -88,6 +100,8 @@ export class CampaignMissionDirector {
     trustedHooks: CampaignTrustedHookRegistry
   ) {
     this.worldAdapter = new CampaignPhaserWorldAdapter(scene, trustedHooks);
+    this.hostCoordination = new LocalCampaignHostCoordinationPort();
+    this.hostCoordination.hostMigrated(this.resolveHostPlayerNumber());
     this.runtime = this.createRuntimeFromGameState();
     this.worldAdapter.restoreParticipantTeams(this.runtime.state.participantTeams);
     this.eventAdapter = new CampaignWorldEventAdapter(scene, this);
@@ -134,9 +148,19 @@ export class CampaignMissionDirector {
         dialoguePresented: (lineId, ownerToken) => this.dialoguePresented(lineId, ownerToken),
         dialogueAcknowledged: (lineId, ownerToken) => this.acknowledgeDialogue(lineId, ownerToken),
         cinematicCue: (cinematicId, cueIndex) => this.cinematicCue(cinematicId, cueIndex),
-        cinematicFinished: (cinematicId, skipped) => this.finishCinematic(cinematicId, skipped)
+        cinematicFinished: (cinematicId, skipped) => this.finishCinematic(cinematicId, skipped),
+        ...(this.isNetworkCoop()
+          ? { cinematicSkipVoteRequested: (cinematicId: string) => this.requestCoopSkipVote(cinematicId) }
+          : {})
       },
       seenCinematics
+    );
+    this.tutorialInputObserver = new CampaignTutorialInputObserver(
+      scene,
+      this.objectiveProjection,
+      this.cinematicPresentation,
+      () => this.runtime.snapshot(),
+      content.id === "dreams"
     );
     this.presentationSubscription = this.worldAdapter.presentationRequests$.subscribe((request) => {
       if (request.kind === "checkpoint") this.pendingCheckpointSaves.push(request.id);
@@ -166,6 +190,7 @@ export class CampaignMissionDirector {
     if (!tickService) throw new Error("CampaignMissionDirector requires SimulationTickService");
     this.worldAdapter.activateRestoredResources();
     this.eventAdapter.start();
+    this.tutorialInputObserver.start();
     if (this.runtime.state.initialized) {
       tickService.fastForwardTo(this.runtime.state.integrity.lastProcessedTick);
     }
@@ -208,7 +233,9 @@ export class CampaignMissionDirector {
         sessionState: this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.sessionState,
         runtime: this.runtime.snapshot(),
         pauseReasons: tickService?.getPauseReasons() ?? [],
-        request: { kind: "manual" }
+        request: { kind: "manual" },
+        isNetworkCoop: this.isNetworkCoop(),
+        isHost: this.scene.isHost
       }),
       references: getSceneService(this.scene, IndexedScenarioReferenceRegistry)?.debugGeometry() ?? []
     };
@@ -235,14 +262,152 @@ export class CampaignMissionDirector {
     return true;
   }
 
+  isNetworkCoop(): boolean {
+    const context = this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.campaignContext;
+    if (!context) return false;
+    return (context.humanParticipantCount ?? 1) > 1 || this.connectedHumanPlayerNumbers().length > 1;
+  }
+
+  getDisconnectedPlayerPolicy(): MissionCoopOverride["disconnectedPlayerPolicy"] {
+    const context = this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.campaignContext;
+    if (!context) return "pause-for-reconnect";
+    return AOTA_CAMPAIGN_CONTENT_REGISTRY.getMission(context.missionId).coop?.disconnectedPlayerPolicy ?? "pause-for-reconnect";
+  }
+
+  notifyHostMigrated(newHostPlayerNumber: number): void {
+    this.hostCoordination.hostMigrated(newHostPlayerNumber);
+  }
+
+  authorizeCoopSave(
+    requesterPlayerNumber: number,
+    kind: "manual" | "checkpoint",
+    stable: boolean,
+    checkpointId?: string
+  ): CampaignHostSaveDecision {
+    return this.hostCoordination.authorizeSave({
+      requesterPlayerNumber,
+      kind,
+      stable,
+      ...(checkpointId ? { checkpointId } : {})
+    });
+  }
+
   acknowledgeDialogue(lineId: string, ownerToken?: string, initiatorPlayerNumber?: number): void {
     if (this.isReplay()) return;
+    if (this.isNetworkCoop() && this.dispatchCoopEvent("dialogue-acknowledged", lineId)) return;
     this.eventAdapter.dialogueAcknowledged(lineId, ownerToken, initiatorPlayerNumber);
   }
 
   finishCinematic(cinematicId: string, skipped = false, initiatorPlayerNumber?: number): void {
     if (this.isReplay()) return;
+    if (this.isNetworkCoop() && this.dispatchCoopEvent("cinematic-finished", cinematicId, skipped)) return;
     this.eventAdapter.cinematicFinished(cinematicId, skipped, initiatorPlayerNumber);
+  }
+
+  requestCoopSkipVote(cinematicId: string): void {
+    if (this.isReplay()) return;
+    this.dispatchCoopEvent("cinematic-skip-vote", cinematicId, true);
+  }
+
+  /**
+   * Applies a lockstep-synchronized co-op campaign presentation command on every peer at the exact
+   * same simulation tick so `CampaignMissionRuntimeState` never diverges across clients.
+   */
+  applyCoopCampaignCommand(command: CampaignCoopEventCommand): void {
+    const tickMs = command.tick * SimulationTickService.TICK_INTERVAL_MS;
+    if (command.eventKind === "dialogue-acknowledged") {
+      this.eventAdapter.dialogueAcknowledged(command.targetId, undefined, command.playerNumber);
+      return;
+    }
+    if (command.eventKind === "cinematic-finished") {
+      if (command.skipped === true && this.connectedHumanPlayerNumbers().length > 1) {
+        // Multi-player skips must pass through cinematic-skip-vote consensus.
+        return;
+      }
+      this.skipVotePort.restore(undefined);
+      this.skipVoteStartedAtTick.delete(command.targetId);
+      this.cinematicPresentation.forceFinishCinematic(command.targetId);
+      this.eventAdapter.cinematicFinished(command.targetId, command.skipped ?? false, command.playerNumber);
+      return;
+    }
+    const cinematicId = asCampaignContentId<"cinematic">(command.targetId);
+    const connectedIds = this.connectedHumanPlayerNumbers().map((num) => `player-${num}`);
+    const startedTick = this.skipVoteStartedAtTick.get(command.targetId) ?? command.tick;
+    this.skipVoteStartedAtTick.set(command.targetId, startedTick);
+    this.skipVotePort.requestVote(cinematicId, `player-${command.playerNumber}`, tickMs);
+    const currentSnapshot = this.skipVotePort.snapshot();
+    const votes = currentSnapshot?.cinematicId === cinematicId ? currentSnapshot.votes : [];
+    const consensus = evaluateCinematicSkipConsensus(
+      connectedIds,
+      votes,
+      startedTick * SimulationTickService.TICK_INTERVAL_MS,
+      tickMs
+    );
+    if (consensus.status === "accepted") {
+      this.skipVotePort.restore(undefined);
+      this.skipVoteStartedAtTick.delete(command.targetId);
+      this.cinematicPresentation.forceFinishCinematic(command.targetId);
+      this.eventAdapter.cinematicFinished(command.targetId, true, command.playerNumber);
+      return;
+    }
+    if (consensus.status === "expired") {
+      this.skipVotePort.restore(undefined);
+      this.skipVoteStartedAtTick.set(command.targetId, command.tick);
+      this.skipVotePort.requestVote(cinematicId, `player-${command.playerNumber}`, tickMs);
+    }
+    const updatedVotes = this.skipVotePort.snapshot()?.votes ?? [];
+    const localPlayerNumber = this.localHumanPlayerNumber();
+    const localVoted =
+      localPlayerNumber !== undefined && updatedVotes.some((v) => v.participantId === `player-${localPlayerNumber}`);
+    this.cinematicPresentation.setCoopSkipVoteStatus(
+      command.targetId,
+      updatedVotes.length,
+      Math.max(1, connectedIds.length),
+      localVoted
+    );
+  }
+
+  private dispatchCoopEvent(
+    eventKind: CampaignCoopEventCommand["eventKind"],
+    targetId: string,
+    skipped?: boolean
+  ): boolean {
+    const commandBus = getSceneService(this.scene, CommandBusService);
+    const playerNumber = this.localHumanPlayerNumber();
+    if (!commandBus || playerNumber === undefined) return false;
+    commandBus.dispatch({
+      type: ProbableWaffleGameCommandTypes.CampaignCoopEvent,
+      playerNumber,
+      actorIds: [],
+      eventKind,
+      targetId,
+      ...(skipped !== undefined ? { skipped } : {})
+    });
+    return true;
+  }
+
+  private localHumanPlayerNumber(): number | undefined {
+    return this.scene.players.find((player) => player.playerController.data.userId === this.scene.userId)?.playerNumber;
+  }
+
+  private connectedHumanPlayerNumbers(): number[] {
+    return this.scene.players
+      .filter(
+        (player) =>
+          !player.playerController.data.leftOrKilled &&
+          player.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.Human
+      )
+      .map((player) => player.playerNumber)
+      .filter((num): num is number => typeof num === "number")
+      .sort((a, b) => a - b);
+  }
+
+  private resolveHostPlayerNumber(): number {
+    const hostUserId =
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.currentHostUserId ??
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.data.createdBy;
+    const hostPlayer = this.scene.players.find((player) => player.playerController.data.userId === hostUserId);
+    return hostPlayer?.playerNumber ?? this.connectedHumanPlayerNumbers()[0] ?? 1;
   }
 
   /**
@@ -286,7 +451,7 @@ export class CampaignMissionDirector {
     this.objectiveProjection.presentEffects(effects);
     while (this.pendingCheckpointSaves.length > 0) {
       const checkpointId = this.pendingCheckpointSaves.shift();
-      if (checkpointId) {
+      if (checkpointId && (!this.isNetworkCoop() || this.scene.isHost)) {
         this.scene.communicator.allScenes.emit({ name: "save-game", data: { kind: "autosave", checkpointId } });
       }
     }
@@ -332,6 +497,7 @@ export class CampaignMissionDirector {
     this.tickSubscription?.unsubscribe();
     this.runtime.cancel("scene-shutdown");
     this.eventAdapter.destroy();
+    this.tutorialInputObserver.destroy();
     this.worldAdapter.destroy();
     this.presentationSubscription.unsubscribe();
     this.objectiveNarrationSubscription.unsubscribe();

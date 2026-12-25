@@ -22,7 +22,7 @@ import { GateComponent } from "../../entity/components/building/gate-component";
 import { ConstructionSiteComponent } from "../../entity/components/construction/construction-site-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
-import { getCurrentPlayerNumber, getPlayer } from "../../data/scene-data";
+import { getCurrentPlayerNumber, getVisibilityViewerPlayerNumber, getPlayer } from "../../data/scene-data";
 import { dispatchGateControlCommand } from "../../data/commands/queue-command-dispatch";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import { isActorConcealedFromPlayer } from "../../entity/components/building/trap-visibility.helper";
@@ -160,7 +160,7 @@ export class SingleSelectionHandler {
     const worldPosition = scene.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const clickedTileXY = IsoHelper.isometricWorldToTileXY(scene, worldPosition.x, worldPosition.y, false);
 
-    const currentPlayerNumber = scene instanceof BaseScene ? getCurrentPlayerNumber(scene) : undefined;
+    const currentPlayerNumber = scene instanceof BaseScene ? getVisibilityViewerPlayerNumber(scene) : undefined;
     const interactiveObjectIds = gameObjectsUnderCursor
       .map((go) => getSelectableGameObject(go))
       .filter((go): go is NonNullable<typeof go> => !!go && !isActorConcealedFromPlayer(go, currentPlayerNumber))

@@ -6,8 +6,6 @@
   gap: 1.5rem;
   padding: 1.25rem;
   width: min(440px, calc(100vw - 2rem));
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
   background-color: rgba(19, 23, 28, 0.94);
   border: 1px solid rgba(111, 85, 52, 0.7);
   border-radius: 1.25rem;
@@ -18,24 +16,6 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.35rem;
-}
-
-@media (min-width: 769px) {
-  .main-menu {
-    max-height: 80vh;
-  }
-}
-
-@media (max-width: 800px) {
-  .main-menu {
-    max-height: 70vh;
-  }
-}
-
-@media (max-width: 769px) {
-  .main-menu {
-    overflow: unset;
-  }
 }
 
 .menu-section {
@@ -73,14 +53,20 @@
   }
 }
 
-// Responsive design
 @media (max-width: 768px) {
+  :host {
+    display: block;
+    width: min(100%, 440px);
+  }
+
   .main-menu {
-    width: 350px;
+    width: 100%;
+    gap: 1rem;
+    padding: 0.875rem;
   }
 
   .menu-grid {
-    flex-direction: column;
+    gap: 1rem;
   }
 }
 
@@ -131,6 +117,13 @@
 // Highlights the recommended download at the top of the browser menu.
 .desktop-download {
   border-color: #b28b4d;
+}
+
+@media (max-width: 576px) {
+  .menu-button {
+    min-height: 4rem;
+    padding: 0.75rem;
+  }
 }
 
 .menu-button-text {

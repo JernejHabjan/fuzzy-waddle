@@ -5,6 +5,7 @@ import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.sc
 import { FlyBase } from "../FlyBase";
 import { type FlyOptions } from "../fly";
 import { ANIM_BLOOD_SPLATTER } from "../blood-splatter";
+import { SPIKE_CONSTANTS } from "../../hazards/spike-config";
 
 export class FlyRepresentableComponent implements IFlyBase {
   private _fly!: FlyPrefab;
@@ -17,6 +18,7 @@ export class FlyRepresentableComponent implements IFlyBase {
 
   init() {
     this._fly = new FlyPrefab(this.scene);
+    this._fly.setDepth(SPIKE_CONSTANTS.flyDepth);
     this.scene.add.existing(this._fly);
     this.manageSize();
   }

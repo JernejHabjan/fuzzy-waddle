@@ -181,6 +181,7 @@ export class MinimapReactiveController {
         );
       }
     }
+    this.actorMarkerRenderer.flushGraphics(this.hudScene, layout);
   }
 
   destroy(): void {
@@ -234,8 +235,8 @@ export class MinimapReactiveController {
     const affectedSiblings = this.actorMarkerRenderer.removeActor(actor);
     if (affectedSiblings.length > 0) {
       affectedSiblings.forEach((sibling) => this.dirtyActors.add(sibling));
-      this.scheduleFlush();
     }
+    this.scheduleFlush();
   }
 
   private onFogTilesChanged(event: FogTilesVisibilityChangedEvent): void {

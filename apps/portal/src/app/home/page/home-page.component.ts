@@ -18,6 +18,7 @@ export type DisplayGame = {
   description: string;
   image: string;
   bannerImage: string;
+  imageIsIcon?: boolean;
   route: string;
   inDevelopment?: boolean;
 };
@@ -75,6 +76,7 @@ export class HomePageComponent implements OnInit {
       name: "Trump Defense 2016",
       description: "Build towers and raise the wall to prevent invaders from entering the country",
       image: "trump-defense.webp",
+      imageIsIcon: true,
       bannerImage: "trump-defense.webp",
       route: "trump-defense"
     }

@@ -43,7 +43,7 @@ export class SocialService implements SocialServiceInterface {
     return this.execute(() => this.repository.findUserByUsername(this.actorId(user), normalized));
   }
 
-  getSnapshot(user: AuthUser): Promise<SocialSnapshot> {
+  getSnapshot(user: Pick<AuthUser, "id">): Promise<SocialSnapshot> {
     return this.execute(() => this.repository.getSnapshot(this.actorId(user)));
   }
 
@@ -114,7 +114,7 @@ export class SocialService implements SocialServiceInterface {
     this.changes.next(target ? [actor, target] : [actor]);
   }
 
-  private actorId(user: AuthUser): SocialUserId {
+  private actorId(user: Pick<AuthUser, "id">): SocialUserId {
     return this.userId(user.id);
   }
 

@@ -12,7 +12,8 @@ import {
   type UnsupportedGameSaveRecord,
   isSupportedGameSaveRecord
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute } from "@angular/router";
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 import { DatePipe } from "@angular/common";
 import { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
@@ -54,7 +55,7 @@ interface CampaignSaveGroup {
 
 @Component({
   selector: "fuzzy-waddle-load",
-  imports: [DatePipe],
+  imports: [DatePipe, HomeNavComponent],
   templateUrl: "./load.component.html",
   styleUrls: ["./load.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -62,7 +63,6 @@ interface CampaignSaveGroup {
 export class LoadComponent implements OnInit {
   private readonly gameSaveService = inject(GameSaveService);
   private readonly gameInstanceClientService = inject(GameInstanceClientService);
-  private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly saves = signal<GameSaveListEntry[]>([]);
   protected readonly renameSaveId = signal<string | undefined>(undefined);
@@ -177,10 +177,6 @@ export class LoadComponent implements OnInit {
   }
 
   handleLeave() {
-    if (this.fromGame) {
-      this.dialogRef?.close();
-    } else {
-      this.router.navigate(["/aota"]);
-    }
+    this.dialogRef?.close();
   }
 }

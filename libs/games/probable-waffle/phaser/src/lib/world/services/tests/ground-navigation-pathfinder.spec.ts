@@ -147,4 +147,47 @@ describe("native ground path cache and overlays", () => {
     expect(f.engine.findPath).toHaveBeenCalledTimes(2);
     expect(f.engine.calculate).toHaveBeenCalledTimes(1);
   });
+
+  it("short-circuits disconnected islands in O(1) without invoking EasyStar, and reconnects after setup rebuild", async () => {
+    const f = fixture();
+    // Two islands separated by a full vertical barrier at x=1.
+    f.paths.setup([
+      [0, 1, 0],
+      [0, 1, 0],
+      [0, 1, 0]
+    ]);
+
+    expect(await f.paths.findPath({ x: 0, y: 0 }, { x: 2, y: 2 })).toBeNull();
+    expect(await f.paths.findPathWithBlockers({ x: 0, y: 0 }, { x: 2, y: 2 }, new Set())).toBeNull();
+    expect(f.engine.findPath).not.toHaveBeenCalled();
+    expect(f.engine.calculate).not.toHaveBeenCalled();
+
+    // Starting on a blocked tile adjacent to the target's island still delegates to EasyStar.
+    const fromBlocked = f.paths.findPath({ x: 1, y: 1 }, { x: 2, y: 2 });
+    expect(f.engine.findPath).toHaveBeenCalledTimes(1);
+    f.engine.finish(0, [
+      { x: 1, y: 1 },
+      { x: 2, y: 2 }
+    ]);
+    expect(await fromBlocked).toEqual([
+      { x: 1, y: 1 },
+      { x: 2, y: 2 }
+    ]);
+
+    // Bridging the barrier reconnects both islands.
+    f.paths.setup([
+      [0, 1, 0],
+      [0, 0, 0],
+      [0, 1, 0]
+    ]);
+    f.paths.clearCache();
+    const bridged = f.paths.findPath({ x: 0, y: 0 }, { x: 2, y: 2 });
+    expect(f.engine.findPath).toHaveBeenCalledTimes(2);
+    f.engine.finish(1, [
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+      { x: 2, y: 2 }
+    ]);
+    expect(await bridged).toHaveLength(3);
+  });
 });

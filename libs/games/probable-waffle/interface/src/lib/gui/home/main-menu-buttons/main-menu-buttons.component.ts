@@ -5,12 +5,11 @@ import { RouterLink } from "@angular/router";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
-import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { faGoogle } from "@fortawesome/free-brands-svg-icons";
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 
 @Component({
   selector: "probable-waffle-main-menu-buttons",
-  imports: [RouterLink, FaIconComponent],
+  imports: [RouterLink],
   templateUrl: "./main-menu-buttons.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: "./main-menu-buttons.component.scss"
@@ -18,7 +17,6 @@ import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 export class MainMenuButtonsComponent implements OnInit {
   protected readonly enabledInstantDemoGame = !environment.production;
   protected readonly enabledMultiplayer = true; // set to alpha in #606
-  protected readonly enabledReplay = !environment.production;
   protected readonly enabledLoadGame = true;
   protected readonly enabledMatchHistory = true; // finished in #588
   protected readonly enabledCampaign = !environment.production;
@@ -30,7 +28,7 @@ export class MainMenuButtonsComponent implements OnInit {
   protected readonly isTauri = this.tauriService.isTauri;
   protected readonly authService = inject(AuthService);
   protected readonly avatarProviderService = inject(AvatarProviderService);
-  protected readonly faGoogle = faGoogle;
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly appVersion = signal<string>("");
 
   async ngOnInit(): Promise<void> {

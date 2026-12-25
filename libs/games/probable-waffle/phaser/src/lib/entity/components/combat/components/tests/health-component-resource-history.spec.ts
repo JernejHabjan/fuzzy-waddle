@@ -303,8 +303,8 @@ describe("passive health resource history boundary", () => {
       remove = subscribeSceneResourceLoss(f.scene, () => {
         throw new Error("observer");
       });
-    f.health.heal(-1);
-    expect(f.health.getData().health).toBe(99);
+    f.health.takeDamage(1, DamageType.Physical);
+    expect(f.health.getData().armour).toBe(9);
     remove();
     f.player.addResources({ wood: 3 });
     expect(f.facts.at(-1)).toMatchObject({ mutation: { phase: "returned", lossEpoch: 1 } });

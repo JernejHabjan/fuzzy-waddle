@@ -12,7 +12,9 @@ const IV_LENGTH = 12;
 export class GameSaveCodecService implements GameSaveCodecServiceInterface {
   async encode(data: ProbableWaffleGameInstanceData): Promise<string> {
     const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
-    const plaintext = new TextEncoder().encode(JSON.stringify(data));
+    const plaintext = new TextEncoder().encode(
+      JSON.stringify(data, (_key, value) => (value instanceof Map ? [...value.entries()] : value))
+    );
     const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await this.importKey(), plaintext);
     return this.toBase64(new Uint8Array([...iv, ...new Uint8Array(ciphertext)]));
   }

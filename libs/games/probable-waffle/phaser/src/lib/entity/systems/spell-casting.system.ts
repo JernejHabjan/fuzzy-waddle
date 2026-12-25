@@ -860,7 +860,7 @@ export class SpellCastingSystem {
 
     // Apply instant heal
     if (spellData.instantHeal && healthComponent) {
-      healthComponent.heal(spellData.instantHeal);
+      healthComponent.heal(spellData.instantHeal, this.gameObject);
     }
 
     // Apply DoT effect

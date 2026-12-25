@@ -47,6 +47,8 @@ function fixture() {
   const rings: Array<ReturnType<typeof ring>> = [];
   function ring() {
     return {
+      active: true,
+      clear: jest.fn(),
       fillStyle: jest.fn(),
       fillRect: jest.fn(),
       setDepth: jest.fn(),
@@ -186,34 +188,41 @@ describe("owner facade and visual lifecycle", () => {
     expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
     expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(1);
     expect(notifyActorAppearanceChanged).toHaveBeenCalledWith(f.actor);
-    expect(requireAiTestEntry(f.rings, 0).fillRect).toHaveBeenCalledWith(0, 0, 44, 9);
-    expect(requireAiTestEntry(f.rings, 0).setDepth).toHaveBeenCalledWith(8);
-    // Initial visibility is synchronized on ring creation while actor is hidden by FOW
-    expect(requireAiTestEntry(f.rings, 0).setVisible).toHaveBeenLastCalledWith(false);
+    const batchGraphics = requireAiTestEntry(f.rings, 0);
+    // Single shared batch graphics is created for the scene
+    expect(f.rings).toHaveLength(1);
+    // While actor is hidden by FOW, POST_UPDATE draws nothing for the badge
+    f.scene.events.emit(Phaser.Scenes.Events.POST_UPDATE ?? "postupdate");
+    expect(batchGraphics.fillRect).not.toHaveBeenCalled();
+
     movement.next();
     health.next(true);
     construction.next();
 
     // Emitting UPDATE frames performs zero visibility work
-    const latestRing = f.rings.at(-1)!;
-    latestRing.setVisible.mockClear();
+    batchGraphics.fillRect.mockClear();
     for (let frame = 0; frame < 60; frame++) {
       f.scene.events.emit(Phaser.Scenes.Events.UPDATE);
     }
-    expect(latestRing.setVisible).not.toHaveBeenCalled();
+    expect(batchGraphics.fillRect).not.toHaveBeenCalled();
 
-    // Vision visibility flip event updates ring visibility reactively
+    // Vision visibility flip event reveals the batched badge on next POST_UPDATE
     vision.visibilityByCurrentPlayer = true;
     f.actor.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, true);
-    expect(latestRing.setVisible).toHaveBeenLastCalledWith(true);
+    f.scene.events.emit(Phaser.Scenes.Events.POST_UPDATE ?? "postupdate");
+    expect(batchGraphics.fillRect).toHaveBeenCalledWith(8, 18, 44, 9);
 
+    batchGraphics.fillRect.mockClear();
     f.actor.emit(ContainerComponent.GameObjectVisibilityChanged, false);
-    expect(latestRing.setVisible).toHaveBeenLastCalledWith(false);
+    f.scene.events.emit(Phaser.Scenes.Events.POST_UPDATE ?? "postupdate");
+    expect(batchGraphics.fillRect).not.toHaveBeenCalled();
+
     f.actor.emit(HealthComponent.KilledEvent);
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
     expect(movement.observed || health.observed || construction.observed).toBe(false);
     expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(0);
-    expect(f.rings.every((value) => value.destroy.mock.calls.length === 1)).toBe(true);
+    f.scene.events.emit(Phaser.Scenes.Events.SHUTDOWN);
+    expect(batchGraphics.destroy).toHaveBeenCalledTimes(1);
     jest.runOnlyPendingTimers();
     expect(applied).toHaveBeenCalledWith(f.owner.ownerColor);
     jest.useRealTimers();

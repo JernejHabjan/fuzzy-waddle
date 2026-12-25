@@ -1,5 +1,5 @@
 @if (!fromGame) {
-  <fuzzy-waddle-home-nav routerLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
+  <fuzzy-waddle-home-nav homeLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
 }
 
 <div class="options-scroll-container" [class.options-scroll-container--modal]="fromGame">
@@ -237,7 +237,7 @@
           [(ngModel)]="optionsService.gameSettings.automaticallySaveReplays"
           (change)="saveChanges('game')"
         />
-        <label for="automaticallySaveReplays" class="form-check-label">Automatically save replays</label>
+        <label for="automaticallySaveReplays" class="form-check-label">Automatically save Skirmish replays</label>
       </div>
       <div class="mb-3">
         <label class="form-label form-label--select" for="defaultSinglePlayerSpeed">Default single-player speed</label>

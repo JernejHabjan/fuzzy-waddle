@@ -3,8 +3,8 @@
 @use "probable-waffle/probable-waffle-pages";
 
 .probable-waffle-shell {
-  display: block;
-  min-height: 100vh;
-  height: auto;
+  // The route shell owns page scrolling within the viewport and desktop title bar.
+  block-size: 100%;
+  min-block-size: 0;
   overflow: auto;
 }

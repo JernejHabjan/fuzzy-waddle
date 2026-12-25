@@ -234,6 +234,7 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
   private readonly subscriptions = new Subscription();
   private progressGraphics: Phaser.GameObjects.Graphics;
   private portraitSprite?: Phaser.GameObjects.Sprite;
+  private skipVoteText?: Phaser.GameObjects.Text;
   private director?: CampaignMissionDirector;
   private currentView?: CampaignCinematicViewState;
   private searchQuery = "";
@@ -274,13 +275,34 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     this.subtitleText.setText(view.subtitle?.text ?? "").setVisible(subtitleVisible);
     this.continueText.setVisible(subtitleVisible && view.canAcknowledge);
     this.renderPortrait(view, subtitleVisible);
+    if (subtitleVisible) {
+      this.layoutSubtitleBanner(view.active);
+    }
     this.skipRingBackground.setVisible(view.active);
     this.skipText.setText(view.skipMode === "tap" ? "ESC\nSkip" : "ESC").setVisible(view.active);
     this.drawSkipProgress(view.active ? view.skipProgress : 0);
+    this.renderSkipVote(view);
     this.logButton.setVisible(view.dialogueLog.length > 0 && !view.uiSuppressed);
     if (view.uiSuppressed) this.hideLog();
     this.renderLog();
     (this.scene as HudProbableWaffle).setCampaignUiSuppressed(view.uiSuppressed);
+  }
+
+  private layoutSubtitleBanner(cinematicActive: boolean): void {
+    // Keep non-cinematic tutorial/narrator banners above the bottom HUD so portraits and
+    // command-card buttons remain clickable while the player reads instructions.
+    const centerY = cinematicActive ? 612 : 492;
+    const boxHeight = Math.max(112, Math.ceil(this.subtitleText.height + 56));
+    this.subtitleBackground.setPosition(640, centerY).setSize(900, boxHeight).updateDisplayOrigin();
+    if (this.subtitleBackground.input?.hitArea instanceof Phaser.Geom.Rectangle) {
+      this.subtitleBackground.input.hitArea.setSize(900, boxHeight);
+    }
+    this.portraitFrame.setPosition(242, centerY);
+    this.portraitFallbackText.setPosition(242, centerY);
+    this.portraitSprite?.setPosition(242, centerY);
+    this.speakerText.setPosition(304, centerY - boxHeight / 2 + 14);
+    this.subtitleText.setPosition(304, centerY - boxHeight / 2 + 42);
+    this.continueText.setPosition(1028, centerY + boxHeight / 2 - 20);
   }
 
   private renderPortrait(view: CampaignCinematicViewState, subtitleVisible: boolean): void {
@@ -295,6 +317,29 @@ export default class CampaignCinematicHud extends Phaser.GameObjects.Container {
     if (portrait.speakingAnimationKey && this.scene.anims.exists(portrait.speakingAnimationKey)) {
       this.portraitSprite.play(portrait.speakingAnimationKey);
     }
+  }
+
+  private renderSkipVote(view: CampaignCinematicViewState): void {
+    if (!view.active || !view.skipVote) {
+      this.skipVoteText?.setVisible(false);
+      return;
+    }
+    if (!this.skipVoteText) {
+      this.skipVoteText = this.scene.add.text(1240, 604, "", {
+        color: "#f1d6a4",
+        fontFamily: "disposabledroid",
+        fontSize: "16px",
+        stroke: "#000000",
+        strokeThickness: 2,
+        resolution: 10
+      });
+      this.skipVoteText.setOrigin(1, 0.5);
+      this.add(this.skipVoteText);
+    }
+    const { votedCount, requiredCount, localVoted } = view.skipVote;
+    this.skipVoteText
+      .setText(localVoted ? `Voted skip (${votedCount}/${requiredCount})` : `Skip vote (${votedCount}/${requiredCount})`)
+      .setVisible(true);
   }
 
   private drawSkipProgress(progress: number): void {

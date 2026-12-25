@@ -1,8 +1,13 @@
 import Phaser from "phaser";
-import { ProbableWaffleGameCommandTypes, type ConcedeCommand, type ConstructCommand } from
-  "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  ProbableWaffleGameCommandTypes,
+  type CampaignCoopEventCommand,
+  type ConcedeCommand,
+  type ConstructCommand
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import type { Subscription } from "rxjs";
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
+import { CampaignMissionDirector } from "../../../campaign/campaign-mission-director";
 import { getSceneService } from "../scene-component-helpers";
 import { CommandBusService } from "./command-bus.service";
 import { applySharedConstructionCommand } from "./apply-shared-construction-command";
@@ -26,6 +31,7 @@ export class SharedCommandApplicationService {
     this.commandSubscription = commandBus.command$.subscribe((command) => {
       if (command.type === ProbableWaffleGameCommandTypes.Construct) this.applyConstruct(command);
       if (command.type === ProbableWaffleGameCommandTypes.Concede) this.applyConcede(command);
+      if (command.type === ProbableWaffleGameCommandTypes.CampaignCoopEvent) this.applyCampaignCoopEvent(command);
     });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
   }
@@ -41,6 +47,17 @@ export class SharedCommandApplicationService {
       return;
     }
     commandBus.reportOutcome(command, "completed", "applied", [], [], command.reason);
+  }
+
+  private applyCampaignCoopEvent(command: CampaignCoopEventCommand): void {
+    const commandBus = getSceneService(this.scene, CommandBusService)!;
+    const director = getSceneService(this.scene, CampaignMissionDirector);
+    if (!director) {
+      commandBus.reportOutcome(command, "rejected", "application_failed", [], [], "no_campaign_director");
+      return;
+    }
+    director.applyCoopCampaignCommand(command);
+    commandBus.reportOutcome(command, "completed", "applied", [], [], command.eventKind);
   }
 
   private destroy(): void {

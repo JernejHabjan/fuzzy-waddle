@@ -20,12 +20,19 @@ const isPayload = (value: unknown): value is RawPayload =>
 export const isProbableWaffleStartLevelDto = (value: unknown): value is ProbableWaffleStartLevelDto =>
   isPayload(value) && typeof value.gameInstanceId === "string" && value.gameInstanceId.length > 0;
 
-export const isProbableWaffleGameCommand = (value: unknown): value is GameCommand => {
+export const isProbableWaffleGameCommand = (value: unknown): value is GameCommand =>
+  validateGameCommand(value, isSafeId);
+
+/** Local planner correlation and site keys can contain coordinates and composite keys outside the relay ID alphabet. */
+export const isProbableWaffleRecordedCommand = (value: unknown): value is GameCommand =>
+  validateGameCommand(value, isLocalCommandKey);
+
+function validateGameCommand(value: unknown, isCommandKey: (value: unknown) => value is string): value is GameCommand {
   if (!isPayload(value)) return false;
   if (!Object.values(ProbableWaffleGameCommandTypes).includes(value.type as never)) return false;
   if (!Number.isInteger(value.tick) || !Number.isInteger(value.playerNumber)) return false;
   if (!isStringArray(value.actorIds)) return false;
-  if (value.execution !== undefined && !isGameCommandExecution(value.execution)) return false;
+  if (value.execution !== undefined && !isGameCommandExecution(value.execution, isCommandKey)) return false;
 
   switch (value.type) {
     case ProbableWaffleGameCommandTypes.Move:
@@ -51,7 +58,7 @@ export const isProbableWaffleGameCommand = (value: unknown): value is GameComman
       return (
         typeof value.actorName === "string" &&
         isVector3(value.tileVec3) &&
-        isSafeId(value.siteKey) &&
+        isCommandKey(value.siteKey) &&
         (value.gateOrientation === undefined ||
           ((value.actorName === ObjectNames.WoodenGate || value.actorName === ObjectNames.StoneGate) &&
             typeof value.gateOrientation === "string" &&
@@ -81,7 +88,7 @@ export const isProbableWaffleGameCommand = (value: unknown): value is GameComman
     default:
       return false;
   }
-};
+}
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => isSafeId(entry));
@@ -89,22 +96,27 @@ const isStringArray = (value: unknown): value is string[] =>
 const isSafeId = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0 && value.length <= 256 && /^[a-zA-Z0-9_.:@/-]+$/.test(value);
 
+const isLocalCommandKey = (value: unknown): value is string => typeof value === "string" && value.length > 0;
+
 const isVector3 = (value: unknown): boolean =>
   isPayload(value) &&
   [value.x, value.y, value.z].every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate));
 
-const isGameCommandExecution = (value: unknown): value is GameCommandExecution =>
+const isGameCommandExecution = (
+  value: unknown,
+  isCommandKey: (value: unknown) => value is string
+): value is GameCommandExecution =>
   isPayload(value) &&
   value.schemaVersion === 1 &&
   isSafeId(value.commandId) &&
-  isSafeId(value.commitmentKey) &&
+  isCommandKey(value.commitmentKey) &&
   ["human", "ai", "campaign", "replay"].includes(String(value.source)) &&
   Number.isSafeInteger(value.authorityEpoch) &&
   (value.authorityEpoch as number) >= 0 &&
   Number.isSafeInteger(value.sequence) &&
   (value.sequence as number) >= 0 &&
-  (value.intentId === undefined || isSafeId(value.intentId)) &&
-  (value.effectId === undefined || isSafeId(value.effectId));
+  (value.intentId === undefined || isCommandKey(value.intentId)) &&
+  (value.effectId === undefined || isCommandKey(value.effectId));
 
 const gameCommandOutcomeReasons = new Set([
   "accepted_for_dispatch",

@@ -1,0 +1,524 @@
+{
+  "id": "dc8f309d-7602-4143-a4e8-3358ad51cf5d",
+  "sceneType": "SCENE",
+  "settings": {
+    "compilerInsertSpaces": true,
+    "compilerTabSize": 2,
+    "snapEnabled": true,
+    "snapWidth": 32,
+    "exportClass": true,
+    "autoImport": true,
+    "superClassName": "GameProbableWaffleScene",
+    "preloadPackFiles": [],
+    "createMethodName": "editorCreate",
+    "sceneKey": "MapOpenFrontier",
+    "compilerOutputLanguage": "TYPE_SCRIPT",
+    "borderWidth": 1280,
+    "borderHeight": 720
+  },
+  "displayList": [
+    {
+      "type": "TilemapLayer",
+      "id": "e28161d2-75ad-497a-9e43-fb5fc4351915",
+      "label": "tilemap_level_1",
+      "tilemapId": "e27b5b1e-c99d-4eb0-9fa8-cdd76ef2ede0",
+      "layerName": "TileMap_level_1",
+      "tilesets": [
+        "tiles"
+      ]
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "641fe6f7-48d5-4ff8-b04f-153506c7e46b",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_1",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "1",
+      "x": 32,
+      "y": 272
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "5cbbf90f-bf39-43bf-b624-1ad462e4a12b",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_1_1",
+      "x": 0,
+      "y": 160
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "f436fbc6-ad1e-4d45-b0db-602f4b073500",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_1_2",
+      "x": 0,
+      "y": 384
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "40e22b7e-8f33-46b3-b328-b2ce79a4fbb1",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_1_1",
+      "x": -160,
+      "y": 240
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "355aca4a-6fb7-4777-8a15-a4fa659f15c3",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_1_1",
+      "x": 224,
+      "y": 304
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "61152539-1a6d-46a2-995a-26e85562be60",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_2",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "2",
+      "x": 32,
+      "y": 1328
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "1224378f-2f5a-49d3-af09-fc7d667b8824",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_2_1",
+      "x": 64,
+      "y": 1440
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "58a39267-3d88-4d44-b5f1-2cdd4cacb83a",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_2_2",
+      "x": 64,
+      "y": 1216
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "5daf9e2c-68df-4f59-9bb9-41d8b4af23b1",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_2_1",
+      "x": 224,
+      "y": 1360
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "44ba0c8e-178e-45d6-8c89-2d31300d00fb",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_2_1",
+      "x": -160,
+      "y": 1296
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "6e3a0d3f-faf6-47ff-a4a7-18980f58404f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_3",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "3",
+      "x": -1024,
+      "y": 800
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "7fed5964-d9c3-4cec-a8e8-22aa07ad2c76",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_3_1",
+      "x": -1056,
+      "y": 688
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "16623465-9846-4a0b-b558-96a6f7b050f3",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_3_2",
+      "x": -1056,
+      "y": 912
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "f9c30e18-e7c9-44e1-9ef3-a715bffec0f4",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_3_1",
+      "x": -1216,
+      "y": 768
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "ac14dd60-9f6a-47b6-9bc4-f7da7b6da2cd",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_3_1",
+      "x": -832,
+      "y": 832
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "7e21ce7f-44a9-4296-b55a-8a5c41aa0efe",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_4",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "4",
+      "x": 1088,
+      "y": 800
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "2610314a-d184-41f8-a59d-afe0786ccc1c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_4_1",
+      "x": 1120,
+      "y": 912
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "8c113019-6242-466b-953e-5073c67275ad",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_4_2",
+      "x": 1120,
+      "y": 688
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "b8cb859e-41ba-467d-92ff-bc4f0d309b6b",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_4_1",
+      "x": 1280,
+      "y": 832
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "4f75375a-d379-4b2e-8205-7f378d7bd277",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_4_1",
+      "x": 896,
+      "y": 768
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "7e8d2769-585b-4537-9aff-fdc7e0e4c9f4",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_5",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "5",
+      "x": -448,
+      "y": 544
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "8e5a7c1d-4728-40c7-b80c-7626938cbadb",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_5_1",
+      "x": -480,
+      "y": 432
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "2e16d525-38ef-41e6-b5d2-6036378e586d",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_5_2",
+      "x": -480,
+      "y": 656
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "af01b76d-6df5-4921-ad6d-0bb1e103cb8f",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_5_1",
+      "x": -640,
+      "y": 512
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "d17707ec-32ef-459e-a454-24982d2aa557",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_5_1",
+      "x": -256,
+      "y": 576
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "56be5c9b-c1f3-4a4e-9c26-4ae22944b113",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_6",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "6",
+      "x": 512,
+      "y": 1056
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "ec5d1352-7a6c-45c8-b004-4524b81f30fe",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_6_1",
+      "x": 544,
+      "y": 1168
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "44b1c042-0ade-4a4a-b6ba-4c3a192c1dc1",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_6_2",
+      "x": 544,
+      "y": 944
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "f9c5d77a-5e7c-463e-9d61-75c4b77a9177",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_6_1",
+      "x": 704,
+      "y": 1088
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "2d2c0ef7-6642-4b65-b6bf-d880f45c598b",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_6_1",
+      "x": 320,
+      "y": 1024
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "a89dd92f-edbc-47dd-8f74-ae0a955128c2",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_7",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "7",
+      "x": 288,
+      "y": 528
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "402c60f1-bca2-4bd2-a341-1f44fce7eb02",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_7_1",
+      "x": 256,
+      "y": 416
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "c6f5e186-8d29-4ecb-bcd3-382ec5eed141",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_7_2",
+      "x": 256,
+      "y": 640
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "16f51a5c-9aa0-4298-a3a3-b33b62218c7e",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_7_1",
+      "x": 96,
+      "y": 496
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "e0dceaca-9403-4088-ad4a-278489c22c65",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_7_1",
+      "x": 480,
+      "y": 560
+    },
+    {
+      "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
+      "id": "95a9d02a-229e-404c-851a-62db4455ca40",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "spawn_8",
+      "components": [
+        "EditorOwner"
+      ],
+      "EditorOwner.owner_id": "8",
+      "x": -224,
+      "y": 1072
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "b0dd706a-d2be-49bc-9bfe-3dc5fc1add7c",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_8_1",
+      "x": -192,
+      "y": 1184
+    },
+    {
+      "prefabId": "ec58b20e-e04f-4bd4-8401-856e1e433f46",
+      "id": "d4fb864c-5dea-4c3e-b2b7-02913ec985d9",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "tree_8_2",
+      "x": -192,
+      "y": 960
+    },
+    {
+      "prefabId": "e208af37-5101-4cbf-adca-93d59373fc09",
+      "id": "1e4fa670-f187-43b9-955b-eef349cfb174",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "stone_8_1",
+      "x": -32,
+      "y": 1104
+    },
+    {
+      "prefabId": "3ffd00fc-90c4-4b37-b00e-9cf62e16c80c",
+      "id": "8ceb22b8-dc2c-4ea1-9271-f3a7b8e0acb0",
+      "unlock": [
+        "x",
+        "y"
+      ],
+      "label": "minerals_8_1",
+      "x": -416,
+      "y": 1040
+    }
+  ],
+  "plainObjects": [
+    {
+      "id": "e27b5b1e-c99d-4eb0-9fa8-cdd76ef2ede0",
+      "type": "Tilemap",
+      "label": "tilemap",
+      "scope": "PUBLIC",
+      "key": "tiles_ai_open_economy",
+      "tilesets": [
+        {
+          "name": "tiles",
+          "imageKey": "tiles_1"
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "app": "Phaser Editor - Scene Editor",
+    "url": "https://phaser.io/editor",
+    "contentType": "phasereditor2d.core.scene.SceneContentType",
+    "version": 5
+  }
+}

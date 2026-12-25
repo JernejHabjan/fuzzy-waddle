@@ -161,6 +161,42 @@ export function createMinimapReactiveFixture(options: {
   let fogMode = options.fogMode ?? FogOfWarMode.PRE_EXPLORED;
   const tileVisibility = new Map<string, "visible" | "explored" | "unexplored">();
   const polygons: Array<ReturnType<typeof createMockPolygon>> = [];
+  const graphicsMarkers: Array<ReturnType<typeof createMockPolygon>> = [];
+  let markerGraphicsDestroyed = false;
+  let currentGraphicsColor = 0;
+  let currentGraphicsAlpha = 1;
+  let pathPoints: Array<{ x: number; y: number }> = [];
+  const markerGraphics = {
+    clear: jest.fn(() => {
+      graphicsMarkers.length = 0;
+    }),
+    fillStyle: jest.fn((color: number, alpha = 1) => {
+      currentGraphicsColor = color;
+      currentGraphicsAlpha = alpha;
+    }),
+    beginPath: jest.fn(() => {
+      pathPoints = [];
+    }),
+    moveTo: jest.fn((x: number, y: number) => {
+      pathPoints.push({ x, y });
+    }),
+    lineTo: jest.fn((x: number, y: number) => {
+      pathPoints.push({ x, y });
+    }),
+    closePath: jest.fn(),
+    fillPath: jest.fn(() => {
+      if (pathPoints.length === 4) {
+        const cx = (pathPoints[0]!.x + pathPoints[2]!.x) / 2;
+        const cy = (pathPoints[0]!.y + pathPoints[2]!.y) / 2;
+        graphicsMarkers.push(createMockPolygon(cx, cy, currentGraphicsColor, currentGraphicsAlpha));
+      }
+      pathPoints = [];
+    }),
+    destroy: jest.fn(() => {
+      markerGraphicsDestroyed = true;
+      graphicsMarkers.length = 0;
+    })
+  };
   const terrainColors = new Map<string, number>();
   const gridContext = {
     fillStyle: "",
@@ -261,6 +297,7 @@ export function createMinimapReactiveFixture(options: {
     textures: { createCanvas },
     add: {
       image: jest.fn(() => image),
+      graphics: jest.fn(() => markerGraphics),
       polygon: jest.fn((x: number, y: number, _points: unknown, color: number, alpha = 1) => {
         const poly = createMockPolygon(x, y, color, alpha);
         polygons.push(poly);
@@ -376,10 +413,19 @@ export function createMinimapReactiveFixture(options: {
     removeTexture,
     createCanvas,
     image,
+    markerGraphics,
     moveCameraToTileCoordinates,
     assignActorActionToTileCoordinates,
-    getVisibleActorPolygons: () => polygons.filter((poly) => poly.visible && !poly.destroyed),
+    getVisibleActorPolygons: () =>
+      markerGraphicsDestroyed
+        ? []
+        : graphicsMarkers.length > 0
+          ? graphicsMarkers
+          : polygons.filter((poly) => poly.visible && !poly.destroyed),
     resetPolygonOpCounts: () => {
+      markerGraphics.clear.mockClear();
+      markerGraphics.fillStyle.mockClear();
+      markerGraphics.fillPath.mockClear();
       for (const poly of polygons) {
         poly.setPosition.mockClear();
         poly.setFillStyle.mockClear();

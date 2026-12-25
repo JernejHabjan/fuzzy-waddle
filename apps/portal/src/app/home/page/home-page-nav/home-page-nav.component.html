@@ -1,14 +1,10 @@
-<fuzzy-waddle-home-nav [hasActions]="true">
-  <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-    @if (!authService.processing && !authService.isAuthenticated) {
-      <li (click)="authService.signInWithGoogle()" class="nav-item">
-        <a class="nav-link active cursor-pointer">
-          <fa-icon [icon]="faGoogle" />
-          Sign In
-        </a>
-      </li>
-    }
+<fuzzy-waddle-home-nav [hasActions]="authService.isAuthenticated">
+  @if (!authService.isAuthenticated) {
+    <a nav-primary-action [routerLink]="loginUrl" class="btn btn-light ms-auto">Sign In</a>
+  }
+  <ul class="navbar-nav align-items-start align-items-lg-center gap-2 ms-auto mb-2 mb-lg-0">
     @if (!authService.processing && authService.isAuthenticated) {
+      <li class="nav-item"><fuzzy-waddle-friends-panel /></li>
       <li class="nav-item">
         <a class="nav-link active" routerLink="/profile">
           <img

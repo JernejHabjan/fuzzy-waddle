@@ -55,5 +55,6 @@ describe("AttributionComponent", () => {
     expect(compiled.querySelector("h2").textContent).toContain("voice-acting");
     expect(compiled.querySelector("h3 a").textContent).toContain("Test123");
     expect(compiled.querySelector("h3 a").getAttribute("href")).toBe("http://test.com");
+    expect(compiled.querySelector(".attribution-card .card-details .card-text").textContent).toContain("voice-acting");
   });
 });

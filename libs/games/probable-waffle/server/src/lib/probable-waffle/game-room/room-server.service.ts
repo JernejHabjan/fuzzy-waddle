@@ -39,6 +39,20 @@ export class RoomServerService implements RoomServerServiceInterface {
     return gameInstanceToRoom;
   }
 
+  async getSpectatableRooms(user: User): Promise<ProbableWaffleRoom[]> {
+    return this.gameInstanceHolderService.openGameInstances
+      .filter((gi) => {
+        const meta = gi.gameInstanceMetadata.data;
+        if (meta.visibility !== ProbableWaffleGameInstanceVisibility.Public) return false;
+        if (meta.allowObservers === false) return false;
+        if (meta.sessionState === GameSessionState.Stopped || meta.sessionState === GameSessionState.ToScoreScreen) {
+          return false;
+        }
+        return !gi.players.some((player) => player.playerController.data.userId === user.id);
+      })
+      .map((gameInstance) => this.getGameInstanceToRoom(gameInstance));
+  }
+
   roomEvent(type: RoomAction, gameInstance: ProbableWaffleGameInstance, _user: User | null) {
     const roomEvent = {
       room: this.getGameInstanceToRoom(gameInstance),

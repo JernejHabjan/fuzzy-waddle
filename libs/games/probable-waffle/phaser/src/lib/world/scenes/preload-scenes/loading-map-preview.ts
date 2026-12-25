@@ -73,6 +73,10 @@ export class LoadingMapPreview {
     }
   }
 
+  setVisible(visible: boolean): void {
+    this.container.setVisible(visible);
+  }
+
   /** Positions and scales the map frame and start markers within the given screen rect. */
   layout(x: number, y: number, width: number, height: number): void {
     const padding = 10;
@@ -90,7 +94,7 @@ export class LoadingMapPreview {
     this.markersGraphics.clear();
 
     if (!this.mapImage) {
-      this.fallbackText?.setPosition(width / 2, height / 2);
+      this.fallbackText?.setWordWrapWidth(innerWidth, true).setPosition(width / 2, height / 2);
       this.markerLabels.forEach((entry) => entry.text.setVisible(false));
       return;
     }

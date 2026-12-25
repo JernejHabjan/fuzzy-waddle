@@ -1,4 +1,4 @@
-<fuzzy-waddle-home-nav routerLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
+<fuzzy-waddle-home-nav homeLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
 
 <main class="learn-page">
   <div class="learn-shell">
@@ -51,6 +51,16 @@
         [attr.aria-current]="activeSection() === 'mechanics' ? 'page' : null"
       >
         Game Mechanics
+      </a>
+
+      <a
+        class="learn-nav-link"
+        [routerLink]="[]"
+        [queryParams]="{ section: 'campaign', tab: activeCampaignTab() }"
+        [class.active]="activeSection() === 'campaign'"
+        [attr.aria-current]="activeSection() === 'campaign' ? 'page' : null"
+      >
+        Campaign Codex
       </a>
 
       @for (faction of catalog.factions; track faction.factionType) {
@@ -852,6 +862,16 @@
               }
             }
           }
+        }
+        @case ("campaign") {
+          <probable-waffle-learn-campaign-codex
+            [snapshot]="campaignCodexSnapshot()"
+            [activeTab]="activeCampaignTab()"
+            [searchQuery]="searchQuery()"
+            [selectedEntryId]="selectedCampaignEntryId()"
+            (selectTab)="onCampaignTabSelect($event)"
+            (selectEntry)="onCampaignEntrySelect($event)"
+          />
         }
       }
     </section>

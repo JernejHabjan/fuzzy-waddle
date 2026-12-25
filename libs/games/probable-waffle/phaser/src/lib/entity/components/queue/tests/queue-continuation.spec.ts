@@ -70,6 +70,7 @@ function setup(lanes = 1) {
   const refund = jest.fn();
   const progress = jest.fn();
   queue.registerProductionComponent({
+    canCompleteProductionHousing: () => true,
     handleProductionComplete: output,
     handleProductionRefund: refund,
     emitProductionProgress: progress,
@@ -152,6 +153,7 @@ describe("shared paid-work continuation", () => {
     item.productionData.costData = { ...item.productionData.costData, costType: PaymentType.PayOverTime };
     const pay = jest.fn(() => true);
     f.queue.registerProductionComponent({
+      canCompleteProductionHousing: () => true,
       handlePayOverTimePayment: pay,
       handleProductionComplete: f.output,
       emitProductionProgress: jest.fn(),

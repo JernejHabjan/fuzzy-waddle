@@ -209,35 +209,65 @@ export class MovementOccupancyService {
     return Array.from(blockers).sort();
   }
 
-  getDynamicBlockersForActor(actorId: ActorId, options: MovementOccupancyOptions = {}): MovementDynamicBlocker[] {
-    if (MovementOccupancyService.DISABLED) return [];
+  /** Fast-path set of `"x,y,heightLayer"` keys for callers that only perform membership checks. */
+  getDynamicBlockerKeySetForActor(actorId: ActorId, options: MovementOccupancyOptions = {}): ReadonlySet<string> {
+    if (MovementOccupancyService.DISABLED) return new Set();
     const includeDestinationReservations = options.includeDestinationReservations ?? true;
     const blockedKeys = new Set<string>();
-    // Merge live occupancy and transient reservations into one overlay view for
-    // dynamic pathfinding/debugging. Static terrain stays in NavigationService.
-    const entries = [
-      ...this.getCurrentOccupancyDebugEntries(),
-      ...this.getReservationDebugEntries(this.stepReservations, "step"),
-      ...(includeDestinationReservations
-        ? this.getReservationDebugEntries(this.destinationReservations, "destination")
-        : [])
-    ];
-    for (const entry of entries) {
-      if (entry.actorId === actorId) continue;
-      for (const tile of entry.tiles) {
-        blockedKeys.add(`${tile.x},${tile.y},${entry.heightLayer}`);
+
+    const tilemap = getSceneComponent(this.scene, TilemapComponent)?.tilemap;
+    const actorIndex = getSceneService(this.scene, ActorIndexSystem);
+    if (tilemap && actorIndex) {
+      for (const actor of actorIndex.getAllIdActors()) {
+        if (!isGameObjectActiveInActiveScene(actor)) continue;
+        if (!isGroundOccupant(actor)) continue;
+        const otherId = getActorComponent(actor, IdComponent)?.id;
+        if (!otherId || otherId === actorId) continue;
+        const heightLayer = this.getActorHeightLayer(actor);
+        const footprint = actorIndex.getActorFootprint(actor);
+        for (let i = 0; i < footprint.length; i++) {
+          const tile = footprint[i]!;
+          blockedKeys.add(`${tile.x},${tile.y},${heightLayer}`);
+        }
       }
     }
-    return Array.from(blockedKeys)
-      .map((key) => {
-        const [x, y, heightLayer] = key.split(",").map(Number);
-        return { tile: { x: x!, y: y! }, heightLayer: Math.round(heightLayer!) };
-      })
-      .sort((a, b) => {
-        if (a.heightLayer !== b.heightLayer) return a.heightLayer - b.heightLayer;
-        if (a.tile.y !== b.tile.y) return a.tile.y - b.tile.y;
-        return a.tile.x - b.tile.x;
-      });
+
+    for (const reservation of this.stepReservations.values()) {
+      if (reservation.actorId === actorId) continue;
+      for (let i = 0; i < reservation.keys.length; i++) {
+        blockedKeys.add(reservation.keys[i]!);
+      }
+    }
+
+    if (includeDestinationReservations) {
+      for (const reservation of this.destinationReservations.values()) {
+        if (reservation.actorId === actorId) continue;
+        for (let i = 0; i < reservation.keys.length; i++) {
+          blockedKeys.add(reservation.keys[i]!);
+        }
+      }
+    }
+
+    return blockedKeys;
+  }
+
+  getDynamicBlockersForActor(actorId: ActorId, options: MovementOccupancyOptions = {}): MovementDynamicBlocker[] {
+    if (MovementOccupancyService.DISABLED) return [];
+    const blockedKeys = this.getDynamicBlockerKeySetForActor(actorId, options);
+    const result: MovementDynamicBlocker[] = [];
+    for (const key of blockedKeys) {
+      const firstComma = key.indexOf(",");
+      const secondComma = key.indexOf(",", firstComma + 1);
+      const x = Number(key.slice(0, firstComma));
+      const y = Number(key.slice(firstComma + 1, secondComma));
+      const heightLayer = Math.round(Number(key.slice(secondComma + 1)));
+      result.push({ tile: { x, y }, heightLayer });
+    }
+    return result.sort((a, b) => {
+      if (a.heightLayer !== b.heightLayer) return a.heightLayer - b.heightLayer;
+      if (a.tile.y !== b.tile.y) return a.tile.y - b.tile.y;
+      return a.tile.x - b.tile.x;
+    });
   }
 
   getDebugSnapshot(): MovementOccupancyDebugEntry[] {

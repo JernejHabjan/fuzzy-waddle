@@ -1,12 +1,24 @@
 import type { Vector3Simple } from "@fuzzy-waddle/platform-game-sessions";
-import { HIGH_GROUND_THRESHOLD } from "../../../../entity/components/combat/high-ground-constants";
+import { getHighGroundRangeBonusForElevationDelta } from "../../../../entity/components/combat/high-ground-constants";
 import type { AiObservation, AiObservedActor } from "../../contracts/observation/ai-observation";
+
+const producerThreatsByObservation = new WeakMap<AiObservation, readonly AiObservedActor[]>();
+const constructionCellsByArray = new WeakMap<
+  readonly NonNullable<NonNullable<AiObservation["map"]>["constructionCells"]>[number][],
+  ReadonlyMap<string, NonNullable<NonNullable<AiObservation["map"]>["constructionCells"]>[number]>
+>();
 
 /** Only current visible weapon facts may justify resilient capacity; remembered contacts never become live weapons. */
 export function observedAiProducerThreats(observation: AiObservation): readonly AiObservedActor[] {
-  if (observation.threatSummary.observedTick !== observation.tick) return [];
+  const cached = producerThreatsByObservation.get(observation);
+  if (cached) return cached;
+  if (observation.threatSummary.observedTick !== observation.tick) {
+    const empty: readonly AiObservedActor[] = [];
+    producerThreatsByObservation.set(observation, empty);
+    return empty;
+  }
   const ids = new Set(observation.threatSummary.visibleEnemyActorIds);
-  return observation.actors.filter(
+  const threats = observation.actors.filter(
     (actor) =>
       actor.relation === "enemy" &&
       actor.visibility === "visible" &&
@@ -17,6 +29,8 @@ export function observedAiProducerThreats(observation: AiObservation): readonly 
       actor.combatProfile?.status === "known" &&
       actor.combatProfile.observedTick === observation.tick
   );
+  producerThreatsByObservation.set(observation, threats);
+  return threats;
 }
 
 /** Buildings are ground targets under the shared attack rule. Distances/ranges use logical tiles. */
@@ -26,7 +40,7 @@ export function isAiProducerPositionExposed(position: Vector3Simple, threats: re
     const origin = threat.logicalPosition.value;
     const distance = Math.floor(Math.hypot(origin.x - position.x, origin.y - position.y));
     return threat.combatProfile.value.attacks.some((attack) => {
-      const bonus = origin.z >= position.z + HIGH_GROUND_THRESHOLD ? attack.highGroundRangeBonus : 0;
+      const bonus = getHighGroundRangeBonusForElevationDelta(origin.z - position.z, attack.highGroundRangeBonus);
       return (
         attack.damage > 0 &&
         attack.targetDomains.includes("ground") &&
@@ -44,7 +58,13 @@ export function reachableAiConstructionTiles(
 ): ReadonlySet<string> {
   const reachable = new Set<string>();
   if (builder.logicalPosition.status !== "known") return reachable;
-  const cells = new Map((observation.map?.constructionCells ?? []).map((cell) => [cell.tileKey, cell]));
+  const rawCells = observation.map?.constructionCells;
+  if (!rawCells || rawCells.length === 0) return reachable;
+  let cells = constructionCellsByArray.get(rawCells);
+  if (!cells) {
+    cells = new Map(rawCells.map((cell) => [cell.tileKey, cell]));
+    constructionCellsByArray.set(rawCells, cells);
+  }
   const start = `${Math.round(builder.logicalPosition.value.x)},${Math.round(builder.logicalPosition.value.y)}`;
   const origin = cells.get(start);
   if (!origin || !origin.groundPassable) return reachable;

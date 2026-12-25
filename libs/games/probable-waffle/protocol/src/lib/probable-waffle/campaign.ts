@@ -368,6 +368,42 @@ export interface CampaignChapterDefinition {
   missions: CampaignMissionDefinition[];
 }
 
+export type CampaignMapEdgeStatus = "open" | "closed";
+
+export interface CampaignMapEdgeDefinition {
+  readonly fromMissionId: CampaignMissionId;
+  readonly toMissionId: CampaignMissionId;
+  readonly initialStatus?: CampaignMapEdgeStatus;
+}
+
+export interface CampaignMapGraphDefinition {
+  readonly edges: readonly CampaignMapEdgeDefinition[];
+}
+
+export type CampaignMapMutationOperation =
+  | "unlock-route"
+  | "close-route"
+  | "replace-route"
+  | "set-world-flag"
+  | "clear-world-flag";
+
+export interface CampaignMapMutationRecord {
+  readonly mutationId: string;
+  readonly operation: CampaignMapMutationOperation;
+  readonly fromMissionId?: CampaignMissionId;
+  readonly toMissionId?: CampaignMissionId;
+  readonly replacementMissionId?: CampaignMissionId;
+  readonly flagId?: string;
+  readonly value?: string | number | boolean;
+}
+
+export interface CampaignMapGraphState {
+  readonly routeOverrides: Readonly<Record<string, CampaignMapEdgeStatus>>;
+  readonly replacedRoutes: Readonly<Record<string, CampaignMissionId>>;
+  readonly worldFlags: Readonly<Record<string, string | number | boolean>>;
+  readonly appliedMutationIds: readonly string[];
+}
+
 /**
  * Defines the structured campaign catalog contract for this module. Its declared surface makes version,
  * chapters explicit to every consumer. Use this shared shape rather than an ad-hoc object so adapters,
@@ -384,6 +420,8 @@ export interface CampaignCatalog {
    * boundary; preserve ordering or uniqueness whenever the owning workflow relies on it.
    */
   chapters: CampaignChapterDefinition[];
+  /** Optional authored map-graph edges overriding default prerequisite-derived routing. */
+  readonly mapGraph?: CampaignMapGraphDefinition;
 }
 
 /**
@@ -450,6 +488,8 @@ export interface CampaignMissionMastery {
    * are defined by {@link CampaignMissionMastery} and must remain consistent across producers and consumers.
    */
   readonly bestDurationSeconds?: number;
+  /** Optional lowest recorded player unit casualties for this mission (informational). */
+  readonly bestCasualties?: number;
   /**
    * collection owned by {@link CampaignMissionMastery}. Preserve the declared element contract and any
    * ordering/uniqueness semantics when reading, serializing, or extending it.
@@ -704,6 +744,8 @@ export interface CampaignProfile {
    * for producers, validators, and consumers; do not replace it with a broader inferred shape.
    */
   readonly missionMastery: Readonly<Partial<Record<CampaignMissionId, CampaignMissionMastery>>>;
+  /** Optional server-owned dynamic campaign map-graph state mutated by mission outcomes. */
+  readonly mapGraphState?: CampaignMapGraphState;
 }
 
 /**
@@ -1046,6 +1088,8 @@ export interface CampaignVictoryCommitRequest {
    * and any ordering/uniqueness semantics when reading, serializing, or extending it.
    */
   readonly seenCinematicIds?: readonly string[];
+  /** Optional dynamic campaign map-graph mutations produced during this mission run. */
+  readonly mapGraphMutations?: readonly CampaignMapMutationRecord[];
   /**
    * difficulty value carried by {@link CampaignVictoryCommitRequest}. Its declared type is the compatibility
    * boundary for producers, validators, and consumers; do not replace it with a broader inferred shape.
@@ -1176,6 +1220,8 @@ export interface CampaignMissionResult extends CampaignVictoryCommitRequest {
    * defined by {@link CampaignMissionResult} and must remain consistent across producers and consumers.
    */
   durationSeconds?: number;
+  /** Optional non-negative count of player unit casualties incurred during the run. */
+  casualties?: number;
 }
 
 /**

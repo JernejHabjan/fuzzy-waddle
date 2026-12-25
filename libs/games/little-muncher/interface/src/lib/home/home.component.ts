@@ -7,6 +7,7 @@ import {
 } from "@fuzzy-waddle/little-muncher-protocol";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { KeyValuePipe } from "@angular/common";
 import { SpectateComponent } from "./spectate/spectate.component";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
@@ -22,6 +23,7 @@ import { RouterLink } from "@angular/router";
   host: AngularHost.contentFlexFullHeight
 })
 export class HomeComponent {
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly LittleMuncherHills = LittleMuncherHills;
   protected readonly hillCount = Object.keys(LittleMuncherHills).length;
   protected readonly featureList = [

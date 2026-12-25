@@ -1,6 +1,11 @@
 import type Phaser from "phaser";
-import { type ResourceType, type PlayerStateResources } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type ResourceType,
+  type PlayerStateResources,
+  scaleGatherAmount
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { emitResource, getPlayer, isSnapshotApplyInProgress } from "../../../data/scene-data";
+import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 
 /** Scene-local gameplay notification, independent of optional diagnostic capture. Amounts are actually credited units. */
 export const GATHERED_RESOURCE_CREDITED = "gathered_resource_credited";
@@ -12,10 +17,15 @@ export function creditGatheredResource(
   resourceType: ResourceType,
   amounts: Partial<PlayerStateResources>
 ): void {
-  const amount = amounts[resourceType] ?? 0;
+  const rawAmount = amounts[resourceType] ?? 0;
+  const gatherRateMultiplier = (scene as Partial<ProbableWaffleScene>).baseGameData?.gameInstance?.gameMode?.data
+    ?.gatherRateMultiplier;
+  const amount = scaleGatherAmount(rawAmount, gatherRateMultiplier);
+  const scaledAmounts: Partial<PlayerStateResources> =
+    amount === rawAmount ? amounts : { ...amounts, [resourceType]: amount };
   const player = getPlayer(scene, playerNumber);
   const before = player?.getResources?.()[resourceType];
-  emitResource(scene, "resource.added", amounts, playerNumber);
+  emitResource(scene, "resource.added", scaledAmounts, playerNumber);
   const after = player?.getResources?.()[resourceType];
   if (
     playerNumber !== undefined &&

@@ -22,7 +22,11 @@ import { getActorComponent } from "../../data/actor-component";
 import { ConstructionGameObjectInterfaceComponent } from "../../entity/components/construction/construction-game-object-interface-component";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getSceneComponent, getSceneService } from "../../world/services/scene-component-helpers";
-import { getCenterTileCoordUnderObject, getTileCoordsUnderObject } from "../../library/tile-under-object";
+import {
+  getCenterTileCoordUnderObject,
+  getExplicitTileFootprintOffsets,
+  getTileCoordsUnderObject
+} from "../../library/tile-under-object";
 import { NavigationService } from "../../world/services/navigation.service";
 import { AudioService } from "../../world/services/audio.service";
 import { UiFeedbackBuildDeniedSound } from "../../hud/UiFeedbackSfx";
@@ -592,20 +596,20 @@ export class BuildingCursor {
 
     gridGraphics.clear();
 
-    const gateFootprintOffsets = getActorComponent(this.building, GateComponent)?.getFootprintTileOffsets();
-    const gateFootprintKeys = gateFootprintOffsets
-      ? new Set(gateFootprintOffsets.map((offset) => `${offset.x},${offset.y}`))
+    const explicitFootprintOffsets = getExplicitTileFootprintOffsets(this.building);
+    const explicitFootprintKeys = explicitFootprintOffsets
+      ? new Set(explicitFootprintOffsets.map((offset) => `${offset.x},${offset.y}`))
       : undefined;
 
     const buildingWidth = Math.floor(bounds.width / tileSize);
     const buildingHeight = Math.floor(bounds.width / tileSize);
 
     // Determine the range for inner and outer grid
-    const innerRangeX = gateFootprintOffsets
-      ? Math.max(...gateFootprintOffsets.map((offset) => Math.abs(offset.x)))
+    const innerRangeX = explicitFootprintOffsets
+      ? Math.max(...explicitFootprintOffsets.map((offset) => Math.abs(offset.x)))
       : Math.floor(buildingWidth / 2);
-    const innerRangeY = gateFootprintOffsets
-      ? Math.max(...gateFootprintOffsets.map((offset) => Math.abs(offset.y)))
+    const innerRangeY = explicitFootprintOffsets
+      ? Math.max(...explicitFootprintOffsets.map((offset) => Math.abs(offset.y)))
       : Math.floor(buildingHeight / 2);
     const outerRangeX = innerRangeX + 2; // 2 tiles beyond
     const outerRangeY = innerRangeY + 2; // 2 tiles beyond
@@ -666,8 +670,8 @@ export class BuildingCursor {
         const isoX = xPos + (i - j) * (tileSize / 2);
         const isoY = yPos + (i + j) * (tileSize / 4);
         const occupied = isTileOccupied(isoX, isoY);
-        const isInner = gateFootprintKeys
-          ? gateFootprintKeys.has(`${i},${j}`)
+        const isInner = explicitFootprintKeys
+          ? explicitFootprintKeys.has(`${i},${j}`)
           : Math.abs(i) <= innerRangeX && Math.abs(j) <= innerRangeY;
         tilesToDraw.push({
           x: isoX,

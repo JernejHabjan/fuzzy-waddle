@@ -32,7 +32,11 @@ export function buildCampaignCatalog(
     missions: chapter.missionIds.map((missionId) => toLegacyMission(chapter.id, missionId, missionsById))
   }));
 
-  return { version: campaign.catalogueVersion, chapters };
+  return {
+    version: campaign.catalogueVersion,
+    chapters,
+    ...(campaign.mapGraph ? { mapGraph: campaign.mapGraph } : {})
+  };
 }
 
 function toLegacyMission(
