@@ -51,6 +51,7 @@ import { bushDryDefinition } from "../outside/foliage/bushes/bush-dry.definition
 import { fallenTreeDefinition } from "../outside/foliage/tree_trunks/fallen-tree.definition";
 import { leaflessTreeDefinition } from "../outside/foliage/trees/large/leafless-tree.definition";
 import { orchardTreeDefinition } from "../outside/foliage/trees/tree-variants/orchard-tree.definition";
+import { woodTreeVariantDefinition } from "../outside/foliage/trees/tree-variants/wood-tree-variant.definition";
 import { tree1Definition } from "../outside/foliage/trees/resources/tree1.definition";
 import { tree4Definition } from "../outside/foliage/trees/resources/tree4.definition";
 import { tree5Definition } from "../outside/foliage/trees/resources/tree5.definition";
@@ -378,17 +379,77 @@ export const pwActorDefinitions: {
   CursedLandTubularPlant1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   CursedLandVeins1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   DesertCactus: createBasicActorDefinition(null, false, 64, 64, 0.5588044426667722, 0.9087719952002851),
-  WoodlandTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  AutumnTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  WoodlandTree: woodTreeVariantDefinition({
+    name: "Woodland Tree",
+    frame: "nature/trees_and_bushes/Tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.712221977893015
+  }),
+  AutumnTree: woodTreeVariantDefinition({
+    name: "Autumn Tree",
+    frame: "nature/trees_and_bushes/Autumn_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7188039822867112
+  }),
   BrokenTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  BurnedTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  FestiveFir: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  FloweringTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  OrnamentalFruitTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  MossyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  TropicalPalm: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  SnowyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  SnowyChristmasTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  BurnedTree: woodTreeVariantDefinition({
+    name: "Burned Tree",
+    frame: "nature/trees_and_bushes/Burned_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.6868902935606641
+  }),
+  FestiveFir: woodTreeVariantDefinition({
+    name: "Festive Fir",
+    frame: "nature/trees_and_bushes/Christmas_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7258671907375716
+  }),
+  FloweringTree: woodTreeVariantDefinition({
+    name: "Flowering Tree",
+    frame: "nature/trees_and_bushes/Flower_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7014723137329911
+  }),
+  OrnamentalFruitTree: woodTreeVariantDefinition({
+    name: "Ornamental Fruit Tree",
+    frame: "nature/trees_and_bushes/Fruit_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7140652523030335
+  }),
+  MossyTree: woodTreeVariantDefinition({
+    name: "Mossy Tree",
+    frame: "nature/trees_and_bushes/Moss_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7170224014701089
+  }),
+  TropicalPalm: woodTreeVariantDefinition({
+    name: "Tropical Palm",
+    frame: "nature/trees_and_bushes/Palm_tree1_1.png",
+    width: 64,
+    height: 96,
+    originY: 0.7019563475153865
+  }),
+  SnowyTree: woodTreeVariantDefinition({
+    name: "Snowy Tree",
+    frame: "nature/trees_and_bushes/Snow_tree1.png",
+    width: 64,
+    height: 96,
+    originY: 0.94
+  }),
+  SnowyChristmasTree: woodTreeVariantDefinition({
+    name: "Snowy Christmas Tree",
+    frame: "nature/trees_and_bushes/Snow_christmass_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7016318509210274
+  }),
   BananaTree: orchardTreeDefinition("Banana Tree", "nature/trees_and_bushes/banana_tree/5.png"),
   CoconutTree: orchardTreeDefinition("Coconut Tree", "nature/trees_and_bushes/coconut_tree/4.png"),
   LemonTree: orchardTreeDefinition("Lemon Tree", "nature/trees_and_bushes/lemon_tree/4.png"),
