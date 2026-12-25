@@ -297,8 +297,9 @@ describe("AudioService teardown", () => {
     expect(scene.events.off).toHaveBeenCalledWith("postupdate", expect.any(Function), service);
     expect(scene.sound.getAll).toHaveBeenCalledWith("land-of-ice");
     expect(scene.sound.getAll).toHaveBeenCalledWith("winter-tale");
-    expect(track.stop).toHaveBeenCalledTimes(2);
-    expect(track.destroy).toHaveBeenCalledTimes(2);
+    expect(scene.sound.getAll).toHaveBeenCalledWith("peaceful-spirit");
+    expect(track.stop).toHaveBeenCalledTimes(3);
+    expect(track.destroy).toHaveBeenCalledTimes(3);
 
     (service as unknown as { playMusicByShuffledPlaylist: () => void }).playMusicByShuffledPlaylist();
     expect(scene.sound.play).not.toHaveBeenCalled();

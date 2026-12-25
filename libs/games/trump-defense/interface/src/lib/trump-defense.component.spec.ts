@@ -1,5 +1,6 @@
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { Location } from "@angular/common";
+import { AppBackService } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
+import { GameExitConfirmationService } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service";
 import type { GameState, LevelDefinition } from "@fuzzy-waddle/trump-defense-gameplay";
 import { GameAudio } from "./game-audio";
 import level3 from "../assets/trump-defense/levels/level-3.json";
@@ -43,12 +44,17 @@ function tapViewport(viewport: HTMLElement): void {
 
 describe("TrumpDefenseComponent", () => {
   let fixture: ComponentFixture<TrumpDefenseComponent>;
+  const gameExit = { confirm: jest.fn() };
 
   beforeEach(async () => {
     jest.mocked(loadLevel).mockResolvedValue(level1 as unknown as LevelDefinition);
+    gameExit.confirm.mockReset().mockResolvedValue(true);
     await TestBed.configureTestingModule({
       imports: [TrumpDefenseComponent],
-      providers: [{ provide: Location, useValue: { back: jest.fn() } }]
+      providers: [
+        { provide: AppBackService, useValue: { back: jest.fn() } },
+        { provide: GameExitConfirmationService, useValue: gameExit }
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(TrumpDefenseComponent);
     fixture.detectChanges();
@@ -83,16 +89,23 @@ describe("TrumpDefenseComponent", () => {
     expect(loadLevel).not.toHaveBeenCalled();
   });
 
-  it("uses the title back button for level selection first and browser history second", () => {
+  it("keeps the active run when Back is canceled and returns to the picker when confirmed", async () => {
     const root = fixture.nativeElement as HTMLElement;
     const back = root.querySelector<HTMLButtonElement>(".td-page-back");
-    const location = TestBed.inject(Location);
+    const appBack = TestBed.inject(AppBackService);
+    gameExit.confirm.mockResolvedValueOnce(false);
     back?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector(".td-stage")).not.toBeNull();
+
+    back?.click();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelectorAll(".td-level-choice")).toHaveLength(3);
-    expect(location.back).not.toHaveBeenCalled();
+    expect(appBack.back).not.toHaveBeenCalled();
     back?.click();
-    expect(location.back).toHaveBeenCalledTimes(1);
+    expect(appBack.back).toHaveBeenCalledWith("/");
   });
 
   it("reveals the 2016 school project details from the level picker info button", () => {
@@ -145,6 +158,7 @@ describe("TrumpDefenseComponent", () => {
   it("enables random purchases without selecting a tile on level three", async () => {
     jest.mocked(loadLevel).mockResolvedValue(level3 as unknown as LevelDefinition);
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(".td-page-back")?.click();
+    await fixture.whenStable();
     fixture.detectChanges();
     (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(".td-level-choice")[2]?.click();
     fixture.detectChanges();

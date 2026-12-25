@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  ChangeDetectionStrategy
+} from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { type LittleMuncherGameCreate } from "@fuzzy-waddle/little-muncher-protocol";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
@@ -29,14 +38,20 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
     title: "",
     text: ""
   };
+  protected spectatorLeftDialog = {
+    show: false,
+    text: ""
+  };
   protected readonly userInstanceService = inject(UserInstanceService);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly spectateService = inject(SpectateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
-  @HostListener("window:beforeunload")
-  async onBeforeUnload() {
+  @HostListener("window:pagehide")
+  async onPageHide() {
     await this.leaveSpectatingIfActive();
     await this.gameInstanceClientService.stopGame();
   }
@@ -59,6 +74,10 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
     this.spectatorDisconnectedSubscription?.unsubscribe();
   }
 
+  hasActiveGame(): boolean {
+    return this.loading || Boolean(this.gameInstanceClientService.gameInstance?.gameMode && !this.notPlaying);
+  }
+
   private async leaveSpectatingIfActive(): Promise<void> {
     const gameInstance = this.gameInstanceClientService.gameInstance;
     const gameInstanceId = this.gameInstanceClientService.gameInstanceId;
@@ -73,13 +92,37 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.markForCheck();
     await this.spectateService.listenToRoomEvents();
     this.spectatorDisconnectedSubscription = this.spectateService.spectatorDisconnected.subscribe(() => {
-      this.toastData = {
+      const playerName = this.spectateService.disconnectedPlayerName;
+      this.spectatorLeftDialog = {
         show: true,
-        title: "Game Disconnected",
-        text: "You have been disconnected from the game"
+        text: playerName ? `${playerName} left the game.` : "The player left the game."
       };
       this.changeDetectorRef.markForCheck();
     });
+
+    const spectateId = this.route.snapshot?.queryParamMap?.get("spectate");
+    if (spectateId) {
+      try {
+        await this.spectateService.joinRoom(spectateId);
+      } catch {
+        this.toastData = {
+          show: true,
+          title: "Cannot Spectate",
+          text: "That Little Muncher game is no longer available to watch."
+        };
+      }
+      this.changeDetectorRef.markForCheck();
+    }
+  }
+
+  protected dismissSpectatorLeftDialog(): void {
+    this.spectatorLeftDialog = { show: false, text: "" };
+    this.changeDetectorRef.markForCheck();
+  }
+
+  protected async leaveAfterSpectatorDisconnect(): Promise<void> {
+    this.spectatorLeftDialog = { show: false, text: "" };
+    await this.router.navigate(["/"]);
   }
 
   get notPlaying() {

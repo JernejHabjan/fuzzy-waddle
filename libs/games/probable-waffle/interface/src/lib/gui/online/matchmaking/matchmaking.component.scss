@@ -34,6 +34,112 @@
   }
 }
 
+.party-strip {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(240, 196, 107, 0.35);
+  border-radius: 0.75rem;
+  background-color: rgba(29, 35, 42, 0.85);
+}
+
+.party-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f0c46b;
+  font-size: 0.9rem;
+}
+
+.party-member-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.party-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: #f5ecd9;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.party-chip--leader {
+  border-color: rgba(240, 196, 107, 0.55);
+}
+
+.party-chip-tag {
+  color: #f0c46b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.party-strip-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #c8b89b;
+}
+
+.party-waiting-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid rgba(111, 85, 52, 0.45);
+  border-radius: 0.75rem;
+  background-color: rgba(24, 29, 36, 0.85);
+}
+
+.party-waiting-title {
+  margin: 0;
+  color: #f5ecd9;
+  font-weight: 600;
+}
+
+.party-waiting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.party-solo-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.solo-mode-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(240, 196, 107, 0.35);
+  border-radius: 0.65rem;
+  background-color: rgba(29, 35, 42, 0.85);
+  color: #f5ecd9;
+  font-size: 0.85rem;
+}
+
+.matchmaking-tooltip {
+  font-size: 0.95rem;
+  text-align: left;
+  margin-bottom: 1rem;
+  color: #c8b89b;
+}
+
 .activity-unavailable {
   color: #c8b89b;
   font-size: 0.875rem;

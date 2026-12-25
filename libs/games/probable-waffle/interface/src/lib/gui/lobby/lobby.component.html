@@ -64,6 +64,54 @@
       <!-- Players Configuration -->
       <div class="players-section app-surface-panel-soft">
         <probable-waffle-player-definition />
+        @if (isSelfHosted && isHost) {
+          <div class="lobby-invite-panel" role="region" aria-label="Invite friends or party">
+            <div class="lobby-invite-header">
+              <h4>Invite Friends &amp; Party</h4>
+              <button
+                class="btn btn-outline-light btn-sm"
+                type="button"
+                [disabled]="inviteBusy"
+                (click)="loadInviteData()"
+              >
+                Refresh
+              </button>
+            </div>
+            <p class="invite-hint">
+              Inviting automatically opens player space on the map and sends an accept/decline prompt.
+            </p>
+            @if (inviteStatus) {
+              <p class="invite-status" role="status">{{ inviteStatus }}</p>
+            }
+            @if (isPartyLeader && currentParty && currentParty.members.length > 1) {
+              <button
+                class="btn btn-primary btn-sm lobby-invite-party-btn"
+                type="button"
+                [disabled]="inviteBusy"
+                (click)="inviteToLobby()"
+              >
+                Invite Entire Party ({{ currentParty.members.length }} players)
+              </button>
+            }
+            <div class="invite-friends-list">
+              @for (friend of invitableFriends; track friend.id) {
+                <div class="invite-friend-row">
+                  <span>{{ friend.displayName }}</span>
+                  <button
+                    class="btn btn-outline-light btn-sm"
+                    type="button"
+                    [disabled]="inviteBusy"
+                    (click)="inviteToLobby(friend.id)"
+                  >
+                    Invite &amp; Open Slot
+                  </button>
+                </div>
+              } @empty {
+                <p class="invite-empty">No other friends available to invite.</p>
+              }
+            </div>
+          </div>
+        }
         <probable-waffle-spectators-grid />
       </div>
 

@@ -107,3 +107,57 @@ describe("SimulationTickService passive closed frontiers", () => {
     expect(lost).toHaveBeenCalledWith("simulation_clock_shutdown");
   });
 });
+
+describe("SimulationTickService accelerated speed budgeting", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("caps accelerated tick bursts by wall-clock frame budget and discards uncatchable backlog", () => {
+    const events = new Phaser.Events.EventEmitter();
+    const scene = { events } as unknown as Phaser.Scene;
+    const service = new SimulationTickService(scene);
+    service.setSimulationTimeScale(100);
+    expect(service.getSimulationTimeScale()).toBe(100);
+
+    let fakeNow = 0;
+    jest.spyOn(performance, "now").mockImplementation(() => fakeNow);
+
+    const ticks: number[] = [];
+    service.tick$.subscribe((tick) => {
+      ticks.push(tick);
+      // Simulate each tick taking 15ms of CPU time.
+      fakeNow += 15;
+    });
+
+    // At 100x, 50ms frame delta would request 100 ticks without a frame budget.
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 50);
+    // 35ms budget at >=10x allows 3 ticks (0->15->30->45ms) before breaking.
+    expect(ticks).toEqual([1, 2, 3]);
+
+    // Backlog was clamped to at most 1 tick interval, so a 0ms delta frame runs at most 1 tick.
+    fakeNow = 100;
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    expect(ticks).toEqual([1, 2, 3, 4]);
+  });
+
+  it("clamps accumulated backlog in settleBetweenTicks mode at high speed", () => {
+    jest.useFakeTimers();
+    try {
+      const events = new Phaser.Events.EventEmitter();
+      const scene = { events } as unknown as Phaser.Scene;
+      const service = new SimulationTickService(scene, 0, true);
+      service.setSimulationTimeScale(100);
+
+      const ticks: number[] = [];
+      service.tick$.subscribe((tick) => ticks.push(tick));
+
+      // 100ms * 100 = 10,000ms (200 ticks), should clamp to max settled batch (8 ticks).
+      events.emit(Phaser.Scenes.Events.UPDATE, 0, 100);
+      jest.runAllTimers();
+      expect(ticks).toHaveLength(8);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});

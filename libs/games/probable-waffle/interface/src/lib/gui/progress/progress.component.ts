@@ -1,3 +1,4 @@
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 import { ChangeDetectionStrategy, Component, inject, type OnInit, signal } from "@angular/core";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
@@ -7,7 +8,7 @@ import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular/components/center-wrapper/center-wrapper.component";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { AtlasSpriteComponent } from "../../components/atlas-sprite/atlas-sprite.component";
-import { DatePipe, Location } from "@angular/common";
+import { DatePipe } from "@angular/common";
 
 import { AchievementService } from "../../services/achievement/achievement.service";
 import { AchievementType } from "../../services/achievement/achievement-type";
@@ -16,7 +17,7 @@ import { NgbDropdown, NgbDropdownItem, NgbDropdownMenu, NgbDropdownToggle } from
 import type { AchievementDto } from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { FontAwesomeModule } from "@fortawesome/angular-fontawesome";
-import { faShare, faArrowLeft, faLock } from "@fortawesome/free-solid-svg-icons";
+import { faShare, faLock } from "@fortawesome/free-solid-svg-icons";
 
 // Interface for achievement categories for display
 interface AchievementCategory {
@@ -44,16 +45,15 @@ interface AchievementCategory {
   standalone: true
 })
 export class ProgressComponent implements OnInit {
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly authService = inject(AuthService);
   protected readonly serverHealthService = inject(ServerHealthService);
   protected readonly achievementService = inject(AchievementService);
   protected readonly route = inject(ActivatedRoute);
   protected readonly router = inject(Router);
-  protected readonly location = inject(Location);
 
   // Font Awesome icons
   protected readonly faShare = faShare;
-  protected readonly faArrowLeft = faArrowLeft;
   protected readonly faLock = faLock;
 
   // Signal for user ID being viewed
@@ -272,9 +272,6 @@ export class ProgressComponent implements OnInit {
   /**
    * Go back to previous page
    */
-  protected goBack() {
-    this.location.back();
-  }
 
   /**
    * Get achievements organized by category with unlocked ones first within each category

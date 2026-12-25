@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { Router } from "@angular/router";
+import { provideRouter } from "@angular/router";
 import { of } from "rxjs";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
@@ -8,25 +8,23 @@ import { MatchHistoryPageComponent } from "./match-history-page.component";
 
 describe("MatchHistoryPageComponent", () => {
   let fixture: ComponentFixture<MatchHistoryPageComponent>;
+  const auth = { isAuthenticated: true };
   const matchHistoryService = {
     getMatchHistory: jest.fn().mockReturnValue(of({ matches: [], total: 0 }))
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    auth.isAuthenticated = true;
     await TestBed.configureTestingModule({
       imports: [MatchHistoryPageComponent],
       providers: [
         { provide: MatchHistoryService, useValue: matchHistoryService },
-        { provide: AuthService, useValue: { isAuthenticated: true } },
+        { provide: AuthService, useValue: auth },
         { provide: ServerHealthService, useValue: { serverAvailable: true } },
-        { provide: Router, useValue: { navigate: jest.fn() } }
+        provideRouter([])
       ]
-    })
-      .overrideComponent(MatchHistoryPageComponent, {
-        set: { imports: [], template: "" }
-      })
-      .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(MatchHistoryPageComponent);
   });
@@ -35,5 +33,14 @@ describe("MatchHistoryPageComponent", () => {
     fixture.detectChanges();
 
     expect(matchHistoryService.getMatchHistory).toHaveBeenCalledWith(20, 0);
+  });
+  it("links signed-out users to the sign-in page", () => {
+    auth.isAuthenticated = false;
+    fixture.detectChanges();
+
+    const link = fixture.nativeElement.querySelector('a[href="/login"]');
+    expect(link?.textContent).toContain("Sign In");
+    expect(fixture.nativeElement.querySelector('a[href="/aota"]')?.textContent).toContain("Back");
+    expect(fixture.nativeElement.textContent).not.toContain("Back to Menu");
   });
 });

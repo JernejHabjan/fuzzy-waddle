@@ -74,10 +74,18 @@ export class PlayerAiController {
       (id) => getSceneService(scene, ActorIndexSystem)?.getActorById(id) ?? undefined,
       () => getSceneService(scene, SimulationTickService)?.currentTick ?? Number.NaN);
     this.profile = this.resolveProfile();
-    this.stepInterval =
-      (this.profile?.decisionIntervalTicks ??
-        AI_CONFIG.controllerStepIntervalMs / SimulationTickService.TICK_INTERVAL_MS) *
-      SimulationTickService.TICK_INTERVAL_MS;
+    const intervalTicks =
+      this.profile?.decisionIntervalTicks ??
+      AI_CONFIG.controllerStepIntervalMs / SimulationTickService.TICK_INTERVAL_MS;
+    this.stepInterval = intervalTicks * SimulationTickService.TICK_INTERVAL_MS;
+    // Deterministically stagger multi-AI decision phases by playerNumber so AI controllers do not
+    // execute full observation + planning synchronously on the same simulation tick.
+    const phaseStride = intervalTicks === 10 ? 3 : 7;
+    const initialPhaseTicks =
+      intervalTicks > 1 && player.playerNumber !== undefined
+        ? ((player.playerNumber * phaseStride) % intervalTicks + intervalTicks) % intervalTicks
+        : 0;
+    this.elapsedTime = initialPhaseTicks * SimulationTickService.TICK_INTERVAL_MS;
     this.pureBrain = createAiProductionBrain(
       this.profile,
       () => this.playerAiControllerAgent?.getCommittedCapabilityCatalog()

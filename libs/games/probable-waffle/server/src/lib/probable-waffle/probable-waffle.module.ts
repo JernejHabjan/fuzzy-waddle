@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 import { GameInstanceController } from "./game-instance/game-instance.controller";
+import { LobbyAdmissionController } from "./game-instance/lobby-admission.controller";
+import { LobbyAdmissionService } from "./game-instance/lobby-admission.service";
+import { LobbyReservations } from "./game-instance/lobby-reservations";
 import { GameInstanceService } from "./game-instance/game-instance.service";
 import { GameStateServerService } from "./game-instance/game-state-server.service";
 import { GameCommandValidatorService } from "./game-instance/multiplayer/game-command-validator.service";
@@ -35,6 +38,8 @@ import { MinimapSignalValidatorService } from "./game-instance/multiplayer/minim
     GameInstanceGateway,
     RoomGateway,
     GameInstanceHolderService,
+    LobbyReservations,
+    LobbyAdmissionService,
     GameInstanceService,
     GameStateServerService,
     GameCommandValidatorService,
@@ -55,6 +60,7 @@ import { MinimapSignalValidatorService } from "./game-instance/multiplayer/minim
   exports: [GameInstanceService],
   controllers: [
     GameInstanceController,
+    LobbyAdmissionController,
     RoomController,
     MatchmakingController,
     GameSaveController,

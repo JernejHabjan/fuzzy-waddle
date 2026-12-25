@@ -115,6 +115,20 @@
   }
 }
 
+.activity-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 0.15rem;
+
+  .presence {
+    text-transform: none;
+  }
+}
+
 .friend-actions {
   display: contents;
 
@@ -144,11 +158,13 @@
 .friend-actions-list {
   grid-column: 1 / -1;
   justify-self: end;
+  width: min(10rem, 100%);
   margin-top: 0.4rem;
   padding: 0.2rem;
   background: var(--bs-body-bg);
   border: 1px solid var(--bs-border-color);
   border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 0.75rem $app-shadow-soft;
 
   button {
     display: block;

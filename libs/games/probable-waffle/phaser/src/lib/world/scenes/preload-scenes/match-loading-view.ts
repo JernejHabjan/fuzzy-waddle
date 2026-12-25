@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { FactionType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { getLoadingScreenLayout } from "./loading-screen-layout";
 import { LoadingMapPreview } from "./loading-map-preview";
 import type { LoadingPlayerCard, LoadingScreenModel } from "./loading-screen-model";
 
@@ -135,44 +136,37 @@ export class MatchLoadingView {
     }
     this.backdrop.fillRect(0, 0, width, height);
 
-    const outerMarginX = Math.max(24, Math.min(72, Math.round(width * 0.055)));
-    const contentWidth = Math.min(1180, width - outerMarginX * 2);
-    const startX = Math.round((width - contentWidth) / 2);
-    const headerY = Math.max(22, Math.round(height * 0.05));
+    const header = getLoadingScreenLayout(width, height, 0, 0.45);
+    const headerY = header.compact ? 12 : Math.max(22, Math.round(height * 0.05));
+    this.badgeText.setPosition(header.mapX, headerY);
+    this.titleText.setFontSize(header.compact ? 28 : 38).setPosition(header.mapX, headerY + 18);
+    this.fitSingleLineText(this.titleText, this.model.mapName, header.contentWidth - (header.compact ? 0 : 132));
+    this.dimensionsText.setPosition(header.mapX, this.titleText.y + this.titleText.height + 4);
 
-    this.badgeText.setPosition(startX, headerY);
-    this.titleText.setPosition(startX, headerY + 18);
-    this.dimensionsText.setPosition(startX, headerY + 62);
+    const bodyTop = this.dimensionsText.y + this.dimensionsText.height + (header.compact ? 9 : 18);
+    const layout = getLoadingScreenLayout(width, height, bodyTop, 0.45);
+    const { panelX, panelY, panelWidth, panelHeight } = layout;
+    this.mapPreview.layout(layout.mapX, bodyTop, layout.mapWidth, layout.mapHeight);
 
-    const bodyTop = headerY + 96;
-    const footerReserved = 104;
-    const bodyHeight = Math.max(220, height - bodyTop - footerReserved);
-    const gap = 24;
-    const leftWidth = Math.round(contentWidth * 0.45);
-    const rightWidth = contentWidth - leftWidth - gap;
-    const rightX = startX + leftWidth + gap;
+    this.mapDescText.setVisible(!layout.compact);
+    this.mapDescText.setWordWrapWidth(Math.max(1, layout.mapWidth - 8), true);
+    this.mapDescText.setPosition(layout.mapX + 4, bodyTop + layout.mapHeight + 12);
 
-    const mapPreviewHeight = Math.max(150, Math.min(Math.round(bodyHeight * 0.72), bodyHeight - 64));
-    this.mapPreview.layout(startX, bodyTop, leftWidth, mapPreviewHeight);
+    const rosterPad = layout.compact ? 8 : 16;
+    const rosterHeaderHeight = layout.compact ? 19 : 24;
+    this.playersHeaderText.setPosition(panelX + rosterPad, panelY + rosterPad);
 
-    this.mapDescText.setWordWrapWidth(leftWidth - 8, true);
-    this.mapDescText.setPosition(startX + 4, bodyTop + mapPreviewHeight + 12);
-
-    const rosterPad = 16;
-    const rosterHeaderHeight = 24;
-    this.playersHeaderText.setPosition(rightX + rosterPad, bodyTop + rosterPad);
-
-    const listTop = bodyTop + rosterPad + rosterHeaderHeight;
-    const availableListHeight = Math.max(40, bodyHeight - rosterPad * 2 - rosterHeaderHeight);
+    const listTop = panelY + rosterPad + rosterHeaderHeight;
+    const availableListHeight = Math.max(0, panelHeight - rosterPad * 2 - rosterHeaderHeight);
     const rowCount = this.playerRows.length;
-    const rowGap = rowCount > 6 ? 4 : 8;
+    const rowGap = layout.compact || rowCount > 6 ? 4 : 8;
     const fittedHeight = rowCount > 0 ? Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount) : 48;
     const rowHeight = Math.max(32, Math.min(64, fittedHeight));
-    const rowWidth = rightWidth - rosterPad * 2;
+    const rowWidth = Math.max(1, panelWidth - rosterPad * 2);
     const naturalRowsHeight = rowCount > 0 ? rowCount * rowHeight + (rowCount - 1) * rowGap : 48;
     const hasOverflow = naturalRowsHeight > availableListHeight;
     const overflowFooterHeight = hasOverflow ? 22 : 0;
-    const maxListBottom = bodyTop + bodyHeight - rosterPad - overflowFooterHeight;
+    const maxListBottom = panelY + panelHeight - rosterPad - overflowFooterHeight;
 
     let visibleCount = 0;
     let lastVisibleBottom = listTop;
@@ -180,7 +174,7 @@ export class MatchLoadingView {
       const rowY = listTop + index * (rowHeight + rowGap);
       if (rowY + rowHeight <= maxListBottom) {
         row.container.setVisible(true);
-        this.layoutPlayerRow(row, rightX + rosterPad, rowY, rowWidth, rowHeight);
+        this.layoutPlayerRow(row, panelX + rosterPad, rowY, rowWidth, rowHeight);
         visibleCount++;
         lastVisibleBottom = rowY + rowHeight;
       } else {
@@ -189,28 +183,28 @@ export class MatchLoadingView {
     });
 
     const hiddenCount = rowCount - visibleCount;
-    if (hiddenCount > 0) {
+    if (hiddenCount > 0 && availableListHeight >= overflowFooterHeight) {
       this.overflowText
         .setText(`+${hiddenCount} more player${hiddenCount === 1 ? "" : "s"}`)
-        .setPosition(rightX + rosterPad, lastVisibleBottom + 6)
+        .setPosition(panelX + rosterPad, lastVisibleBottom + 6)
         .setVisible(true);
     } else {
       this.overflowText.setVisible(false);
     }
 
     const rosterPanelHeight = Math.min(
-      bodyHeight,
+      panelHeight,
       Math.max(
         rosterPad * 2 + rosterHeaderHeight + 48,
-        (hiddenCount > 0 ? lastVisibleBottom + overflowFooterHeight : lastVisibleBottom) - bodyTop + rosterPad
+        (hiddenCount > 0 ? lastVisibleBottom + overflowFooterHeight : lastVisibleBottom) - panelY + rosterPad
       )
     );
 
     this.panelGraphics.clear();
     this.panelGraphics.fillStyle(0x111827, 0.86);
-    this.panelGraphics.fillRoundedRect(rightX, bodyTop, rightWidth, rosterPanelHeight, 10);
+    this.panelGraphics.fillRoundedRect(panelX, panelY, panelWidth, rosterPanelHeight, 10);
     this.panelGraphics.lineStyle(1.5, 0x334155, 0.9);
-    this.panelGraphics.strokeRoundedRect(rightX, bodyTop, rightWidth, rosterPanelHeight, 10);
+    this.panelGraphics.strokeRoundedRect(panelX, panelY, panelWidth, rosterPanelHeight, 10);
   }
 
   private createPlayerRow(card: LoadingPlayerCard): PlayerRowRenderNodes {
@@ -332,8 +326,10 @@ export class MatchLoadingView {
     const compact = height < 44;
     const textX = 14 + avatarSize + 12;
     const rightEdge = width - 14;
-    const rightColumnWidth = Math.max(row.factionText.width, row.statusText?.width ?? 0);
-    const maxTextWidth = Math.max(60, rightEdge - rightColumnWidth - 16 - textX);
+    const showFaction = width >= 225;
+    row.factionText.setVisible(showFaction);
+    const rightColumnWidth = Math.max(showFaction ? row.factionText.width : 0, row.statusText?.width ?? 0);
+    const maxTextWidth = Math.max(1, rightEdge - rightColumnWidth - 8 - textX);
 
     row.nameText.setFontSize(compact ? 13 : 16);
     this.fitSingleLineText(row.nameText, row.card.displayName, maxTextWidth);
@@ -345,7 +341,7 @@ export class MatchLoadingView {
 
     if (row.statusText) {
       row.factionText.setPosition(rightEdge, Math.round(height * 0.34));
-      row.statusText.setPosition(rightEdge, Math.round(height * 0.7));
+      row.statusText.setPosition(rightEdge, Math.round(height * (showFaction ? 0.7 : 0.5)));
     } else {
       row.factionText.setPosition(rightEdge, Math.round(height * 0.5));
     }
@@ -353,13 +349,13 @@ export class MatchLoadingView {
 
   private fitSingleLineText(textObj: Phaser.GameObjects.Text, fullText: string, maxWidth: number): void {
     textObj.setText(fullText);
-    if (textObj.width <= maxWidth || fullText.length <= 3) {
+    if (textObj.width <= maxWidth) {
       return;
     }
     let truncated = fullText;
-    while (truncated.length > 3 && textObj.width > maxWidth) {
+    while (truncated.length > 0 && textObj.width > maxWidth) {
       truncated = truncated.slice(0, -1);
-      textObj.setText(`${truncated}…`);
+      textObj.setText(truncated ? `${truncated}…` : "");
     }
   }
 

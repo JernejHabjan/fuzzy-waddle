@@ -284,4 +284,30 @@ describe("AiCommandReconciliation", () => {
     expect(reconciliation.getState().pendingCommandIds).toHaveLength(129);
     expect(reconciliation.getState().pendingCommands).toHaveLength(129);
   });
+
+  it("uses lightweight getAuthorityEpoch on routine ticks without cloning full authority state", () => {
+    const outcomes = new Subject<GameCommandOutcome>();
+    const getAuthorityState = jest.fn(() => ({
+      schemaVersion: 1 as const,
+      authorityEpoch: 0,
+      nextSequenceByPlayer: {},
+      processedCommandIds: [],
+      outcomes: []
+    }));
+    const getAuthorityEpoch = jest.fn(() => 0);
+    const bus = {
+      commandOutcome$: outcomes.asObservable(),
+      getAuthorityState,
+      getAuthorityEpoch,
+      reportPersistedOutcome: (entry: GameCommandOutcome) => outcomes.next(entry)
+    } as unknown as CommandBusService;
+
+    const reconciliation = new AiCommandReconciliation(2, bus, 20);
+    for (let tick = 1; tick <= 60; tick += 1) {
+      reconciliation.observeTick(tick);
+    }
+
+    expect(getAuthorityEpoch).toHaveBeenCalled();
+    expect(getAuthorityState).not.toHaveBeenCalled();
+  });
 });

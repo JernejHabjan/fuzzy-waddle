@@ -1,3 +1,5 @@
+import { PartyClientService } from "../../../social/party-client.service";
+import { partyClientServiceStub } from "../../../social/party-client.service.stub";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { MatchmakingComponent } from "./matchmaking.component";
@@ -23,6 +25,7 @@ describe("MatchmakingComponent", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [
+        { provide: PartyClientService, useValue: partyClientServiceStub },
         provideZonelessChangeDetection(),
         provideHttpClient(),
         { provide: AuthenticatedSocketService, useValue: createAuthenticatedSocketServiceStub },

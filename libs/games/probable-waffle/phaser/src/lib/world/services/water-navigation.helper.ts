@@ -4,6 +4,7 @@ import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { NavigationProvenance } from "./navigation-provenance";
 import type { NavigationNativeQuery } from "./navigation-native-query";
 import { TerrainGridBuilder } from "./terrain-grid-builder";
+import { NavigationConnectedComponents } from "./navigation-connected-components";
 
 /**
  * Handles pathfinding and tile queries exclusively for water-terrain units.
@@ -12,6 +13,7 @@ import { TerrainGridBuilder } from "./terrain-grid-builder";
 export class WaterNavigationHelper {
   private readonly easyStar: EasyStar;
   private waterGrid: number[][] = [];
+  private readonly connectedComponents = new NavigationConnectedComponents();
   private pathCache = new Map<
     string,
     {
@@ -32,6 +34,7 @@ export class WaterNavigationHelper {
 
   setup(tileData: Phaser.Tilemaps.Tile[][]): void {
     this.waterGrid = TerrainGridBuilder.buildWaterGrid(tileData);
+    this.connectedComponents.rebuild(this.waterGrid, (val) => val === 0 || val === TerrainGridBuilder.SHORE_TILE);
     this.easyStar.setGrid(this.waterGrid);
     // Accept both deep water (0) and shore tiles (2); shore is costly to discourage coast-hugging
     this.easyStar.setAcceptableTiles([0, TerrainGridBuilder.SHORE_TILE]);
@@ -58,6 +61,13 @@ export class WaterNavigationHelper {
     if (hit && cached) {
       this.provenance.completed(query);
       return Promise.resolve(this.copyPath(cached.path));
+    }
+
+    if (!this.connectedComponents.canPotentiallyReach(from, to)) {
+      this.pathCache.set(key, { path: null, timestamp: now, query });
+      this.provenance.completed(query);
+      if (this.pathCache.size > 500) this.cleanCache(now);
+      return Promise.resolve(null);
     }
 
     return new Promise((resolve) => {

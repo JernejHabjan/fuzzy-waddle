@@ -141,6 +141,13 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 
 **Replacement notes:** Repack `factions.tps` and `effects.tps` via TexturePacker, rebuild `probableWaffleSharedActorActions` via `node ./apps/portal/src/metadata/sfx/generate-audio-sprites.js probableWaffleSharedActorActions`, and remove `TODO(#951)` comments in `effects.ts`, `spell-definitions.ts`, `research-definitions.ts`, and `shared-actor-actions-sfx.ts`.
 
+### Healing Totem Pulsating World Sprite (introduced in #1041)
+
+- **Pulsating Healing Totem frames (`64x128`, 16 colors, packed in `factions` atlas — `HealingTotem.ts` / `HealingTotem.scene` / `assets/probable-waffle/animations/skaduwee/buildings.json`):**
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/buildings/skaduwee/healing_totem/healing_totem{1,2,3,4}.png`
+
+**Replacement:** replace all four `64x128` transparent pixel-art frames (≤ 20 colors, `#0044dd` team-colorable sash), run `pnpm assets:generate`, and remove the `TODO(#951)` comment in `HealingTotem.ts`.
+
 ## Fly Squasher
 
 ### Pop-Up Spike Sprites (introduced in #385)

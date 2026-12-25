@@ -1,3 +1,6 @@
+@if (matchmakingService.searchError(); as error) {
+  <p class="text-warning" role="status">{{ error }}</p>
+}
 <div class="matchmaking">
   @let counts = activity();
   @let preferencesLocked = matchmakingService.searching || matchmakingService.gameFound;
@@ -18,106 +21,199 @@
   @if (counts === null) {
     <p class="activity-unavailable">Player activity is temporarily unavailable.</p>
   }
-  <div class="general-title">Number of players</div>
-  <div class="text-center">
-    @for (nr of matchmakingService.nrOfPlayersOptions; track nr) {
-      <label class="me-2">
-        <input
-          (change)="matchmakingService.nrOfPlayersChanged(nr)"
-          [disabled]="preferencesLocked"
-          [checked]="nr === matchmakingService.matchmakingOptions.nrOfPlayers"
-          name="nrOfPlayers"
-          type="radio"
-          [value]="nr"
-        />
-        {{ nr }}
-      </label>
-    }
-  </div>
-  <div>
-    <div class="general-title">Team Configuration</div>
-    <div class="text-center">
-      @for (teamConfig of matchmakingService.availableTeamConfigurations; track teamConfig) {
-        <input
-          (change)="matchmakingService.teamConfigurationChanged(teamConfig)"
-          [disabled]="preferencesLocked"
-          [checked]="teamConfig === matchmakingService.matchmakingOptions.teamConfiguration"
-          name="teamConfiguration"
-          type="radio"
-          [value]="teamConfig"
-        />&nbsp;{{ matchmakingService.getTeamConfigurationName(teamConfig) }}&nbsp;&nbsp;
-      }
-    </div>
-  </div>
-  <div>
-    <div class="general-title">Faction</div>
-    <div class="text-center">
-      <select
-        [(ngModel)]="matchmakingService.matchmakingOptions.factionType"
-        class="form-select"
-        [disabled]="preferencesLocked"
-        (change)="matchmakingService.factionChanged()"
-      >
-        <option [ngValue]="null">Random</option>
-        @for (factionType of FactionDefinitions.factions; track factionType) {
-          <option [ngValue]="factionType.value.factionType">
-            {{ factionType.value.name }}
-          </option>
-        }
-      </select>
-    </div>
-  </div>
-  <div>
-    <div class="general-title" id="matchmaking-map-pool">Map Pool</div>
-    <div class="map-grid" role="group" aria-labelledby="matchmaking-map-pool">
-      @for (level of matchmakingService.availableLevels; track level.id) {
-        <button
-          type="button"
-          class="map-card"
-          [attr.aria-label]="level.name"
-          [attr.aria-pressed]="level.checked"
-          [disabled]="preferencesLocked"
-          (click)="matchmakingService.toggleMap(level)"
-        >
-          <img [src]="level.imagePath" alt="" />
-          <span>{{ level.name }}</span>
-          @if (level.checked) {
-            <span class="map-card-status" aria-hidden="true">✓ Selected</span>
-          }
-        </button>
-      }
-    </div>
-  </div>
-
-  <div class="w-100 mt-4" style="text-align: right">
-    @if (matchmakingService.gameFound) {
-      <div class="navigating-text">
-        {{ matchmakingService.navigatingText }}
+  @if (currentParty(); as party) {
+    <div class="party-strip" role="region" aria-label="Active party">
+      <div class="party-strip-header">
+        <strong>Party</strong>
+        <span class="badge rounded-pill text-bg-secondary text-white">{{ party.members.length }} / 8</span>
       </div>
-    } @else {
-      @if (matchmakingService.searching) {
+      <div class="party-member-chips">
+        @for (member of party.members; track member.id) {
+          <span class="party-chip" [class.party-chip--leader]="member.id === party.leaderId">
+            {{ member.displayName }}
+            @if (member.id === party.leaderId) {
+              <span class="party-chip-tag">Leader</span>
+            }
+          </span>
+        }
+      </div>
+      @if (isPartyLeader() && party.members.length > 1 && !soloMode()) {
+        <div class="party-solo-option">
+          <span class="party-strip-hint">Requires {{ party.members.length }}+ player slots for your party.</span>
+          @if (!matchmakingService.searching && partyClient.queue().state === "idle") {
+            <button class="btn btn-outline-light btn-sm" type="button" (click)="setSoloMode(true)">
+              Queue solo instead
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!showMatchmakingForm()) {
+    <div class="party-waiting-card" role="status">
+      @if (partyClient.queue(); as queue) {
+        @if (queue.state === "confirming") {
+          <p class="party-waiting-title">
+            {{ queue.leaderName }} wants to queue for {{ matchmakingService.getTeamConfigurationName(queue.mode) }} ({{
+              queue.playerCount
+            }}
+            players)
+          </p>
+          <p class="party-strip-hint">{{ queue.approvedCount }} / {{ queue.totalCount }} party members ready.</p>
+          @if (!queue.viewerApproved) {
+            <div class="party-waiting-actions">
+              <button
+                class="btn btn-primary btn-sm"
+                type="button"
+                [disabled]="actionBusy()"
+                (click)="confirmReadyCheck()"
+              >
+                Accept
+              </button>
+              <button
+                class="btn btn-outline-light btn-sm"
+                type="button"
+                [disabled]="actionBusy()"
+                (click)="declineReadyCheck()"
+              >
+                Decline
+              </button>
+            </div>
+          }
+        } @else if (queue.state === "queued") {
+          <p class="party-waiting-title">Searching for a match with your party…</p>
+          <p class="party-strip-hint">You will automatically join once a match is found.</p>
+        } @else {
+          <p class="party-waiting-title">Waiting for {{ leaderName() }} to start matchmaking</p>
+          <p class="party-strip-hint">Only the party leader configures and starts party matchmaking.</p>
+        }
+      }
+
+      @if (partyClient.queue().state === "idle") {
+        <div class="party-solo-option">
+          <button class="btn btn-outline-light btn-sm" type="button" (click)="setSoloMode(true)">
+            Queue solo instead
+          </button>
+          <span class="party-strip-hint">Stay in your party, but search for a solo match.</span>
+        </div>
+      }
+    </div>
+  } @else {
+    @if (soloMode()) {
+      <div class="solo-mode-banner">
+        <span>Solo queue — you stay in your party, searching alone.</span>
         <button
-          (click)="matchmakingService.cancelSearching()"
-          class="btn btn-danger me-2"
+          class="btn btn-outline-light btn-sm"
           type="button"
-          style="min-width: 100px"
+          [disabled]="matchmakingService.searching"
+          (click)="setSoloMode(false)"
         >
-          Cancel
+          Back to party view
+        </button>
+      </div>
+    }
+
+    <div class="matchmaking-tooltip">Please select your preferences then press the Search button to find a Match</div>
+    <div class="general-title">Number of players</div>
+    <div class="text-center">
+      @for (nr of matchmakingService.nrOfPlayersOptions; track nr) {
+        <label class="me-2">
+          <input
+            (change)="matchmakingService.nrOfPlayersChanged(nr)"
+            [disabled]="preferencesLocked || (effectivePartySize() > 1 && nr < effectivePartySize())"
+            [checked]="nr === matchmakingService.matchmakingOptions.nrOfPlayers"
+            name="nrOfPlayers"
+            type="radio"
+            [value]="nr"
+          />
+          {{ nr }}
+        </label>
+      }
+    </div>
+    <div>
+      <div class="general-title">Team Configuration</div>
+      <div class="text-center">
+        @for (teamConfig of matchmakingService.availableTeamConfigurations; track teamConfig) {
+          <label class="me-2">
+            <input
+              (change)="matchmakingService.teamConfigurationChanged(teamConfig)"
+              [disabled]="preferencesLocked || !canUseTeamConfiguration(teamConfig)"
+              [checked]="teamConfig === matchmakingService.matchmakingOptions.teamConfiguration"
+              name="teamConfiguration"
+              type="radio"
+              [value]="teamConfig"
+            />&nbsp;{{ matchmakingService.getTeamConfigurationName(teamConfig) }}
+          </label>
+        }
+      </div>
+    </div>
+    <div>
+      <div class="general-title">Faction</div>
+      <div class="text-center">
+        <select
+          [(ngModel)]="matchmakingService.matchmakingOptions.factionType"
+          class="form-select"
+          [disabled]="preferencesLocked"
+          (change)="matchmakingService.factionChanged()"
+        >
+          <option [ngValue]="null">Random</option>
+          @for (factionType of FactionDefinitions.factions; track factionType) {
+            <option [ngValue]="factionType.value.factionType">
+              {{ factionType.value.name }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="general-title" id="matchmaking-map-pool">Map Pool</div>
+      <div class="map-grid" role="group" aria-labelledby="matchmaking-map-pool">
+        @for (level of matchmakingService.availableLevels; track level.id) {
+          <button
+            type="button"
+            class="map-card"
+            [attr.aria-label]="level.name"
+            [attr.aria-pressed]="level.checked"
+            [disabled]="preferencesLocked"
+            (click)="matchmakingService.toggleMap(level)"
+          >
+            <img [src]="level.imagePath" alt="" />
+            <span>{{ level.name }}</span>
+            @if (level.checked) {
+              <span class="map-card-status" aria-hidden="true">✓ Selected</span>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="w-100 mt-4" style="text-align: right">
+      @if (matchmakingService.gameFound) {
+        <div class="navigating-text">
+          {{ matchmakingService.navigatingText }}
+        </div>
+      } @else {
+        @if (matchmakingService.searching || partyClient.queue().state === "confirming") {
+          <button
+            (click)="matchmakingService.cancelSearching()"
+            class="btn btn-danger me-2"
+            type="button"
+            style="min-width: 100px"
+          >
+            Cancel
+          </button>
+        }
+        <button
+          (click)="matchmakingService.startSearching()"
+          [disabled]="!canStartSearch"
+          class="btn btn-primary"
+          type="button"
+          style="min-width: 170px"
+        >
+          {{ searchButtonLabel }}
         </button>
       }
-      <button
-        (click)="matchmakingService.startSearching()"
-        [disabled]="matchmakingService.searching || !matchmakingService.selectedLevels.length"
-        class="btn btn-primary"
-        type="button"
-        style="min-width: 150px"
-      >
-        @if (matchmakingService.searching) {
-          Searching...
-        } @else {
-          Search
-        }
-      </button>
-    }
-  </div>
+    </div>
+  }
 </div>

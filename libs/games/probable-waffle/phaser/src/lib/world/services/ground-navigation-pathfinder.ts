@@ -3,11 +3,13 @@ import { js as EasyStar } from "easystarjs";
 import { NavigationProvenance } from "./navigation-provenance";
 import type { NavigationNativeQuery } from "./navigation-native-query";
 import type { NavigationHeightGraph } from "./navigation-height-graph";
+import { NavigationConnectedComponents } from "./navigation-connected-components";
 
 /** Owns native ground EasyStar queries and a one-second cache whose routes are isolated from movement consumers. */
 export class GroundNavigationPathfinder {
   private readonly easyStar = new EasyStar();
   private grid: number[][] = [];
+  private readonly connectedComponents = new NavigationConnectedComponents();
   private blockerEngine?: EasyStar;
   // Movement consumes paths with shift(); cached routes must retain their original tiles for later range probes.
   private readonly pathCache = new Map<
@@ -55,6 +57,15 @@ export class GroundNavigationPathfinder {
     if (hit && cached) {
       this.provenance.completed(query);
       return this.copyPath(cached.path);
+    }
+
+    if (!this.connectedComponents.canPotentiallyReach(fromTileXY, toTileXY)) {
+      this.pathCache.set(cacheKey, { path: null, timestamp: now, query });
+      this.provenance.completed(query);
+      if (this.pathCache.size > 1000) {
+        this.cleanPathCache(now);
+      }
+      return null;
     }
 
     return new Promise((resolve) => {
@@ -116,6 +127,11 @@ export class GroundNavigationPathfinder {
     to: Vector2Simple,
     blockedKeys: ReadonlySet<string>
   ): Promise<Vector2Simple[] | null> {
+    if (!this.connectedComponents.canPotentiallyReach(from, to)) {
+      const query = this.provenance.query("ground_overlay", from, to, "bypass", null);
+      this.provenance.completed(query);
+      return Promise.resolve(null);
+    }
     if (this.grid[from.y]?.[from.x] !== 0 || blockedKeys.has(`${from.x},${from.y}`)) {
       // EasyStar can start on a blocked tile. Keep the original direction filtering for that edge case.
       const overlay = this.grid.map((row, y) => row.map((tile, x) => (blockedKeys.has(`${x},${y}`) ? 1 : tile)));
@@ -180,6 +196,7 @@ export class GroundNavigationPathfinder {
   /** Configures the already-built grid and graph; the scene owner clears caches after the complete setup. */
   setup(grid: number[][]) {
     this.grid = grid;
+    this.connectedComponents.rebuild(grid, (val) => val === 0);
     this.blockerEngine = undefined;
     this.easyStar.setGrid(grid);
     this.easyStar.setAcceptableTiles([0]);

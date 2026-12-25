@@ -9,6 +9,8 @@ import { GameSaveService } from "../../../services/game-save/game-save.service";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import {
   CampaignFaction,
@@ -29,10 +31,11 @@ import {
   selector: "fuzzy-waddle-campaign-mission-screen",
   templateUrl: "./mission-screen.component.html",
   styleUrls: ["./mission-screen.component.scss"],
-  imports: [RouterLink],
+  imports: [RouterLink, HomeNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MissionScreenComponent implements OnInit {
+  protected readonly loginUrl = LOGIN_URL;
   protected readonly campaignFaction = CampaignFaction;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -90,12 +93,11 @@ export class MissionScreenComponent implements OnInit {
     return mission ? Boolean(AOTA_CAMPAIGN_CONTENT_REGISTRY.getMission(mission.id).coop) : false;
   });
   protected get coopOnlineAvailable(): boolean {
-    return Boolean(this.authService?.isAuthenticated && this.serverHealthService?.serverAvailable);
+    return this.isAuthenticated && Boolean(this.serverHealthService?.serverAvailable);
   }
-  protected get coopUnavailableReason(): string {
-    if (!this.authService?.isAuthenticated) return "Sign in to host a co-op campaign lobby.";
-    if (!this.serverHealthService?.serverAvailable) return "Online multiplayer server is currently unavailable.";
-    return "";
+
+  protected get isAuthenticated(): boolean {
+    return this.authService?.isAuthenticated ?? false;
   }
   protected readonly developerOverride = computed(() => {
     const mission = this.selectedMission();

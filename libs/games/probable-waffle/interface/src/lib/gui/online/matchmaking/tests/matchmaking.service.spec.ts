@@ -9,6 +9,8 @@ import { GameInstanceClientService } from "../../../../communicators/game-instan
 import { gameInstanceClientServiceStub } from "../../../../communicators/game-instance-client.service.stub";
 import { ProbableWaffleMapEnum } from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
+import { PartyClientService } from "../../../../social/party-client.service";
+import { partyClientServiceStub } from "../../../../social/party-client.service.stub";
 
 describe("MatchmakingService", () => {
   let service: MatchmakingService;
@@ -19,6 +21,7 @@ describe("MatchmakingService", () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AuthenticatedSocketService, useValue: createAuthenticatedSocketServiceStub },
+        { provide: PartyClientService, useValue: partyClientServiceStub },
         {
           provide: GameInstanceClientService,
           useValue: gameInstanceClientServiceStub
@@ -60,6 +63,31 @@ describe("MatchmakingService", () => {
     } finally {
       subscription.unsubscribe();
       jest.useRealTimers();
+    }
+  });
+
+  it("cancels the server ticket after an in-flight start completes", async () => {
+    let finishStart: () => void = () => undefined;
+    let markStart: () => void = () => undefined;
+    const started = new Promise<void>((resolve) => (markStart = resolve));
+    const client = TestBed.inject(GameInstanceClientService);
+    const start = jest.spyOn(client, "requestGameSearchForMatchmaking").mockImplementationOnce(() => {
+      markStart();
+      return new Promise<void>((resolve) => (finishStart = resolve));
+    });
+    const cancel = jest.spyOn(client, "stopRequestGameSearchForMatchmaking");
+    try {
+      const request = service.startSearching();
+      await started;
+      const cancellation = service.cancelSearching();
+      expect(cancel).not.toHaveBeenCalled();
+      finishStart();
+      await Promise.all([request, cancellation]);
+      expect(cancel).toHaveBeenCalledTimes(1);
+      expect(service.searching).toBe(false);
+    } finally {
+      start.mockRestore();
+      cancel.mockRestore();
     }
   });
 });

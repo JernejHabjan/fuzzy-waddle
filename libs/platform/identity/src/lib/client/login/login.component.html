@@ -1,0 +1,18 @@
+<fuzzy-waddle-home-nav [showBack]="true" />
+<main class="container flex-grow-1 d-grid align-content-center py-4">
+  <section class="app-surface-panel-soft p-4 mx-auto text-center" aria-labelledby="sign-in-title">
+    <h1 id="sign-in-title" class="h2 mb-3">Sign In</h1>
+    @if (auth.isAuthenticated) {
+      <p>You’re signed in.</p>
+      <a routerLink="/" class="btn btn-primary">Continue</a>
+    } @else if (auth.isDesktopSignInPending()) {
+      <p role="status">Finish signing in in your browser.</p>
+      <button type="button" class="btn btn-outline-primary" (click)="auth.cancelSignIn()">Cancel Sign In</button>
+    } @else {
+      <button type="button" class="btn btn-primary" [disabled]="!!auth.processing" (click)="auth.signInWithGoogle()">
+        <fa-icon [icon]="faGoogle" />
+        Sign In with Google
+      </button>
+    }
+  </section>
+</main>

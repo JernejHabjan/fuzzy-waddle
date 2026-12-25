@@ -1,5 +1,8 @@
 import { TestBed, type ComponentFixture } from "@angular/core/testing";
-import { Location } from "@angular/common";
+import { AppBackService } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
+import { appBackServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service.stub";
+import { GameExitConfirmationService } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service";
+import { gameExitConfirmationStub } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service.stub";
 import type { LevelDefinition } from "@fuzzy-waddle/trump-defense-gameplay";
 import level1 from "../assets/trump-defense/levels/level-1.json";
 import { loadLevel } from "./asset-paths";
@@ -58,7 +61,10 @@ describe("TrumpDefenseComponent mobile support", () => {
     jest.mocked(loadLevel).mockResolvedValue(level1 as unknown as LevelDefinition);
     await TestBed.configureTestingModule({
       imports: [TrumpDefenseComponent],
-      providers: [{ provide: Location, useValue: { back: jest.fn() } }]
+      providers: [
+        { provide: AppBackService, useValue: appBackServiceStub },
+        { provide: GameExitConfirmationService, useValue: gameExitConfirmationStub }
+      ]
     }).compileComponents();
     fixture = TestBed.createComponent(TrumpDefenseComponent);
     fixture.detectChanges();

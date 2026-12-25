@@ -1,3 +1,4 @@
 export const GameInstanceGatewayStub = {
-  emitGameFound: () => {}
+  emitGameFound: () => {},
+  emitMatchmakingStatusChanged: () => {}
 };
