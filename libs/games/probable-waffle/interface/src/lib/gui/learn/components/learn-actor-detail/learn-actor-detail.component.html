@@ -395,14 +395,19 @@
           <div class="sub-card">
             <div class="sub-card-head">
               @if (upgrade.icon; as icon) {
-                <fuzzy-waddle-atlas-sprite
-                  [atlasKey]="icon.atlasKey"
-                  [spriteName]="icon.frame"
-                  [width]="36"
-                  [height]="36"
-                  [preserveAspect]="true"
-                  [fallbackLabel]="upgrade.name"
-                />
+                <span class="upgrade-icon-wrap">
+                  <fuzzy-waddle-atlas-sprite
+                    [atlasKey]="icon.atlasKey"
+                    [spriteName]="icon.frame"
+                    [width]="36"
+                    [height]="36"
+                    [preserveAspect]="true"
+                    [fallbackLabel]="upgrade.name"
+                  />
+                  @if (upgrade.kind === "unit-upgrade") {
+                    <span class="upgrade-arrow-badge" aria-hidden="true">↑</span>
+                  }
+                </span>
               }
               <div class="sub-card-title-wrap">
                 <div class="sub-card-title-row">
@@ -486,14 +491,19 @@
           <div class="sub-card">
             <div class="sub-card-head">
               @if (upgrade.icon; as icon) {
-                <fuzzy-waddle-atlas-sprite
-                  [atlasKey]="icon.atlasKey"
-                  [spriteName]="icon.frame"
-                  [width]="34"
-                  [height]="34"
-                  [preserveAspect]="true"
-                  [fallbackLabel]="upgrade.name"
-                />
+                <span class="upgrade-icon-wrap">
+                  <fuzzy-waddle-atlas-sprite
+                    [atlasKey]="icon.atlasKey"
+                    [spriteName]="icon.frame"
+                    [width]="34"
+                    [height]="34"
+                    [preserveAspect]="true"
+                    [fallbackLabel]="upgrade.name"
+                  />
+                  @if (upgrade.kind === "unit-upgrade") {
+                    <span class="upgrade-arrow-badge" aria-hidden="true">↑</span>
+                  }
+                </span>
               }
               <div class="sub-card-title-wrap">
                 <div class="sub-card-title-row">

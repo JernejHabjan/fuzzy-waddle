@@ -79,6 +79,8 @@ describe("LearnActorDetailComponent", () => {
     fixture.detectChanges();
     expect(portrait().atlasKey()).toBe("factions");
     expect(portrait().spriteName()).toBe("character_icons/tivara/slingshot_female_lvl3.png");
+    expect(host.querySelector(".detail-portrait .upgrade-arrow-badge")).toBeNull();
+    expect(host.querySelectorAll(".sub-card .upgrade-arrow-badge").length).toBeGreaterThanOrEqual(2);
 
     fixture.componentRef.setInput("actor", catalog.actorsById[ObjectNames.CommonBoat]);
     fixture.detectChanges();

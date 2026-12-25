@@ -786,14 +786,19 @@
                             <article class="codex-card">
                               <div class="codex-card-head">
                                 @if (upgrade.icon; as icon) {
-                                  <fuzzy-waddle-atlas-sprite
-                                    [atlasKey]="icon.atlasKey"
-                                    [spriteName]="icon.frame"
-                                    [width]="44"
-                                    [height]="44"
-                                    [preserveAspect]="true"
-                                    [fallbackLabel]="upgrade.name"
-                                  />
+                                  <span class="upgrade-icon-wrap">
+                                    <fuzzy-waddle-atlas-sprite
+                                      [atlasKey]="icon.atlasKey"
+                                      [spriteName]="icon.frame"
+                                      [width]="44"
+                                      [height]="44"
+                                      [preserveAspect]="true"
+                                      [fallbackLabel]="upgrade.name"
+                                    />
+                                    @if (upgrade.kind === "unit-upgrade") {
+                                      <span class="upgrade-arrow-badge" aria-hidden="true">↑</span>
+                                    }
+                                  </span>
                                 }
                                 <div class="codex-card-title-group">
                                   <span class="codex-type-tag">
