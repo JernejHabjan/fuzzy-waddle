@@ -1684,6 +1684,13 @@
         "key": "outside"
       },
       {
+        "url": [
+          "assets/probable-waffle/ost/skaduwee/peaceful-spirit.mp3"
+        ],
+        "type": "audio",
+        "key": "peaceful-spirit"
+      },
+      {
         "url": "assets/probable-waffle/spritesheets/characters/skaduwee/worker_female/pickaxe_ore_walk.png",
         "frameConfig": {
           "frameWidth": 64,
