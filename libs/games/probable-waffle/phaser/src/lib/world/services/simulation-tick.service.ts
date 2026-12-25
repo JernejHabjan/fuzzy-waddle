@@ -29,6 +29,8 @@ export class SimulationTickService {
   private static readonly HIGH_SPEED_FRAME_BUDGET_MS = 35;
   private static readonly HIGH_SPEED_THRESHOLD = 10;
   private static readonly MAX_SETTLED_BATCH_TICKS = 8;
+  private static readonly MAX_SEEK_BATCH_TICKS = 64;
+  private static readonly SEEK_FRAME_BUDGET_MS = 8;
 
   /** Documents the following declaration and its compatibility contract. */
   currentTick = 0;
@@ -48,14 +50,18 @@ export class SimulationTickService {
   private readonly pauseReasons = new Set<SimulationPauseReason>();
   private simulationTimeScale = 1;
   private replaySeekTarget?: number;
-  private scheduledTick?: ReturnType<typeof setTimeout>;
+  private cancelScheduledTick?: () => void;
+  private seekChannel?: MessageChannel;
 
   /** Processes a bounded batch of ordinary simulation ticks per rendered frame until the target is reached. */
   seekReplayTo(tick: number | undefined): void {
-    this.cancelScheduledTick();
+    this.cancelScheduledTick?.();
+    this.cancelScheduledTick = undefined;
+    this.closeSeekChannel();
     this.replaySeekTarget = tick !== undefined && tick > this.currentTick ? tick : undefined;
     this.accumulated = 0;
   }
+
   private frontierObserver?: { close: (capturedAtTick: number) => void; lost: (reason: string) => void };
 
   /** Test-owned observer runs after increment, before next-tick subscribers. Failure detaches without stopping gameplay. */
@@ -168,7 +174,17 @@ export class SimulationTickService {
         seekTarget === undefined
           ? Math.floor(this.accumulated / SimulationTickService.TICK_INTERVAL_MS)
           : seekTarget - this.currentTick;
-      if (this.scheduledTick === undefined && remainingTicks > 0) {
+      if (!this.cancelScheduledTick && remainingTicks > 0) {
+        if (seekTarget !== undefined && typeof MessageChannel !== "undefined") {
+          this.seekChannel ??= new MessageChannel();
+          // Yield a full task between ticks without the minimum delay on nested timers.
+          this.stepSettledBatch(
+            seekTarget,
+            this.currentTick + Math.min(SimulationTickService.MAX_SEEK_BATCH_TICKS, remainingTicks),
+            this.nowMs() + SimulationTickService.SEEK_FRAME_BUDGET_MS
+          );
+          return;
+        }
         this.stepSettledBatch(
           seekTarget,
           this.currentTick + Math.min(SimulationTickService.MAX_SETTLED_BATCH_TICKS, remainingTicks)
@@ -198,21 +214,40 @@ export class SimulationTickService {
     return typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
   }
 
-  private cancelScheduledTick(): void {
-    clearTimeout(this.scheduledTick);
-    this.scheduledTick = undefined;
+  private closeSeekChannel(): void {
+    this.seekChannel?.port1.close();
+    this.seekChannel?.port2.close();
+    this.seekChannel = undefined;
   }
 
   /** Skirmish orders can finish in Promise continuations. Live play, replay and seeks all let them settle at their original tick. */
-  private stepSettledBatch(target: number | undefined, lastTick: number): void {
-    this.scheduledTick = undefined;
+  private stepSettledBatch(target: number | undefined, lastTick: number, deadline?: number): void {
+    this.cancelScheduledTick = undefined;
     if (this.isPaused || this.replaySeekTarget !== target) return;
+    const channel = this.seekChannel;
     if (target === undefined) this.accumulated -= SimulationTickService.TICK_INTERVAL_MS;
     this.stepTick();
-    if (this.replaySeekTarget !== target) return;
-    if (this.currentTick === target) this.replaySeekTarget = undefined;
-    else if (!this.isPaused && this.currentTick < lastTick) {
-      this.scheduledTick = setTimeout(() => this.stepSettledBatch(target, lastTick), 0);
+    if (this.replaySeekTarget !== target || this.seekChannel !== channel) return;
+    if (this.currentTick === target) {
+      this.replaySeekTarget = undefined;
+      this.closeSeekChannel();
+    } else if (!this.isPaused && this.currentTick < lastTick) {
+      const step = () => this.stepSettledBatch(target, lastTick, deadline);
+      if (channel && deadline !== undefined) {
+        if (this.nowMs() >= deadline) return;
+        this.cancelScheduledTick = () => {
+          channel.port1.onmessage = null;
+        };
+        channel.port1.onmessage = () => {
+          if (this.seekChannel !== channel) return;
+          if (this.nowMs() < deadline) step();
+          else this.cancelScheduledTick = undefined;
+        };
+        channel.port2.postMessage(null);
+      } else {
+        const timer = setTimeout(step, 0);
+        this.cancelScheduledTick = () => clearTimeout(timer);
+      }
     }
   }
 

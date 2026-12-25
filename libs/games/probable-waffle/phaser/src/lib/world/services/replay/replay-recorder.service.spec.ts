@@ -256,6 +256,13 @@ describe("Skirmish replay round trip", () => {
     resumed.close();
     rebuilt.close();
     live.close();
+    expect(archive.replayArchiveSaveId).toEqual(expect.any(String));
+    expect(live.save).toHaveBeenCalledTimes(1);
+    expect(live.save).toHaveBeenCalledWith(
+      expect.objectContaining({ replayArchiveSaveId: archive.replayArchiveSaveId })
+    );
+    expect(first.save).not.toHaveBeenCalled();
+    expect(rebuilt.save).not.toHaveBeenCalled();
   });
 
   it("settles asynchronous command outcomes at the same tick during playback and seeks", async () => {

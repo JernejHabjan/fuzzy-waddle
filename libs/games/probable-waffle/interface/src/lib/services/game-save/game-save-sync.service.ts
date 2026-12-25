@@ -65,13 +65,16 @@ export class GameSaveSyncService implements GameSaveSyncServiceInterface {
         getItemRevision: (save) => save.revision,
         process: (save) => this.uploadSave(this.toSyncPayload(save)),
         onSuccess: async (save) => {
-          if (save.syncState === GameSaveSyncState.Deleted) await this.repository.remove(save.id);
-          else await this.repository.upsert({ ...save, syncState: GameSaveSyncState.Synced });
+          await this.repository.applySyncResult(
+            save.id,
+            save,
+            save.syncState === GameSaveSyncState.Deleted ? undefined : { ...save, syncState: GameSaveSyncState.Synced }
+          );
         },
         onFailure: async (save) => {
           // Preserve Deleted tombstones on failure so offline deletes are not resurrected into the load list.
           if (save.syncState !== GameSaveSyncState.Deleted && save.syncState !== GameSaveSyncState.Failed) {
-            await this.repository.upsert({ ...save, syncState: GameSaveSyncState.Failed });
+            await this.repository.applySyncResult(save.id, save, { ...save, syncState: GameSaveSyncState.Failed });
           }
         }
       });
@@ -101,7 +104,7 @@ export class GameSaveSyncService implements GameSaveSyncServiceInterface {
       )
         continue;
       if (remote.is_deleted) {
-        await this.repository.remove(remote.id);
+        await this.repository.applySyncResult(remote.id, localRecord, undefined);
         continue;
       }
       const campaign =
@@ -143,7 +146,7 @@ export class GameSaveSyncService implements GameSaveSyncServiceInterface {
         thumbnail: remote.thumbnail ?? undefined,
         encodedGameInstanceData: remote.encoded_game_instance_data
       };
-      await this.repository.upsert(record);
+      await this.repository.applySyncResult(remote.id, localRecord, record);
     }
   }
 

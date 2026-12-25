@@ -13,6 +13,21 @@ export class GameSaveRepositoryStub extends GameSaveRepositoryInterface {
   override async upsert(record: EncodedGameSaveRecord): Promise<void> {
     this.records = [...this.records.filter((candidate) => candidate.id !== record.id), record];
   }
+  override async applySyncResult(
+    id: string,
+    previous: EncodedGameSaveRecord | undefined,
+    next: EncodedGameSaveRecord | undefined
+  ): Promise<void> {
+    const current = this.records.find((record) => record.id === id);
+    if (
+      current?.revision !== previous?.revision ||
+      current?.updatedAt !== previous?.updatedAt ||
+      current?.syncState !== previous?.syncState
+    )
+      return;
+    if (next) await this.upsert(next);
+    else await this.remove(id);
+  }
   override async markDeleted(id: string): Promise<void> {
     this.records = this.records.filter((record) => record.id !== id);
   }

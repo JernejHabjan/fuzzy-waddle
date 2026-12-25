@@ -30,6 +30,36 @@ export class GameSaveRepository implements GameSaveRepositoryInterface {
     await this.request("readwrite", (store) => store.put(record));
   }
 
+  async applySyncResult(
+    id: string,
+    previous: EncodedGameSaveRecord | undefined,
+    next: EncodedGameSaveRecord | undefined
+  ): Promise<void> {
+    const database = await this.openDatabase();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const transaction = database.transaction(OBJECT_STORE_NAME, "readwrite");
+        const store = transaction.objectStore(OBJECT_STORE_NAME);
+        const request: IDBRequest<EncodedGameSaveRecord | undefined> = store.get(id);
+        transaction.oncomplete = () => resolve();
+        transaction.onabort = () => reject(transaction.error);
+        request.onsuccess = () => {
+          const current = request.result;
+          if (
+            current?.revision !== previous?.revision ||
+            current?.updatedAt !== previous?.updatedAt ||
+            current?.syncState !== previous?.syncState
+          )
+            return;
+          if (next) store.put(next);
+          else store.delete(id);
+        };
+      });
+    } finally {
+      database.close();
+    }
+  }
+
   /** Tombstones are kept locally until remote synchronization confirms the deletion. */
   async markDeleted(id: string): Promise<void> {
     const records = await this.read();

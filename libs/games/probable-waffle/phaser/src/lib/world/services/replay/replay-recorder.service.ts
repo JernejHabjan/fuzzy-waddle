@@ -26,6 +26,7 @@ import { GameOptionsService } from "../../../core/game-options.service";
 export class ReplayRecorderService {
   private readonly subscriptions = new Subscription();
   private initialData?: ProbableWaffleGameInstanceData;
+  private archiveSaveId?: string;
   private clock?: SimulationTickService;
   private readonly batches: ProbableWaffleReplayCommandBatch[] = [];
   private readonly outcomes: GameCommandOutcome[] = [];
@@ -78,6 +79,7 @@ export class ReplayRecorderService {
     const data = structuredClone(this.initialData);
     const metadata = data.gameInstanceMetadataData;
     if (!metadata) return undefined;
+    this.archiveSaveId ??= crypto.randomUUID?.();
     const commands = structuredClone(this.batches);
     const batchesByTick = new Map<number, ProbableWaffleReplayCommandBatch[]>();
     for (const batch of commands) {
@@ -120,6 +122,7 @@ export class ReplayRecorderService {
     return {
       scope: GameSaveScope.Skirmish,
       kind: GameSaveKind.Archive,
+      replayArchiveSaveId: this.archiveSaveId,
       name: `${metadata.name} Replay`,
       gameInstanceData: data,
       thumbnail: ""
