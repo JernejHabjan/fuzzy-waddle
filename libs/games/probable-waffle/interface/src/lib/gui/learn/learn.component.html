@@ -1,7 +1,7 @@
 <fuzzy-waddle-home-nav homeLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
 
 <main class="learn-page">
-  <div class="learn-shell">
+  <div class="learn-shell" [class.actor-page]="actorPageOpen()">
     <!-- Top header bar with title and search -->
     <header class="learn-header">
       <div class="learn-title-block">
@@ -554,18 +554,32 @@
               <!-- INTERACTIVE TECH TREE -->
               @case ("tech-tree") {
                 <div class="split-workspace split-tech">
-                  <div class="workspace-primary">
+                  <div #actorList class="workspace-primary" [hidden]="actorPageOpen()" tabindex="-1">
                     <probable-waffle-learn-tech-tree
                       [faction]="faction"
                       [catalog]="catalog"
-                      [selectedActorId]="selectedActor()?.id ?? null"
+                      [selectedActorId]="workspaceActorId()"
                       [searchQuery]="searchQuery()"
                       (selectActor)="inspectActor($event, true)"
                     />
                   </div>
 
                   @if (selectedActor(); as actor) {
-                    <aside class="workspace-detail" aria-label="Selected tech tree item details">
+                    <aside
+                      class="workspace-detail"
+                      [hidden]="compactLayout() && !actorPageOpen()"
+                      aria-label="Selected tech tree item details"
+                    >
+                      @if (actorPageOpen()) {
+                        <a
+                          #actorBackLink
+                          class="actor-back-link"
+                          [routerLink]="[]"
+                          [queryParams]="getActiveFactionTabQueryParams('tech-tree')"
+                        >
+                          Back to Tech Tree
+                        </a>
+                      }
                       <probable-waffle-learn-actor-detail
                         [actor]="actor"
                         [catalog]="catalog"
@@ -579,7 +593,7 @@
               <!-- UNITS ROSTER & INSPECTOR -->
               @case ("units") {
                 <div class="split-workspace">
-                  <div class="workspace-roster">
+                  <div #actorList class="workspace-roster" [hidden]="actorPageOpen()" tabindex="-1">
                     <div class="filter-bar" role="group" aria-label="Filter units by role">
                       @for (role of unitRoleFilters; track role.id) {
                         <button
@@ -603,8 +617,8 @@
                             class="roster-card"
                             [routerLink]="[]"
                             [queryParams]="getActorQueryParams(unit.id, true)"
-                            [class.selected]="selectedActor()?.id === unit.id"
-                            [attr.aria-current]="selectedActor()?.id === unit.id ? 'true' : null"
+                            [class.selected]="workspaceActorId() === unit.id"
+                            [attr.aria-current]="workspaceActorId() === unit.id ? 'true' : null"
                           >
                             <div class="roster-card-icon">
                               @if (unit.sprite; as sprite) {
@@ -637,7 +651,21 @@
                   </div>
 
                   @if (selectedActor(); as actor) {
-                    <aside class="workspace-detail" aria-label="Selected unit details">
+                    <aside
+                      class="workspace-detail"
+                      [hidden]="compactLayout() && !actorPageOpen()"
+                      aria-label="Selected unit details"
+                    >
+                      @if (actorPageOpen()) {
+                        <a
+                          #actorBackLink
+                          class="actor-back-link"
+                          [routerLink]="[]"
+                          [queryParams]="getActiveFactionTabQueryParams('units')"
+                        >
+                          Back to Units
+                        </a>
+                      }
                       <probable-waffle-learn-actor-detail
                         [actor]="actor"
                         [catalog]="catalog"
@@ -651,7 +679,7 @@
               <!-- BUILDINGS ROSTER & INSPECTOR -->
               @case ("buildings") {
                 <div class="split-workspace">
-                  <div class="workspace-roster">
+                  <div #actorList class="workspace-roster" [hidden]="actorPageOpen()" tabindex="-1">
                     @if (filteredBuildingGroups().length === 0) {
                       <p class="empty-message">No buildings match the current search.</p>
                     } @else {
@@ -666,8 +694,8 @@
                                     class="roster-card"
                                     [routerLink]="[]"
                                     [queryParams]="getActorQueryParams(building.id, true)"
-                                    [class.selected]="selectedActor()?.id === building.id"
-                                    [attr.aria-current]="selectedActor()?.id === building.id ? 'true' : null"
+                                    [class.selected]="workspaceActorId() === building.id"
+                                    [attr.aria-current]="workspaceActorId() === building.id ? 'true' : null"
                                   >
                                     <div class="roster-card-icon">
                                       @if (building.sprite; as sprite) {
@@ -705,7 +733,21 @@
                   </div>
 
                   @if (selectedActor(); as actor) {
-                    <aside class="workspace-detail" aria-label="Selected building details">
+                    <aside
+                      class="workspace-detail"
+                      [hidden]="compactLayout() && !actorPageOpen()"
+                      aria-label="Selected building details"
+                    >
+                      @if (actorPageOpen()) {
+                        <a
+                          #actorBackLink
+                          class="actor-back-link"
+                          [routerLink]="[]"
+                          [queryParams]="getActiveFactionTabQueryParams('buildings')"
+                        >
+                          Back to Buildings
+                        </a>
+                      }
                       <probable-waffle-learn-actor-detail
                         [actor]="actor"
                         [catalog]="catalog"

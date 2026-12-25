@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  signal,
+  viewChild
+} from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, type ParamMap, type Params, Router, RouterLink } from "@angular/router";
+import { map } from "rxjs";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import {
@@ -178,6 +189,23 @@ export class LearnComponent {
   protected readonly selectedCampaignEntryId = signal<string | null>(null);
   /** Currently inspected unit or building ID for the detail panel. */
   protected readonly selectedActorId = signal<ObjectNames | null>(null);
+  protected readonly compactLayout = toSignal(
+    inject(BreakpointObserver)
+      .observe("(max-width: 980px)")
+      .pipe(map(({ matches }) => matches)),
+    { initialValue: false }
+  );
+  protected readonly actorPageOpen = computed(() => {
+    const tab = this.activeFactionTab();
+    return (
+      this.compactLayout() &&
+      this.selectedActorId() !== null &&
+      (tab === "units" || tab === "buildings" || tab === "tech-tree")
+    );
+  });
+  private readonly actorList = viewChild<ElementRef<HTMLElement>>("actorList");
+  private readonly actorBackLink = viewChild<ElementRef<HTMLAnchorElement>>("actorBackLink");
+
   /** Live search query filtering visible rosters, tech nodes, upgrades, and mechanics. */
   protected readonly searchQuery = signal<string>("");
   /** Active role filter inside the Units tab. */
@@ -217,6 +245,10 @@ export class LearnComponent {
       return firstUnit ?? null;
     }
     return this.catalog.actorsById[faction.mainBuildingId] ?? null;
+  });
+
+  protected readonly workspaceActorId = computed(() => {
+    return this.compactLayout() ? this.selectedActorId() : (this.selectedActor()?.id ?? null);
   });
 
   /** All units belonging to the active faction. */
@@ -399,6 +431,20 @@ export class LearnComponent {
   });
 
   constructor() {
+    let wasActorPageOpen = false;
+    afterRenderEffect({
+      write: () => {
+        if (this.actorPageOpen()) {
+          // Re-focus the detail entry point when following another actor link within the same tab.
+          this.selectedActorId();
+          this.actorBackLink()?.nativeElement.focus();
+        } else if (wasActorPageOpen && this.compactLayout()) {
+          this.actorList()?.nativeElement.focus();
+        }
+        wasActorPageOpen = this.actorPageOpen();
+      }
+    });
+
     if (this.activatedRoute?.queryParamMap) {
       this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
         this.applyQueryParams(params);

@@ -3,6 +3,8 @@ import { HttpClient } from "@angular/common/http";
 import { firstValueFrom } from "rxjs";
 import { type AtlasFrameRect, type AtlasServiceInterface, type AtlasSpriteDrawInfo } from "./atlas.service.interface";
 
+import { rankSpriteSheetSources } from "./rank-sprite-sheets";
+
 interface TexturePackerFrame {
   filename: string;
   frame: AtlasFrameRect;
@@ -52,6 +54,7 @@ const ATLAS_BASE_URL = "/assets/probable-waffle/atlas";
 
 /** Known multi-atlases and tile sheets used by Probable Waffle actor and research definitions. */
 const ATLAS_SOURCE_REGISTRY: Record<string, AtlasSourceConfig> = {
+  ...rankSpriteSheetSources,
   gui: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/gui.json`, imageBasePath: ATLAS_BASE_URL },
   factions: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/factions.json`, imageBasePath: ATLAS_BASE_URL },
   units: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/units.json`, imageBasePath: ATLAS_BASE_URL },

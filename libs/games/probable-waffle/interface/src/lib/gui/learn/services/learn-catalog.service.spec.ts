@@ -61,6 +61,15 @@ describe("LearnCatalogService", () => {
     expect(snowstorm?.researchedAtBuildingIds).toContain(ObjectNames.InfantryInn);
   });
 
+  it("uses rank artwork for upgraded siege units and preserves base roster portraits", () => {
+    const catapult = service.getActor(ObjectNames.Catapult);
+    const ballista = service.getActor(ObjectNames.Ballista);
+
+    expect(catapult?.sprite?.frame).toBe("level1/move/s/0.png");
+    expect(catapult?.levels[1]?.sprite).toEqual({ atlasKey: "siege_weapons_catapult", frame: "level2/move/s/0.png" });
+    expect(ballista?.levels[1]?.sprite).toEqual({ atlasKey: "siege_weapons_ballista", frame: "level2/move/s/0.png" });
+  });
+
   it("derives building production, research, placement rules, and special traits", () => {
     const ankGuard = service.getActor(ObjectNames.AnkGuard);
     expect(ankGuard?.kind).toBe("building");

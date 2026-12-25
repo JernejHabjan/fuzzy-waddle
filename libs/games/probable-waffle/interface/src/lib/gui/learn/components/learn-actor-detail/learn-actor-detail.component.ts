@@ -49,6 +49,8 @@ export class LearnActorDetailComponent {
     return levels.find((entry) => entry.level === this.selectedLevel()) ?? levels[0] ?? null;
   });
 
+  protected readonly activeSprite = computed(() => this.activeLevelSnapshot()?.sprite ?? this.actor().sprite);
+
   /** Resolved active spells usable by this actor. */
   protected readonly actorSpells = computed<LearnSpellEntry[]>(() => {
     const spellsById = this.catalog().spellsById;

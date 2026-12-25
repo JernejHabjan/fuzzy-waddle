@@ -8,6 +8,7 @@ import { spellDefinitions } from "@fuzzy-waddle/probable-waffle-phaser/entity/co
 import { getPwActorDefinition } from "@fuzzy-waddle/probable-waffle-phaser/prefabs/definitions/actor-definitions";
 import type { PrefabDefinition } from "@fuzzy-waddle/probable-waffle-phaser/prefabs/definitions/prefab-definition";
 import { FactionType, ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { getRankSpriteSheetFrame } from "../../../services/atlas/rank-sprite-sheets";
 import type {
   LearnActorEntry,
   LearnBuildingCategoryGroup,
@@ -16,6 +17,7 @@ import type {
   LearnLevelSnapshot,
   LearnMechanicArticle,
   LearnSpellEntry,
+  LearnSpriteRef,
   LearnTechBranch,
   LearnTechTreeNodeView,
   LearnTechTreeTier,
@@ -41,6 +43,11 @@ import {
 } from "./learn-definition-formatters";
 import { deriveActorMatchups, type MatchupActorProfile } from "./learn-matchups";
 import { buildLearnMechanicsArticles } from "./learn-mechanics";
+
+const SIEGE_RANK_TWO_SPRITES: Partial<Record<ObjectNames, LearnSpriteRef>> = {
+  [ObjectNames.Ballista]: { atlasKey: "siege_weapons_ballista", frame: "level2/move/s/0.png" },
+  [ObjectNames.Catapult]: { atlasKey: "siege_weapons_catapult", frame: "level2/move/s/0.png" }
+};
 
 interface FactionLoreMetadata {
   readonly subtitle: string;
@@ -413,14 +420,19 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
   ): Omit<LearnActorEntry, "strongAgainst" | "weakAgainst"> {
     const components = definition.components;
     const info = components?.info;
+    const baseSprite = extractSpriteRef(info?.smallImage);
     const maxLevel = Math.max(definition.meta?.maxLevel ?? 1, components?.level?.maxLevel ?? 1);
     const levels: LearnLevelSnapshot[] = [];
 
     for (let level = 1; level <= maxLevel; level++) {
       const levelDef = getPwActorDefinition(actorId, level > 1 ? level : null) ?? definition;
       const levelComponents = levelDef.components;
+      const levelImage = levelComponents?.info?.smallImage;
+      const rankSprite =
+        getRankSpriteSheetFrame(actorId, level) ?? (level === 2 ? SIEGE_RANK_TWO_SPRITES[actorId] : null);
       levels.push({
         level,
+        sprite: levelImage === info?.smallImage ? (rankSprite ?? baseSprite) : extractSpriteRef(levelImage),
         maxHealth: levelComponents?.health?.maxHealth ?? 0,
         maxArmour: levelComponents?.health?.maxArmour ?? 0,
         containerCapacity: levelComponents?.container?.capacity ?? 0,
@@ -464,7 +476,7 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
       name: info?.name ?? formatEnumIdentifier(actorId),
       description: info?.description ?? "",
       tooltipHighlights: info?.tooltipDescription ?? [],
-      sprite: extractSpriteRef(info?.smallImage),
+      sprite: baseSprite,
       factionTypes,
       isShared: factionTypes.length > 1,
       isMainBuilding: Boolean(definition.meta?.isMainBuilding),

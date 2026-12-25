@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { AtlasSpriteComponent } from "../../../../components/atlas-sprite/atlas-sprite.component";
 import { AtlasService } from "../../../../services/atlas/atlas.service";
 import { atlasServiceStub } from "../../../../services/atlas/atlas.service.stub";
 import { LearnCatalogService } from "../../services/learn-catalog.service";
@@ -53,6 +55,37 @@ describe("LearnActorDetailComponent", () => {
     firstActorChip?.click();
 
     expect(emitted.length).toBe(1);
+  });
+
+  it("updates the Cursed Banshee portrait on each rank and resets it when changing actors", () => {
+    const catalog = catalogService.getCatalog();
+    fixture.componentRef.setInput("actor", catalog.actorsById[ObjectNames.TivaraSlingshotFemale]);
+    fixture.componentRef.setInput("catalog", catalog);
+    fixture.detectChanges();
+
+    const portrait = () =>
+      fixture.debugElement.query(By.css(".detail-portrait fuzzy-waddle-atlas-sprite"))
+        .componentInstance as AtlasSpriteComponent;
+    const host: HTMLElement = fixture.nativeElement;
+    const buttons = host.querySelectorAll<HTMLButtonElement>(".level-btn");
+    expect(portrait().spriteName()).toBe("character_icons/tivara/slingshot_female.png");
+
+    buttons[1]!.click();
+    fixture.detectChanges();
+    expect(portrait().atlasKey()).toBe("TivaraSlingshotFemale:2");
+    expect(portrait().spriteName()).toBe("4");
+
+    buttons[2]!.click();
+    fixture.detectChanges();
+    expect(portrait().atlasKey()).toBe("TivaraSlingshotFemale:3");
+
+    fixture.componentRef.setInput("actor", catalog.actorsById[ObjectNames.CommonBoat]);
+    fixture.detectChanges();
+    expect(host.querySelector(".level-btn[aria-pressed='true']")?.textContent).toContain("Lv 1");
+    const boatFrame = portrait().spriteName();
+    host.querySelectorAll<HTMLButtonElement>(".level-btn")[1]!.click();
+    fixture.detectChanges();
+    expect(portrait().spriteName()).toBe(boatFrame);
   });
 
   it("displays building production units and research upgrades", () => {

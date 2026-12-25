@@ -63,7 +63,7 @@
 }
 
 .bestiary-grid {
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
 }
 
 .bestiary-card,
@@ -121,7 +121,7 @@
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(90px, 100%), 1fr));
   gap: 0.5rem;
   margin: 0.75rem 0 0;
 
@@ -190,4 +190,10 @@
   font-size: 0.8rem;
   color: #e2b86d;
   text-decoration: underline;
+}
+
+@media (max-width: 680px) {
+  .bestiary-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
