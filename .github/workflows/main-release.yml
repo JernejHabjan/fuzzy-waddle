@@ -146,7 +146,7 @@ jobs:
       - name: Configure updater signing
         run: node tools/ci/write-tauri-updater-config.mjs
         env:
-          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          AOTA_UPDATER_PUBLIC_KEY: ${{ secrets.AOTA_UPDATER_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
       - name: Build signed Windows installer and upload to draft release
@@ -217,7 +217,7 @@ jobs:
       - name: Configure updater signing
         run: node tools/ci/write-tauri-updater-config.mjs
         env:
-          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          AOTA_UPDATER_PUBLIC_KEY: ${{ secrets.AOTA_UPDATER_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
 
       - name: Build Linux packages and upload to draft release
@@ -250,7 +250,7 @@ jobs:
       - name: Verify signed update assets and publish the release
         shell: bash
         env:
-          AOTA_UPDATER_PUBLIC_KEY: ${{ vars.AOTA_UPDATER_PUBLIC_KEY }}
+          AOTA_UPDATER_PUBLIC_KEY: ${{ secrets.AOTA_UPDATER_PUBLIC_KEY }}
         run: |
           release_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
           gh api "$release_api" | jq -e --arg sha "$GITHUB_SHA" --arg tag "v$RELEASE_VERSION" '
@@ -276,7 +276,7 @@ jobs:
             ' <<< "$manifest"
             url="$(jq -er --arg platform "$platform" '.platforms[$platform].url' <<< "$manifest")"
             asset_id="$(jq -er --arg url "$url" --arg suffix "$suffix" '
-              .[] | select(.url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
+              .[] | select(.browser_download_url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
             ' <<< "$assets")"
             test -n "$asset_id"
             download_asset "$asset_id" > "$work_dir/bundle"
