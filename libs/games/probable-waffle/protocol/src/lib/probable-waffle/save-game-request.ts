@@ -30,6 +30,8 @@ export interface SaveGameRequest {
   gameInstanceData: ProbableWaffleGameInstanceData;
   /** Documents the overwrite save id member and its declared contract at this boundary. */
   overwriteSaveId?: GameSaveRecord["id"];
+  /** Shared record ID for all captures from a single live Skirmish recording. */
+  replayArchiveSaveId?: GameSaveRecord["id"];
   /**
    * Optional campaign value carried by {@link SaveGameRequest}. Its declared type is the compatibility boundary
    * for producers, validators, and consumers; do not replace it with a broader inferred shape.

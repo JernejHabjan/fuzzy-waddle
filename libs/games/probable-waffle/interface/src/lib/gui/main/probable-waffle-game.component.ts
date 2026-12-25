@@ -139,7 +139,22 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
     this.gameplayVisible.set(false);
     this.clearMultiplayerTestHost();
     // Route local gameplay events to the same restored instance the new canvas simulates.
-    const gameInstance = new ProbableWaffleGameInstance(structuredClone(this.replayArchive));
+    const archiveData = structuredClone(this.replayArchive);
+    if (settings.keyframeTick !== undefined) {
+      const keyframe = archiveData.gameInstanceMetadataData?.startOptions.replayData?.keyframes?.find(
+        (candidate) => candidate.tick === settings.keyframeTick
+      );
+      if (keyframe && archiveData.gameInstanceMetadataData) {
+        archiveData.gameStateData = structuredClone(keyframe.gameStateData);
+        delete archiveData.gameStateData.pendingCommandBatches;
+        archiveData.players = structuredClone(keyframe.players);
+        archiveData.gameInstanceMetadataData.startOptions = {
+          ...archiveData.gameInstanceMetadataData.startOptions,
+          loadFromSave: true
+        };
+      }
+    }
+    const gameInstance = new ProbableWaffleGameInstance(archiveData);
     this.gameInstanceClientService.gameInstance = gameInstance;
     this.replayWorld.set({
       ...currentWorld,

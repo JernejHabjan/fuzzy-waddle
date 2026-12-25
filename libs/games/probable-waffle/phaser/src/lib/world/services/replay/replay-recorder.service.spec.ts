@@ -20,6 +20,7 @@ import { GameOptionsService } from "../../../core/game-options.service";
 import { CommandBusService } from "../multiplayer/command-bus.service";
 import { commandBusTestScene } from "../multiplayer/tests/command-bus-test-scene";
 import { SimulationTickService } from "../simulation-tick.service";
+import { SceneActorCreator } from "../scene-actor-creator";
 import { ReplayRecorderService } from "./replay-recorder.service";
 import { ReplayPlaybackService } from "./replay-playback.service";
 import { SkirmishReplayPlayback } from "./skirmish-replay-playback";
@@ -203,12 +204,8 @@ describe("Skirmish replay round trip", () => {
     first.allScenes.next({ name: "replay.speed", data: { speed: 2 } });
     first.allScenes.next({ name: "replay.seek", data: { tick: 17 } });
     first.frame(50, false);
-    expect(first.clock.currentTick).toBe(1);
-    jest.runAllTimers();
-    expect(first.clock.currentTick).toBe(8);
-    first.frame();
-    jest.runAllTimers();
-    first.frame();
+    // Command-free ticks 1..10 advance synchronously; command tick 11 yields for settlement.
+    expect(first.clock.currentTick).toBe(11);
     jest.runAllTimers();
     expect(first.clock.currentTick).toBe(17);
     expect(first.clock.isPaused).toBe(true);
@@ -219,7 +216,7 @@ describe("Skirmish replay round trip", () => {
       if (event.name === "replay.rewind") rewind = event.data;
     });
     first.allScenes.next({ name: "replay.seek", data: { tick: 5 } });
-    expect(rewind).toEqual({ paused: true, speed: 2, playerNumber: 3, targetTick: 5 });
+    expect(rewind).toEqual({ paused: true, speed: 2, playerNumber: 3, targetTick: 5, archiveStartTick: 0 });
     first.close();
 
     const rebuilt = createScene({ data: structuredClone(data), viewer: rewind });
@@ -244,10 +241,15 @@ describe("Skirmish replay round trip", () => {
     rebuilt.allScenes.next({ name: "replay.seek", data: { tick: 20 } });
     expect(resumeFromEnd).toBeUndefined();
     rebuilt.allScenes.next({ name: "replay.seek", data: { tick: 12 } });
-    expect(resumeFromEnd).toEqual({ paused: false, speed: 2, playerNumber: 3, targetTick: 12 });
+    expect(resumeFromEnd).toEqual({
+      paused: false,
+      speed: 2,
+      playerNumber: 3,
+      targetTick: 12,
+      archiveStartTick: 0
+    });
     const resumed = createScene({ data: structuredClone(data), viewer: resumeFromEnd });
     new ReplayPlaybackService().init(resumed.scene);
-    resumed.frame();
     resumed.frame();
     expect(resumed.clock.currentTick).toBe(12);
     expect(resumed.clock.isPaused).toBe(false);
@@ -256,6 +258,13 @@ describe("Skirmish replay round trip", () => {
     resumed.close();
     rebuilt.close();
     live.close();
+    expect(archive.replayArchiveSaveId).toEqual(expect.any(String));
+    expect(live.save).toHaveBeenCalledTimes(1);
+    expect(live.save).toHaveBeenCalledWith(
+      expect.objectContaining({ replayArchiveSaveId: archive.replayArchiveSaveId })
+    );
+    expect(first.save).not.toHaveBeenCalled();
+    expect(rebuilt.save).not.toHaveBeenCalled();
   });
 
   it("settles asynchronous command outcomes at the same tick during playback and seeks", async () => {
@@ -387,19 +396,131 @@ describe("Skirmish replay round trip", () => {
     initial.close();
   });
 
-  it.each([
-    ProbableWaffleGameInstanceType.Campaign,
-    ProbableWaffleGameInstanceType.SelfHosted,
-    ProbableWaffleGameInstanceType.Replay
-  ])("excludes session type %s from recording", (type) => {
-    const fixture = createScene();
-    const data = fixture.gameInstance.data;
-    data.gameInstanceMetadataData!.type = type;
+  it.each([ProbableWaffleGameInstanceType.Campaign, ProbableWaffleGameInstanceType.Replay])(
+    "excludes session type %s from recording",
+    (type) => {
+      const fixture = createScene();
+      const data = fixture.gameInstance.data;
+      data.gameInstanceMetadataData!.type = type;
+      const recorder = new ReplayRecorderService();
+      recorder.init(fixture.scene, data);
+      fixture.frame();
+      expect(recorder.captureArchive()).toBeUndefined();
+      fixture.close();
+      expect(fixture.save).not.toHaveBeenCalled();
+    }
+  );
+
+  it("records multiplayer matches with multiple human players, but skips spectators and reconnect gaps", () => {
+    const mp = createScene();
+    const mpData = mp.gameInstance.data;
+    mpData.gameInstanceMetadataData!.type = ProbableWaffleGameInstanceType.Matchmaking;
+    for (const player of mpData.players ?? []) {
+      if (player.playerControllerData?.playerDefinition) {
+        player.playerControllerData.playerDefinition.playerType = 0; // Human
+      }
+    }
     const recorder = new ReplayRecorderService();
-    recorder.init(fixture.scene, data);
-    fixture.frame();
+    recorder.init(mp.scene, structuredClone(mpData));
+    mp.frame();
+    const archive = recorder.captureArchive();
+    expect(archive).toBeDefined();
+    expect(skirmishReplayCompatibilityError(archive!.gameInstanceData)).toBeUndefined();
+
+    // A mid-match reconnect snapshot fast-forward invalidates the local archive rather than saving a gapped stream.
+    mp.clock.fastForwardTo(50);
+    mp.frame();
     expect(recorder.captureArchive()).toBeUndefined();
-    fixture.close();
-    expect(fixture.save).not.toHaveBeenCalled();
+    mp.close();
+
+    // Spectators do not record local archives.
+    const spectator = createScene();
+    Object.defineProperty(spectator.scene, "isSpectator", { value: true });
+    const spectatorRecorder = new ReplayRecorderService();
+    spectatorRecorder.init(spectator.scene, structuredClone(spectator.gameInstance.data));
+    spectator.frame();
+    expect(spectatorRecorder.captureArchive()).toBeUndefined();
+    spectator.close();
+  });
+
+  it("captures periodic keyframes with adaptive thinning and uses them for forward and backward jumps", () => {
+    const live = createScene();
+    const saveAllKnownActorsToGameState = jest.fn();
+    live.scene.getSceneGameData().services.push(
+      Object.assign(Object.create(SceneActorCreator.prototype), { saveAllKnownActorsToGameState })
+    );
+    const recorder = new ReplayRecorderService(100, 4);
+    recorder.init(live.scene, structuredClone(live.gameInstance.data));
+    for (let index = 0; index < 450; index++) {
+      live.frame();
+    }
+    const archive = recorder.captureArchive();
+    live.close();
+    if (!archive) throw new Error("Missing replay archive");
+
+    // Captures at 100, 200, 300, 400 triggered thinning at maxKeyframes=4 -> keeps [200, 400] and doubles interval to 200.
+    const replay = archive.gameInstanceData.gameInstanceMetadataData?.startOptions.replayData;
+    expect(replay?.keyframes?.map((kf) => kf.tick)).toEqual([200, 400]);
+
+    const sound = { mute: false };
+    const viewer = createScene({ data: archive.gameInstanceData });
+    Object.assign(viewer.scene, { sound });
+    const rewinds: Array<{ targetTick?: number; keyframeTick?: number; archiveStartTick?: number }> = [];
+    viewer.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") rewinds.push(event.data);
+    });
+    new ReplayPlaybackService().init(viewer.scene);
+
+    // Short forward seek (<200 ticks) steps in-place and mutes audio until target is reached.
+    viewer.allScenes.emit({ name: "replay.seek", data: { tick: 10 } });
+    expect(rewinds).toHaveLength(0);
+    expect(sound.mute).toBe(true);
+    viewer.frame();
+    expect(viewer.clock.currentTick).toBe(10);
+    expect(sound.mute).toBe(false);
+
+    // Large forward jump past keyframe 400 emits a keyframe jump instead of stepping 390+ ticks.
+    viewer.allScenes.emit({ name: "replay.seek", data: { tick: 430 } });
+    expect(rewinds).toEqual([{ paused: false, speed: 1, targetTick: 430, keyframeTick: 400, archiveStartTick: 0 }]);
+    viewer.close();
+
+    // Booting directly from keyframe 400 advances cleanly to 430 and rewinds to 210 via keyframe 200.
+    const keyframe400 = replay!.keyframes!.find((kf) => kf.tick === 400)!;
+    const bootedData = structuredClone(archive.gameInstanceData);
+    bootedData.gameStateData = structuredClone(keyframe400.gameStateData);
+    bootedData.players = structuredClone(keyframe400.players);
+    bootedData.gameInstanceMetadataData!.startOptions.loadFromSave = true;
+    const booted = createScene({
+      data: bootedData,
+      viewer: { paused: false, speed: 1, targetTick: 430, keyframeTick: 400, archiveStartTick: 0 }
+    });
+    const bootedRewinds: Array<{ targetTick?: number; keyframeTick?: number; archiveStartTick?: number }> = [];
+    booted.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") bootedRewinds.push(event.data);
+    });
+    new ReplayPlaybackService().init(booted.scene);
+    expect(booted.clock.currentTick).toBe(400);
+    booted.frame();
+    expect(booted.clock.currentTick).toBe(430);
+
+    booted.allScenes.emit({ name: "replay.seek", data: { tick: 210 } });
+    expect(bootedRewinds).toEqual([
+      { paused: false, speed: 1, targetTick: 210, keyframeTick: 200, archiveStartTick: 0 }
+    ]);
+    booted.close();
+
+    // Rewinding from keyframe 400 to before the first keyframe (tick 50) must clear keyframeTick rather than inherit 400.
+    const rewindBeforeFirst = createScene({
+      data: bootedData,
+      viewer: { paused: false, speed: 1, targetTick: 400, keyframeTick: 400, archiveStartTick: 0 }
+    });
+    const earlyRewinds: Array<{ targetTick?: number; keyframeTick?: number; archiveStartTick?: number }> = [];
+    rewindBeforeFirst.allScenes.subscribe((event) => {
+      if (event.name === "replay.rewind") earlyRewinds.push(event.data);
+    });
+    new ReplayPlaybackService().init(rewindBeforeFirst.scene);
+    rewindBeforeFirst.allScenes.emit({ name: "replay.seek", data: { tick: 50 } });
+    expect(earlyRewinds).toEqual([{ paused: false, speed: 1, targetTick: 50, archiveStartTick: 0 }]);
+    rewindBeforeFirst.close();
   });
 });

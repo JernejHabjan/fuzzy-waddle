@@ -30,6 +30,7 @@ import { AchievementPort } from "@fuzzy-waddle/probable-waffle-gameplay";
 import {
   AchievementType,
   isLocalSkirmish,
+  isRecordableReplayMatch,
   ResourceType,
   resolveStartingResourcesPreset,
   STARTING_RESOURCES_MULTIPLIERS
@@ -113,7 +114,9 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const isReplay = instance.gameInstanceMetadata.isReplay();
     this.applyMatchStartingResources();
     const startupData = instance.data;
-    const recordingStart = isLocalSkirmish(startupData) ? structuredClone(startupData) : undefined;
+    const isLocalSkirmishMatch = isLocalSkirmish(startupData);
+    const recordingStart =
+      !this.isSpectator && isRecordableReplayMatch(startupData) ? structuredClone(startupData) : undefined;
     if (!isReplay) new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
@@ -138,7 +141,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const savedDayNightElapsedMs = this.baseGameData.gameInstance.gameInstanceMetadata.isStartupLoad()
       ? this.baseGameData.gameInstance.gameState?.data.dayNightElapsedMs
       : undefined;
-    const simTickService = new SimulationTickService(this, savedTick, Boolean(recordingStart) || isReplay);
+    const simTickService = new SimulationTickService(this, savedTick, isLocalSkirmishMatch || isReplay);
     commandBusService.initSkirmish(simTickService);
     const dayNightCycleService = new DayNightCycleService(this, savedDayNightElapsedMs, simTickService);
     const scenarioReferenceRegistry = new IndexedScenarioReferenceRegistry();
