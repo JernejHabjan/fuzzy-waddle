@@ -10,9 +10,13 @@ import { GameSessionService } from "../../game-session/game-session.service";
 import { gameSessionServiceStub } from "../../game-session/game-session.service.stub";
 import {
   MatchmakingTeamConfiguration,
+  ProbableWaffleGameInstanceType,
+  ProbableWaffleGameInstanceVisibility,
   ProbableWaffleMapEnum,
   type ProbableWaffleGameInstance
 } from "@fuzzy-waddle/probable-waffle-protocol";
+import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
+import { GameInstanceHolderService } from "../../game-instance/game-instance-holder.service";
 import { BadRequestException } from "@nestjs/common";
 import type { User } from "@supabase/supabase-js";
 import { PartyService } from "@fuzzy-waddle/platform-identity/server/social/party.service";
@@ -24,18 +28,23 @@ import { Subject } from "rxjs";
 
 describe("MatchmakingService", () => {
   let service: MatchmakingService;
+  let holder: GameInstanceHolderService;
+  let presence: PresenceService;
   const published = jest.fn((_game: ProbableWaffleGameInstance) => undefined);
   const found = jest.fn();
   const snapshots = new Map<string, PartySnapshot>();
   const partyChanges = new Subject<readonly SocialUserId[]>();
 
   beforeEach(async () => {
+    holder = new GameInstanceHolderService();
     published.mockClear();
     found.mockClear();
     snapshots.clear();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MatchmakingService,
+        PresenceService,
+        { provide: GameInstanceHolderService, useValue: holder },
         {
           provide: PartyService,
           useValue: {
@@ -44,10 +53,16 @@ describe("MatchmakingService", () => {
             snapshot: ({ id }: User) => Promise.resolve(snapshots.get(id) ?? { party: null, invitations: [] })
           }
         },
-        { provide: PresenceService, useValue: { ...presenceServiceStub, getState: () => "online" } },
         {
           provide: GameInstanceService,
-          useValue: { ...GameInstanceServiceStub, addGameInstance: published, findGameInstance: () => undefined }
+          useValue: {
+            ...GameInstanceServiceStub,
+            addGameInstance: (game: ProbableWaffleGameInstance, user: User) => {
+              published(game);
+              holder.addGameInstance(game, user);
+            },
+            findGameInstance: () => undefined
+          }
         },
         {
           provide: GameInstanceGateway,
@@ -65,6 +80,41 @@ describe("MatchmakingService", () => {
     }).compile();
 
     service = module.get<MatchmakingService>(MatchmakingService);
+    presence = module.get(PresenceService);
+  });
+
+  it("counts unique online players through queue, cancellation, launch, and the score screen", async () => {
+    const first = { id: "first" } as User;
+    const second = { id: "second" } as User;
+    const third = { id: "third" } as User;
+    const mapPool = { mapPoolIds: [ProbableWaffleMapEnum.EmberEnclave], factionType: null };
+    for (const { id } of [first, second, third, { id: "observer" }]) {
+      presence.registerConnection(id, asSocialUserId(id));
+    }
+    presence.registerConnection("second-tab", asSocialUserId(first.id));
+
+    await service.requestGameSearchForMatchMaking(mapPool, first);
+    await service.requestGameSearchForMatchMaking(mapPool, second);
+    expect(holder.openGameInstances).toHaveLength(0);
+    expect(service.getActivity()).toEqual({ online: 4, searching: 2, inGame: 0 });
+
+    await service.stopRequestGameSearchForMatchmaking(second);
+    expect(service.getActivity()).toEqual({ online: 4, searching: 1, inGame: 0 });
+    await service.requestGameSearchForMatchMaking(mapPool, second);
+    await service.requestGameSearchForMatchMaking(mapPool, third);
+    expect(holder.openGameInstances).toHaveLength(1);
+    expect(service.getActivity()).toEqual({ online: 4, searching: 0, inGame: 3 });
+
+    const [game] = holder.openGameInstances;
+    if (!game) throw new Error("Expected the matched game to be open");
+    const metadata = game.gameInstanceMetadata.data;
+    metadata.type = ProbableWaffleGameInstanceType.SelfHosted;
+    metadata.visibility = ProbableWaffleGameInstanceVisibility.Private;
+    metadata.sessionState = GameSessionState.InProgress;
+    expect(service.getActivity()).toEqual({ online: 4, searching: 0, inGame: 3 });
+
+    metadata.sessionState = GameSessionState.ToScoreScreen;
+    expect(service.getActivity()).toEqual({ online: 4, searching: 0, inGame: 0 });
   });
 
   it("should be defined", () => {
@@ -74,6 +124,7 @@ describe("MatchmakingService", () => {
   it("releases a solo ticket when the player joins a party", async () => {
     const id = asSocialUserId("leader");
     const user = { id } as User;
+    presence.registerConnection(id, id);
     const options = { mapPoolIds: [ProbableWaffleMapEnum.OpenFrontier], factionType: null };
     service.onModuleInit();
     try {
@@ -98,6 +149,9 @@ describe("MatchmakingService", () => {
     const options = { mapPoolIds: [ProbableWaffleMapEnum.OpenFrontier], factionType: null };
     const queueParty = async (id: string, count: number) => {
       const users = [id, ...Array.from({ length: count - 1 }, (_, index) => id + "-" + index)];
+      for (const userId of users) {
+        presence.registerConnection(userId, asSocialUserId(userId));
+      }
       const members = users.map((userId) => ({
         id: asSocialUserId(userId),
         username: userId,
@@ -142,6 +196,7 @@ describe("MatchmakingService", () => {
       )
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
   it.each([
     [MatchmakingTeamConfiguration.TwoVsTwo, 4],
     [MatchmakingTeamConfiguration.ThreeVsThree, 6],
@@ -183,6 +238,8 @@ describe("MatchmakingService", () => {
   it("requires party members to approve before entering the matchmaking queue", async () => {
     const alice = asSocialUserId("alice");
     const bob = asSocialUserId("bob");
+    presence.registerConnection(alice, alice);
+    presence.registerConnection(bob, bob);
     const members = [
       { id: alice, username: "alice", displayName: "Alice", avatarUrl: null },
       { id: bob, username: "bob", displayName: "Bob", avatarUrl: null }
@@ -222,6 +279,8 @@ describe("MatchmakingService", () => {
   it("allows a non-leader party member to queue solo without leaving the party", async () => {
     const alice = asSocialUserId("alice");
     const bob = asSocialUserId("bob");
+    presence.registerConnection(alice, alice);
+    presence.registerConnection(bob, bob);
     const members = [
       { id: alice, username: "alice", displayName: "Alice", avatarUrl: null },
       { id: bob, username: "bob", displayName: "Bob", avatarUrl: null }

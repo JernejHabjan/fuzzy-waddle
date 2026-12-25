@@ -2,6 +2,25 @@
   <p class="text-warning" role="status">{{ error }}</p>
 }
 <div class="matchmaking">
+  @let counts = activity();
+  @let preferencesLocked = matchmakingService.searching || matchmakingService.gameFound;
+  <dl class="lobby-activity" aria-label="Player activity">
+    <div>
+      <dt>Online</dt>
+      <dd>{{ counts?.online ?? "—" }}</dd>
+    </div>
+    <div>
+      <dt>Searching</dt>
+      <dd>{{ counts?.searching ?? "—" }}</dd>
+    </div>
+    <div>
+      <dt>In game</dt>
+      <dd>{{ counts?.inGame ?? "—" }}</dd>
+    </div>
+  </dl>
+  @if (counts === null) {
+    <p class="activity-unavailable">Player activity is temporarily unavailable.</p>
+  }
   @if (currentParty(); as party) {
     <div class="party-strip" role="region" aria-label="Active party">
       <div class="party-strip-header">
@@ -102,12 +121,13 @@
         <label class="me-2">
           <input
             (change)="matchmakingService.nrOfPlayersChanged(nr)"
-            [disabled]="matchmakingService.searching || (effectivePartySize() > 1 && nr < effectivePartySize())"
+            [disabled]="preferencesLocked || (effectivePartySize() > 1 && nr < effectivePartySize())"
             [checked]="nr === matchmakingService.matchmakingOptions.nrOfPlayers"
             name="nrOfPlayers"
             type="radio"
-            value="{{ nr }}"
-          />&nbsp;{{ nr }}
+            [value]="nr"
+          />
+          {{ nr }}
         </label>
       }
     </div>
@@ -118,7 +138,7 @@
           <label class="me-2">
             <input
               (change)="matchmakingService.teamConfigurationChanged(teamConfig)"
-              [disabled]="matchmakingService.searching || !canUseTeamConfiguration(teamConfig)"
+              [disabled]="preferencesLocked || !canUseTeamConfiguration(teamConfig)"
               [checked]="teamConfig === matchmakingService.matchmakingOptions.teamConfiguration"
               name="teamConfiguration"
               type="radio"
@@ -134,7 +154,7 @@
         <select
           [(ngModel)]="matchmakingService.matchmakingOptions.factionType"
           class="form-select"
-          [disabled]="matchmakingService.searching"
+          [disabled]="preferencesLocked"
           (change)="matchmakingService.factionChanged()"
         >
           <option [ngValue]="null">Random</option>
@@ -147,19 +167,23 @@
       </div>
     </div>
     <div>
-      <div class="general-title">Map Pool</div>
-      <div class="text-center grid-container" style="max-height: 300px; overflow-y: auto">
-        @for (level of matchmakingService.matchmakingOptions.levels; track level) {
-          <input
-            (change)="matchmakingService.checkedChanged(level)"
-            [disabled]="matchmakingService.searching || !level.enabled"
-            [checked]="level.checked"
-            name="map"
-            type="checkbox"
-            value="{{ level.name }}"
-          />
-          <img [src]="level.imagePath" class="m-auto" style="max-height: 50px; width: 50px" />
-          <span>{{ level.name }}</span>
+      <div class="general-title" id="matchmaking-map-pool">Map Pool</div>
+      <div class="map-grid" role="group" aria-labelledby="matchmaking-map-pool">
+        @for (level of matchmakingService.availableLevels; track level.id) {
+          <button
+            type="button"
+            class="map-card"
+            [attr.aria-label]="level.name"
+            [attr.aria-pressed]="level.checked"
+            [disabled]="preferencesLocked"
+            (click)="matchmakingService.toggleMap(level)"
+          >
+            <img [src]="level.imagePath" alt="" />
+            <span>{{ level.name }}</span>
+            @if (level.checked) {
+              <span class="map-card-status" aria-hidden="true">✓ Selected</span>
+            }
+          </button>
         }
       </div>
     </div>
@@ -190,13 +214,6 @@
           {{ searchButtonLabel }}
         </button>
       }
-    </div>
-  }
-
-  @if (roomsService.playersSearchingForMatchmakingGame() > 0 || roomsService.matchmakingGamesInProgress() > 0) {
-    <div class="matchmaking-tooltip mt-4">
-      There are currently {{ roomsService.playersSearchingForMatchmakingGame() }} players waiting for a Match and
-      {{ roomsService.matchmakingGamesInProgress() }} Matchmaking Games in progress
     </div>
   }
 </div>

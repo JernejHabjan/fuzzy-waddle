@@ -19,6 +19,7 @@ import {
   FactionType,
   getMapMaxPlayers,
   getRandomFactionType,
+  type MatchmakingActivity,
   MatchmakingTeamConfiguration,
   ProbableWaffleGameInstance,
   ProbableWaffleGameInstanceType,
@@ -36,6 +37,7 @@ import { GameInstanceService } from "../game-instance/game-instance.service";
 import { GameInstanceGateway } from "../game-instance/game-instance.gateway";
 import { RoomServerService } from "../game-room/room-server.service";
 import { GameSessionService } from "../game-session/game-session.service";
+import { GameInstanceHolderService } from "../game-instance/game-instance-holder.service";
 import type { MatchmakingServiceInterface } from "./matchmaking.service.interface";
 import { placeTickets, type PlacementTicket } from "./party-ticket-placement";
 
@@ -76,9 +78,42 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
     private readonly roomServerService: RoomServerService,
     private readonly gameInstanceGateway: GameInstanceGateway,
     private readonly gameSessionService: GameSessionService,
+    private readonly gameInstanceHolderService: GameInstanceHolderService,
     private readonly parties: PartyService,
     private readonly presence: PresenceService
   ) {}
+
+  /** Use the queue and game state directly so hidden rooms and multi-player queues are counted correctly. */
+  getActivity(): MatchmakingActivity {
+    const online = new Set<string>(this.presence.onlineUserIds());
+    const inGame = new Set<string>();
+    for (const game of this.gameInstanceHolderService.openGameInstances) {
+      const state = game.gameInstanceMetadata.data.sessionState;
+      if (
+        state !== GameSessionState.MovingPlayersToGame &&
+        state !== GameSessionState.StartingTheGame &&
+        state !== GameSessionState.InProgress
+      ) {
+        continue;
+      }
+      for (const player of game.players) {
+        const { userId, playerDefinition } = player.playerController.data;
+        if (userId && online.has(userId) && playerDefinition?.playerType === ProbableWafflePlayerType.Human) {
+          inGame.add(userId);
+        }
+      }
+    }
+
+    const searching = new Set<string>();
+    const now = Date.now();
+    for (const ticket of this.tickets) {
+      if (ticket.expiresAt <= now) continue;
+      for (const { id } of ticket.members) {
+        if (online.has(id) && !inGame.has(id)) searching.add(id);
+      }
+    }
+    return { online: online.size, searching: searching.size, inGame: inGame.size };
+  }
 
   onModuleInit(): void {
     if (Number(process.env.SOCIAL_QUEUE_REPLICAS ?? 1) !== 1) {

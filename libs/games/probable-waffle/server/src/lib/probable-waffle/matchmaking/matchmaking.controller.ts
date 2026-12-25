@@ -1,13 +1,23 @@
-import { Body, Controller, Delete, Get, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Header, Post, UseGuards } from "@nestjs/common";
 import { OnlineAccessGuard } from "@fuzzy-waddle/platform-identity/server/auth/guards/online-access.guard";
 import { CurrentUser } from "@fuzzy-waddle/platform-identity/server/auth/current-user";
 import { type AuthUser } from "@supabase/supabase-js";
-import { type RequestGameSearchForMatchMakingDto } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type MatchmakingActivity,
+  type RequestGameSearchForMatchMakingDto
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { MatchmakingService } from "./matchmaking.service";
 
 @Controller("probable-waffle/matchmaking")
 export class MatchmakingController {
   constructor(private readonly matchmakingService: MatchmakingService) {}
+
+  @Get("activity")
+  @Header("Cache-Control", "no-store")
+  @UseGuards(OnlineAccessGuard)
+  getActivity(): MatchmakingActivity {
+    return this.matchmakingService.getActivity();
+  }
 
   @Post("request-game-search-for-matchmaking")
   @UseGuards(OnlineAccessGuard)
