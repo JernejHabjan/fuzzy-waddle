@@ -28,6 +28,8 @@ import { TriggerComponent } from "./trigger/trigger.component";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
+import type { PublicSocialProfile } from "@fuzzy-waddle/platform-identity";
+import { PartyClientService } from "../../social/party-client.service";
 
 @Component({
   selector: "probable-waffle-lobby",
@@ -50,9 +52,14 @@ export class LobbyComponent implements OnInit {
   protected mapSearchQuery = "";
   protected selectedMapId: ProbableWaffleMapEnum | null = null;
   protected showGameSetup = false;
+  protected showInviteMenu = false;
+  protected inviteBusy = false;
+  protected inviteStatus = "";
+  protected friendsList: readonly PublicSocialProfile[] = [];
 
   private router = inject(Router);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
+  protected readonly partyClient = inject(PartyClientService);
   private readonly authService = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly toastService = inject(ToastService);
@@ -109,6 +116,55 @@ export class LobbyComponent implements OnInit {
 
   protected get isHost(): boolean {
     return this.gameInstanceClientService.gameInstance?.isHost(this.authService.userId) ?? false;
+  }
+
+  protected get currentParty() {
+    return this.partyClient.state()?.party ?? null;
+  }
+
+  protected get isPartyLeader(): boolean {
+    const party = this.currentParty;
+    return !!party && party.leaderId === this.authService.userId;
+  }
+
+  protected get invitableFriends(): readonly PublicSocialProfile[] {
+    const inLobby = new Set(
+      this.gameInstanceClientService.gameInstance?.players
+        .map((player) => player.playerController.data.userId)
+        .filter((id): id is string => !!id) ?? []
+    );
+    return this.friendsList.filter((friend) => !inLobby.has(friend.id));
+  }
+
+  protected async toggleInviteMenu(): Promise<void> {
+    this.showInviteMenu = !this.showInviteMenu;
+    this.inviteStatus = "";
+    this.cdr.markForCheck();
+    if (!this.showInviteMenu) return;
+    await this.partyClient.refresh();
+    try {
+      this.friendsList = await this.partyClient.listFriends();
+    } catch {
+      this.inviteStatus = "Could not load friends.";
+    } finally {
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected async inviteToLobby(friendId?: string): Promise<void> {
+    const gameId = this.gameInstanceClientService.currentGameInstanceId;
+    if (!gameId || this.inviteBusy) return;
+    this.inviteBusy = true;
+    this.inviteStatus = "";
+    try {
+      await this.partyClient.inviteLobby(gameId, friendId);
+      this.inviteStatus = friendId ? "Lobby invitation sent." : "Party invited to lobby.";
+    } catch (error) {
+      this.inviteStatus = error instanceof Error ? error.message : "Could not send invitation.";
+    } finally {
+      this.inviteBusy = false;
+      this.cdr.markForCheck();
+    }
   }
 
   protected async setCampaignDifficulty(difficulty: CampaignDifficulty): Promise<void> {

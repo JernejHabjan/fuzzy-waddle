@@ -23,6 +23,54 @@
           {{ isWatching ? "Play match" : "Watch AI match" }}
         </button>
       }
+      @if (isSelfHosted && isHost) {
+        <div class="invite-menu-wrapper">
+          <button class="btn btn-primary" type="button" (click)="toggleInviteMenu()">Invite</button>
+          @if (showInviteMenu) {
+            <div class="invite-popover" role="dialog" aria-label="Invite friends or party to lobby">
+              <div class="invite-popover-header">
+                <strong>Invite to Lobby</strong>
+                <button
+                  type="button"
+                  class="btn-close btn-close-white"
+                  aria-label="Close invite menu"
+                  (click)="showInviteMenu = false"
+                ></button>
+              </div>
+              @if (inviteStatus) {
+                <p class="invite-status" role="status">{{ inviteStatus }}</p>
+              }
+              @if (isPartyLeader && currentParty && currentParty.members.length > 1) {
+                <button
+                  class="btn btn-primary btn-sm w-100"
+                  type="button"
+                  [disabled]="inviteBusy"
+                  (click)="inviteToLobby()"
+                >
+                  Bring party to lobby ({{ currentParty.members.length }} slots)
+                </button>
+              }
+              <div class="invite-friends-list">
+                @for (friend of invitableFriends; track friend.id) {
+                  <div class="invite-friend-row">
+                    <span>{{ friend.displayName }}</span>
+                    <button
+                      class="btn btn-outline-light btn-sm"
+                      type="button"
+                      [disabled]="inviteBusy"
+                      (click)="inviteToLobby(friend.id)"
+                    >
+                      Invite
+                    </button>
+                  </div>
+                } @empty {
+                  <p class="invite-empty">No other friends available to invite.</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
       <button class="btn btn-danger" (click)="leaveLobby()">Leave Lobby</button>
     </div>
   </div>

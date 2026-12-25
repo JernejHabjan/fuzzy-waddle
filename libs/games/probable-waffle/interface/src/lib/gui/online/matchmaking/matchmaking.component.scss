@@ -8,6 +8,59 @@
   background-color: rgba(15, 18, 22, 0.5);
 }
 
+.party-strip {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(240, 196, 107, 0.35);
+  border-radius: 0.75rem;
+  background-color: rgba(29, 35, 42, 0.85);
+}
+
+.party-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #f0c46b;
+  font-size: 0.9rem;
+}
+
+.party-member-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.party-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: #f5ecd9;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.party-chip--leader {
+  border-color: rgba(240, 196, 107, 0.55);
+}
+
+.party-chip-tag {
+  color: #f0c46b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.party-strip-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #c8b89b;
+}
+
 .matchmaking-tooltip {
   font-size: 0.95rem;
   text-align: left;

@@ -1,0 +1,70 @@
+@if (partyClient.state()?.invitations?.length || partyClient.lobbyInvites().length || notices().length || error()) {
+  <div class="invite-toast-stack" role="region" aria-label="Party notifications">
+    @if (error()) {
+      <div class="invite-toast invite-toast--error" role="alert">{{ error() }}</div>
+    }
+    @for (notice of notices(); track notice.id) {
+      <div class="invite-toast invite-toast--success" role="status" aria-live="polite" aria-atomic="true">
+        <div class="invite-toast-header">
+          <strong>Party update</strong>
+          <button
+            type="button"
+            class="btn-close btn-close-sm"
+            aria-label="Dismiss"
+            (click)="dismissNotice(notice.id)"
+          ></button>
+        </div>
+        <p class="invite-toast-body">{{ notice.text }}</p>
+      </div>
+    }
+    @for (invite of partyClient.state()?.invitations; track invite.id) {
+      <div class="invite-toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="invite-toast-header">
+          <strong>Party invitation</strong>
+          <span class="badge rounded-pill text-bg-primary">Party</span>
+        </div>
+        <p class="invite-toast-body">
+          <strong>{{ invite.inviter.displayName }}</strong> invited you to a party.
+        </p>
+        <div class="invite-toast-actions">
+          <button class="btn btn-primary btn-sm" type="button" [disabled]="busy()" (click)="acceptParty(invite.id)">
+            Accept
+          </button>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            [disabled]="busy()"
+            (click)="declineParty(invite.id)"
+          >
+            Decline
+          </button>
+        </div>
+      </div>
+    }
+    @for (invite of partyClient.lobbyInvites(); track invite.id) {
+      <div class="invite-toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="invite-toast-header">
+          <strong>Lobby invitation</strong>
+          <span class="badge rounded-pill text-bg-success text-white">Lobby</span>
+        </div>
+        <p class="invite-toast-body">
+          Invited to <strong>{{ invite.lobbyName }}</strong
+          >.
+        </p>
+        <div class="invite-toast-actions">
+          <button class="btn btn-primary btn-sm" type="button" [disabled]="busy()" (click)="acceptLobby(invite.id)">
+            Join
+          </button>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            [disabled]="busy()"
+            (click)="declineLobby(invite.id)"
+          >
+            Decline
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}

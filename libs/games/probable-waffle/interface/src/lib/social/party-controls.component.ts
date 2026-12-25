@@ -8,6 +8,7 @@ import { PartyClientService } from "./party-client.service";
 @Component({
   selector: "probable-waffle-party-controls",
   templateUrl: "./party-controls.component.html",
+  styleUrl: "./party-controls.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PartyControlsComponent {
@@ -19,6 +20,11 @@ export class PartyControlsComponent {
   protected readonly message = signal("");
   protected readonly party = computed(() => this.partyClient.state()?.party);
   protected readonly leader = computed(() => !!this.party() && this.party()?.leaderId === this.auth.userId);
+  protected readonly partyMemberIds = computed(() => new Set(this.party()?.members.map((m) => m.id) ?? []));
+  protected readonly invitableFriends = computed(() => {
+    const memberIds = this.partyMemberIds();
+    return this.friends().filter((friend) => !memberIds.has(friend.id) || !!this.hostLobbyId);
+  });
 
   constructor() {
     effect(() => {

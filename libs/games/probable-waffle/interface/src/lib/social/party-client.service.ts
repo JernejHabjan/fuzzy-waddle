@@ -5,7 +5,14 @@ import { distinctUntilChanged, firstValueFrom, interval, map, startWith, Subscri
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AuthenticatedSocketService } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service";
-import { PartyChangedEvent, type PartyCommand, type PartySnapshot } from "@fuzzy-waddle/platform-identity";
+import {
+  FriendshipDirection,
+  PartyChangedEvent,
+  type PartyCommand,
+  type PartySnapshot,
+  type PublicSocialProfile,
+  type SocialSnapshot
+} from "@fuzzy-waddle/platform-identity";
 import type { GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import {
   LobbyAdmissionInvitationEvent,
@@ -23,6 +30,7 @@ export class PartyClientService implements PartyClientServiceInterface {
   private readonly sockets = inject(AuthenticatedSocketService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly partyUrl = environment.api + "api/social/party";
+  private readonly socialUrl = environment.api + "api/social";
   private readonly lobbyUrl = environment.api + "api/probable-waffle/lobby-invitations";
   private readonly queueUrl = environment.api + "api/probable-waffle/matchmaking/status";
   private readonly current = signal<PartySnapshot | null>(null);
@@ -86,6 +94,14 @@ export class PartyClientService implements PartyClientServiceInterface {
     const result = await firstValueFrom(this.http.post<PartySnapshot>(this.partyUrl, command));
     if (owner && this.owner === owner) this.current.set(result);
     await this.refresh();
+  }
+
+  async listFriends(): Promise<readonly PublicSocialProfile[]> {
+    if (!this.owner) return [];
+    const snapshot = await firstValueFrom(this.http.get<SocialSnapshot>(this.socialUrl));
+    return snapshot.relationships
+      .filter((relationship) => relationship.direction === FriendshipDirection.Friend)
+      .map((relationship) => relationship.user);
   }
 
   async inviteLobby(gameInstanceId: GameInstanceId, friendId?: string): Promise<void> {

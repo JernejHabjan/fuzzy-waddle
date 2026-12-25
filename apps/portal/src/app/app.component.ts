@@ -10,6 +10,7 @@ import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angula
 import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { TauriSplashComponent } from "@fuzzy-waddle/platform-game-host/angular/components/tauri-splash/tauri-splash.component";
 import { TauriTitlebarComponent } from "@fuzzy-waddle/platform-game-host/angular/components/tauri-titlebar/tauri-titlebar.component";
+import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface";
 
 @Component({
   selector: "fuzzy-waddle-root",
@@ -17,7 +18,14 @@ import { TauriTitlebarComponent } from "@fuzzy-waddle/platform-game-host/angular
   styleUrls: ["./app.component.scss"],
   host: AngularHost.contentFlexFullHeight,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [RouterOutlet, SwRefreshComponent, ToastContainerComponent, TauriSplashComponent, TauriTitlebarComponent]
+  imports: [
+    RouterOutlet,
+    SwRefreshComponent,
+    ToastContainerComponent,
+    TauriSplashComponent,
+    TauriTitlebarComponent,
+    PartyInviteToastsComponent
+  ]
 })
 export class AppComponent implements OnInit {
   protected readonly authService = inject(AuthService);

@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, HostListener, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  ChangeDetectionStrategy
+} from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import { type LittleMuncherGameCreate } from "@fuzzy-waddle/little-muncher-protocol";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
@@ -32,6 +41,7 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
   protected readonly userInstanceService = inject(UserInstanceService);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
   private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly spectateService = inject(SpectateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
@@ -80,6 +90,20 @@ export class LittleMuncherComponent implements OnInit, OnDestroy {
       };
       this.changeDetectorRef.markForCheck();
     });
+
+    const spectateId = this.route.snapshot?.queryParamMap?.get("spectate");
+    if (spectateId) {
+      try {
+        await this.spectateService.joinRoom(spectateId);
+      } catch {
+        this.toastData = {
+          show: true,
+          title: "Cannot Spectate",
+          text: "That Little Muncher game is no longer available to watch."
+        };
+      }
+      this.changeDetectorRef.markForCheck();
+    }
   }
 
   get notPlaying() {

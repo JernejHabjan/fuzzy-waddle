@@ -6,6 +6,7 @@ export const partyClientServiceStub = {
   lobbyInvites: signal([]),
   queue: signal({ state: "idle" } as const),
   refresh: async () => undefined,
+  listFriends: async () => [],
   claimMatch: () => true,
   releaseMatch: () => undefined,
   command: async () => undefined,
