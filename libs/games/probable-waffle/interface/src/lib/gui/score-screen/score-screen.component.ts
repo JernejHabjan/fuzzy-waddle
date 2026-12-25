@@ -99,6 +99,7 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
   protected gameTypeName = "";
   protected durationLabel = "";
   protected playerCount = 0;
+  protected spectatorNames: readonly string[] = [];
   protected outcomeEyebrow = "Match Complete";
   protected outcomeTitle = "Score Screen";
   protected outcomeVariant: OutcomeVariant = "neutral";
@@ -159,10 +160,16 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     const playerScores = this.scoreDataService.getAllPlayerScores();
     const gameType = gameInstance.gameInstanceMetadata.data.type;
     const currentUser = this.authService.session?.user;
-    const isSpectator = currentUser ? gameInstance.isSpectator(currentUser.id) : false;
+    const isSpectator =
+      gameInstance.isSpectator(currentUser?.id ?? null) ||
+      this.gameInstanceClientService.currentPlayerNumber === undefined;
 
     this.isSkirmish = gameType === ProbableWaffleGameInstanceType.Skirmish;
     this.playerCount = playerScores.length;
+    this.spectatorNames = (gameInstance.spectators ?? []).map((spectator, index) => {
+      const trimmed = spectator.data.displayName?.trim();
+      return trimmed || `Spectator ${index + 1}`;
+    });
     this.mapName = this.resolveMapName(gameInstance.gameMode?.data?.map);
     this.gameTypeName = this.resolveGameTypeName(gameType);
     this.durationLabel = this.resolveDurationLabel();
@@ -328,8 +335,7 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     const rank = sorted.findIndex((p) => p.playerNumber === target.playerNumber) + 1;
     const m = target.metrics;
 
-    const unitsPts =
-      (m[STANDARD_METRICS.UNITS_PRODUCED] || 0) * 10 + (m[STANDARD_METRICS.UNITS_KILLED] || 0) * 15;
+    const unitsPts = (m[STANDARD_METRICS.UNITS_PRODUCED] || 0) * 10 + (m[STANDARD_METRICS.UNITS_KILLED] || 0) * 15;
     const buildingsPts =
       (m[STANDARD_METRICS.BUILDINGS_CONSTRUCTED] || 0) * 50 + (m[STANDARD_METRICS.BUILDINGS_DESTROYED] || 0) * 75;
     const resourcesCollected =
@@ -433,16 +439,8 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     return candidates.filter((h): h is MatchHonor => h !== null).slice(0, 4);
   }
 
-  private resolveOutcomeBanner(
-    result: GameResultStatus | undefined,
-    isSpectator: boolean,
-    isCampaign: boolean
-  ): void {
-    this.outcomeEyebrow = isSpectator
-      ? "Observer Summary"
-      : isCampaign
-        ? "Campaign Chronicle"
-        : "Battle Report";
+  private resolveOutcomeBanner(result: GameResultStatus | undefined, isSpectator: boolean, isCampaign: boolean): void {
+    this.outcomeEyebrow = isSpectator ? "Observer Summary" : isCampaign ? "Campaign Chronicle" : "Battle Report";
 
     if (isSpectator) {
       this.outcomeTitle = "Match Summary";

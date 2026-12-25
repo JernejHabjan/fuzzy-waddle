@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { MainMenuButtonsComponent } from "../main-menu-buttons.component";
+import { isDesktopDownloadSupported, MainMenuButtonsComponent } from "../main-menu-buttons.component";
 import { provideRouter } from "@angular/router";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -43,16 +43,47 @@ describe("MainMenuButtonsComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("recommends the latest desktop release in the browser while keeping browser play available", () => {
+  it("recommends the latest desktop release in the browser on Windows and Linux while keeping browser play available", () => {
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
     tauriService.isTauri = false;
-    const browserFixture = TestBed.createComponent(MainMenuButtonsComponent);
-    browserFixture.detectChanges();
+    try {
+      const browserFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      browserFixture.detectChanges();
 
-    const menu: HTMLElement = browserFixture.nativeElement;
-    const downloadLink = menu.querySelector<HTMLAnchorElement>("a.desktop-download");
-    expect(downloadLink?.href).toBe("https://github.com/JernejHabjan/fuzzy-waddle/releases/latest");
-    expect(downloadLink?.textContent).toContain("Recommended");
-    expect(menu.textContent).toContain("Skirmish");
+      const menu: HTMLElement = browserFixture.nativeElement;
+      const downloadLink = menu.querySelector<HTMLAnchorElement>("a.desktop-download");
+      expect(downloadLink?.href).toBe("https://github.com/JernejHabjan/fuzzy-waddle/releases/latest");
+      expect(downloadLink?.textContent).toContain("Recommended");
+      expect(menu.textContent).toContain("Skirmish");
+    } finally {
+      uaSpy.mockRestore();
+    }
+  });
+
+  it("hides the desktop download recommendation on macOS and mobile devices (#1051)", () => {
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15");
+    tauriService.isTauri = false;
+    try {
+      const macFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      macFixture.detectChanges();
+      expect(macFixture.nativeElement.querySelector("a.desktop-download")).toBeNull();
+    } finally {
+      uaSpy.mockRestore();
+    }
+
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (X11; Linux x86_64)" })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgentData: { platform: "Windows", mobile: false } })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgentData: { platform: "Linux", mobile: false } })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile" })).toBe(false);
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" })).toBe(
+      false
+    );
+    expect(isDesktopDownloadSupported({ userAgentData: { platform: "macOS", mobile: false } })).toBe(false);
   });
 
   it("omits the download recommendation in the desktop app", () => {

@@ -31,6 +31,7 @@ export class MatchLoadingView {
   private readonly dimensionsText: Phaser.GameObjects.Text;
   private readonly mapDescText: Phaser.GameObjects.Text;
   private readonly playersHeaderText: Phaser.GameObjects.Text;
+  private readonly spectatorsText: Phaser.GameObjects.Text;
   private readonly overflowText: Phaser.GameObjects.Text;
   private readonly playerRows: PlayerRowRenderNodes[] = [];
   private readonly readyKeys = new Set<string>();
@@ -79,6 +80,16 @@ export class MatchLoadingView {
       fontStyle: "bold",
       color: "#94a3b8"
     });
+
+    const spectatorsLabel =
+      model.spectators.length > 0 ? `SPECTATORS (${model.spectators.length}): ${model.spectators.join(", ")}` : "";
+    this.spectatorsText = scene.add
+      .text(0, 0, spectatorsLabel, {
+        fontFamily: "sans-serif",
+        fontSize: "12px",
+        color: "#94a3b8"
+      })
+      .setVisible(model.spectators.length > 0);
 
     this.overflowText = scene.add
       .text(0, 0, "", {
@@ -157,7 +168,9 @@ export class MatchLoadingView {
     this.playersHeaderText.setPosition(panelX + rosterPad, panelY + rosterPad);
 
     const listTop = panelY + rosterPad + rosterHeaderHeight;
-    const availableListHeight = Math.max(0, panelHeight - rosterPad * 2 - rosterHeaderHeight);
+    const hasSpectators = this.model.spectators.length > 0;
+    const spectatorsFooterHeight = hasSpectators ? 22 : 0;
+    const availableListHeight = Math.max(0, panelHeight - rosterPad * 2 - rosterHeaderHeight - spectatorsFooterHeight);
     const rowCount = this.playerRows.length;
     const rowGap = layout.compact || rowCount > 6 ? 4 : 8;
     const fittedHeight = rowCount > 0 ? Math.floor((availableListHeight - rowGap * (rowCount - 1)) / rowCount) : 48;
@@ -166,7 +179,7 @@ export class MatchLoadingView {
     const naturalRowsHeight = rowCount > 0 ? rowCount * rowHeight + (rowCount - 1) * rowGap : 48;
     const hasOverflow = naturalRowsHeight > availableListHeight;
     const overflowFooterHeight = hasOverflow ? 22 : 0;
-    const maxListBottom = panelY + panelHeight - rosterPad - overflowFooterHeight;
+    const maxListBottom = panelY + panelHeight - rosterPad - overflowFooterHeight - spectatorsFooterHeight;
 
     let visibleCount = 0;
     let lastVisibleBottom = listTop;
@@ -183,21 +196,29 @@ export class MatchLoadingView {
     });
 
     const hiddenCount = rowCount - visibleCount;
+    let footerBottom = lastVisibleBottom;
     if (hiddenCount > 0 && availableListHeight >= overflowFooterHeight) {
       this.overflowText
         .setText(`+${hiddenCount} more player${hiddenCount === 1 ? "" : "s"}`)
-        .setPosition(panelX + rosterPad, lastVisibleBottom + 6)
+        .setPosition(panelX + rosterPad, footerBottom + 6)
         .setVisible(true);
+      footerBottom += overflowFooterHeight;
     } else {
       this.overflowText.setVisible(false);
     }
 
+    if (hasSpectators) {
+      const spectatorsLabel = `SPECTATORS (${this.model.spectators.length}): ${this.model.spectators.join(", ")}`;
+      this.fitSingleLineText(this.spectatorsText, spectatorsLabel, rowWidth);
+      this.spectatorsText.setPosition(panelX + rosterPad, footerBottom + 6).setVisible(true);
+      footerBottom += spectatorsFooterHeight;
+    } else {
+      this.spectatorsText.setVisible(false);
+    }
+
     const rosterPanelHeight = Math.min(
       panelHeight,
-      Math.max(
-        rosterPad * 2 + rosterHeaderHeight + 48,
-        (hiddenCount > 0 ? lastVisibleBottom + overflowFooterHeight : lastVisibleBottom) - panelY + rosterPad
-      )
+      Math.max(rosterPad * 2 + rosterHeaderHeight + 48, footerBottom - panelY + rosterPad)
     );
 
     this.panelGraphics.clear();
@@ -382,6 +403,7 @@ export class MatchLoadingView {
     this.dimensionsText.destroy();
     this.mapDescText.destroy();
     this.playersHeaderText.destroy();
+    this.spectatorsText.destroy();
     this.overflowText.destroy();
     this.playerRows.forEach((row) => row.container.destroy(true));
   }

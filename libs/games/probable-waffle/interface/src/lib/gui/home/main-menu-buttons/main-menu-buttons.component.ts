@@ -7,6 +7,44 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 
+interface NavigatorWithUserAgentData {
+  readonly userAgent?: string;
+  readonly platform?: string;
+  readonly userAgentData?: {
+    readonly platform?: string;
+    readonly mobile?: boolean;
+  };
+}
+
+/** Returns true only on desktop Windows or Linux browsers (excluding Android, iOS, macOS, and ChromeOS). */
+export function isDesktopDownloadSupported(
+  nav: NavigatorWithUserAgentData | undefined = typeof navigator !== "undefined"
+    ? (navigator as NavigatorWithUserAgentData)
+    : undefined
+): boolean {
+  if (!nav) return false;
+
+  const ua = nav.userAgent ?? "";
+  if (/android|iphone|ipad|ipod|mobile|cros/i.test(ua)) {
+    return false;
+  }
+
+  const uaData = nav.userAgentData;
+  if (uaData?.mobile) {
+    return false;
+  }
+  if (uaData?.platform) {
+    return /^(windows|linux)$/i.test(uaData.platform);
+  }
+
+  const platform = nav.platform ?? "";
+  const combined = `${platform} ${ua}`;
+  if (/macintosh|mac os|darwin|macintel|macppc|mac68k/i.test(combined)) {
+    return false;
+  }
+  return /\b(windows|win32|win64|wow64|linux|x11)\b/i.test(combined);
+}
+
 @Component({
   selector: "probable-waffle-main-menu-buttons",
   imports: [RouterLink],
@@ -26,6 +64,7 @@ export class MainMenuButtonsComponent implements OnInit {
 
   private readonly tauriService = inject(TauriService);
   protected readonly isTauri = this.tauriService.isTauri;
+  protected readonly showDesktopDownload = !this.isTauri && isDesktopDownloadSupported();
   protected readonly authService = inject(AuthService);
   protected readonly avatarProviderService = inject(AvatarProviderService);
   protected readonly loginUrl = LOGIN_URL;

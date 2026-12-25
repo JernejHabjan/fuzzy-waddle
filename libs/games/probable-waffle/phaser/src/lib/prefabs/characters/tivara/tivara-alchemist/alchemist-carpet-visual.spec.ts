@@ -154,7 +154,7 @@ describe("Alchemist flying carpet, vase projectile & break effect", () => {
 
       expect(h.scene.add.sprite).toHaveBeenCalledWith(
         120,
-        260,
+        250,
         ALCHEMIST_CARPET_TEXTURE_KEY,
         ALCHEMIST_CARPET_DEFAULT_FRAME
       );
@@ -175,7 +175,7 @@ describe("Alchemist flying carpet, vase projectile & break effect", () => {
         listener.fn.call(listener.ctx);
       }
 
-      expect(h.carpetSprite.setPosition).toHaveBeenLastCalledWith(300, 420);
+      expect(h.carpetSprite.setPosition).toHaveBeenLastCalledWith(300, 410);
       expect(h.carpetSprite.setDepth).toHaveBeenLastCalledWith(74.99);
       expect(h.carpetSprite.setVisible).toHaveBeenLastCalledWith(false);
       expect(h.carpetSprite.setAlpha).toHaveBeenLastCalledWith(0.5);
