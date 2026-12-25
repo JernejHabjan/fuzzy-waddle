@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { isDesktopDownloadSupported, MainMenuButtonsComponent } from "../main-menu-buttons.component";
+import { environment } from "@fuzzy-waddle/environments/environment";
 import { provideRouter } from "@angular/router";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -43,10 +44,12 @@ describe("MainMenuButtonsComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("recommends the latest desktop release in the browser on Windows and Linux while keeping browser play available", () => {
+  it("recommends the latest desktop release in production browsers on Windows and Linux while keeping browser play available", () => {
+    const originalProduction = environment.production;
     const uaSpy = jest
       .spyOn(window.navigator, "userAgent", "get")
       .mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    environment.production = true;
     tauriService.isTauri = false;
     try {
       const browserFixture = TestBed.createComponent(MainMenuButtonsComponent);
@@ -58,20 +61,45 @@ describe("MainMenuButtonsComponent", () => {
       expect(downloadLink?.textContent).toContain("Recommended");
       expect(menu.textContent).toContain("Skirmish");
     } finally {
+      environment.production = originalProduction;
+      uaSpy.mockRestore();
+    }
+  });
+
+  it("hides the desktop download recommendation in development mode and places Development first (#1051)", () => {
+    const originalProduction = environment.production;
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    environment.production = false;
+    tauriService.isTauri = false;
+    try {
+      const devFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      devFixture.detectChanges();
+
+      const menu: HTMLElement = devFixture.nativeElement;
+      expect(menu.querySelector("a.desktop-download")).toBeNull();
+      const firstSectionTitle = menu.querySelector(".menu-section-title")?.textContent?.trim();
+      expect(firstSectionTitle).toBe("Development");
+    } finally {
+      environment.production = originalProduction;
       uaSpy.mockRestore();
     }
   });
 
   it("hides the desktop download recommendation on macOS and mobile devices (#1051)", () => {
+    const originalProduction = environment.production;
     const uaSpy = jest
       .spyOn(window.navigator, "userAgent", "get")
       .mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15");
+    environment.production = true;
     tauriService.isTauri = false;
     try {
       const macFixture = TestBed.createComponent(MainMenuButtonsComponent);
       macFixture.detectChanges();
       expect(macFixture.nativeElement.querySelector("a.desktop-download")).toBeNull();
     } finally {
+      environment.production = originalProduction;
       uaSpy.mockRestore();
     }
 
