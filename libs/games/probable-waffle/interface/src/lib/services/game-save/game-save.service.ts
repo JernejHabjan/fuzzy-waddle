@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { Subject } from "rxjs";
 import {
   type CampaignMissionId,
   type EncodedGameSaveRecord,
@@ -26,6 +27,8 @@ export class GameSaveService extends GameSavePort implements GameSaveServiceInte
   private readonly syncService = inject(GameSaveSyncService);
   private readonly codec = inject(GameSaveCodecService);
   private readonly replayWrites = new Map<string, Promise<GameSaveRecord>>();
+  private readonly savedSubject = new Subject<GameSaveRecord>();
+  readonly saved$ = this.savedSubject.asObservable();
 
   async save(request: SaveGameRequest): Promise<GameSaveRecord> {
     // Freeze before the first repository await; callers may resume simulation while encryption/storage is pending.
@@ -113,6 +116,7 @@ export class GameSaveService extends GameSavePort implements GameSaveServiceInte
     };
     await this.repository.upsert(await this.encodeRecord(record));
     await this.retainAutosaves(record);
+    this.savedSubject.next(record);
     const sync = this.syncService.flush();
     if (archiveId) {
       // The active pass may have already read storage before this capture was written.

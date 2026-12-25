@@ -9,6 +9,7 @@ import {
   ChangeDetectionStrategy
 } from "@angular/core";
 import { DecimalPipe } from "@angular/common";
+import type { Subscription } from "rxjs";
 import { ScoreTableComponent } from "./table/score-table.component";
 import { ScoreThroughTimeComponent } from "./chart/score-through-time.component";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
@@ -21,16 +22,21 @@ import {
   type CampaignGameContext,
   type CampaignVictoryCommitRequest,
   GameResultStatus,
+  type GameSaveRecord,
+  GameSaveScope,
   GameSetupHelpers,
   type GameScoreSnapshotDto,
+  isSupportedGameSaveRecord,
   type PlayerScoreData,
   ProbableWaffleLevels,
   ProbableWafflePlayerType,
   ProbableWaffleGameInstanceType,
+  skirmishReplayCompatibilityError,
   STANDARD_METRICS
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { CampaignProgressService } from "../campaign/campaign-progress.service";
 import { CampaignProfileService } from "../campaign/campaign-profile.service";
+import { GameSaveService } from "../../services/game-save/game-save.service";
 import { Router } from "@angular/router";
 
 type OutcomeVariant = "victory" | "defeat" | "tie" | "quit" | "neutral";
@@ -82,8 +88,10 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly campaignProgressService = inject(CampaignProgressService);
   private readonly campaignProfileService = inject(CampaignProfileService);
+  private readonly gameSaveService = inject(GameSaveService);
   private readonly router = inject(Router);
   private destroyed = false;
+  private replaySubscription?: Subscription;
 
   protected campaignContext?: CampaignGameContext;
   protected isSkirmish = false;
@@ -97,6 +105,8 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
   protected spotlight: SpotlightSummary | null = null;
   protected matchHonors: MatchHonor[] = [];
   protected readonly submissionStatus = signal<SubmissionStatus>("idle");
+  protected readonly availableReplay = signal<GameSaveRecord | undefined>(undefined);
+  protected readonly startingReplay = signal(false);
 
   protected readonly rewardResult = this.campaignProfileService.lastCommitResult;
   protected readonly missionMastery = computed(() =>
@@ -124,6 +134,18 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
   protected returnToSkirmish = async () => {
     await this.gameInstanceClientService.leaveScoreScreen(false);
     await this.router.navigate(["/aota/skirmish"]);
+  };
+
+  protected viewReplay = async () => {
+    const replay = this.availableReplay();
+    if (!replay || this.startingReplay()) return;
+    this.startingReplay.set(true);
+    try {
+      await this.gameInstanceClientService.leaveScoreScreen(false);
+      await this.gameInstanceClientService.startReplay(replay.gameInstanceData);
+    } finally {
+      if (!this.destroyed) this.startingReplay.set(false);
+    }
   };
 
   /**
@@ -185,6 +207,9 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
     }
 
     const gameInstanceId = gameInstance.gameInstanceMetadata.data.gameInstanceId;
+    if (!campaignContext && gameInstanceId) {
+      this.watchAvailableReplay(gameInstanceId);
+    }
     if (!gameInstanceId || !currentUser) {
       return;
     }
@@ -256,6 +281,40 @@ export class ScoreScreenComponent implements OnInit, OnDestroy {
 
   async ngOnDestroy() {
     this.destroyed = true;
+    this.replaySubscription?.unsubscribe();
+  }
+
+  private watchAvailableReplay(gameInstanceId: string): void {
+    this.replaySubscription?.unsubscribe();
+    this.replaySubscription = this.gameSaveService.saved$.subscribe((record) => {
+      if (!this.destroyed && this.isMatchingReplay(record, gameInstanceId)) {
+        this.availableReplay.set(record);
+      }
+    });
+    void this.loadAvailableReplay(gameInstanceId);
+  }
+
+  private async loadAvailableReplay(gameInstanceId: string): Promise<void> {
+    try {
+      const match = (await this.gameSaveService.list())
+        .filter(isSupportedGameSaveRecord)
+        .find((record) => this.isMatchingReplay(record, gameInstanceId));
+      if (!this.destroyed && match && (this.availableReplay()?.revision ?? 0) < match.revision) {
+        this.availableReplay.set(match);
+      }
+    } catch {
+      // Score screen remains usable even if local save storage is unavailable.
+    }
+  }
+
+  private isMatchingReplay(record: GameSaveRecord, gameInstanceId: string): boolean {
+    return (
+      record.scope === GameSaveScope.Skirmish &&
+      !record.campaign &&
+      record.gameInstanceData.gameInstanceMetadataData?.gameInstanceId === gameInstanceId &&
+      record.gameInstanceData.gameInstanceMetadataData?.type === ProbableWaffleGameInstanceType.Replay &&
+      !skirmishReplayCompatibilityError(record.gameInstanceData)
+    );
   }
 
   private buildSpotlight(

@@ -211,6 +211,16 @@
           Continue Journey
         </button>
       } @else {
+        @if (availableReplay()) {
+          <button
+            type="button"
+            class="aota-btn aota-btn-secondary"
+            [disabled]="startingReplay()"
+            (click)="viewReplay()"
+          >
+            View Replay
+          </button>
+        }
         @if (isSkirmish) {
           <button type="button" class="aota-btn aota-btn-secondary" (click)="returnToSkirmish()">
             New Skirmish
