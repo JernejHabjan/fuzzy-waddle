@@ -4,6 +4,7 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
 import { RouterOutlet } from "@angular/router";
+import { ChatFloatComponent } from "./home/chat/chat-float/chat-float.component";
 import { FriendsService } from "./social/friends.service";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angular/components/toast-container.component";
@@ -24,6 +25,7 @@ import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interf
     ToastContainerComponent,
     TauriSplashComponent,
     TauriTitlebarComponent,
+    ChatFloatComponent,
     PartyInviteToastsComponent
   ]
 })

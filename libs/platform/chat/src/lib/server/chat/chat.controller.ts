@@ -15,7 +15,9 @@ export class ChatController {
   @UseGuards(OnlineAccessGuard)
   async getMessages(@CurrentUser() user: AuthUser, @Query() query: GetMessagesDto): Promise<GetMessagesResponseDto> {
     const { limit = 10, offset = 0, gameInstanceId } = query;
-    return this.chatService.getMessages(limit, offset, gameInstanceId, user);
+    return query.beforeId === undefined && query.afterId === undefined
+      ? this.chatService.getMessages(limit, offset, gameInstanceId, user)
+      : this.chatService.getMessages(limit, offset, gameInstanceId, user, query);
   }
 
   @Post("messages/:messageId/report")

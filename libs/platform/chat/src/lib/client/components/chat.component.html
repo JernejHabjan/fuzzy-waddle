@@ -1,3 +1,6 @@
+@if (sendError(); as error) {
+  <p class="chat-report-status" role="status">{{ error }}</p>
+}
 <div #chatBody class="chat-body" (scroll)="onScroll()">
   <div class="chat-messages">
     @if (isLoading) {
@@ -75,7 +78,8 @@
               </div>
             </div>
           }
-          <div class="chat-message-text">{{ message.text }}</div>
+          @let visibleText = profanityFilter() ? (message.filteredText ?? message.text) : message.text;
+          <div class="chat-message-text">{{ visibleText }}</div>
           @if (reportingMessageId === message.id) {
             <form class="chat-message-report-form" (ngSubmit)="submitReport(message)">
               <select
@@ -115,6 +119,7 @@
   <form (ngSubmit)="sendMessage()" class="chat-form">
     <input
       [(ngModel)]="message"
+      (ngModelChange)="saveDraft($event)"
       [ngModelOptions]="{ standalone: true }"
       class="chat-input"
       placeholder="Type a message..."
