@@ -15,7 +15,7 @@ import {
 } from "./tivara_alchemist_anims";
 
 const CARPET_DEPTH_OFFSET = -0.01;
-const CARPET_Y_OFFSET = 10;
+const CARPET_Y_OFFSET = 0;
 
 /**
  * Renders and syncs the animated isometric waving carpet beneath a TivaraAlchemist sprite.
