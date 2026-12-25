@@ -731,7 +731,7 @@
 
 .mini-roster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
   gap: 0.55rem;
 }
 
@@ -804,6 +804,19 @@
   scrollbar-color: rgba(240, 196, 107, 0.45) rgba(16, 19, 23, 0.55);
 }
 
+.workspace-roster[hidden],
+.workspace-primary[hidden] {
+  display: none;
+}
+
+.actor-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-bottom: 0.6rem;
+  color: var(--aota-gold, #f0c46b);
+}
+
 /* Shared filter pill bar. */
 .filter-bar {
   display: flex;
@@ -858,7 +871,7 @@
 
 .roster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
   gap: 0.6rem;
 }
 
@@ -1137,10 +1150,32 @@
   color: var(--aota-muted, #c8b89b);
 }
 
+/* Keep in step with the Learn component's compact layout breakpoint. */
 @media (max-width: 980px) {
+  .learn-shell.actor-page > :is(.learn-header, .learn-nav, .faction-subnav) {
+    display: none;
+  }
+
+  .learn-nav,
+  .faction-subnav {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .learn-nav-link,
+  .faction-subnav-link {
+    white-space: normal;
+    min-block-size: 44px;
+  }
+
+  .faction-subnav-link {
+    display: flex;
+    align-items: center;
+  }
+
   .split-workspace,
   .split-workspace.split-tech {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workspace-detail {
@@ -1151,6 +1186,29 @@
 }
 
 @media (max-width: 640px) {
+  .learn-page,
+  .learn-shell {
+    padding: 0.7rem;
+  }
+
+  .learn-shell {
+    gap: 0.75rem;
+  }
+
+  .learn-subtitle {
+    display: none;
+  }
+
+  .learn-controls,
+  .search-field {
+    width: 100%;
+  }
+
+  .learn-nav-link,
+  .faction-subnav-link {
+    padding-inline: 0.65rem;
+  }
+
   .faction-hero-main {
     flex-direction: column;
   }
@@ -1158,4 +1216,30 @@
   .mechanics-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Small upward-arrow overlay on unit rank upgrade icons (keeps unit portraits clean). */
+.upgrade-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.upgrade-arrow-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1px solid rgba(240, 196, 107, 0.95);
+  background: rgba(17, 21, 26, 0.92);
+  color: var(--aota-gold, #f0c46b);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
 }
