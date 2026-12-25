@@ -42,6 +42,7 @@ export class GameSaveRepository implements GameSaveRepositoryInterface {
         const store = transaction.objectStore(OBJECT_STORE_NAME);
         const request: IDBRequest<EncodedGameSaveRecord | undefined> = store.get(id);
         transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () => reject(transaction.error);
         request.onsuccess = () => {
           const current = request.result;

@@ -76,8 +76,8 @@ export class GameSaveService extends GameSavePort implements GameSaveServiceInte
     let gameInstanceData = request.gameInstanceData;
     const thumbnail = archiveId ? request.thumbnail || overwrite?.thumbnail : request.thumbnail;
     if (archiveId && overwrite) {
-      const saved = overwrite.gameInstanceData.gameInstanceMetadataData?.startOptions.replayData;
-      const incoming = gameInstanceData.gameInstanceMetadataData?.startOptions.replayData;
+      const saved = overwrite.gameInstanceData.gameInstanceMetadataData?.startOptions?.replayData;
+      const incoming = gameInstanceData.gameInstanceMetadataData?.startOptions?.replayData;
       if (
         overwrite.scope !== GameSaveScope.Skirmish ||
         overwrite.kind !== GameSaveKind.Archive ||
@@ -114,8 +114,8 @@ export class GameSaveService extends GameSavePort implements GameSaveServiceInte
     await this.repository.upsert(await this.encodeRecord(record));
     await this.retainAutosaves(record);
     const sync = this.syncService.flush();
-    if (archiveId && overwrite) {
-      // The active pass may have already read the previous revision when this update was written.
+    if (archiveId) {
+      // The active pass may have already read storage before this capture was written.
       void sync
         .then(async () => {
           const latest = (await this.repository.list()).find((save) => save.id === record.id);
