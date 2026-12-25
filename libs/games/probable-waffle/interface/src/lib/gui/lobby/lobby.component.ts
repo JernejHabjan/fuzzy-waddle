@@ -57,7 +57,10 @@ export class LobbyComponent implements OnInit {
   protected showGameSetup = false;
   protected inviteBusy = false;
   protected inviteStatus = "";
+  protected inviteLoadError = false;
   protected friendsList: readonly PublicSocialProfile[] = [];
+  private invitedFriendId: string | null = null;
+  private inviteDataLoaded = false;
 
   private router = inject(Router);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
@@ -69,6 +72,10 @@ export class LobbyComponent implements OnInit {
   constructor() {
     // The lobby's forms read nested fields that the communicator mutates in place.
     this.gameInstanceClientService.lobbyStateChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.isSelfHosted && this.isHost && !this.inviteDataLoaded) {
+        void this.loadInviteData();
+      }
+      this.clearStaleInviteStatus();
       this.cdr.markForCheck();
     });
   }
@@ -133,21 +140,62 @@ export class LobbyComponent implements OnInit {
   }
 
   protected get invitableFriends(): readonly PublicSocialProfile[] {
-    const inLobby = new Set(
+    const inLobby = this.lobbyMemberIds;
+    return this.friendsList.filter((friend) => !inLobby.has(friend.id));
+  }
+
+  protected get invitablePartyMembers() {
+    const inLobby = this.lobbyMemberIds;
+    return (
+      this.currentParty?.members.filter((member) => member.id !== this.authService.userId && !inLobby.has(member.id)) ??
+      []
+    );
+  }
+
+  protected get canInviteParty(): boolean {
+    return this.isPartyLeader && this.invitablePartyMembers.length > 0;
+  }
+
+  protected get showInvitePanel(): boolean {
+    return this.inviteLoadError || this.canInviteParty || this.invitableFriends.length > 0;
+  }
+
+  private get lobbyMemberIds(): Set<string> {
+    return new Set(
       this.gameInstanceClientService.gameInstance?.players
         .map((player) => player.playerController.data.userId)
         .filter((id): id is string => !!id) ?? []
     );
-    return this.friendsList.filter((friend) => !inLobby.has(friend.id));
+  }
+
+  private clearStaleInviteStatus(): void {
+    if (!this.inviteStatus) return;
+    if (this.invitedFriendId && this.lobbyMemberIds.has(this.invitedFriendId)) {
+      this.invitedFriendId = null;
+      this.inviteStatus = "";
+      return;
+    }
+    if (this.invitablePartyMembers.length === 0) {
+      if (
+        this.inviteStatus === "Everyone in your party is already in this lobby." ||
+        this.inviteStatus === "Party invited to lobby. Waiting for members to accept."
+      ) {
+        this.inviteStatus = "";
+      }
+    }
   }
 
   protected async loadInviteData(): Promise<void> {
+    this.inviteDataLoaded = true;
+    this.inviteLoadError = false;
     await this.partyClient.refresh();
     try {
       this.friendsList = await this.partyClient.listFriends();
     } catch {
+      this.inviteLoadError = true;
       this.inviteStatus = "Could not load friends.";
     } finally {
+      this.clearStaleInviteStatus();
       this.cdr.markForCheck();
     }
   }
@@ -158,12 +206,10 @@ export class LobbyComponent implements OnInit {
     if (!game || !gameId || this.inviteBusy) return;
     this.inviteBusy = true;
     this.inviteStatus = "";
+    this.invitedFriendId = null;
     this.cdr.markForCheck();
     try {
-      const targetCount = friendId
-        ? 1
-        : (this.currentParty?.members.filter((m) => m.id !== this.authService.userId && !game.isPlayer(m.id)).length ??
-          0);
+      const targetCount = friendId ? 1 : this.invitablePartyMembers.length;
       if (targetCount === 0) {
         this.inviteStatus = "Everyone in your party is already in this lobby.";
         return;
@@ -181,6 +227,7 @@ export class LobbyComponent implements OnInit {
         }
       }
       const friendName = friendId ? this.friendsList.find((f) => f.id === friendId)?.displayName : undefined;
+      this.invitedFriendId = friendId ?? null;
       this.inviteStatus = friendName
         ? `Invitation sent to ${friendName}.`
         : "Party invited to lobby. Waiting for members to accept.";

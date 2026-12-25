@@ -130,11 +130,15 @@ export class LobbyAdmissionService implements LobbyAdmissionServiceInterface, On
         this.reservations.release(id);
         throw new ConflictException("Reserved lobby seat is unavailable");
       }
+      const playerName =
+        (typeof actor.user_metadata?.["full_name"] === "string" && actor.user_metadata["full_name"].trim()) ||
+        (typeof actor.user_metadata?.["display_name"] === "string" && actor.user_metadata["display_name"].trim()) ||
+        undefined;
       const payload = {
         gameInstanceId: grant.gameInstanceId,
         emitterUserId: actor.id,
         property: "joinedFromNetwork",
-        data: { playerNumber: grant.playerNumber, playerControllerData: { userId: actor.id } }
+        data: { playerNumber: grant.playerNumber, playerControllerData: { userId: actor.id }, playerName }
       } satisfies ProbableWafflePlayerDataChangeEvent;
       ProbableWaffleListeners.playerChanged(game, payload);
       this.presence.setActivity(asSocialUserId(actor.id), "in_lobby");
