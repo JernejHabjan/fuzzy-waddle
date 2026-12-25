@@ -223,7 +223,7 @@ describe("SimulationTickService replay seek", () => {
     service.tick$.subscribe(tick);
     service.seekReplayTo(80);
     events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
-    elapsed.mockReturnValue(8);
+    elapsed.mockReturnValue(28);
     await jest.runAllTimersAsync();
     expect(tick.mock.calls).toEqual([[1]]);
 
@@ -238,5 +238,29 @@ describe("SimulationTickService replay seek", () => {
     events.emit(Phaser.Scenes.Events.SHUTDOWN);
     await jest.runAllTimersAsync();
     expect(tick.mock.calls).toEqual([[1], [2], [3], [4], [5]]);
+  });
+
+  it("runs command-free seek ticks synchronously and yields only on command ticks", async () => {
+    jest.spyOn(performance, "now").mockReturnValue(0);
+    const events = new Phaser.Events.EventEmitter();
+    const service = new SimulationTickService({ events } as unknown as Phaser.Scene);
+    const settledAt: number[] = [];
+    const commandTicks = new Set([50, 120]);
+    service.tick$.subscribe(async (tick) => {
+      if (commandTicks.has(tick)) {
+        await Promise.resolve();
+        settledAt.push(service.currentTick);
+      }
+    });
+
+    service.seekReplayTo(200, (tick) => commandTicks.has(tick));
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    // Ticks 1..50 ran synchronously in one call and yielded at command tick 50.
+    expect(service.currentTick).toBe(50);
+
+    await jest.runAllTimersAsync();
+    expect(service.currentTick).toBe(200);
+    expect(settledAt).toEqual([50, 120]);
+    events.emit(Phaser.Scenes.Events.SHUTDOWN);
   });
 });

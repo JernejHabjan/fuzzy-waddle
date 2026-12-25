@@ -9,18 +9,24 @@ import {
   type ProbableWaffleReplayCommandBatch,
   type GameCommandOutcome,
   type ProbableWaffleReplayData,
+  type ProbableWaffleReplayKeyframe,
   type SaveGameRequest,
   SKIRMISH_REPLAY_COMPATIBILITY,
-  SKIRMISH_REPLAY_FORMAT
+  SKIRMISH_REPLAY_FORMAT,
+  SKIRMISH_REPLAY_KEYFRAME_INTERVAL_TICKS,
+  SKIRMISH_REPLAY_MAX_KEYFRAMES
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { Subscription } from "rxjs";
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
+import type GameProbableWaffleScene from "../../scenes/GameProbableWaffleScene";
 import { GameSavePort } from "@fuzzy-waddle/probable-waffle-gameplay";
 import { getSceneExternalComponent, getSceneService } from "../scene-component-helpers";
 import { CommandBusService } from "../multiplayer/command-bus.service";
 import { SimulationTickService } from "../simulation-tick.service";
+import { SceneActorCreator } from "../scene-actor-creator";
 import { buildReplayTickDigest } from "./replay-debug-tools";
 import { GameOptionsService } from "../../../core/game-options.service";
+import { captureWorldStateSnapshot } from "../../../data/capture-world-state-snapshot";
 
 /** Records the scene's boot input and the command stream actually presented for application. */
 export class ReplayRecorderService {
@@ -30,7 +36,14 @@ export class ReplayRecorderService {
   private clock?: SimulationTickService;
   private readonly batches: ProbableWaffleReplayCommandBatch[] = [];
   private readonly outcomes: GameCommandOutcome[] = [];
+  private readonly keyframes: ProbableWaffleReplayKeyframe[] = [];
   private readonly commandIds = new Set<string>();
+  private lastKeyframeTick = 0;
+
+  constructor(
+    private keyframeIntervalTicks = SKIRMISH_REPLAY_KEYFRAME_INTERVAL_TICKS,
+    private readonly maxKeyframes = SKIRMISH_REPLAY_MAX_KEYFRAMES
+  ) {}
 
   init(scene: ProbableWaffleScene, initialData: ProbableWaffleGameInstanceData): void {
     if (!isLocalSkirmish(initialData)) return;
@@ -39,6 +52,7 @@ export class ReplayRecorderService {
     if (!commandBus || !this.clock) throw new Error("Skirmish replay recording requires the command bus and clock");
 
     this.initialData = initialData;
+    this.lastKeyframeTick = skirmishReplayStartTick(initialData);
     // Pending input restored by a live match is captured when applied. The viewer reads it from the stream.
     if (initialData.gameStateData) delete initialData.gameStateData.pendingCommandBatches;
     this.subscriptions.add(
@@ -53,6 +67,13 @@ export class ReplayRecorderService {
       commandBus.commandOutcome$.subscribe((outcome) => {
         if (outcome.kind !== "dispatched" && this.commandIds.has(outcome.commandId)) {
           this.outcomes.push(structuredClone(outcome));
+        }
+      })
+    );
+    this.subscriptions.add(
+      this.clock.completedTick$.subscribe((tick) => {
+        if (this.keyframeIntervalTicks > 0 && tick - this.lastKeyframeTick >= this.keyframeIntervalTicks) {
+          this.captureKeyframe(scene, tick);
         }
       })
     );
@@ -108,6 +129,7 @@ export class ReplayRecorderService {
       endTick,
       commands,
       commandOutcomes: structuredClone(this.outcomes),
+      keyframes: structuredClone(this.keyframes.filter((keyframe) => keyframe.tick <= endTick)),
       randomInitialState: data.gameStateData?.randomState,
       debugData: {
         tickDigests: [...batchesByTick].map(([tick, batches]) => buildReplayTickDigest(tick, batches, true)),
@@ -127,6 +149,31 @@ export class ReplayRecorderService {
       gameInstanceData: data,
       thumbnail: ""
     };
+  }
+
+  private captureKeyframe(scene: ProbableWaffleScene, tick: number): void {
+    if (!getSceneService(scene, SceneActorCreator)) return;
+    try {
+      const snapshot = captureWorldStateSnapshot(scene as GameProbableWaffleScene);
+      const gameStateData = snapshot.gameStateData;
+      if (!gameStateData) return;
+      delete gameStateData.pendingCommandBatches;
+      gameStateData.simulationTick = tick;
+      this.keyframes.push({
+        tick,
+        gameStateData,
+        players: snapshot.players ?? []
+      });
+      this.lastKeyframeTick = tick;
+      if (this.maxKeyframes >= 2 && this.keyframes.length >= this.maxKeyframes) {
+        const thinned = this.keyframes.filter((_entry, index) => index % 2 === 1);
+        this.keyframes.length = 0;
+        this.keyframes.push(...thinned);
+        this.keyframeIntervalTicks *= 2;
+      }
+    } catch (error) {
+      console.error("Unable to capture Skirmish replay keyframe", error);
+    }
   }
 
   destroy(): void {
