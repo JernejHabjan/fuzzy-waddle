@@ -134,16 +134,13 @@ export class PlayerDefinitionComponent {
 
   protected get isCampaignCoop(): boolean {
     return Boolean(
-      this.isSelfHosted &&
-        this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.campaignContext
+      this.isSelfHosted && this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.campaignContext
     );
   }
 
   protected get visiblePlayers(): ProbableWafflePlayer[] {
     if (!this.isCampaignCoop) return this.players;
-    return this.players.filter(
-      (player) => this.definition(player).playerType !== ProbableWafflePlayerType.AI
-    );
+    return this.players.filter((player) => this.definition(player).playerType !== ProbableWafflePlayerType.AI);
   }
 
   protected getPlayerTypeLabel(player: ProbableWafflePlayer): string {
@@ -249,12 +246,15 @@ export class PlayerDefinitionComponent {
   }
 
   getPlayerIsCreator(player: ProbableWafflePlayer) {
+    if (this.definition(player).playerType !== ProbableWafflePlayerType.Human) {
+      return false;
+    }
     const creatorUserId =
       this.gameInstanceClientService.gameInstance?.gameInstanceMetadata!.data.currentHostUserId ??
       this.gameInstanceClientService.gameInstance?.gameInstanceMetadata!.data.createdBy;
     const userId = player.playerController.data.userId;
     // noinspection UnnecessaryLocalVariableJS
-    const isCreator = creatorUserId === userId;
+    const isCreator = Boolean(creatorUserId) && creatorUserId === userId;
     return isCreator;
   }
 

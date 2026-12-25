@@ -10,7 +10,14 @@
         <span class="divider-line"></span>
       </div>
 
-      @if (mapName || gameTypeName || durationLabel || playerCount > 0 || submissionStatus() !== "idle") {
+      @if (
+        mapName ||
+        gameTypeName ||
+        durationLabel ||
+        playerCount > 0 ||
+        spectatorNames.length > 0 ||
+        submissionStatus() !== "idle"
+      ) {
         <div class="match-meta">
           @if (gameTypeName) {
             <span class="meta-chip">{{ gameTypeName }}</span>
@@ -23,6 +30,9 @@
           }
           @if (playerCount > 0) {
             <span class="meta-chip">{{ playerCount }} Player{{ playerCount > 1 ? "s" : "" }}</span>
+          }
+          @if (spectatorNames.length > 0) {
+            <span class="meta-chip">Spectating: {{ spectatorNames.join(", ") }}</span>
           }
           @if (submissionStatus() === "submitting") {
             <span class="meta-chip status-chip">Recording match…</span>
@@ -154,10 +164,7 @@
 
       <div class="workspace-body">
         @if (activeTab === "scoreTable") {
-          <probable-waffle-score-table
-            [currentPlayerNumber]="currentPlayerNumber"
-            [gameInstanceId]="gameInstanceId"
-          />
+          <probable-waffle-score-table [currentPlayerNumber]="currentPlayerNumber" [gameInstanceId]="gameInstanceId" />
         }
         @if (activeTab === "chart") {
           <probable-waffle-score-through-time />
@@ -183,8 +190,12 @@
 
         @if (rewardResult(); as rewards) {
           <div class="reward-status-row">
-            <span>Status: <strong>{{ rewards.status }}</strong></span>
-            <span>Newly earned: <strong>{{ rewards.appliedRewardIds.length }}</strong></span>
+            <span
+              >Status: <strong>{{ rewards.status }}</strong></span
+            >
+            <span
+              >Newly earned: <strong>{{ rewards.appliedRewardIds.length }}</strong></span
+            >
           </div>
           @if (rewards.appliedRewardIds.length) {
             <div class="reward-chips">
@@ -222,13 +233,9 @@
           </button>
         }
         @if (isSkirmish) {
-          <button type="button" class="aota-btn aota-btn-secondary" (click)="returnToSkirmish()">
-            New Skirmish
-          </button>
+          <button type="button" class="aota-btn aota-btn-secondary" (click)="returnToSkirmish()">New Skirmish</button>
         }
-        <button type="button" class="aota-btn aota-btn-primary" (click)="leave()">
-          Return to Menu
-        </button>
+        <button type="button" class="aota-btn aota-btn-primary" (click)="leave()">Return to Menu</button>
       }
     </footer>
   </div>

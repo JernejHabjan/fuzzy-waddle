@@ -139,7 +139,7 @@ describe("GameInstanceClientService", () => {
     const health = jest.spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get").mockReturnValue(true);
     const profile = jest
       .spyOn(TestBed.inject(CurrentUserProfileService), "getCurrentUserProfile")
-      .mockResolvedValue(null);
+      .mockResolvedValue({ displayName: "Jernej" } as never);
     try {
       await service.createGameInstance(
         "Skirmish",
@@ -152,6 +152,12 @@ describe("GameInstanceClientService", () => {
       await service.setSkirmishObserver(true);
       expect(service.gameInstance?.isSpectator("host")).toBe(true);
       expect(service.currentPlayerNumber).toBeUndefined();
+      expect(
+        service.gameInstance?.players.some(
+          (player) => player.playerController.data.playerDefinition?.player.playerName === "Jernej"
+        )
+      ).toBe(false);
+      expect(service.gameInstance?.spectators[0]?.data.displayName).toBe("Jernej");
       TestBed.inject(HttpTestingController).expectNone((request) => request.url.endsWith("/start-game"));
     } finally {
       user.mockRestore();

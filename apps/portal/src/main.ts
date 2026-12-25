@@ -15,6 +15,7 @@ import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guar
 import { authReadyInterceptor } from "@fuzzy-waddle/platform-identity/client/auth/auth-ready.interceptor";
 import { portalRoutes } from "./app/app.routes";
 import { provideAppBackNavigation } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
+import { serverHealthInterceptor } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.interceptor";
 
 if (environment.production) {
   enableProdMode();
@@ -41,6 +42,9 @@ bootstrapApplication(AppComponent, {
       SocketIoModule.forRoot(environment.socketIoConfig)
     ),
     AuthGuard,
-    provideHttpClient(withXhr(), withInterceptors([authReadyInterceptor, accessTokenInterceptor]))
+    provideHttpClient(
+      withXhr(),
+      withInterceptors([authReadyInterceptor, accessTokenInterceptor, serverHealthInterceptor])
+    )
   ]
 }).catch((err) => console.error(err));

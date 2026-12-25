@@ -1,6 +1,22 @@
 <div class="main-menu">
   <div class="menu-grid">
-    @if (!isTauri) {
+    @if (enabledInstantDemoGame) {
+      <div class="menu-section">
+        <h3 class="menu-section-title">Development</h3>
+        <div class="section-buttons">
+          <button class="menu-button" routerLink="instant-game">
+            <span class="menu-button-text">Instant Game</span>
+            <span class="menu-button-description">Quick test match</span>
+          </button>
+          <button class="menu-button" routerLink="instant-network-match">
+            <span class="menu-button-text">Network Test</span>
+            <span class="menu-button-description">Network test match</span>
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (showDesktopDownload) {
       <a
         class="menu-button desktop-download"
         href="https://github.com/JernejHabjan/fuzzy-waddle/releases/latest"
@@ -62,22 +78,6 @@
         }
       </div>
     </div>
-
-    @if (enabledInstantDemoGame) {
-      <div class="menu-section">
-        <h3 class="menu-section-title">Development</h3>
-        <div class="section-buttons">
-          <button class="menu-button" routerLink="instant-game">
-            <span class="menu-button-text">Instant Game</span>
-            <span class="menu-button-description">Quick test match</span>
-          </button>
-          <button class="menu-button" routerLink="instant-network-match">
-            <span class="menu-button-text">Network Test</span>
-            <span class="menu-button-description">Network test match</span>
-          </button>
-        </div>
-      </div>
-    }
 
     @if (isTauri) {
       <div class="menu-section">
