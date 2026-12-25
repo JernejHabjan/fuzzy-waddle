@@ -231,8 +231,7 @@ it("rescans a same-ID replacement synchronously and preserves explored tiles", (
   const oldActor = { active: false };
   const replacement = { active: true };
   const playerActors = new Map([["reused-id", oldActor]]);
-  const visionTilesCache = new Map([["old-vision", new Set([42])]]);
-  const actorPositionCache = new Map([["reused-id", { x: 1, y: 1 }]]);
+  const visionTilesCache = new Map([["old-vision", [42]]]);
   const lookup = jest
     .spyOn(actorComponents, "getActorComponent")
     .mockImplementation((actor, component) =>
@@ -244,7 +243,7 @@ it("rescans a same-ID replacement synchronously and preserves explored tiles", (
   Object.assign(fog, {
     playerActors,
     visionTilesCache,
-    actorPositionCache,
+    lastVisionSignature: "1,1,4;",
     actorIndex: { getAllIdActors: () => [replacement] }
   });
   try {
@@ -252,7 +251,7 @@ it("rescans a same-ID replacement synchronously and preserves explored tiles", (
     expect(update).toHaveBeenCalledTimes(1);
     expect(playerActors.get("reused-id")).toBe(replacement);
     expect(visionTilesCache.size).toBe(0);
-    expect(actorPositionCache.size).toBe(0);
+    expect(Reflect.get(fog, "lastVisionSignature")).toBe("");
     expect([...explored]).toEqual([42, 43]);
   } finally {
     update.mockRestore();

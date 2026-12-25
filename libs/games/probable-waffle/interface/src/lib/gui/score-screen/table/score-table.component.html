@@ -296,17 +296,19 @@
             [class.current-player]="player.playerNumber === resolvedCurrentPlayerNumber"
           >
             <td class="sticky-col player-cell">
-              <span class="player-color-dot" [style.background-color]="getPlayerColor(player)"></span>
-              <span class="player-name">{{ player.playerName }}</span>
-              @if (player.playerNumber === resolvedCurrentPlayerNumber) {
-                <span class="meta-badge you-badge">You</span>
-              }
-              @if (player.playerType === "AI") {
-                <span class="meta-badge ai-badge">AI</span>
-              }
-              @if (player.factionType && player.factionType !== "Unknown") {
-                <span class="faction-label">{{ formatFaction(player.factionType) }}</span>
-              }
+              <div class="player-cell-content">
+                <span class="player-color-dot" [style.background-color]="getPlayerColor(player)"></span>
+                <span class="player-name">{{ player.playerName }}</span>
+                @if (player.playerNumber === resolvedCurrentPlayerNumber) {
+                  <span class="meta-badge you-badge">You</span>
+                }
+                @if (player.playerType === "AI") {
+                  <span class="meta-badge ai-badge">AI</span>
+                }
+                @if (player.factionType && player.factionType !== "Unknown") {
+                  <span class="faction-label">{{ formatFaction(player.factionType) }}</span>
+                }
+              </div>
             </td>
             @if (hasTeams()) {
               <td>{{ player.teamNumber !== undefined ? "Team " + player.teamNumber : "—" }}</td>

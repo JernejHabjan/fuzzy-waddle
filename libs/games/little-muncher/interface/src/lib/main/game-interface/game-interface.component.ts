@@ -1,11 +1,16 @@
-import { ChangeDetectorRef, Component, inject, type OnDestroy, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  ChangeDetectionStrategy
+} from "@angular/core";
 import type { ModalConfig } from "@fuzzy-waddle/platform-game-host/angular/components/modal/modal-config";
 import type { Subscription } from "rxjs";
 import { faPause, faPlay } from "@fortawesome/free-solid-svg-icons";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { LittleMuncherHillEnum, LittleMuncherHills } from "@fuzzy-waddle/little-muncher-protocol";
-import { PreventNavigateBack } from "@fuzzy-waddle/platform-game-host/angular/handlers/prevent-navigate-back";
-import { Router } from "@angular/router";
 import { GameInstanceClientService } from "../communicators/game-instance-client.service";
 import { LittleMuncherCommunicatorService } from "../communicators/little-muncher-communicator.service";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
@@ -28,7 +33,6 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
   private readonly highScoreService = inject(HighScoreService);
   private readonly spectateService = inject(SpectateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
-  private readonly router = inject(Router);
 
   protected score = 0;
   protected remaining = 0;
@@ -36,7 +40,6 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
   protected readonly faPlay = faPlay;
   protected paused = false;
   protected isPlayer = false;
-  private preventNavigateBack = new PreventNavigateBack(this.router);
   protected readonly leaveModalConfirm: ModalConfig = {
     modalTitle: "Leave the game?",
     dismissButtonLabel: "Continue",
@@ -51,7 +54,6 @@ export class GameInterfaceComponent implements OnInit, OnDestroy {
         }
         await this.gameInstanceClientService.stopLevel("local");
       }
-      this.preventNavigateBack.allowNavigateBack();
       this.changeDetectorRef.markForCheck();
     }
   };

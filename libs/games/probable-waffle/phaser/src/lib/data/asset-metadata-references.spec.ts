@@ -291,4 +291,19 @@ describe("Probable Waffle asset metadata references (#778)", () => {
       }
     }
   });
+
+  it("resolves HealingTotem pulsating animation frames in the factions atlas (#1041)", () => {
+    const skaduweeBuildingsAnims = JSON.parse(
+      fs.readFileSync(path.join(phaserSrcRoot, "assets/probable-waffle/animations/skaduwee/buildings.json"), "utf8")
+    ) as { anims: Array<{ key: string; frames: Array<{ key: string; frame: string }> }> };
+    const anim = skaduweeBuildingsAnims.anims.find(
+      (entry) => entry.key === "buildings/skaduwee/healing_totem/healing_totem"
+    );
+    expect(anim).toBeDefined();
+    expect(anim?.frames.length).toBeGreaterThanOrEqual(4);
+    for (const frame of anim?.frames ?? []) {
+      expect(frame.key).toBe("factions");
+      expect(atlasFrames.get("factions")?.has(frame.frame)).toBe(true);
+    }
+  });
 });

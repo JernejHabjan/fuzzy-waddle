@@ -22,11 +22,13 @@ export class TechTreeService {
   private readonly playerUnlocks = new Map<number, Set<ObjectNames>>();
   // Per-player research tracking (keyed by player number)
   private readonly playerResearch = new Map<number, Set<ResearchType>>();
+  private readonly unitLevelCache = new Map<number, Map<ObjectNames, number>>();
   // Faction membership cache to avoid recomputation
   private readonly factionCache = new Map<FactionType, Set<ObjectNames>>();
 
   constructor(private readonly campaignAllowances?: CampaignContentAllowanceService) {
     this.graph = TechTreeBuilder.build();
+    this.campaignAllowances?.subscribe(() => this.unitLevelCache.clear());
     // Validate tech tree structure on initialization
     if (!environment.production) {
       const errors = this.validateTechTree();
@@ -536,6 +538,7 @@ export class TechTreeService {
     }
     if (research.has(researchType)) return;
     research.add(researchType);
+    this.unitLevelCache.delete(playerNumber);
     this.playerResearchChanged.emit(playerNumber);
     this.researchCompleted.emit({ playerNumber, researchType });
   }
@@ -560,6 +563,7 @@ export class TechTreeService {
    */
   setPlayerResearch(playerNumber: number, researchTypes: ResearchType[]): void {
     this.playerResearch.set(playerNumber, new Set(researchTypes));
+    this.unitLevelCache.delete(playerNumber);
     this.playerResearchChanged.emit(playerNumber);
   }
 
@@ -570,21 +574,33 @@ export class TechTreeService {
    * @param unitType - The unit type to check upgrades for
    */
   getResearchedLevelForUnit(playerNumber: number, unitType: ObjectNames): number {
+    let playerCache = this.unitLevelCache.get(playerNumber);
+    const cached = playerCache?.get(unitType);
+    if (cached !== undefined) return cached;
+
     let highestLevel = 1;
 
     // Get all completed research for this player
-    const completedResearch = this.getPlayerResearch(playerNumber);
+    const completedResearch = this.playerResearch.get(playerNumber);
 
     // Check each completed research to see if it upgrades this unit type
-    completedResearch.forEach((researchType) => {
-      const researchData = researchDefinitions[researchType];
-      if (researchData?.upgradesUnit && researchData.upgradesUnit.unitType === unitType) {
-        highestLevel = Math.max(highestLevel, researchData.upgradesUnit.targetLevel);
-      }
-    });
+    if (completedResearch && completedResearch.size > 0) {
+      completedResearch.forEach((researchType) => {
+        const researchData = researchDefinitions[researchType];
+        if (researchData?.upgradesUnit && researchData.upgradesUnit.unitType === unitType) {
+          highestLevel = Math.max(highestLevel, researchData.upgradesUnit.targetLevel);
+        }
+      });
+    }
 
     const cap = this.campaignAllowances?.getUnitLevelCap(playerNumber, unitType);
-    return cap === undefined ? highestLevel : Math.min(highestLevel, cap);
+    const resolved = cap === undefined ? highestLevel : Math.min(highestLevel, cap);
+    if (!playerCache) {
+      playerCache = new Map<ObjectNames, number>();
+      this.unitLevelCache.set(playerNumber, playerCache);
+    }
+    playerCache.set(unitType, resolved);
+    return resolved;
   }
 
   /**

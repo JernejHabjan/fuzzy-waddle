@@ -1,4 +1,8 @@
-<fuzzy-waddle-home-nav routerLink="/" title="Little Muncher" [showBack]="true" />
+<fuzzy-waddle-home-nav homeLink="/" title="Little Muncher" [showBack]="true">
+  @if (!authService.isAuthenticated) {
+    <a nav-primary-action [routerLink]="loginUrl" class="btn btn-light ms-auto">Sign In</a>
+  }
+</fuzzy-waddle-home-nav>
 
 <div class="little-muncher-home">
   <section class="hero-panel">

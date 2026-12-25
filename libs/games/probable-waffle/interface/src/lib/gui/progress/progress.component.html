@@ -1,12 +1,13 @@
-<fuzzy-waddle-home-nav routerLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
+<fuzzy-waddle-home-nav homeLink="/aota" title="Ashes of the Ancients" [showBack]="true" />
 
 <fuzzy-waddle-center-wrapper>
   <div class="card-container aota-card-shell">
-    <div class="d-flex flex-column flex-grow-1 overflow-auto align-items-center">
+    <div class="d-flex flex-column flex-grow-1 align-items-center">
       <div class="w-100">
         @if (!authService.isAuthenticated && !isViewingOtherUser()) {
           <div class="server-health">
-            <p>Not authenticated. Please Login to continue</p>
+            <p>Please sign in to continue.</p>
+            <a [routerLink]="loginUrl" class="btn btn-primary">Sign In</a>
           </div>
         } @else {
           @if (serverHealthService.serverChecking) {
@@ -15,14 +16,8 @@
             </div>
           } @else if (serverHealthService.serverAvailable) {
             <div class="achievement-header-container">
-              <!-- Back button and user info when viewing other user -->
               @if (isViewingOtherUser()) {
-                <div class="d-flex align-items-center mb-2">
-                  <button class="btn btn-outline-secondary me-2" (click)="goBack()">
-                    <fa-icon [icon]="faArrowLeft" /> Back
-                  </button>
-                  <span class="ms-2">Viewing user achievements</span>
-                </div>
+                <p class="mb-2">Viewing user achievements</p>
               }
 
               <div class="d-flex justify-content-between align-items-center">

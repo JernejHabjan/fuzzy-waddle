@@ -9,13 +9,14 @@ import {
   viewChild,
   type OnDestroy
 } from "@angular/core";
-import { Location } from "@angular/common";
+import { AppBackService } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
+import { GameExitConfirmationService } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service";
+import { confirmGameUnload } from "@fuzzy-waddle/platform-game-host/angular/handlers/confirm-game-unload";
 import {
   buildWall,
   buyTower,
   createGame,
   selectTile,
-  stepGame,
   togglePause,
   upgradeTower,
   type ActionResult,
@@ -33,6 +34,7 @@ import { emptyHud, levelChoices } from "./trump-defense-ui-config";
 import type { TutorialShowcaseSelection } from "@fuzzy-waddle/trump-defense-gameplay";
 import type { TrumpDefensePhase } from "./trump-defense-ui-state";
 import { LandscapePromptState } from "./landscape-prompt-state";
+import { drainGameSounds, SimulationFrameStepper } from "./trump-defense-frame";
 import { handleTrumpDefenseKeydown } from "./trump-defense-shortcuts";
 import { ViewportInput } from "./viewport-input";
 
@@ -44,13 +46,15 @@ import { ViewportInput } from "./viewport-input";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: "td-shell",
+    "(window:beforeunload)": "onBeforeUnload($event)",
     "(window:keydown)": "onKeydown($event)",
     "(window:resize)": "landscapePrompt.refresh()",
     "(window:orientationchange)": "landscapePrompt.refresh()"
   }
 })
 export class TrumpDefenseComponent implements OnDestroy {
-  private readonly location = inject(Location);
+  private readonly appBack = inject(AppBackService);
+  private readonly gameExit = inject(GameExitConfirmationService);
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>("viewport");
   private readonly audio = new GameAudio();
   private readonly input = new ViewportInput(
@@ -61,8 +65,7 @@ export class TrumpDefenseComponent implements OnDestroy {
   private game: GameState | null = null;
   private frameId = 0;
   private showcaseFrameId = 0;
-  private lastFrame = 0;
-  private accumulator = 0;
+  private readonly frameStepper = new SimulationFrameStepper();
   private destroyed = false;
   private loadToken = 0;
 
@@ -131,9 +134,22 @@ export class TrumpDefenseComponent implements OnDestroy {
 
   protected readonly setShowcase = (visual: TutorialShowcaseSelection): void => this.scene?.setShowcase(visual);
 
-  /** First returns from a level to the picker; the picker delegates to browser history. */
-  protected readonly goBack = (): void =>
-    this.phase() === "selecting" ? this.location.back() : this.returnToSelection();
+  hasActiveGame(): boolean {
+    return ["loading", "tutorial", "playing", "paused"].includes(this.phase());
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasActiveGame()) confirmGameUnload(event);
+  }
+
+  /** Returns from a level to the picker before leaving the game page. */
+  protected async goBack(): Promise<void> {
+    if (this.phase() === "selecting") {
+      this.appBack.back("/");
+    } else if (!this.hasActiveGame() || (await this.gameExit.confirm())) {
+      this.returnToSelection();
+    }
+  }
 
   protected chooseLevel(index: 1 | 2 | 3): void {
     if (!this.unlockedLevels().includes(index)) return;
@@ -141,29 +157,14 @@ export class TrumpDefenseComponent implements OnDestroy {
   }
 
   private schedule(): void {
-    this.lastFrame = 0;
-    this.accumulator = 0;
+    this.frameStepper.reset();
     cancelAnimationFrame(this.frameId);
     this.frameId = requestAnimationFrame(this.frame);
   }
 
   private readonly frame = (now: number): void => {
     if (this.destroyed || this.phase() !== "playing" || !this.game || !this.scene) return;
-    const elapsed = this.lastFrame ? Math.min(250, now - this.lastFrame) : 0;
-    this.lastFrame = now;
-    this.accumulator += elapsed;
-    while (this.accumulator >= 100 && this.game.status === "playing") {
-      stepGame(this.game, 100);
-      for (const sound of this.game.sounds.splice(0)) this.audio.play(sound, this.scene.cameraX);
-      this.scene.sync(this.game);
-      this.accumulator -= 100;
-    }
-    this.audio.updateCameraArea(
-      this.scene.cameraX,
-      this.game.level.grid.width * this.game.level.grid.tileSize,
-      this.scene.cameraHeight
-    );
-    this.scene.render();
+    this.frameStepper.advance(now, this.game, this.scene, this.audio);
     this.updateHud();
     if (this.game.status === "lost") {
       this.phase.set("lost");
@@ -182,8 +183,7 @@ export class TrumpDefenseComponent implements OnDestroy {
   private apply(result: ActionResult): void {
     if (!this.game) return;
     this.message.set(result.message);
-    for (const sound of this.game.sounds) this.audio.play(sound, this.scene?.cameraX ?? 64);
-    this.game.sounds.length = 0;
+    drainGameSounds(this.game, this.audio, this.scene?.cameraX ?? 64);
     this.scene?.sync(this.game);
     this.scene?.render();
     this.updateHud();

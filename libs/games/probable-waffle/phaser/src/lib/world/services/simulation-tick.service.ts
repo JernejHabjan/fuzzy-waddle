@@ -21,6 +21,15 @@ export class SimulationTickService {
   /** Documents the following declaration and its compatibility contract. */
   static readonly TICK_INTERVAL_MS = PROBABLE_WAFFLE_TICK_INTERVAL_MS;
 
+  /**
+   * Wall-clock budget per rendered frame when simulation speed > 1x.
+   * Prevents catch-up spirals of death (e.g. at 100x) while keeping the UI responsive.
+   */
+  private static readonly ACCELERATED_FRAME_BUDGET_MS = 25;
+  private static readonly HIGH_SPEED_FRAME_BUDGET_MS = 35;
+  private static readonly HIGH_SPEED_THRESHOLD = 10;
+  private static readonly MAX_SETTLED_BATCH_TICKS = 8;
+
   /** Documents the following declaration and its compatibility contract. */
   currentTick = 0;
 
@@ -123,6 +132,11 @@ export class SimulationTickService {
     this.simulationTimeScale = scale;
   }
 
+  /** Returns the current simulation speed multiplier (1 in multiplayer lockstep). */
+  getSimulationTimeScale(): number {
+    return this.simulationTimeScale;
+  }
+
   /**
    * Jump the sim clock to `tick` without emitting intermediate tick events.
    * Used after applying a reconnect snapshot so the command sequence stays coherent.
@@ -138,21 +152,50 @@ export class SimulationTickService {
   private onUpdateFrameNonDeterministic(_time: number, delta: number): void {
     if (this.isPaused) return;
     const seekTarget = this.replaySeekTarget;
-    if (seekTarget === undefined) this.accumulated += delta * this.simulationTimeScale;
+    const isAccelerated = this.simulationTimeScale > 1;
+    if (seekTarget === undefined) {
+      this.accumulated += delta * this.simulationTimeScale;
+    }
     if (this.settleBetweenTicks || seekTarget !== undefined) {
+      if (seekTarget === undefined && isAccelerated) {
+        const maxSettledAccumulated =
+          SimulationTickService.MAX_SETTLED_BATCH_TICKS * SimulationTickService.TICK_INTERVAL_MS;
+        if (this.accumulated > maxSettledAccumulated) {
+          this.accumulated = maxSettledAccumulated;
+        }
+      }
       const remainingTicks =
         seekTarget === undefined
           ? Math.floor(this.accumulated / SimulationTickService.TICK_INTERVAL_MS)
           : seekTarget - this.currentTick;
       if (this.scheduledTick === undefined && remainingTicks > 0) {
-        this.stepSettledBatch(seekTarget, this.currentTick + Math.min(8, remainingTicks));
+        this.stepSettledBatch(
+          seekTarget,
+          this.currentTick + Math.min(SimulationTickService.MAX_SETTLED_BATCH_TICKS, remainingTicks)
+        );
       }
       return;
     }
+    const frameBudgetMs =
+      this.simulationTimeScale >= SimulationTickService.HIGH_SPEED_THRESHOLD
+        ? SimulationTickService.HIGH_SPEED_FRAME_BUDGET_MS
+        : SimulationTickService.ACCELERATED_FRAME_BUDGET_MS;
+    const frameStart = isAccelerated ? this.nowMs() : 0;
+    let ticksRun = 0;
     while (!this.isPaused && this.accumulated >= SimulationTickService.TICK_INTERVAL_MS) {
+      if (isAccelerated && ticksRun > 0 && this.nowMs() - frameStart >= frameBudgetMs) {
+        // Discard uncatchable high-speed backlog so the next frame does not spiral into freezing.
+        this.accumulated = Math.min(this.accumulated, SimulationTickService.TICK_INTERVAL_MS);
+        break;
+      }
       this.accumulated -= SimulationTickService.TICK_INTERVAL_MS;
       this.stepTick();
+      ticksRun++;
     }
+  }
+
+  private nowMs(): number {
+    return typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
   }
 
   private cancelScheduledTick(): void {

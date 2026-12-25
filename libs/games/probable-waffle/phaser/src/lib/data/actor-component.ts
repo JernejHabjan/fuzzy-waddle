@@ -7,7 +7,7 @@ import { ActorData, ActorDataKey } from "./actor-data";
  * Optimized for performance - called frequently in hot paths (100+ calls per frame).
  *
  * Performance optimizations:
- * - Single getData call
+ * - Direct `actor.data.list` lookup with `getData` fallback for custom mocks
  * - Early return pattern
  * - Inline type assertion
  * - No unnecessary intermediate variables
@@ -16,9 +16,16 @@ import { ActorData, ActorDataKey } from "./actor-data";
  * @param componentClass - The component class constructor
  * @returns The component instance or undefined if not found
  */
+function readActorData(actor: GameObject): ActorData | undefined {
+  const dataManager = actor.data as { list?: Record<string, unknown> } | undefined;
+  if (dataManager?.list) {
+    return dataManager.list[ActorDataKey] as ActorData | undefined;
+  }
+  return actor.getData?.(ActorDataKey) as ActorData | undefined;
+}
+
 export function getActorComponent<T>(actor: GameObject, componentClass: new (...args: any[]) => T): T | undefined {
-  const actorData = actor.getData(ActorDataKey) as ActorData | undefined;
-  return actorData?.components.get(componentClass);
+  return readActorData(actor)?.components.get(componentClass);
 }
 
 /**
@@ -30,8 +37,7 @@ export function getActorComponent<T>(actor: GameObject, componentClass: new (...
  * @returns true if the component exists, false otherwise
  */
 export function hasActorComponent(actor: GameObject, componentClass: new (...args: any[]) => any): boolean {
-  const actorData = actor.getData(ActorDataKey) as ActorData | undefined;
-  return actorData?.components.has(componentClass) ?? false;
+  return readActorData(actor)?.components.has(componentClass) ?? false;
 }
 
 /**
@@ -49,7 +55,7 @@ export function getActorComponents<T extends any[]>(
   actor: GameObject,
   componentClasses: { [K in keyof T]: new (...args: any[]) => T[K] }
 ): { [K in keyof T]: T[K] | undefined } {
-  const actorData = actor.getData(ActorDataKey) as ActorData | undefined;
+  const actorData = readActorData(actor);
   if (!actorData) {
     return componentClasses.map(() => undefined) as any;
   }

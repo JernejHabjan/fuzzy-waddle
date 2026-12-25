@@ -32,4 +32,8 @@ describe("ProgressComponent", () => {
   it("should create", () => {
     expect(component).toBeTruthy();
   });
+  it("links signed-out users to the sign-in page", () => {
+    const link = fixture.nativeElement.querySelector('a[href="/login"]');
+    expect(link?.textContent).toContain("Sign In");
+  });
 });

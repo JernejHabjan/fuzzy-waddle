@@ -420,10 +420,11 @@ export class ConstructionSiteComponent {
   }
 
   private tryRepair(deltaWithTimeScale: number) {
+    if (this.repairers.actors.length === 0) return;
+
     const healthComponent = getActorComponent(this.gameObject, HealthComponent);
     if (!healthComponent) return;
 
-    if (this.repairers.actors.length === 0) return;
     if (healthComponent.healthComponentData.health >= healthComponent.healthDefinition.maxHealth) return;
 
     // Fixes repair-rate drift from transiently missing repairer references during restore.
