@@ -18,6 +18,10 @@
             "type": "Sprite",
             "id": "e49908a8-2ac0-4d8d-9b60-5fc3ee93574e",
             "label": "SnowyTree",
+            "hitArea.shape": "CIRCLE",
+            "hitArea.x": 64,
+            "hitArea.y": 64,
+            "hitArea.radius": 34,
             "texture": {
                 "key": "outside",
                 "frame": "nature/trees_and_bushes/Snow_tree1.png"
