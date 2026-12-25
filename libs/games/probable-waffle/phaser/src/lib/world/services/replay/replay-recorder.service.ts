@@ -2,7 +2,7 @@ import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import {
   GameSaveKind,
   GameSaveScope,
-  isLocalSkirmish,
+  isRecordableReplayMatch,
   skirmishReplayStartTick,
   type ProbableWaffleGameInstanceData,
   ProbableWaffleGameInstanceType,
@@ -39,6 +39,8 @@ export class ReplayRecorderService {
   private readonly keyframes: ProbableWaffleReplayKeyframe[] = [];
   private readonly commandIds = new Set<string>();
   private lastKeyframeTick = 0;
+  private lastRecordedTick = 0;
+  private invalidated = false;
 
   constructor(
     private keyframeIntervalTicks = SKIRMISH_REPLAY_KEYFRAME_INTERVAL_TICKS,
@@ -46,17 +48,20 @@ export class ReplayRecorderService {
   ) {}
 
   init(scene: ProbableWaffleScene, initialData: ProbableWaffleGameInstanceData): void {
-    if (!isLocalSkirmish(initialData)) return;
+    if ((scene as { isSpectator?: boolean }).isSpectator || !isRecordableReplayMatch(initialData)) return;
     const commandBus = getSceneService(scene, CommandBusService);
     this.clock = getSceneService(scene, SimulationTickService);
-    if (!commandBus || !this.clock) throw new Error("Skirmish replay recording requires the command bus and clock");
+    if (!commandBus || !this.clock) throw new Error("Replay recording requires the command bus and clock");
 
     this.initialData = initialData;
-    this.lastKeyframeTick = skirmishReplayStartTick(initialData);
+    const startTick = skirmishReplayStartTick(initialData);
+    this.lastKeyframeTick = startTick;
+    this.lastRecordedTick = startTick;
     // Pending input restored by a live match is captured when applied. The viewer reads it from the stream.
     if (initialData.gameStateData) delete initialData.gameStateData.pendingCommandBatches;
     this.subscriptions.add(
       commandBus.commandBatch$.subscribe((batch) => {
+        if (this.invalidated) return;
         this.batches.push(batch);
         for (const command of batch.commands) {
           if (command.execution) this.commandIds.add(command.execution.commandId);
@@ -65,13 +70,20 @@ export class ReplayRecorderService {
     );
     this.subscriptions.add(
       commandBus.commandOutcome$.subscribe((outcome) => {
-        if (outcome.kind !== "dispatched" && this.commandIds.has(outcome.commandId)) {
+        if (!this.invalidated && outcome.kind !== "dispatched" && this.commandIds.has(outcome.commandId)) {
           this.outcomes.push(structuredClone(outcome));
         }
       })
     );
     this.subscriptions.add(
       this.clock.completedTick$.subscribe((tick) => {
+        if (this.invalidated) return;
+        if (tick > this.lastRecordedTick + 1) {
+          // A mid-match reconnect snapshot fast-forwarded the clock, leaving a gap in the command stream.
+          this.invalidated = true;
+          return;
+        }
+        this.lastRecordedTick = tick;
         if (this.keyframeIntervalTicks > 0 && tick - this.lastKeyframeTick >= this.keyframeIntervalTicks) {
           this.captureKeyframe(scene, tick);
         }
@@ -93,10 +105,10 @@ export class ReplayRecorderService {
 
   /** Captures a detached replay through the current tick, including time after the last command. */
   captureArchive(): SaveGameRequest | undefined {
-    if (!this.initialData || !this.clock) return undefined;
+    if (this.invalidated || !this.initialData || !this.clock) return undefined;
     const endTick = this.clock.currentTick;
     const startTick = skirmishReplayStartTick(this.initialData);
-    if (endTick <= startTick) return undefined;
+    if (endTick <= startTick || endTick > this.lastRecordedTick) return undefined;
     const data = structuredClone(this.initialData);
     const metadata = data.gameInstanceMetadataData;
     if (!metadata) return undefined;

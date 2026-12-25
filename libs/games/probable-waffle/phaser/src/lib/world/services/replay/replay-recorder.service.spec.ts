@@ -396,20 +396,51 @@ describe("Skirmish replay round trip", () => {
     initial.close();
   });
 
-  it.each([
-    ProbableWaffleGameInstanceType.Campaign,
-    ProbableWaffleGameInstanceType.SelfHosted,
-    ProbableWaffleGameInstanceType.Replay
-  ])("excludes session type %s from recording", (type) => {
-    const fixture = createScene();
-    const data = fixture.gameInstance.data;
-    data.gameInstanceMetadataData!.type = type;
+  it.each([ProbableWaffleGameInstanceType.Campaign, ProbableWaffleGameInstanceType.Replay])(
+    "excludes session type %s from recording",
+    (type) => {
+      const fixture = createScene();
+      const data = fixture.gameInstance.data;
+      data.gameInstanceMetadataData!.type = type;
+      const recorder = new ReplayRecorderService();
+      recorder.init(fixture.scene, data);
+      fixture.frame();
+      expect(recorder.captureArchive()).toBeUndefined();
+      fixture.close();
+      expect(fixture.save).not.toHaveBeenCalled();
+    }
+  );
+
+  it("records multiplayer matches with multiple human players, but skips spectators and reconnect gaps", () => {
+    const mp = createScene();
+    const mpData = mp.gameInstance.data;
+    mpData.gameInstanceMetadataData!.type = ProbableWaffleGameInstanceType.Matchmaking;
+    for (const player of mpData.players ?? []) {
+      if (player.playerControllerData?.playerDefinition) {
+        player.playerControllerData.playerDefinition.playerType = 0; // Human
+      }
+    }
     const recorder = new ReplayRecorderService();
-    recorder.init(fixture.scene, data);
-    fixture.frame();
+    recorder.init(mp.scene, structuredClone(mpData));
+    mp.frame();
+    const archive = recorder.captureArchive();
+    expect(archive).toBeDefined();
+    expect(skirmishReplayCompatibilityError(archive!.gameInstanceData)).toBeUndefined();
+
+    // A mid-match reconnect snapshot fast-forward invalidates the local archive rather than saving a gapped stream.
+    mp.clock.fastForwardTo(50);
+    mp.frame();
     expect(recorder.captureArchive()).toBeUndefined();
-    fixture.close();
-    expect(fixture.save).not.toHaveBeenCalled();
+    mp.close();
+
+    // Spectators do not record local archives.
+    const spectator = createScene();
+    Object.defineProperty(spectator.scene, "isSpectator", { value: true });
+    const spectatorRecorder = new ReplayRecorderService();
+    spectatorRecorder.init(spectator.scene, structuredClone(spectator.gameInstance.data));
+    spectator.frame();
+    expect(spectatorRecorder.captureArchive()).toBeUndefined();
+    spectator.close();
   });
 
   it("captures periodic keyframes with adaptive thinning and uses them for forward and backward jumps", () => {
