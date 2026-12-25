@@ -69,6 +69,7 @@ export interface LearnWeaponStats {
 /** Snapshot of an actor's combat and durability values at a specific upgrade level. */
 export interface LearnLevelSnapshot {
   readonly level: number;
+  readonly sprite: LearnSpriteRef | null;
   readonly maxHealth: number;
   readonly maxArmour: number;
   readonly containerCapacity: number;

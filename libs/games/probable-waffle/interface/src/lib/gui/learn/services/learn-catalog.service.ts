@@ -16,6 +16,7 @@ import type {
   LearnLevelSnapshot,
   LearnMechanicArticle,
   LearnSpellEntry,
+  LearnSpriteRef,
   LearnTechBranch,
   LearnTechTreeNodeView,
   LearnTechTreeTier,
@@ -41,6 +42,29 @@ import {
 } from "./learn-definition-formatters";
 import { deriveActorMatchups, type MatchupActorProfile } from "./learn-matchups";
 import { buildLearnMechanicsArticles } from "./learn-mechanics";
+
+const RANK_CHARACTER_ICON_PATHS: Partial<Record<ObjectNames, string>> = {
+  [ObjectNames.TivaraMacemanMale]: "character_icons/tivara/maceman_male",
+  [ObjectNames.TivaraSlingshotFemale]: "character_icons/tivara/slingshot_female",
+  [ObjectNames.SkaduweeMagicianFemale]: "character_icons/skaduwee/magician_female",
+  [ObjectNames.SkaduweeRangedFemale]: "character_icons/skaduwee/ranged_female",
+  [ObjectNames.SkaduweeWarriorMale]: "character_icons/skaduwee/warrior_male"
+};
+
+const SIEGE_RANK_TWO_SPRITES: Partial<Record<ObjectNames, LearnSpriteRef>> = {
+  [ObjectNames.Ballista]: { atlasKey: "siege_weapons_ballista", frame: "level2/move/s/0.png" },
+  [ObjectNames.Catapult]: { atlasKey: "siege_weapons_catapult", frame: "level2/move/s/0.png" }
+};
+
+function getRankPortraitSprite(actorId: ObjectNames, level: number): LearnSpriteRef | null {
+  if (level === 2 || level === 3) {
+    const iconBase = RANK_CHARACTER_ICON_PATHS[actorId];
+    if (iconBase) {
+      return { atlasKey: "factions", frame: `${iconBase}_lvl${level}.png` };
+    }
+  }
+  return level === 2 ? (SIEGE_RANK_TWO_SPRITES[actorId] ?? null) : null;
+}
 
 interface FactionLoreMetadata {
   readonly subtitle: string;
@@ -413,14 +437,18 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
   ): Omit<LearnActorEntry, "strongAgainst" | "weakAgainst"> {
     const components = definition.components;
     const info = components?.info;
+    const baseSprite = extractSpriteRef(info?.smallImage);
     const maxLevel = Math.max(definition.meta?.maxLevel ?? 1, components?.level?.maxLevel ?? 1);
     const levels: LearnLevelSnapshot[] = [];
 
     for (let level = 1; level <= maxLevel; level++) {
       const levelDef = getPwActorDefinition(actorId, level > 1 ? level : null) ?? definition;
       const levelComponents = levelDef.components;
+      const levelImage = levelComponents?.info?.smallImage;
+      const rankSprite = getRankPortraitSprite(actorId, level);
       levels.push({
         level,
+        sprite: levelImage === info?.smallImage ? (rankSprite ?? baseSprite) : extractSpriteRef(levelImage),
         maxHealth: levelComponents?.health?.maxHealth ?? 0,
         maxArmour: levelComponents?.health?.maxArmour ?? 0,
         containerCapacity: levelComponents?.container?.capacity ?? 0,
@@ -464,7 +492,7 @@ export class LearnCatalogService implements LearnCatalogServiceInterface {
       name: info?.name ?? formatEnumIdentifier(actorId),
       description: info?.description ?? "",
       tooltipHighlights: info?.tooltipDescription ?? [],
-      sprite: extractSpriteRef(info?.smallImage),
+      sprite: baseSprite,
       factionTypes,
       isShared: factionTypes.length > 1,
       isMainBuilding: Boolean(definition.meta?.isMainBuilding),

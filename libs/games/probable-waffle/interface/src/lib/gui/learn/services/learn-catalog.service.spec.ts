@@ -61,6 +61,25 @@ describe("LearnCatalogService", () => {
     expect(snowstorm?.researchedAtBuildingIds).toContain(ObjectNames.InfantryInn);
   });
 
+  it("uses rank artwork for upgraded characters and siege units while preserving base roster portraits", () => {
+    const banshee = service.getActor(ObjectNames.TivaraSlingshotFemale);
+    const catapult = service.getActor(ObjectNames.Catapult);
+    const ballista = service.getActor(ObjectNames.Ballista);
+
+    expect(banshee?.sprite).toEqual({ atlasKey: "factions", frame: "character_icons/tivara/slingshot_female.png" });
+    expect(banshee?.levels[1]?.sprite).toEqual({
+      atlasKey: "factions",
+      frame: "character_icons/tivara/slingshot_female_lvl2.png"
+    });
+    expect(banshee?.levels[2]?.sprite).toEqual({
+      atlasKey: "factions",
+      frame: "character_icons/tivara/slingshot_female_lvl3.png"
+    });
+    expect(catapult?.sprite?.frame).toBe("level1/move/s/0.png");
+    expect(catapult?.levels[1]?.sprite).toEqual({ atlasKey: "siege_weapons_catapult", frame: "level2/move/s/0.png" });
+    expect(ballista?.levels[1]?.sprite).toEqual({ atlasKey: "siege_weapons_ballista", frame: "level2/move/s/0.png" });
+  });
+
   it("derives building production, research, placement rules, and special traits", () => {
     const ankGuard = service.getActor(ObjectNames.AnkGuard);
     expect(ankGuard?.kind).toBe("building");

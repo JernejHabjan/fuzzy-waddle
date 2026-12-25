@@ -23,6 +23,8 @@ export type ActorActionSetup = {
   cooldownRemaining?: number;
   // Autocast indicator (for spells)
   autocastEnabled?: boolean;
+  /** Shows a small upward-arrow badge on unit rank upgrade action buttons. */
+  showUpgradeBadge?: boolean;
   /** Explicit spell state; locked takes precedence over cooldown rendering. */
   availability?: SpellActionAvailability;
 };

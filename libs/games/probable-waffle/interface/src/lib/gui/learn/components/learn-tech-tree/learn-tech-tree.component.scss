@@ -356,6 +356,9 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
 
   &:focus-visible {
     outline: 2px solid var(--aota-gold, #f0c46b);
@@ -447,6 +450,9 @@
   font-size: 0.69rem;
   font-weight: 700;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
 
   &:focus-visible {
     outline: 2px solid var(--aota-gold, #f0c46b);
