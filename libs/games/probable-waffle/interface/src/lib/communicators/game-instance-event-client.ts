@@ -19,12 +19,14 @@ import { NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import { LoadComponent } from "../gui/load/load.component";
 import { OptionsComponent } from "../gui/options/options.component";
 import { OptionsService } from "../gui/options/options.service";
+import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
 import { InGameChatComponent } from "../gui/in-game-chat/in-game-chat.component";
 import { GameInstanceClientContext } from "./game-instance-client-context";
 /** Owns communicator subscriptions, modal event routing and autosave lifetime for one instance. */
 @Injectable()
 export abstract class GameInstanceEventClient extends GameInstanceClientContext {
   private readonly optionsService = inject(OptionsService);
+  private readonly chatService = inject(ChatService);
   private readonly lobbyStateChange = new Subject<void>();
   /** Emits after the communicator applies changes that the lobby reads from the mutable game instance. */
   readonly lobbyStateChanges = this.lobbyStateChange.asObservable();
@@ -217,14 +219,16 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
               this.externalModalRef = modalRef;
               (modalRef.componentInstance as InGameChatComponent).fromGame = true;
               (modalRef.componentInstance as InGameChatComponent).dialogRef = modalRef;
-              modalRef.result.finally(() => {
-                this.externalModalOpen = false;
-                this.externalModalRef = undefined;
-                this.probableWaffleCommunicatorService.allScenes.emit({
-                  name: "external-modal-closed",
-                  data: undefined
+              void modalRef.result
+                .catch(() => undefined)
+                .finally(() => {
+                  this.externalModalOpen = false;
+                  this.externalModalRef = undefined;
+                  this.probableWaffleCommunicatorService.allScenes.emit({
+                    name: "external-modal-closed",
+                    data: undefined
+                  });
                 });
-              });
               break;
           }
         })
@@ -232,19 +236,21 @@ export abstract class GameInstanceEventClient extends GameInstanceClientContext 
   }
 
   listenToChatMessagesForNotifications(): void {
-    const subscription = this.probableWaffleCommunicatorService.message?.on.subscribe((msg) => {
-      // Only show notification in Phaser HUD when chat modal is closed
-      if (!this.externalModalOpen && msg.chatMessage) {
-        // Emit to Phaser scene to show notification
-        this.probableWaffleCommunicatorService.allScenes.emit({
-          name: "chat-message-received",
-          data: this.optionsService.presentChatMessage(msg.chatMessage)
-        });
-      }
+    const id = this.currentGameInstanceId;
+    if (!id || !this.authService.userId) return;
+    const generation = this.eventBindingGeneration;
+    void this.chatService.getMessageListener(id).then((listener) => {
+      if (!listener || this.currentGameInstanceId !== id || this.eventBindingGeneration !== generation) return;
+      this.communicatorSubscriptions.push(
+        listener.subscribe((message) => {
+          if (this.externalModalOpen || message.userId === this.authService.userId) return;
+          this.probableWaffleCommunicatorService.allScenes.emit({
+            name: "chat-message-received",
+            data: this.optionsService.presentChatMessage(message)
+          });
+        })
+      );
     });
-    if (subscription) {
-      this.communicatorSubscriptions.push(subscription);
-    }
   }
 
   listenToSceneShutdown(): void {

@@ -12,8 +12,8 @@ describe("ProbableWaffleGameChatAccessService", () => {
       })
     } as Pick<GameChatAccessRegistry, "register">;
     const gameInstanceService = {
-      ensureCanJoinGameRoom: jest.fn()
-    } as Pick<GameInstanceService, "ensureCanJoinGameRoom">;
+      ensureCanUseRoomChat: jest.fn()
+    } as Pick<GameInstanceService, "ensureCanUseRoomChat">;
     const service = new ProbableWaffleGameChatAccessService(
       accessRegistry as GameChatAccessRegistry,
       gameInstanceService as GameInstanceService
@@ -24,6 +24,6 @@ describe("ProbableWaffleGameChatAccessService", () => {
     registeredGuard?.("game-1", user);
 
     expect(accessRegistry.register).toHaveBeenCalledTimes(1);
-    expect(gameInstanceService.ensureCanJoinGameRoom).toHaveBeenCalledWith("game-1", user);
+    expect(gameInstanceService.ensureCanUseRoomChat).toHaveBeenCalledWith("game-1", user);
   });
 });

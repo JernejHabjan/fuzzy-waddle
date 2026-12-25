@@ -1,15 +1,30 @@
-<div [class.chat-container-minimized]="!maximized" class="chat-container app-floating-panel">
-  <div class="chat">
-    <div class="chat-header">
-      <div class="chat-title">Chat</div>
-      <!-- minimize button -->
-      <div (click)="toggleChatVisibility()" class="chat-minimize">
-        <fa-icon [icon]="maximized ? faWindowMinimize : faWindowMaximize" />
+@if (visible()) {
+  <div
+    [class.chat-container-minimized]="!maximized()"
+    class="chat-container app-floating-panel"
+    (keydown.escape)="maximized() && toggleChatVisibility()"
+  >
+    <div class="chat">
+      <div class="chat-header">
+        <div class="chat-title">
+          Global chat
+          @if (unread()) {
+            ({{ unread() }})
+          }
+        </div>
+        <button
+          type="button"
+          (click)="toggleChatVisibility()"
+          class="chat-minimize"
+          [attr.aria-expanded]="maximized()"
+          [attr.aria-label]="maximized() ? 'Minimize Global chat' : 'Open Global chat'"
+        >
+          <fa-icon [icon]="maximized() ? faWindowMinimize : faWindowMaximize" />
+        </button>
       </div>
+      @if (maximized()) {
+        <fuzzy-waddle-chat [messageListener]="listener()" />
+      }
     </div>
-
-    @if (maximized) {
-      <fuzzy-waddle-chat [messageListener]="messageListener()" (newMessage)="chatService.sendMessage($event)" />
-    }
   </div>
-</div>
+}

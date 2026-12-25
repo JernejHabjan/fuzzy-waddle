@@ -18,4 +18,16 @@ export class GetMessagesDto {
   @IsOptional()
   @IsString()
   gameInstanceId?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Transform(({ value }) => Number(value))
+  beforeId?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Transform(({ value }) => Number(value))
+  afterId?: number;
 }

@@ -4,7 +4,6 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
-import { ChatFloatComponent } from "../chat/chat-float/chat-float.component";
 import { RouterLink } from "@angular/router";
 import { HomePageNavComponent } from "./home-page-nav/home-page-nav.component";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
@@ -27,7 +26,7 @@ export type DisplayGame = {
 @Component({
   templateUrl: "./home-page.component.html",
   styleUrls: ["./home-page.component.scss"],
-  imports: [ChatFloatComponent, RouterLink, HomePageNavComponent, FaIconComponent, DatePipe],
+  imports: [RouterLink, HomePageNavComponent, FaIconComponent, DatePipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: AngularHost.contentFlexFullHeight
 })

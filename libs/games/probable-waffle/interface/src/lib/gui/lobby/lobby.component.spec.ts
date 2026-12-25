@@ -105,4 +105,32 @@ describe("ProbableWaffleLobbyLobbyComponent", () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).not.toContain("Lobby Chat");
   });
+
+  it("hides the invite panel and clears stale status when all friends and party members are in the lobby", async () => {
+    const listFriends = jest
+      .spyOn(partyClientServiceStub, "listFriends")
+      .mockResolvedValue([{ id: "bob-id", displayName: "Bob", avatarUrl: null }]);
+    service.gameInstance = await service.createGameInstance(
+      "Lobby",
+      ProbableWaffleGameInstanceVisibility.Public,
+      ProbableWaffleGameInstanceType.SelfHosted
+    );
+    jest.spyOn(service.gameInstance, "isHost").mockReturnValue(true);
+    component["inviteStatus"] = "Everyone in your party is already in this lobby.";
+    lobbyStateChanges.next();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector(".lobby-invite-panel")).toBeTruthy();
+
+    service.gameInstance.addPlayer({
+      playerNumber: 2,
+      playerController: { data: { userId: "bob-id" } }
+    } as never);
+    lobbyStateChanges.next();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector(".lobby-invite-panel")).toBeNull();
+    expect(component["inviteStatus"]).toBe("");
+    listFriends.mockRestore();
+  });
 });

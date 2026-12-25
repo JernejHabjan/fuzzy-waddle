@@ -21,8 +21,16 @@ export interface ChatMessage {
 }
 
 export enum GatewayChatEvent {
-  CHAT_MESSAGE = "chat-message"
+  CHAT_MESSAGE = "chat-message",
+  SUBSCRIBE = "chat:subscribe",
+  UNSUBSCRIBE = "chat:unsubscribe",
+  SEND = "chat:send"
 }
+
+/** Success contains the persisted message for send acknowledgements. */
+export type ChatAck =
+  | { ok: true; message?: ChatMessage }
+  | { ok: false; error: "invalid" | "unavailable" | "send-failed" };
 
 export interface GetMessagesResponseDto {
   messages: ChatMessage[];

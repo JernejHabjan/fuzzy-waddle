@@ -22,43 +22,39 @@ export class ChatService implements IChatService {
     private readonly gameChatAccessRegistry: GameChatAccessRegistry
   ) {}
 
-  /**
-   * @returns {Promise<Awaited<string>>} sanitized message
-   */
-  async postMessage(text: string, user: AuthUser, gameInstanceId?: string): Promise<ChatMessage> {
+  /** Returns a message only when this request inserted a new row. */
+  async postMessage(
+    text: string,
+    user: AuthUser,
+    gameInstanceId: string | undefined,
+    requestId: string
+  ): Promise<ChatMessage | null> {
     const sanitizedMessage = this.textSanitizationService.cleanBadWords(text);
     this.ensureCanAccessGameChat(gameInstanceId, user);
     const supabase = this.supabaseProviderService.supabaseClient;
     const channel = await this.getOrCreateChannel(gameInstanceId);
 
-    const { data, error } = await supabase
-      .from("chat_messages")
-      .insert({
-        channel_id: channel.id,
-        sender_user_id: user.id,
-        body: sanitizedMessage
-      })
-      .select(
-        `
-        id,
-        body,
-        sender_user_id,
-        created_at,
-        user_profiles:sender_user_id(display_name, app_role)
-      `
+    const messages = supabase.from("chat_messages");
+    const { data, error } = await messages
+      .upsert(
+        { channel_id: channel.id, sender_user_id: user.id, body: sanitizedMessage, client_message_id: requestId },
+        { onConflict: "channel_id,sender_user_id,client_message_id", ignoreDuplicates: true }
       )
-      .single();
+      .select("id, body, created_at, user_profiles:sender_user_id(display_name, app_role)")
+      .maybeSingle();
 
     if (error) {
       console.error(error);
       return Promise.reject(error);
     }
 
+    // A replay must not dispatch the previous row again, including after moderation.
+    if (!data) return null;
     const row = data;
     return {
       id: row.id,
       text: row.body,
-      userId: row.sender_user_id!,
+      userId: user.id,
       fullName: row.user_profiles?.display_name || "Unknown",
       senderRole: row.user_profiles?.app_role ?? AppUserRole.User,
       createdAt: new Date(row.created_at),
@@ -70,13 +66,14 @@ export class ChatService implements IChatService {
     limit: number,
     offset: number,
     gameInstanceId: string | undefined,
-    user: AuthUser
+    user: AuthUser,
+    cursor?: { beforeId?: number; afterId?: number }
   ): Promise<GetMessagesResponseDto> {
     const supabase = this.supabaseProviderService.supabaseClient;
     this.ensureCanAccessGameChat(gameInstanceId, user);
     const channel = await this.getOrCreateChannel(gameInstanceId);
 
-    const { data, count, error } = await supabase
+    let query = supabase
       .from("chat_messages")
       .select(
         `
@@ -90,9 +87,11 @@ export class ChatService implements IChatService {
         { count: "exact" }
       )
       .eq("channel_id", channel.id)
-      .eq("message_status", ChatMessageStatus.Visible)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + limit - 1);
+      .eq("message_status", ChatMessageStatus.Visible);
+    if (cursor?.beforeId !== undefined) query = query.lt("id", cursor.beforeId);
+    if (cursor?.afterId !== undefined) query = query.gt("id", cursor.afterId);
+    const ascending = cursor?.afterId !== undefined;
+    const { data, count, error } = await query.order("id", { ascending }).range(offset, offset + limit - 1);
 
     if (error) {
       console.error(error);
@@ -106,23 +105,22 @@ export class ChatService implements IChatService {
       user.id
     );
 
-    const messages = rows
-      .map((row) => {
-        const reportStatus = reportStatusByMessageId.get(row.id) ?? null;
-        return {
-          id: row.id,
-          text: row.body,
-          userId: row.sender_user_id!,
-          fullName: row.user_profiles?.display_name || "Unknown",
-          senderRole: row.user_profiles?.app_role ?? AppUserRole.User,
-          createdAt: new Date(row.created_at),
-          gameInstanceId,
-          reportedByCurrentUser: reportStatus != null,
-          currentUserReportStatus: reportStatus
-        } satisfies ChatMessage;
-      })
-      .reverse();
+    const messages = rows.map((row) => {
+      const reportStatus = reportStatusByMessageId.get(row.id) ?? null;
+      return {
+        id: row.id,
+        text: row.body,
+        userId: row.sender_user_id!,
+        fullName: row.user_profiles?.display_name || "Unknown",
+        senderRole: row.user_profiles?.app_role ?? AppUserRole.User,
+        createdAt: new Date(row.created_at),
+        gameInstanceId,
+        reportedByCurrentUser: reportStatus != null,
+        currentUserReportStatus: reportStatus
+      } satisfies ChatMessage;
+    });
 
+    if (!ascending) messages.reverse();
     const total = count || 0;
     const hasMore = offset + limit < total;
 

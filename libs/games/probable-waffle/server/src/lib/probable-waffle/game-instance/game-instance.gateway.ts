@@ -11,7 +11,6 @@ import {
 import { Server, Socket } from "socket.io";
 import { GameSessionState, type UserId } from "@fuzzy-waddle/platform-game-sessions";
 import {
-  type ProbableWaffleCommunicatorMessageEvent,
   type ProbableWaffleMinimapSignalEvent,
   ProbableWaffleCommunicators,
   type ProbableWaffleCommunicatorEventUnion,
@@ -279,10 +278,8 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
   @SubscribeMessage(ProbableWaffleGatewayEvent.ProbableWaffleMessage)
   async broadcastProbableWaffleMessage(
     @CurrentUser() user: AuthUser,
-    @MessageBody() body: ProbableWaffleCommunicatorEventUnion,
-    @ConnectedSocket() socket: Socket
+    @MessageBody() body: ProbableWaffleCommunicatorEventUnion
   ) {
-    console.log(`Ashes of the Ancients - GI chat message ${body.gameInstanceId}`);
     if (!body.gameInstanceId) {
       throw new BadRequestException("Game instance ID is required");
     }
@@ -292,30 +289,6 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
     const newPayload = { ...body };
 
     switch (newPayload.communicator) {
-      case "message":
-        const messagePayload = newPayload.payload as ProbableWaffleCommunicatorMessageEvent;
-        const originalMessage = messagePayload.chatMessage.text;
-        const sanitizedMessage = this.probableWaffleChatService.cleanMessage(originalMessage);
-        const outboundPayload = {
-          ...newPayload,
-          payload: {
-            ...messagePayload,
-            chatMessage: { ...messagePayload.chatMessage, text: originalMessage, filteredText: sanitizedMessage }
-          }
-        } satisfies ProbableWaffleCommunicatorEventUnion;
-
-        // Persist the message to the database
-        try {
-          await this.chatService.postMessage(sanitizedMessage, user, messagePayload.gameInstanceId);
-        } catch (error) {
-          console.error("Failed to persist lobby message:", error);
-        }
-
-        // https://socket.io/docs/v3/emit-cheatsheet/
-        socket
-          .to(`${ProbableWaffleGatewayRoomTypes.ProbableWaffleGameInstance}${messagePayload.gameInstanceId}`)
-          .emit(ProbableWaffleGatewayEvent.ProbableWaffleMessage, outboundPayload);
-        break;
       case "minimap-signal":
         this.relayMinimapSignal(body.gameInstanceId, newPayload.payload as ProbableWaffleMinimapSignalEvent, user);
         break;
