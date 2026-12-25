@@ -1,9 +1,7 @@
-import { computed, inject, Injectable, type Signal, signal } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "@fuzzy-waddle/environments/environment";
-import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import {
-  ProbableWaffleGameInstanceType,
   ProbableWaffleGatewayEvent,
   type ProbableWaffleGetRoomsDto,
   ProbableWaffleMapEnum,
@@ -29,29 +27,6 @@ export class RoomsService implements RoomsServiceInterface {
   private readonly httpClient = inject(HttpClient);
   private readonly serverHealthService = inject(ServerHealthService);
   private readonly authenticatedSocketService = inject(AuthenticatedSocketService);
-
-  playersSearchingForMatchmakingGame: Signal<number> = computed(() => {
-    // noinspection UnnecessaryLocalVariableJS
-    const rooms = this.rooms().filter(
-      (room) =>
-        room.gameInstanceMetadataData.type === ProbableWaffleGameInstanceType.Matchmaking &&
-        room.gameInstanceMetadataData.sessionState === GameSessionState.NotStarted
-    ).length;
-    return rooms;
-  });
-
-  matchmakingGamesInProgress: Signal<number> = computed(() => {
-    // noinspection UnnecessaryLocalVariableJS
-    const rooms = this.rooms().filter(
-      (room) =>
-        room.gameInstanceMetadataData.type === ProbableWaffleGameInstanceType.Matchmaking &&
-        (room.gameInstanceMetadataData.currentHostUserId ?? room.gameInstanceMetadataData.createdBy) !==
-          this.authService.userId &&
-        room.gameInstanceMetadataData.sessionState !== GameSessionState.NotStarted &&
-        room.gameInstanceMetadataData.sessionState !== GameSessionState.Stopped
-    ).length;
-    return rooms;
-  });
 
   /**
    * we need to listen to room events, so we know if we're spectating a room that is removed

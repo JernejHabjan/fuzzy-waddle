@@ -1,11 +1,13 @@
 import { inject, Injectable, Injector, signal } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { catchError, exhaustMap, type Observable, of, Subscription, timer } from "rxjs";
+import { AuthenticatedSocketService } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service";
 import { PartyClientService } from "../../../social/party-client.service";
-import { Subscription } from "rxjs";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
-import { RoomsService } from "../../../communicators/rooms/rooms.service";
 import {
   FactionType,
   getMapMaxPlayers,
+  type MatchmakingActivity,
   MatchmakingTeamConfiguration,
   type ProbableWaffleGameFoundEvent,
   ProbableWaffleLevels
@@ -45,7 +47,8 @@ export class MatchmakingService implements IMatchmakingService {
     this.navigatingTextState.set(value);
   }
   readonly matchmakingOptions: MatchmakingOptions;
-  private readonly roomsService = inject(RoomsService);
+  private readonly http = inject(HttpClient);
+  private readonly sockets = inject(AuthenticatedSocketService);
   readonly gameInstanceClientService = inject(GameInstanceClientService);
   private gameFoundSubscription?: Subscription;
   private searchOperation?: Promise<void>;
@@ -53,6 +56,7 @@ export class MatchmakingService implements IMatchmakingService {
   private readonly excludeDevMaps = true;
 
   constructor() {
+    const levels = this.levels;
     const firstNrOfPlayersOption = this.nrOfPlayersOptions[0];
     if (!firstNrOfPlayersOption) {
       throw new Error("No levels available for matchmaking");
@@ -61,7 +65,7 @@ export class MatchmakingService implements IMatchmakingService {
       factionType: this.lastPlayedFactionType,
       nrOfPlayers: firstNrOfPlayersOption,
       teamConfiguration: MatchmakingTeamConfiguration.FreeForAll,
-      levels: this.levels
+      levels
     };
     this.nrOfPlayersChanged(firstNrOfPlayersOption);
   }
@@ -71,17 +75,24 @@ export class MatchmakingService implements IMatchmakingService {
     this.gameFound = false;
     this.navigatingText = undefined;
     this.searching = false;
-    await this.roomsService.init();
+    await this.sockets.getSocket();
   }
 
   async destroy(): Promise<void> {
     this.clearCountdownTimers();
-    this.roomsService.destroy();
     if (this.gameFound) {
       this.gameFoundSubscription?.unsubscribe();
       return;
     }
     await this.cancelSearching();
+  }
+
+  /** The lobby owns the subscription and stops polling when it is destroyed. */
+  watchActivity(): Observable<MatchmakingActivity | null> {
+    const url = environment.api + "api/probable-waffle/matchmaking/activity";
+    return timer(0, 10_000).pipe(
+      exhaustMap(() => this.http.get<MatchmakingActivity>(url, { timeout: 8000 }).pipe(catchError(() => of(null))))
+    );
   }
 
   private get lastPlayedFactionType(): FactionType | null {
@@ -123,6 +134,10 @@ export class MatchmakingService implements IMatchmakingService {
       if (capacities.some((capacity) => capacity >= size)) supported.add(size);
     }
     return [...supported].sort((a, b) => a - b);
+  }
+
+  get availableLevels(): MatchmakingLevel[] {
+    return this.matchmakingOptions.levels.filter((level) => level.enabled);
   }
 
   async startSearching() {
@@ -226,7 +241,6 @@ export class MatchmakingService implements IMatchmakingService {
 
   teamConfigurationChanged(teamConfig: MatchmakingTeamConfiguration): void {
     this.matchmakingOptions.teamConfiguration = teamConfig;
-    this.updateMapAvailability();
   }
 
   /** Team maps can use a pair of authored spawns for each occupied position on either team. */
@@ -270,7 +284,7 @@ export class MatchmakingService implements IMatchmakingService {
     }
   }
 
-  checkedChanged(level: MatchmakingLevel) {
-    this.matchmakingOptions.levels.find((l) => l.id === level.id)!.checked = !level.checked;
+  toggleMap(level: MatchmakingLevel) {
+    if (level.enabled && !this.searching && !this.gameFound) level.checked = !level.checked;
   }
 }
