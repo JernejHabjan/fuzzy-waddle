@@ -19,7 +19,9 @@ describe("SimulationTickService campaign cinematic pause ownership", () => {
 
   it.each([-1, NaN, Infinity, 1.5])("rejects invalid restored tick %s before subscribing", (tick) => {
     const events = { on: jest.fn(), once: jest.fn() };
-    expect(() => new SimulationTickService({ events } as unknown as Phaser.Scene, tick)).toThrow("invalid_initial_simulation_tick");
+    expect(() => new SimulationTickService({ events } as unknown as Phaser.Scene, tick)).toThrow(
+      "invalid_initial_simulation_tick"
+    );
     expect(events.on).not.toHaveBeenCalled();
   });
   it("removes only the cinematic pause reason when presentation completes", () => {
@@ -159,5 +161,106 @@ describe("SimulationTickService accelerated speed budgeting", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+describe("SimulationTickService replay seek", () => {
+  const nativeChannel = Object.getOwnPropertyDescriptor(globalThis, "MessageChannel");
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    Object.defineProperty(globalThis, "MessageChannel", {
+      configurable: true,
+      value: class {
+        readonly port1 = {
+          onmessage: null as (() => void) | null,
+          close: () => {
+            this.port1.onmessage = null;
+          }
+        };
+        readonly port2 = {
+          postMessage: () => setTimeout(() => this.port1.onmessage?.(), 0),
+          close: () => undefined
+        };
+      }
+    });
+  });
+
+  afterEach(() => {
+    if (nativeChannel) Object.defineProperty(globalThis, "MessageChannel", nativeChannel);
+    else Reflect.deleteProperty(globalThis, "MessageChannel");
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it("runs a larger but bounded seek batch with a full task between deterministic ticks", async () => {
+    jest.spyOn(performance, "now").mockReturnValue(0);
+    const events = new Phaser.Events.EventEmitter();
+    const service = new SimulationTickService({ events } as unknown as Phaser.Scene);
+    const settled: number[] = [];
+    service.tick$.subscribe(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+      settled.push(service.currentTick);
+    });
+    service.seekReplayTo(80);
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    await jest.runAllTimersAsync();
+    expect(settled).toEqual(Array.from({ length: 64 }, (_, index) => index + 1));
+
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    await jest.runAllTimersAsync();
+    expect(service.currentTick).toBe(80);
+    expect(settled.at(-1)).toBe(80);
+    events.emit(Phaser.Scenes.Events.SHUTDOWN);
+  });
+
+  it("yields when its frame budget expires and cancels posted work on retargeting or shutdown", async () => {
+    const elapsed = jest.spyOn(performance, "now").mockReturnValue(0);
+    const events = new Phaser.Events.EventEmitter();
+    const service = new SimulationTickService({ events } as unknown as Phaser.Scene);
+    const tick = jest.fn();
+    service.tick$.subscribe(tick);
+    service.seekReplayTo(80);
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    elapsed.mockReturnValue(28);
+    await jest.runAllTimersAsync();
+    expect(tick.mock.calls).toEqual([[1]]);
+
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    service.seekReplayTo(4);
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    await jest.runAllTimersAsync();
+    expect(tick.mock.calls).toEqual([[1], [2], [3], [4]]);
+
+    service.seekReplayTo(80);
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    events.emit(Phaser.Scenes.Events.SHUTDOWN);
+    await jest.runAllTimersAsync();
+    expect(tick.mock.calls).toEqual([[1], [2], [3], [4], [5]]);
+  });
+
+  it("runs command-free seek ticks synchronously and yields only on command ticks", async () => {
+    jest.spyOn(performance, "now").mockReturnValue(0);
+    const events = new Phaser.Events.EventEmitter();
+    const service = new SimulationTickService({ events } as unknown as Phaser.Scene);
+    const settledAt: number[] = [];
+    const commandTicks = new Set([50, 120]);
+    service.tick$.subscribe(async (tick) => {
+      if (commandTicks.has(tick)) {
+        await Promise.resolve();
+        settledAt.push(service.currentTick);
+      }
+    });
+
+    service.seekReplayTo(200, (tick) => commandTicks.has(tick));
+    events.emit(Phaser.Scenes.Events.UPDATE, 0, 0);
+    // Ticks 1..50 ran synchronously in one call and yielded at command tick 50.
+    expect(service.currentTick).toBe(50);
+
+    await jest.runAllTimersAsync();
+    expect(service.currentTick).toBe(200);
+    expect(settledAt).toEqual([50, 120]);
+    events.emit(Phaser.Scenes.Events.SHUTDOWN);
   });
 });

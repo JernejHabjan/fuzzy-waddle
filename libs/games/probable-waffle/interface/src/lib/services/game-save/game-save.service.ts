@@ -1,4 +1,5 @@
 import { inject, Injectable } from "@angular/core";
+import { Subject } from "rxjs";
 import {
   type CampaignMissionId,
   type EncodedGameSaveRecord,
@@ -25,34 +26,82 @@ export class GameSaveService extends GameSavePort implements GameSaveServiceInte
   private readonly repository = inject(GameSaveRepository);
   private readonly syncService = inject(GameSaveSyncService);
   private readonly codec = inject(GameSaveCodecService);
+  private readonly replayWrites = new Map<string, Promise<GameSaveRecord>>();
+  private readonly savedSubject = new Subject<GameSaveRecord>();
+  readonly saved$ = this.savedSubject.asObservable();
 
   async save(request: SaveGameRequest): Promise<GameSaveRecord> {
     // Freeze before the first repository await; callers may resume simulation while encryption/storage is pending.
-    const gameInstanceData = structuredClone(request.gameInstanceData);
+    const detached = { ...request, gameInstanceData: structuredClone(request.gameInstanceData) };
+    const archiveId = request.replayArchiveSaveId;
+    if (!archiveId || request.scope !== GameSaveScope.Skirmish || request.kind !== GameSaveKind.Archive) {
+      return this.saveDetached(detached);
+    }
+
+    // A shutdown write can race a manual save that was captured earlier but still awaits storage.
+    const pending = this.replayWrites.get(archiveId);
+    const write = (pending ? pending.catch(() => undefined) : Promise.resolve()).then(() =>
+      this.saveDetached(detached, archiveId)
+    );
+    this.replayWrites.set(archiveId, write);
+    try {
+      return await write;
+    } finally {
+      if (this.replayWrites.get(archiveId) === write) this.replayWrites.delete(archiveId);
+    }
+  }
+
+  private async saveDetached(request: SaveGameRequest, archiveId?: string): Promise<GameSaveRecord> {
     const now = new Date().toISOString();
     const existing = await this.list();
-    const overwrite = request.overwriteSaveId
-      ? existing
-          .filter(isSupportedGameSaveRecord)
-          .find(
-            (record) =>
-              record.id === request.overwriteSaveId &&
-              record.scope === request.scope &&
-              record.kind === GameSaveKind.Manual &&
-              this.hasMatchingSaveScope(record, request)
-          )
-      : request.kind === GameSaveKind.Quicksave
+    const overwrite = archiveId
+      ? existing.filter(isSupportedGameSaveRecord).find((record) => record.id === archiveId)
+      : request.overwriteSaveId
         ? existing
             .filter(isSupportedGameSaveRecord)
             .find(
               (record) =>
-                record.kind === GameSaveKind.Quicksave &&
+                record.id === request.overwriteSaveId &&
                 record.scope === request.scope &&
+                record.kind === GameSaveKind.Manual &&
                 this.hasMatchingSaveScope(record, request)
             )
-        : undefined;
+        : request.kind === GameSaveKind.Quicksave
+          ? existing
+              .filter(isSupportedGameSaveRecord)
+              .find(
+                (record) =>
+                  record.kind === GameSaveKind.Quicksave &&
+                  record.scope === request.scope &&
+                  this.hasMatchingSaveScope(record, request)
+              )
+          : undefined;
+    let gameInstanceData = request.gameInstanceData;
+    const thumbnail = archiveId ? request.thumbnail || overwrite?.thumbnail : request.thumbnail;
+    if (archiveId && overwrite) {
+      const saved = overwrite.gameInstanceData.gameInstanceMetadataData?.startOptions?.replayData;
+      const incoming = gameInstanceData.gameInstanceMetadataData?.startOptions?.replayData;
+      if (
+        overwrite.scope !== GameSaveScope.Skirmish ||
+        overwrite.kind !== GameSaveKind.Archive ||
+        !saved ||
+        !incoming
+      ) {
+        throw new Error("Skirmish replay archive ID conflicts with an existing save");
+      }
+      const savedTick = saved.endTick ?? 0;
+      const incomingTick = incoming.endTick ?? 0;
+      // The final tick can also gain command outcomes after the manual save was captured.
+      if (
+        savedTick > incomingTick ||
+        (savedTick === incomingTick && (saved.commandOutcomes?.length ?? 0) >= (incoming.commandOutcomes?.length ?? 0))
+      ) {
+        if (thumbnail === overwrite.thumbnail) return overwrite;
+        gameInstanceData = overwrite.gameInstanceData;
+      }
+    }
     const record: GameSaveRecord = {
-      id: overwrite?.id ?? crypto.randomUUID(),
+      id: overwrite?.id ?? archiveId ?? crypto.randomUUID(),
       formatVersion: GAME_SAVE_FORMAT_VERSION,
       scope: request.scope,
       kind: request.kind,
@@ -62,12 +111,24 @@ export class GameSaveService extends GameSavePort implements GameSaveServiceInte
       revision: (overwrite?.revision ?? 0) + 1,
       syncState: GameSaveSyncState.Local,
       campaign: request.campaign,
-      thumbnail: request.thumbnail,
+      thumbnail,
       gameInstanceData
     };
     await this.repository.upsert(await this.encodeRecord(record));
     await this.retainAutosaves(record);
-    void this.syncService.flush();
+    this.savedSubject.next(record);
+    const sync = this.syncService.flush();
+    if (archiveId) {
+      // The active pass may have already read storage before this capture was written.
+      void sync
+        .then(async () => {
+          const latest = (await this.repository.list()).find((save) => save.id === record.id);
+          if (latest?.revision === record.revision && latest.syncState === GameSaveSyncState.Local) {
+            await this.syncService.flush();
+          }
+        })
+        .catch((error: unknown) => console.error("Unable to synchronize Skirmish replay", error));
+    }
     return record;
   }
 

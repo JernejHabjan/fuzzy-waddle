@@ -1,3 +1,4 @@
+import { Subject } from "rxjs";
 import {
   isSupportedGameSaveRecord,
   type CampaignMissionId,
@@ -11,6 +12,8 @@ import type { SaveGameRequest } from "./save-game-request";
 
 /** Defines the game save service stub contract used by this module; its declared members form the compatible boundary for linked consumers. */
 export class GameSaveServiceStub extends GameSaveServiceInterface {
+  readonly savedSubject = new Subject<GameSaveRecord>();
+  override readonly saved$ = this.savedSubject.asObservable();
   records: GameSaveListEntry[] = [];
   override async save(_request: SaveGameRequest): Promise<GameSaveRecord> {
     throw new Error("Configure GameSaveServiceStub.save for this test");
