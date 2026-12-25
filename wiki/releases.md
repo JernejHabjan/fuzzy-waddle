@@ -45,7 +45,7 @@ The `main` release workflow does not modify version files or commit back to the 
 Before the first release with in-app updates, generate a signing key pair with
 `pnpm exec tauri signer generate -w /path/to/desktop-updater.key`. Set these in the GitHub repository's Actions settings.
 
-- Set `AOTA_UPDATER_PUBLIC_KEY` as a variable containing the generated public key.
+- Set `AOTA_UPDATER_PUBLIC_KEY` as a secret containing the generated public key.
 - Set `TAURI_SIGNING_PRIVATE_KEY` as a secret containing the generated private key.
 - Set `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` as a secret if the private key has a password.
 
