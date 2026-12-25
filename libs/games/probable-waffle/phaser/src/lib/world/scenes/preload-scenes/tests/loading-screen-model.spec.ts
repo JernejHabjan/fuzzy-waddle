@@ -117,9 +117,9 @@ describe("loading-screen-model", () => {
     expect(model.campaign?.missionTitle).toBe("Cyclops & Sheep");
     expect(model.campaign?.briefing).toContain("Cyclops");
     expect(model.campaign?.objectiveSummaries.length).toBeGreaterThan(0);
-    expect(model.backgroundImagePath).toBe("assets/probable-waffle/campaign/chapters/two-homelands.png");
+    expect(model.backgroundImagePath).toBe("assets/probable-waffle/campaign/chapters/two-homelands.webp");
     expect(model.backgroundTextureKey).toBe(
-      `loading-bg-${encodeURIComponent("assets/probable-waffle/campaign/chapters/two-homelands.png")}`
+      `loading-bg-${encodeURIComponent("assets/probable-waffle/campaign/chapters/two-homelands.webp")}`
     );
   });
 
