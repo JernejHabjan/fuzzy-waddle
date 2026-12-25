@@ -335,6 +335,16 @@ export interface ProbableWaffleReplayDebugData {
   desyncDiagnostics: ProbableWaffleReplayDesyncDiagnostic[];
 }
 
+/** Periodic world-state snapshot captured during recording so long seeks can jump near the target tick. */
+export interface ProbableWaffleReplayKeyframe {
+  /** Completed simulation tick captured by this snapshot. */
+  tick: number;
+  /** Serialized world state at `tick` (actors, resources, research, RNG, command authority, day/night). */
+  gameStateData: import("./game-state").ProbableWaffleGameStateData;
+  /** Serialized player states and controllers at `tick`. */
+  players: NonNullable<import("./game-instance").ProbableWaffleGameInstanceData["players"]>;
+}
+
 /**
  * Defines the structured probable waffle replay data contract for this module. Its declared surface makes
  * version, compatibility version, seed, map id, players explicit to every consumer. Use this shared shape
@@ -371,8 +381,12 @@ export interface ProbableWaffleReplayData {
    * ordering/uniqueness semantics when reading, serializing, or extending it.
    */
   commands: ProbableWaffleReplayCommandBatch[];
+  /** Last completed simulation tick in a Skirmish archive, even when no commands were issued. */
+  endTick?: number;
   /** Ordered application outcomes retained for deterministic incident comparison. */
   commandOutcomes?: import("./game-command").GameCommandOutcome[];
+  /** Periodic full world-state snapshots for fast forward/backward seeking on long matches. */
+  keyframes?: ProbableWaffleReplayKeyframe[];
   /** Documents the campaign events member and its declared contract at this boundary. */
   campaignEvents?: CampaignMissionRuntimeEvent[];
   /** Documents the campaign mission initial state member and its declared contract at this boundary. */

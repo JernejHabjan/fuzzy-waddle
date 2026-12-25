@@ -69,8 +69,8 @@ it("pulses healing on the saved cadence and stops when the totem dies", () => {
   step();
   expect(teammate.heal).not.toHaveBeenCalled();
   step();
-  expect(ownUnit.heal).toHaveBeenCalledWith(5);
-  expect(teammate.heal).toHaveBeenCalledWith(5);
+  expect(ownUnit.heal).toHaveBeenCalledWith(5, totem.actor);
+  expect(teammate.heal).toHaveBeenCalledWith(5, totem.actor);
   for (const excluded of [totem, enemy, farAlly, deadAlly]) {
     expect(excluded.heal).not.toHaveBeenCalled();
   }
@@ -110,7 +110,7 @@ it("plays spatial healing audio when directly healing a target", () => {
   const component = new HealingComponent(healer, { healPerCooldown: 10, cooldown: 1000, range: 3 });
   component.heal(target);
 
-  expect(targetHeal).toHaveBeenCalledWith(10);
+  expect(targetHeal).toHaveBeenCalledWith(10, healer);
   expect(playSpatialAudioSprite).toHaveBeenCalledWith(healer, expect.any(String), expect.any(String));
   expect(playAudioSprite).not.toHaveBeenCalled();
 });

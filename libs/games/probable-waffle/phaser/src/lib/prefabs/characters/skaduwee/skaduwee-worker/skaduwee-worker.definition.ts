@@ -76,6 +76,7 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
                   [
                     new ConstructableDefinition([
                       ObjectNames.WoodenTower,
+                      ObjectNames.TallWoodenTower,
                       ObjectNames.WoodenWall,
                       ObjectNames.WoodenStairs,
                       ObjectNames.WoodenGate
@@ -89,6 +90,7 @@ export const skaduweeWorkerDefinition: PrefabDefinition = {
                   [
                     new ConstructableDefinition([
                       ObjectNames.WatchTower,
+                      ObjectNames.TallStoneTower,
                       ObjectNames.Wall,
                       ObjectNames.Stairs,
                       ObjectNames.StoneGate,

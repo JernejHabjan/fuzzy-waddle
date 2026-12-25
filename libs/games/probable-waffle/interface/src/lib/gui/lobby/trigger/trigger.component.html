@@ -1,6 +1,13 @@
 @if (isSelfHosted) {
   @if (isHost) {
-    <button (click)="handleStartGame()" class="btn btn-success btn-lg start-game" type="button">Start Game</button>
+    <button
+      (click)="handleStartGame()"
+      class="btn btn-success btn-lg start-game"
+      type="button"
+      [disabled]="isCampaignCoop && !hasRequiredCoopHumans"
+    >
+      {{ isCampaignCoop && !hasRequiredCoopHumans ? "Waiting for Co-op Ally..." : "Start Game" }}
+    </button>
   } @else {
     <button (click)="toggleReady()" class="btn btn-primary btn-lg start-game" type="button">
       @if (isCurrentPlayerReady) {

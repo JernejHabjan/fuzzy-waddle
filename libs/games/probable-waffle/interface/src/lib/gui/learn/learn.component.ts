@@ -1,15 +1,34 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  signal,
+  viewChild
+} from "@angular/core";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, type ParamMap, type Params, Router, RouterLink } from "@angular/router";
+import { map } from "rxjs";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
-import { FactionType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  AOTA_CAMPAIGN_PROGRESSION_REGISTRY,
+  createInitialCampaignProfile
+} from "@fuzzy-waddle/probable-waffle-campaign";
+import { type CampaignProfileData, FactionType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../components/atlas-sprite/atlas-sprite.component";
+import { CampaignProfileService } from "../campaign/campaign-profile.service";
 import { LearnActorDetailComponent } from "./components/learn-actor-detail/learn-actor-detail.component";
+import { LearnCampaignCodexComponent } from "./components/learn-campaign-codex/learn-campaign-codex.component";
 import { LearnTechTreeComponent } from "./components/learn-tech-tree/learn-tech-tree.component";
 import type {
   LearnActorEntry,
   LearnBuildingCategoryGroup,
+  LearnCampaignCodexSnapshot,
+  LearnCampaignTabId,
   LearnFactionSummary,
   LearnFactionTabId,
   LearnMechanicArticle,
@@ -18,6 +37,7 @@ import type {
   LearnUnitRole,
   LearnUpgradeEntry
 } from "./models/learn-models";
+import { LearnCampaignCodexService } from "./services/learn-campaign-codex.service";
 import { LearnCatalogService } from "./services/learn-catalog.service";
 import { formatSeconds as formatDurationSeconds } from "./services/learn-definition-formatters";
 
@@ -125,7 +145,14 @@ const UPGRADE_FILTERS: readonly { readonly id: LearnUpgradeFilter; readonly labe
  */
 @Component({
   selector: "probable-waffle-learn",
-  imports: [RouterLink, HomeNavComponent, AtlasSpriteComponent, LearnActorDetailComponent, LearnTechTreeComponent],
+  imports: [
+    RouterLink,
+    HomeNavComponent,
+    AtlasSpriteComponent,
+    LearnActorDetailComponent,
+    LearnCampaignCodexComponent,
+    LearnTechTreeComponent
+  ],
   templateUrl: "./learn.component.html",
   styleUrl: "./learn.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -133,8 +160,14 @@ const UPGRADE_FILTERS: readonly { readonly id: LearnUpgradeFilter; readonly labe
 })
 export class LearnComponent {
   private readonly catalogService = inject(LearnCatalogService);
+  private readonly campaignCodexService = inject(LearnCampaignCodexService);
+  private readonly campaignProfileService = inject(CampaignProfileService, { optional: true });
   private readonly activatedRoute = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router, { optional: true });
+  private readonly fallbackProfileData: CampaignProfileData = {
+    profile: createInitialCampaignProfile(AOTA_CAMPAIGN_PROGRESSION_REGISTRY),
+    completedMissions: []
+  };
 
   /** Full definition-derived catalog snapshot. */
   protected readonly catalog = this.catalogService.getCatalog();
@@ -150,8 +183,29 @@ export class LearnComponent {
   protected readonly selectedFactionType = signal<FactionType | null>(null);
   /** Active sub-tab when inspecting a faction. */
   protected readonly activeFactionTab = signal<LearnFactionTabId>("overview");
+  /** Active sub-tab when inspecting the Campaign Codex & Mastery section. */
+  protected readonly activeCampaignTab = signal<LearnCampaignTabId>("bestiary");
+  /** Selected entry ID inside the Campaign Codex (e.g. bestiary card). */
+  protected readonly selectedCampaignEntryId = signal<string | null>(null);
   /** Currently inspected unit or building ID for the detail panel. */
   protected readonly selectedActorId = signal<ObjectNames | null>(null);
+  protected readonly compactLayout = toSignal(
+    inject(BreakpointObserver)
+      .observe("(max-width: 980px)")
+      .pipe(map(({ matches }) => matches)),
+    { initialValue: false }
+  );
+  protected readonly actorPageOpen = computed(() => {
+    const tab = this.activeFactionTab();
+    return (
+      this.compactLayout() &&
+      this.selectedActorId() !== null &&
+      (tab === "units" || tab === "buildings" || tab === "tech-tree")
+    );
+  });
+  private readonly actorList = viewChild<ElementRef<HTMLElement>>("actorList");
+  private readonly actorBackLink = viewChild<ElementRef<HTMLAnchorElement>>("actorBackLink");
+
   /** Live search query filtering visible rosters, tech nodes, upgrades, and mechanics. */
   protected readonly searchQuery = signal<string>("");
   /** Active role filter inside the Units tab. */
@@ -160,6 +214,12 @@ export class LearnComponent {
   protected readonly selectedUpgradeFilter = signal<LearnUpgradeFilter>("all");
   /** Active category filter inside the Game Mechanics tab (`all` or category title). */
   protected readonly selectedMechanicCategory = signal<string>("all");
+
+  /** Live Campaign Codex & Mastery snapshot derived from profile progress and authored campaign registries. */
+  protected readonly campaignCodexSnapshot = computed<LearnCampaignCodexSnapshot>(() => {
+    const profileData = this.campaignProfileService?.profileData() ?? this.fallbackProfileData;
+    return this.campaignCodexService.buildSnapshot(profileData);
+  });
 
   /** Resolved active faction summary, or `null` when no faction is selected. */
   protected readonly activeFaction = computed<LearnFactionSummary | null>(() => {
@@ -185,6 +245,10 @@ export class LearnComponent {
       return firstUnit ?? null;
     }
     return this.catalog.actorsById[faction.mainBuildingId] ?? null;
+  });
+
+  protected readonly workspaceActorId = computed(() => {
+    return this.compactLayout() ? this.selectedActorId() : (this.selectedActor()?.id ?? null);
   });
 
   /** All units belonging to the active faction. */
@@ -367,6 +431,20 @@ export class LearnComponent {
   });
 
   constructor() {
+    let wasActorPageOpen = false;
+    afterRenderEffect({
+      write: () => {
+        if (this.actorPageOpen()) {
+          // Re-focus the detail entry point when following another actor link within the same tab.
+          this.selectedActorId();
+          this.actorBackLink()?.nativeElement.focus();
+        } else if (wasActorPageOpen && this.compactLayout()) {
+          this.actorList()?.nativeElement.focus();
+        }
+        wasActorPageOpen = this.actorPageOpen();
+      }
+    });
+
     if (this.activatedRoute?.queryParamMap) {
       this.activatedRoute.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
         this.applyQueryParams(params);
@@ -447,6 +525,36 @@ export class LearnComponent {
     this.selectedActorId.set(entry.id);
   }
 
+  /** Navigates to a Campaign Codex sub-tab while preserving URL deep-linking. */
+  protected onCampaignTabSelect(tab: LearnCampaignTabId): void {
+    if (this.router && this.activatedRoute) {
+      void this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParams: { section: "campaign", tab }
+      });
+      return;
+    }
+    this.activeSection.set("campaign");
+    this.activeCampaignTab.set(tab);
+    this.selectedCampaignEntryId.set(null);
+  }
+
+  /** Navigates to a selected Campaign Codex entry while preserving URL deep-linking. */
+  protected onCampaignEntrySelect(entryId: string | null): void {
+    if (this.router && this.activatedRoute) {
+      void this.router.navigate([], {
+        relativeTo: this.activatedRoute,
+        queryParams: {
+          section: "campaign",
+          tab: this.activeCampaignTab(),
+          ...(entryId ? { entry: entryId } : {})
+        }
+      });
+      return;
+    }
+    this.selectedCampaignEntryId.set(entryId);
+  }
+
   /** Updates the search query from the search input element. */
   protected onSearchInput(event: Event): void {
     const target = event.target as HTMLInputElement | null;
@@ -514,6 +622,21 @@ export class LearnComponent {
 
     const validActor = actorParam ? (this.catalog.actorsById[actorParam] ?? null) : null;
     const matchedFaction = this.resolveFactionFromParam(factionParam);
+
+    if (sectionParam === "campaign") {
+      const validCampaignTabs: readonly LearnCampaignTabId[] = ["bestiary", "lore", "progression", "mastery"];
+      const resolvedCampaignTab = validCampaignTabs.includes(tabParam as LearnCampaignTabId)
+        ? (tabParam as LearnCampaignTabId)
+        : "bestiary";
+      this.activeSection.set("campaign");
+      this.selectedFactionType.set(null);
+      this.activeFactionTab.set("overview");
+      this.selectedActorId.set(null);
+      this.activeCampaignTab.set(resolvedCampaignTab);
+      this.selectedCampaignEntryId.set(params.get("entry"));
+      void this.campaignProfileService?.load();
+      return;
+    }
 
     if (sectionParam === "mechanics" || (tabParam === "mechanics" && !matchedFaction && !validActor)) {
       this.activeSection.set("mechanics");

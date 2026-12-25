@@ -1,5 +1,7 @@
 import type { MatchmakingLevel } from "./matchmaking-level";
 import type { MatchmakingOptions } from "./matchmaking-options";
+import type { MatchmakingActivity } from "@fuzzy-waddle/probable-waffle-protocol";
+import type { Observable } from "rxjs";
 
 export interface IMatchmakingService {
   searching: boolean;
@@ -7,6 +9,7 @@ export interface IMatchmakingService {
   gameFound: boolean;
   navigatingText: string | undefined;
 
+  watchActivity(): Observable<MatchmakingActivity | null>;
   init(): Promise<void>;
   destroy(): Promise<void>;
 
@@ -15,5 +18,5 @@ export interface IMatchmakingService {
 
   factionChanged(): void;
   nrOfPlayersChanged(nr: number): void;
-  checkedChanged(level: MatchmakingLevel): void;
+  toggleMap(level: MatchmakingLevel): void;
 }

@@ -51,7 +51,10 @@ export const gameInstanceClientServiceStub = {
           allBuildingsMustBeEliminated: true
         },
         mapTuning: { unitCap: 100 } satisfies MapTuning,
-        difficultyModifiers: {} satisfies DifficultyModifiers
+        difficultyModifiers: {} satisfies DifficultyModifiers,
+        startingResources: "standard",
+        gatherRateMultiplier: 1,
+        dayNightMode: "default"
       } satisfies ProbableWaffleGameModeData,
       gameStateData: {} as ProbableWaffleGameStateData
     });

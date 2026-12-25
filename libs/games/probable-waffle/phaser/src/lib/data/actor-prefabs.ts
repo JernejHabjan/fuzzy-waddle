@@ -29,12 +29,14 @@ import Tree10 from "../prefabs/outside/foliage/trees/resources/Tree10";
 import Tree11 from "../prefabs/outside/foliage/trees/resources/Tree11";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import WatchTower from "../prefabs/buildings/tivara/wall/WatchTower";
+import TallStoneTower from "../prefabs/buildings/tivara/tall-stone-tower/TallStoneTower";
 import Minerals from "../prefabs/outside/resources/minerals/Minerals";
 import Wall from "../prefabs/buildings/tivara/wall/Wall";
 import Stairs from "../prefabs/buildings/tivara/stairs/Stairs";
 import WoodenWall from "../prefabs/buildings/shared/wooden-wall/WoodenWall";
 import WoodenStairs from "../prefabs/buildings/shared/wooden-stairs/WoodenStairs";
 import WoodenTower from "../prefabs/buildings/shared/wooden-tower/WoodenTower";
+import TallWoodenTower from "../prefabs/buildings/shared/tall-wooden-tower/TallWoodenTower";
 import WoodenGate from "../prefabs/buildings/shared/wooden-gate/WoodenGate";
 import SpikeTrap from "../prefabs/buildings/shared/spike-trap/SpikeTrap";
 import StoneGate from "../prefabs/buildings/tivara/stone-gate/StoneGate";
@@ -71,6 +73,9 @@ import HealingTotem from "../prefabs/buildings/tivara/HealingTotem/HealingTotem"
 import TivaraAlchemist from "../prefabs/characters/tivara/tivara-alchemist/TivaraAlchemist";
 import Hare from "../prefabs/animals/hare/Hare";
 import Shark from "../prefabs/animals/shark/Shark";
+import ToxicFrog from "../prefabs/animals/toxic-frog/ToxicFrog";
+import TreeBird from "../prefabs/animals/tree-bird/TreeBird";
+import WaterSeagull from "../prefabs/animals/water-seagull/WaterSeagull";
 import Deer from "../prefabs/animals/deer/Deer";
 import Boar2 from "../prefabs/animals/boar2/Boar2";
 import Turkey from "../prefabs/animals/turkey/Turkey";
@@ -102,6 +107,15 @@ import PumpkinWarlockPumpkin from "../prefabs/characters/mobs/pumpkin_warlock_pu
 import SandWorm from "../prefabs/characters/mobs/sand_worm/SandWorm";
 import ForestWendigo from "../prefabs/characters/mobs/forest_wendigo/ForestWendigo";
 import SnowWendigo from "../prefabs/characters/mobs/snow_wendigo/SnowWendigo";
+import Orc1 from "../prefabs/characters/mobs/orc1/Orc1";
+import Orc2 from "../prefabs/characters/mobs/orc2/Orc2";
+import Orc3 from "../prefabs/characters/mobs/orc3/Orc3";
+import Plant1 from "../prefabs/characters/mobs/plant1/Plant1";
+import Plant2 from "../prefabs/characters/mobs/plant2/Plant2";
+import Plant3 from "../prefabs/characters/mobs/plant3/Plant3";
+import Vampires1 from "../prefabs/characters/mobs/vampires1/Vampires1";
+import Vampires2 from "../prefabs/characters/mobs/vampires2/Vampires2";
+import Vampires3 from "../prefabs/characters/mobs/vampires3/Vampires3";
 import VikingBoat from "../prefabs/characters/shared/VikingBoat/VikingBoat";
 import CommonBoat from "../prefabs/characters/shared/CommonBoat/CommonBoat";
 import HeavyCatapult from "../prefabs/characters/shared/HeavyCatapult/HeavyCatapult";
@@ -157,7 +171,10 @@ const animals: ActorMap = {
   [ObjectNames.Deer]: Deer,
   [ObjectNames.Fox]: Fox,
   [ObjectNames.Hare]: Hare,
-  [ObjectNames.Shark]: Shark
+  [ObjectNames.Shark]: Shark,
+  [ObjectNames.ToxicFrog]: ToxicFrog,
+  [ObjectNames.TreeBird]: TreeBird,
+  [ObjectNames.WaterSeagull]: WaterSeagull
 };
 
 const crops: ActorMap = {
@@ -224,7 +241,16 @@ const mobs: ActorMap = {
   [ObjectNames.BigWaterSlime]: BigWaterSlime,
   [ObjectNames.FireSlime]: FireSlime,
   [ObjectNames.SnowWendigo]: SnowWendigo,
-  [ObjectNames.ForestWendigo]: ForestWendigo
+  [ObjectNames.ForestWendigo]: ForestWendigo,
+  [ObjectNames.Orc1]: Orc1,
+  [ObjectNames.Orc2]: Orc2,
+  [ObjectNames.Orc3]: Orc3,
+  [ObjectNames.Plant1]: Plant1,
+  [ObjectNames.Plant2]: Plant2,
+  [ObjectNames.Plant3]: Plant3,
+  [ObjectNames.Vampires1]: Vampires1,
+  [ObjectNames.Vampires2]: Vampires2,
+  [ObjectNames.Vampires3]: Vampires3
 };
 
 const tivaraWorkers: ActorMap = {
@@ -250,6 +276,7 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.Stairs]: Stairs,
   [ObjectNames.WoodenStairs]: WoodenStairs,
   [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.TallWoodenTower]: TallWoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
   [ObjectNames.SpikeTrap]: SpikeTrap,
@@ -257,6 +284,7 @@ const tivaraBuildings: ActorMap = {
   [ObjectNames.Drawbridge]: Drawbridge,
   [ObjectNames.Moat]: Moat,
   [ObjectNames.WatchTower]: WatchTower,
+  [ObjectNames.TallStoneTower]: TallStoneTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.MiningCamp]: MiningCamp,
@@ -288,10 +316,12 @@ const skaduweeBuildings: ActorMap = {
   [ObjectNames.ThinIcePiranhasTrap]: ThinIcePiranhasTrap,
   [ObjectNames.WorkMill]: WorkMill,
   [ObjectNames.WatchTower]: WatchTower,
+  [ObjectNames.TallStoneTower]: TallStoneTower,
   [ObjectNames.Wall]: Wall,
   [ObjectNames.Stairs]: Stairs,
   [ObjectNames.WoodenStairs]: WoodenStairs,
   [ObjectNames.WoodenTower]: WoodenTower,
+  [ObjectNames.TallWoodenTower]: TallWoodenTower,
   [ObjectNames.WoodenWall]: WoodenWall,
   [ObjectNames.WoodenGate]: WoodenGate,
   [ObjectNames.SpikeTrap]: SpikeTrap,

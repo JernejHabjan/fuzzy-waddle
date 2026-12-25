@@ -9,9 +9,11 @@ import { frostForgeDefinition } from "../buildings/skaduwee/FrostForge/frost-for
 import { infantryInnDefinition } from "../buildings/skaduwee/InfantryInn/infantry-inn.definition";
 import { wallDefinition } from "../buildings/tivara/wall/wall.definition";
 import { watchTowerDefinition } from "../buildings/tivara/WatchTower/watch-tower.definition";
+import { tallStoneTowerDefinition } from "../buildings/tivara/tall-stone-tower/tall-stone-tower.definition";
 import { stairsDefinition } from "../buildings/tivara/stairs/stairs.definition";
 import { woodenWallDefinition } from "../buildings/shared/wooden-wall/wooden-wall.definition";
 import { woodenTowerDefinition } from "../buildings/shared/wooden-tower/wooden-tower.definition";
+import { tallWoodenTowerDefinition } from "../buildings/shared/tall-wooden-tower/tall-wooden-tower.definition";
 import { woodenStairsDefinition } from "../buildings/shared/wooden-stairs/wooden-stairs.definition";
 import { woodenGateDefinition } from "../buildings/shared/wooden-gate/wooden-gate.definition";
 import { spikeTrapDefinition } from "../buildings/shared/spike-trap/spike-trap.definition";
@@ -49,6 +51,7 @@ import { bushDryDefinition } from "../outside/foliage/bushes/bush-dry.definition
 import { fallenTreeDefinition } from "../outside/foliage/tree_trunks/fallen-tree.definition";
 import { leaflessTreeDefinition } from "../outside/foliage/trees/large/leafless-tree.definition";
 import { orchardTreeDefinition } from "../outside/foliage/trees/tree-variants/orchard-tree.definition";
+import { woodTreeVariantDefinition } from "../outside/foliage/trees/tree-variants/wood-tree-variant.definition";
 import { tree1Definition } from "../outside/foliage/trees/resources/tree1.definition";
 import { tree4Definition } from "../outside/foliage/trees/resources/tree4.definition";
 import { tree5Definition } from "../outside/foliage/trees/resources/tree5.definition";
@@ -87,6 +90,15 @@ import { zombie1Definition } from "../characters/mobs/zombies/zombie1/zombie1.de
 import { zombie2Definition } from "../characters/mobs/zombies/zombie2/zombie2.definition";
 import { orcBoomerangDefinition } from "../characters/mobs/orcs/orc_boomerang/orc-boomerang.definition";
 import { zombie3Definition } from "../characters/mobs/zombies/zombie3/zombie3.definition";
+import { orc1Definition } from "../characters/mobs/orc1/orc1.definition";
+import { orc2Definition } from "../characters/mobs/orc2/orc2.definition";
+import { orc3Definition } from "../characters/mobs/orc3/orc3.definition";
+import { plant1Definition } from "../characters/mobs/plant1/plant1.definition";
+import { plant2Definition } from "../characters/mobs/plant2/plant2.definition";
+import { plant3Definition } from "../characters/mobs/plant3/plant3.definition";
+import { vampires1Definition } from "../characters/mobs/vampires1/vampires1.definition";
+import { vampires2Definition } from "../characters/mobs/vampires2/vampires2.definition";
+import { vampires3Definition } from "../characters/mobs/vampires3/vampires3.definition";
 import { skeletonSwordsmanDefinition } from "../characters/mobs/skeleton/skeleton_swordsman/skeleton-swordsman.definition";
 import { skeletonScytheDefinition } from "../characters/mobs/skeleton/skeleton_scythe/skeleton-scythe.definition";
 import { skeletonMeleeDefinition } from "../characters/mobs/skeleton/skeleton_melee/skeleton-melee.definition";
@@ -233,6 +245,15 @@ export const pwActorDefinitions: {
   FireSlime: fireSlimeDefinition,
   SnowWendigo: snowWendigoDefinition,
   ForestWendigo: forestWendigoDefinition,
+  Orc1: orc1Definition,
+  Orc2: orc2Definition,
+  Orc3: orc3Definition,
+  Plant1: plant1Definition,
+  Plant2: plant2Definition,
+  Plant3: plant3Definition,
+  Vampires1: vampires1Definition,
+  Vampires2: vampires2Definition,
+  Vampires3: vampires3Definition,
   // Tivara
   // Tivara buildings
   Sandhold: sandholdDefinition,
@@ -274,9 +295,11 @@ export const pwActorDefinitions: {
   Field: fieldDefinition,
   Stairs: stairsDefinition,
   WatchTower: watchTowerDefinition,
+  TallStoneTower: tallStoneTowerDefinition,
   Wall: wallDefinition,
   WoodenStairs: woodenStairsDefinition,
   WoodenTower: woodenTowerDefinition,
+  TallWoodenTower: tallWoodenTowerDefinition,
   WoodenWall: woodenWallDefinition,
   WoodenGate: woodenGateDefinition,
   SpikeTrap: spikeTrapDefinition,
@@ -356,17 +379,77 @@ export const pwActorDefinitions: {
   CursedLandTubularPlant1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   CursedLandVeins1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   DesertCactus: createBasicActorDefinition(null, false, 64, 64, 0.5588044426667722, 0.9087719952002851),
-  WoodlandTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  AutumnTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  WoodlandTree: woodTreeVariantDefinition({
+    name: "Woodland Tree",
+    frame: "nature/trees_and_bushes/Tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.712221977893015
+  }),
+  AutumnTree: woodTreeVariantDefinition({
+    name: "Autumn Tree",
+    frame: "nature/trees_and_bushes/Autumn_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7188039822867112
+  }),
   BrokenTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  BurnedTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  FestiveFir: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  FloweringTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  OrnamentalFruitTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  MossyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  TropicalPalm: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  SnowyTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
-  SnowyChristmasTree: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.94),
+  BurnedTree: woodTreeVariantDefinition({
+    name: "Burned Tree",
+    frame: "nature/trees_and_bushes/Burned_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.6868902935606641
+  }),
+  FestiveFir: woodTreeVariantDefinition({
+    name: "Festive Fir",
+    frame: "nature/trees_and_bushes/Christmas_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7258671907375716
+  }),
+  FloweringTree: woodTreeVariantDefinition({
+    name: "Flowering Tree",
+    frame: "nature/trees_and_bushes/Flower_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7014723137329911
+  }),
+  OrnamentalFruitTree: woodTreeVariantDefinition({
+    name: "Ornamental Fruit Tree",
+    frame: "nature/trees_and_bushes/Fruit_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7140652523030335
+  }),
+  MossyTree: woodTreeVariantDefinition({
+    name: "Mossy Tree",
+    frame: "nature/trees_and_bushes/Moss_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7170224014701089
+  }),
+  TropicalPalm: woodTreeVariantDefinition({
+    name: "Tropical Palm",
+    frame: "nature/trees_and_bushes/Palm_tree1_1.png",
+    width: 64,
+    height: 96,
+    originY: 0.7019563475153865
+  }),
+  SnowyTree: woodTreeVariantDefinition({
+    name: "Snowy Tree",
+    frame: "nature/trees_and_bushes/Snow_tree1.png",
+    width: 64,
+    height: 96,
+    originY: 0.94
+  }),
+  SnowyChristmasTree: woodTreeVariantDefinition({
+    name: "Snowy Christmas Tree",
+    frame: "nature/trees_and_bushes/Snow_christmass_tree1.png",
+    width: 96,
+    height: 128,
+    originY: 0.7016318509210274
+  }),
   BananaTree: orchardTreeDefinition("Banana Tree", "nature/trees_and_bushes/banana_tree/5.png"),
   CoconutTree: orchardTreeDefinition("Coconut Tree", "nature/trees_and_bushes/coconut_tree/4.png"),
   LemonTree: orchardTreeDefinition("Lemon Tree", "nature/trees_and_bushes/lemon_tree/4.png"),
@@ -474,12 +557,121 @@ export const pwActorDefinitions: {
   UndeadLandRuin1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.7086947178268274),
   UndeadLandThornPlant1: createBasicActorDefinition(null, false, 64, 64, 0.5926900705233009, 0.6437153857999482),
   UndeadLandTree1: createBasicActorDefinition(null, false, 64, 64, 0.4837223025231291, 0.6848892100925162),
+  ToxicFrog: createBasicActorDefinition(null, false, 48, 48, 0.5, 0.6793875931157105),
+  TreeBird: createBasicActorDefinition(null, false, 32, 32, 0.5, 1),
+  WaterSeagull: createBasicActorDefinition(null, false, 32, 32, 0.5, 1),
+  FenceLeftCorner: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.7659976629828391),
+  FenceRightCorner: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.7808154089604854),
+  BridgeStone: createBasicActorDefinition(0x95a083, false, 128, 64, 0.5, 0.5),
+  BushDownwardsLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  BushDownwardsSmall: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  BushUpwardsLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  BushUpwardsSmall: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinHut: createBasicActorDefinition(null, true, 96, 96, 0.5, 0.75),
+  GoblinHut1: createBasicActorDefinition(null, true, 96, 96, 0.5, 0.75),
+  GoblinMeatCooking: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinPot: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinRocksPile: createBasicActorDefinition(null, true, 64, 64, 0.5, 0.75),
+  GoblinStairs: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinTent: createBasicActorDefinition(null, true, 64, 64, 0.5, 0.75),
+  GoblinTree: createBasicActorDefinition(null, true, 64, 64, 0.5, 0.8699462599704869),
+  GoblinTreeTrunk: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinWoodenHangboard: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  HumidBonefire: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5018722073416056),
+  HumidCentipede: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5307866160105204),
+  HumidCocoonWeb: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  HumidDemonScull: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.6237364379909451),
+  HumidDinosaurSkeletonFull: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.44646962174216465),
+  HumidDinosaurSkeletonHead: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5181964042270264),
+  HumidDinosaurSkeletonPart1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.4328278069890035),
+  HumidDinosaurSkeletonPart2: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.38951669520075227),
+  HumidHumanSkeleton: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5721609646886137),
+  RockyDragonBonesBody: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.528504056763795),
+  RockyDragonBonesFull: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.42813267081524337),
+  RockyDragonBonesTail: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.4396242440050106),
+  RockyDragonBonesWing1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5586486533635069),
+  RockyDragonBonesWing2: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.4479826031615001),
+  RockyLianaBridges: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5511911863373297),
+  RockyLianaBridges1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.4507282331711294),
+  RockyLianaBridges2: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.47265030653860896),
+  RockyLianaBridges3: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  RockyLianaBridges4: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5266219058919913),
+  RockyLianaBridges5: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5542756776113289),
+  RockyLianaBridges7: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.41885262496191134),
+  RockyOvalLeafTree3: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  RockyYurt2: createBasicActorDefinition(null, true, 64, 64, 0.5, 0.75),
+  ShipwreckShipwreck: createBasicActorDefinition(null, true, 128, 128, 0.5, 0.75),
+  UndeadLandDeadTreeAnim1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5),
+  UndeadLandDeadTreeAnim2: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5),
+  UndeadLandDeadTreeAnim3: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5),
+  UndeadLandPileSculls1: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5850593986890723),
+  GoblinJewel: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinMushroom: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinPlanks: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinSkull: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinSpikes: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  GoblinThorns: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  HumidBeigeRock: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  HumidBlueGreenCrystal: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  HumidCavemanStatue: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  HumidDarkTotem: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.6819186255104187),
+  HumidCrystalBlueGreenVertical: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.3),
+  HumidWhiteCrystalVertical: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.3),
+  HumidMagicCircle: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.5),
+  HumidMushroom: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  RockyBlackMushrooms: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  RockyOrangeMushrooms: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  RockyOvalRock: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.53),
+  RockyStonePyramid: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  WaterLily: createBasicActorDefinition(null, false, 80, 40, 0.5, 0.5),
+  TallGrass8: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  TreeTrunkLeft: createBasicActorDefinition(null, false, 38, 23, 0.5, 0.5),
+  TreeTrunkRight: createBasicActorDefinition(null, false, 41, 22, 0.5, 0.5),
+  LargeTreeWithLeaves: createBasicActorDefinition(0x2e6f31, true, 192, 192, 0.5, 0.85),
+  RampEarthEmpty: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthPlatformBottom: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthPlatformLeft: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthPlatformRight: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthPlatformTop: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.5),
+  RampEarthBottomLeft: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthBottomRight: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthTopLeft: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.5),
+  RampEarthTopRight: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.5),
+  RampEarthSpikeBottom: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthSpikeLeft: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthSpikeRight: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.75),
+  RampEarthSpikeTop: createBasicActorDefinition(0x8b6b43, true, 64, 64, 0.5, 0.5),
+  NatureGrass: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
+  NatureRock: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
+  RockPilesSnow: createBasicActorDefinition(0xdce6f0, true, 64, 64, 0.5, 0.75),
+  StoneWater1: createBasicActorDefinition(0x95a083, true, 64, 32, 0.5, 0.5),
   // Spells
   HealingTotem: healingTotemDefinition
 };
 
+const leveledActorDefinitionCache = new Map<string, PrefabDefinition>();
+const representableLevelOverrideCache = new Map<string, boolean>();
+
+/**
+ * Returns true only when the actor's static definition has a level override that modifies `components.representable`.
+ * Allows hot bounds lookups to skip researched-level queries for actors whose bounds never change with level.
+ */
+export function hasRepresentableLevelOverride(name: ObjectNames | string): boolean {
+  const cached = representableLevelOverrideCache.get(name);
+  if (cached !== undefined) return cached;
+  const base = pwActorDefinitions[name as ObjectNames];
+  if (!base) return false;
+  const overrides = base.meta?.levelOverrides;
+  const hasOverride = overrides
+    ? Object.values(overrides).some((override) => override?.components?.representable !== undefined)
+    : false;
+  representableLevelOverrideCache.set(name, hasOverride);
+  return hasOverride;
+}
+
 /**
  * Returns the actor definition for the given name, optionally with level overrides applied.
+ * Returned definitions are shared cached instances and must be treated as read-only by callers.
  * Use this everywhere instead of direct pwActorDefinitions[name] access.
  * @param name - The actor ObjectName
  * @param level - The level to apply overrides for (> 1 triggers level-specific overrides), or null for base definition
@@ -488,5 +680,10 @@ export function getPwActorDefinition(name: ObjectNames | string, level: number |
   const base = pwActorDefinitions[name as ObjectNames];
   if (!base) return undefined;
   if (!level || level <= 1) return base;
-  return applyLevelOverrides(base, level);
+  const cacheKey = `${name}:${level}`;
+  const cached = leveledActorDefinitionCache.get(cacheKey);
+  if (cached) return cached;
+  const merged = applyLevelOverrides(base, level);
+  leveledActorDefinitionCache.set(cacheKey, merged);
+  return merged;
 }

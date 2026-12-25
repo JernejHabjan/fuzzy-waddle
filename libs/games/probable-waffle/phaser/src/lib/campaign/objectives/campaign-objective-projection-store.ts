@@ -2,6 +2,7 @@ import { BehaviorSubject, Subject } from "rxjs";
 import {
   buildCampaignObjectiveProjection,
   type CampaignInputMode,
+  type CampaignInputPromptPresentation,
   type CampaignMissionRuntimeEffect,
   type CampaignObjectiveProjection,
   CampaignPresentationPriorityQueue,
@@ -53,6 +54,11 @@ export interface CampaignObjectiveNotification {
 /** Defines the campaign objective projection store contract used by this module; its declared members form the compatible boundary for linked consumers. */
 export class CampaignObjectiveProjectionStore {
   private readonly inputPrompts = createDefaultCampaignInputPromptRegistry();
+  /**
+   * Local-only presentation state recording which semantic controls the player has performed
+   * during the current mission run. Intentionally reset on every new run and never persisted
+   * into deterministic mission runtime state.
+   */
   private readonly seenInputActions = new Set<MissionSemanticInputAction>();
   private readonly messages = new CampaignPresentationPriorityQueue();
   private readonly text: ReturnType<typeof createMissionTextResolver>;
@@ -127,7 +133,20 @@ export class CampaignObjectiveProjectionStore {
     this.rebuild(state);
   }
 
+  hasSeenPrompt(action: MissionSemanticInputAction): boolean {
+    return this.seenInputActions.has(action);
+  }
+
+  resolvePrompt(action: MissionSemanticInputAction): CampaignInputPromptPresentation {
+    return this.inputPrompts.resolve(action, this.inputMode, this.seenInputActions.has(action));
+  }
+
+  /**
+   * Marks a semantic input prompt as seen for local presentation collapse during this mission run.
+   * This state is strictly local and never mutates deterministic mission progress or saves.
+   */
   markPromptSeen(action: MissionSemanticInputAction, state: CampaignMissionRuntimeState): void {
+    if (this.seenInputActions.has(action)) return;
     this.seenInputActions.add(action);
     this.rebuild(state);
   }

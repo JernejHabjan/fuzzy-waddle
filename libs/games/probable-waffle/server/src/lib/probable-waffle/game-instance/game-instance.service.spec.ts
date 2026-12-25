@@ -206,5 +206,18 @@ describe("GameInstanceService", () => {
     expect(() => service.ensureCanMutateGameInstance(body, { id: "host-1" } as any)).toThrow(
       "Terrain visibility cannot be changed after the match starts"
     );
+
+    const setupBody = {
+      gameInstanceId: "vis-1",
+      communicator: ProbableWaffleCommunicators.GameModeDataChange,
+      payload: {
+        gameInstanceId: "vis-1",
+        property: "gatherRateMultiplier",
+        data: { gatherRateMultiplier: 2 }
+      }
+    } as any;
+    expect(() => service.ensureCanMutateGameInstance(setupBody, { id: "host-1" } as any)).toThrow(
+      "Match setup options cannot be changed after the match starts"
+    );
   });
 });

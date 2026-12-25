@@ -1,6 +1,22 @@
 <div class="main-menu">
   <div class="menu-grid">
-    @if (!isTauri) {
+    @if (enabledInstantDemoGame) {
+      <div class="menu-section">
+        <h3 class="menu-section-title">Development</h3>
+        <div class="section-buttons">
+          <button class="menu-button" routerLink="instant-game">
+            <span class="menu-button-text">Instant Game</span>
+            <span class="menu-button-description">Quick test match</span>
+          </button>
+          <button class="menu-button" routerLink="instant-network-match">
+            <span class="menu-button-text">Network Test</span>
+            <span class="menu-button-description">Network test match</span>
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (showDesktopDownload) {
       <a
         class="menu-button desktop-download"
         href="https://github.com/JernejHabjan/fuzzy-waddle/releases/latest"
@@ -41,65 +57,37 @@
       </div>
     </div>
 
-    @if (enabledLoadGame || enabledReplay || enabledMatchHistory) {
-      <div class="menu-section">
-        <h3 class="menu-section-title">Game Management</h3>
-        <div class="section-buttons">
-          @if (enabledLoadGame) {
-            <button class="menu-button" routerLink="load">
-              <span class="menu-button-text">Load Game</span>
-              <span class="menu-button-description">Continue saved game</span>
-            </button>
-          }
-          @if (enabledReplay) {
-            <button class="menu-button" routerLink="replay">
-              <span class="menu-button-tag">Not Working Yet</span>
-              <span class="menu-button-text">Replay</span>
-              <span class="menu-button-description">Watch recorded matches</span>
-            </button>
-          }
-          @if (enabledMatchHistory) {
-            <button class="menu-button" routerLink="match-history">
-              <span class="menu-button-text">Match History</span>
-              <span class="menu-button-description">View past matches</span>
-            </button>
-          }
-        </div>
-      </div>
-    }
-
-    @if (enabledInstantDemoGame) {
-      <div class="menu-section">
-        <h3 class="menu-section-title">Development</h3>
-        <div class="section-buttons">
-          <button class="menu-button" routerLink="instant-game">
-            <span class="menu-button-text">Instant Game</span>
-            <span class="menu-button-description">Quick test match</span>
+    <div class="menu-section">
+      <h3 class="menu-section-title">Game Management</h3>
+      <div class="section-buttons">
+        @if (enabledLoadGame) {
+          <button class="menu-button" routerLink="load">
+            <span class="menu-button-text">Load Game</span>
+            <span class="menu-button-description">Continue saved game</span>
           </button>
-          <button class="menu-button" routerLink="instant-network-match">
-            <span class="menu-button-text">Network Test</span>
-            <span class="menu-button-description">Network test match</span>
+        }
+        <button class="menu-button" routerLink="replay">
+          <span class="menu-button-text">Replays</span>
+          <span class="menu-button-description">Watch recorded matches</span>
+        </button>
+        @if (enabledMatchHistory) {
+          <button class="menu-button" routerLink="match-history">
+            <span class="menu-button-text">Match History</span>
+            <span class="menu-button-description">View past matches</span>
           </button>
-        </div>
+        }
       </div>
-    }
+    </div>
 
     @if (isTauri) {
       <div class="menu-section">
         <h3 class="menu-section-title">Account</h3>
         <div class="section-buttons">
           @if (!authService.isAuthenticated) {
-            @if (authService.isDesktopSignInPending()) {
-              <button class="menu-button" (click)="authService.cancelSignIn()">
-                <span class="menu-button-text">Cancel Sign In</span>
-                <span class="menu-button-description">Stop waiting for the browser</span>
-              </button>
-            } @else if (!authService.processing) {
-              <button class="menu-button" (click)="authService.signInWithGoogle()">
-                <span class="menu-button-text"><fa-icon [icon]="faGoogle" /> Sign In</span>
-                <span class="menu-button-description">Sign in with Google</span>
-              </button>
-            }
+            <a class="menu-button" [routerLink]="loginUrl">
+              <span class="menu-button-text">Sign In</span>
+              <span class="menu-button-description">Sign in with Google</span>
+            </a>
           }
           @if (!authService.processing && authService.isAuthenticated) {
             <a class="menu-button" routerLink="/aota/profile">
@@ -132,18 +120,14 @@
       </div>
     </div>
 
-    <div class="menu-section menu-section-footer">
-      @if (isTauri) {
+    @if (isTauri) {
+      <div class="menu-section menu-section-footer">
         <button class="menu-button back-button" (click)="quit()">
           <span class="menu-button-text">Quit</span>
           <span class="menu-button-description">Exit to desktop</span>
         </button>
-      } @else {
-        <button class="menu-button back-button" routerLink="/">
-          <span class="menu-button-text">Back</span>
-        </button>
-      }
-    </div>
+      </div>
+    }
   </div>
 
   @if (isTauri && appVersion()) {

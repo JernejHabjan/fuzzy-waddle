@@ -36,6 +36,12 @@ export class MusicComponent {
       game: "Probable Waffle",
       note: "A calmer track from the broader Fuzzy Waddle music library.",
       path: "assets/probable-waffle/ost/skaduwee/winter-tale.mp3"
+    },
+    {
+      name: "Peaceful Spirit",
+      game: "Probable Waffle",
+      note: "Composed by Manca Krivec Habjan (2026-12-25).",
+      path: "assets/probable-waffle/ost/skaduwee/peaceful-spirit.mp3"
     }
   ];
 }

@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { GameSaveRepository } from "./game-save.repository";
 import { GameSaveSyncService } from "./game-save-sync.service";
@@ -18,12 +18,21 @@ function createHarness(options?: {
   http?: { get: jest.Mock; post: jest.Mock };
   sessionChanges?: BehaviorSubject<unknown>;
 }) {
-  const saves = options?.saves ?? [{ id: "save-1", syncState: "local", scope: "skirmish", kind: "manual", revision: 1 }];
+  const saves = options?.saves ?? [
+    { id: "save-1", syncState: "local", scope: "skirmish", kind: "manual", revision: 1 }
+  ];
   const http = options?.http ?? { get: jest.fn(() => of([])), post: jest.fn(() => of({})) };
   const repository = {
     listIncludingDeleted: jest.fn(async () => saves),
-    upsert: jest.fn(async () => undefined),
-    remove: jest.fn(async () => undefined)
+    upsert: jest.fn(async (_record: TestSaveRecord) => undefined),
+    remove: jest.fn(async (_id: string) => undefined),
+    applySyncResult: jest.fn(
+      async (id: string, previous: TestSaveRecord | undefined, next: TestSaveRecord | undefined) => {
+        if (saves.find((save) => save.id === id)?.revision !== previous?.revision) return;
+        if (next) await repository.upsert(next);
+        else await repository.remove(id);
+      }
+    )
   };
   TestBed.configureTestingModule({
     providers: [
@@ -63,6 +72,24 @@ describe("GameSaveSyncService", () => {
     expect(http.get).toHaveBeenCalledTimes(1);
     expect(http.post).toHaveBeenCalledTimes(1);
     expect(repository.upsert).toHaveBeenCalledWith(expect.objectContaining({ syncState: "synced" }));
+  });
+
+  it("applies an upload result to the revision sent even if a longer archive was written during the upload", async () => {
+    const upload = new Subject<unknown>();
+    const initial = { id: "archive", syncState: "local", scope: "skirmish", kind: "archive", revision: 1 };
+    const saves = [initial];
+    const http = { get: jest.fn(() => of([])), post: jest.fn(() => upload) };
+    const { service, repository } = createHarness({ saves, http });
+    const pending = service.flush();
+    await flushAsyncTurns();
+    expect(http.post).toHaveBeenCalledTimes(1);
+
+    saves[0] = { ...initial, revision: 2 };
+    upload.next({});
+    await pending;
+
+    expect(repository.applySyncResult).toHaveBeenCalledWith(initial.id, initial, { ...initial, syncState: "synced" });
+    expect(repository.upsert).not.toHaveBeenCalled();
   });
 
   it("aborts queued POST uploads and backs off exponentially when remote pull fails offline", async () => {

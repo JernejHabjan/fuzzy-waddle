@@ -394,31 +394,30 @@ export class ActorIndexSystem {
     if (!refOwnerComp) return [];
     const refOwner = refOwnerComp.getOwner();
     const result: GameObject[] = [];
-    for (const actor of candidates) consider(actor);
-    return result;
+    for (const obj of candidates) {
+      if (obj === reference) continue;
 
-    function consider(obj: GameObject) {
-      if (obj === reference) return;
+      // Must have owner to be an enemy; fast-reject same owner before alliance/component lookups
+      const ownerComp = getActorComponent(obj, OwnerComponent);
+      if (!ownerComp) continue;
+      if (ownerComp.getOwner() === refOwner) continue;
 
       // Skip resources
-      if (getActorComponent(obj, ResourceSourceComponent)) return;
-
-      // Must have owner to be an enemy
-      const ownerComp = getActorComponent(obj, OwnerComponent);
-      if (!ownerComp) return;
+      if (getActorComponent(obj, ResourceSourceComponent)) continue;
 
       // Skip destroyed/dead
       const health = getActorComponent(obj, HealthComponent);
-      if (health && health.killed) return;
+      if (health && health.killed) continue;
 
-      // Skip same team
-      if (ownerComp.isSameTeamAsGameObject(reference)) return;
+      // Skip allied team
+      if (ownerComp.isSameTeamAsGameObject(reference)) continue;
 
       // Completed enemy traps stay untargetable after they spring.
-      if (isActorUntargetableByEnemy(obj, refOwner)) return;
+      if (isActorUntargetableByEnemy(obj, refOwner)) continue;
 
       result.push(obj);
     }
+    return result;
   }
 
   /** Current logical footprint; callers treat cached tiles as read-only. */

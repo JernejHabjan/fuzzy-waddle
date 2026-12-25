@@ -98,41 +98,55 @@ export function createDefaultCampaignInputPromptRegistry(): CampaignInputPromptR
   return registry;
 }
 
-export const DEFAULT_CAMPAIGN_INPUT_PROMPTS: readonly CampaignInputPromptRegistration[] = [
-  {
-    action: "camera.pan",
+const DEFAULT_CAMPAIGN_INPUT_PROMPT_MAP: Record<
+  MissionSemanticInputAction,
+  Omit<CampaignInputPromptRegistration, "action">
+> = {
+  "camera.pan": {
     keyboardMouse: "Pan the camera with the arrow keys or screen edge",
     touch: "Drag with one finger to pan the camera",
     collapsed: "Pan the camera"
   },
-  {
-    action: "selection.primary",
+  "selection.primary": {
     keyboardMouse: "Left-click a unit to select it",
     touch: "Tap a unit to select it",
     collapsed: "Select a unit"
   },
-  {
-    action: "command.move",
-    keyboardMouse: "Right-click the ground to move",
-    touch: "Select Move, then tap the ground",
-    collapsed: "Issue a move command"
+  "selection.subgroup": {
+    keyboardMouse: "Press Tab or left-click an unhighlighted portrait to switch subgroups",
+    touch: "Tap an unhighlighted portrait to switch subgroups",
+    collapsed: "Switch subgroups"
   },
-  {
-    action: "command.attack",
-    keyboardMouse: "Right-click an enemy to attack",
-    touch: "Select Attack, then tap an enemy",
+  "command.move": {
+    keyboardMouse: "Press M (or click Move) and left-click ground, or right-click ground to move",
+    touch: "Tap Move, then tap the ground",
+    collapsed: "Move units"
+  },
+  "command.attackMove": {
+    keyboardMouse: "Press A (or click Attack) and left-click ground to attack-move",
+    touch: "Tap Attack, then tap the ground to attack-move",
+    collapsed: "Attack-move"
+  },
+  "command.attackDirect": {
+    keyboardMouse: "Right-click an enemy to attack it directly",
+    touch: "Tap Attack, then tap an enemy",
     collapsed: "Attack an enemy"
   },
-  {
-    action: "command.carry",
+  "command.carry": {
     keyboardMouse: "Use the carry action, then click the target",
     touch: "Tap Carry, then tap the target",
     collapsed: "Carry the target"
   },
-  {
-    action: "interaction.primary",
+  "interaction.primary": {
     keyboardMouse: "Select the unit and use its highlighted interaction",
     touch: "Select the unit and tap its highlighted interaction",
     collapsed: "Use the highlighted interaction"
   }
-];
+};
+
+export const DEFAULT_CAMPAIGN_INPUT_PROMPTS: readonly CampaignInputPromptRegistration[] = (
+  Object.entries(DEFAULT_CAMPAIGN_INPUT_PROMPT_MAP) as [
+    MissionSemanticInputAction,
+    Omit<CampaignInputPromptRegistration, "action">
+  ][]
+).map(([action, prompt]) => ({ action, ...prompt }));

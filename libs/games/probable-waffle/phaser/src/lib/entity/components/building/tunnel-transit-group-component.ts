@@ -6,7 +6,7 @@ import type TunnelTransitGroup from "../../../prefabs/characters/shared/TunnelTr
 import { getActorComponent } from "../../../data/actor-component";
 import { OwnerComponent } from "../owner-component";
 import { arePlayersAllied } from "../../../data/player-relation";
-import { getCurrentPlayerNumber } from "../../../data/scene-data";
+import { getVisibilityViewerPlayerNumber } from "../../../data/scene-data";
 import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.scene";
 import { registerEnemyConcealedComponent } from "./trap-visibility.helper";
 
@@ -79,7 +79,7 @@ export class TunnelTransitGroupComponent {
   syncLocalVisibility(): void {
     const scene = this.gameObject.scene;
     if (!(scene instanceof BaseScene)) return;
-    const viewer = getCurrentPlayerNumber(scene);
+    const viewer = getVisibilityViewerPlayerNumber(scene);
     const owner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
     const visible = viewer === undefined || owner === undefined ? true : arePlayersAllied(scene, viewer, owner);
     const visibleObj = this.gameObject as unknown as { setVisible?: (value: boolean) => void };

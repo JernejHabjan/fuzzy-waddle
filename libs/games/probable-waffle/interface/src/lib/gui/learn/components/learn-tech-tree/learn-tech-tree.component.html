@@ -52,6 +52,7 @@
           class="tree-canvas-viewport"
           [class.is-dragging]="isDragging()"
           (wheel)="onCanvasWheel($event)"
+          (dragstart)="onCanvasDragStart($event)"
           (pointerdown)="onCanvasPointerDown($event)"
           (pointermove)="onCanvasPointerMove($event)"
           (pointerup)="onCanvasPointerUp($event)"

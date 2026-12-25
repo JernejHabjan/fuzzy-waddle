@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { MainMenuButtonsComponent } from "../main-menu-buttons.component";
-import { ActivatedRoute } from "@angular/router";
-import { signal } from "@angular/core";
+import { isDesktopDownloadSupported, MainMenuButtonsComponent } from "../main-menu-buttons.component";
+import { environment } from "@fuzzy-waddle/environments/environment";
+import { provideRouter } from "@angular/router";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
@@ -14,28 +14,21 @@ describe("MainMenuButtonsComponent", () => {
     getAppVersion: jest.fn().mockResolvedValue("0.1.1"),
     quit: jest.fn()
   };
-  const isDesktopSignInPending = signal(false);
   const authService = {
     processing: null,
     isAuthenticated: false,
     userId: "user-1",
-    fullName: "Test Player",
-    isDesktopSignInPending,
-    signInWithGoogle: jest.fn(),
-    cancelSignIn: jest.fn(() => isDesktopSignInPending.set(false))
+    fullName: "Test Player"
   };
 
   beforeEach(async () => {
-    isDesktopSignInPending.set(false);
     tauriService.isTauri = true;
     authService.isAuthenticated = false;
-    authService.signInWithGoogle.mockClear();
-    authService.cancelSignIn.mockClear();
 
     await TestBed.configureTestingModule({
       imports: [MainMenuButtonsComponent],
       providers: [
-        { provide: ActivatedRoute, useValue: {} },
+        provideRouter([]),
         { provide: TauriService, useValue: tauriService },
         { provide: AuthService, useValue: authService },
         { provide: AvatarProviderService, useValue: { getAvatar: jest.fn() } }
@@ -51,36 +44,83 @@ describe("MainMenuButtonsComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("recommends the latest desktop release in the browser while keeping browser play available", () => {
+  it("recommends the latest desktop release in production browsers on Windows and Linux while keeping browser play available", () => {
+    const originalProduction = environment.production;
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    environment.production = true;
     tauriService.isTauri = false;
-    const browserFixture = TestBed.createComponent(MainMenuButtonsComponent);
-    browserFixture.detectChanges();
+    try {
+      const browserFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      browserFixture.detectChanges();
 
-    const menu: HTMLElement = browserFixture.nativeElement;
-    const downloadLink = menu.querySelector<HTMLAnchorElement>("a.desktop-download");
-    expect(downloadLink?.href).toBe("https://github.com/JernejHabjan/fuzzy-waddle/releases/latest");
-    expect(downloadLink?.textContent).toContain("Recommended");
-    expect(menu.textContent).toContain("Skirmish");
+      const menu: HTMLElement = browserFixture.nativeElement;
+      const downloadLink = menu.querySelector<HTMLAnchorElement>("a.desktop-download");
+      expect(downloadLink?.href).toBe("https://github.com/JernejHabjan/fuzzy-waddle/releases/latest");
+      expect(downloadLink?.textContent).toContain("Recommended");
+      expect(menu.textContent).toContain("Skirmish");
+    } finally {
+      environment.production = originalProduction;
+      uaSpy.mockRestore();
+    }
+  });
+
+  it("hides the desktop download recommendation in development mode and places Development first (#1051)", () => {
+    const originalProduction = environment.production;
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    environment.production = false;
+    tauriService.isTauri = false;
+    try {
+      const devFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      devFixture.detectChanges();
+
+      const menu: HTMLElement = devFixture.nativeElement;
+      expect(menu.querySelector("a.desktop-download")).toBeNull();
+      const firstSectionTitle = menu.querySelector(".menu-section-title")?.textContent?.trim();
+      expect(firstSectionTitle).toBe("Development");
+    } finally {
+      environment.production = originalProduction;
+      uaSpy.mockRestore();
+    }
+  });
+
+  it("hides the desktop download recommendation on macOS and mobile devices (#1051)", () => {
+    const originalProduction = environment.production;
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15");
+    environment.production = true;
+    tauriService.isTauri = false;
+    try {
+      const macFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      macFixture.detectChanges();
+      expect(macFixture.nativeElement.querySelector("a.desktop-download")).toBeNull();
+    } finally {
+      environment.production = originalProduction;
+      uaSpy.mockRestore();
+    }
+
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (X11; Linux x86_64)" })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgentData: { platform: "Windows", mobile: false } })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgentData: { platform: "Linux", mobile: false } })).toBe(true);
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile" })).toBe(false);
+    expect(isDesktopDownloadSupported({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" })).toBe(
+      false
+    );
+    expect(isDesktopDownloadSupported({ userAgentData: { platform: "macOS", mobile: false } })).toBe(false);
   });
 
   it("omits the download recommendation in the desktop app", () => {
     expect(fixture.nativeElement.querySelector("a.desktop-download")).toBeNull();
   });
 
-  it("replaces the desktop sign-in button with a cancel action while OAuth is pending", () => {
-    isDesktopSignInPending.set(true);
-    fixture.detectChanges();
-
-    const cancelButton = Array.from(
-      fixture.nativeElement.querySelectorAll("button") as NodeListOf<HTMLButtonElement>
-    ).find((button) => button.textContent?.includes("Cancel Sign In"));
-    expect(cancelButton).toBeTruthy();
-
-    cancelButton?.click();
-    expect(authService.cancelSignIn).toHaveBeenCalled();
-
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain("Sign In");
+  it("links a signed-out desktop user to the shared sign-in page", () => {
+    const link = fixture.nativeElement.querySelector('a[href="/login"]');
+    expect(link?.textContent).toContain("Sign In");
   });
 
   it("links an authenticated desktop user to the in-game profile route", () => {

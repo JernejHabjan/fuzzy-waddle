@@ -1,10 +1,25 @@
-@if (
-  gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data?.type &&
-  gameInstanceClientService.gameInstance!.gameInstanceMetadata!.data!.type !== ProbableWaffleGameInstanceType.Skirmish
-) {
-  <fuzzy-waddle-chat
-    [messageListener]="listenToMessages"
-    [gameInstanceId]="gameInstanceClientService.currentGameInstanceId"
-    (newMessage)="sendMessage($event)"
-  />
+@if (gameInstanceId) {
+  <div class="chat-channel-tabs" role="group" aria-label="Chat channel">
+    <button type="button" class="btn btn-sm" [attr.aria-pressed]="active() === 'room'" (click)="select('room')">
+      Room
+      @if (unreadRoom()) {
+        ({{ unreadRoom() }})
+      }
+    </button>
+    <button type="button" class="btn btn-sm" [attr.aria-pressed]="active() === 'global'" (click)="select('global')">
+      Global
+      @if (unreadGlobal()) {
+        ({{ unreadGlobal() }})
+      }
+    </button>
+  </div>
+  @if (active() === "room") {
+    <fuzzy-waddle-chat
+      [messageListener]="room()"
+      [gameInstanceId]="gameInstanceId"
+      [profanityFilter]="options.gameSettings.profanityFilter"
+    />
+  } @else {
+    <fuzzy-waddle-chat [messageListener]="global()" />
+  }
 }

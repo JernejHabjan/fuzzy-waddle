@@ -1,4 +1,5 @@
 import { webcrypto } from "node:crypto";
+import { CompressionStream as NodeCompressionStream, DecompressionStream as NodeDecompressionStream } from "node:stream/web";
 import { TestBed } from "@angular/core/testing";
 import {
   ObjectNames, ProbableWaffleGameInstance, ProbableWaffleGameState, ProbableWafflePlayer,
@@ -12,17 +13,32 @@ import { GameSaveCodecService } from "../game-save-codec.service";
 
 describe("GameSaveCodecService", () => {
   const originalCrypto = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  const originalCompressionStream = Object.getOwnPropertyDescriptor(globalThis, "CompressionStream");
+  const originalDecompressionStream = Object.getOwnPropertyDescriptor(globalThis, "DecompressionStream");
 
   beforeAll(() => {
     Object.defineProperty(globalThis, "crypto", {
       configurable: true,
       value: webcrypto as unknown as Crypto
     });
+    Object.defineProperty(globalThis, "CompressionStream", {
+      configurable: true,
+      value: NodeCompressionStream
+    });
+    Object.defineProperty(globalThis, "DecompressionStream", {
+      configurable: true,
+      value: NodeDecompressionStream
+    });
   });
 
   afterAll(() => {
-    if (originalCrypto) {
-      Object.defineProperty(globalThis, "crypto", originalCrypto);
+    if (originalCrypto) Object.defineProperty(globalThis, "crypto", originalCrypto);
+    if (originalCompressionStream) Object.defineProperty(globalThis, "CompressionStream", originalCompressionStream);
+    else Reflect.deleteProperty(globalThis, "CompressionStream");
+    if (originalDecompressionStream) {
+      Object.defineProperty(globalThis, "DecompressionStream", originalDecompressionStream);
+    } else {
+      Reflect.deleteProperty(globalThis, "DecompressionStream");
     }
   });
 
@@ -74,5 +90,59 @@ describe("GameSaveCodecService", () => {
     expect(restored.gameState?.data.actors[0]?.sharedQueue).toEqual(sharedQueue);
     expect(restored.gameState?.data.pendingCommandBatches).toEqual(game.gameState.data.pendingCommandBatches);
     expect(restored.players[0]?.playerState.data.aiBehaviorTreeState).toEqual(player.playerState.data.aiBehaviorTreeState);
+  });
+
+  it("preserves scoreData and scoreSnapshots Maps across save encode/decode", async () => {
+    const game = new ProbableWaffleGameInstance();
+    game.gameState = new ProbableWaffleGameState({
+      actors: [],
+      pause: false,
+      score: 0,
+      scoreData: new Map([
+        [
+          1,
+          {
+            playerNumber: 1,
+            playerName: "Alice",
+            playerType: "Human",
+            factionType: "humans",
+            gameResult: "pending",
+            eliminated: false,
+            finalScore: 120,
+            metrics: { units_produced: 5 }
+          }
+        ]
+      ]),
+      scoreSnapshots: [
+        {
+          timestamp: 5000,
+          playerScores: new Map([[1, { unitsCount: 5, buildingsCount: 2, totalResources: 400, armyValue: 50, score: 120 }]])
+        }
+      ]
+    });
+
+    const codec = TestBed.inject(GameSaveCodecService);
+    const encoded = await codec.encode(game.data);
+    const restored = new ProbableWaffleGameInstance(await codec.decode(encoded));
+
+    expect(restored.gameState?.data.scoreData?.get(1)?.metrics["units_produced"]).toBe(5);
+    expect(restored.gameState?.data.scoreSnapshots?.[0]?.playerScores.get(1)?.score).toBe(120);
+  });
+
+  it("compresses large repetitive replay payloads without stream backpressure deadlock", async () => {
+    const service = TestBed.inject(GameSaveCodecService);
+    // Exceed typical 64 KB Web Streams buffer to verify concurrent read/write draining.
+    const largePayload = {
+      players: Array.from({ length: 1200 }, (_, index) => ({
+        playerStateData: { resources: { food: 500, wood: 500, stone: 250, minerals: 100 }, index },
+        playerControllerData: { userId: `player-${index % 4}` }
+      }))
+    } as unknown as ProbableWaffleGameInstanceData;
+    const rawJsonLength = JSON.stringify(largePayload).length;
+    expect(rawJsonLength).toBeGreaterThan(100_000);
+
+    const encoded = await service.encode(largePayload);
+    expect(encoded.length).toBeLessThan(rawJsonLength * 0.25);
+    await expect(service.decode(encoded)).resolves.toEqual(largePayload);
   });
 });

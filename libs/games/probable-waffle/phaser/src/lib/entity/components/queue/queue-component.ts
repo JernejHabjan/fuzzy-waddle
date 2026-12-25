@@ -169,8 +169,14 @@ export class QueueComponent {
       });
     }
 
-    // Check completion
+    // Check completion (hold at 100% if spawning would exceed the match unit cap)
     if (firstItem.remainingTime <= 0 && this.isCurrentHead(queue, firstItem, generation)) {
+      if (
+        this.productionComponent &&
+        !this.productionComponent.canCompleteProductionHousing(firstItem.productionData.actorName)
+      ) {
+        return;
+      }
       this.completeProductionItem(queue, queueIndex);
     }
   }

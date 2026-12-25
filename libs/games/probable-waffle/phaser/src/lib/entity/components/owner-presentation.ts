@@ -6,7 +6,7 @@ import { GameSetupHelpers, getMapMaxPlayers } from "@fuzzy-waddle/probable-waffl
 import { Guid, type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
 import { HealthComponent } from "./combat/components/health-component";
-import { getGameObjectDepth, onObjectReady } from "../../data/game-object-helper";
+import { onObjectReady } from "../../data/game-object-helper";
 import { Subscription } from "rxjs";
 import { ActorTranslateComponent } from "./movement/actor-translate-component";
 import { ContainerComponent } from "./building/container-component";
@@ -15,9 +15,8 @@ import { VisionComponent } from "./vision-component";
 import { getSceneService } from "../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import type { OwnerDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/owner-definition";
-import { markGameObjectAmbientResponsive } from "../../world/services/lighting/lighting-game-object-meta";
-import { SceneLightingService } from "../../world/services/lighting/scene-lighting.service";
 import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-owner";
+import { HealthBarBatchRenderer, type OwnerBadgeEntry } from "./combat/components/health-bar-batch-renderer";
 
 /** Owns owner visuals and their subscriptions; ownership is always read from the component facade. */
 export class OwnerPresentation {
@@ -25,7 +24,8 @@ export class OwnerPresentation {
   private _ownerColor?: Phaser.Display.Color;
   private readonly colorReplacePipelinePlugin?: any;
   private colorPipelineInstances: any[] = [];
-  private ownerUiElement?: Phaser.GameObjects.Graphics;
+  private ownerBadge?: OwnerBadgeEntry;
+  private ownerBadgeRenderer?: HealthBarBatchRenderer;
   private actorMovedSubscription?: Subscription;
   private flatViewSubscription?: Subscription;
   private ready = false;
@@ -93,7 +93,10 @@ export class OwnerPresentation {
     let visible = this.gameObjectVisible;
     const visionComponent = getActorComponent(this.gameObject, VisionComponent);
     if (!visionComponent || !visionComponent.visibilityByCurrentPlayer) visible = false;
-    this.ownerUiElement?.setVisible(visible);
+    if (this.ownerBadge && this.ownerBadge.visible !== visible) {
+      this.ownerBadge.visible = visible;
+      this.ownerBadgeRenderer?.markDirty();
+    }
   }
 
   playBlinkEffect() {
@@ -179,12 +182,17 @@ export class OwnerPresentation {
     const { constructionWidth, constructionHeight } = this.getConstructionProgressBounds();
     const width = Math.max(healthWidth, constructionWidth, 25);
     const height = Math.max(healthHeight, constructionHeight, 0);
-    this.ownerUiElement = this.gameObject.scene.add.graphics();
-    markGameObjectAmbientResponsive(this.ownerUiElement);
-    // Graphics are added to the scene before their lighting metadata exists, so register again after marking.
-    getSceneService(this.gameObject.scene, SceneLightingService)?.registerDynamicGameObject(this.ownerUiElement);
-    this.ownerUiElement.fillStyle(this.ownerColor.color);
-    this.ownerUiElement.fillRect(0, 0, width + this.borderSize * 2, height + this.borderSize * 2);
+    const renderer = HealthBarBatchRenderer.forScene(this.gameObject.scene);
+    this.ownerBadgeRenderer = renderer;
+    this.ownerBadge = {
+      x: 0,
+      y: 0,
+      width: width + this.borderSize * 2,
+      height: height + this.borderSize * 2,
+      color: this.ownerColor.color,
+      visible: true
+    };
+    renderer.registerOwnerBadge(this.ownerBadge);
     this.updateOwnerUiElementPosition();
     this.refreshOwnerUiVisibility();
     setTimeout(() => {
@@ -227,10 +235,6 @@ export class OwnerPresentation {
     return { constructionWidth: width, constructionHeight: height };
   }
 
-  private get barDepth() {
-    return (getGameObjectDepth(this.gameObject) ?? 0) + this.options.zIndex;
-  }
-
   private removeAllColorPipelines() {
     this.colorPipelineInstances.forEach((instance) => {
       this.colorReplacePipelinePlugin?.remove(this.gameObject, (instance as any).name);
@@ -238,9 +242,11 @@ export class OwnerPresentation {
   }
 
   private removeOwnerUiElement() {
-    if (this.ownerUiElement) {
-      this.ownerUiElement.destroy();
-      this.ownerUiElement = undefined;
+    if (this.ownerBadge) {
+      this.ownerBadge.visible = false;
+      this.ownerBadgeRenderer?.unregisterOwnerBadge(this.ownerBadge);
+      this.ownerBadge = undefined;
+      this.ownerBadgeRenderer = undefined;
     }
   }
 
@@ -253,7 +259,7 @@ export class OwnerPresentation {
   }
 
   private refreshOwnerUiElementForFlatView() {
-    if (!this.ownerUiElement || !this.ownerColor) return;
+    if (!this.ownerBadge || !this.ownerColor) return;
     const healthComponent = getActorComponent(this.gameObject, HealthComponent);
     const healthBounds = healthComponent?.getHealthUiComponentBounds();
     const constructionSiteComponent = getActorComponent(this.gameObject, ConstructionSiteComponent);
@@ -261,22 +267,29 @@ export class OwnerPresentation {
       constructionSiteComponent && !constructionSiteComponent.isFinished
         ? constructionSiteComponent.constructionProgressUiComponent?.getBounds()
         : undefined;
-    const width = Math.max(healthBounds?.width ?? 0, constructionBounds?.width ?? 0, 25);
-    const height = Math.max(healthBounds?.height ?? 0, constructionBounds?.height ?? 0, 0);
-    this.ownerUiElement.clear();
-    this.ownerUiElement.fillStyle(this.ownerColor.color);
-    this.ownerUiElement.fillRect(0, 0, width + this.borderSize * 2, height + this.borderSize * 2);
+    const width = Math.max(healthBounds?.width ?? 0, constructionBounds?.width ?? 0, 25) + this.borderSize * 2;
+    const height = Math.max(healthBounds?.height ?? 0, constructionBounds?.height ?? 0, 0) + this.borderSize * 2;
+    if (this.ownerBadge.width !== width || this.ownerBadge.height !== height || this.ownerBadge.color !== this.ownerColor.color) {
+      this.ownerBadge.width = width;
+      this.ownerBadge.height = height;
+      this.ownerBadge.color = this.ownerColor.color;
+      this.ownerBadgeRenderer?.markDirty();
+    }
     this.updateOwnerUiElementPosition();
   }
 
   private updateOwnerUiElementPosition() {
-    if (!this.ownerUiElement) return;
+    if (!this.ownerBadge) return;
     const healthComponent = getActorComponent(this.gameObject, HealthComponent);
     if (!healthComponent) return;
     const { x, y } = healthComponent.getHealthUiComponentBounds();
-    this.ownerUiElement.x = x - this.borderSize;
-    this.ownerUiElement.y = y - this.borderSize;
-    this.ownerUiElement.setDepth(this.barDepth);
+    const nextX = x - this.borderSize;
+    const nextY = y - this.borderSize;
+    if (this.ownerBadge.x !== nextX || this.ownerBadge.y !== nextY) {
+      this.ownerBadge.x = nextX;
+      this.ownerBadge.y = nextY;
+      this.ownerBadgeRenderer?.markDirty();
+    }
   }
 
   private destroy() {

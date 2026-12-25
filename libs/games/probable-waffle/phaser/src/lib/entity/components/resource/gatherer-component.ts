@@ -183,6 +183,9 @@ export class GathererComponent {
       if (containerComponent) {
         containerComponent.loadGameObject(this.gameObject);
       }
+    } else {
+      this.actorTranslateComponent?.turnTowardsGameObject(resourceSource);
+      this.playGatherAnimation();
     }
     return true;
   }
@@ -344,7 +347,10 @@ export class GathererComponent {
     if (!this.animationActorComponent) return;
     const resourceType = this.carriedResourceType;
     if (!resourceType) return;
-    this.animationActorComponent.playOrderAnimation(OrderType.Gather);
+    this.animationActorComponent.playOrderAnimation(OrderType.Gather, {
+      repeat: -1,
+      returnToIdle: false
+    });
   }
 
   getGatherAnimation(): AnimationType | null {

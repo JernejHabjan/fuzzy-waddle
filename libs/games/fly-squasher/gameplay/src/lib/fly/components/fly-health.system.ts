@@ -25,7 +25,7 @@ export class FlyHealthSystem implements IFlyBase {
   }
 
   private flyHit = () => {
-    if (this.fly.killed) return;
+    if (this.fly.killed || !this.fly.canTakeHit()) return;
     this.healthComponent.takeDamage(1);
     if (this.healthComponent.isAlive()) {
       this.flySoundComponent.playHitSound();

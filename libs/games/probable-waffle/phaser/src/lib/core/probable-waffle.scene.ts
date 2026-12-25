@@ -58,7 +58,11 @@ export class ProbableWaffleScene extends BaseScene<
   }
 
   override get isSpectator(): boolean {
-    return this.baseGameData.observerAfterDefeat === true || super.isSpectator;
+    return (
+      this.baseGameData.gameInstance.gameInstanceMetadata?.data.type === ProbableWaffleGameInstanceType.Replay ||
+      this.baseGameData.observerAfterDefeat === true ||
+      super.isSpectator
+    );
   }
 
   override getSceneGameData() {

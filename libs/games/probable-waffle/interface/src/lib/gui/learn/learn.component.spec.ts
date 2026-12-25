@@ -1,9 +1,10 @@
+import { BreakpointObserver } from "@angular/cdk/layout";
 import { LocationStrategy } from "@angular/common";
 import { MockLocationStrategy } from "@angular/common/testing";
 import { TestBed } from "@angular/core/testing";
 import { NavigationEnd, provideRouter, Router } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { filter, firstValueFrom } from "rxjs";
+import { BehaviorSubject, filter, firstValueFrom } from "rxjs";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { AtlasService } from "../../services/atlas/atlas.service";
@@ -14,10 +15,13 @@ describe("LearnComponent", () => {
   let harness: RouterTestingHarness;
   let router: Router;
   let locationStrategy: MockLocationStrategy;
+  let compactLayout: BehaviorSubject<{ matches: boolean }>;
 
   beforeEach(async () => {
+    compactLayout = new BehaviorSubject<{ matches: boolean }>({ matches: false });
     await TestBed.configureTestingModule({
       providers: [
+        { provide: BreakpointObserver, useValue: { observe: () => compactLayout } },
         provideRouter([{ path: "aota/learn", component: LearnComponent }]),
         { provide: LocationStrategy, useClass: MockLocationStrategy },
         { provide: AtlasService, useValue: atlasServiceStub },
@@ -52,7 +56,7 @@ describe("LearnComponent", () => {
     const navLinks = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).map((el) =>
       el.textContent?.trim()
     );
-    expect(navLinks).toEqual(["Overview", "Game Mechanics", "Tivara", "Skaduwee"]);
+    expect(navLinks).toEqual(["Overview", "Game Mechanics", "Campaign Codex", "Tivara", "Skaduwee"]);
     expect(host.querySelector(".learn-nav-link.active")?.textContent?.trim()).toBe("Overview");
   });
 
@@ -71,6 +75,23 @@ describe("LearnComponent", () => {
     expect(host.querySelector(".faction-subnav")).toBeNull();
     expect(host.textContent).toContain("Core Game Mechanics");
     expect(host.textContent).toContain("High Ground & Wall Elevation");
+  });
+
+  it("opens the Campaign Codex section via URL query params and renders bestiary and mastery tabs", async () => {
+    const host: HTMLElement = harness.routeNativeElement!;
+    const campaignLink = Array.from(host.querySelectorAll<HTMLAnchorElement>(".learn-nav-link")).find((el) =>
+      el.textContent?.includes("Campaign Codex")
+    );
+    expect(campaignLink).toBeTruthy();
+
+    campaignLink?.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe("/aota/learn?section=campaign&tab=bestiary");
+    expect(host.querySelector("probable-waffle-learn-campaign-codex")).toBeTruthy();
+    expect(host.textContent).toContain("No monsters discovered yet.");
+    expect(host.textContent).not.toContain("Riverland Cyclops");
   });
 
   it("inspects Tivara and Skaduwee via flat nav links and supports browser Back history across views", async () => {
@@ -163,6 +184,56 @@ describe("LearnComponent", () => {
     const cards = Array.from(host.querySelectorAll(".roster-card-name")).map((el) => el.textContent?.trim());
     expect(cards.every((name) => name?.includes("Catapult"))).toBe(true);
     expect(cards.length).toBeGreaterThan(0);
+  });
+
+  it("opens a compact unit detail page, preserves roster filters, and supports browser history", async () => {
+    compactLayout.next({ matches: true });
+    await router.navigateByUrl("/aota/learn?faction=tivara&tab=units");
+    harness.detectChanges();
+
+    const host: HTMLElement = harness.routeNativeElement!;
+    expect(host.querySelector(".workspace-roster")?.hasAttribute("hidden")).toBe(false);
+    expect(host.querySelector(".workspace-detail")?.hasAttribute("hidden")).toBe(true);
+    expect(host.querySelector(".roster-card[aria-current]")).toBeNull();
+
+    const search = host.querySelector<HTMLInputElement>("#learn-search")!;
+    search.value = "Cursed Banshee";
+    search.dispatchEvent(new Event("input"));
+    harness.detectChanges();
+    const card = host.querySelector<HTMLAnchorElement>(".roster-card")!;
+    expect(card.textContent).toContain("Cursed Banshee");
+    const opened = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+    card.click();
+    await opened;
+    harness.detectChanges();
+
+    expect(router.url).toContain("actor=TivaraSlingshotFemale");
+    expect(host.querySelector(".workspace-roster")?.hasAttribute("hidden")).toBe(true);
+    expect(host.querySelector(".workspace-detail")?.hasAttribute("hidden")).toBe(false);
+    expect(host.querySelector(".detail-name")?.textContent?.trim()).toBe("Cursed Banshee");
+    const back = host.querySelector<HTMLAnchorElement>(".actor-back-link")!;
+    expect(back.textContent?.trim()).toBe("Back to Units");
+    expect(document.activeElement).toBe(back);
+
+    const returned = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+    back.click();
+    await returned;
+    harness.detectChanges();
+    expect(router.url).toBe("/aota/learn?faction=tivara&tab=units");
+    expect(document.activeElement).toBe(host.querySelector(".workspace-roster"));
+    expect(host.querySelectorAll(".roster-card")).toHaveLength(1);
+
+    const restored = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
+    locationStrategy.simulatePopState("/aota/learn?faction=tivara&tab=units&actor=TivaraSlingshotFemale");
+    await restored;
+    harness.detectChanges();
+    expect(host.querySelector(".detail-name")?.textContent?.trim()).toBe("Cursed Banshee");
+    expect(host.querySelector(".workspace-roster")?.hasAttribute("hidden")).toBe(true);
+
+    compactLayout.next({ matches: false });
+    harness.detectChanges();
+    expect(host.querySelector(".workspace-roster")?.hasAttribute("hidden")).toBe(false);
+    expect(host.querySelector(".workspace-detail")?.hasAttribute("hidden")).toBe(false);
   });
 
   it("reactively applies deep-link query params and ignores actors from a different faction", async () => {

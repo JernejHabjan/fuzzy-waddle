@@ -3,37 +3,49 @@
     "files": [
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/animals.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/animals.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/animals.mp3"
+        ],
         "type": "audioSprite",
         "key": "actors animals"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/buildings.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/buildings.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/buildings.mp3"
+        ],
         "type": "audioSprite",
         "key": "actors buildings"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/boats.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/boats.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/boats.mp3"
+        ],
         "type": "audioSprite",
         "key": "actors boats"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/mobs.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/mobs.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/mobs.mp3"
+        ],
         "type": "audioSprite",
         "key": "actors mobs"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/foliage.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/foliage.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/foliage.mp3"
+        ],
         "type": "audioSprite",
         "key": "actors foliage"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/resources.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/resources.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/resources.mp3"
+        ],
         "type": "audioSprite",
         "key": "actors resources"
       },
@@ -505,7 +517,9 @@
       },
       {
         "jsonURL": "assets/probable-waffle/shared/sfx/character.json",
-        "audioURL": ["assets/probable-waffle/shared/sfx/character.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/shared/sfx/character.mp3"
+        ],
         "type": "audioSprite",
         "key": "character"
       },
@@ -604,7 +618,9 @@
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/environment.json",
-        "audioURL": ["assets/probable-waffle/sfx/environment.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/environment.mp3"
+        ],
         "type": "audioSprite",
         "key": "environment"
       },
@@ -804,7 +820,9 @@
         "key": "hunt_animals_anim"
       },
       {
-        "url": ["assets/probable-waffle/ost/skaduwee/land-of-ice.mp3"],
+        "url": [
+          "assets/probable-waffle/ost/skaduwee/land-of-ice.mp3"
+        ],
         "type": "audio",
         "key": "land-of-ice"
       },
@@ -1666,6 +1684,13 @@
         "key": "outside"
       },
       {
+        "url": [
+          "assets/probable-waffle/ost/skaduwee/peaceful-spirit.mp3"
+        ],
+        "type": "audio",
+        "key": "peaceful-spirit"
+      },
+      {
         "url": "assets/probable-waffle/spritesheets/characters/skaduwee/worker_female/pickaxe_ore_walk.png",
         "frameConfig": {
           "frameWidth": 64,
@@ -2190,43 +2215,57 @@
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/shared actor actions.json",
-        "audioURL": ["assets/probable-waffle/sfx/shared actor actions.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/shared actor actions.mp3"
+        ],
         "type": "audioSprite",
         "key": "shared actor actions"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Skaduwee/Magician.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Skaduwee/Magician.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Skaduwee/Magician.mp3"
+        ],
         "type": "audioSprite",
         "key": "Skaduwee Magician"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Skaduwee/Owl.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Skaduwee/Owl.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Skaduwee/Owl.mp3"
+        ],
         "type": "audioSprite",
         "key": "Skaduwee Owl"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Skaduwee/Ranged.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Skaduwee/Ranged.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Skaduwee/Ranged.mp3"
+        ],
         "type": "audioSprite",
         "key": "Skaduwee Ranged"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Skaduwee/Warrior.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Skaduwee/Warrior.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Skaduwee/Warrior.mp3"
+        ],
         "type": "audioSprite",
         "key": "Skaduwee Warrior"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Skaduwee/Worker Female.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Skaduwee/Worker Female.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Skaduwee/Worker Female.mp3"
+        ],
         "type": "audioSprite",
         "key": "Skaduwee Worker Female"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Skaduwee/Worker Male.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Skaduwee/Worker Male.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Skaduwee/Worker Male.mp3"
+        ],
         "type": "audioSprite",
         "key": "Skaduwee Worker Male"
       },
@@ -2691,31 +2730,41 @@
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Tivara/Maceman.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Tivara/Maceman.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Tivara/Maceman.mp3"
+        ],
         "type": "audioSprite",
         "key": "Tivara Maceman"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Tivara/Olival.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Tivara/Olival.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Tivara/Olival.mp3"
+        ],
         "type": "audioSprite",
         "key": "Tivara Olival"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Tivara/Slingshot.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Tivara/Slingshot.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Tivara/Slingshot.mp3"
+        ],
         "type": "audioSprite",
         "key": "Tivara Slingshot"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Tivara/Worker Female.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Tivara/Worker Female.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Tivara/Worker Female.mp3"
+        ],
         "type": "audioSprite",
         "key": "Tivara Worker Female"
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/actors/Tivara/Worker Male.json",
-        "audioURL": ["assets/probable-waffle/sfx/actors/Tivara/Worker Male.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/actors/Tivara/Worker Male.mp3"
+        ],
         "type": "audioSprite",
         "key": "Tivara Worker Male"
       },
@@ -2733,7 +2782,9 @@
       },
       {
         "jsonURL": "assets/probable-waffle/sfx/ui-feedback/ui-feedback.json",
-        "audioURL": ["assets/probable-waffle/sfx/ui-feedback/ui-feedback.mp3"],
+        "audioURL": [
+          "assets/probable-waffle/sfx/ui-feedback/ui-feedback.mp3"
+        ],
         "type": "audioSprite",
         "key": "ui-feedback"
       },
@@ -3064,7 +3115,9 @@
         "key": "watering_can_thrust_3"
       },
       {
-        "url": ["assets/probable-waffle/ost/skaduwee/winter-tale.mp3"],
+        "url": [
+          "assets/probable-waffle/ost/skaduwee/winter-tale.mp3"
+        ],
         "type": "audio",
         "key": "winter-tale"
       },
@@ -3240,25 +3293,25 @@
         "key": "zombie3_walk"
       },
       {
-                "type": "multiatlas",
-                "url": "assets/probable-waffle/atlas/siege_weapons_heavy_catapult.json",
-                "path": "assets/probable-waffle/atlas/",
-                "key": "siege_weapons_heavy_catapult"
-            },
-            {
-                "type": "animation",
-                "url": "assets/probable-waffle/animations/siege_weapons_heavy_catapult.json",
-                "key": "siege_weapons_heavy_catapult_anims"
-            },
-            {
-                "type": "audioSprite",
-                "jsonURL": "assets/probable-waffle/sfx/siege-engines/siege-engines.json",
-                "audioURL": [
-                    "assets/probable-waffle/sfx/siege-engines/siege-engines.mp3"
-                ],
-                "key": "siege-engines"
-            },
-            {
+        "type": "multiatlas",
+        "url": "assets/probable-waffle/atlas/siege_weapons_heavy_catapult.json",
+        "path": "assets/probable-waffle/atlas/",
+        "key": "siege_weapons_heavy_catapult"
+      },
+      {
+        "type": "animation",
+        "url": "assets/probable-waffle/animations/siege_weapons_heavy_catapult.json",
+        "key": "siege_weapons_heavy_catapult_anims"
+      },
+      {
+        "type": "audioSprite",
+        "jsonURL": "assets/probable-waffle/sfx/siege-engines/siege-engines.json",
+        "audioURL": [
+          "assets/probable-waffle/sfx/siege-engines/siege-engines.mp3"
+        ],
+        "key": "siege-engines"
+      },
+      {
         "type": "multiatlas",
         "url": "assets/probable-waffle/atlas/siege_weapons_catapult.json",
         "path": "assets/probable-waffle/atlas",
@@ -3290,6 +3343,39 @@
         "type": "animation",
         "url": "assets/probable-waffle/animations/siege_weapons_cannon.json",
         "key": "siege_weapons_cannon_anims"
+      },
+      {
+        "url": "assets/probable-waffle/atlas/mobs_orcs_2.json",
+        "type": "multiatlas",
+        "key": "mobs_orcs_2",
+        "path": "assets/probable-waffle/atlas"
+      },
+      {
+        "url": "assets/probable-waffle/animations/mobs_orcs_2_anim.json",
+        "type": "animation",
+        "key": "mobs_orcs_2_anim"
+      },
+      {
+        "url": "assets/probable-waffle/atlas/mobs_plants.json",
+        "type": "multiatlas",
+        "key": "mobs_plants",
+        "path": "assets/probable-waffle/atlas"
+      },
+      {
+        "url": "assets/probable-waffle/animations/mobs_plants_anim.json",
+        "type": "animation",
+        "key": "mobs_plants_anim"
+      },
+      {
+        "url": "assets/probable-waffle/atlas/mobs_vampires.json",
+        "type": "multiatlas",
+        "key": "mobs_vampires",
+        "path": "assets/probable-waffle/atlas"
+      },
+      {
+        "url": "assets/probable-waffle/animations/mobs_vampires_anim.json",
+        "type": "animation",
+        "key": "mobs_vampires_anim"
       }
     ]
   },

@@ -62,7 +62,7 @@ export class HealingComponent {
     if (this.remainingCooldown > 0) return;
     const targetHealthComponent = getActorComponent(target, HealthComponent);
     if (!targetHealthComponent) return;
-    targetHealthComponent.heal(this.healingDefinition.healPerCooldown);
+    targetHealthComponent.heal(this.healingDefinition.healPerCooldown, this.gameObject);
     this.startCooldown();
     this.playHealSound();
   }
@@ -84,7 +84,7 @@ export class HealingComponent {
       if (relation !== "self" && relation !== "ally") continue;
       const distance = DistanceHelper.getTileDistanceBetweenGameObjects(this.gameObject, actor);
       if (distance === null || distance > this.healingDefinition.range) continue;
-      health.heal(this.healingDefinition.healPerCooldown);
+      health.heal(this.healingDefinition.healPerCooldown, this.gameObject);
       healed = true;
     }
     if (!healed || !this.audioService) return;

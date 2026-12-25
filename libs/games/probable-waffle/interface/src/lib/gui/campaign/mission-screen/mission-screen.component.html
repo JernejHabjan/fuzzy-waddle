@@ -1,7 +1,8 @@
+<fuzzy-waddle-home-nav homeLink="/aota/campaign" title="Ashes of the Ancients" [showBack]="true" />
+
 @if (chapter(); as chapter) {
   @if (selectedMission(); as mission) {
     <main class="aota-campaign-surface mission-screen">
-      <a class="mission-screen__back" routerLink="/aota/campaign">← Back to Chapters</a>
       <header class="mission-screen__header">
         <p>{{ chapter.subtitle }}</p>
         <h1>{{ chapter.title }}</h1>
@@ -207,99 +208,127 @@
               <p>Replays use current progression and never claim rewards.</p>
             </section>
           }
-          @switch (missionProgress()?.state) {
-            @case ("available") {
-              @if (continueSaveAvailable()) {
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  [disabled]="launchInProgress()"
-                  (click)="continueMission()"
-                >
-                  @if (launchInProgress()) {
-                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    Loading…
-                  } @else {
-                    Continue
-                  }
-                </button>
-                <a
-                  class="btn btn-outline-secondary ms-2"
-                  routerLink="/aota/load"
-                  [queryParams]="{ missionId: mission.id }"
-                  >Load Game</a
-                >
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary ms-2"
-                  [disabled]="launchInProgress()"
-                  (click)="startMission()"
-                >
-                  Start Fresh
-                </button>
-              } @else {
-                <button type="button" class="btn btn-primary" [disabled]="launchInProgress()" (click)="startMission()">
-                  @if (launchInProgress()) {
-                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    Starting…
-                  } @else {
-                    Start Mission
-                  }
-                </button>
+          <div class="mission-screen__actions">
+            @switch (missionProgress()?.state) {
+              @case ("available") {
+                @if (continueSaveAvailable()) {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="launchInProgress()"
+                    (click)="continueMission()"
+                  >
+                    @if (launchInProgress()) {
+                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                      Loading…
+                    } @else {
+                      Continue
+                    }
+                  </button>
+                  <a class="btn btn-outline-secondary" routerLink="/aota/load" [queryParams]="{ missionId: mission.id }"
+                    >Load Game</a
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="launchInProgress()"
+                    (click)="startMission()"
+                  >
+                    Start Fresh
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="launchInProgress()"
+                    (click)="startMission()"
+                  >
+                    @if (launchInProgress()) {
+                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                      Starting…
+                    } @else {
+                      Start Mission
+                    }
+                  </button>
+                }
+              }
+              @case ("completed") {
+                @if (continueSaveAvailable()) {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="launchInProgress()"
+                    (click)="continueMission()"
+                  >
+                    @if (launchInProgress()) {
+                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                      Loading…
+                    } @else {
+                      Continue
+                    }
+                  </button>
+                  <a class="btn btn-outline-secondary" routerLink="/aota/load" [queryParams]="{ missionId: mission.id }"
+                    >Load Game</a
+                  >
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="launchInProgress()"
+                    (click)="startMission()"
+                  >
+                    Start Fresh
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="launchInProgress()"
+                    (click)="startMission()"
+                  >
+                    @if (launchInProgress()) {
+                      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                      Starting…
+                    } @else {
+                      Replay Mission
+                    }
+                  </button>
+                }
+              }
+              @case ("planned") {
+                <button type="button" class="btn btn-outline-secondary" disabled>Coming Soon</button>
+              }
+              @default {
+                <button type="button" class="btn btn-outline-secondary" disabled>Locked</button>
               }
             }
-            @case ("completed") {
-              @if (continueSaveAvailable()) {
+            @if (
+              supportsCoop() && (missionProgress()?.state === "available" || missionProgress()?.state === "completed")
+            ) {
+              @if (isAuthenticated) {
                 <button
                   type="button"
-                  class="btn btn-primary"
-                  [disabled]="launchInProgress()"
-                  (click)="continueMission()"
+                  class="btn btn-outline-primary"
+                  [disabled]="launchInProgress() || !coopOnlineAvailable"
+                  [title]="coopOnlineAvailable ? '' : 'Online multiplayer server is currently unavailable.'"
+                  (click)="hostCoopMission()"
                 >
-                  @if (launchInProgress()) {
-                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    Loading…
-                  } @else {
-                    Continue
-                  }
-                </button>
-                <a
-                  class="btn btn-outline-secondary ms-2"
-                  routerLink="/aota/load"
-                  [queryParams]="{ missionId: mission.id }"
-                  >Load Game</a
-                >
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary ms-2"
-                  [disabled]="launchInProgress()"
-                  (click)="startMission()"
-                >
-                  Start Fresh
+                  {{ coopOnlineAvailable ? "Host Co-op" : "Host Co-op (Online Required)" }}
                 </button>
               } @else {
-                <button type="button" class="btn btn-primary" [disabled]="launchInProgress()" (click)="startMission()">
-                  @if (launchInProgress()) {
-                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    Starting…
-                  } @else {
-                    Replay Mission
-                  }
-                </button>
+                <a class="btn btn-outline-primary" [routerLink]="loginUrl">Sign In to Host Co-op</a>
               }
             }
-            @case ("planned") {
-              <button type="button" class="btn btn-outline-secondary" disabled>Coming Soon</button>
-            }
-            @default {
-              <button type="button" class="btn btn-outline-secondary" disabled>Locked</button>
-            }
-          }
+          </div>
           @if (launchError()) {
             <p class="mission-screen__error" role="alert">{{ launchError() }}</p>
           }
           @if (profileError()) {
-            <p class="mission-screen__error" role="alert">{{ profileError() }}</p>
+            <p class="mission-screen__error" role="alert">
+              {{ profileError() }}
+              @if (!isAuthenticated) {
+                <a [routerLink]="loginUrl">Sign In</a>
+              }
+            </p>
           }
         </article>
       </section>

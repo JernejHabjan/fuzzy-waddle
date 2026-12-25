@@ -49,7 +49,10 @@ export class LearnTechTreeComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.clearSuppressResetTimer());
+    this.destroyRef.onDestroy(() => {
+      this.detachWindowDragListeners();
+      this.clearSuppressResetTimer();
+    });
   }
 
   /** Active faction whose tech tree tiers are displayed. */
@@ -89,12 +92,16 @@ export class LearnTechTreeComponent {
   });
 
   private dragPointerId: number | null = null;
+  private dragViewport: HTMLElement | null = null;
   private dragStartClientX = 0;
   private dragStartClientY = 0;
   private dragStartPanX = 0;
   private dragStartPanY = 0;
   private suppressNextClick = false;
   private suppressResetTimer: ReturnType<typeof setTimeout> | null = null;
+  private windowListenersAttached = false;
+  private readonly boundWindowPointerMove = (event: PointerEvent) => this.handlePointerMove(event);
+  private readonly boundWindowPointerUp = (event: PointerEvent) => this.handlePointerUp(event);
 
   private static readonly DEFAULT_ZOOM = 0.85;
   private static readonly MIN_ZOOM = 0.5;
@@ -297,7 +304,12 @@ export class LearnTechTreeComponent {
     this.zoom.set(nextZoom);
   }
 
-  /** Begins tracking a potential drag-to-pan gesture on primary pointer down. */
+  /** Prevents native HTML drag behavior from interrupting panning when starting on a card. */
+  protected onCanvasDragStart(event: DragEvent): void {
+    event.preventDefault();
+  }
+
+  /** Begins tracking a potential drag-to-pan gesture on primary pointer down (including over cards). */
   protected onCanvasPointerDown(event: PointerEvent): void {
     if (event.button !== 0) {
       return;
@@ -308,20 +320,41 @@ export class LearnTechTreeComponent {
     this.clearSuppressResetTimer();
     this.isDragging.set(false);
     this.dragPointerId = event.pointerId;
+    this.dragViewport = (event.currentTarget as HTMLElement | null) ?? null;
     this.dragStartClientX = event.clientX;
     this.dragStartClientY = event.clientY;
     this.dragStartPanX = this.pan().x;
     this.dragStartPanY = this.pan().y;
     this.suppressNextClick = false;
+    this.attachWindowDragListeners();
   }
 
   /** Updates clamped pan offset once pointer movement exceeds the drag threshold. */
   protected onCanvasPointerMove(event: PointerEvent): void {
+    this.handlePointerMove(event);
+  }
+
+  /** Ends an active drag-to-pan gesture and clears click suppression after the current event turn. */
+  protected onCanvasPointerUp(event: PointerEvent): void {
+    this.handlePointerUp(event);
+  }
+
+  /** Keeps window listeners active even if pointer capture is dropped mid-drag over a card button. */
+  protected onCanvasLostPointerCapture(event: PointerEvent): void {
+    if (this.dragPointerId !== event.pointerId) {
+      return;
+    }
+    if (!this.windowListenersAttached) {
+      this.endDrag(null, event.pointerId);
+    }
+  }
+
+  private handlePointerMove(event: PointerEvent): void {
     if (this.dragPointerId !== event.pointerId) {
       return;
     }
     if (event.pointerType === "mouse" && (event.buttons & 1) === 0) {
-      this.endDrag(event.currentTarget as HTMLElement | null, event.pointerId);
+      this.endDrag(this.dragViewport, event.pointerId);
       return;
     }
     const dx = event.clientX - this.dragStartClientX;
@@ -333,7 +366,14 @@ export class LearnTechTreeComponent {
       }
       this.isDragging.set(true);
       this.suppressNextClick = true;
-      (event.currentTarget as HTMLElement | null)?.setPointerCapture?.(event.pointerId);
+      try {
+        this.dragViewport?.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Window-level listeners continue tracking the drag if capture is unavailable.
+      }
+    }
+    if (event.cancelable) {
+      event.preventDefault();
     }
 
     const zoomScale = Math.max(1, this.zoom());
@@ -344,20 +384,31 @@ export class LearnTechTreeComponent {
     this.pan.set({ x: clampedX, y: clampedY });
   }
 
-  /** Ends an active drag-to-pan gesture and clears click suppression after the current event turn. */
-  protected onCanvasPointerUp(event: PointerEvent): void {
+  private handlePointerUp(event: PointerEvent): void {
     if (this.dragPointerId !== event.pointerId) {
       return;
     }
-    this.endDrag(event.currentTarget as HTMLElement | null, event.pointerId);
+    this.endDrag(this.dragViewport, event.pointerId);
   }
 
-  /** Cleans up drag state if the browser releases pointer capture unexpectedly. */
-  protected onCanvasLostPointerCapture(event: PointerEvent): void {
-    if (this.dragPointerId !== event.pointerId) {
+  private attachWindowDragListeners(): void {
+    if (this.windowListenersAttached || typeof window === "undefined") {
       return;
     }
-    this.endDrag(null, event.pointerId);
+    this.windowListenersAttached = true;
+    window.addEventListener("pointermove", this.boundWindowPointerMove);
+    window.addEventListener("pointerup", this.boundWindowPointerUp);
+    window.addEventListener("pointercancel", this.boundWindowPointerUp);
+  }
+
+  private detachWindowDragListeners(): void {
+    if (!this.windowListenersAttached || typeof window === "undefined") {
+      return;
+    }
+    this.windowListenersAttached = false;
+    window.removeEventListener("pointermove", this.boundWindowPointerMove);
+    window.removeEventListener("pointerup", this.boundWindowPointerUp);
+    window.removeEventListener("pointercancel", this.boundWindowPointerUp);
   }
 
   /** Cancels accidental click events immediately after a drag gesture. */
@@ -392,10 +443,16 @@ export class LearnTechTreeComponent {
   }
 
   private endDrag(target: HTMLElement | null, pointerId: number): void {
+    this.detachWindowDragListeners();
     if (this.isDragging()) {
-      target?.releasePointerCapture?.(pointerId);
+      try {
+        target?.releasePointerCapture?.(pointerId);
+      } catch {
+        // Ignore if capture was already released.
+      }
       this.isDragging.set(false);
     }
+    this.dragViewport = null;
     this.dragPointerId = null;
 
     if (this.suppressNextClick) {

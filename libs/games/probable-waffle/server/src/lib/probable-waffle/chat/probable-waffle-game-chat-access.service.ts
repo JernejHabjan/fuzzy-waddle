@@ -11,7 +11,7 @@ export class ProbableWaffleGameChatAccessService implements OnModuleInit {
 
   onModuleInit(): void {
     this.accessRegistry.register((gameInstanceId, user) => {
-      this.gameInstanceService.ensureCanJoinGameRoom(gameInstanceId, user);
+      this.gameInstanceService.ensureCanUseRoomChat(gameInstanceId, user);
     });
   }
 }

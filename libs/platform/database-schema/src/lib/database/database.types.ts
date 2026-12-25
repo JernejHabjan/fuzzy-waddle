@@ -220,6 +220,7 @@ export type Database = {
       }
       chat_messages: {
         Row: {
+          client_message_id: string | null;
           body: string
           channel_id: string
           created_at: string
@@ -233,6 +234,7 @@ export type Database = {
           sender_user_id: string | null
         }
         Insert: {
+          client_message_id?: string | null;
           body: string
           channel_id: string
           created_at?: string
@@ -246,6 +248,7 @@ export type Database = {
           sender_user_id?: string | null
         }
         Update: {
+          client_message_id?: string | null;
           body?: string
           channel_id?: string
           created_at?: string
@@ -1222,6 +1225,18 @@ export type Database = {
         Returns: Json
       }
       social_get_snapshot: { Args: { p_actor_user_id: string }; Returns: Json }
+      social_party_command: {
+        Args: {
+          p_actor: string;
+          p_action: string;
+          p_online: string[];
+          p_target?: string;
+          p_invite?: string;
+          p_revision?: number;
+        };
+        Returns: Json;
+      };
+      social_party_maintain: { Args: { p_online: string[] }; Returns: undefined };
       social_relationship_projection: {
         Args: { p_actor_user_id: string; p_relationship_id: string }
         Returns: Json

@@ -27,6 +27,15 @@ export function canonicalizeAiValue(value: unknown, path = "$"): CanonicalValue 
   return output;
 }
 
+function reuseIfSorted<T>(items: readonly T[], compare: (left: T, right: T) => number): readonly T[] {
+  for (let index = 1; index < items.length; index += 1) {
+    if (compare(items[index - 1]!, items[index]!) > 0) {
+      return [...items].sort(compare);
+    }
+  }
+  return items;
+}
+
 /** Canonicalizes observation arrays that have set semantics before serialization. */
 export function canonicalizeAiObservation(observation: AiObservation): AiObservation {
   return {
@@ -123,7 +132,7 @@ export function canonicalizeAiObservation(observation: AiObservation): AiObserva
             dynamicObstacleActorIds: [...observation.map.dynamicObstacleActorIds].sort(),
             ...(observation.map.constructionCells
               ? {
-                  constructionCells: [...observation.map.constructionCells].sort((left, right) =>
+                  constructionCells: reuseIfSorted(observation.map.constructionCells, (left, right) =>
                     left.tileKey.localeCompare(right.tileKey)
                   )
                 }
@@ -132,16 +141,18 @@ export function canonicalizeAiObservation(observation: AiObservation): AiObserva
               ? {
                   accessGraph: {
                     ...observation.map.accessGraph,
-                    nodes: [...observation.map.accessGraph.nodes].sort((left, right) =>
+                    nodes: reuseIfSorted(observation.map.accessGraph.nodes, (left, right) =>
                       left.nodeId.localeCompare(right.nodeId)
                     ),
-                    links: [...observation.map.accessGraph.links].sort((left, right) =>
+                    links: reuseIfSorted(observation.map.accessGraph.links, (left, right) =>
                       left.linkId.localeCompare(right.linkId)
                     ),
-                    transferPoints: [...observation.map.accessGraph.transferPoints].sort((left, right) =>
+                    transferPoints: reuseIfSorted(observation.map.accessGraph.transferPoints, (left, right) =>
                       left.transferId.localeCompare(right.transferId)
                     ),
-                    unknownNodeIds: [...observation.map.accessGraph.unknownNodeIds].sort()
+                    unknownNodeIds: reuseIfSorted(observation.map.accessGraph.unknownNodeIds, (left, right) =>
+                      left < right ? -1 : left > right ? 1 : 0
+                    )
                   }
                 }
               : {})

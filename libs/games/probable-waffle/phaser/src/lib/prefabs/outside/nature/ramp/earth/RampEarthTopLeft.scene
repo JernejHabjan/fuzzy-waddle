@@ -1,0 +1,37 @@
+{
+    "id": "38d23cb4-50a8-4c41-b887-8cb9a743b745",
+    "sceneType": "PREFAB",
+    "settings": {
+        "compilerInsertSpaces": true,
+        "compilerTabSize": 2,
+        "exportClass": true,
+        "autoImport": true,
+        "preloadMethodName": "",
+        "preloadPackFiles": [],
+        "createMethodName": "",
+        "compilerOutputLanguage": "TYPE_SCRIPT",
+        "borderWidth": 64,
+        "borderHeight": 64
+    },
+    "displayList": [
+        {
+            "type": "Image",
+            "id": "aa7b72d6-cc50-4c27-afad-f5c4fba8bfdb",
+            "label": "nature_ramp_earth_ramp_top_left_png",
+            "texture": {
+                "key": "outside",
+                "frame": "nature/ramp/earth/ramp_top_left.png"
+            },
+            "x": 32,
+            "y": 32,
+            "originY": 0.5
+        }
+    ],
+    "plainObjects": [],
+    "meta": {
+        "app": "Phaser Editor - Scene Editor",
+        "url": "https://phaser.io/editor",
+        "contentType": "phasereditor2d.core.scene.SceneContentType",
+        "version": 5
+    }
+}

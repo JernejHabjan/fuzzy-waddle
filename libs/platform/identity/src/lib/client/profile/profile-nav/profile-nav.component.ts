@@ -15,6 +15,10 @@ export class ProfileNavComponent {
   protected readonly authService = inject(AuthService);
   protected readonly router = inject(Router);
 
+  protected get backFallback(): string {
+    return this.router.url.startsWith("/aota/") ? "/aota" : "/";
+  }
+
   async toHome() {
     await this.router.navigate(["/"]);
   }

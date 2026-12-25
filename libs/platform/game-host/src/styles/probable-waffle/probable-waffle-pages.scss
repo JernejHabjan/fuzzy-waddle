@@ -16,10 +16,6 @@
   --aota-success: #8dc96b;
   --aota-danger: #d97066;
   --aota-shadow: rgba(0, 0, 0, 0.42);
-  display: block;
-  min-height: 100vh;
-  height: auto;
-  overflow: auto;
   color: var(--aota-text);
   background-color: var(--aota-bg);
   font-family: "Rajdhani", "WorkSans", sans-serif;
@@ -465,7 +461,6 @@
 
   .probable-waffle-theme fuzzy-waddle-center-wrapper > div {
     align-items: flex-start !important;
-    min-height: 100vh;
     padding: 0 0 1rem;
   }
 

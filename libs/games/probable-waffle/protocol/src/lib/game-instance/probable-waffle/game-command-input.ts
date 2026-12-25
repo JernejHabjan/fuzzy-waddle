@@ -11,6 +11,7 @@ import type { UnloadCommand } from "./unload-command";
 import type { SetRallyPointCommand } from "./set-rally-point-command";
 import type { ConcedeCommand } from "./concede-command";
 import type { GateControlCommand } from "./gate-control-command";
+import type { CampaignCoopEventCommand } from "./campaign-coop-command";
 export type GameCommandInput =
   | Omit<MoveCommand, "tick">
   | Omit<ActorActionCommand, "tick">
@@ -24,4 +25,5 @@ export type GameCommandInput =
   | Omit<UnloadCommand, "tick">
   | Omit<SetRallyPointCommand, "tick">
   | Omit<ConcedeCommand, "tick">
-  | Omit<GateControlCommand, "tick">;
+  | Omit<GateControlCommand, "tick">
+  | Omit<CampaignCoopEventCommand, "tick">;

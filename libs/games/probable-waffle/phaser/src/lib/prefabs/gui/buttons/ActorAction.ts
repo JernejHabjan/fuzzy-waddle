@@ -103,6 +103,8 @@ export default class ActorAction extends Phaser.GameObjects.Container {
 
   /** Overlay owned by this prefab while a research-gated spell is unavailable. */
   private lockIndicator?: Phaser.GameObjects.Image;
+  /** Overlay owned by this prefab for unit rank upgrade research buttons. */
+  private upgradeIndicator?: Phaser.GameObjects.Graphics;
   private availability: SpellActionAvailability = "ready";
 
   /**
@@ -122,6 +124,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.setAvailability(setup.availability ?? "ready");
     this.setCooldownProgress(setup.cooldownProgress, setup.cooldownRemaining);
     this.setAutocastIndicator(setup.autocastEnabled ?? false);
+    this.setUpgradeBadge(setup.showUpgradeBadge ?? false);
   }
 
   private ensureShortcutText() {
@@ -176,6 +179,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.game_action_icon.setTint(this.disabled ? 0x666666 : 0xffffff);
     // adjust shortcut alpha too
     this.shortcutText?.setAlpha(this.disabled ? 0.5 : 1);
+    this.upgradeIndicator?.setAlpha(this.disabled ? 0.5 : 1);
   }
 
   /**
@@ -272,6 +276,31 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     }
 
     this.autocastIndicator.setVisible(true);
+  }
+
+  private setUpgradeBadge(enabled: boolean) {
+    if (!enabled) {
+      this.upgradeIndicator?.setVisible(false);
+      return;
+    }
+
+    if (!this.upgradeIndicator) {
+      const badge = this.scene.add.graphics();
+      badge.fillStyle(0x11151a, 0.9);
+      badge.lineStyle(1, 0xf0c46b, 0.95);
+      badge.fillRoundedRect(4, -13, 12, 12, 3);
+      badge.strokeRoundedRect(4, -13, 12, 12, 3);
+      badge.fillStyle(0xf0c46b, 1);
+      // Upward arrow glyph centered inside (4,-13)-(16,-1)
+      badge.fillTriangle(10, -11, 6.5, -6.5, 13.5, -6.5);
+      badge.fillRect(9, -6.5, 2, 3.5);
+      badge.setDepth(10);
+      this.add(badge);
+      this.upgradeIndicator = badge;
+    }
+
+    this.upgradeIndicator.setAlpha(this.disabled ? 0.5 : 1);
+    this.upgradeIndicator.setVisible(true);
   }
 
   private onPointerOver = () => {

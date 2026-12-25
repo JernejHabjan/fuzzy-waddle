@@ -7,9 +7,11 @@ import { FlyHealthSystem } from "./components/fly-health.system";
 import { FlyRepresentableComponent } from "./components/fly-representable-component";
 import { FlyHealthComponent } from "./components/fly-health-component";
 import { FlySquasherAudio } from "../audio";
+import { SPIKE_CONSTANTS } from "../hazards/spike-config";
 
 export type FlyOptions = {
   type: "normal" | "boss" | "large-boss";
+  canBeHit?: () => boolean;
 };
 export class Fly extends FlyBase {
   override despawnTime = 4;
@@ -62,7 +64,7 @@ export class Fly extends FlyBase {
   }
 
   private healthBarOptions = () => ({
-    spriteDepth: 1,
+    spriteDepth: SPIKE_CONSTANTS.flyDepth,
     spriteWidth: this.flyRepresentableComponent.width,
     spriteHeight: this.flyRepresentableComponent.height,
     spriteObjectCenterX: this.flyRepresentableComponent.x,
@@ -74,8 +76,16 @@ export class Fly extends FlyBase {
     this.flyHitSubscription = this.components.findComponent(FlyHealthSystem).onFlyHit.subscribe(this._onFlyHit);
   }
 
+  get x() {
+    return this.components.findComponent(FlyRepresentableComponent).x;
+  }
+
   get y() {
     return this.components.findComponent(FlyRepresentableComponent).y;
+  }
+
+  canTakeHit(): boolean {
+    return this.actorOptions?.canBeHit ? this.actorOptions.canBeHit() : true;
   }
 
   override destroy() {

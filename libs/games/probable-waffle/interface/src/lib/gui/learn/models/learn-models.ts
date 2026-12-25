@@ -1,4 +1,8 @@
 import type {
+  CampaignAvailability,
+  CampaignChapterId,
+  CampaignDifficulty,
+  CampaignMissionId,
   DamageType,
   FactionType,
   ObjectNames,
@@ -14,8 +18,11 @@ export type LearnTabId = "overview" | "tech-tree" | "units" | "buildings" | "upg
 /** Sub-tabs available when inspecting a specific faction inside the Learn encyclopedia. */
 export type LearnFactionTabId = "overview" | "tech-tree" | "units" | "buildings" | "upgrades";
 
-/** Active top-level view mode in the Learn encyclopedia (`overview` welcome guide, `mechanics`, or `faction`). */
-export type LearnSectionView = "overview" | "mechanics" | "faction";
+/** Active top-level view mode in the Learn encyclopedia (`overview` welcome guide, `mechanics`, `faction`, or `campaign`). */
+export type LearnSectionView = "overview" | "mechanics" | "faction" | "campaign";
+
+/** Sub-tabs available inside the Campaign Codex & Mastery section of Learn. */
+export type LearnCampaignTabId = "bestiary" | "lore" | "progression" | "mastery";
 
 /** Distinguishes trainable/mobile actors from constructible structures. */
 export type LearnActorKind = "unit" | "building";
@@ -62,6 +69,7 @@ export interface LearnWeaponStats {
 /** Snapshot of an actor's combat and durability values at a specific upgrade level. */
 export interface LearnLevelSnapshot {
   readonly level: number;
+  readonly sprite: LearnSpriteRef | null;
   readonly maxHealth: number;
   readonly maxArmour: number;
   readonly containerCapacity: number;
@@ -225,4 +233,91 @@ export interface LearnCatalogSnapshot {
   readonly upgradesById: Readonly<Partial<Record<ResearchType, LearnUpgradeEntry>>>;
   readonly spellsById: Readonly<Partial<Record<SpellType, LearnSpellEntry>>>;
   readonly mechanics: readonly LearnMechanicArticle[];
+}
+
+export interface LearnCampaignBestiaryEntry {
+  readonly id: string;
+  readonly actorId: ObjectNames;
+  readonly name: string;
+  readonly kind: "monster" | "boss";
+  readonly chapterId: CampaignChapterId;
+  readonly chapterTitle: string;
+  readonly missionIds: readonly CampaignMissionId[];
+  readonly availability: CampaignAvailability;
+  readonly discovered: boolean;
+  readonly unlockHint: string;
+  readonly summary: string;
+  readonly sprite: LearnSpriteRef | null;
+  readonly maxHealth: number | null;
+  readonly maxArmour: number | null;
+  readonly moveSpeedLabel: string;
+  readonly primaryDamage: number | null;
+}
+
+export interface LearnCampaignLoreEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly chapterId: CampaignChapterId;
+  readonly chapterTitle: string;
+  readonly sourceKind: "mission" | "objective" | "cinematic" | "unlock";
+  readonly sourceLabel: string;
+  readonly availability: CampaignAvailability;
+  readonly discovered: boolean;
+  readonly unlockHint: string;
+  readonly body: string;
+}
+
+export interface LearnCampaignBonusEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly scope: "global" | "hero" | "faction";
+  readonly status: "permanent" | "purchased" | "discovered" | "undiscovered";
+  readonly modifiers: readonly string[];
+  readonly sourceMissionId: CampaignMissionId | null;
+  readonly sourceMissionTitle: string | null;
+}
+
+export interface LearnCampaignRewardHistoryEntry {
+  readonly claimId: string;
+  readonly missionId: CampaignMissionId | null;
+  readonly missionTitle: string;
+  readonly rewardLabel: string;
+  readonly rewardKind: string;
+}
+
+export interface LearnCampaignMissionChallengeItem {
+  readonly id: string;
+  readonly kind: "secondary" | "optional" | "hidden";
+  readonly title: string;
+  readonly completed: boolean;
+}
+
+export interface LearnCampaignMissionMasteryEntry {
+  readonly missionId: CampaignMissionId;
+  readonly order: number;
+  readonly title: string;
+  readonly chapterId: CampaignChapterId;
+  readonly chapterTitle: string;
+  readonly faction: string;
+  readonly availability: CampaignAvailability;
+  readonly completed: boolean;
+  readonly firstCompletedAt: string | null;
+  readonly completionCount: number;
+  readonly bestDifficulty: CampaignDifficulty | null;
+  readonly bestDurationSeconds: number | null;
+  readonly bestCasualties: number | null;
+  readonly challenges: readonly LearnCampaignMissionChallengeItem[];
+  readonly completedChallengeCount: number;
+  readonly totalChallengeCount: number;
+}
+
+export interface LearnCampaignCodexSnapshot {
+  readonly chapters: readonly { readonly id: CampaignChapterId; readonly title: string }[];
+  readonly bestiary: readonly LearnCampaignBestiaryEntry[];
+  readonly lore: readonly LearnCampaignLoreEntry[];
+  readonly walletBalances: readonly { readonly currencyId: string; readonly label: string; readonly amount: number }[];
+  readonly bonuses: readonly LearnCampaignBonusEntry[];
+  readonly unlockIds: readonly string[];
+  readonly rewardHistory: readonly LearnCampaignRewardHistoryEntry[];
+  readonly missionMastery: readonly LearnCampaignMissionMasteryEntry[];
 }

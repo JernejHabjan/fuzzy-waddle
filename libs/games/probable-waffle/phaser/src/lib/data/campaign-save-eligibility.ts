@@ -34,6 +34,10 @@ export interface CampaignSaveEligibilityInput {
    * boundary for producers, validators, and consumers; do not replace it with a broader inferred shape.
    */
   readonly request: Pick<SaveGamePayload, "kind" | "checkpointId">;
+  /** True when the active campaign session is a networked multi-player co-op match. */
+  readonly isNetworkCoop?: boolean;
+  /** True when the local peer currently holds host authority. */
+  readonly isHost?: boolean;
 }
 
 /**
@@ -55,6 +59,9 @@ const SERIALIZABLE_PAUSES = new Set<SimulationPauseReason>([
 export function evaluateCampaignSaveEligibility(input: CampaignSaveEligibilityInput): CampaignSaveEligibility {
   if (!input.sceneActive || input.sessionState !== GameSessionState.InProgress) {
     return { eligible: false, reason: "Saving is available only during an active mission." };
+  }
+  if (input.isNetworkCoop && input.isHost === false) {
+    return { eligible: false, reason: "Only the co-op host can save the campaign mission." };
   }
   const unsafePause = input.pauseReasons.find((reason) => !SERIALIZABLE_PAUSES.has(reason));
   if (unsafePause) {

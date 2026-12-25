@@ -1,4 +1,12 @@
-import { Component, HostListener, inject, type OnDestroy, type OnInit, ViewEncapsulation, ChangeDetectionStrategy } from "@angular/core";
+import {
+  Component,
+  HostListener,
+  inject,
+  type OnDestroy,
+  type OnInit,
+  ViewEncapsulation,
+  ChangeDetectionStrategy
+} from "@angular/core";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 import { UserInstanceService } from "@fuzzy-waddle/platform-identity/client/profile/user-instance.service";
 import { RouterOutlet } from "@angular/router";
@@ -47,8 +55,8 @@ export class ProbableWaffleComponent implements OnInit, OnDestroy {
     this.tauriService.releaseCursor();
   }
 
-  @HostListener("window:beforeunload")
-  async onBeforeUnload() {
+  @HostListener("window:pagehide")
+  async onPageHide() {
     await this.gameInstanceClientService.disconnectSelfFromCurrentGame();
   }
 
@@ -56,6 +64,6 @@ export class ProbableWaffleComponent implements OnInit, OnDestroy {
     // Release cursor lock when leaving the game scene
     // noinspection ES6MissingAwait
     this.tauriService.releaseCursor();
-    await this.onBeforeUnload();
+    await this.onPageHide();
   }
 }

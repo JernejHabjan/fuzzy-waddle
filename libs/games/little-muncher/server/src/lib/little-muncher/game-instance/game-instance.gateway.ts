@@ -27,6 +27,6 @@ export class GameInstanceGateway implements GameInstanceGatewayInterface, OnGate
   }
 
   emitSpectator(spectatorEvent: LittleMuncherSpectatorEvent): void {
-    // todo??? this.server.emit(LittleMuncherGatewayEvent.Spectator, spectatorEvent);
+    this.server.emit(LittleMuncherGatewayEvent.Spectator, spectatorEvent);
   }
 }

@@ -74,11 +74,11 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
             this.selfExitInProgress = false;
           }
           ensureMatch();
-          await this.addSelfOrAiPlayer({
-            ...structuredClone(definition),
-            playerType: ProbableWafflePlayerType.AI,
-            difficulty: definition.difficulty ?? ProbableWaffleAiDifficulty.Medium
-          });
+          const aiDefinition = structuredClone(definition);
+          aiDefinition.playerType = ProbableWafflePlayerType.AI;
+          aiDefinition.difficulty = definition.difficulty ?? ProbableWaffleAiDifficulty.Medium;
+          aiDefinition.player.playerName = `Player ${aiDefinition.player.playerNumber}`;
+          await this.addSelfOrAiPlayer(aiDefinition);
           ensureMatch();
           this.skirmishRoleDraft = draft;
           this.stopAutosaveTimer();
@@ -543,6 +543,9 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
     const body: RequestGameSearchForMatchMakingDto = {
       mapPoolIds: matchmakingOptions.levels.filter((l) => l.checked).map((l) => l.id),
       factionType: matchmakingOptions.factionType,
+      playerCount: matchmakingOptions.nrOfPlayers,
+      partyRevision: matchmakingOptions.partyRevision,
+      solo: matchmakingOptions.solo,
       teamConfiguration: matchmakingOptions.teamConfiguration
     };
     await firstValueFrom(this.httpClient.post<void>(url, body));

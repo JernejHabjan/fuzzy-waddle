@@ -14,6 +14,8 @@ import { WrapPipe } from "@fuzzy-waddle/platform-game-host/angular/pipes/wrap.pi
 import { ActivatedRoute } from "@angular/router";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
+import { SpectateService } from "../../home/spectate/spectate.service";
+import { spectateServiceStub } from "../../home/spectate/spectate.service.stub";
 
 @Component({ selector: "little-muncher-game-interface", template: "", standalone: true, imports: [] })
 export class GameInterfaceTestingComponent {}
@@ -29,6 +31,7 @@ describe("GameInterfaceComponent", () => {
         { provide: GameInstanceClientService, useValue: gameInstanceClientServiceStub },
         { provide: AuthService, useValue: authServiceStub },
         { provide: ServerHealthService, useValue: serverHealthServiceStub },
+        { provide: SpectateService, useValue: spectateServiceStub },
         { provide: ActivatedRoute, useValue: {} }
       ],
       imports: [GameInterfaceComponent, WrapPipe]

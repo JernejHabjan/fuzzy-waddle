@@ -61,6 +61,7 @@ export interface LoadingScreenModel {
   readonly backgroundTextureKey: string;
   readonly mapInfo: ProbableWaffleMapData["mapInfo"];
   readonly players: readonly LoadingPlayerCard[];
+  readonly spectators: readonly string[];
   readonly campaign?: CampaignLoadingInfo;
 }
 
@@ -139,6 +140,10 @@ export function buildLoadingScreenModel(
   const gameInstanceId = metadata.gameInstanceId;
 
   const players = buildPlayerCards(gameInstance.players, maxPlayers, gameInstanceId);
+  const spectators = (gameInstance.spectators ?? []).map((spectator, index) => {
+    const trimmed = spectator.data.displayName?.trim();
+    return trimmed || `Spectator ${index + 1}`;
+  });
   const campaignResult = mode === "campaign" ? buildCampaignInfo(gameInstance, mapInfo) : undefined;
   const campaign = campaignResult?.info;
   const normalizedIndex =
@@ -161,6 +166,7 @@ export function buildLoadingScreenModel(
     backgroundTextureKey: `loading-bg-${encodeURIComponent(backgroundImagePath)}`,
     mapInfo: mapInfo.mapInfo,
     players,
+    spectators,
     campaign
   };
 }

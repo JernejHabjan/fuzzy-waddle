@@ -1,5 +1,7 @@
 import { inject, Injector } from "@angular/core";
-import type { CanActivateFn, Routes } from "@angular/router";
+import { RedirectCommand, Router, type CanActivateFn, type CanDeactivateFn, type Routes } from "@angular/router";
+import type { ProbableWaffleGameComponent } from "./gui/main/probable-waffle-game.component";
+import { GameExitConfirmationService } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 
@@ -12,6 +14,27 @@ export const lazyGameInstanceGuard: CanActivateFn = (route, state) => {
   return import("./gui/online/lobby-page/game-instance.guard").then(({ GameInstanceGuard }) =>
     injector.get(GameInstanceGuard).canActivate(route, state)
   );
+};
+
+/** History can point at a launcher or lobby that would otherwise start or rejoin a match. */
+const confirmMatchHistoryExit: CanDeactivateFn<ProbableWaffleGameComponent> = async (game, _route, _state, next) => {
+  const router = inject(Router);
+  const navigation = router.currentNavigation();
+  if (navigation?.trigger !== "popstate" || !game.hasActiveGame()) return true;
+  const confirmed = await inject(GameExitConfirmationService).confirm();
+  if (!confirmed || router.currentNavigation()?.id !== navigation.id) return false;
+  await game.leaveCurrentMatch();
+
+  const destination = router.parseUrl(next.url).root.children["primary"]?.segments;
+  if (
+    destination?.[0]?.path === "aota" &&
+    ["skirmish", "instant-game", "instant-network-match", "lobby", "game", "score-screen"].includes(
+      destination[1]?.path ?? ""
+    )
+  ) {
+    return new RedirectCommand(router.parseUrl("/aota"), { replaceUrl: true });
+  }
+  return true;
 };
 
 export const probableWaffleRoutes = [
@@ -120,7 +143,8 @@ export const probableWaffleRoutes = [
             path: "game",
             loadComponent: () =>
               import("./gui/main/probable-waffle-game.component").then((m) => m.ProbableWaffleGameComponent),
-            canActivate: [lazyGameInstanceGuard]
+            canActivate: [lazyGameInstanceGuard],
+            canDeactivate: [confirmMatchHistoryExit]
           }
         ]
       },

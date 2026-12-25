@@ -127,6 +127,21 @@ describe("MoatComponent and moat terrain rules", () => {
     expect("health" in moatDefinition.components).toBe(false);
   });
 
+  it("skips tile restoration when the scene destroys its display list before shutdown", () => {
+    const f = createMoatFixture();
+    f.setFinished(true);
+    new MoatComponent(f.moatActor, { preferredWaterTileGid: 48 });
+    f.sceneEvents.emit("scene-awake");
+    expect(f.tile.index).toBe(48);
+
+    const locate = jest.mocked(tileUnderObject.getCenterTileCoordUnderObject);
+    locate.mockClear();
+    f.moatActor.emit(Phaser.GameObjects.Events.DESTROY, f.moatActor, true);
+
+    expect(locate).not.toHaveBeenCalled();
+    expect(f.tick$.observed).toBe(false);
+  });
+
   it("digs tile into TerrainType.Moat on completion, blocks ground and boats, and refills over time via ground units", () => {
     const f = createMoatFixture();
     const navUpdates = jest.fn();

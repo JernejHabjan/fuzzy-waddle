@@ -12,6 +12,11 @@ import {
   type FactionType
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { CampaignProgressionRegistry } from "../registry/campaign-progression-registry";
+import {
+  applyCampaignMapMutations,
+  isCampaignMapGraphState,
+  mergeCampaignMapGraphStates
+} from "./campaign-map-graph";
 import { createInitialCampaignProgressionProfile } from "./campaign-progression-resolver";
 
 export function createInitialCampaignProfile(registry: CampaignProgressionRegistry): CampaignProfile {
@@ -44,20 +49,32 @@ export function applyCampaignMissionMastery(
   profile: CampaignProfile,
   request: CampaignVictoryCommitRequest,
   completedAt: string,
-  durationSeconds?: number
+  durationSeconds?: number,
+  casualties?: number
 ): CampaignProfile {
   if (request.outcome !== "victory") return profile;
   const current = profile.missionMastery[request.missionId];
+  const nextBestDuration = bestDuration(current?.bestDurationSeconds, durationSeconds);
+  const nextBestCasualties = bestDuration(
+    current?.bestCasualties,
+    typeof casualties === "number" && Number.isFinite(casualties) && casualties >= 0 ? Math.floor(casualties) : undefined
+  );
   const next: CampaignMissionMastery = {
     firstCompletedAt: current && current.firstCompletedAt < completedAt ? current.firstCompletedAt : completedAt,
     completionCount: (current?.completionCount ?? 0) + 1,
     bestDifficulty: harderDifficulty(current?.bestDifficulty, request.difficulty),
-    ...(bestDuration(current?.bestDurationSeconds, durationSeconds) !== undefined
-      ? { bestDurationSeconds: bestDuration(current?.bestDurationSeconds, durationSeconds) }
-      : {}),
+    ...(nextBestDuration !== undefined ? { bestDurationSeconds: nextBestDuration } : {}),
+    ...(nextBestCasualties !== undefined ? { bestCasualties: nextBestCasualties } : {}),
     completedObjectiveIds: uniqueSorted([...(current?.completedObjectiveIds ?? []), ...request.completedObjectiveIds])
   };
-  return { ...profile, missionMastery: { ...profile.missionMastery, [request.missionId]: next } };
+  const nextMapGraphState = request.mapGraphMutations?.length
+    ? applyCampaignMapMutations(profile.mapGraphState, request.mapGraphMutations)
+    : profile.mapGraphState;
+  return {
+    ...profile,
+    missionMastery: { ...profile.missionMastery, [request.missionId]: next },
+    ...(nextMapGraphState ? { mapGraphState: nextMapGraphState } : {})
+  };
 }
 
 export function profileDataFromLegacyCompletions(
@@ -94,18 +111,21 @@ export function isCampaignProfile(value: unknown): value is CampaignProfile {
     Array.isArray(profile.seenCinematicIds) &&
     Array.isArray(profile.committedRunIds) &&
     Boolean(profile.missionMastery) &&
-    typeof profile.missionMastery === "object"
+    typeof profile.missionMastery === "object" &&
+    (profile.mapGraphState === undefined || isCampaignMapGraphState(profile.mapGraphState))
   );
 }
 
 function mergeCampaignProfiles(left: CampaignProfile, right: CampaignProfile): CampaignProfile {
+  const mergedMapGraphState = mergeCampaignMapGraphStates(left.mapGraphState, right.mapGraphState);
   return {
     schemaVersion: 1,
     progression: mergeProgression(left.progression, right.progression),
     activeLoadoutIds: uniqueSorted([...left.activeLoadoutIds, ...right.activeLoadoutIds]),
     seenCinematicIds: uniqueSorted([...left.seenCinematicIds, ...right.seenCinematicIds]),
     committedRunIds: uniqueSorted([...left.committedRunIds, ...right.committedRunIds]),
-    missionMastery: mergeMastery(left.missionMastery, right.missionMastery)
+    missionMastery: mergeMastery(left.missionMastery, right.missionMastery),
+    ...(mergedMapGraphState ? { mapGraphState: mergedMapGraphState } : {})
   };
 }
 
@@ -193,6 +213,9 @@ function mergeMastery(
       bestDifficulty: harderDifficulty(a.bestDifficulty, b.bestDifficulty),
       ...(bestDuration(a.bestDurationSeconds, b.bestDurationSeconds) !== undefined
         ? { bestDurationSeconds: bestDuration(a.bestDurationSeconds, b.bestDurationSeconds) }
+        : {}),
+      ...(bestDuration(a.bestCasualties, b.bestCasualties) !== undefined
+        ? { bestCasualties: bestDuration(a.bestCasualties, b.bestCasualties) }
         : {}),
       completedObjectiveIds: uniqueSorted([...a.completedObjectiveIds, ...b.completedObjectiveIds])
     };

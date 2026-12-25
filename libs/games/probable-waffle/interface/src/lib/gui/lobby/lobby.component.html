@@ -1,7 +1,23 @@
 <div class="lobby-container aota-page">
   <div class="lobby-header">
-    <h2>Game Lobby</h2>
+    <h2>{{ isCampaignCoop ? "Co-op Campaign: " + campaignMissionTitle : "Game Lobby" }}</h2>
     <div class="lobby-actions">
+      @if (isCampaignCoop && campaignContext; as ctx) {
+        <div class="btn-group" role="group" aria-label="Co-op campaign difficulty">
+          @for (option of campaignDifficulties; track option) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.btn-primary]="(ctx.difficulty ?? 'normal') === option"
+              [class.btn-outline-secondary]="(ctx.difficulty ?? 'normal') !== option"
+              [disabled]="!isHost"
+              (click)="setCampaignDifficulty(option)"
+            >
+              {{ option }}
+            </button>
+          }
+        </div>
+      }
       @if (isSkirmish) {
         <button class="btn btn-secondary" type="button" (click)="setWatching(!isWatching)">
           {{ isWatching ? "Play match" : "Watch AI match" }}
@@ -33,8 +49,10 @@
       <!-- Map Definition Section - Shown when a map is selected -->
       <div class="map-definition-section" [class.active]="selectedMapId">
         <div class="map-definition-header">
-          <h3>Selected Map</h3>
-          <button class="btn btn-sm btn-outline-secondary" (click)="deselectMap()">Change Map</button>
+          <h3>{{ isCampaignCoop ? "Mission Map" : "Selected Map" }}</h3>
+          @if (!isCampaignCoop) {
+            <button class="btn btn-sm btn-outline-secondary" (click)="deselectMap()">Change Map</button>
+          }
         </div>
         @if (selectedMapId) {
           <probable-waffle-map-definition />
@@ -46,18 +64,75 @@
       <!-- Players Configuration -->
       <div class="players-section app-surface-panel-soft">
         <probable-waffle-player-definition />
+        @if (isSelfHosted && isHost && showInvitePanel) {
+          <div class="lobby-invite-panel" role="region" aria-label="Invite friends or party">
+            <div class="lobby-invite-header">
+              <h4>Invite Friends &amp; Party</h4>
+              <button
+                class="btn btn-outline-light btn-sm"
+                type="button"
+                [disabled]="inviteBusy"
+                (click)="loadInviteData()"
+              >
+                Refresh
+              </button>
+            </div>
+            <p class="invite-hint">
+              Inviting automatically opens player space on the map and sends an accept/decline prompt.
+            </p>
+            @if (inviteStatus) {
+              <p class="invite-status" role="status">{{ inviteStatus }}</p>
+            }
+            @if (canInviteParty) {
+              <button
+                class="btn btn-primary btn-sm lobby-invite-party-btn"
+                type="button"
+                [disabled]="inviteBusy"
+                (click)="inviteToLobby()"
+              >
+                Invite Entire Party ({{ invitablePartyMembers.length }} remaining)
+              </button>
+            }
+            @if (invitableFriends.length > 0) {
+              <div class="invite-friends-list">
+                @for (friend of invitableFriends; track friend.id) {
+                  <div class="invite-friend-row">
+                    <span>{{ friend.displayName }}</span>
+                    <button
+                      class="btn btn-outline-light btn-sm"
+                      type="button"
+                      [disabled]="inviteBusy"
+                      (click)="inviteToLobby(friend.id)"
+                    >
+                      Invite &amp; Open Slot
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
         <probable-waffle-spectators-grid />
       </div>
 
-      <!-- Game Setup (Collapsible) -->
-      <div class="game-setup-section app-surface-panel-soft">
-        <button class="btn btn-secondary toggle-setup" (click)="toggleGameSetup()">
-          {{ showGameSetup ? "Hide" : "Show" }} Game Setup Options
-        </button>
-        <div [class.collapsed]="!showGameSetup" class="game-setup-content">
-          <probable-waffle-game-mode-definition />
+      <!-- Game Setup (Collapsible, hidden for authored campaign co-op missions) -->
+      @if (!isCampaignCoop) {
+        <div class="game-setup-section app-surface-panel-soft">
+          <button class="btn btn-secondary toggle-setup" (click)="toggleGameSetup()">
+            {{ showGameSetup ? "Hide" : "Show" }} Game Setup Options
+          </button>
+          @if (matchRuleSummary.length) {
+            <div class="match-rule-summary" aria-label="Active match rules">
+              @for (chip of matchRuleSummary; track chip) {
+                <span class="rule-chip">{{ chip }}</span>
+              }
+            </div>
+          }
+          <div [class.collapsed]="!showGameSetup" class="game-setup-content">
+            <probable-waffle-game-mode-definition />
+          </div>
         </div>
-      </div>
+      }
     </div>
 
     <!-- Only show chat sidebar for self-hosted games -->

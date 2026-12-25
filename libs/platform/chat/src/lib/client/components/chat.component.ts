@@ -10,7 +10,7 @@ import {
   type OnDestroy,
   type OnInit,
   input,
-  output,
+  signal,
   untracked,
   viewChild,
   ChangeDetectionStrategy
@@ -25,6 +25,7 @@ import { FormsModule } from "@angular/forms";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { ChatService } from "../data-access/chat.service";
+import type { ChatViewState } from "../data-access/chat-view-state";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { faEllipsis } from "@fortawesome/free-solid-svg-icons";
 import { getRoleIcon, getRoleLabel } from "@fuzzy-waddle/platform-identity/client/utils/app-role-presentation";
@@ -45,11 +46,14 @@ export class ChatComponent implements OnInit, OnDestroy {
   readonly chatBody = viewChild<ElementRef<HTMLDivElement>>("chatBody");
 
   readonly messageListener = input.required<Observable<ChatMessage> | undefined>();
+  readonly profanityFilter = input(true);
   readonly gameInstanceId = input<string | null | undefined>(undefined);
-  readonly newMessage = output<ChatMessage>();
+  protected readonly sendError = signal<string | null>(null);
+  protected readonly sending = signal(false);
 
   protected message = "";
-  protected readonly messages: ChatMessage[] = [];
+  protected messages: ChatMessage[] = [];
+  private view?: ChatViewState;
   protected isLoading = false;
   protected hasMoreMessages = true;
   protected reportingMessageId: number | null = null;
@@ -73,7 +77,6 @@ export class ChatComponent implements OnInit, OnDestroy {
     [ChatReportReason.Other]: "Other"
   };
   private scrollSubscription?: Subscription;
-  private offset = 0;
   private reportStatusTimeoutId?: ReturnType<typeof setTimeout>;
 
   private scrollSubject = new Subject<void>();
@@ -95,7 +98,7 @@ export class ChatComponent implements OnInit, OnDestroy {
           if (body && body.scrollHeight - body.scrollTop - body.clientHeight <= 1) {
             this.scrollAfterRender((element) => element.scrollHeight);
           }
-          this.messages.push(msg);
+          if (!msg.id || !this.messages.some(({ id }) => id === msg.id)) this.messages.push(msg);
           this.clearReportStatusMessage();
           this.cdr.markForCheck();
         })
@@ -105,12 +108,17 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.view = this.chatService.view(this.gameInstanceId());
+    this.messages = this.view.messages;
+    this.hasMoreMessages = this.view.hasMore;
+    this.message = this.chatService.draft(this.gameInstanceId());
     this.scrollSubscription = this.scrollSubject.pipe(debounceTime(200)).subscribe(() => {
       if ((this.chatBody()?.nativeElement.scrollTop ?? Infinity) <= SCROLL_THRESHOLD) {
         void this.loadPreviousMessages(false);
       }
     });
-    void this.loadPreviousMessages(true);
+    if (this.view.oldest === undefined) void this.loadPreviousMessages(true);
+    else this.scrollAfterRender((element) => this.view?.scrollTop ?? element.scrollHeight);
   }
 
   /** Capture the viewport before prepending history and restore it after Angular renders the rows. */
@@ -120,11 +128,9 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.cdr.markForCheck();
     try {
-      const response = await this.chatService.getMessages(
-        DEFAULT_PAGE_SIZE,
-        this.offset,
-        this.gameInstanceId() ?? undefined
-      );
+      const response = await this.chatService.getMessages(DEFAULT_PAGE_SIZE, 0, this.gameInstanceId() ?? undefined, {
+        beforeId: this.view?.oldest
+      });
       if (this.destroyRef.destroyed) return;
       if (response.messages.length > 0) {
         const body = this.chatBody()?.nativeElement;
@@ -139,10 +145,15 @@ export class ChatComponent implements OnInit, OnDestroy {
           }
         }
         // Prepend older messages to the beginning
-        this.messages.unshift(...response.messages);
-        this.offset += response.messages.length;
+        const existing = new Set(this.messages.map(({ id }) => id));
+        this.messages.unshift(...response.messages.filter(({ id }) => !id || !existing.has(id)));
+        if (this.view) this.view.oldest = response.messages[0]?.id;
       }
       this.hasMoreMessages = response.hasMore;
+      if (this.view) {
+        this.view.hasMore = response.hasMore;
+        if (initial) this.view.resumeAfter ??= response.messages.at(-1)?.id ?? 0;
+      }
     } catch (error) {
       console.error("Failed to load previous messages:", error);
     } finally {
@@ -152,6 +163,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   protected onScroll(): void {
+    if (this.view) this.view.scrollTop = this.chatBody()?.nativeElement.scrollTop;
     this.scrollSubject.next();
   }
 
@@ -167,12 +179,26 @@ export class ChatComponent implements OnInit, OnDestroy {
     );
   }
 
-  protected sendMessage() {
-    if (!this.message) {
-      return;
+  protected async sendMessage(): Promise<void> {
+    const text = this.message.trim();
+    if (!text || this.sending()) return;
+    this.sending.set(true);
+    this.sendError.set(null);
+    try {
+      await this.chatService.sendMessage({ ...this.createMessage(text), gameInstanceId: this.gameInstanceId() });
+      if (!this.destroyRef.destroyed && this.message.trim() === text) {
+        this.message = "";
+        this.saveDraft("");
+      }
+    } catch {
+      this.sendError.set("Could not send. Try again when connected.");
+    } finally {
+      this.sending.set(false);
     }
-    this.newMessage?.emit(this.createMessage(this.message));
-    this.message = "";
+  }
+
+  protected saveDraft(text: string): void {
+    this.chatService.saveDraft(this.gameInstanceId(), text);
   }
 
   protected openReportForm(message: ChatMessage): void {

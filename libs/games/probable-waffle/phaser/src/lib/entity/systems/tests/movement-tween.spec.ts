@@ -378,4 +378,114 @@ describe("movement interpolation/reservation extraction (unrun until final gate)
     expect(f.occupancy.releaseStep).toHaveBeenCalledTimes(1);
     expect(f.occupancy.releaseStep).toHaveBeenCalledWith("actor:1");
   });
+
+  it("fades out, holds a hidden climb gap, switches z while invisible, and fades in when entering a fade-transition tower", async () => {
+    const f = fixture(100);
+    if (!f.representable) throw new Error("movement_transform_fixture_missing");
+    f.representable.logicalWorldTransform = { x: 0, y: 0, z: 64 };
+    let currentAlpha = 1;
+    Object.assign(f.actor, {
+      alpha: 1,
+      setAlpha: jest.fn((value: number) => {
+        currentAlpha = value;
+        (f.actor as unknown as { alpha: number }).alpha = value;
+      })
+    });
+    jest.mocked(getGameObjectCurrentTile).mockReturnValue({ x: 0, y: 0 });
+    f.navigation.getNavigableHeightAtTile.mockReturnValue(220);
+    (f.navigation as unknown as Record<string, unknown>).getNavigableComponentAtTile = jest.fn(
+      (tile: { x: number; y: number }) =>
+        tile.x === 1
+          ? { navigableDefinition: { navigableHeight: 220, elevationTransition: { mode: "fade", durationMultiplier: 2 } } }
+          : undefined
+    );
+
+    const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 });
+
+    // Duration is 100 * 2 = 200ms. At t=25 (progress=0.125): halfway through fade-out, still at z=64.
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(25);
+    update(f);
+    expect(currentAlpha).toBeCloseTo(0.5, 5);
+    expect(f.representable.logicalWorldTransform.z).toBe(64);
+
+    // At t=80 (progress=0.4): inside hidden climb gap (alpha=0), still at start z before midpoint.
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(80);
+    update(f);
+    expect(currentAlpha).toBe(0);
+    expect(f.representable.logicalWorldTransform.z).toBe(64);
+
+    // At t=120 (progress=0.6): past midpoint, still invisible (alpha=0) while z has switched to 220.
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(120);
+    update(f);
+    expect(currentAlpha).toBe(0);
+    expect(f.representable.logicalWorldTransform.z).toBe(220);
+
+    // At t=175 (progress=0.875): halfway through fade-in at z=220.
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(175);
+    update(f);
+    expect(currentAlpha).toBeCloseTo(0.5, 5);
+    expect(f.representable.logicalWorldTransform.z).toBe(220);
+
+    // At t=200 (progress=1): fully visible at destination z=220.
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(200);
+    update(f);
+    await pending;
+    expect(currentAlpha).toBe(1);
+    expect(f.representable.logicalWorldTransform.z).toBe(220);
+  });
+
+  it("fades when exiting a tower and restores alpha if cancelled mid-climb", async () => {
+    const f = fixture(100);
+    if (!f.representable) throw new Error("movement_transform_fixture_missing");
+    f.representable.logicalWorldTransform = { x: 0, y: 0, z: 220 };
+    let currentAlpha = 1;
+    Object.assign(f.actor, {
+      alpha: 1,
+      setAlpha: jest.fn((value: number) => {
+        currentAlpha = value;
+        (f.actor as unknown as { alpha: number }).alpha = value;
+      })
+    });
+    jest.mocked(getGameObjectCurrentTile).mockReturnValue({ x: 0, y: 0 });
+    f.navigation.getNavigableHeightAtTile.mockReturnValue(64);
+    (f.navigation as unknown as Record<string, unknown>).getNavigableComponentAtTile = jest.fn(
+      (tile: { x: number; y: number }) =>
+        tile.x === 0
+          ? { navigableDefinition: { navigableHeight: 220, elevationTransition: { mode: "fade", durationMultiplier: 2 } } }
+          : undefined
+    );
+
+    const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 });
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(100);
+    jest.mocked(getSimulationNow).mockReturnValue(100);
+    update(f);
+    expect(currentAlpha).toBe(0);
+
+    f.tween.cancelMovement();
+    await expect(pending).rejects.toEqual(new MovementStepInterruptedError({ x: 1, y: 0 }));
+    expect(currentAlpha).toBe(1);
+  });
+
+  it("does not fade when moving between same-height tiles on top of a tower", async () => {
+    const f = fixture(100);
+    if (!f.representable) throw new Error("movement_transform_fixture_missing");
+    f.representable.logicalWorldTransform = { x: 0, y: 0, z: 220 };
+    const setAlpha = jest.fn();
+    Object.assign(f.actor, { alpha: 1, setAlpha });
+    jest.mocked(getGameObjectCurrentTile).mockReturnValue({ x: 0, y: 0 });
+    f.navigation.getNavigableHeightAtTile.mockReturnValue(220);
+    (f.navigation as unknown as Record<string, unknown>).getNavigableComponentAtTile = jest.fn(() => ({
+      navigableDefinition: { navigableHeight: 220, elevationTransition: { mode: "fade", durationMultiplier: 2 } }
+    }));
+
+    const pending = f.tween.moveActorToTileWithTween({ x: 1, y: 0 });
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(50);
+    update(f);
+    expect(setAlpha).not.toHaveBeenCalled();
+
+    jest.mocked(getInterpolatedSimulationNow).mockReturnValue(100);
+    update(f);
+    await pending;
+    expect(setAlpha).not.toHaveBeenCalled();
+  });
 });

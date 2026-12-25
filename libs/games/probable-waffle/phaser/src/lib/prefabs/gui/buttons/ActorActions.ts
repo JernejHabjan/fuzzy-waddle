@@ -1231,6 +1231,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
         },
         visible: true,
         disabled,
+        showUpgradeBadge: Boolean(researchData.upgradesUnit),
         cooldownProgress: isActiveInThisBuilding ? progress : undefined,
         action: () => {
           if (isActiveInThisBuilding) return;

@@ -1,11 +1,7 @@
 <nav class="navbar navbar-expand-lg home-nav py-0">
   <div class="container-fluid home-nav-shell">
-    <a
-      class="navbar-brand btn-home align-items-center d-flex"
-      [class.btn-home-back]="showBack()"
-      [routerLink]="routerLink()"
-    >
-      @if (showBack()) {
+    @if (showBack()) {
+      <a class="navbar-brand btn-home btn-home-back align-items-center d-flex" [appBackLink]="homeLink()">
         <span class="home-nav-backmark">
           <fa-icon [icon]="faChevronLeft" />
           <span>Back</span>
@@ -13,13 +9,16 @@
         <div class="title-wrap">
           <div class="title">{{ title() }}</div>
         </div>
-      } @else {
+      </a>
+    } @else {
+      <a class="navbar-brand btn-home align-items-center d-flex" [routerLink]="homeLink()">
         <img alt="Home Logo" class="home-nav-logo" height="46px" [src]="imgSrc()" width="46px" />
         <div class="title-wrap">
           <div class="title">{{ title() }}</div>
         </div>
-      }
-    </a>
+      </a>
+    }
+    <ng-content select="[nav-primary-action]" />
     @if (hasActions()) {
       <button
         [attr.aria-expanded]="!actionsCollapsed()"

@@ -1,4 +1,5 @@
 import type { Routes } from "@angular/router";
+import { confirmGameExit } from "@fuzzy-waddle/platform-game-host/angular/guards/confirm-game-exit.guard";
 import { LevelGuard } from "./choose-level/level.guard";
 
 /** Fly Squasher routes, owned by the game so every host app (portal, mobile) composes the same tree. */
@@ -17,7 +18,8 @@ export const flySquasherRoutes = [
       {
         path: "play/:level",
         loadComponent: () => import("./main/main.component").then((m) => m.MainComponent),
-        canActivate: [LevelGuard]
+        canActivate: [LevelGuard],
+        canDeactivate: [confirmGameExit]
       },
       {
         path: "high-score",

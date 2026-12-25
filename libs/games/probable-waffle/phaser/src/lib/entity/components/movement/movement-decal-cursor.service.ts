@@ -44,13 +44,21 @@ export class MovementDecalCursorService {
     });
   }
 
+  private isOwnedByLocalPlayer(): boolean {
+    const localPlayerNumber = getCurrentPlayerNumber(this.gameObject.scene);
+    if (localPlayerNumber === undefined) return false;
+    const owner = this.ownerComponent?.getOwner();
+    return owner !== undefined && owner === localPlayerNumber;
+  }
+
   private handleVisibility(): void {
     if (!this.currentDestination) return;
-    const selected = this.selectableComponent?.getSelected();
-    if (!this.ownerComponent || this.ownerComponent.getOwner() !== getCurrentPlayerNumber(this.gameObject.scene)) {
+    if (!this.isOwnedByLocalPlayer()) {
       this.hideMoveMarker();
+      this.hideInaccessibleMarker();
       return;
     }
+    const selected = this.selectableComponent?.getSelected();
     if (!selected) {
       this.hideMoveMarker();
     } else {
@@ -63,6 +71,12 @@ export class MovementDecalCursorService {
     this.currentOrderChangedSubscription = this.pawnAiController.blackboard.currentOrderChanged.subscribe(() => {
       const currentOrder = this.pawnAiController?.blackboard?.getCurrentOrder();
       if (currentOrder?.orderType === OrderType.Move && currentOrder.data.targetTileLocation) {
+        if (!this.isOwnedByLocalPlayer()) {
+          this.clearCurrentDestination();
+          this.hideMoveMarker();
+          this.hideInaccessibleMarker();
+          return;
+        }
         this.showMoveMarker(currentOrder.data.targetTileLocation);
       } else {
         this.clearCurrentDestination();
@@ -76,7 +90,7 @@ export class MovementDecalCursorService {
    * @param tileVec3 The tile position to show the marker at
    */
   private showMoveMarker(tileVec3: Vector3Simple): void {
-    if (!this.navigationService) return;
+    if (!this.navigationService || !this.isOwnedByLocalPlayer()) return;
 
     const tileWorldXY = this.navigationService.getTileWorldCenter(tileVec3);
     if (!tileWorldXY) return;

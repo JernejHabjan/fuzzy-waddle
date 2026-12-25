@@ -13,6 +13,10 @@ import { Subject } from "rxjs";
 import { provideRouter } from "@angular/router";
 
 const chatServiceStub = {
+  view: () => ({ messages: [], hasMore: true }),
+  draft: () => "",
+  saveDraft: () => undefined,
+  sendMessage: jest.fn().mockResolvedValue(undefined),
   getMessages: () => Promise.resolve({ messages: [], total: 0, hasMore: false }),
   reportMessage: () => Promise.resolve()
 };
@@ -50,6 +54,44 @@ describe("ChatComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("uses the filtered room text unless the player turns off filtering", async () => {
+    const messages = new Subject<ChatMessage>();
+    fixture.componentRef.setInput("messageListener", messages);
+    await fixture.whenStable();
+    messages.next({
+      text: "original text",
+      filteredText: "filtered text",
+      createdAt: new Date(),
+      userId: "user",
+      fullName: "User"
+    });
+    await fixture.whenStable();
+    const body = fixture.nativeElement.querySelector(".chat-message-text") as HTMLElement;
+    expect(body.textContent).toBe("filtered text");
+    fixture.componentRef.setInput("profanityFilter", false);
+    await fixture.whenStable();
+    expect(body.textContent).toBe("original text");
+  });
+
+  it("preserves text typed while an earlier send is awaiting acknowledgement", async () => {
+    let acknowledge: () => void = () => undefined;
+    chatServiceStub.sendMessage.mockReturnValueOnce(new Promise<void>((resolve) => (acknowledge = resolve)));
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector(".chat-input") as HTMLInputElement;
+    const type = (text: string) => {
+      input.value = text;
+      input.dispatchEvent(new Event("input"));
+    };
+    type("first");
+    const form = fixture.nativeElement.querySelector(".chat-form") as HTMLFormElement;
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    expect(chatServiceStub.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ text: "first" }));
+    type("next draft");
+    acknowledge();
+    await fixture.whenStable();
+    expect(input.value).toBe("next draft");
   });
 
   it("scrolls to the bottom after new rows render and preserves a scrolled-up viewport", async () => {

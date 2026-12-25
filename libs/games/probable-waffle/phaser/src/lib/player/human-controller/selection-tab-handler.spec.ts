@@ -180,4 +180,42 @@ describe("SelectionTabHandler", () => {
     expect(groups[1]?.[0]?.name).toBe("Warrior");
     expect(groups[1]?.length).toBe(2);
   });
+
+  it("activates a specific actor's subgroup and emits subgroupActivated$ with source", () => {
+    const { getSelectedActors } = require("../../data/scene-data");
+    (getSelectedActors as jest.Mock).mockReturnValue(mockActors);
+    const activations: Array<{ index: number; source: string }> = [];
+    const sub = handler.subgroupActivated$.subscribe((event) => activations.push(event));
+
+    handler.updateGroupedActors();
+    expect(handler.hasMultipleGroups).toBe(true);
+
+    // Clicking an actor in the Worker group activates index 2
+    expect(handler.activateGroupForActor(mockActors[5], "portrait")).toBe(true);
+    expect(handler.currentTabIndex).toBe(2);
+    expect(handler.currentTabActors[0]?.name).toBe("Worker");
+
+    // Activating the already-active group is a no-op
+    expect(handler.activateGroupForActor(mockActors[5], "portrait")).toBe(false);
+
+    // Tab advances from index 2 -> 3 with source "tab"
+    handler.nextTab();
+    expect(handler.currentTabIndex).toBe(3);
+
+    expect(activations).toEqual([
+      { index: 2, source: "portrait" },
+      { index: 3, source: "tab" }
+    ]);
+    sub.unsubscribe();
+  });
+
+  it("reports hasMultipleGroups false and ignores portrait activation for homogeneous selections", () => {
+    const { getSelectedActors } = require("../../data/scene-data");
+    (getSelectedActors as jest.Mock).mockReturnValue([mockActors[0], mockActors[1]]);
+
+    handler.updateGroupedActors();
+    expect(handler.hasMultipleGroups).toBe(false);
+    expect(handler.activateGroupForActor(mockActors[1], "portrait")).toBe(false);
+    expect(handler.currentTabIndex).toBe(0);
+  });
 });

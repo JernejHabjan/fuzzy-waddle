@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { BehaviorSubject } from "rxjs";
 import {
+  asCampaignContentId,
   buildCampaignDialogueProjection,
   CampaignCinematicPresentationService,
   type CampaignDialogueLineProjection,
@@ -94,6 +95,12 @@ export interface CampaignCinematicViewState {
    * by {@link CampaignCinematicViewState} and must remain consistent across producers and consumers.
    */
   readonly skipProgress: number;
+  /** Co-op skip vote progress when multiple human participants are present. */
+  readonly skipVote?: {
+    readonly votedCount: number;
+    readonly requiredCount: number;
+    readonly localVoted: boolean;
+  };
   /**
    * collection value on {@link CampaignCinematicViewState}. Its element type defines the records that may cross
    * this boundary; preserve ordering or uniqueness whenever the owning workflow relies on it.
@@ -132,6 +139,8 @@ export interface CampaignCinematicPresentationCallbacks {
    * implementations.
    */
   cinematicFinished(cinematicId: string, skipped: boolean): void;
+  /** Optional co-op skip-vote hook; when provided, completing skip input submits a synchronized vote. */
+  cinematicSkipVoteRequested?(cinematicId: string): void;
 }
 
 /**
@@ -198,6 +207,8 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
   private readonly text: ReturnType<typeof createMissionTextResolver>;
   private runtimeState: CampaignMissionRuntimeState;
   private activeDialogue?: ActiveDialogue;
+  private localTutorialHintId?: string;
+  private localTutorialHintTimer?: Phaser.Time.TimerEvent;
   private request?: MissionCinematicPresentationRequest;
   private cueIndex = 0;
   private cueTimer?: Phaser.Time.TimerEvent;
@@ -267,6 +278,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
   }
 
   play(request: MissionCinematicPresentationRequest): void {
+    this.clearLocalTutorialHint();
     this.suspendStandaloneDialogue();
     this.cleanupPresentation(false);
     this.request = request;
@@ -336,19 +348,62 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
       return;
     }
     if (this.view.skipMode === "tap") {
-      this.finishCinematic(true);
+      this.triggerSkip();
       return;
     }
     this.skipHeldAtMs ??= this.scene.time.now;
   }
 
   acknowledgeDialogue(): void {
+    if (this.localTutorialHintId && !this.activeDialogue) {
+      this.clearLocalTutorialHint();
+      return;
+    }
     if (!this.activeDialogue || !this.view.canAcknowledge) return;
     this.finishActiveDialogue();
   }
 
+  /**
+   * Displays a local-only tutorial hint in the Narrator subtitle surface when no cinematic or
+   * authored dialogue is active. Never emits deterministic runtime dialogue events.
+   */
+  presentLocalTutorialHint(hintId: string, text: string, durationMs = 7500): boolean {
+    if (this.destroyed || this.request || this.activeDialogue) return false;
+    this.clearLocalTutorialHint();
+    this.localTutorialHintId = hintId;
+    this.patchView({
+      subtitle: {
+        lineId: asCampaignContentId<"dialogue-line">(hintId),
+        ownerToken: `local-hint:${hintId}`,
+        speakerName: "Narrator",
+        text,
+        delivery: "tutorial",
+        portraitFallback: "Narrator"
+      },
+      subtitleOptional: false,
+      canAcknowledge: false
+    });
+    this.localTutorialHintTimer = this.scene.time.delayedCall(durationMs, () => {
+      this.clearLocalTutorialHint(hintId);
+    });
+    return true;
+  }
+
+  /** Clears the active local-only tutorial hint without touching authored dialogue state. */
+  clearLocalTutorialHint(hintId?: string): void {
+    if (!this.localTutorialHintId) return;
+    if (hintId && this.localTutorialHintId !== hintId) return;
+    this.localTutorialHintTimer?.destroy();
+    this.localTutorialHintTimer = undefined;
+    this.localTutorialHintId = undefined;
+    if (!this.activeDialogue) {
+      this.patchView({ subtitle: undefined, subtitleOptional: undefined, canAcknowledge: false });
+    }
+  }
+
   destroy(): void {
     if (this.destroyed) return;
+    this.clearLocalTutorialHint();
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.updateFrameNonDeterministic, this);
     this.cleanupPresentation(false);
     this.queue.clear();
@@ -417,6 +472,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     cinematic: boolean,
     onComplete?: () => void
   ): void {
+    this.clearLocalTutorialHint();
     this.cancelActiveDialogue(false);
     const messageId = `dialogue:${ownerToken}:${line.id}`;
     this.activeDialogue = { messageId, line, ownerToken, cinematic, onComplete };
@@ -642,7 +698,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
         cameraMovement.setEnabled(false);
       }
     }
-    if (pauseSimulation) {
+    if (pauseSimulation && !this.callbacks.cinematicSkipVoteRequested) {
       getSceneService(this.scene, SimulationTickService)?.pauseTick(SimulationPauseReason.CampaignCinematic);
     }
   }
@@ -680,6 +736,7 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
       title: undefined,
       subtitle: undefined,
       canAcknowledge: false,
+      skipVote: undefined,
       letterbox: false,
       uiSuppressed: false,
       skipProgress: 0
@@ -700,7 +757,45 @@ export class PhaserCampaignCinematicPresentationService extends CampaignCinemati
     if (this.skipHeldAtMs === undefined || !this.request) return;
     const progress = cinematicHoldProgress(this.skipHeldAtMs, this.scene.time.now);
     this.patchView({ skipProgress: progress });
-    if (progress >= 1) this.finishCinematic(true);
+    if (progress >= 1) this.triggerSkip();
+  }
+
+  /** Updates the HUD skip-vote badge for multi-player co-op cinematics. */
+  setCoopSkipVoteStatus(cinematicId: string, votedCount: number, requiredCount: number, localVoted: boolean): void {
+    if (this.request?.definition.id !== cinematicId) return;
+    this.patchView({
+      skipVote: requiredCount > 1 ? { votedCount, requiredCount, localVoted } : undefined
+    });
+  }
+
+  /** Clears any active co-op skip-vote badge on the HUD. */
+  clearCoopSkipVoteStatus(): void {
+    if (this.view.skipVote) this.patchView({ skipVote: undefined });
+  }
+
+  /**
+   * Tears down local presentation after a synchronized lockstep completion/skip consensus
+   * without re-invoking `callbacks.cinematicFinished`.
+   */
+  forceFinishCinematic(cinematicId: string): void {
+    if (this.request?.definition.id !== cinematicId) {
+      this.clearCoopSkipVoteStatus();
+      return;
+    }
+    this.seenCinematics.markSeen(this.campaignId, this.request.definition.id);
+    this.cleanupPresentation();
+  }
+
+  private triggerSkip(): void {
+    const active = this.request;
+    if (!active) return;
+    this.skipHeldAtMs = undefined;
+    this.patchView({ skipProgress: 0 });
+    if (this.callbacks.cinematicSkipVoteRequested) {
+      this.callbacks.cinematicSkipVoteRequested(active.definition.id);
+      return;
+    }
+    this.finishCinematic(true);
   }
 
   private patchView(patch: Partial<CampaignCinematicViewState>): void {

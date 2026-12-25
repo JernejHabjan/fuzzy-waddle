@@ -132,6 +132,31 @@ export class PlayerDefinitionComponent {
     return players;
   }
 
+  protected get isCampaignCoop(): boolean {
+    return Boolean(
+      this.isSelfHosted && this.gameInstanceClientService.gameInstance?.gameInstanceMetadata?.data.campaignContext
+    );
+  }
+
+  protected get visiblePlayers(): ProbableWafflePlayer[] {
+    if (!this.isCampaignCoop) return this.players;
+    return this.players.filter((player) => this.definition(player).playerType !== ProbableWafflePlayerType.AI);
+  }
+
+  protected getPlayerTypeLabel(player: ProbableWafflePlayer): string {
+    const type = this.definition(player).playerType;
+    if (this.isCampaignCoop && type === ProbableWafflePlayerType.NetworkOpen) {
+      return "Waiting for ally...";
+    }
+    return PlayerTypeDefinitions.playerTypeLookup[type];
+  }
+
+  protected getFactionName(player: ProbableWafflePlayer): string {
+    const factionType = this.definition(player).factionType;
+    const match = FactionDefinitions.factions.find((f) => f.value.factionType === factionType);
+    return match?.value.name ?? "Random";
+  }
+
   get allFilled() {
     return this.players.length === this.playerPositions.length;
   }
@@ -221,12 +246,15 @@ export class PlayerDefinitionComponent {
   }
 
   getPlayerIsCreator(player: ProbableWafflePlayer) {
+    if (this.definition(player).playerType !== ProbableWafflePlayerType.Human) {
+      return false;
+    }
     const creatorUserId =
       this.gameInstanceClientService.gameInstance?.gameInstanceMetadata!.data.currentHostUserId ??
       this.gameInstanceClientService.gameInstance?.gameInstanceMetadata!.data.createdBy;
     const userId = player.playerController.data.userId;
     // noinspection UnnecessaryLocalVariableJS
-    const isCreator = creatorUserId === userId;
+    const isCreator = Boolean(creatorUserId) && creatorUserId === userId;
     return isCreator;
   }
 
@@ -257,6 +285,9 @@ export class PlayerDefinitionComponent {
   }
 
   getPlayerIsHost(player: ProbableWafflePlayer): boolean {
+    if (this.definition(player).playerType !== ProbableWafflePlayerType.Human) {
+      return false;
+    }
     const userId = player.playerController.data.userId;
     return this.gameInstanceClientService.gameInstance?.isHost(userId) ?? false;
   }

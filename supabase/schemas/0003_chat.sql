@@ -216,3 +216,8 @@ grant select, insert, update, delete on table public.chat_message_reports to ser
 grant usage, select on sequence public.chat_messages_id_seq to service_role;
 grant usage, select on sequence public.chat_channel_memberships_id_seq to service_role;
 grant usage, select on sequence public.chat_message_reports_id_seq to service_role;
+
+-- Preserve one message when a client replays a send after losing its acknowledgement.
+alter table public.chat_messages add column client_message_id uuid;
+create unique index chat_messages_client_message_unique_idx
+  on public.chat_messages (channel_id, sender_user_id, client_message_id);

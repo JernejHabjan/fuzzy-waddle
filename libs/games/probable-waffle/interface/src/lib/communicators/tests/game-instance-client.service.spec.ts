@@ -11,7 +11,10 @@ import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angula
 import { provideHttpClient } from "@angular/common/http";
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { SceneCommunicatorClientService } from "../scene-communicator-client.service";
-import { NEVER, Subject, Subscription } from "rxjs";
+import { NEVER, Subject, Subscription, type Observable } from "rxjs";
+import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
+import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
+import { chatServiceStub } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service.stub";
 import { GameSessionState } from "@fuzzy-waddle/platform-game-sessions";
 import {
   CAMPAIGN_MISSION_RUNTIME_SCHEMA_VERSION,
@@ -40,6 +43,7 @@ describe("GameInstanceClientService", () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: AuthService, useValue: authServiceStub },
+        { provide: ChatService, useValue: chatServiceStub },
         { provide: GameSaveService, useValue: gameSaveService },
         { provide: ServerHealthService, useValue: serverHealthServiceStub }
       ]
@@ -49,6 +53,33 @@ describe("GameInstanceClientService", () => {
 
   it("should be created", () => {
     expect(service).toBeTruthy();
+  });
+
+  it("discards a chat listener resolved after the game's listeners are stopped", async () => {
+    await service.createGameInstance(
+      "Local match",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.Skirmish,
+      { localOnly: true }
+    );
+    const user = jest.spyOn(authServiceStub, "userId", "get").mockReturnValue("player");
+    const stream = new Subject<ChatMessage>();
+    const subscribe = jest.spyOn(stream, "subscribe");
+    let provideListener: (value: Observable<ChatMessage>) => void = () => undefined;
+    const listener = jest
+      .spyOn(TestBed.inject(ChatService), "getMessageListener")
+      .mockReturnValueOnce(new Promise((resolve) => (provideListener = resolve)));
+    try {
+      service.listenToChatMessagesForNotifications();
+      expect(listener).toHaveBeenCalledWith(service.currentGameInstanceId);
+      await Reflect.get(service, "stopListeningToGameInstanceEvents").call(service);
+      provideListener(stream);
+      await Promise.resolve();
+      expect(subscribe).not.toHaveBeenCalled();
+    } finally {
+      user.mockRestore();
+      listener.mockRestore();
+    }
   });
 
   it("does not register explicit local previews with the server and keeps their selected AI difficulty", async () => {
@@ -108,7 +139,7 @@ describe("GameInstanceClientService", () => {
     const health = jest.spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get").mockReturnValue(true);
     const profile = jest
       .spyOn(TestBed.inject(CurrentUserProfileService), "getCurrentUserProfile")
-      .mockResolvedValue(null);
+      .mockResolvedValue({ displayName: "Jernej" } as never);
     try {
       await service.createGameInstance(
         "Skirmish",
@@ -121,6 +152,12 @@ describe("GameInstanceClientService", () => {
       await service.setSkirmishObserver(true);
       expect(service.gameInstance?.isSpectator("host")).toBe(true);
       expect(service.currentPlayerNumber).toBeUndefined();
+      expect(
+        service.gameInstance?.players.some(
+          (player) => player.playerController.data.playerDefinition?.player.playerName === "Jernej"
+        )
+      ).toBe(false);
+      expect(service.gameInstance?.spectators[0]?.data.displayName).toBe("Jernej");
       TestBed.inject(HttpTestingController).expectNone((request) => request.url.endsWith("/start-game"));
     } finally {
       user.mockRestore();
@@ -215,7 +252,8 @@ describe("GameInstanceClientService", () => {
           const expectedPlayerNumber = route === "socket baseline" ? 3 : 2;
           expect(service.currentPlayerNumber).toBe(expectedPlayerNumber);
           expect(
-            service.gameInstance?.getPlayerByNumber(expectedPlayerNumber)?.playerController.data.playerDefinition?.playerType
+            service.gameInstance?.getPlayerByNumber(expectedPlayerNumber)?.playerController.data.playerDefinition
+              ?.playerType
           ).toBe(ProbableWafflePlayerType.Human);
           // A delayed echo must not consume another slot or throw after snapshot recovery.
           if (route === "snapshot") players.next(echo);
@@ -335,7 +373,12 @@ describe("GameInstanceClientService", () => {
     const auth = jest.spyOn(authServiceStub, "isAuthenticated", "get").mockReturnValue(true);
     const health = jest.spyOn(TestBed.inject(ServerHealthService), "serverAvailable", "get").mockReturnValue(true);
     let release!: (value: ProbableWaffleGameInstanceData) => void;
-    const fetch = jest.spyOn(service, "getGameInstanceData").mockImplementation(() => new Promise((resolve) => { release = resolve; }));
+    const fetch = jest.spyOn(service, "getGameInstanceData").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        })
+    );
     try {
       const joining = service.joinGameInstanceAsSpectator("old");
       const replacement = new ProbableWaffleGameInstance();
@@ -344,7 +387,11 @@ describe("GameInstanceClientService", () => {
       release(new ProbableWaffleGameInstance().data);
       await expect(joining).rejects.toThrow("Game instance already exists");
       expect(service.gameInstance).toBe(replacement);
-    } finally { auth.mockRestore(); health.mockRestore(); fetch.mockRestore(); }
+    } finally {
+      auth.mockRestore();
+      health.mockRestore();
+      fetch.mockRestore();
+    }
   });
 
   it("does not start a replacement match during lobby setup", async () => {

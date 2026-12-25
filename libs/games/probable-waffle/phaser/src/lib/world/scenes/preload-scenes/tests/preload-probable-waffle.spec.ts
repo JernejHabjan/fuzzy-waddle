@@ -16,6 +16,7 @@ const mockAotaLogoInstance = {
   setOrigin: jest.fn().mockReturnThis(),
   setDepth: jest.fn().mockReturnThis(),
   setScale: jest.fn().mockReturnThis(),
+  setVisible: jest.fn().mockReturnThis(),
   setPosition: jest.fn().mockReturnThis(),
   destroy: jest.fn()
 };
@@ -266,7 +267,7 @@ describe("PreloadProbableWaffle", () => {
     expect(scene.scene.launch).not.toHaveBeenCalled();
   });
 
-  it("mounts, scales on resize, and destroys the condensed AOTA logo when gui atlas is preloaded", () => {
+  it("mounts, hides on compact screens, and destroys the condensed AOTA logo when gui atlas is preloaded", () => {
     jest.clearAllMocks();
     const { scene, sceneEventHandlers } = createHarness(ProbableWaffleGameInstanceType.Skirmish);
     Object.assign(scene, {
@@ -280,10 +281,15 @@ describe("PreloadProbableWaffle", () => {
     expect(mockAotaLogoInstance.setOrigin).toHaveBeenCalledWith(1, 0);
     expect(mockAotaLogoInstance.setDepth).toHaveBeenCalledWith(12);
     expect(mockAotaLogoInstance.setScale).toHaveBeenLastCalledWith(1.75);
+    expect(mockAotaLogoInstance.setVisible).toHaveBeenLastCalledWith(true);
 
     (scene.cameras.main as { width: number }).width = 640;
     scene.center();
-    expect(mockAotaLogoInstance.setScale).toHaveBeenLastCalledWith(1.25);
+    expect(mockAotaLogoInstance.setVisible).toHaveBeenLastCalledWith(false);
+
+    (scene.cameras.main as { width: number }).width = 1280;
+    scene.center();
+    expect(mockAotaLogoInstance.setVisible).toHaveBeenLastCalledWith(true);
 
     const shutdown = sceneEventHandlers.get(Phaser.Scenes.Events.SHUTDOWN);
     shutdown?.call(scene);

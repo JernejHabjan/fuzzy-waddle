@@ -1,6 +1,6 @@
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { ScoreThroughTimeComponent } from "./score-through-time.component";
+import { formatSnapshotTimestamp, ScoreThroughTimeComponent } from "./score-through-time.component";
 
 import {
   ProbableWaffleGameInstanceType,
@@ -49,5 +49,11 @@ describe("ScoreThroughTimeComponent", () => {
     component.ngOnInit();
 
     expect(component).toBeTruthy();
+  });
+
+  it("formats elapsed snapshot timestamps as mm:ss and h:mm:ss", () => {
+    expect(formatSnapshotTimestamp(0)).toBe("0:00");
+    expect(formatSnapshotTimestamp(65_000)).toBe("1:05");
+    expect(formatSnapshotTimestamp(3_665_000)).toBe("1:01:05");
   });
 });

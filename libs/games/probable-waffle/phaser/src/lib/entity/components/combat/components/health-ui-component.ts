@@ -1,20 +1,19 @@
 import Phaser from "phaser";
-import { GameObjects } from "phaser";
 import { HealthComponent } from "./health-component";
 import { getActorComponent } from "../../../../data/actor-component";
 import { Subscription } from "rxjs";
-import { getGameObjectDepth, getGameObjectVisualBounds, onObjectReady } from "../../../../data/game-object-helper";
+import { getGameObjectVisualBounds, onObjectReady } from "../../../../data/game-object-helper";
 import { OwnerComponent } from "../../owner-component";
 import { ActorTranslateComponent } from "../../movement/actor-translate-component";
-import { markGameObjectAmbientResponsive } from "../../../../world/services/lighting/lighting-game-object-meta";
-import { getSceneService } from "../../../../world/services/scene-component-helpers";
-import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
 import { getFlatViewAdapter } from "../../../../world/services/flat-view/flat-view-owner";
+import { HealthBarBatchRenderer, type HealthBarEntry } from "./health-bar-batch-renderer";
 
 export class HealthUiComponent {
   static readonly ZIndex = 1;
   private healthComponent?: HealthComponent;
-  private readonly bar: GameObjects.Graphics;
+  private readonly batchRenderer: HealthBarBatchRenderer;
+  private readonly entry: HealthBarEntry;
+  private active = true;
   private barWidth = 25;
   private readonly barHeight = 8;
   static readonly barBorder = 2;
@@ -45,10 +44,18 @@ export class HealthUiComponent {
     private readonly gameObject: Phaser.GameObjects.GameObject,
     private readonly type: "health" | "armor"
   ) {
-    this.bar = this.gameObject.scene.add.graphics();
-    markGameObjectAmbientResponsive(this.bar);
-    // Graphics are added to the scene before their lighting metadata exists, so register again after marking.
-    getSceneService(this.gameObject.scene, SceneLightingService)?.registerDynamicGameObject(this.bar);
+    this.batchRenderer = HealthBarBatchRenderer.forScene(this.gameObject.scene);
+    this.entry = {
+      x: 0,
+      y: 0,
+      width: this.barWidth,
+      height: this.barHeight,
+      border: HealthUiComponent.barBorder,
+      fillWidth: 0,
+      fillColor: this.type === "health" ? this.healthColors.green : this.armorColors.green,
+      visible: true
+    };
+    this.batchRenderer.register(this.entry);
     onObjectReady(gameObject, this.init, this);
     gameObject.once(Phaser.GameObjects.Events.DESTROY, this.destroy, this);
     gameObject.once(HealthComponent.KilledEvent, this.destroy, this);
@@ -88,11 +95,13 @@ export class HealthUiComponent {
   }
 
   private updateElementPosition() {
-    if (!this.bar) return;
+    if (!this.active || !this.entry.visible) return;
     const { x, y } = this.getBounds();
-    this.bar.x = x;
-    this.bar.y = y;
-    this.bar.setDepth(this.barDepth);
+    if (this.entry.x !== x || this.entry.y !== y) {
+      this.entry.x = x;
+      this.entry.y = y;
+      this.batchRenderer.markDirty();
+    }
   }
 
   private get progressInFraction() {
@@ -125,12 +134,11 @@ export class HealthUiComponent {
     return new Phaser.Geom.Rectangle(x, y, width, this.barHeight);
   }
 
-  private get barDepth() {
-    return (getGameObjectDepth(this.gameObject) ?? 0) + OwnerComponent.ZIndex + HealthUiComponent.ZIndex;
-  }
-
   destroy() {
-    this.bar.destroy();
+    if (!this.active) return;
+    this.active = false;
+    this.entry.visible = false;
+    this.batchRenderer.unregister(this.entry);
     this.changedSubscription?.unsubscribe();
     this.actorMovedSubscription?.unsubscribe();
     this.flatViewSubscription?.unsubscribe();
@@ -138,62 +146,54 @@ export class HealthUiComponent {
   }
 
   refresh() {
-    if (!this.bar.active) return;
+    if (!this.active) return;
     this.draw();
   }
 
   private draw() {
-    this.bar.clear();
+    if (!this.active || !this.entry.visible) return;
 
     const bounds = this.getBounds();
-    const { width, height } = bounds;
+    const { x, y, width, height } = bounds;
+    const colors = this.type === "health" ? this.healthColors : this.armorColors;
+    const progress = this.progressInFraction;
+    const fillColor =
+      progress < this.redThreshold
+        ? colors.red
+        : progress < this.orangeThreshold
+          ? colors.orange
+          : progress < this.yellowThreshold
+            ? colors.yellow
+            : colors.green;
+    const fillWidth = Math.max(0, Math.floor((width - 2 * HealthUiComponent.barBorder) * progress));
 
-    //  BG
-    this.bar.fillStyle(0x000000);
-    this.bar.fillRect(0, 0, width, height);
-
-    //  Health or Armor BG
-    this.bar.fillStyle(0xffffff);
-    this.bar.fillRect(
-      HealthUiComponent.barBorder,
-      HealthUiComponent.barBorder,
-      width - 2 * HealthUiComponent.barBorder,
-      height - 2 * HealthUiComponent.barBorder
-    );
-
-    let colors;
-    switch (this.type) {
-      case "health":
-        colors = this.healthColors;
-        break;
-      case "armor":
-        colors = this.armorColors;
-        break;
+    if (
+      this.entry.x !== x ||
+      this.entry.y !== y ||
+      this.entry.width !== width ||
+      this.entry.height !== height ||
+      this.entry.fillWidth !== fillWidth ||
+      this.entry.fillColor !== fillColor
+    ) {
+      this.entry.x = x;
+      this.entry.y = y;
+      this.entry.width = width;
+      this.entry.height = height;
+      this.entry.fillWidth = fillWidth;
+      this.entry.fillColor = fillColor;
+      this.batchRenderer.markDirty();
     }
-
-    if (this.progressInFraction < this.redThreshold) {
-      this.bar.fillStyle(colors.red);
-    } else if (this.progressInFraction < this.orangeThreshold) {
-      this.bar.fillStyle(colors.orange);
-    } else if (this.progressInFraction < this.yellowThreshold) {
-      this.bar.fillStyle(colors.yellow);
-    } else {
-      this.bar.fillStyle(colors.green);
-    }
-
-    const barFilledWidth = Math.floor((width - 2 * HealthUiComponent.barBorder) * this.progressInFraction);
-
-    this.bar.fillRect(
-      HealthUiComponent.barBorder,
-      HealthUiComponent.barBorder,
-      barFilledWidth,
-      height - 2 * HealthUiComponent.barBorder
-    );
-    this.updateElementPosition();
   }
 
   setVisibility(visible: boolean) {
-    this.bar.setVisible(visible);
-    this.draw();
+    if (!this.active) return;
+    const changed = this.entry.visible !== visible;
+    this.entry.visible = visible;
+    if (visible) {
+      this.draw();
+    }
+    if (changed) {
+      this.batchRenderer.markDirty();
+    }
   }
 }

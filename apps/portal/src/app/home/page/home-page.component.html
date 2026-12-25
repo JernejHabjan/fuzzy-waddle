@@ -19,6 +19,7 @@
     [alt]="featuredGame.name"
     [src]="'assets/games/images/' + featuredGame.bannerImage"
     class="featured-image"
+    [class.game-icon]="featuredGame.imageIsIcon"
     decoding="async"
     fetchpriority="high"
     height="720"
@@ -36,6 +37,7 @@
       <img
         [alt]="game.name"
         class="game-image"
+        [class.game-icon]="game.imageIsIcon"
         height="200"
         loading="lazy"
         src="{{ 'assets/games/images/' + game.image }}"
@@ -92,10 +94,3 @@
     </div>
   </section>
 </div>
-
-<!-- Keep chat off the landing page's first-paint path. -->
-@defer (when serverHealthService.serverAvailable && authService.isAuthenticated && !isBanned) {
-  @if (serverHealthService.serverAvailable && authService.isAuthenticated && !isBanned) {
-    <fuzzy-waddle-chat-float />
-  }
-}

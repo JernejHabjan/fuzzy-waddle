@@ -54,13 +54,18 @@ export class AnimatedTile {
    * @param {number} delta - the delta time in ms since the last frame
    */
   public update(delta: number): void {
-    const deltaWithTimeScale = delta * this.scene.time.timeScale;
+    // Cap purely visual tile animation speed during high-speed fast-forward (e.g. 100x)
+    // to avoid strobing and dirtying tilemap layers every frame.
+    const effectiveScale = this.scene.time.timeScale >= 10 ? 4 : this.scene.time.timeScale;
+    const deltaWithTimeScale = delta * effectiveScale;
 
     this.elapsedTime += deltaWithTimeScale;
     this.elapsedTime %= this.animationDuration;
 
     const animationFrameIndex = Math.floor(this.elapsedTime / this.tileAnimationData[0]!.duration);
-
-    this.tile.index = this.tileAnimationData[animationFrameIndex]!.tileid + this.firstgid;
+    const nextIndex = this.tileAnimationData[animationFrameIndex]!.tileid + this.firstgid;
+    if (this.tile.index !== nextIndex) {
+      this.tile.index = nextIndex;
+    }
   }
 }

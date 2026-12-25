@@ -191,15 +191,18 @@ export class SceneActorCreator {
    * @param actorName - The name of the actor to create
    * @param position - World position to spawn at
    * @param ownerId - Optional owner ID
+   * @param authoritativeId - Optional recorded identity for a replayed unit
    * @returns The created game object or undefined if creation failed
    */
   public createFinishedActor(
     actorName: ObjectNames,
     position: Vector3Simple,
-    ownerId?: number
+    ownerId?: number,
+    authoritativeId?: string
   ): Phaser.GameObjects.GameObject | undefined {
     const actorDefinition: ActorDefinition = {
       name: actorName,
+      ...(authoritativeId && { id: { id: authoritativeId } }),
       representable: {
         logicalWorldTransform: position
       },

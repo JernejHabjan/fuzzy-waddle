@@ -118,7 +118,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.TivaraSlingshotFemale, targetLevel: 2 },
     cost: { [ResourceType.Minerals]: 200, [ResourceType.Wood]: 150 },
     researchTime: 40000,
-    icon: { key: "factions", frame: "character_icons/tivara/slingshot_female.png" },
+    icon: { key: "factions", frame: "character_icons/tivara/slingshot_female_lvl2.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5
   },
@@ -130,7 +130,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.TivaraSlingshotFemale, targetLevel: 3 },
     cost: { [ResourceType.Minerals]: 400, [ResourceType.Wood]: 300, [ResourceType.Stone]: 200 },
     researchTime: 60000,
-    icon: { key: "factions", frame: "character_icons/tivara/slingshot_female.png" },
+    icon: { key: "factions", frame: "character_icons/tivara/slingshot_female_lvl3.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5,
     prerequisiteResearch: [ResearchType.TivaraSlingshotUpgradeLevel2]
@@ -143,7 +143,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.TivaraMacemanMale, targetLevel: 2 },
     cost: { [ResourceType.Minerals]: 175 },
     researchTime: 30000,
-    icon: { key: "factions", frame: "character_icons/tivara/maceman_male.png" },
+    icon: { key: "factions", frame: "character_icons/tivara/maceman_male_lvl2.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5
   },
@@ -155,7 +155,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.TivaraMacemanMale, targetLevel: 3 },
     cost: { [ResourceType.Minerals]: 350, [ResourceType.Stone]: 150 },
     researchTime: 50000,
-    icon: { key: "factions", frame: "character_icons/tivara/maceman_male.png" },
+    icon: { key: "factions", frame: "character_icons/tivara/maceman_male_lvl3.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5,
     prerequisiteResearch: [ResearchType.TivaraMacemanUpgradeLevel2]
@@ -168,7 +168,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.SkaduweeWarriorMale, targetLevel: 2 },
     cost: { [ResourceType.Minerals]: 175 },
     researchTime: 30000,
-    icon: { key: "factions", frame: "character_icons/skaduwee/warrior_male.png" },
+    icon: { key: "factions", frame: "character_icons/skaduwee/warrior_male_lvl2.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5
   },
@@ -180,7 +180,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.SkaduweeWarriorMale, targetLevel: 3 },
     cost: { [ResourceType.Minerals]: 350, [ResourceType.Stone]: 150 },
     researchTime: 50000,
-    icon: { key: "factions", frame: "character_icons/skaduwee/warrior_male.png" },
+    icon: { key: "factions", frame: "character_icons/skaduwee/warrior_male_lvl3.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5,
     prerequisiteResearch: [ResearchType.SkaduweeWarriorUpgradeLevel2]
@@ -193,7 +193,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.SkaduweeMagicianFemale, targetLevel: 2 },
     cost: { [ResourceType.Minerals]: 200, [ResourceType.Wood]: 150 },
     researchTime: 40000,
-    icon: { key: "factions", frame: "character_icons/skaduwee/magician_female.png" },
+    icon: { key: "factions", frame: "character_icons/skaduwee/magician_female_lvl2.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5
   },
@@ -205,7 +205,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.SkaduweeMagicianFemale, targetLevel: 3 },
     cost: { [ResourceType.Minerals]: 400, [ResourceType.Wood]: 300, [ResourceType.Stone]: 200 },
     researchTime: 60000,
-    icon: { key: "factions", frame: "character_icons/skaduwee/magician_female.png" },
+    icon: { key: "factions", frame: "character_icons/skaduwee/magician_female_lvl3.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5,
     prerequisiteResearch: [ResearchType.SkaduweeMagicianUpgradeLevel2]
@@ -218,7 +218,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.SkaduweeRangedFemale, targetLevel: 2 },
     cost: { [ResourceType.Minerals]: 175, [ResourceType.Wood]: 100 },
     researchTime: 35000,
-    icon: { key: "factions", frame: "character_icons/skaduwee/ranged_female.png" },
+    icon: { key: "factions", frame: "character_icons/skaduwee/ranged_female_lvl2.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5
   },
@@ -230,7 +230,7 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     upgradesUnit: { unitType: ObjectNames.SkaduweeRangedFemale, targetLevel: 3 },
     cost: { [ResourceType.Minerals]: 350, [ResourceType.Wood]: 200, [ResourceType.Stone]: 150 },
     researchTime: 55000,
-    icon: { key: "factions", frame: "character_icons/skaduwee/ranged_female.png" },
+    icon: { key: "factions", frame: "character_icons/skaduwee/ranged_female_lvl3.png" },
     requiredBuilding: ObjectNames.Sandhold,
     refundFactor: 0.5,
     prerequisiteResearch: [ResearchType.SkaduweeRangedUpgradeLevel2]
