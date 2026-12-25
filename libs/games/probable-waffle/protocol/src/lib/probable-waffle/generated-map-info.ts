@@ -38,6 +38,20 @@ export const GeneratedProbableWaffleMapInfos: Record<ProbableWaffleMapKey, Gener
       { x: 36.25, y: 42.75, z: 0 }
     ]
   },
+  MapOpenFrontier: {
+    widthTiles: 50,
+    heightTiles: 50,
+    startPositionsOnTile: [
+      { x: 8.5, y: 8.5, z: 0 },
+      { x: 41.5, y: 41.5, z: 0 },
+      { x: 8.5, y: 41.5, z: 0 },
+      { x: 41.5, y: 8.5, z: 0 },
+      { x: 9.5, y: 24.5, z: 0 },
+      { x: 40.5, y: 25.5, z: 0 },
+      { x: 20.5, y: 12.5, z: 0 },
+      { x: 29.5, y: 37.5, z: 0 }
+    ]
+  },
   MapRiverCrossing: {
     widthTiles: 50,
     heightTiles: 50,

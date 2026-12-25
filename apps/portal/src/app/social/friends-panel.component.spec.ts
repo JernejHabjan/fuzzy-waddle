@@ -1,10 +1,29 @@
+import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
+import { Component, input, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { signal } from "@angular/core";
 import { asFriendshipId, asSocialUserId, FriendshipDirection } from "@fuzzy-waddle/platform-identity";
 import { FriendRelationshipStatus } from "@fuzzy-waddle/platform-database-schema";
+import {
+  GameInstanceClientService,
+  PartyClientService,
+  PartyControlsComponent,
+  partyClientServiceStub
+} from "@fuzzy-waddle/probable-waffle-interface";
 import { FriendsPanelComponent } from "./friends-panel.component";
 import { FriendsService } from "./friends.service";
 import { friendsServiceStub } from "./friends.service.stub";
+
+@Component({ selector: "probable-waffle-party-controls", template: "" })
+class PartyControlsStub {
+  readonly friends = input();
+  readonly inGameUserIds = input();
+}
+
+const gameInstanceClientMock = {
+  joinGameInstanceAsSpectator: jest.fn().mockResolvedValue(undefined),
+  navigateToLobbyOrDirectlyToGame: jest.fn().mockResolvedValue(undefined)
+};
 
 describe("FriendsPanelComponent", () => {
   it("searches by exact username and sends a request for the returned user", async () => {
@@ -18,8 +37,19 @@ describe("FriendsPanelComponent", () => {
     const change = jest.fn().mockResolvedValue(undefined);
     await TestBed.configureTestingModule({
       imports: [FriendsPanelComponent],
-      providers: [{ provide: FriendsService, useValue: { ...friendsServiceStub, active: signal(true), find, change } }]
-    }).compileComponents();
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: FriendsService, useValue: { ...friendsServiceStub, active: signal(true), find, change } },
+        { provide: PartyClientService, useValue: partyClientServiceStub },
+        { provide: GameInstanceClientService, useValue: gameInstanceClientMock }
+      ]
+    })
+      .overrideComponent(FriendsPanelComponent, {
+        remove: { imports: [PartyControlsComponent] },
+        add: { imports: [PartyControlsStub] }
+      })
+      .compileComponents();
     const fixture = TestBed.createComponent(FriendsPanelComponent);
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector("input");
@@ -36,6 +66,7 @@ describe("FriendsPanelComponent", () => {
     button?.click();
     expect(change).toHaveBeenCalledWith({ action: "request", userId: profile.id });
   });
+
   it("keeps friend management in a collapsed disclosure and removes the selected friend", async () => {
     const id = asFriendshipId("relationship");
     const userId = asSocialUserId("friend");
@@ -43,6 +74,8 @@ describe("FriendsPanelComponent", () => {
     await TestBed.configureTestingModule({
       imports: [FriendsPanelComponent],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         {
           provide: FriendsService,
           useValue: {
@@ -63,9 +96,16 @@ describe("FriendsPanelComponent", () => {
               ]
             })
           }
-        }
+        },
+        { provide: PartyClientService, useValue: partyClientServiceStub },
+        { provide: GameInstanceClientService, useValue: gameInstanceClientMock }
       ]
-    }).compileComponents();
+    })
+      .overrideComponent(FriendsPanelComponent, {
+        remove: { imports: [PartyControlsComponent] },
+        add: { imports: [PartyControlsStub] }
+      })
+      .compileComponents();
     const fixture = TestBed.createComponent(FriendsPanelComponent);
     fixture.detectChanges();
 

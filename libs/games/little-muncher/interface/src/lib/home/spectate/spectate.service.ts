@@ -30,6 +30,7 @@ export class SpectateService implements SpectateServiceInterface {
   rooms: LittleMuncherRoom[] = [];
   roomsChanged: Subject<void> = new Subject<void>();
   spectatorDisconnected: Subject<void> = new Subject<void>();
+  disconnectedPlayerName?: string;
 
   /**
    * we need to listen to room events, so we know if we're spectating a room that is removed
@@ -67,6 +68,7 @@ export class SpectateService implements SpectateServiceInterface {
 
     await this.gameInstanceClientService.stopLevel("local");
 
+    this.disconnectedPlayerName = room.gameInstanceMetadataData.name;
     this.spectatorDisconnected.next();
   }
 

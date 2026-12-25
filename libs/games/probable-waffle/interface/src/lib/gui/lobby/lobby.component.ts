@@ -11,8 +11,11 @@ import { Router } from "@angular/router";
 import {
   type CampaignDifficulty,
   type CampaignGameContext,
+  getMapMaxPlayers,
   ProbableWaffleGameInstanceType,
+  ProbableWaffleLevels,
   ProbableWaffleMapEnum,
+  ProbableWafflePlayerType,
   ProbableWaffleTerrainVisibility,
   resolveEliminationRule,
   resolveGatherRateMultiplier,
@@ -28,6 +31,8 @@ import { TriggerComponent } from "./trigger/trigger.component";
 import { GameInstanceClientService } from "../../communicators/game-instance-client.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
+import type { PublicSocialProfile } from "@fuzzy-waddle/platform-identity";
+import { PartyClientService } from "../../social/party-client.service";
 
 @Component({
   selector: "probable-waffle-lobby",
@@ -50,9 +55,13 @@ export class LobbyComponent implements OnInit {
   protected mapSearchQuery = "";
   protected selectedMapId: ProbableWaffleMapEnum | null = null;
   protected showGameSetup = false;
+  protected inviteBusy = false;
+  protected inviteStatus = "";
+  protected friendsList: readonly PublicSocialProfile[] = [];
 
   private router = inject(Router);
   protected readonly gameInstanceClientService = inject(GameInstanceClientService);
+  protected readonly partyClient = inject(PartyClientService);
   private readonly authService = inject(AuthService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly toastService = inject(ToastService);
@@ -71,6 +80,9 @@ export class LobbyComponent implements OnInit {
       if (mapId) {
         this.selectedMapId = mapId;
         this.cdr.detectChanges();
+      }
+      if (this.isSelfHosted && this.isHost) {
+        void this.loadInviteData();
       }
     });
   }
@@ -109,6 +121,112 @@ export class LobbyComponent implements OnInit {
 
   protected get isHost(): boolean {
     return this.gameInstanceClientService.gameInstance?.isHost(this.authService.userId) ?? false;
+  }
+
+  protected get currentParty() {
+    return this.partyClient.state()?.party ?? null;
+  }
+
+  protected get isPartyLeader(): boolean {
+    const party = this.currentParty;
+    return !!party && party.leaderId === this.authService.userId;
+  }
+
+  protected get invitableFriends(): readonly PublicSocialProfile[] {
+    const inLobby = new Set(
+      this.gameInstanceClientService.gameInstance?.players
+        .map((player) => player.playerController.data.userId)
+        .filter((id): id is string => !!id) ?? []
+    );
+    return this.friendsList.filter((friend) => !inLobby.has(friend.id));
+  }
+
+  protected async loadInviteData(): Promise<void> {
+    await this.partyClient.refresh();
+    try {
+      this.friendsList = await this.partyClient.listFriends();
+    } catch {
+      this.inviteStatus = "Could not load friends.";
+    } finally {
+      this.cdr.markForCheck();
+    }
+  }
+
+  protected async inviteToLobby(friendId?: string): Promise<void> {
+    const game = this.gameInstanceClientService.gameInstance;
+    const gameId = this.gameInstanceClientService.currentGameInstanceId;
+    if (!game || !gameId || this.inviteBusy) return;
+    this.inviteBusy = true;
+    this.inviteStatus = "";
+    this.cdr.markForCheck();
+    try {
+      const targetCount = friendId
+        ? 1
+        : (this.currentParty?.members.filter((m) => m.id !== this.authService.userId && !game.isPlayer(m.id)).length ??
+          0);
+      if (targetCount === 0) {
+        this.inviteStatus = "Everyone in your party is already in this lobby.";
+        return;
+      }
+      await this.ensureOpenSlots(targetCount);
+      try {
+        await this.partyClient.inviteLobby(gameId, friendId);
+      } catch (err) {
+        // Another pending reservation may already occupy an open slot; open extra slot(s) if the map has room.
+        if (this.isSlotConflict(err)) {
+          await this.openExtraSlots(targetCount);
+          await this.partyClient.inviteLobby(gameId, friendId);
+        } else {
+          throw err;
+        }
+      }
+      const friendName = friendId ? this.friendsList.find((f) => f.id === friendId)?.displayName : undefined;
+      this.inviteStatus = friendName
+        ? `Invitation sent to ${friendName}.`
+        : "Party invited to lobby. Waiting for members to accept.";
+    } catch (error) {
+      this.inviteStatus = error instanceof Error ? error.message : "Could not send invitation.";
+    } finally {
+      this.inviteBusy = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  private async ensureOpenSlots(requiredCount: number): Promise<void> {
+    const game = this.gameInstanceClientService.gameInstance;
+    if (!game) return;
+    const openSlots = game.players.filter(
+      (p) => p.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.NetworkOpen
+    ).length;
+    const missing = requiredCount - openSlots;
+    if (missing > 0) {
+      await this.openExtraSlots(missing);
+    }
+  }
+
+  private async openExtraSlots(count: number): Promise<void> {
+    const game = this.gameInstanceClientService.gameInstance;
+    const mapId = game?.gameMode?.data.map;
+    if (!game || !mapId) {
+      throw new Error("Select a map before inviting players.");
+    }
+    const maxPlayers = getMapMaxPlayers(ProbableWaffleLevels[mapId].mapInfo);
+    if (game.players.length + count > maxPlayers) {
+      throw new Error(`This map only supports ${maxPlayers} players. Choose a larger map or remove a player first.`);
+    }
+    for (let i = 0; i < count; i++) {
+      await this.gameInstanceClientService.playerSlotOpened();
+    }
+  }
+
+  private isSlotConflict(error: unknown): boolean {
+    const msg =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" && error !== null && "error" in error
+          ? String((error as { error?: { message?: string } }).error?.message ?? "")
+          : "";
+    return msg.toLowerCase().includes("open player slot");
   }
 
   protected async setCampaignDifficulty(difficulty: CampaignDifficulty): Promise<void> {

@@ -1,5 +1,5 @@
 @if (friends.active()) {
-  <details class="friends">
+  <details class="friends" (toggle)="onToggle($event)">
     <summary class="nav-link">
       Friends
       @if (inboundCount(); as count) {
@@ -63,12 +63,26 @@
             <strong>{{ relationship.user.displayName }}</strong>
             @switch (relationship.direction) {
               @case (direction.Friend) {
-                <span
-                  class="presence"
-                  [class.online]="friends.snapshot()?.friends?.[relationship.user.id] === 'online'"
-                >
-                  {{ friends.snapshot()?.friends?.[relationship.user.id]?.replaceAll("_", " ") ?? "Unknown" }}
-                </span>
+                @if (activities()[relationship.user.id]; as activity) {
+                  <div class="activity-row">
+                    <span class="presence online">{{ activity.label }}</span>
+                    <button
+                      class="btn btn-outline-primary btn-sm"
+                      type="button"
+                      [disabled]="spectating()"
+                      (click)="spectate(activity)"
+                    >
+                      Spectate
+                    </button>
+                  </div>
+                } @else {
+                  <span
+                    class="presence"
+                    [class.online]="friends.snapshot()?.friends?.[relationship.user.id] === 'online'"
+                  >
+                    {{ friends.snapshot()?.friends?.[relationship.user.id]?.replaceAll("_", " ") ?? "Unknown" }}
+                  </span>
+                }
                 <details #friendActions class="friend-actions">
                   <summary [attr.aria-label]="'More actions for ' + relationship.user.displayName">
                     <span aria-hidden="true">⋯</span>
@@ -149,6 +163,7 @@
           }
         </ul>
       }
+      <probable-waffle-party-controls [friends]="accepted()" [inGameUserIds]="inGameFriendIds()" />
     </section>
   </details>
 }

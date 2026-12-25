@@ -1,0 +1,58 @@
+.invite-toast-stack {
+  position: fixed;
+  z-index: 1200;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.65rem;
+  width: min(21rem, calc(100vw - 2rem));
+}
+
+.invite-toast {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 0.95rem;
+  color: var(--bs-body-color);
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.75rem 1.75rem rgb(0 0 0 / 22%);
+}
+
+.invite-toast--success {
+  border-color: var(--bs-success-border-subtle);
+  background: var(--bs-success-bg-subtle);
+}
+
+.invite-toast--error {
+  padding: 0.55rem 0.8rem;
+  color: var(--bs-danger-text-emphasis);
+  font-size: 0.85rem;
+  background: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+}
+
+.invite-toast-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.invite-toast-body {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.invite-toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.btn-close-sm {
+  font-size: 0.7rem;
+}

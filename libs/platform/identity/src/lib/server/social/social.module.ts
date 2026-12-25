@@ -5,11 +5,14 @@ import { SocialRepository } from "./social.repository";
 import { SocialService } from "./social.service";
 import { PresenceService } from "./presence.service";
 import { PresenceGateway } from "./presence.gateway";
+import { PartyController } from "./party.controller";
+import { PartyGateway } from "./party.gateway";
+import { PartyService } from "./party.service";
 
 @Module({
   imports: [AuthModule],
-  controllers: [SocialController],
-  providers: [SocialRepository, SocialService, PresenceService, PresenceGateway],
-  exports: [SocialService, PresenceService]
+  controllers: [SocialController, PartyController],
+  providers: [SocialRepository, SocialService, PresenceService, PresenceGateway, PartyService, PartyGateway],
+  exports: [SocialService, PresenceService, PartyService]
 })
 export class SocialModule {}
