@@ -10,6 +10,8 @@ import { RandomSpriteComponent } from "../../../../../entity/components/random-s
 export default class SnowyTree extends Phaser.GameObjects.Sprite {
   constructor(scene: Phaser.Scene, x?: number, y?: number, texture?: string, frame?: number | string) {
     super(scene, x ?? 48, y ?? 80, texture || "outside", frame ?? "nature/trees_and_bushes/Snow_tree1.png");
+
+    this.setInteractive(new Phaser.Geom.Circle(64, 64, 34), Phaser.Geom.Circle.Contains);
     this.setOrigin(0.5, 0.94);
 
     /* START-USER-CTR-CODE */
