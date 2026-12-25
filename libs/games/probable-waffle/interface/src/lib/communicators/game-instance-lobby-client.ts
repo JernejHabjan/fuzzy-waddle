@@ -74,11 +74,11 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
             this.selfExitInProgress = false;
           }
           ensureMatch();
-          await this.addSelfOrAiPlayer({
-            ...structuredClone(definition),
-            playerType: ProbableWafflePlayerType.AI,
-            difficulty: definition.difficulty ?? ProbableWaffleAiDifficulty.Medium
-          });
+          const aiDefinition = structuredClone(definition);
+          aiDefinition.playerType = ProbableWafflePlayerType.AI;
+          aiDefinition.difficulty = definition.difficulty ?? ProbableWaffleAiDifficulty.Medium;
+          aiDefinition.player.playerName = `Player ${aiDefinition.player.playerNumber}`;
+          await this.addSelfOrAiPlayer(aiDefinition);
           ensureMatch();
           this.skirmishRoleDraft = draft;
           this.stopAutosaveTimer();

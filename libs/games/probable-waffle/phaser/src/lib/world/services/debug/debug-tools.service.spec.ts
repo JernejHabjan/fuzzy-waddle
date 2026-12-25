@@ -23,14 +23,16 @@ import { OwnerComponent } from "../../../entity/components/owner-component";
 import { RepresentableComponent } from "../../../entity/components/representable-component";
 import { SelectableComponent } from "../../../entity/components/selectable-component";
 
-function createTestActor(options: {
-  id?: string;
-  owner?: number;
-  selected?: boolean;
-  maxHealth?: number;
-  x?: number;
-  y?: number;
-} = {}) {
+function createTestActor(
+  options: {
+    id?: string;
+    owner?: number;
+    selected?: boolean;
+    maxHealth?: number;
+    x?: number;
+    y?: number;
+  } = {}
+) {
   const id = options.id ?? `actor-${Math.random().toString(36).slice(2)}`;
   const idComp = Object.assign(Object.create(IdComponent.prototype), { id }) as IdComponent;
   const health = Object.create(HealthComponent.prototype) as HealthComponent;
@@ -98,12 +100,14 @@ function createTestActor(options: {
   return { id, actor, health, spell, statusEffects, ownerComp, representable, selectable };
 }
 
-function createFixture(overrides: {
-  isSpectator?: boolean;
-  isReplay?: boolean;
-  hasMultiplayerRelay?: boolean;
-  actors?: ReturnType<typeof createTestActor>[];
-} = {}) {
+function createFixture(
+  overrides: {
+    isSpectator?: boolean;
+    isReplay?: boolean;
+    hasMultiplayerRelay?: boolean;
+    actors?: ReturnType<typeof createTestActor>[];
+  } = {}
+) {
   const allScenes = new Subject<AllScenesEventData>();
   const emitted: AllScenesEventData[] = [];
   allScenes.subscribe((event) => emitted.push(event));
@@ -339,6 +343,33 @@ describe("DebugToolsService", () => {
     expect(unselectedOwned.actor.destroy).toHaveBeenCalled();
     expect(neutral.actor.destroy).not.toHaveBeenCalled();
     expect(selected.actor.destroy).not.toHaveBeenCalled();
+
+    f.service.destroy();
+  });
+
+  it("handles spectator / Watch AI match mode without throwing when scene.player is undefined (#1036)", () => {
+    const f = createFixture();
+    Object.defineProperty(f.scene, "player", {
+      get: () => {
+        throw new Error("Player is not defined");
+      },
+      configurable: true
+    });
+    Object.defineProperty(f.scene, "playerOrNull", {
+      get: () => undefined,
+      configurable: true
+    });
+
+    const snapshot = f.service.getStateSnapshot();
+    expect(snapshot.targetPlayerNumber).toBe(1);
+
+    f.service.executeCommand({ type: "give-resources", amount: 250 });
+    expect(f.player1.addResources).toHaveBeenCalledWith({
+      [ResourceType.Wood]: 250,
+      [ResourceType.Stone]: 250,
+      [ResourceType.Minerals]: 250,
+      [ResourceType.Food]: 250
+    });
 
     f.service.destroy();
   });

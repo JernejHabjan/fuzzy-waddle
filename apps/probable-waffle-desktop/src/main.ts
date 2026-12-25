@@ -15,6 +15,7 @@ import { authReadyInterceptor } from "@fuzzy-waddle/platform-identity/client/aut
 import { DESKTOP_AUTH_BRIDGE } from "@fuzzy-waddle/platform-identity/client/auth/desktop-auth-bridge";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { provideAppBackNavigation } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
+import { serverHealthInterceptor } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.interceptor";
 import { AppComponent } from "./app/app.component";
 
 const routes = [
@@ -39,6 +40,9 @@ bootstrapApplication(AppComponent, {
     ),
     AuthGuard,
     { provide: DESKTOP_AUTH_BRIDGE, useExisting: TauriService },
-    provideHttpClient(withXhr(), withInterceptors([authReadyInterceptor, accessTokenInterceptor]))
+    provideHttpClient(
+      withXhr(),
+      withInterceptors([authReadyInterceptor, accessTokenInterceptor, serverHealthInterceptor])
+    )
   ]
 }).catch((err) => console.error(err));

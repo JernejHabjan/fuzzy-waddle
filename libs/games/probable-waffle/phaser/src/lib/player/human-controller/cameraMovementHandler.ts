@@ -50,6 +50,10 @@ export class CameraMovementHandler {
   private readonly cameraMinZoom = 30;
   private readonly cameraMaxZoom = 0.3;
   private readonly supportedZoomLevels = [0.5, 1, 2, 4, 8] as const;
+  private readonly maxPinchZoom = 8;
+  private readonly activeTouchPointers = new Map<number, { x: number; y: number }>();
+  private lastPinchDistance: number | null = null;
+  private lastPinchMidpoint: { x: number; y: number } | null = null;
   private optionsChangedSubscription?: Subscription;
   private cameraStateSetFromData: boolean = false;
   private enabled = true;
@@ -81,6 +85,10 @@ export class CameraMovementHandler {
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled) {
+      this.activeTouchPointers.clear();
+      this.resetPinchState();
+    }
   }
 
   get isEnabled(): boolean {
@@ -111,10 +119,13 @@ export class CameraMovementHandler {
   destroy() {
     this.input.off(Input.Events.GAME_OUT);
     this.input.off(Input.Events.GAME_OVER);
-    this.input.off(Input.Events.POINTER_WHEEL, this.zoomWithScrollHandler);
-    this.input.on(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
-    this.input.on(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
-    this.input.on(Input.Events.POINTER_UP, this.handlePointerUp, this);
+    this.input.off(Input.Events.POINTER_WHEEL, this.zoomWithScrollHandler, this);
+    this.input.off(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
+    this.input.off(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
+    this.input.off(Input.Events.POINTER_UP, this.handlePointerUp, this);
+    this.input.off(Input.Events.POINTER_UP_OUTSIDE, this.handlePointerUp, this);
+    this.activeTouchPointers.clear();
+    this.resetPinchState();
     this.keyboardMovementControls?.destroy();
     this.optionsChangedSubscription?.unsubscribe();
   }
@@ -145,37 +156,108 @@ export class CameraMovementHandler {
   }
 
   /**
-   * Creates pointer controls for camera movement (dragging) on mobile
+   * Creates pointer controls for camera pan and two-finger pinch-to-zoom on touch/mobile devices.
    */
   private createPointerControls() {
-    const isMobile = this.scene.game.device.os.android || this.scene.game.device.os.iOS;
-    if (!isMobile) return;
+    const isMobileOrTouch =
+      this.scene.game.device.os.android || this.scene.game.device.os.iOS || this.scene.game.device.input.touch;
+    if (!isMobileOrTouch) return;
+    // Phaser enables only 1 touch pointer by default; ensure at least 2 touch pointers exist for pinch zoom.
+    const pointersTotal = this.input.manager?.pointersTotal ?? 2;
+    if (pointersTotal < 3 && typeof this.input.addPointer === "function") {
+      this.input.addPointer(3 - pointersTotal);
+    }
     this.input.on(Input.Events.POINTER_DOWN, this.handlePointerDown, this);
+    this.input.on(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
     this.input.on(Input.Events.POINTER_UP, this.handlePointerUp, this);
+    this.input.on(Input.Events.POINTER_UP_OUTSIDE, this.handlePointerUp, this);
+  }
+
+  private isTouchOrMobilePointer(pointer: Input.Pointer): boolean {
+    const isMobile = this.scene.game.device.os.android || this.scene.game.device.os.iOS;
+    return pointer.wasTouch || isMobile;
   }
 
   private handlePointerDown(pointer: Input.Pointer) {
     if (!this.enabled) return;
-    if (!pointer.leftButtonDown()) return;
-    this.input.on(Input.Events.POINTER_MOVE, this.handlePointerMove, this);
+    if (!this.isTouchOrMobilePointer(pointer)) return;
+    if (!pointer.wasTouch && !pointer.leftButtonDown()) return;
+
+    this.activeTouchPointers.set(pointer.id, { x: pointer.x, y: pointer.y });
+    if (this.activeTouchPointers.size === 2) {
+      const metrics = this.computePinchMetrics();
+      this.lastPinchDistance = metrics.distance;
+      this.lastPinchMidpoint = metrics.midpoint;
+    } else if (this.activeTouchPointers.size > 2) {
+      this.resetPinchState();
+    }
   }
 
   private handlePointerMove(pointer: Input.Pointer) {
     if (!this.enabled) return;
-    if (!pointer.isDown) return;
+    if (!pointer.isDown || !this.activeTouchPointers.has(pointer.id)) return;
 
-    // Calculate movement based on the difference between current and previous pointer positions
-    const deltaX = pointer.x - pointer.prevPosition.x;
-    const deltaY = pointer.y - pointer.prevPosition.y;
+    const prevPos = this.activeTouchPointers.get(pointer.id)!;
+    this.activeTouchPointers.set(pointer.id, { x: pointer.x, y: pointer.y });
 
-    // Adjust the scroll amount based on the camera's zoom level
-    this.mainCamera.scrollX -= deltaX / this.mainCamera.zoom;
-    this.mainCamera.scrollY -= deltaY / this.mainCamera.zoom;
+    if (this.activeTouchPointers.size === 2) {
+      const metrics = this.computePinchMetrics();
+      if (this.lastPinchDistance !== null && this.lastPinchDistance > 0 && metrics.distance > 0) {
+        const scale = metrics.distance / this.lastPinchDistance;
+        const minimumZoom = this.config.maximumCameraDistance ?? this.cameraMaxZoom;
+        const previousZoom = this.mainCamera.zoom;
+        const nextZoom = Phaser.Math.Clamp(previousZoom * scale, minimumZoom, this.maxPinchZoom);
+
+        this.mainCamera.zoom = nextZoom;
+        if (this.lastPinchMidpoint) {
+          const midDeltaX = metrics.midpoint.x - this.lastPinchMidpoint.x;
+          const midDeltaY = metrics.midpoint.y - this.lastPinchMidpoint.y;
+          this.mainCamera.scrollX -= midDeltaX / this.mainCamera.zoom;
+          this.mainCamera.scrollY -= midDeltaY / this.mainCamera.zoom;
+        }
+        this.clampCameraToBounds();
+        if (this.mainCamera.useBounds && nextZoom < previousZoom && this.isCameraOutOfBounds) {
+          this.mainCamera.zoom = previousZoom;
+          this.clampCameraToBounds();
+        }
+      }
+      this.lastPinchDistance = metrics.distance;
+      this.lastPinchMidpoint = metrics.midpoint;
+      return;
+    }
+
+    if (this.activeTouchPointers.size === 1) {
+      const deltaX = pointer.x - prevPos.x;
+      const deltaY = pointer.y - prevPos.y;
+      this.mainCamera.scrollX -= deltaX / this.mainCamera.zoom;
+      this.mainCamera.scrollY -= deltaY / this.mainCamera.zoom;
+    }
   }
 
   private handlePointerUp(pointer: Input.Pointer) {
-    if (pointer.primaryDown) return;
-    this.input.off(Input.Events.POINTER_MOVE, this.handlePointerMove);
+    this.activeTouchPointers.delete(pointer.id);
+    if (this.activeTouchPointers.size === 2) {
+      const metrics = this.computePinchMetrics();
+      this.lastPinchDistance = metrics.distance;
+      this.lastPinchMidpoint = metrics.midpoint;
+    } else {
+      this.resetPinchState();
+    }
+  }
+
+  private computePinchMetrics(): { distance: number; midpoint: { x: number; y: number } } {
+    const [p1, p2] = Array.from(this.activeTouchPointers.values());
+    if (!p1 || !p2) {
+      return { distance: 0, midpoint: { x: 0, y: 0 } };
+    }
+    const distance = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const midpoint = { x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 };
+    return { distance, midpoint };
+  }
+
+  private resetPinchState(): void {
+    this.lastPinchDistance = null;
+    this.lastPinchMidpoint = null;
   }
 
   /** Edge scrolling reads the same game-space pointer position in locked and unlocked modes. */
@@ -300,7 +382,8 @@ export class CameraMovementHandler {
     this.input.on(Input.Events.GAME_OUT, () => {
       if (isFullscreenTopEdgeExit(this.input)) return;
       this.cursorOverGameInstance = false;
-      this.input.off(Input.Events.POINTER_MOVE, this.handlePointerMove);
+      this.activeTouchPointers.clear();
+      this.resetPinchState();
     });
     this.input.on(Input.Events.GAME_OVER, () => {
       this.cursorOverGameInstance = true;

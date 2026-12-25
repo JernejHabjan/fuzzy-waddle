@@ -169,5 +169,28 @@ describe("loading-screen-model", () => {
     expect(p2?.playerPosition).toBe(1);
     expect(p2?.readyKey).toBe("player:2");
     expect(p2?.avatarTextureKey).toBe(`loading-bot-avatar-${encodeURIComponent(p2?.avatarSeed ?? "")}`);
+    expect(model.spectators).toEqual([]);
+  });
+
+  it("exposes spectator display names on the loading screen model (#1023)", () => {
+    const gameInstance = makeGameInstance(ProbableWaffleGameInstanceType.Skirmish, [
+      makePlayer({
+        playerNumber: 1,
+        playerName: "Player 1",
+        playerType: ProbableWafflePlayerType.AI
+      }),
+      makePlayer({
+        playerNumber: 2,
+        playerName: "Player 2",
+        playerType: ProbableWafflePlayerType.AI
+      })
+    ]);
+    gameInstance.spectators = [
+      { data: { userId: "host", displayName: "Jernej" } } as never,
+      { data: { userId: null, displayName: "   " } } as never
+    ];
+
+    const model = buildLoadingScreenModel(gameInstance, mapInfo, 0);
+    expect(model.spectators).toEqual(["Jernej", "Spectator 2"]);
   });
 });
