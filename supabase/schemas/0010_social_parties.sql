@@ -152,7 +152,7 @@ begin
           where member.party_id = party.id) then
         raise exception 'party_invitation_unavailable' using errcode = 'P0001';
       end if;
-      if (select count(*) from public.social_party_members where party_id = party.id) >= 4 then
+      if (select count(*) from public.social_party_members where party_id = party.id) >= 8 then
         raise exception 'party_full' using errcode = 'P0001';
       end if;
       insert into public.social_party_members(party_id, user_id) values (party.id, p_actor);
@@ -176,7 +176,7 @@ begin
     end if;
     if p_action = 'invite' then
       perform public.social_assert_active_user(p_target);
-      if (select count(*) from public.social_party_members where party_id = party.id) >= 4 then
+      if (select count(*) from public.social_party_members where party_id = party.id) >= 8 then
         raise exception 'party_full' using errcode = 'P0001';
       end if;
       if not exists (select 1 from public.friend_relationships

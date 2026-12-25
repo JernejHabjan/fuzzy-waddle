@@ -16,6 +16,7 @@ import {
 import type { GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import {
   LobbyAdmissionInvitationEvent,
+  MatchmakingStatusChangedEvent,
   ProbableWaffleGameInstanceEvent,
   type LobbyAdmissionInvitation,
   type MatchmakingSearchStatus
@@ -32,7 +33,8 @@ export class PartyClientService implements PartyClientServiceInterface {
   private readonly partyUrl = environment.api + "api/social/party";
   private readonly socialUrl = environment.api + "api/social";
   private readonly lobbyUrl = environment.api + "api/probable-waffle/lobby-invitations";
-  private readonly queueUrl = environment.api + "api/probable-waffle/matchmaking/status";
+  private readonly matchmakingUrl = environment.api + "api/probable-waffle/matchmaking";
+  private readonly queueUrl = this.matchmakingUrl + "/status";
   private readonly current = signal<PartySnapshot | null>(null);
   private readonly invitations = signal<readonly LobbyAdmissionInvitation[]>([]);
   private readonly search = signal<MatchmakingSearchStatus>({ state: "idle" });
@@ -43,6 +45,7 @@ export class PartyClientService implements PartyClientServiceInterface {
   private owner: string | null = null;
   private refreshGeneration = 0;
   private matchClaim?: GameInstanceId;
+  private socketRetryTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.auth.sessionChanges
@@ -55,6 +58,7 @@ export class PartyClientService implements PartyClientServiceInterface {
       .subscribe((userId) => void this.connect(userId));
     this.destroyRef.onDestroy(() => {
       this.owner = null;
+      clearTimeout(this.socketRetryTimer);
       this.listeners.unsubscribe();
     });
   }
@@ -121,7 +125,18 @@ export class PartyClientService implements PartyClientServiceInterface {
     await this.refresh();
   }
 
+  async confirmMatchmaking(): Promise<void> {
+    await firstValueFrom(this.http.post(this.matchmakingUrl + "/confirm", {}));
+    await this.refresh();
+  }
+
+  async declineMatchmaking(): Promise<void> {
+    await firstValueFrom(this.http.post(this.matchmakingUrl + "/decline", {}));
+    await this.refresh();
+  }
+
   private async connect(userId: string | null): Promise<void> {
+    clearTimeout(this.socketRetryTimer);
     this.listeners.unsubscribe();
     this.listeners = new Subscription();
     this.owner = userId;
@@ -133,15 +148,27 @@ export class PartyClientService implements PartyClientServiceInterface {
 
     void this.refresh();
     this.listeners.add(interval(10_000).subscribe(() => void this.refresh()));
+    await this.attachSocket(userId);
+  }
+
+  private async attachSocket(userId: string): Promise<void> {
     const socket = await this.sockets.getSocket().catch(() => undefined);
-    if (!socket || this.owner !== userId) return;
+    if (this.owner !== userId) return;
+    if (!socket) {
+      clearTimeout(this.socketRetryTimer);
+      this.socketRetryTimer = setTimeout(() => void this.attachSocket(userId), 2_000);
+      return;
+    }
     for (const event of [
       "connect",
       PartyChangedEvent,
       LobbyAdmissionInvitationEvent,
+      MatchmakingStatusChangedEvent,
       ProbableWaffleGameInstanceEvent.GameFound
     ]) {
       this.listeners.add(socket.fromEvent(event).subscribe(() => void this.refresh()));
     }
+    // Sync immediately once the socket is live in case an event was missed before attachment.
+    void this.refresh();
   }
 }

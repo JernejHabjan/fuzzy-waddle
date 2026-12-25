@@ -2,11 +2,14 @@
   <div class="party-header">
     <h2>Party</h2>
     @if (party(); as current) {
-      <span class="badge rounded-pill text-bg-secondary text-white">{{ current.members.length }} / 4</span>
+      <span class="badge rounded-pill text-bg-secondary text-white">{{ current.members.length }} / 8</span>
     }
   </div>
   @if (message()) {
     <p class="party-status" role="status">{{ message() }}</p>
+  }
+  @if (partyClient.queue().state === "confirming") {
+    <p class="party-status party-status--queue" role="status">Waiting for party ready check…</p>
   }
   @if (partyClient.queue().state === "queued") {
     <p class="party-status party-status--queue" role="status">Searching for a match…</p>
@@ -85,14 +88,19 @@
     <ul class="party-list">
       @for (friend of invitableFriends(); track friend.id) {
         <li class="party-item">
-          <strong>{{ friend.displayName }}</strong>
+          <div class="party-item-main">
+            <strong>{{ friend.displayName }}</strong>
+            @if (inGameUserIds().has(friend.id)) {
+              <span class="badge rounded-pill text-bg-secondary text-white">In game</span>
+            }
+          </div>
           <div class="party-actions">
             @if (leader() && party(); as current) {
               @if (!partyMemberIds().has(friend.id)) {
                 <button
                   class="btn btn-outline-primary btn-sm"
                   type="button"
-                  [disabled]="busy()"
+                  [disabled]="busy() || inGameUserIds().has(friend.id)"
                   (click)="command({ action: 'invite', targetUserId: friend.id, revision: current.revision })"
                 >
                   Invite to party
@@ -103,7 +111,7 @@
               <button
                 class="btn btn-outline-primary btn-sm"
                 type="button"
-                [disabled]="busy()"
+                [disabled]="busy() || inGameUserIds().has(friend.id)"
                 (click)="inviteLobby(friend.id)"
               >
                 Invite to lobby

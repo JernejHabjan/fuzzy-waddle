@@ -106,6 +106,9 @@ describe("MatchmakingService", () => {
       }));
       snapshots.set(id, { party: { id, leaderId: asSocialUserId(id), revision: 1, members }, invitations: [] });
       await service.requestGameSearchForMatchMaking(options, { id } as User);
+      for (const memberId of users.slice(1)) {
+        await service.confirmPartyQueue({ id: memberId } as User);
+      }
     };
     await queueParty("stale", 2);
     await queueParty("first", 2);
@@ -176,4 +179,71 @@ describe("MatchmakingService", () => {
       }
     }
   );
+
+  it("requires party members to approve before entering the matchmaking queue", async () => {
+    const alice = asSocialUserId("alice");
+    const bob = asSocialUserId("bob");
+    const members = [
+      { id: alice, username: "alice", displayName: "Alice", avatarUrl: null },
+      { id: bob, username: "bob", displayName: "Bob", avatarUrl: null }
+    ];
+    const snapshot: PartySnapshot = {
+      party: { id: "party-1", leaderId: alice, revision: 1, members },
+      invitations: []
+    };
+    snapshots.set(alice, snapshot);
+    snapshots.set(bob, snapshot);
+
+    const options = {
+      mapPoolIds: [ProbableWaffleMapEnum.OpenFrontier],
+      factionType: null,
+      teamConfiguration: MatchmakingTeamConfiguration.TwoVsTwo,
+      playerCount: 4
+    };
+
+    await service.requestGameSearchForMatchMaking(options, { id: alice } as User);
+    expect(service.status({ id: alice } as User)).toEqual(
+      expect.objectContaining({ state: "confirming", approvedCount: 1, totalCount: 2, viewerApproved: true })
+    );
+    expect(service.status({ id: bob } as User)).toEqual(
+      expect.objectContaining({ state: "confirming", approvedCount: 1, totalCount: 2, viewerApproved: false })
+    );
+
+    await service.declinePartyQueue({ id: bob } as User);
+    expect(service.status({ id: alice } as User)).toEqual({ state: "idle" });
+    expect(service.status({ id: bob } as User)).toEqual({ state: "idle" });
+
+    await service.requestGameSearchForMatchMaking(options, { id: alice } as User);
+    await service.confirmPartyQueue({ id: bob } as User);
+    expect(service.status({ id: alice } as User)).toEqual({ state: "queued" });
+    expect(service.status({ id: bob } as User)).toEqual({ state: "queued" });
+  });
+
+  it("allows a non-leader party member to queue solo without leaving the party", async () => {
+    const alice = asSocialUserId("alice");
+    const bob = asSocialUserId("bob");
+    const members = [
+      { id: alice, username: "alice", displayName: "Alice", avatarUrl: null },
+      { id: bob, username: "bob", displayName: "Bob", avatarUrl: null }
+    ];
+    const snapshot: PartySnapshot = {
+      party: { id: "party-1", leaderId: alice, revision: 1, members },
+      invitations: []
+    };
+    snapshots.set(alice, snapshot);
+    snapshots.set(bob, snapshot);
+
+    await service.requestGameSearchForMatchMaking(
+      {
+        mapPoolIds: [ProbableWaffleMapEnum.OpenFrontier],
+        factionType: null,
+        teamConfiguration: MatchmakingTeamConfiguration.FreeForAll,
+        playerCount: 8,
+        solo: true
+      },
+      { id: bob } as User
+    );
+    expect(service.status({ id: bob } as User)).toEqual({ state: "queued" });
+    expect(service.status({ id: alice } as User)).toEqual({ state: "idle" });
+  });
 });

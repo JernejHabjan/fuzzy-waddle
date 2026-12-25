@@ -12,5 +12,7 @@ export const partyClientServiceStub = {
   command: async () => undefined,
   inviteLobby: async () => undefined,
   acceptLobby: async () => "game",
-  declineLobby: async () => undefined
+  declineLobby: async () => undefined,
+  confirmMatchmaking: async () => undefined,
+  declineMatchmaking: async () => undefined
 } satisfies PartyClientServiceInterface;

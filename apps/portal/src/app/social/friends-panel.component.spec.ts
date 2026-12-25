@@ -17,6 +17,7 @@ import { friendsServiceStub } from "./friends.service.stub";
 @Component({ selector: "probable-waffle-party-controls", template: "" })
 class PartyControlsStub {
   readonly friends = input();
+  readonly inGameUserIds = input();
 }
 
 const gameInstanceClientMock = {

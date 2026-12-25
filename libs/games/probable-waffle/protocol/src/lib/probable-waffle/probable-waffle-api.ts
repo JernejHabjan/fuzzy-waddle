@@ -52,6 +52,7 @@ export interface RequestGameSearchForMatchMakingDto {
   teamConfiguration?: MatchmakingTeamConfiguration;
   playerCount?: number;
   partyRevision?: number;
+  solo?: boolean;
 }
 
 export interface LobbyAdmissionInvitation {
@@ -62,9 +63,22 @@ export interface LobbyAdmissionInvitation {
 }
 
 export const LobbyAdmissionInvitationEvent = "probable-waffle:lobby-invitation";
+export const MatchmakingStatusChangedEvent = "probable-waffle:matchmaking-status-changed";
 
 export type MatchmakingSearchStatus =
   | { state: "idle" | "queued" }
+  | {
+      state: "confirming";
+      proposalId: string;
+      leaderId: string;
+      leaderName: string;
+      mode: MatchmakingTeamConfiguration;
+      playerCount: number;
+      approvedCount: number;
+      totalCount: number;
+      viewerApproved: boolean;
+      expiresAt: string;
+    }
   | { state: "matched"; gameInstanceId: GameInstanceId };
 
 export enum MatchmakingTeamConfiguration {

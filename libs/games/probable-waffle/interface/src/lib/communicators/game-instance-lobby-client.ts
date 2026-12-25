@@ -545,6 +545,7 @@ export abstract class GameInstanceLobbyClient extends GameInstanceEventClient {
       factionType: matchmakingOptions.factionType,
       playerCount: matchmakingOptions.nrOfPlayers,
       partyRevision: matchmakingOptions.partyRevision,
+      solo: matchmakingOptions.solo,
       teamConfiguration: matchmakingOptions.teamConfiguration
     };
     await firstValueFrom(this.httpClient.post<void>(url, body));

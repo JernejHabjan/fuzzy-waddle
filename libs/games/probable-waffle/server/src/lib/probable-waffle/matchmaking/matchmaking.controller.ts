@@ -29,4 +29,16 @@ export class MatchmakingController {
   async stopRequestGameSearchForMatchmaking(@CurrentUser() user: AuthUser): Promise<void> {
     await this.matchmakingService.stopRequestGameSearchForMatchmaking(user);
   }
+
+  @Post("confirm")
+  @UseGuards(OnlineAccessGuard)
+  async confirmPartyQueue(@CurrentUser() user: AuthUser): Promise<void> {
+    await this.matchmakingService.confirmPartyQueue(user);
+  }
+
+  @Post("decline")
+  @UseGuards(OnlineAccessGuard)
+  async declinePartyQueue(@CurrentUser() user: AuthUser): Promise<void> {
+    await this.matchmakingService.declinePartyQueue(user);
+  }
 }

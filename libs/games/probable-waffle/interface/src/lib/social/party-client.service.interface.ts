@@ -15,4 +15,6 @@ export interface PartyClientServiceInterface {
   inviteLobby(game: GameInstanceId, friendId?: string): Promise<void>;
   acceptLobby(id: string): Promise<GameInstanceId>;
   declineLobby(id: string): Promise<void>;
+  confirmMatchmaking(): Promise<void>;
+  declineMatchmaking(): Promise<void>;
 }

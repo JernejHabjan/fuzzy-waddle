@@ -78,6 +78,11 @@ export class LobbyAdmissionService implements LobbyAdmissionServiceInterface, On
     }
     const game = this.openLobby(gameId);
     if (!game?.isHost(actor.id)) throw new ForbiddenException("Lobby invite unavailable");
+    if (targets.some((id) => this.isInActiveGameAsPlayer(id, game))) {
+      throw new ConflictException(
+        friendId ? "That player is currently in an active game." : "A party member is currently in an active game."
+      );
+    }
     const grants = this.reservations.reserve(game, gameId, actor.id, targets, partyRevision);
     for (const grant of grants) this.gateway.emitLobbyInvite(asSocialUserId(grant.userId));
   }
@@ -148,6 +153,20 @@ export class LobbyAdmissionService implements LobbyAdmissionServiceInterface, On
   @Cron(CronExpression.EVERY_MINUTE)
   clean(): void {
     this.reservations.clean((grant) => !this.openLobby(grant.gameInstanceId));
+  }
+
+  private isInActiveGameAsPlayer(userId: string, excludeGame?: ProbableWaffleGameInstance): boolean {
+    if (this.presence.getState(asSocialUserId(userId)) === "in_game") return true;
+    return this.games.openGameInstances.some((instance) => {
+      if (instance === excludeGame) return false;
+      const state = instance.gameInstanceMetadata.data.sessionState;
+      return (
+        state !== GameSessionState.NotStarted &&
+        state !== GameSessionState.Stopped &&
+        state !== GameSessionState.ToScoreScreen &&
+        instance.isPlayer(userId)
+      );
+    });
   }
 
   private async authorized(actor: Pick<AuthUser, "id">, grant: LobbyReservation): Promise<boolean> {

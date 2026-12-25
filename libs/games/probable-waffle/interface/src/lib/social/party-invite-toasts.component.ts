@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from "@angular/core";
 import type { Party } from "@fuzzy-waddle/platform-identity";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { MatchmakingTeamConfiguration } from "@fuzzy-waddle/probable-waffle-protocol";
 import { GameInstanceClientService } from "../communicators/game-instance-client.service";
 import { PartyClientService } from "./party-client.service";
 
@@ -47,6 +48,20 @@ export class PartyInviteToastsComponent {
       this.lastParty = party;
     });
 
+    // Mounted globally in AppComponent so every party member joins matched games from any route.
+    effect(() => {
+      const queue = this.partyClient.queue();
+      if (queue.state !== "matched" || this.game.currentGameInstanceId) return;
+      if (!this.partyClient.claimMatch(queue.gameInstanceId)) return;
+      void this.game
+        .joinGameInstanceAsPlayerForMatchmaking(queue.gameInstanceId)
+        .then(() => this.game.navigateToLobbyOrDirectlyToGame())
+        .catch(() => {
+          this.partyClient.releaseMatch(queue.gameInstanceId);
+          this.error.set("Could not join your party's match.");
+        });
+    });
+
     this.destroyRef.onDestroy(() => {
       this.clearNotices();
     });
@@ -56,6 +71,10 @@ export class PartyInviteToastsComponent {
     for (const timer of this.timers.values()) clearTimeout(timer);
     this.timers.clear();
     this.notices.set([]);
+  }
+
+  protected modeLabel(mode: MatchmakingTeamConfiguration): string {
+    return mode === MatchmakingTeamConfiguration.FreeForAll ? "Free For All" : mode;
   }
 
   protected dismissNotice(id: number): void {
@@ -88,6 +107,14 @@ export class PartyInviteToastsComponent {
 
   protected declineLobby(invitationId: string): void {
     void this.perform(() => this.partyClient.declineLobby(invitationId));
+  }
+
+  protected confirmMatchmaking(): void {
+    void this.perform(() => this.partyClient.confirmMatchmaking());
+  }
+
+  protected declineMatchmaking(): void {
+    void this.perform(() => this.partyClient.declineMatchmaking());
   }
 
   private emitPartyChanges(previous: Party | null, current: Party | null): void {

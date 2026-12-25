@@ -56,6 +56,11 @@ export class PartyService implements PartyServiceInterface, OnModuleInit, OnModu
   }
 
   async command(user: AuthUser, command: PartyCommand): Promise<PartySnapshot> {
+    if (command.action === "invite" && command.targetUserId) {
+      if (this.presence.getState(command.targetUserId) === "in_game") {
+        throw new ConflictException("That player is currently in an active game.");
+      }
+    }
     const update = await this.apply(user.id, command.action, command);
     this.notify(update);
     return update.snapshot;

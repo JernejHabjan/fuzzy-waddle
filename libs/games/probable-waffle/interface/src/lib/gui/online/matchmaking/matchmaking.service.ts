@@ -143,7 +143,7 @@ export class MatchmakingService implements IMatchmakingService {
       await partyClient.refresh();
       if (!this.searching) return;
       const party = partyClient.state()?.party;
-      this.matchmakingOptions.partyRevision = party?.revision;
+      this.matchmakingOptions.partyRevision = this.matchmakingOptions.solo ? undefined : party?.revision;
       const gameFoundListener = await this.gameInstanceClientService.getGameFoundListener();
       if (!this.searching) return;
       this.gameFoundSubscription = gameFoundListener.subscribe(this.onGameFound);
@@ -152,6 +152,7 @@ export class MatchmakingService implements IMatchmakingService {
         await this.onGameFound({ userIds: [], gameInstanceId: recovered.gameInstanceId });
       } else {
         await this.gameInstanceClientService.requestGameSearchForMatchmaking(this.matchmakingOptions);
+        await partyClient.refresh();
       }
     } catch {
       if (!this.searching) return;
@@ -195,9 +196,10 @@ export class MatchmakingService implements IMatchmakingService {
     this.gameFoundSubscription?.unsubscribe();
     // Let an already dispatched start settle before cancelling its ticket.
     const pending = this.searchOperation ?? Promise.resolve();
-    const operation = (this.searchOperation = pending.then(() =>
-      this.gameInstanceClientService.stopRequestGameSearchForMatchmaking()
-    ));
+    const operation = (this.searchOperation = pending.then(async () => {
+      await this.gameInstanceClientService.stopRequestGameSearchForMatchmaking();
+      await this.injector.get(PartyClientService).refresh();
+    }));
     try {
       await operation;
     } catch {

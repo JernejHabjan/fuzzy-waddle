@@ -1,7 +1,59 @@
-@if (partyClient.state()?.invitations?.length || partyClient.lobbyInvites().length || notices().length || error()) {
+@if (
+  partyClient.state()?.invitations?.length ||
+  partyClient.lobbyInvites().length ||
+  partyClient.queue().state === "confirming" ||
+  notices().length ||
+  error()
+) {
   <div class="invite-toast-stack" role="region" aria-label="Party notifications">
     @if (error()) {
       <div class="invite-toast invite-toast--error" role="alert">{{ error() }}</div>
+    }
+    @if (partyClient.queue(); as queue) {
+      @if (queue.state === "confirming") {
+        <div class="invite-toast" role="alert" aria-live="assertive" aria-atomic="true">
+          <div class="invite-toast-header">
+            <strong>Matchmaking ready check</strong>
+            <span class="badge rounded-pill text-bg-primary"> {{ queue.approvedCount }} / {{ queue.totalCount }} </span>
+          </div>
+          @if (!queue.viewerApproved) {
+            <p class="invite-toast-body">
+              <strong>{{ queue.leaderName }}</strong> wants to queue for
+              <strong>{{ modeLabel(queue.mode) }}</strong> ({{ queue.playerCount }} players).
+            </p>
+            <div class="invite-toast-actions">
+              <button class="btn btn-primary btn-sm" type="button" [disabled]="busy()" (click)="confirmMatchmaking()">
+                Accept
+              </button>
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                [disabled]="busy()"
+                (click)="declineMatchmaking()"
+              >
+                Decline
+              </button>
+            </div>
+          } @else {
+            <p class="invite-toast-body">
+              Waiting for party members to accept {{ modeLabel(queue.mode) }} matchmaking ({{ queue.approvedCount }}/{{
+                queue.totalCount
+              }}
+              ready).
+            </p>
+            <div class="invite-toast-actions">
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                [disabled]="busy()"
+                (click)="declineMatchmaking()"
+              >
+                Cancel
+              </button>
+            </div>
+          }
+        </div>
+      }
     }
     @for (notice of notices(); track notice.id) {
       <div class="invite-toast invite-toast--success" role="status" aria-live="polite" aria-atomic="true">

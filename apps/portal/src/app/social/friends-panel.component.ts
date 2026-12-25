@@ -59,6 +59,14 @@ export class FriendsPanelComponent {
       .filter(({ direction }) => direction === FriendshipDirection.Friend)
       .map(({ user }) => user)
   );
+  protected readonly inGameFriendIds = computed(() => {
+    const friendsPresence = this.friends.snapshot()?.friends ?? {};
+    return new Set(
+      Object.entries(friendsPresence)
+        .filter(([, state]) => state === "in_game")
+        .map(([id]) => id)
+    );
+  });
   protected readonly inboundCount = computed(
     () =>
       this.relationships().filter((relationship) => relationship.direction === FriendshipDirection.Inbound).length +

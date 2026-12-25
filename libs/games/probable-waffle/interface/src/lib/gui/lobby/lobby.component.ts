@@ -11,8 +11,11 @@ import { Router } from "@angular/router";
 import {
   type CampaignDifficulty,
   type CampaignGameContext,
+  getMapMaxPlayers,
   ProbableWaffleGameInstanceType,
+  ProbableWaffleLevels,
   ProbableWaffleMapEnum,
+  ProbableWafflePlayerType,
   ProbableWaffleTerrainVisibility,
   resolveEliminationRule,
   resolveGatherRateMultiplier,
@@ -52,7 +55,6 @@ export class LobbyComponent implements OnInit {
   protected mapSearchQuery = "";
   protected selectedMapId: ProbableWaffleMapEnum | null = null;
   protected showGameSetup = false;
-  protected showInviteMenu = false;
   protected inviteBusy = false;
   protected inviteStatus = "";
   protected friendsList: readonly PublicSocialProfile[] = [];
@@ -78,6 +80,9 @@ export class LobbyComponent implements OnInit {
       if (mapId) {
         this.selectedMapId = mapId;
         this.cdr.detectChanges();
+      }
+      if (this.isSelfHosted && this.isHost) {
+        void this.loadInviteData();
       }
     });
   }
@@ -136,11 +141,7 @@ export class LobbyComponent implements OnInit {
     return this.friendsList.filter((friend) => !inLobby.has(friend.id));
   }
 
-  protected async toggleInviteMenu(): Promise<void> {
-    this.showInviteMenu = !this.showInviteMenu;
-    this.inviteStatus = "";
-    this.cdr.markForCheck();
-    if (!this.showInviteMenu) return;
+  protected async loadInviteData(): Promise<void> {
     await this.partyClient.refresh();
     try {
       this.friendsList = await this.partyClient.listFriends();
@@ -152,19 +153,80 @@ export class LobbyComponent implements OnInit {
   }
 
   protected async inviteToLobby(friendId?: string): Promise<void> {
+    const game = this.gameInstanceClientService.gameInstance;
     const gameId = this.gameInstanceClientService.currentGameInstanceId;
-    if (!gameId || this.inviteBusy) return;
+    if (!game || !gameId || this.inviteBusy) return;
     this.inviteBusy = true;
     this.inviteStatus = "";
+    this.cdr.markForCheck();
     try {
-      await this.partyClient.inviteLobby(gameId, friendId);
-      this.inviteStatus = friendId ? "Lobby invitation sent." : "Party invited to lobby.";
+      const targetCount = friendId
+        ? 1
+        : (this.currentParty?.members.filter((m) => m.id !== this.authService.userId && !game.isPlayer(m.id)).length ??
+          0);
+      if (targetCount === 0) {
+        this.inviteStatus = "Everyone in your party is already in this lobby.";
+        return;
+      }
+      await this.ensureOpenSlots(targetCount);
+      try {
+        await this.partyClient.inviteLobby(gameId, friendId);
+      } catch (err) {
+        // Another pending reservation may already occupy an open slot; open extra slot(s) if the map has room.
+        if (this.isSlotConflict(err)) {
+          await this.openExtraSlots(targetCount);
+          await this.partyClient.inviteLobby(gameId, friendId);
+        } else {
+          throw err;
+        }
+      }
+      const friendName = friendId ? this.friendsList.find((f) => f.id === friendId)?.displayName : undefined;
+      this.inviteStatus = friendName
+        ? `Invitation sent to ${friendName}.`
+        : "Party invited to lobby. Waiting for members to accept.";
     } catch (error) {
       this.inviteStatus = error instanceof Error ? error.message : "Could not send invitation.";
     } finally {
       this.inviteBusy = false;
       this.cdr.markForCheck();
     }
+  }
+
+  private async ensureOpenSlots(requiredCount: number): Promise<void> {
+    const game = this.gameInstanceClientService.gameInstance;
+    if (!game) return;
+    const openSlots = game.players.filter(
+      (p) => p.playerController.data.playerDefinition?.playerType === ProbableWafflePlayerType.NetworkOpen
+    ).length;
+    const missing = requiredCount - openSlots;
+    if (missing > 0) {
+      await this.openExtraSlots(missing);
+    }
+  }
+
+  private async openExtraSlots(count: number): Promise<void> {
+    const game = this.gameInstanceClientService.gameInstance;
+    const mapId = game?.gameMode?.data.map;
+    if (!game || !mapId) {
+      throw new Error("Select a map before inviting players.");
+    }
+    const maxPlayers = getMapMaxPlayers(ProbableWaffleLevels[mapId].mapInfo);
+    if (game.players.length + count > maxPlayers) {
+      throw new Error(`This map only supports ${maxPlayers} players. Choose a larger map or remove a player first.`);
+    }
+    for (let i = 0; i < count; i++) {
+      await this.gameInstanceClientService.playerSlotOpened();
+    }
+  }
+
+  private isSlotConflict(error: unknown): boolean {
+    const msg =
+      error instanceof Error
+        ? error.message
+        : typeof error === "object" && error !== null && "error" in error
+          ? String((error as { error?: { message?: string } }).error?.message ?? "")
+          : "";
+    return msg.toLowerCase().includes("open player slot");
   }
 
   protected async setCampaignDifficulty(difficulty: CampaignDifficulty): Promise<void> {

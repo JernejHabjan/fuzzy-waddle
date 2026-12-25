@@ -7,6 +7,7 @@ import {
   type OnModuleDestroy,
   type OnModuleInit
 } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import type { User } from "@supabase/supabase-js";
 import type { Subscription } from "rxjs";
@@ -40,12 +41,23 @@ import { placeTickets, type PlacementTicket } from "./party-ticket-placement";
 
 interface Ticket extends PlacementTicket {
   owner: User;
+  leaderName: string;
   members: ReadonlyArray<{ id: string; faction: FactionType | null }>;
   mode: MatchmakingTeamConfiguration;
   capacity: number;
   party?: { id: string; revision: number };
+  allowInParty?: boolean;
   expiresAt: number;
 }
+
+interface PendingPartyQueue {
+  readonly id: string;
+  readonly ticket: Ticket;
+  readonly approved: Set<string>;
+  readonly expiresAt: number;
+}
+
+const PARTY_QUEUE_CONFIRM_MS = 60_000;
 
 /** One in-memory queue owner serializes ticket changes and admission to a completed match. */
 @Injectable()
@@ -53,6 +65,8 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
   private readonly logger = new Logger(MatchmakingService.name);
   private readonly tickets = new Set<Ticket>();
   private readonly queued = new Map<string, Ticket>();
+  private readonly proposals = new Set<PendingPartyQueue>();
+  private readonly pendingByUser = new Map<string, PendingPartyQueue>();
   private readonly found = new Map<string, { game: GameInstanceId; expiresAt: number }>();
   private tail: Promise<unknown> = Promise.resolve();
   private changes?: Subscription;
@@ -74,8 +88,20 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       for (const ticket of new Set(users.map((user) => this.queued.get(user)))) {
         if (!ticket) continue;
         void this.serial(async () => {
-          if (this.tickets.has(ticket) && !(await this.isCurrent(ticket))) this.remove(ticket);
+          if (this.tickets.has(ticket) && !(await this.isCurrent(ticket))) {
+            this.remove(ticket);
+            this.notifyMembers(ticket.members);
+          }
         }).catch(() => this.logger.warn("Could not revalidate a matchmaking ticket"));
+      }
+      for (const proposal of new Set(users.map((user) => this.pendingByUser.get(user)))) {
+        if (!proposal) continue;
+        void this.serial(async () => {
+          if (this.proposals.has(proposal) && !(await this.isCurrent(proposal.ticket))) {
+            this.removeProposal(proposal);
+            this.notifyMembers(proposal.ticket.members);
+          }
+        }).catch(() => this.logger.warn("Could not revalidate a matchmaking ready check"));
       }
     });
   }
@@ -88,7 +114,18 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
   async handleCron(): Promise<void> {
     await this.serial(() => {
       const now = Date.now();
-      for (const ticket of this.tickets) if (ticket.expiresAt <= now) this.remove(ticket);
+      for (const ticket of this.tickets) {
+        if (ticket.expiresAt <= now) {
+          this.remove(ticket);
+          this.notifyMembers(ticket.members);
+        }
+      }
+      for (const proposal of this.proposals) {
+        if (proposal.expiresAt <= now) {
+          this.removeProposal(proposal);
+          this.notifyMembers(proposal.ticket.members);
+        }
+      }
       for (const [id, match] of this.found) if (match.expiresAt <= now) this.found.delete(id);
     });
   }
@@ -106,6 +143,21 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
     ) {
       return { state: "matched", gameInstanceId: match.game };
     }
+    const proposal = this.pendingByUser.get(userId);
+    if (proposal && proposal.expiresAt > Date.now()) {
+      return {
+        state: "confirming",
+        proposalId: proposal.id,
+        leaderId: proposal.ticket.owner.id,
+        leaderName: proposal.ticket.leaderName,
+        mode: proposal.ticket.mode,
+        playerCount: proposal.ticket.capacity,
+        approvedCount: proposal.approved.size,
+        totalCount: proposal.ticket.members.length,
+        viewerApproved: proposal.approved.has(userId),
+        expiresAt: new Date(proposal.expiresAt).toISOString()
+      };
+    }
     return { state: (this.queued.get(userId)?.expiresAt ?? 0) > Date.now() ? "queued" : "idle" };
   }
 
@@ -115,6 +167,8 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       for (const { id } of ticket.members) {
         const queued = this.queued.get(id);
         if (queued && queued.expiresAt <= Date.now()) this.remove(queued);
+        const pending = this.pendingByUser.get(id);
+        if (pending && pending.expiresAt <= Date.now()) this.removeProposal(pending);
       }
       const existing = this.queued.get(user.id);
       if (
@@ -129,28 +183,109 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
         await this.tryMatch(existing);
         return;
       }
-      if (ticket.members.some(({ id }) => this.queued.has(id) || this.statusFor(id).state === "matched")) {
+      const existingProposal = this.pendingByUser.get(user.id);
+      if (
+        existingProposal?.ticket.owner.id === user.id &&
+        existingProposal.ticket.mode === ticket.mode &&
+        existingProposal.ticket.capacity === ticket.capacity &&
+        existingProposal.ticket.party?.id === ticket.party?.id &&
+        existingProposal.ticket.party?.revision === ticket.party?.revision &&
+        existingProposal.ticket.maps.join() === ticket.maps.join()
+      ) {
+        this.notifyMembers(existingProposal.ticket.members);
+        return;
+      }
+      if (
+        ticket.members.some(
+          ({ id }) => this.queued.has(id) || this.pendingByUser.has(id) || this.statusFor(id).state === "matched"
+        )
+      ) {
         throw new ConflictException("A player already has a search or match");
       }
-      this.tickets.add(ticket);
-      for (const { id } of ticket.members) {
-        this.queued.set(id, ticket);
-        this.presence.setActivity(asSocialUserId(id), "queued");
+      if (ticket.members.length > 1) {
+        const proposal: PendingPartyQueue = {
+          id: randomUUID(),
+          ticket,
+          approved: new Set([user.id]),
+          expiresAt: Date.now() + PARTY_QUEUE_CONFIRM_MS
+        };
+        this.proposals.add(proposal);
+        for (const { id } of ticket.members) this.pendingByUser.set(id, proposal);
+        this.notifyMembers(ticket.members);
+        return;
       }
-      try {
-        await this.tryMatch(ticket);
-      } catch (error) {
-        if (this.tickets.has(ticket)) this.remove(ticket);
-        throw error;
+      await this.enqueueTicket(ticket);
+    });
+  }
+
+  confirmPartyQueue(user: User): Promise<void> {
+    return this.serial(async () => {
+      const proposal = this.pendingByUser.get(user.id);
+      if (!proposal || proposal.expiresAt <= Date.now()) {
+        if (proposal) {
+          this.removeProposal(proposal);
+          this.notifyMembers(proposal.ticket.members);
+        }
+        throw new ConflictException("The matchmaking ready check has expired");
       }
+      if (!(await this.isCurrent(proposal.ticket))) {
+        this.removeProposal(proposal);
+        this.notifyMembers(proposal.ticket.members);
+        throw new ConflictException("The party has changed. Start matchmaking again.");
+      }
+      proposal.approved.add(user.id);
+      if (proposal.approved.size < proposal.ticket.members.length) {
+        this.notifyMembers(proposal.ticket.members);
+        return;
+      }
+      this.removeProposal(proposal);
+      await this.enqueueTicket(proposal.ticket);
+    });
+  }
+
+  declinePartyQueue(user: User): Promise<void> {
+    return this.serial(() => {
+      const proposal = this.pendingByUser.get(user.id);
+      if (!proposal) return;
+      this.removeProposal(proposal);
+      this.notifyMembers(proposal.ticket.members);
     });
   }
 
   stopRequestGameSearchForMatchmaking(user: User): Promise<void> {
     return this.serial(() => {
+      const proposal = this.pendingByUser.get(user.id);
+      if (proposal?.ticket.owner.id === user.id) {
+        this.removeProposal(proposal);
+        this.notifyMembers(proposal.ticket.members);
+      }
       const ticket = this.queued.get(user.id);
-      if (ticket?.owner.id === user.id) this.remove(ticket);
+      if (ticket?.owner.id === user.id) {
+        this.remove(ticket);
+        this.notifyMembers(ticket.members);
+      }
     });
+  }
+
+  private async enqueueTicket(ticket: Ticket): Promise<void> {
+    if (ticket.members.some(({ id }) => this.queued.has(id) || this.statusFor(id).state === "matched")) {
+      throw new ConflictException("A player already has a search or match");
+    }
+    this.tickets.add(ticket);
+    for (const { id } of ticket.members) {
+      this.queued.set(id, ticket);
+      this.presence.setActivity(asSocialUserId(id), "queued");
+    }
+    this.notifyMembers(ticket.members);
+    try {
+      await this.tryMatch(ticket);
+    } catch (error) {
+      if (this.tickets.has(ticket)) {
+        this.remove(ticket);
+        this.notifyMembers(ticket.members);
+      }
+      throw error;
+    }
   }
 
   private async createTicket(dto: RequestGameSearchForMatchMakingDto, user: User): Promise<Ticket> {
@@ -189,11 +324,14 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       throw new BadRequestException("Choose maps matching the requested player count");
     }
 
-    const { party } = await this.parties.snapshot(user);
-    if (dto.partyRevision !== undefined && party?.revision !== dto.partyRevision) {
+    const solo = dto.solo === true;
+    const { party } = solo ? { party: null } : await this.parties.snapshot(user);
+    if (!solo && dto.partyRevision !== undefined && party?.revision !== dto.partyRevision) {
       throw new ConflictException("The party has changed. Refresh and retry.");
     }
-    if (party && party.leaderId !== user.id) throw new ForbiddenException("Only the party leader can queue");
+    if (!solo && party && party.leaderId !== user.id) {
+      throw new ForbiddenException("Only the party leader can queue");
+    }
     const members = party?.members.map(({ id }) => ({ id, faction: id === user.id ? dto.factionType : null })) ?? [
       { id: user.id, faction: dto.factionType }
     ];
@@ -201,14 +339,23 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
     if (party && members.some(({ id }) => this.presence.getState(asSocialUserId(id)) === "offline")) {
       throw new ConflictException("All party members must be online to queue");
     }
+    if (party && members.some(({ id }) => this.presence.getState(asSocialUserId(id)) === "in_game")) {
+      throw new ConflictException("A party member is currently in an active game.");
+    }
+    const leaderName =
+      party?.members.find(({ id }) => id === user.id)?.displayName ??
+      (typeof user.user_metadata?.["display_name"] === "string" ? user.user_metadata["display_name"] : undefined) ??
+      "Party leader";
     return {
       owner: user,
+      leaderName,
       members,
       players: members.length,
       maps,
       mode,
       capacity,
       party: party ? { id: party.id, revision: party.revision } : undefined,
+      allowInParty: solo,
       expiresAt: Date.now() + 15 * 60_000
     };
   }
@@ -240,6 +387,7 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
   }
 
   private async isCurrent(ticket: Ticket): Promise<boolean> {
+    if (!ticket.party && ticket.allowInParty) return true;
     const { party } = await this.parties.snapshot(ticket.owner);
     if (!ticket.party) return !party;
     return (
@@ -332,6 +480,17 @@ export class MatchmakingService implements MatchmakingServiceInterface, OnModule
       this.queued.delete(id);
       this.presence.setActivity(asSocialUserId(id), null);
     }
+  }
+
+  private removeProposal(proposal: PendingPartyQueue): void {
+    this.proposals.delete(proposal);
+    for (const { id } of proposal.ticket.members) {
+      if (this.pendingByUser.get(id) === proposal) this.pendingByUser.delete(id);
+    }
+  }
+
+  private notifyMembers(members: ReadonlyArray<{ id: string }>): void {
+    this.gameInstanceGateway.emitMatchmakingStatusChanged(members.map(({ id }) => id));
   }
 
   private teamSize(mode: MatchmakingTeamConfiguration): number | undefined {

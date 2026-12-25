@@ -14,6 +14,21 @@
   }
 }
 
+@if (spectatorLeftDialog.show) {
+  <div class="spectator-left-backdrop" role="dialog" aria-modal="true" aria-labelledby="spectator-left-title">
+    <div class="spectator-left-dialog">
+      <h3 id="spectator-left-title">Player Left</h3>
+      <p>{{ spectatorLeftDialog.text }}</p>
+      <div class="spectator-left-actions">
+        <button class="btn btn-primary" type="button" (click)="leaveAfterSpectatorDisconnect()">Leave</button>
+        <button class="btn btn-outline-secondary" type="button" (click)="dismissSpectatorLeftDialog()">
+          Stay in Little Muncher
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
 <!-- display nbg-toast center screen-->
 @if (toastData.show) {
   <ngb-toast [header]="toastData.title" [autohide]="false" (hidden)="toastData.show = false" class="toast-center">

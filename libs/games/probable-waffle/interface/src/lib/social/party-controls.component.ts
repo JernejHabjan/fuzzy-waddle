@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { type PartyCommand, type PublicSocialProfile } from "@fuzzy-waddle/platform-identity";
 import { ProbableWaffleGameInstanceType } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -13,6 +13,7 @@ import { PartyClientService } from "./party-client.service";
 })
 export class PartyControlsComponent {
   readonly friends = input<readonly PublicSocialProfile[]>([]);
+  readonly inGameUserIds = input<ReadonlySet<string>>(new Set());
   private readonly game = inject(GameInstanceClientService);
   protected readonly partyClient = inject(PartyClientService);
   protected readonly auth = inject(AuthService);
@@ -25,21 +26,6 @@ export class PartyControlsComponent {
     const memberIds = this.partyMemberIds();
     return this.friends().filter((friend) => !memberIds.has(friend.id) || !!this.hostLobbyId);
   });
-
-  constructor() {
-    effect(() => {
-      const queue = this.partyClient.queue();
-      if (queue.state !== "matched" || this.game.currentGameInstanceId) return;
-      if (!this.partyClient.claimMatch(queue.gameInstanceId)) return;
-      void this.game
-        .joinGameInstanceAsPlayerForMatchmaking(queue.gameInstanceId)
-        .then(() => this.game.navigateToLobbyOrDirectlyToGame())
-        .catch(() => {
-          this.partyClient.releaseMatch(queue.gameInstanceId);
-          this.message.set("Could not join your party's match.");
-        });
-    });
-  }
 
   protected get hostLobbyId(): string | undefined {
     const game = this.game.gameInstance;

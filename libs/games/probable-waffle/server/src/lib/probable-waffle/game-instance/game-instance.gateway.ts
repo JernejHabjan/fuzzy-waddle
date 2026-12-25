@@ -40,7 +40,7 @@ import { Optional } from "@nestjs/common";
 import { asSocialUserId, type SocialUserId } from "@fuzzy-waddle/platform-identity";
 import { userPresenceRoom } from "@fuzzy-waddle/platform-identity/server/social/presence.gateway";
 import { PresenceService } from "@fuzzy-waddle/platform-identity/server/social/presence.service";
-import { LobbyAdmissionInvitationEvent } from "@fuzzy-waddle/probable-waffle-protocol";
+import { LobbyAdmissionInvitationEvent, MatchmakingStatusChangedEvent } from "@fuzzy-waddle/probable-waffle-protocol";
 import { LobbyReservations } from "./lobby-reservations";
 import { PlayerDisconnectTrackerService } from "./multiplayer/player-disconnect-tracker.service";
 import { GameInstanceService } from "./game-instance.service";
@@ -89,6 +89,11 @@ export class GameInstanceGateway implements OnGatewayConnection, OnGatewayDiscon
 
   emitLobbyInvite(user: SocialUserId): void {
     this.server.to(userPresenceRoom(user)).emit(LobbyAdmissionInvitationEvent);
+  }
+
+  emitMatchmakingStatusChanged(userIds: readonly string[]): void {
+    const rooms = userIds.map((id) => userPresenceRoom(asSocialUserId(id)));
+    if (rooms.length) this.server.to(rooms).emit(MatchmakingStatusChangedEvent);
   }
 
   emitLobbyMemberJoined(id: string, payload: ProbableWafflePlayerDataChangeEvent): void {
