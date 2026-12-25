@@ -136,4 +136,42 @@ describe("LearnTechTreeComponent", () => {
     trigger?.click();
     expect(emitted.length).toBe(1);
   });
+
+  it("pans smoothly when dragging starts on a card button and suppresses the trailing click", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const stage = host.querySelector<HTMLElement>(".tree-canvas-stage");
+    const sandholdButton = Array.from(host.querySelectorAll<HTMLButtonElement>(".tech-node-trigger")).find((btn) =>
+      btn.textContent?.includes("Sandhold")
+    );
+    expect(sandholdButton).toBeTruthy();
+
+    const emitted: ObjectNames[] = [];
+    component.selectActor.subscribe((id) => emitted.push(id));
+
+    const pointerDown = new MouseEvent("pointerdown", { button: 0, buttons: 1, clientX: 120, clientY: 120, bubbles: true });
+    Object.defineProperty(pointerDown, "pointerId", { value: 2 });
+    Object.defineProperty(pointerDown, "pointerType", { value: "mouse" });
+    sandholdButton!.dispatchEvent(pointerDown);
+
+    // Simulate pointer capture dropping mid-drag while the user continues moving across the window
+    const lostCapture = new MouseEvent("lostpointercapture", { bubbles: false });
+    Object.defineProperty(lostCapture, "pointerId", { value: 2 });
+    host.querySelector<HTMLElement>(".tree-canvas-viewport")!.dispatchEvent(lostCapture);
+
+    const pointerMove = new MouseEvent("pointermove", { buttons: 1, clientX: 180, clientY: 155, cancelable: true });
+    Object.defineProperty(pointerMove, "pointerId", { value: 2 });
+    Object.defineProperty(pointerMove, "pointerType", { value: "mouse" });
+    window.dispatchEvent(pointerMove);
+    fixture.detectChanges();
+
+    expect(stage?.style.transform).toContain("translate(60px, 35px)");
+
+    const pointerUp = new MouseEvent("pointerup", { button: 0, buttons: 0, clientX: 180, clientY: 155 });
+    Object.defineProperty(pointerUp, "pointerId", { value: 2 });
+    Object.defineProperty(pointerUp, "pointerType", { value: "mouse" });
+    window.dispatchEvent(pointerUp);
+
+    sandholdButton!.click();
+    expect(emitted).toHaveLength(0);
+  });
 });

@@ -72,12 +72,13 @@ describe("LearnActorDetailComponent", () => {
 
     buttons[1]!.click();
     fixture.detectChanges();
-    expect(portrait().atlasKey()).toBe("TivaraSlingshotFemale:2");
-    expect(portrait().spriteName()).toBe("4");
+    expect(portrait().atlasKey()).toBe("factions");
+    expect(portrait().spriteName()).toBe("character_icons/tivara/slingshot_female_lvl2.png");
 
     buttons[2]!.click();
     fixture.detectChanges();
-    expect(portrait().atlasKey()).toBe("TivaraSlingshotFemale:3");
+    expect(portrait().atlasKey()).toBe("factions");
+    expect(portrait().spriteName()).toBe("character_icons/tivara/slingshot_female_lvl3.png");
 
     fixture.componentRef.setInput("actor", catalog.actorsById[ObjectNames.CommonBoat]);
     fixture.detectChanges();
