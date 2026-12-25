@@ -12,6 +12,9 @@ export const roomServerServiceStub = {
   getVisibleRooms(user: User, body: ProbableWaffleGetRoomsDto): Promise<ProbableWaffleRoom[]> {
     return Promise.resolve([]);
   },
+  getSpectatableRooms(user: User): Promise<ProbableWaffleRoom[]> {
+    return Promise.resolve([]);
+  },
   roomEvent(type: RoomAction, gameInstance: ProbableWaffleGameInstance, user: User | null): void {
     //
   },

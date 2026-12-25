@@ -1,351 +1,514 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  type OnModuleDestroy,
+  type OnModuleInit
+} from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import type { User } from "@supabase/supabase-js";
+import type { Subscription } from "rxjs";
+import { PartyService } from "@fuzzy-waddle/platform-identity/server/social/party.service";
+import { PresenceService } from "@fuzzy-waddle/platform-identity/server/social/presence.service";
+import { asSocialUserId } from "@fuzzy-waddle/platform-identity";
 import {
   createPlayerLobbyDefinition,
-  type DifficultyModifiers,
   FactionType,
   getMapMaxPlayers,
   getRandomFactionType,
-  type MapTuning,
   MatchmakingTeamConfiguration,
-  type PendingMatchmakingGameInstance,
-  type PositionPlayerDefinition,
   ProbableWaffleGameInstance,
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility,
-  ProbableWaffleGameMode,
-  type ProbableWaffleGameModeData,
   type ProbableWaffleGameStateData,
   ProbableWaffleLevels,
-  ProbableWaffleMapEnum,
-  type ProbableWafflePlayerControllerData,
+  type ProbableWaffleMapEnum,
   ProbableWafflePlayerType,
   ProbableWaffleTerrainVisibility,
-  type RequestGameSearchForMatchMakingDto
+  type RequestGameSearchForMatchMakingDto,
+  type MatchmakingSearchStatus
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { GameSessionState, type GameInstanceId, type UserId } from "@fuzzy-waddle/platform-game-sessions";
-import { type User } from "@supabase/supabase-js";
-import { Cron, CronExpression } from "@nestjs/schedule";
-import { type MatchmakingServiceInterface } from "./matchmaking.service.interface";
+import { GameSessionState, type GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import { GameInstanceService } from "../game-instance/game-instance.service";
-import { RoomServerService } from "../game-room/room-server.service";
 import { GameInstanceGateway } from "../game-instance/game-instance.gateway";
+import { RoomServerService } from "../game-room/room-server.service";
 import { GameSessionService } from "../game-session/game-session.service";
+import type { MatchmakingServiceInterface } from "./matchmaking.service.interface";
+import { placeTickets, type PlacementTicket } from "./party-ticket-placement";
 
+interface Ticket extends PlacementTicket {
+  owner: User;
+  leaderName: string;
+  members: ReadonlyArray<{ id: string; faction: FactionType | null }>;
+  mode: MatchmakingTeamConfiguration;
+  capacity: number;
+  party?: { id: string; revision: number };
+  allowInParty?: boolean;
+  expiresAt: number;
+}
+
+interface PendingPartyQueue {
+  readonly id: string;
+  readonly ticket: Ticket;
+  readonly approved: Set<string>;
+  readonly expiresAt: number;
+}
+
+const PARTY_QUEUE_CONFIRM_MS = 60_000;
+
+/** One in-memory queue owner serializes ticket changes and admission to a completed match. */
 @Injectable()
-export class MatchmakingService implements MatchmakingServiceInterface {
-  private pendingMatchmakingGameInstances: PendingMatchmakingGameInstance[] = [];
+export class MatchmakingService implements MatchmakingServiceInterface, OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(MatchmakingService.name);
+  private readonly tickets = new Set<Ticket>();
+  private readonly queued = new Map<string, Ticket>();
+  private readonly proposals = new Set<PendingPartyQueue>();
+  private readonly pendingByUser = new Map<string, PendingPartyQueue>();
+  private readonly found = new Map<string, { game: GameInstanceId; expiresAt: number }>();
+  private tail: Promise<unknown> = Promise.resolve();
+  private changes?: Subscription;
 
   constructor(
     private readonly gameInstanceService: GameInstanceService,
     private readonly roomServerService: RoomServerService,
     private readonly gameInstanceGateway: GameInstanceGateway,
-    private readonly gameSessionService: GameSessionService
+    private readonly gameSessionService: GameSessionService,
+    private readonly parties: PartyService,
+    private readonly presence: PresenceService
   ) {}
-  /**
-   * remove game instances that have been started more than N time ago
-   */
-  @Cron(CronExpression.EVERY_5_MINUTES)
-  handleCron() {
-    this.pendingMatchmakingGameInstances = this.pendingMatchmakingGameInstances.filter((gi) => {
-      const minutesAgo = 1000 * 60 * 15; // 15 minutes
-      const started = gi.gameInstance.gameInstanceMetadata.data.createdOn;
-      const lastUpdated = gi.gameInstance.gameInstanceMetadata.data.updatedOn;
-      const now = new Date();
-      // is old if started is more than N minutes ago and lastUpdated is null or more than N minutes ago
-      const startedMoreThanNMinutesAgo = started!.getTime() + minutesAgo < now.getTime();
-      const lastUpdatedMoreThanNMinutesAgo = !lastUpdated || lastUpdated.getTime() + minutesAgo < now.getTime();
-      const isOld = startedMoreThanNMinutesAgo && lastUpdatedMoreThanNMinutesAgo;
-      if (isOld) {
-        this.roomServerService.roomEvent("removed", gi.gameInstance, null);
-        console.log("Ashes of the Ancients - Cron - Pending matchmaking instance removed");
+
+  onModuleInit(): void {
+    if (Number(process.env.SOCIAL_QUEUE_REPLICAS ?? 1) !== 1) {
+      throw new Error("Social matchmaking requires one queue owner");
+    }
+    this.changes = this.parties.changes.subscribe((users) => {
+      for (const ticket of new Set(users.map((user) => this.queued.get(user)))) {
+        if (!ticket) continue;
+        void this.serial(async () => {
+          if (this.tickets.has(ticket) && !(await this.isCurrent(ticket))) {
+            this.remove(ticket);
+            this.notifyMembers(ticket.members);
+          }
+        }).catch(() => this.logger.warn("Could not revalidate a matchmaking ticket"));
       }
-      return !isOld;
+      for (const proposal of new Set(users.map((user) => this.pendingByUser.get(user)))) {
+        if (!proposal) continue;
+        void this.serial(async () => {
+          if (this.proposals.has(proposal) && !(await this.isCurrent(proposal.ticket))) {
+            this.removeProposal(proposal);
+            this.notifyMembers(proposal.ticket.members);
+          }
+        }).catch(() => this.logger.warn("Could not revalidate a matchmaking ready check"));
+      }
     });
   }
 
-  async requestGameSearchForMatchMaking(matchMakingDto: RequestGameSearchForMatchMakingDto, user: User): Promise<void> {
+  onModuleDestroy(): void {
+    this.changes?.unsubscribe();
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async handleCron(): Promise<void> {
+    await this.serial(() => {
+      const now = Date.now();
+      for (const ticket of this.tickets) {
+        if (ticket.expiresAt <= now) {
+          this.remove(ticket);
+          this.notifyMembers(ticket.members);
+        }
+      }
+      for (const proposal of this.proposals) {
+        if (proposal.expiresAt <= now) {
+          this.removeProposal(proposal);
+          this.notifyMembers(proposal.ticket.members);
+        }
+      }
+      for (const [id, match] of this.found) if (match.expiresAt <= now) this.found.delete(id);
+    });
+  }
+
+  status(user: User): MatchmakingSearchStatus {
+    return this.statusFor(user.id);
+  }
+
+  private statusFor(userId: string): MatchmakingSearchStatus {
+    const match = this.found.get(userId);
     if (
-      !Array.isArray(matchMakingDto.mapPoolIds) ||
-      matchMakingDto.mapPoolIds.length === 0 ||
-      matchMakingDto.mapPoolIds.some(
-        (id) =>
-          !ProbableWaffleLevels[id as ProbableWaffleMapEnum] ||
-          ProbableWaffleLevels[id as ProbableWaffleMapEnum].testOnly
-      )
+      match &&
+      match.expiresAt > Date.now() &&
+      this.gameInstanceService.findGameInstance(match.game)?.isPlayer(userId)
     ) {
+      return { state: "matched", gameInstanceId: match.game };
+    }
+    const proposal = this.pendingByUser.get(userId);
+    if (proposal && proposal.expiresAt > Date.now()) {
+      return {
+        state: "confirming",
+        proposalId: proposal.id,
+        leaderId: proposal.ticket.owner.id,
+        leaderName: proposal.ticket.leaderName,
+        mode: proposal.ticket.mode,
+        playerCount: proposal.ticket.capacity,
+        approvedCount: proposal.approved.size,
+        totalCount: proposal.ticket.members.length,
+        viewerApproved: proposal.approved.has(userId),
+        expiresAt: new Date(proposal.expiresAt).toISOString()
+      };
+    }
+    return { state: (this.queued.get(userId)?.expiresAt ?? 0) > Date.now() ? "queued" : "idle" };
+  }
+
+  requestGameSearchForMatchMaking(dto: RequestGameSearchForMatchMakingDto, user: User): Promise<void> {
+    return this.serial(async () => {
+      const ticket = await this.createTicket(dto, user);
+      for (const { id } of ticket.members) {
+        const queued = this.queued.get(id);
+        if (queued && queued.expiresAt <= Date.now()) this.remove(queued);
+        const pending = this.pendingByUser.get(id);
+        if (pending && pending.expiresAt <= Date.now()) this.removeProposal(pending);
+      }
+      const existing = this.queued.get(user.id);
+      if (
+        existing?.owner.id === user.id &&
+        existing.mode === ticket.mode &&
+        existing.capacity === ticket.capacity &&
+        existing.party?.id === ticket.party?.id &&
+        existing.party?.revision === ticket.party?.revision &&
+        existing.maps.join() === ticket.maps.join() &&
+        existing.members.find(({ id }) => id === user.id)?.faction === dto.factionType
+      ) {
+        await this.tryMatch(existing);
+        return;
+      }
+      const existingProposal = this.pendingByUser.get(user.id);
+      if (
+        existingProposal?.ticket.owner.id === user.id &&
+        existingProposal.ticket.mode === ticket.mode &&
+        existingProposal.ticket.capacity === ticket.capacity &&
+        existingProposal.ticket.party?.id === ticket.party?.id &&
+        existingProposal.ticket.party?.revision === ticket.party?.revision &&
+        existingProposal.ticket.maps.join() === ticket.maps.join()
+      ) {
+        this.notifyMembers(existingProposal.ticket.members);
+        return;
+      }
+      if (
+        ticket.members.some(
+          ({ id }) => this.queued.has(id) || this.pendingByUser.has(id) || this.statusFor(id).state === "matched"
+        )
+      ) {
+        throw new ConflictException("A player already has a search or match");
+      }
+      if (ticket.members.length > 1) {
+        const proposal: PendingPartyQueue = {
+          id: randomUUID(),
+          ticket,
+          approved: new Set([user.id]),
+          expiresAt: Date.now() + PARTY_QUEUE_CONFIRM_MS
+        };
+        this.proposals.add(proposal);
+        for (const { id } of ticket.members) this.pendingByUser.set(id, proposal);
+        this.notifyMembers(ticket.members);
+        return;
+      }
+      await this.enqueueTicket(ticket);
+    });
+  }
+
+  confirmPartyQueue(user: User): Promise<void> {
+    return this.serial(async () => {
+      const proposal = this.pendingByUser.get(user.id);
+      if (!proposal || proposal.expiresAt <= Date.now()) {
+        if (proposal) {
+          this.removeProposal(proposal);
+          this.notifyMembers(proposal.ticket.members);
+        }
+        throw new ConflictException("The matchmaking ready check has expired");
+      }
+      if (!(await this.isCurrent(proposal.ticket))) {
+        this.removeProposal(proposal);
+        this.notifyMembers(proposal.ticket.members);
+        throw new ConflictException("The party has changed. Start matchmaking again.");
+      }
+      proposal.approved.add(user.id);
+      if (proposal.approved.size < proposal.ticket.members.length) {
+        this.notifyMembers(proposal.ticket.members);
+        return;
+      }
+      this.removeProposal(proposal);
+      await this.enqueueTicket(proposal.ticket);
+    });
+  }
+
+  declinePartyQueue(user: User): Promise<void> {
+    return this.serial(() => {
+      const proposal = this.pendingByUser.get(user.id);
+      if (!proposal) return;
+      this.removeProposal(proposal);
+      this.notifyMembers(proposal.ticket.members);
+    });
+  }
+
+  stopRequestGameSearchForMatchmaking(user: User): Promise<void> {
+    return this.serial(() => {
+      const proposal = this.pendingByUser.get(user.id);
+      if (proposal?.ticket.owner.id === user.id) {
+        this.removeProposal(proposal);
+        this.notifyMembers(proposal.ticket.members);
+      }
+      const ticket = this.queued.get(user.id);
+      if (ticket?.owner.id === user.id) {
+        this.remove(ticket);
+        this.notifyMembers(ticket.members);
+      }
+    });
+  }
+
+  private async enqueueTicket(ticket: Ticket): Promise<void> {
+    if (ticket.members.some(({ id }) => this.queued.has(id) || this.statusFor(id).state === "matched")) {
+      throw new ConflictException("A player already has a search or match");
+    }
+    this.tickets.add(ticket);
+    for (const { id } of ticket.members) {
+      this.queued.set(id, ticket);
+      this.presence.setActivity(asSocialUserId(id), "queued");
+    }
+    this.notifyMembers(ticket.members);
+    try {
+      await this.tryMatch(ticket);
+    } catch (error) {
+      if (this.tickets.has(ticket)) {
+        this.remove(ticket);
+        this.notifyMembers(ticket.members);
+      }
+      throw error;
+    }
+  }
+
+  private async createTicket(dto: RequestGameSearchForMatchMakingDto, user: User): Promise<Ticket> {
+    if (!dto || typeof dto !== "object") throw new BadRequestException("Invalid matchmaking options");
+    const mode = dto.teamConfiguration ?? MatchmakingTeamConfiguration.FreeForAll;
+    if (
+      !Object.values(MatchmakingTeamConfiguration).includes(mode) ||
+      !Array.isArray(dto.mapPoolIds) ||
+      dto.mapPoolIds.length === 0 ||
+      dto.mapPoolIds.length > 50 ||
+      !dto.mapPoolIds.every(Number.isInteger) ||
+      (dto.factionType !== null &&
+        (typeof dto.factionType !== "number" || typeof FactionType[dto.factionType] !== "string"))
+    ) {
+      throw new BadRequestException("Invalid matchmaking options");
+    }
+    const maps = [...new Set(dto.mapPoolIds)];
+    const levels = maps.map((id) => ProbableWaffleLevels[id as ProbableWaffleMapEnum]);
+    if (levels.some((level) => !level || level.testOnly || (level.devOnly && process.env.NODE_ENV === "production"))) {
       throw new BadRequestException("Matchmaking map pool contains an unavailable map");
     }
-    const pendingMatchmakingGameInstance = this.findGameInstanceForMatchMaking(matchMakingDto);
-    if (pendingMatchmakingGameInstance) {
-      await this.joinGameInstanceForMatchmaking(pendingMatchmakingGameInstance, matchMakingDto, user);
-      return;
-    } else {
-      this.createGameInstanceForMatchmaking(matchMakingDto, user);
-    }
-  }
-
-  async stopRequestGameSearchForMatchmaking(user: User): Promise<void> {
-    // remove self as player from pending matchmaking game instances
-    // if game instance has no players left, then remove it
-    const pendingMatchMakingGameInstance = this.pendingMatchmakingGameInstances.find((gi) =>
-      gi.gameInstance.players.some((p) => p.playerController.data.userId === user.id)
-    );
-    if (!pendingMatchMakingGameInstance) return;
-    const gameInstanceId = pendingMatchMakingGameInstance.gameInstance.gameInstanceMetadata.data.gameInstanceId;
-    if (!gameInstanceId) return;
-    const player = pendingMatchMakingGameInstance.gameInstance.players.find(
-      (p) => p.playerController.data.userId === user.id
-    );
-    if (!player) return;
-
-    this.roomServerService.roomEvent("player.left", pendingMatchMakingGameInstance.gameInstance, user);
-    pendingMatchMakingGameInstance.gameInstance.players = pendingMatchMakingGameInstance.gameInstance.players.filter(
-      (p) => p.playerController.data.userId !== user.id
-    );
-    console.log("Ashes of the Ancients - Player left pending matchmaking instance", user.id);
-
-    if (pendingMatchMakingGameInstance.gameInstance.players.length === 0) {
-      this.removePendingMatchmakingGameInstance(gameInstanceId);
-      this.gameInstanceService.stopGameInstance(gameInstanceId, user);
-    }
-  }
-
-  private promoteGameInstanceToLoaded(gameInstance: ProbableWaffleGameInstance, user: User) {
-    const gameInstanceId = gameInstance.gameInstanceMetadata.data.gameInstanceId;
-    if (!gameInstanceId) return;
-    this.pendingMatchmakingGameInstances = this.pendingMatchmakingGameInstances.filter(
-      (gi) =>
-        gi.gameInstance.gameInstanceMetadata.data.gameInstanceId !==
-        gameInstance.gameInstanceMetadata.data.gameInstanceId
-    );
-    gameInstance.gameInstanceMetadata.data.sessionState = GameSessionState.MovingPlayersToGame;
-    this.gameInstanceGateway.emitGameFound({
-      userIds: gameInstance.players.map((p) => p.playerController.data.userId!),
-      gameInstanceId
-    });
-    this.roomServerService.roomEvent("game_instance_metadata", gameInstance, user);
-    console.log("Ashes of the Ancients - Matchmaking game fully loaded", gameInstanceId);
-
-    // Create game session in database
-    const humanPlayerCount = gameInstance.players.filter(
-      (p) => p.playerController.data.playerDefinition?.playerType !== 1 // 1 = AI
-    ).length;
-
-    this.gameSessionService
-      .createSession({
-        gameInstanceId,
-        gameType: "Matchmaking",
-        mapId: gameInstance.gameMode!.data.map!,
-        createdByUserId: user.id,
-        humanPlayerCount
+    const teamSize = this.teamSize(mode);
+    const capacity = teamSize
+      ? teamSize * 2
+      : (dto.playerCount ?? (levels[0] ? getMapMaxPlayers(levels[0].mapInfo) : 0));
+    if (
+      (dto.playerCount !== undefined && dto.playerCount !== capacity) ||
+      !Number.isInteger(capacity) ||
+      capacity < 2 ||
+      capacity > 8 ||
+      levels.some((level) => {
+        const mapSeats = getMapMaxPlayers(level.mapInfo);
+        return teamSize ? mapSeats < capacity : mapSeats !== capacity;
       })
-      .catch((error) => {
-        console.error("Failed to create game session:", error);
-        // Don't throw - game can continue without DB tracking
-      });
+    ) {
+      throw new BadRequestException("Choose maps matching the requested player count");
+    }
+
+    const solo = dto.solo === true;
+    const { party } = solo ? { party: null } : await this.parties.snapshot(user);
+    if (!solo && dto.partyRevision !== undefined && party?.revision !== dto.partyRevision) {
+      throw new ConflictException("The party has changed. Refresh and retry.");
+    }
+    if (!solo && party && party.leaderId !== user.id) {
+      throw new ForbiddenException("Only the party leader can queue");
+    }
+    const members = party?.members.map(({ id }) => ({ id, faction: id === user.id ? dto.factionType : null })) ?? [
+      { id: user.id, faction: dto.factionType }
+    ];
+    if (members.length > (teamSize ?? capacity)) throw new BadRequestException("The party is too large for this mode");
+    if (party && members.some(({ id }) => this.presence.getState(asSocialUserId(id)) === "offline")) {
+      throw new ConflictException("All party members must be online to queue");
+    }
+    if (party && members.some(({ id }) => this.presence.getState(asSocialUserId(id)) === "in_game")) {
+      throw new ConflictException("A party member is currently in an active game.");
+    }
+    const leaderName =
+      party?.members.find(({ id }) => id === user.id)?.displayName ??
+      (typeof user.user_metadata?.["display_name"] === "string" ? user.user_metadata["display_name"] : undefined) ??
+      "Party leader";
+    return {
+      owner: user,
+      leaderName,
+      members,
+      players: members.length,
+      maps,
+      mode,
+      capacity,
+      party: party ? { id: party.id, revision: party.revision } : undefined,
+      allowInParty: solo,
+      expiresAt: Date.now() + 15 * 60_000
+    };
   }
 
-  private async joinGameInstanceForMatchmaking(
-    pendingMatchmakingGameInstance: PendingMatchmakingGameInstance,
-    matchMakingDto: RequestGameSearchForMatchMakingDto,
-    user: User
-  ) {
-    const gameInstance = pendingMatchmakingGameInstance.gameInstance;
-    // PLAYER:
-    const player = this.getNewPlayer(
-      gameInstance,
-      user.id,
-      matchMakingDto.factionType,
-      pendingMatchmakingGameInstance.teamConfiguration
+  private async tryMatch(newTicket: Ticket): Promise<void> {
+    const candidates = [...this.tickets].filter(
+      ({ mode, capacity, expiresAt }) =>
+        mode === newTicket.mode && capacity === newTicket.capacity && expiresAt > Date.now()
     );
-    gameInstance.addPlayer(player);
-    this.roomServerService.roomEvent("player.joined", gameInstance, user);
-
-    // GAME MODE
-    const mapPoolIds = pendingMatchmakingGameInstance.commonMapPoolIds;
-    const randomMapId = mapPoolIds[Math.floor(Math.random() * mapPoolIds.length)] as ProbableWaffleMapEnum;
-    gameInstance.gameMode = this.getNewMatchmakingGameMode(randomMapId);
-    this.roomServerService.roomEvent("game_mode", gameInstance, user);
-
-    // emit game found event when all players have joined
-    const maxPlayers = getMapMaxPlayers(ProbableWaffleLevels[randomMapId].mapInfo);
-    if (gameInstance.players.length === maxPlayers) {
-      // GAME METADATA
-      this.promoteGameInstanceToLoaded(gameInstance, user);
+    for (const map of newTicket.maps) {
+      // An invalid ticket can win placement ahead of a valid combination on the same map.
+      for (;;) {
+        const selection = placeTickets(candidates, map, newTicket.capacity, this.teamSize(newTicket.mode));
+        if (!selection) break;
+        const validity = await Promise.all(selection.map(({ ticket }) => this.isCurrent(ticket)));
+        const invalid = selection.filter(({ ticket }, index) => !validity[index] || ticket.expiresAt <= Date.now());
+        if (invalid.length) {
+          for (const { ticket } of invalid) {
+            this.remove(ticket);
+            const index = candidates.indexOf(ticket);
+            if (index >= 0) candidates.splice(index, 1);
+          }
+          continue;
+        }
+        this.promote(selection, map as ProbableWaffleMapEnum, newTicket.mode);
+        return;
+      }
     }
   }
 
-  private createGameInstanceForMatchmaking(matchMakingDto: RequestGameSearchForMatchMakingDto, user: User) {
-    // create new one
-    const newGameInstance = new ProbableWaffleGameInstance({
+  private async isCurrent(ticket: Ticket): Promise<boolean> {
+    if (!ticket.party && ticket.allowInParty) return true;
+    const { party } = await this.parties.snapshot(ticket.owner);
+    if (!ticket.party) return !party;
+    return (
+      party?.id === ticket.party.id &&
+      party.revision === ticket.party.revision &&
+      party.leaderId === ticket.owner.id &&
+      ticket.members.every(({ id }) => this.presence.getState(asSocialUserId(id)) !== "offline")
+    );
+  }
+
+  private promote(
+    selection: ReadonlyArray<{ ticket: Ticket; team: number }>,
+    map: ProbableWaffleMapEnum,
+    mode: MatchmakingTeamConfiguration
+  ): void {
+    const owner = selection[0]?.ticket.owner;
+    if (!owner) return;
+    const instance = new ProbableWaffleGameInstance({
       gameInstanceMetadataData: {
         name: "Matchmaking",
-        createdBy: user.id,
+        createdBy: owner.id,
         type: ProbableWaffleGameInstanceType.Matchmaking,
         visibility: ProbableWaffleGameInstanceVisibility.Public,
+        sessionState: GameSessionState.MovingPlayersToGame,
         startOptions: {},
-        rndSeed: Math.floor(Math.random() * 1000000)
+        rndSeed: Math.floor(Math.random() * 1_000_000)
       },
       gameModeData: {
-        tieConditions: {
-          maximumTimeLimitInMinutes: 60
-        },
-        winConditions: {
-          noEnemyPlayersLeft: true
-        },
-        loseConditions: {
-          allBuildingsMustBeEliminated: true
-        },
-        mapTuning: { unitCap: 100 },
-        difficultyModifiers: {} satisfies DifficultyModifiers,
+        map,
         terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored,
+        tieConditions: { maximumTimeLimitInMinutes: 60 },
+        winConditions: { noEnemyPlayersLeft: true },
+        loseConditions: { allBuildingsMustBeEliminated: true },
+        mapTuning: { unitCap: 100 },
+        difficultyModifiers: {},
         startingResources: "standard",
         gatherRateMultiplier: 1,
         dayNightMode: "default"
-      } satisfies ProbableWaffleGameModeData,
+      },
       gameStateData: {} as ProbableWaffleGameStateData
     });
 
-    const teamConfiguration = matchMakingDto.teamConfiguration ?? MatchmakingTeamConfiguration.FreeForAll;
-    const player = this.getNewPlayer(newGameInstance, user.id, matchMakingDto.factionType, teamConfiguration);
-    newGameInstance.addPlayer(player);
-
-    this.pendingMatchmakingGameInstances.push({
-      gameInstance: newGameInstance,
-      commonMapPoolIds: matchMakingDto.mapPoolIds,
-      teamConfiguration
-    });
-    this.gameInstanceService.addGameInstance(newGameInstance, user);
-
-    console.log(
-      "Ashes of the Ancients - Game instance created for matchmaking",
-      this.pendingMatchmakingGameInstances.length
-    );
-  }
-
-  private findGameInstanceForMatchMaking(
-    matchMakingDto: RequestGameSearchForMatchMakingDto
-  ): PendingMatchmakingGameInstance | null {
-    const requestedTeamConfig = matchMakingDto.teamConfiguration ?? MatchmakingTeamConfiguration.FreeForAll;
-    const availableMatchmakingGameInstances = this.pendingMatchmakingGameInstances.filter(
-      (gi) =>
-        gi.gameInstance.gameInstanceMetadata.data.sessionState === GameSessionState.NotStarted &&
-        gi.gameInstance.gameInstanceMetadata.data.type === ProbableWaffleGameInstanceType.Matchmaking &&
-        gi.teamConfiguration === requestedTeamConfig
-    );
-
-    // find game instance that has at least 1 map in common
-    // noinspection UnnecessaryLocalVariableJS
-    const foundGameInstanceWithCommonMap = availableMatchmakingGameInstances.find((gi) => {
-      const mapPoolIds = gi.commonMapPoolIds;
-      // noinspection UnnecessaryLocalVariableJS
-      const hasCommonMap = matchMakingDto.mapPoolIds.some((mapId) => mapPoolIds.includes(mapId));
-      return hasCommonMap;
-    });
-
-    // if found, then remove commonMapPoolIds that are not in matchMakingDto.mapPoolIds
-    if (foundGameInstanceWithCommonMap) {
-      foundGameInstanceWithCommonMap.commonMapPoolIds = foundGameInstanceWithCommonMap.commonMapPoolIds.filter(
-        (mapId) => matchMakingDto.mapPoolIds.includes(mapId)
-      );
+    let playerNumber = 0;
+    const assignedToTeam = new Map<number, number>();
+    const userIds: string[] = [];
+    for (const { ticket, team } of selection) {
+      for (const member of ticket.members) {
+        const teamIndex = assignedToTeam.get(team) ?? 0;
+        assignedToTeam.set(team, teamIndex + 1);
+        const slot = mode === MatchmakingTeamConfiguration.FreeForAll ? playerNumber : teamIndex * 2 + team - 1;
+        playerNumber += 1;
+        instance.addPlayer(
+          instance.initPlayer({
+            userId: member.id,
+            playerDefinition: {
+              player: createPlayerLobbyDefinition(slot + 1, slot),
+              factionType: member.faction ?? getRandomFactionType(),
+              playerType: ProbableWafflePlayerType.Human,
+              team: mode === MatchmakingTeamConfiguration.FreeForAll ? slot + 1 : team
+            }
+          })
+        );
+        userIds.push(member.id);
+      }
     }
-
-    return foundGameInstanceWithCommonMap ?? null;
+    const game = instance.gameInstanceMetadata.data.gameInstanceId;
+    if (!game) throw new Error("Matchmaking instance has no ID");
+    this.gameInstanceService.addGameInstance(instance, owner);
+    for (const { ticket } of selection) this.remove(ticket);
+    for (const id of userIds) {
+      this.found.set(id, { game, expiresAt: Date.now() + 15 * 60_000 });
+      this.presence.setActivity(asSocialUserId(id), "in_game");
+    }
+    this.gameInstanceGateway.emitGameFound({ userIds, gameInstanceId: game });
+    this.roomServerService.roomEvent("game_instance_metadata", instance, owner);
+    void this.gameSessionService
+      .createSession({
+        gameInstanceId: game,
+        gameType: "Matchmaking",
+        mapId: map,
+        createdByUserId: owner.id,
+        humanPlayerCount: userIds.length
+      })
+      .catch(() => undefined);
   }
 
-  private getNewPlayer(
-    gameInstance: ProbableWaffleGameInstance,
-    userId: UserId,
-    factionType: FactionType | null,
-    teamConfiguration: MatchmakingTeamConfiguration
-  ) {
-    const randomFactionType = getRandomFactionType();
-    const playerNumber = gameInstance.players.length + 1;
-    const playerPosition = gameInstance.players.length;
-
-    // Calculate team based on team configuration
-    const team = this.calculateTeamNumber(playerPosition, teamConfiguration);
-
-    console.log(
-      "Ashes of the Ancients - New player",
-      playerNumber,
-      "FactionType",
-      factionType ?? randomFactionType,
-      "Team",
-      team
-    );
-
-    const playerDefinition = {
-      player: createPlayerLobbyDefinition(playerNumber, playerPosition),
-      factionType: factionType ?? randomFactionType,
-      playerType: ProbableWafflePlayerType.Human,
-      team
-    } satisfies PositionPlayerDefinition;
-    // noinspection UnnecessaryLocalVariableJS
-    const player = gameInstance.initPlayer({
-      userId,
-      playerDefinition
-    } satisfies ProbableWafflePlayerControllerData);
-    return player;
+  private remove(ticket: Ticket): void {
+    this.tickets.delete(ticket);
+    for (const { id } of ticket.members) {
+      this.queued.delete(id);
+      this.presence.setActivity(asSocialUserId(id), null);
+    }
   }
 
-  private getNewMatchmakingGameMode(mapId: ProbableWaffleMapEnum): ProbableWaffleGameMode {
-    const gameModeData = {
-      map: mapId,
-      terrainVisibility: ProbableWaffleTerrainVisibility.MapExplored,
-      startingResources: "standard",
-      gatherRateMultiplier: 1,
-      dayNightMode: "default",
-      difficultyModifiers: {} satisfies DifficultyModifiers,
-      tieConditions: {
-        maximumTimeLimitInMinutes: 60
-      },
-      winConditions: {
-        noEnemyPlayersLeft: true
-      },
-      loseConditions: {
-        allBuildingsMustBeEliminated: true
-      },
-      mapTuning: {
-        unitCap: 100
-      } satisfies MapTuning
-    } satisfies ProbableWaffleGameModeData;
-    return new ProbableWaffleGameMode(gameModeData);
+  private removeProposal(proposal: PendingPartyQueue): void {
+    this.proposals.delete(proposal);
+    for (const { id } of proposal.ticket.members) {
+      if (this.pendingByUser.get(id) === proposal) this.pendingByUser.delete(id);
+    }
   }
 
-  private removePendingMatchmakingGameInstance(gameInstanceId: GameInstanceId) {
-    this.pendingMatchmakingGameInstances = this.pendingMatchmakingGameInstances.filter(
-      (gi) => gi.gameInstance.gameInstanceMetadata.data.gameInstanceId !== gameInstanceId
-    );
+  private notifyMembers(members: ReadonlyArray<{ id: string }>): void {
+    this.gameInstanceGateway.emitMatchmakingStatusChanged(members.map(({ id }) => id));
   }
 
-  /**
-   * Calculate team number based on player position and team configuration
-   * @param playerPosition - 0-indexed player position
-   * @param teamConfiguration - The team configuration mode
-   * @returns The team number (1-indexed)
-   */
-  private calculateTeamNumber(playerPosition: number, teamConfiguration: MatchmakingTeamConfiguration): number {
-    switch (teamConfiguration) {
-      case MatchmakingTeamConfiguration.FreeForAll:
-        // Each player gets their own team (1-indexed)
-        return playerPosition + 1;
-
+  private teamSize(mode: MatchmakingTeamConfiguration): number | undefined {
+    switch (mode) {
       case MatchmakingTeamConfiguration.TwoVsTwo:
-        // Players 0,1 are team 1, players 2,3 are team 2
-        return playerPosition < 2 ? 1 : 2;
-
+        return 2;
       case MatchmakingTeamConfiguration.ThreeVsThree:
-        // Players 0,1,2 are team 1, players 3,4,5 are team 2
-        return playerPosition < 3 ? 1 : 2;
-
+        return 3;
       case MatchmakingTeamConfiguration.FourVsFour:
-        // Players 0,1,2,3 are team 1, players 4,5,6,7 are team 2
-        return playerPosition < 4 ? 1 : 2;
-
+        return 4;
       default:
-        // Default to FFA behavior
-        return playerPosition + 1;
+        return undefined;
     }
+  }
+
+  private serial<T>(operation: () => T | Promise<T>): Promise<T> {
+    const result = this.tail.then(operation);
+    this.tail = result.catch(() => undefined);
+    return result;
   }
 }
