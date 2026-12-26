@@ -29,6 +29,7 @@ import {
 } from "../../../data/commands/queue-command-dispatch";
 import { getCurrentPlayerNumber } from "../../../data/scene-data";
 import { CommandBusService } from "../../../world/services/multiplayer/command-bus.service";
+import { OwnerComponent } from "../../../entity/components/owner-component";
 /* END-USER-IMPORTS */
 
 export default class ActorInfoLabels extends Phaser.GameObjects.Container {
@@ -199,7 +200,8 @@ export default class ActorInfoLabels extends Phaser.GameObjects.Container {
             { containedActorId: idComponent.id },
             info.smallImage.key,
             info.smallImage.frame,
-            info.smallImage.origin ?? { x: 0.5, y: 0.5 }
+            info.smallImage.origin ?? { x: 0.5, y: 0.5 },
+            getActorComponent(containedUnit, OwnerComponent)?.ownerColor?.color
           );
           // Dim icon when unloading is not possible to indicate it is disabled
           icon.setAlpha(canUnload ? 1 : 0.4);
@@ -316,7 +318,8 @@ export default class ActorInfoLabels extends Phaser.GameObjects.Container {
         },
         infoComponent.smallImage.key,
         infoComponent.smallImage.frame,
-        infoComponent.smallImage.origin
+        infoComponent.smallImage.origin,
+        getActorComponent(actor, OwnerComponent)?.ownerColor?.color
       );
       icon.setAlpha(1);
       icon.visible = true;

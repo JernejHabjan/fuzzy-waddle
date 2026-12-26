@@ -148,7 +148,7 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
       const actor = selectedActors[0];
       if (!actor) throw new Error("Actor not found");
       const definition = getPwActorDefinition(actor.name, null);
-      if (definition) this.setActorInfoLabel(definition);
+      if (definition) this.setActorInfoLabel(definition, actor);
       if (selectedActors.length === 1) {
         this.setActorDetailLabels(actor);
         this.subscribeToActorKillEvent(actor);
@@ -232,11 +232,12 @@ export default class ActorInfoContainer extends Phaser.GameObjects.Container {
     }
   }
 
-  private setActorInfoLabel(actorDefinition: PrefabDefinition) {
+  private setActorInfoLabel(actorDefinition: PrefabDefinition, actor?: Phaser.GameObjects.GameObject) {
     const infoDefinition = actorDefinition.components?.info;
     this.actorInfoLabel.setText(infoDefinition?.name ?? "");
     this.fitActorTitle();
-    this.actorInfoLabel.setIcon(infoDefinition?.smallImage?.key, infoDefinition?.smallImage?.frame);
+    const ownerColorHex = actor ? getActorComponent(actor, OwnerComponent)?.ownerColor?.color : undefined;
+    this.actorInfoLabel.setIcon(infoDefinition?.smallImage?.key, infoDefinition?.smallImage?.frame, 32, ownerColorHex);
     this.actorInfoLabel.visible = true;
   }
 

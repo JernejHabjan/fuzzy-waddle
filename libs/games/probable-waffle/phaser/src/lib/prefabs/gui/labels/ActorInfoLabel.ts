@@ -40,12 +40,19 @@ export default class ActorInfoLabel extends Phaser.GameObjects.Container {
     this.text.text = text;
   }
 
-  setIcon(key: string | undefined, frame?: string, height = 32) {
+  setIcon(key: string | undefined, frame?: string, height = 32, teamColorHex?: number) {
     this.icon.visible = !!key;
     if (!key || !frame) return;
 
     // noinspection JSSuspiciousNameCombination
-    IconHelper.setIcon(this.icon, key, frame, { x: 0.5, y: 0.5 }, { maxWidth: height, maxHeight: height });
+    IconHelper.setIcon(
+      this.icon,
+      key,
+      frame,
+      { x: 0.5, y: 0.5 },
+      { maxWidth: height, maxHeight: height },
+      teamColorHex
+    );
   }
 
   setIconClickHandler(callback: () => void) {

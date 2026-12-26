@@ -84,12 +84,18 @@ export default class ActorIcon extends Phaser.GameObjects.Container {
 
   private readonly clickSubject = new Subject<ActorIconClickAction>();
 
-  setActorIcon(definition: ActorIconObjectDefinition, key: string, frame: string, origin: { x: number; y: number }) {
+  setActorIcon(
+    definition: ActorIconObjectDefinition,
+    key: string,
+    frame: string,
+    origin: { x: number; y: number },
+    teamColorHex?: number
+  ) {
     this.nr.visible = false;
     this.image.visible = true;
     this.definition = definition;
 
-    IconHelper.setIcon(this.image, key, frame, origin, { maxWidth: 16, maxHeight: 16 });
+    IconHelper.setIcon(this.image, key, frame, origin, { maxWidth: 16, maxHeight: 16 }, teamColorHex);
   }
 
   setNumber(number: number) {
