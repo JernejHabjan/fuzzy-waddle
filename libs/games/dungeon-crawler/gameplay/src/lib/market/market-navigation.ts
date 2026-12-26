@@ -7,6 +7,7 @@ import { flag } from "./market-room-design";
 import type { MarketRoomView } from "./market-room-view";
 import type { MarketSave } from "./market-save";
 import { enemyTells } from "./market-story-underground";
+import type { MarketTutorialStep } from "./market-tutorial";
 import type { MarketUi } from "./market-ui";
 import { marketSpotVisible, type MarketLandmarkId } from "./market-world";
 import { point, type MarketRoom, type MarketRoomId, type MarketSpot } from "./market-world-types";
@@ -68,7 +69,14 @@ export class MarketNavigation {
     return best;
   }
 
-  showHud(room: MarketRoom, save: MarketSave, player: MarketPoint, practice: boolean, toast: string | undefined): void {
+  showHud(
+    room: MarketRoom,
+    save: MarketSave,
+    player: MarketPoint,
+    practice: boolean,
+    toast: string | undefined,
+    tutorial?: (promptVisible: boolean) => { step: MarketTutorialStep; index: number; total: number } | undefined
+  ): void {
     const spot = this.nearest(room, save, player, practice);
     this.world.mark(spot?.id, spot && this.spotPoint(spot));
     const errand = marketErrand(save, room.id);
@@ -85,6 +93,7 @@ export class MarketNavigation {
     const lizardWarning =
       warning?.style === "sentinel" &&
       this.combat.enemies.some((enemy) => enemy.id === warning.enemyId && enemy.appearance === "lizard");
+    const resolvedTutorial = tutorial?.(!!spot);
     this.ui.hud({
       room: practice ? "Bram’s delivery drill" : room.name,
       subtitle: room.subtitle,
@@ -98,8 +107,10 @@ export class MarketNavigation {
       prompt: returningReceipt ? "Return the bakery receipt" : spot?.label,
       pulse: flag(save, "poster"),
       dodge: this.combat.dodgeProgress,
-      arrow: guide && !practice && !this.ui.modeActive ? this.camera.edgeArrow(guide) : undefined,
-      toast: lizardWarning ? "Lizard charge • Step out of the lane" : warning ? warningHints[warning.style] : toast
+      arrow:
+        guide && !practice && !this.ui.modeActive ? this.camera.edgeArrow(guide, this.ui.headerBottom + 24) : undefined,
+      toast: lizardWarning ? "Lizard charge • Step out of the lane" : warning ? warningHints[warning.style] : toast,
+      tutorial: resolvedTutorial ? { ...resolvedTutorial, reducedMotion: save.settings.reducedMotion } : undefined
     });
   }
 

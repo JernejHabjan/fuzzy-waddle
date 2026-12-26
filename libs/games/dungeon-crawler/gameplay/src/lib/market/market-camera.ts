@@ -45,11 +45,12 @@ export class MarketCamera {
     return { x: world.x - player.x, y: world.y - player.y + 7 };
   }
 
-  edgeArrow(goal: MarketPoint): { x: number; y: number; angle: number } | undefined {
+  edgeArrow(goal: MarketPoint, topInset = 105): { x: number; y: number; angle: number } | undefined {
     const { worldView, width, height, zoom } = this.camera;
     const x = (goal.x - worldView.x) * zoom;
     const y = (goal.y - worldView.y) * zoom;
-    const inset = { left: 28, right: width - 28, top: 105, bottom: Math.max(112, height - 33) };
+    const safeTop = Math.min(Math.max(40, topInset), Math.max(40, height - 60));
+    const inset = { left: 28, right: width - 28, top: safeTop, bottom: Math.max(safeTop + 12, height - 33) };
     if (x >= inset.left && x <= inset.right && y >= inset.top && y <= inset.bottom) return undefined;
     const dx = x - width / 2;
     const dy = y - height / 2;

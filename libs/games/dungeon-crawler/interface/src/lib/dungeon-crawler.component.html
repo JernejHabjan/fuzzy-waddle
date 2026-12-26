@@ -4,3 +4,14 @@
   [fullscreenOnInit]="false"
   [fillParent]="true"
 />
+
+@if (landscapePrompt.visible()) {
+  <div class="dc-rotate-prompt" role="dialog" aria-modal="true" aria-labelledby="dc-rotate-title">
+    <div class="dc-rotate-card">
+      <div class="dc-rotate-icon" aria-hidden="true">↻</div>
+      <h2 id="dc-rotate-title">Rotate to landscape</h2>
+      <p>Turn your device sideways for the best view of The Market Below.</p>
+      <button type="button" class="dc-rotate-dismiss" (click)="landscapePrompt.dismiss()">Continue in portrait</button>
+    </div>
+  </div>
+}
