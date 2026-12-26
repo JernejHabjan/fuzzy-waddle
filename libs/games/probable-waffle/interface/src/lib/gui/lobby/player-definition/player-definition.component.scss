@@ -12,7 +12,7 @@
 
 .player-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
 
@@ -22,28 +22,64 @@
 }
 
 .player-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background-color: rgba(15, 18, 22, 0.86);
+  background-color: rgba(15, 18, 22, 0.88);
   border-radius: 1rem;
   border: 2px solid;
   overflow: hidden;
   box-shadow: 0 12px 20px rgba(0, 0, 0, 0.18);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.28s ease,
+    background-color 0.3s ease;
+
+  /* Ambient faction backdrop layered underneath card content. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.92;
+    transition: opacity 0.3s ease;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &[data-faction-theme="tivara"]::before {
+    background:
+      radial-gradient(circle at 88% 12%, rgba(240, 196, 107, 0.2), transparent 52%),
+      linear-gradient(165deg, rgba(64, 42, 16, 0.34), rgba(15, 18, 22, 0.2));
+  }
+
+  &[data-faction-theme="skaduwee"]::before {
+    background:
+      radial-gradient(circle at 88% 12%, rgba(99, 198, 232, 0.22), transparent 52%),
+      linear-gradient(165deg, rgba(18, 52, 76, 0.36), rgba(15, 18, 22, 0.2));
+  }
+
+  &[data-faction-theme="random"]::before {
+    background:
+      radial-gradient(circle at 18% 14%, rgba(240, 196, 107, 0.1), transparent 44%),
+      radial-gradient(circle at 84% 14%, rgba(99, 198, 232, 0.1), transparent 44%);
+  }
 
   &:hover {
-    transform: translateY(-3px);
     box-shadow: 0 16px 24px rgba(0, 0, 0, 0.24);
   }
 
-  &:nth-child(odd) {
-    background-color: rgba(21, 26, 31, 0.92);
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.28s ease,
+      background-color 0.3s ease;
 
-  &:nth-child(even) {
-    background-color: rgba(18, 22, 27, 0.92);
+    &:hover {
+      transform: translateY(-3px);
+    }
   }
 }
 
@@ -107,6 +143,53 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.faction-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.campaign-faction-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--faction-accent, #f0c46b) 45%, transparent);
+  background: rgba(16, 19, 24, 0.72);
+}
+
+.campaign-faction-badge__mystery {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 224, 255, 0.55);
+  background: radial-gradient(circle, rgba(52, 42, 74, 0.96), rgba(20, 22, 32, 0.96));
+  color: #f5ecd9;
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+}
+
+.campaign-faction-badge__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+
+  strong {
+    color: var(--faction-accent, #f0c46b);
+    font-family: "Cinzel", serif;
+    font-size: 0.92rem;
+  }
+
+  small {
+    color: #c8b89b;
+    font-size: 0.75rem;
+  }
 }
 
 .detail-row {

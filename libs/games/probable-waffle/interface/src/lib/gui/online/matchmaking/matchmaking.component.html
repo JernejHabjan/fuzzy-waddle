@@ -1,7 +1,7 @@
 @if (matchmakingService.searchError(); as error) {
   <p class="text-warning" role="status">{{ error }}</p>
 }
-<div class="matchmaking">
+<div class="matchmaking" [attr.data-faction-theme]="selectedFactionTheme()">
   @let counts = activity();
   @let preferencesLocked = matchmakingService.searching || matchmakingService.gameFound;
   <dl class="lobby-activity" aria-label="Player activity">
@@ -149,22 +149,14 @@
       </div>
     </div>
     <div>
-      <div class="general-title">Faction</div>
-      <div class="text-center">
-        <select
-          [(ngModel)]="matchmakingService.matchmakingOptions.factionType"
-          class="form-select"
-          [disabled]="preferencesLocked"
-          (change)="matchmakingService.factionChanged()"
-        >
-          <option [ngValue]="null">Random</option>
-          @for (factionType of FactionDefinitions.factions; track factionType) {
-            <option [ngValue]="factionType.value.factionType">
-              {{ factionType.value.name }}
-            </option>
-          }
-        </select>
-      </div>
+      <div class="general-title" id="matchmaking-faction">Faction</div>
+      <probable-waffle-faction-selector
+        variant="showcase"
+        ariaLabel="Matchmaking faction"
+        [selectedFaction]="selectedFaction()"
+        [disabled]="preferencesLocked"
+        (factionChange)="onFactionSelected($event)"
+      />
     </div>
     <div>
       <div class="general-title" id="matchmaking-map-pool">Map Pool</div>
