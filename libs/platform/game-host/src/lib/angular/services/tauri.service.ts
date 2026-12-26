@@ -218,7 +218,7 @@ export class TauriService {
    * @param body   Optional body text
    */
   async showNotification(title: string, body?: string): Promise<void> {
-    if (!this.isTauri) {
+    if (!this.isDesktop) {
       return;
     }
     try {

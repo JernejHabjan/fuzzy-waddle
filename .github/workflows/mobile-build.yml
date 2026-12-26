@@ -8,6 +8,11 @@ on:
       - "libs/platform/portal-shell/**"
       - "libs/platform/game-host/**"
       - "libs/platform/identity/**"
+      - "libs/games/dungeon-crawler/**"
+      - "libs/games/fly-squasher/**"
+      - "libs/games/little-muncher/**"
+      - "libs/games/trump-defense/**"
+      - "tools/ci/configure-mobile-native.mjs"
       - ".github/workflows/mobile-build.yml"
 
 permissions:

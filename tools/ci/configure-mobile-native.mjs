@@ -93,7 +93,7 @@ function configureIos() {
     let plist = fs.readFileSync(plistPath, "utf8");
     if (!plist.includes("<key>UIStatusBarHidden</key>")) {
       plist = plist.replace(
-        "</dict>\n</plist>",
+        /<\/dict>\s*<\/plist>/,
         "  <key>UIStatusBarHidden</key>\n  <true/>\n  <key>UIViewControllerBasedStatusBarAppearance</key>\n  <false/>\n</dict>\n</plist>"
       );
       fs.writeFileSync(plistPath, plist);

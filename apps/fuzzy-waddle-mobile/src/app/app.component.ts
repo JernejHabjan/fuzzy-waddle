@@ -16,17 +16,33 @@ export class AppComponent {
 
   constructor() {
     if (typeof window !== "undefined") {
-      const unlockAudio = () => {
-        if (Howler.ctx && Howler.ctx.state === "suspended") {
-          void Howler.ctx.resume().catch(() => undefined);
-        }
-      };
-      window.addEventListener("pointerdown", unlockAudio, { passive: true, once: true });
-      window.addEventListener("touchstart", unlockAudio, { passive: true, once: true });
-      this.destroyRef.onDestroy(() => {
+      const cleanup = () => {
         window.removeEventListener("pointerdown", unlockAudio);
         window.removeEventListener("touchstart", unlockAudio);
-      });
+      };
+      const unlockAudio = () => {
+        const ctx = Howler.ctx;
+        if (!ctx) {
+          return;
+        }
+        if (ctx.state === "suspended") {
+          void ctx
+            .resume()
+            .then(() => {
+              if (Howler.ctx?.state === "running") {
+                cleanup();
+              }
+            })
+            .catch(() => undefined);
+          return;
+        }
+        if (ctx.state === "running") {
+          cleanup();
+        }
+      };
+      window.addEventListener("pointerdown", unlockAudio, { passive: true });
+      window.addEventListener("touchstart", unlockAudio, { passive: true });
+      this.destroyRef.onDestroy(cleanup);
     }
   }
 }
