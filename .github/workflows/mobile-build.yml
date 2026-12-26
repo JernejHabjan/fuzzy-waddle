@@ -75,7 +75,9 @@ jobs:
 
       - name: Initialize Tauri Android project
         working-directory: apps/fuzzy-waddle-mobile
-        run: pnpm exec tauri android init --ci
+        run: |
+          pnpm exec tauri android init --ci
+          pnpm exec tauri icon ../../libs/platform/game-host/src/assets/icons/pwa/512.png
 
       - name: Build unsigned APK and AAB
         working-directory: apps/fuzzy-waddle-mobile
@@ -144,7 +146,9 @@ jobs:
 
       - name: Initialize Tauri iOS project
         working-directory: apps/fuzzy-waddle-mobile
-        run: pnpm exec tauri ios init --ci
+        run: |
+          pnpm exec tauri ios init --ci
+          pnpm exec tauri icon ../../libs/platform/game-host/src/assets/icons/pwa/512.png
 
       - name: Build unsigned iOS simulator app
         working-directory: apps/fuzzy-waddle-mobile
