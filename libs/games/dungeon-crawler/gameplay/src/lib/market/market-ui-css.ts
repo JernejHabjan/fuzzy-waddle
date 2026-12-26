@@ -47,8 +47,13 @@ export const marketUiCss = `
 .market-arrow { position:absolute; transform:translate(-50%,-50%); color:#ffda8d; font-size:26px;
   text-shadow:0 2px #412e32, 0 0 6px #241c22; line-height:1; }
 .market-use { position:absolute; bottom:54px; left:50%; transform:translateX(-50%); min-width:180px; min-height:48px;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
   padding:5px 13px; font-weight:700 !important; }
-.market-use kbd { margin-left:6px; color:#e4b475; }
+.market-use-action {
+  padding:1px 6px; border-radius:4px; background:#513746; border:1px solid #bc796c;
+  color:#f6cb8c; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+}
+.market-use kbd { color:#e4b475; }
 .market-keys { position:absolute; bottom:13px; left:50%; transform:translateX(-50%); padding:4px 12px;
   font-size:11px; color:var(--muted); white-space:nowrap; }
 .market-center:has(.market-toast:not([hidden])) .market-objectives { display:none; }

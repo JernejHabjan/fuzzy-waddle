@@ -51,7 +51,8 @@ export interface MarketUiActions {
   pin: (landmark: MarketLandmarkId) => void;
 }
 
-const controlsText = "Move  WASD / arrows   •   Swing  J / click   •   Dodge  Space   •   Pulse  K   •   Tea  Q";
+const controlsText =
+  "Move  WASD / arrows   •   Interact  E   •   Swing  J / click   •   Dodge  Space   •   Pulse  K   •   Tea  Q";
 const element = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   name?: string,
@@ -132,7 +133,7 @@ export class MarketUi {
     this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.attackAction);
     controls.append(this.stick, this.actions);
     this.use.type = "button";
-    this.use.append(this.useLabel, element("kbd", undefined, "E"));
+    this.use.append(element("span", "market-use-action", "Interact"), this.useLabel, element("kbd", undefined, "E"));
     this.use.addEventListener("click", handlers.use);
     this.toast.setAttribute("role", "status");
     this.arrow.setAttribute("aria-hidden", "true");
@@ -201,7 +202,10 @@ export class MarketUi {
     if (hud.vaultStatus !== previous?.vaultStatus) this.vaultStatus.textContent = hud.vaultStatus ?? "";
     this.vaultOffer.hidden = !hud.vaultAvailable;
     this.vaultStatus.hidden = !hud.vaultStatus;
-    if (hud.prompt !== previous?.prompt) this.useLabel.textContent = hud.prompt ?? "";
+    if (hud.prompt !== previous?.prompt) {
+      this.useLabel.textContent = hud.prompt ?? "";
+      this.use.setAttribute("aria-label", hud.prompt ? `Interact: ${hud.prompt}` : "");
+    }
     if (hud.toast !== previous?.toast) this.toast.textContent = hud.toast ?? "";
     this.use.hidden = !hud.prompt;
     this.toast.hidden = !hud.toast;

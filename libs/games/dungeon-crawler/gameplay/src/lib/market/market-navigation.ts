@@ -78,7 +78,7 @@ export class MarketNavigation {
     tutorial?: (promptVisible: boolean) => { step: MarketTutorialStep; index: number; total: number } | undefined
   ): void {
     const spot = this.nearest(room, save, player, practice);
-    this.world.mark(spot?.id, spot && this.spotPoint(spot));
+    this.world.mark(spot?.id, spot && this.spotPoint(spot), this.ui.touch ? "Interact" : "E · Interact");
     const errand = marketErrand(save, room.id);
     const vault = practice ? undefined : marketVaultErrand(save, room.id);
     const available = !!vault && marketVaultAvailable(save);

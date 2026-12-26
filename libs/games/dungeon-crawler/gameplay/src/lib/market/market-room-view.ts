@@ -272,14 +272,21 @@ export class MarketRoomView {
     }
   }
 
-  mark(id: string | undefined, at: MarketPoint | undefined): void {
+  mark(id: string | undefined, at: MarketPoint | undefined, label = "Interact"): void {
     if (!id || !at) {
       this.selected?.setVisible(false);
       return;
     }
     if (!this.selected) {
-      this.selected = this.text(at, "◆", 43).setDepth(4100).setFontSize(11);
+      this.selected = this.text(at, label, 43)
+        .setDepth(4100)
+        .setFontSize(8)
+        .setColor("#fff0c8")
+        .setBackgroundColor("#271d29e8")
+        .setPadding(4, 2, 4, 2);
       this.roomObjects.push(this.selected);
+    } else if (this.selected.text !== label) {
+      this.selected.setText(label);
     }
     this.selected.setVisible(true).setPosition(at.x, at.y - 43);
   }
@@ -406,7 +413,8 @@ export class MarketRoomView {
     for (const [i, p] of pots.entries()) {
       if (!atLeast(save, "inspect") || atLeast(save, i === 0 ? "library" : i === 1 ? "dispatch" : "festival")) continue;
       const g = this.scene.add.graphics().setDepth(1);
-      g.lineStyle(1, 0xffe6a1, 0.85).strokeRoundedRect(p.x - 16, p.y - 18, 32, 18, 4);
+      g.fillStyle(0xffe6a1, 0.14).fillRoundedRect(p.x - 16, p.y - 18, 32, 18, 4);
+      g.lineStyle(1, 0xffe6a1, 0.7).strokeRoundedRect(p.x - 16, p.y - 18, 32, 18, 4);
       this.roomObjects.push(g);
       for (const dx of [-13, 0, 13]) foot("flower", (p.x + dx) / 16, p.y / 16 + 0.3, 0.62);
     }
