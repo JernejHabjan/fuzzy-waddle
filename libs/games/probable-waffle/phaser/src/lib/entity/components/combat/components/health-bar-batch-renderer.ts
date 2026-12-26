@@ -14,17 +14,8 @@ export interface HealthBarEntry {
   visible: boolean;
 }
 
-export interface OwnerBadgeEntry {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  color: number;
-  visible: boolean;
-}
-
 /**
- * Batches all per-actor health/armor bars and owner border badges in a scene into a single
+ * Batches all per-actor health/armor bars in a scene into a single
  * Phaser Graphics overlay with camera frustum culling, eliminating hundreds of per-actor
  * Graphics objects and WebGL sprite-batch flushes per frame.
  */
@@ -34,9 +25,7 @@ export class HealthBarBatchRenderer {
   private static readonly CULL_MARGIN_PX = 64;
 
   private readonly entries = new Set<HealthBarEntry>();
-  private readonly ownerBadges = new Set<OwnerBadgeEntry>();
   private readonly visibleScratch: HealthBarEntry[] = [];
-  private readonly visibleBadgesScratch: OwnerBadgeEntry[] = [];
   private readonly graphics: Phaser.GameObjects.Graphics;
   private dirty = true;
   private destroyed = false;
@@ -81,18 +70,6 @@ export class HealthBarBatchRenderer {
     }
   }
 
-  registerOwnerBadge(entry: OwnerBadgeEntry): void {
-    if (this.destroyed) return;
-    this.ownerBadges.add(entry);
-    this.dirty = true;
-  }
-
-  unregisterOwnerBadge(entry: OwnerBadgeEntry): void {
-    if (this.ownerBadges.delete(entry)) {
-      this.dirty = true;
-    }
-  }
-
   markDirty(): void {
     this.dirty = true;
   }
@@ -131,31 +108,7 @@ export class HealthBarBatchRenderer {
       visibleBars.push(entry);
     }
 
-    const visibleBadges = this.visibleBadgesScratch;
-    visibleBadges.length = 0;
-
-    for (const badge of this.ownerBadges) {
-      if (!badge.visible || badge.width <= 0 || badge.height <= 0) continue;
-      if (badge.x + badge.width < left || badge.x > right || badge.y + badge.height < top || badge.y > bottom) {
-        continue;
-      }
-      visibleBadges.push(badge);
-    }
-
     this.graphics.clear();
-    if (visibleBars.length === 0 && visibleBadges.length === 0) return;
-
-    // Pass 0: owner color border badges behind health/construction bars
-    let currentColor = -1;
-    for (let i = 0; i < visibleBadges.length; i++) {
-      const badge = visibleBadges[i]!;
-      if (badge.color !== currentColor) {
-        currentColor = badge.color;
-        this.graphics.fillStyle(currentColor);
-      }
-      this.graphics.fillRect(badge.x, badge.y, badge.width, badge.height);
-    }
-
     if (visibleBars.length === 0) return;
 
     // Pass 1: outer black borders (single fillStyle state)
@@ -178,7 +131,7 @@ export class HealthBarBatchRenderer {
     }
 
     // Pass 3: colored fills (only switch fillStyle when color changes)
-    currentColor = -1;
+    let currentColor = -1;
     for (let i = 0; i < visibleBars.length; i++) {
       const bar = visibleBars[i]!;
       if (bar.fillWidth <= 0) continue;
@@ -198,9 +151,7 @@ export class HealthBarBatchRenderer {
     this.scene.events?.off(HealthBarBatchRenderer.SHUTDOWN_EVENT, this.destroy, this);
     this.scene.events?.off(HealthBarBatchRenderer.DESTROY_EVENT, this.destroy, this);
     this.entries.clear();
-    this.ownerBadges.clear();
     this.visibleScratch.length = 0;
-    this.visibleBadgesScratch.length = 0;
     this.graphics.destroy();
     if (HealthBarBatchRenderer.byScene.get(this.scene) === this) {
       HealthBarBatchRenderer.byScene.delete(this.scene);

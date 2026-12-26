@@ -10,6 +10,7 @@ import {
   viewChild
 } from "@angular/core";
 
+import { DEFAULT_PREVIEW_TEAM_COLOR_HEX, recolorMagentaImageData } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasService } from "../../services/atlas/atlas.service";
 
 /**
@@ -88,6 +89,8 @@ export class AtlasSpriteComponent {
   readonly fallbackLabel = input<string>("");
   /** Optional accessible name when the sprite conveys standalone meaning. */
   readonly ariaLabel = input<string>("");
+  /** Optional team-color hex (defaults to Royal Blue) used to recolor canonical magenta ramp pixels; pass `null` to disable. */
+  readonly teamColor = input<number | null>(DEFAULT_PREVIEW_TEAM_COLOR_HEX);
 
   readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>("canvas");
 
@@ -118,6 +121,7 @@ export class AtlasSpriteComponent {
       const width = this.width();
       const height = this.height();
       const preserveAspect = this.preserveAspect();
+      const teamColor = this.teamColor();
       const canvas = this.canvasRef()?.nativeElement;
 
       if (!canvas) {
@@ -125,7 +129,7 @@ export class AtlasSpriteComponent {
       }
 
       const sequence = ++this.renderSequence;
-      void this.renderSprite(canvas, atlasKey, spriteName, width, height, preserveAspect, sequence);
+      void this.renderSprite(canvas, atlasKey, spriteName, width, height, preserveAspect, teamColor, sequence);
 
       onCleanup(() => {
         this.renderSequence++;
@@ -141,6 +145,7 @@ export class AtlasSpriteComponent {
     width: number,
     height: number,
     preserveAspect: boolean,
+    teamColor: number | null,
     sequence: number
   ): Promise<void> {
     const ctx = canvas.getContext("2d");
@@ -194,6 +199,16 @@ export class AtlasSpriteComponent {
 
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, drawX, drawY, drawW, drawH);
+    if (teamColor !== null && width > 0 && height > 0) {
+      try {
+        const imageData = ctx.getImageData(0, 0, width, height);
+        if (recolorMagentaImageData(imageData.data, teamColor)) {
+          ctx.putImageData(imageData, 0, 0);
+        }
+      } catch {
+        // Ignore getImageData errors in headless/JSDOM test canvases or tainted image contexts.
+      }
+    }
     this.hasSprite.set(true);
   }
 
