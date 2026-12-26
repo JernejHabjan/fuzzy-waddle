@@ -34,8 +34,9 @@ export function isGroundTransitionTile(
   if (getHeight(tile) <= 0) return false;
   for (const offset of NEIGHBOR_OFFSETS) {
     const neighbor = { x: tile.x + offset.x, y: tile.y + offset.y };
-    if (getHeight(neighbor) !== 0) continue;
-    if (canTraverseBetween(tile, neighbor) || canTraverseBetween(neighbor, tile)) return true;
+    if (neighbor.x < 0 || neighbor.y < 0) continue;
+    if (!canTraverseBetween(tile, neighbor) && !canTraverseBetween(neighbor, tile)) continue;
+    if (getHeight(neighbor) === 0) return true;
   }
   return false;
 }
