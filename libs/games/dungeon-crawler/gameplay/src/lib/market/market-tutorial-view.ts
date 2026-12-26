@@ -32,6 +32,7 @@ export class MarketTutorialView {
   private readonly skipButton = createEl("button", "market-tutorial-skip", "Skip tutorial");
   private readonly arrow = createEl("span", "market-tutorial-arrow");
   private lastSignature = "";
+  private lastLayoutKey = "";
 
   constructor(
     private readonly host: HTMLElement,
@@ -71,6 +72,7 @@ export class MarketTutorialView {
     if (!step || hidden) {
       this.root.hidden = true;
       this.lastSignature = "";
+      this.lastLayoutKey = "";
       return;
     }
     this.root.hidden = false;
@@ -97,13 +99,26 @@ export class MarketTutorialView {
     const anchor = step.anchor ? this.anchors[step.anchor] : undefined;
     const targetRect = anchor && !anchor.hidden ? anchor.getBoundingClientRect() : undefined;
     const hasTarget = !!targetRect && targetRect.width > 0 && targetRect.height > 0;
+    const touch = this.host.classList.contains("market-touch");
+    const layoutKey = [
+      this.lastSignature,
+      touch ? 1 : 0,
+      Math.round(hostRect.width),
+      Math.round(hostRect.height),
+      targetRect ? Math.round(targetRect.left - hostRect.left) : "",
+      targetRect ? Math.round(targetRect.top - hostRect.top) : "",
+      targetRect ? Math.round(targetRect.width) : "",
+      targetRect ? Math.round(targetRect.height) : ""
+    ].join(":");
+    if (layoutKey === this.lastLayoutKey) return;
+    this.lastLayoutKey = layoutKey;
+
     const cardWidth = this.card.offsetWidth || 240;
     const cardHeight = this.card.offsetHeight || 90;
     const margin = 10;
 
     if (!hasTarget || !targetRect) {
       this.arrow.hidden = true;
-      const touch = this.host.classList.contains("market-touch");
       const bottomClear = touch ? 132 : 46;
       const left = clamp(
         hostRect.width / 2 - cardWidth / 2,
@@ -125,7 +140,7 @@ export class MarketTutorialView {
     const relCenterX = relLeft + targetRect.width / 2;
     const relBottom = relTop + targetRect.height;
     const placeBelow = relTop + targetRect.height / 2 < hostRect.height / 2;
-    const gap = 18;
+    const gap = 22;
 
     const cardLeft = clamp(relCenterX - cardWidth / 2, margin, Math.max(margin, hostRect.width - cardWidth - margin));
     const desiredTop = placeBelow ? relBottom + gap : relTop - cardHeight - gap;
@@ -137,7 +152,7 @@ export class MarketTutorialView {
     this.arrow.dataset["dir"] = placeBelow ? "up" : "down";
     this.arrow.textContent = placeBelow ? "▲" : "▼";
     this.arrow.style.left = `${clamp(relCenterX, margin + 8, hostRect.width - margin - 8)}px`;
-    this.arrow.style.top = `${placeBelow ? relBottom + 8 : relTop - 8}px`;
+    this.arrow.style.top = `${placeBelow ? relBottom + 11 : relTop - 11}px`;
   }
 }
 

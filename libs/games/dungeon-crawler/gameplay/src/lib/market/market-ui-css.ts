@@ -14,11 +14,13 @@ export const marketUiCss = `
 .market-ui:focus { outline:none; }
 .market-ui:has(.market-title:not([hidden])) > :not(.market-overlay) { visibility:hidden; }
 .market-ui button:focus-visible { outline:3px solid #fff5bb; outline-offset:3px; }
-.market-header {
-  display:block;
+.market-top {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"vitals center tools";
+  align-items:start; gap:8px;
 }
-.market-top { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:start; gap:8px; }
-.market-center { display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
+.market-vitals { grid-area:vitals; }
+.market-center { grid-area:center; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
+.market-tools { grid-area:tools; display:flex; gap:6px; flex-shrink:0; }
 .market-vitals,.market-tool,.market-use,.market-keys,.market-toast,.market-tutorial-card {
   color:var(--cream); background:#271d29f2; border:1px solid #bc796c; border-radius:8px;
   box-shadow:0 3px 0 #472d34, inset 0 0 0 2px #50313f;
@@ -29,7 +31,6 @@ export const marketUiCss = `
 .market-heading { text-align:center; text-shadow:0 2px 2px #17131d,0 1px 5px #15111a; padding-top:2px; min-width:0; }
 .market-heading strong { display:block; font:700 19px/1.1 Georgia,serif; }
 .market-heading small { font-size:11px; color:#ffebbe; }
-.market-tools { display:flex; gap:6px; flex-shrink:0; }
 .market-tool { min-width:48px; min-height:48px; padding:4px 10px; }
 .market-tool kbd { display:block; color:#f1c587; font-size:11px; }
 /* Keep objectives and status toasts directly under the heading inside the center column so they never overlap. */
@@ -68,6 +69,7 @@ export const marketUiCss = `
   pointer-events:auto; touch-action:none; min-height:36px; padding:4px 10px;
   border-radius:6px; border:1px solid #a47767; font-size:12px !important; color:var(--cream); background:#483241;
 }
+.market-touch .market-tutorial-next,.market-touch .market-tutorial-skip { min-height:44px; }
 .market-tutorial-next { background:#734a59; border-color:#f0c27d; font-weight:700 !important; }
 .market-tutorial-next:hover,.market-tutorial-skip:hover { background:#855666; }
 .market-tutorial-arrow {
@@ -155,7 +157,12 @@ export const marketUiCss = `
 .market-dialogue .market-panel p { min-height:2.7em; }
 @media (max-width:530px) {
   .market-ui { font-size:13px; }
-  .market-vitals { padding:7px 7px 7px; }
+  .market-top {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"vitals tools" "center center";
+    gap:6px 8px;
+  }
+  .market-vitals { justify-self:start; padding:7px 7px 7px; }
   .market-hearts { font-size:19px; letter-spacing:1px; }
   .market-tea { font-size:10px; }
   .market-heading strong { font-size:14px; }
@@ -172,7 +179,6 @@ export const marketUiCss = `
   }
   .market-objective,.market-vault-offer,.market-vault-status,.market-toast { padding:3px 8px; font-size:11px; }
   .market-tutorial-card { padding:7px 9px; gap:4px; }
-  .market-touch .market-tutorial-next,.market-touch .market-tutorial-skip { min-height:42px; }
   .market-title .market-panel { padding-top:24px; background:var(--night); }
 }
 `;

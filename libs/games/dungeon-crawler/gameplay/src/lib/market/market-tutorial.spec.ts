@@ -107,4 +107,50 @@ describe("MarketTutorial", () => {
       view.destroy();
     }
   });
+
+  it("skips redundant card repositioning when host and target rects are unchanged", () => {
+    const host = document.createElement("div");
+    const mapButton = document.createElement("button");
+    const makeAnchor = () => document.createElement("button");
+    let hostWidth = 844;
+    host.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, right: hostWidth, bottom: 390, width: hostWidth, height: 390 }) as DOMRect;
+    mapButton.getBoundingClientRect = () =>
+      ({ left: 720, top: 10, right: 768, bottom: 58, width: 48, height: 48 }) as DOMRect;
+    const view = new MarketTutorialView(
+      host,
+      {
+        stick: makeAnchor(),
+        use: makeAnchor(),
+        attack: makeAnchor(),
+        dodge: makeAnchor(),
+        tea: makeAnchor(),
+        map: mapButton,
+        pause: makeAnchor()
+      },
+      { skip: jest.fn(), advance: jest.fn() }
+    );
+    const card = view.root.querySelector<HTMLElement>(".market-tutorial-card")!;
+    const arrow = view.root.querySelector<HTMLElement>(".market-tutorial-arrow")!;
+    const step = { id: "map" as const, title: "Map", text: "Press M", anchor: "map" as const, skippableStep: true };
+    try {
+      view.render(step, 6, 7, false, false);
+      expect(arrow.style.top).toBe("69px");
+      expect(card.style.top).toBe("80px");
+      // Clamped to the right margin on 844px width: 844 - 240 - 10 = 594px.
+      expect(card.style.left).toBe("594px");
+
+      // Mutate inline style directly; unchanged rects must skip rewriting it.
+      card.style.left = "999px";
+      view.render(step, 6, 7, false, false);
+      expect(card.style.left).toBe("999px");
+
+      // Widening the host invalidates the layout key and centers under the anchor (744 - 120 = 624px).
+      hostWidth = 1024;
+      view.render(step, 6, 7, false, false);
+      expect(card.style.left).toBe("624px");
+    } finally {
+      view.destroy();
+    }
+  });
 });

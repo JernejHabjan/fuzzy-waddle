@@ -71,7 +71,6 @@ export class MarketUi {
   readonly thumb = element("span", "market-stick-thumb");
   readonly actions = element("div", "market-actions");
 
-  private readonly header = element("div", "market-header");
   private readonly center = element("div", "market-center");
   private readonly top = element("div", "market-top");
   private readonly titleText = element("strong");
@@ -128,7 +127,6 @@ export class MarketUi {
     objectives.append(this.objective, this.vaultOffer, this.vaultStatus);
     this.center.append(heading, objectives, this.toast);
     this.top.append(vitals, this.center, tools);
-    this.header.append(this.top);
     const controls = element("div", "market-controls");
     this.stick.append(this.base, this.thumb);
     this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.attackAction);
@@ -143,7 +141,7 @@ export class MarketUi {
     this.panel.addEventListener("keydown", this.trapFocus);
     this.overlay.append(this.panel);
     this.overlay.hidden = true;
-    this.root.append(this.style, this.header, this.arrow, controls, this.use, this.keys, this.overlay);
+    this.root.append(this.style, this.top, this.arrow, controls, this.use, this.keys, this.overlay);
     this.tutorialView = new MarketTutorialView(
       this.root,
       {
