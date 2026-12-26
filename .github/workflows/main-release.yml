@@ -292,6 +292,8 @@ jobs:
 
   tauri_android_release:
     needs: [prepare, publish_desktop_release]
+    if: always() && needs.prepare.result == 'success'
+    continue-on-error: true
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -392,7 +394,11 @@ jobs:
             --out "$SIGNED_APK" \
             "$ALIGNED_APK"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$SIGNED_APK"
-          gh release upload "$RELEASE_TAG" "$SIGNED_APK" --clobber
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$SIGNED_APK" --clobber
+          else
+            echo "Release $RELEASE_TAG does not exist (desktop release did not publish); keeping signed APK as workflow artifact only."
+          fi
           rm -f "$KEYSTORE_PATH"
 
       - name: Upload Android APK artifact
@@ -404,6 +410,7 @@ jobs:
 
   tauri_ios_build:
     needs: prepare
+    continue-on-error: true
     runs-on: macos-latest
     env:
       CARGO_TERM_COLOR: always
