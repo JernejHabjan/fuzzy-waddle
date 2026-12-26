@@ -1,5 +1,5 @@
 <!-- Custom frameless title bar (Tauri desktop only, hidden in fullscreen) -->
-@if (isTauri() && !tauriService.windowIsFullscreen()) {
+@if (isTauriDesktop() && !tauriService.windowIsFullscreen()) {
   <fuzzy-waddle-tauri-titlebar />
 }
 
@@ -7,7 +7,9 @@
   <router-outlet />
 </main>
 
-<fuzzy-waddle-sw-refresh />
+@if (!isTauri()) {
+  <fuzzy-waddle-sw-refresh />
+}
 
 <app-toast-container />
 

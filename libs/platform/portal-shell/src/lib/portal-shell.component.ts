@@ -7,7 +7,7 @@ import { TauriSplashComponent } from "@fuzzy-waddle/platform-game-host/angular/c
 import { TauriTitlebarComponent } from "@fuzzy-waddle/platform-game-host/angular/components/tauri-titlebar/tauri-titlebar.component";
 import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angular/components/toast-container.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
-import { isTauri, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
+import { isTauri, isTauriDesktop, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 
 @Component({
@@ -23,10 +23,11 @@ export class PortalShellComponent implements OnInit {
   private readonly serverHealthService = inject(ServerHealthService);
   protected readonly tauriService = inject(TauriService);
   protected readonly isTauri = isTauri;
+  protected readonly isTauriDesktop = isTauriDesktop;
 
-  /** Push content below the fixed title bar when it is visible (Tauri, windowed mode). */
+  /** Push content below the fixed title bar when it is visible (Tauri desktop, windowed mode). */
   protected readonly titlebarPadding = computed(() =>
-    isTauri() && !this.tauriService.windowIsFullscreen() ? "32px" : "0"
+    isTauriDesktop() && !this.tauriService.windowIsFullscreen() ? "32px" : "0"
   );
 
   ngOnInit(): void {
@@ -35,9 +36,11 @@ export class PortalShellComponent implements OnInit {
     this.serverHealthService.checkHealth();
     // noinspection JSIgnoredPromiseFromCall
     this.authService.autoSignIn();
-    if (isTauri()) {
+    if (isTauriDesktop()) {
       // noinspection JSIgnoredPromiseFromCall
       this.tauriService.syncWindowState();
+    }
+    if (isTauri()) {
       // noinspection JSIgnoredPromiseFromCall
       this.tauriService.initDeepLinkListener();
     }

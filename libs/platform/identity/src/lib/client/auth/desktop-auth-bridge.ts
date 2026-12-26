@@ -3,6 +3,7 @@ import type { Observable } from "rxjs";
 
 export interface DesktopAuthBridge {
   readonly isDesktop: boolean;
+  readonly isMobile?: boolean;
   readonly deepLink$: Observable<string>;
   /** Ensures native deep-link events are connected before an external auth flow starts. */
   initDeepLinkListener(): Promise<void>;
