@@ -115,9 +115,9 @@ function describeStep(id: MarketTutorialStepId, ctx: MarketTutorialContext): Mar
         title: "Interact",
         text: ctx.promptVisible
           ? ctx.touch
-            ? "Tap here to interact"
-            : "Press E or click here to interact"
-          : "Walk near a door, note, or person to interact",
+            ? "Tap the Interact button below"
+            : "Press E or click the Interact button"
+          : 'Walk near a door, note, or person until "Interact" appears',
         anchor: ctx.promptVisible ? "use" : undefined,
         skippableStep: !ctx.promptVisible
       };
