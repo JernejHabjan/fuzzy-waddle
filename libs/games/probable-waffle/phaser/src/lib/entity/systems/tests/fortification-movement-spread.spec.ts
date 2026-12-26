@@ -509,4 +509,49 @@ describe("fortification formation and multi-unit tower spreading", () => {
     expect(occupiedKeys.size).toBe(2);
     expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
   });
+
+  it("moves all 8 units onto a WatchTower via stairs -> wall -> tower", async () => {
+    // Build stairs (3,6) -> wall (3,5) -> WatchTower (x=2..4, y=2..4)
+    const starts: Vector2Simple[] = [
+      { x: 2, y: 7 },
+      { x: 3, y: 7 },
+      { x: 4, y: 7 },
+      { x: 2, y: 8 },
+      { x: 3, y: 8 },
+      { x: 4, y: 8 },
+      { x: 2, y: 9 },
+      { x: 3, y: 9 }
+    ];
+    const sim = createFortificationSimulation(starts);
+    // Reconfigure (3,5) as Wall (height 42) and (3,6) as Stairs (height 24)
+    sim.world.cells[5]![3] = {
+      x: 3,
+      y: 5,
+      navigableHeight: 42,
+      isNavigable: true,
+      ports: { [NavigablePathDirection.Top]: HIGH_PORT, [NavigablePathDirection.Bottom]: HIGH_PORT }
+    };
+    sim.world.cells[6]![3] = {
+      x: 3,
+      y: 6,
+      navigableHeight: 24,
+      isNavigable: true,
+      ports: {
+        [NavigablePathDirection.Top]: HIGH_PORT,
+        [NavigablePathDirection.Bottom]: LOW_PORT,
+        [NavigablePathDirection.Left]: LOW_PORT,
+        [NavigablePathDirection.Right]: LOW_PORT,
+        [NavigablePathDirection.BottomLeft]: LOW_PORT,
+        [NavigablePathDirection.BottomRight]: LOW_PORT
+      }
+    };
+    sim.world.graph.edgesByTileKey = buildHeightNavigationEdges(sim.world.cells);
+    sim.world.pathfinder.setup(sim.world.grid);
+
+    const results = await sim.issueGroupMove(sim.simActors, { x: 3, y: 3 });
+    expect(results.every(Boolean)).toBe(true);
+    const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
+    expect(occupiedKeys.size).toBe(8);
+    expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
+  });
 });
