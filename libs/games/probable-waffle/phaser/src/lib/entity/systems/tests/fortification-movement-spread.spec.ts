@@ -595,4 +595,51 @@ describe("fortification formation and multi-unit tower spreading", () => {
     expect(occupiedKeys.size).toBe(8);
     expect(sim.simActors.every((a) => a.tile.y <= 3)).toBe(true);
   });
+
+  it("shifts a multi-hop chain of idle units on a WatchTower so a 9th unit fills the last far corner", async () => {
+    const world = buildFortificationWorld();
+    // 8 idle friendly units occupy every tile of WatchTower #1 EXCEPT far back corner (2,2);
+    // every neighbor of the tower entrance (3,4) is occupied, requiring a 2-hop shift.
+    const occupied8 = world.tower1Tiles.filter((t) => !(t.x === 2 && t.y === 2));
+    const sim = createFortificationSimulation([...occupied8, { x: 3, y: 6 }]);
+    const ninthUnit = sim.simActors[8]!;
+
+    const results = await sim.issueGroupMove([ninthUnit], { x: 3, y: 3 });
+    expect(results).toEqual([true]);
+
+    const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
+    expect(occupiedKeys.size).toBe(9);
+    for (const tile of world.tower1Tiles) {
+      expect(occupiedKeys.has(`${tile.x},${tile.y},156`)).toBe(true);
+    }
+  });
+
+  it("blocks sideways exits off a top/bottom-only BridgeStone while allowing end-to-end crossing", () => {
+    const cells: HeightNavigationCell[][] = Array.from({ length: 7 }, (_, y) =>
+      Array.from({ length: 5 }, (_, x) => {
+        const isBridge = x === 2 && y >= 1 && y <= 5;
+        return {
+          x,
+          y,
+          navigableHeight: 0,
+          isNavigable: true,
+          ports: isBridge
+            ? { [NavigablePathDirection.Top]: LOW_PORT, [NavigablePathDirection.Bottom]: LOW_PORT }
+            : allPorts(LOW_PORT)
+        };
+      })
+    );
+    const edges = buildHeightNavigationEdges(cells);
+    const midBridgeEdges = edges.get("2,3") ?? [];
+    // Only top (2,2) and bottom (2,4) are traversable — never sideways onto adjacent shore tiles (1,3) or (3,3)
+    expect(midBridgeEdges.map((e) => e.to)).toEqual([
+      { x: 2, y: 2 },
+      { x: 2, y: 4 }
+    ]);
+    // End of bridge (2,1) exits onto shore (2,0) only via top, never sideways
+    expect((edges.get("2,1") ?? []).map((e) => e.to)).toEqual([
+      { x: 2, y: 0 },
+      { x: 2, y: 2 }
+    ]);
+  });
 });

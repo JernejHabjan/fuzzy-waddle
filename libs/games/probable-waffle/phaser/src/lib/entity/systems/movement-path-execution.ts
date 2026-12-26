@@ -11,6 +11,7 @@ import {
 } from "../../data/game-object-helper";
 import { OwnerComponent } from "../components/owner-component";
 import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-controller";
+import { OrderType } from "../../ai/order-type";
 import { getSceneService } from "../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { isGroundTransitionTile } from "./fortification-formation";
@@ -35,8 +36,12 @@ const BLOCKED_STEP_ELEVATED_MAX_WAIT_ATTEMPTS = 120;
 const BLOCKED_STEP_WAIT_MS = 120;
 // Sustained choke-point waits use a slightly wider interval after the first couple of polls.
 const BLOCKED_STEP_ELEVATED_WAIT_MS = 240;
-// Idle friendly units parked on narrow elevated choke points can step aside a bounded number of times.
-const BLOCKED_STEP_MAX_YIELD_ATTEMPTS = 2;
+// Idle friendly units parked on narrow choke points can shift deeper along a bounded chain.
+const BLOCKED_STEP_MAX_YIELD_ATTEMPTS = 8;
+// Max BFS hops when shifting a chain of idle friendly units to open a blocked choke tile.
+const BLOCKED_STEP_YIELD_MAX_DEPTH = 5;
+// Max wait ticks for a yielded friendly blocker to finish its single-tile step.
+const BLOCKED_STEP_YIELD_STEP_MAX_WAITS = 12;
 // Connected cross-height fallback scan limit when no same-height fallback tile is reachable.
 const FALLBACK_CONNECTED_MAX_TILES = 64;
 // Small local side-steps are the first spatial recovery option after waiting.
@@ -253,18 +258,29 @@ export class MovementPathExecution {
       return;
     }
 
-    // On elevated choke points (tower entrance, 1-wide wall, stairs), nudge an idle same-owner
-    // blocker onto an adjacent free tile so a second wave does not permanently deadlock.
+    // On choke points (tower deck/entrance, 1-wide wall, stairs, bridges), nudge an idle same-owner
+    // blocker (or short chain of idle blockers) into a free tile so units can fill the structure.
     if (!blockerInTransit && isElevatedChoke && (recoveryState.yieldAttempts ?? 0) < BLOCKED_STEP_MAX_YIELD_ATTEMPTS) {
-      const yieldedTile = this.tryYieldFriendlyBlocker(error.blockers, blockedTile, currentTile, finalDestination);
-      if (yieldedTile) {
+      const yieldResult = this.tryYieldFriendlyBlocker(error.blockers, blockedTile, currentTile, finalDestination);
+      if (yieldResult) {
         recoveryState.yieldAttempts = (recoveryState.yieldAttempts ?? 0) + 1;
-        await this.waitForBlockedStep();
-        // If the yielding unit stepped directly into our finalDestination, swap slots by stopping on blockedTile.
-        const nextRemaining =
-          yieldedTile.x === finalDestination.x && yieldedTile.y === finalDestination.y ? [] : remainingPath;
+        await this.waitForYieldedBlocker(yieldResult.yieldedActorId, recoveryState.generation);
+        // If the shift filled our finalDestination, pull finalDestination one step back along the chain
+        // so we settle cleanly into the newly vacated tile without fighting the unit that just filled it.
+        let nextPath: Vector2Simple[] = [blockedTile, ...remainingPath];
+        if (yieldResult.toTile.x === finalDestination.x && yieldResult.toTile.y === finalDestination.y) {
+          if (yieldResult.fromTile.x === blockedTile.x && yieldResult.fromTile.y === blockedTile.y) {
+            nextPath = [blockedTile];
+          } else {
+            const idx = remainingPath.findIndex(
+              (t) => t.x === yieldResult.fromTile.x && t.y === yieldResult.fromTile.y
+            );
+            nextPath =
+              idx >= 0 ? [blockedTile, ...remainingPath.slice(0, idx + 1)] : [blockedTile, yieldResult.fromTile];
+          }
+        }
         await this.moveAlongPathByFollowingPreCalculatedStaticPath(
-          [blockedTile, ...nextRemaining],
+          nextPath,
           config,
           recoveryState,
           queryContext,
@@ -605,16 +621,30 @@ export class MovementPathExecution {
     return undefined;
   }
 
+  private async waitForYieldedBlocker(yieldedActorId: ActorId, generation: number | undefined): Promise<void> {
+    const occupancy = this.runtime.movementOccupancyService;
+    await this.waitForBlockedStep();
+    for (let i = 1; i < BLOCKED_STEP_YIELD_STEP_MAX_WAITS; i++) {
+      this.ensureCurrent(generation);
+      const stillMoving =
+        occupancy?.hasAnyActiveTransit?.([yieldedActorId]) ??
+        occupancy?.hasAnyActiveStepReservation([yieldedActorId]) ??
+        false;
+      if (!stillMoving) break;
+      await this.waitForBlockedStep();
+    }
+  }
+
   /**
-   * Nudges an idle same-owner unit standing on an elevated choke tile into an adjacent free tile
-   * so an incoming wave can pass onto empty deeper tiles.
+   * Nudges an idle same-owner unit (or the tail of a short chain of idle same-owner units) on a
+   * choke point into an adjacent free tile so an incoming unit can fill the platform or cross.
    */
   private tryYieldFriendlyBlocker(
     blockerIds: readonly ActorId[],
     blockedTile: Vector2Simple,
     currentTile: Vector2Simple | undefined,
     finalDestination: Vector2Simple
-  ): Vector2Simple | undefined {
+  ): { yieldedActorId: ActorId; fromTile: Vector2Simple; toTile: Vector2Simple } | undefined {
     if (!this.yieldFriendlyBlocker) return undefined;
     const navigationService = this.runtime.navigationService;
     const occupancy = this.runtime.movementOccupancyService;
@@ -626,57 +656,118 @@ export class MovementPathExecution {
       this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ?? MovementTerrainType.Ground;
     const blockedHeight = navigationService.getNavigableHeightAtTile(blockedTile);
 
-    for (const blockerId of blockerIds) {
-      const blocker = actorIndex.getActorById(blockerId);
-      if (!blocker || !isGameObjectActiveInActiveScene(blocker)) continue;
-      if (getActorComponent(blocker, OwnerComponent)?.getOwner() !== ownOwner) continue;
-      if (occupancy.hasAnyActiveTransit?.([blockerId]) ?? occupancy.hasAnyActiveStepReservation([blockerId])) continue;
-      const blackboard = getActorComponent(blocker, PawnAiController)?.blackboard;
-      if (blackboard && (blackboard.getCurrentOrder() || blackboard.getStandingOrder())) continue;
+    const getIdleFriendlyBlocker = (
+      ids: readonly ActorId[]
+    ): { id: ActorId; actor: Phaser.GameObjects.GameObject } | undefined => {
+      for (const id of ids) {
+        const actor = actorIndex.getActorById(id);
+        if (!actor || !isGameObjectActiveInActiveScene(actor)) continue;
+        if (getActorComponent(actor, OwnerComponent)?.getOwner() !== ownOwner) continue;
+        if (occupancy.hasAnyActiveTransit?.([id]) ?? occupancy.hasAnyActiveStepReservation([id])) continue;
+        const blackboard = getActorComponent(actor, PawnAiController)?.blackboard;
+        if (blackboard?.getStandingOrder()) continue;
+        const currentOrder = blackboard?.getCurrentOrder();
+        // Allow yielding when no order is active, or when a Move order just finished and awaits the next AI tick.
+        if (currentOrder && currentOrder.orderType !== OrderType.Move) continue;
+        return { id, actor };
+      }
+      return undefined;
+    };
 
-      const yieldCandidates: { tile: Vector2Simple; height: number; sameHeight: boolean }[] = [];
+    const rootBlocker = getIdleFriendlyBlocker(blockerIds);
+    if (!rootBlocker) return undefined;
+
+    // BFS outward from blockedTile through idle same-owner units to find the shortest shift into a free tile.
+    interface ChainNode {
+      tile: Vector2Simple;
+      height: number;
+      actorId: ActorId;
+      actor: Phaser.GameObjects.GameObject;
+      depth: number;
+    }
+    const visited = new Set<string>([`${blockedTile.x},${blockedTile.y}`]);
+    if (currentTile) visited.add(`${currentTile.x},${currentTile.y}`);
+    const queue: ChainNode[] = [
+      { tile: blockedTile, height: blockedHeight, actorId: rootBlocker.id, actor: rootBlocker.actor, depth: 0 }
+    ];
+
+    let bestMove:
+      | {
+          yieldedActorId: ActorId;
+          actor: Phaser.GameObjects.GameObject;
+          fromTile: Vector2Simple;
+          toTile: Vector2Simple;
+          height: number;
+          depth: number;
+          sameHeight: boolean;
+          hitsDestination: boolean;
+        }
+      | undefined;
+
+    while (queue.length > 0) {
+      const node = queue.shift()!;
+      if (bestMove && node.depth > bestMove.depth) break;
+
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           if (dx === 0 && dy === 0) continue;
-          const candidate = { x: blockedTile.x + dx, y: blockedTile.y + dy };
-          if (currentTile && candidate.x === currentTile.x && candidate.y === currentTile.y) continue;
+          const candidate = { x: node.tile.x + dx, y: node.tile.y + dy };
+          const key = `${candidate.x},${candidate.y}`;
+          if (visited.has(key)) continue;
           if (!navigationService.isWithinGridBounds(candidate, terrainType)) continue;
           if (!navigationService.isTileNavigable(candidate, terrainType)) continue;
-          if (!navigationService.canTraverseBetweenTiles(blockedTile, candidate)) continue;
+          if (!navigationService.canTraverseBetweenTiles(node.tile, candidate)) continue;
           const candidateHeight = navigationService.getNavigableHeightAtTile(candidate);
-          const footprint = occupancy.getActorFootprintAtTile(blocker, candidate);
-          if (
-            !occupancy.isFootprintFree(blockerId, footprint, candidateHeight, {
-              includeDestinationReservations: false
-            })
-          ) {
-            continue;
-          }
-          yieldCandidates.push({
-            tile: candidate,
-            height: candidateHeight,
-            sameHeight: candidateHeight === blockedHeight
+          // For multi-hop chains (depth > 0), keep shifts on elevated surfaces so we don't push units off walls/towers unnecessarily.
+          if (node.depth > 0 && candidateHeight === 0) continue;
+          const footprint = occupancy.getActorFootprintAtTile(node.actor, candidate);
+          const candidateBlockers = occupancy.getBlockingActors(node.actorId, footprint, candidateHeight, {
+            includeDestinationReservations: false
           });
+          if (candidateBlockers.length === 0) {
+            const hitsDestination = candidate.x === finalDestination.x && candidate.y === finalDestination.y;
+            const sameHeight = candidateHeight === node.height;
+            const entry = {
+              yieldedActorId: node.actorId,
+              actor: node.actor,
+              fromTile: node.tile,
+              toTile: candidate,
+              height: candidateHeight,
+              depth: node.depth,
+              sameHeight,
+              hitsDestination
+            };
+            if (!bestMove) {
+              bestMove = entry;
+            } else if (entry.sameHeight !== bestMove.sameHeight) {
+              if (entry.sameHeight) bestMove = entry;
+            } else if (entry.depth === 0 && entry.hitsDestination !== bestMove.hitsDestination) {
+              if (!entry.hitsDestination) bestMove = entry;
+            } else if (entry.depth > 0 && entry.hitsDestination !== bestMove.hitsDestination) {
+              if (entry.hitsDestination) bestMove = entry;
+            } else if (entry.height !== bestMove.height) {
+              if (entry.height > bestMove.height) bestMove = entry;
+            }
+          } else if (node.depth + 1 < BLOCKED_STEP_YIELD_MAX_DEPTH) {
+            const nextBlocker = getIdleFriendlyBlocker(candidateBlockers);
+            if (nextBlocker) {
+              visited.add(key);
+              queue.push({
+                tile: candidate,
+                height: candidateHeight,
+                actorId: nextBlocker.id,
+                actor: nextBlocker.actor,
+                depth: node.depth + 1
+              });
+            }
+          }
         }
       }
-
-      if (yieldCandidates.length === 0) continue;
-      yieldCandidates.sort((a, b) => {
-        if (a.sameHeight !== b.sameHeight) return a.sameHeight ? -1 : 1;
-        if (a.height !== b.height) return b.height - a.height;
-        const distDestDelta =
-          this.getTileDistance(b.tile, finalDestination) - this.getTileDistance(a.tile, finalDestination);
-        if (distDestDelta !== 0) return distDestDelta;
-        if (a.tile.y !== b.tile.y) return a.tile.y - b.tile.y;
-        return a.tile.x - b.tile.x;
-      });
-
-      const chosen = yieldCandidates[0]!;
-      this.yieldFriendlyBlocker(blocker, chosen.tile, chosen.height);
-      return chosen.tile;
     }
 
-    return undefined;
+    if (!bestMove) return undefined;
+    this.yieldFriendlyBlocker(bestMove.actor, bestMove.toTile, bestMove.height);
+    return { yieldedActorId: bestMove.yieldedActorId, fromTile: bestMove.fromTile, toTile: bestMove.toTile };
   }
 
   /**
