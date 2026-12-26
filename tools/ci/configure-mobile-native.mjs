@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const target = process.argv[2];
-const mobileTauriDir = path.join(process.cwd(), "apps", "fuzzy-waddle-mobile", "src-tauri");
+const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const mobileTauriDir = path.join(workspaceRoot, "apps", "fuzzy-waddle-mobile", "src-tauri");
 const BRAND_BG_HEX = "#16335f";
 
 function configureAndroid() {
