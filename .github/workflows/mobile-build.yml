@@ -81,13 +81,23 @@ jobs:
         working-directory: apps/fuzzy-waddle-mobile
         run: pnpm exec tauri android build --apk --aab
 
+      - name: Build debug-signed arm64 APK for sideload testing
+        working-directory: apps/fuzzy-waddle-mobile
+        run: pnpm exec tauri android build --apk --debug --target aarch64
+
       - name: Upload unsigned Android artifacts
         uses: actions/upload-artifact@v4
         with:
           name: fuzzy-waddle-android-unsigned
           path: |
-            apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
-            apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+            apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+            apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/bundle/universalRelease/*.aab
+
+      - name: Upload debug-signed arm64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzzy-waddle-android-debug-arm64-apk
+          path: apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/*.apk
 
   ios_build:
     name: Build Unsigned iOS Simulator App
