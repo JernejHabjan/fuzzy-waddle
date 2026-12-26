@@ -5,6 +5,8 @@ import type { MarketSave, MarketSettings } from "./market-save";
 import { marketDifficultySettings, type MarketDifficulty } from "./market-difficulty";
 import type { MarketDialogue, MarketOption } from "./market-story-types";
 import { marketUiCss } from "./market-ui-css";
+import type { MarketTutorialStep } from "./market-tutorial";
+import { MarketTutorialView } from "./market-tutorial-view";
 import { marketLandmarkLock, marketLandmarks, marketRooms, type MarketLandmarkId } from "./market-world";
 import type { MarketRoomId } from "./market-world-types";
 
@@ -25,6 +27,7 @@ export interface MarketHud {
   arrow?: { x: number; y: number; angle: number };
   dodge: number;
   toast?: string;
+  tutorial?: { step: MarketTutorialStep; index: number; total: number; reducedMotion: boolean };
 }
 
 export interface MarketUiActions {
@@ -40,6 +43,10 @@ export interface MarketUiActions {
   newGame: () => void;
   change: (key: Exclude<keyof MarketSettings, "difficulty">, persist: boolean) => void;
   difficulty: (difficulty: MarketDifficulty, persist: boolean) => void;
+  tutorialEnabled: () => boolean;
+  toggleTutorial: (persist: boolean) => void;
+  skipTutorial: () => void;
+  advanceTutorial: () => void;
   dialoguePage: (speaker: string, page: string) => void;
   pin: (landmark: MarketLandmarkId) => void;
 }
@@ -64,6 +71,7 @@ export class MarketUi {
   readonly thumb = element("span", "market-stick-thumb");
   readonly actions = element("div", "market-actions");
 
+  private readonly center = element("div", "market-center");
   private readonly top = element("div", "market-top");
   private readonly titleText = element("strong");
   private readonly subtitle = element("small");
@@ -80,9 +88,13 @@ export class MarketUi {
   private readonly overlay = element("div", "market-overlay");
   private readonly panel = element("section", "market-panel");
   private readonly style = element("style");
+  private readonly mapTool: HTMLButtonElement;
+  private readonly pauseTool: HTMLButtonElement;
   private readonly teaAction = this.action("tea", "Tea");
   private readonly pulseAction = this.action("pulse", "Pulse");
   private readonly dodgeAction = this.action("dodge", "Dodge");
+  private readonly attackAction = this.action("attack", "Swing");
+  private readonly tutorialView: MarketTutorialView;
   private mode?: MarketPanel;
   private currentDialogue?: MarketDialogue;
   private backFromSettings?: () => void;
@@ -103,16 +115,21 @@ export class MarketUi {
     const heading = element("div", "market-heading");
     heading.append(this.titleText, this.subtitle);
     const tools = element("div", "market-tools");
-    tools.append(this.tool("Map", "M", handlers.map), this.tool("Pause", "Esc", handlers.pause));
-    this.top.append(vitals, heading, tools);
+    this.mapTool = this.tool("Map", "M", handlers.map);
+    this.pauseTool = this.tool("Pause", "Esc", handlers.pause);
+    this.mapTool.dataset["tool"] = "map";
+    this.pauseTool.dataset["tool"] = "pause";
+    tools.append(this.mapTool, this.pauseTool);
     const objectives = element("div", "market-objectives");
     this.vaultOffer.type = "button";
     this.vaultOffer.hidden = this.vaultStatus.hidden = true;
     this.vaultOffer.addEventListener("click", handlers.trackVault);
     objectives.append(this.objective, this.vaultOffer, this.vaultStatus);
+    this.center.append(heading, objectives, this.toast);
+    this.top.append(vitals, this.center, tools);
     const controls = element("div", "market-controls");
     this.stick.append(this.base, this.thumb);
-    this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.action("attack", "Swing"));
+    this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.attackAction);
     controls.append(this.stick, this.actions);
     this.use.type = "button";
     this.use.append(this.useLabel, element("kbd", undefined, "E"));
@@ -124,16 +141,22 @@ export class MarketUi {
     this.panel.addEventListener("keydown", this.trapFocus);
     this.overlay.append(this.panel);
     this.overlay.hidden = true;
-    this.root.append(
-      this.style,
-      this.top,
-      objectives,
-      this.arrow,
-      controls,
-      this.use,
-      this.keys,
-      this.toast,
-      this.overlay
+    this.root.append(this.style, this.top, this.arrow, controls, this.use, this.keys, this.overlay);
+    this.tutorialView = new MarketTutorialView(
+      this.root,
+      {
+        stick: this.stick,
+        use: this.use,
+        attack: this.attackAction,
+        dodge: this.dodgeAction,
+        tea: this.teaAction,
+        map: this.mapTool,
+        pause: this.pauseTool
+      },
+      {
+        skip: handlers.skipTutorial,
+        advance: handlers.advanceTutorial
+      }
     );
     this.parent.append(this.root);
   }
@@ -148,6 +171,14 @@ export class MarketUi {
 
   get controlsHeight(): number {
     return this.touch && this.parent.clientHeight > this.parent.clientWidth ? 134 : 0;
+  }
+
+  /** Bottom edge of the center heading/objective stack so navigation arrows never overlap the location or objective. */
+  get headerBottom(): number {
+    const centerRect = this.center.getBoundingClientRect();
+    const rootRect = this.root.getBoundingClientRect();
+    if (centerRect.height <= 0 || rootRect.height <= 0) return 105;
+    return Math.ceil(centerRect.bottom - rootRect.top);
   }
 
   layout(): void {
@@ -183,6 +214,13 @@ export class MarketUi {
     this.teaAction.setAttribute("aria-disabled", String(!hud.tea));
     this.pulseAction.setAttribute("aria-disabled", String(!hud.pulse));
     this.dodgeAction.style.setProperty("--dodge", `${Math.round(hud.dodge * 100)}%`);
+    this.tutorialView.render(
+      hud.tutorial?.step,
+      hud.tutorial?.index ?? 0,
+      hud.tutorial?.total ?? 0,
+      !!hud.tutorial?.reducedMotion,
+      !!this.mode
+    );
   }
 
   title(hasSave: boolean, settings: MarketSettings, warning?: string): void {
@@ -290,6 +328,19 @@ export class MarketUi {
       });
       this.panel.append(button);
     }
+    const tutorialButton = element("button", "market-setting", "Tutorial hints");
+    const tutorialOn = this.handlers.tutorialEnabled();
+    tutorialButton.type = "button";
+    tutorialButton.setAttribute("aria-pressed", String(tutorialOn));
+    const tutorialValue = element("span", undefined, tutorialOn ? "On" : "Off");
+    tutorialButton.append(tutorialValue);
+    tutorialButton.addEventListener("click", () => {
+      this.handlers.toggleTutorial(persist);
+      const enabled = this.handlers.tutorialEnabled();
+      tutorialValue.textContent = enabled ? "On" : "Off";
+      tutorialButton.setAttribute("aria-pressed", String(enabled));
+    });
+    this.panel.append(tutorialButton);
     this.choice("Back", undefined, () => this.closeSettings());
     this.focus();
   }
@@ -411,6 +462,7 @@ export class MarketUi {
   }
 
   destroy(): void {
+    this.tutorialView.destroy();
     this.root.remove();
     this.parent.style.position = this.originalPosition;
   }

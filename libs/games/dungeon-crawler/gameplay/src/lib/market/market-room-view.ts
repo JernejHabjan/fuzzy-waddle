@@ -352,17 +352,24 @@ export class MarketRoomView {
   }
 
   private text(at: MarketPoint, label: string, offset: number): Phaser.GameObjects.Text {
-    return this.scene.add
+    // Render text at a higher backing resolution with linear filtering so zoomed-in world labels stay crisp.
+    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+    const resolution = Math.min(4, Math.max(3, Math.ceil(dpr * 2)));
+    const text = this.scene.add
       .text(at.x, at.y - offset, label, {
-        fontFamily: "Trebuchet MS, sans-serif",
+        fontFamily: '"Trebuchet MS", system-ui, sans-serif',
         fontSize: "9px",
+        resolution,
         color: "#ffe6b0",
         stroke: "#2e2332",
         strokeThickness: 2,
+        padding: { x: 2, y: 2 },
         align: "center"
       })
       .setOrigin(0.5, 1)
       .setDepth(2400);
+    text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    return text;
   }
 
   private drawTerrain(room: MarketRoom): void {

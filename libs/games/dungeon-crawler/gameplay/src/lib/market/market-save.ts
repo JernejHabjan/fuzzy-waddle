@@ -74,7 +74,8 @@ export const marketFlags = [
   "bakery-meal-a",
   "bakery-meal-b",
   "bakery-meal-c",
-  "festival-stall"
+  "festival-stall",
+  "tutorial-done"
 ] as const;
 export type MarketFlag = (typeof marketFlags)[number];
 export const marketRoomIds = [

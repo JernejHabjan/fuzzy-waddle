@@ -74,16 +74,15 @@
             activeSection() === 'faction' && selectedFactionType() === faction.factionType ? 'page' : null
           "
         >
-          @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
-            <fuzzy-waddle-atlas-sprite
-              [atlasKey]="sprite.atlasKey"
-              [spriteName]="sprite.frame"
-              [width]="22"
-              [height]="22"
-              [preserveAspect]="true"
-              [fallbackLabel]="faction.name"
-            />
-          }
+          @let navPresentation = getFactionPresentation(faction.factionType);
+          <fuzzy-waddle-atlas-sprite
+            [atlasKey]="navPresentation.heroSprite.atlasKey"
+            [spriteName]="navPresentation.heroSprite.frame"
+            [width]="24"
+            [height]="24"
+            [preserveAspect]="true"
+            [fallbackLabel]="faction.name"
+          />
           <span>{{ faction.name }}</span>
         </a>
       }
@@ -223,17 +222,26 @@
                 @for (faction of catalog.factions; track faction.factionType) {
                   <article class="faction-preview-card" [style.--faction-accent]="faction.accentColor">
                     <div class="faction-preview-head">
-                      <div class="faction-preview-emblem">
-                        @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
-                          <fuzzy-waddle-atlas-sprite
-                            [atlasKey]="sprite.atlasKey"
-                            [spriteName]="sprite.frame"
-                            [width]="56"
-                            [height]="56"
-                            [preserveAspect]="true"
-                            [fallbackLabel]="faction.name"
-                          />
-                        }
+                      @let previewPresentation = getFactionPresentation(faction.factionType);
+                      <div class="faction-preview-emblem" [attr.data-faction-theme]="previewPresentation.themeKey">
+                        <fuzzy-waddle-atlas-sprite
+                          class="faction-emblem-citadel"
+                          [atlasKey]="previewPresentation.secondarySprite.atlasKey"
+                          [spriteName]="previewPresentation.secondarySprite.frame"
+                          [width]="48"
+                          [height]="48"
+                          [preserveAspect]="true"
+                          [fallbackLabel]="previewPresentation.secondarySprite.label"
+                        />
+                        <fuzzy-waddle-atlas-sprite
+                          class="faction-emblem-hero"
+                          [atlasKey]="previewPresentation.heroSprite.atlasKey"
+                          [spriteName]="previewPresentation.heroSprite.frame"
+                          [width]="54"
+                          [height]="54"
+                          [preserveAspect]="true"
+                          [fallbackLabel]="faction.name"
+                        />
                       </div>
                       <div class="faction-preview-titles">
                         <span class="faction-subtitle">{{ faction.subtitle }}</span>
@@ -244,18 +252,22 @@
                     <p class="faction-preview-desc">{{ faction.overview }}</p>
 
                     <div class="faction-preview-stats">
-                      <span><strong>{{ faction.unitIds.length }}</strong> Units</span>
-                      <span><strong>{{ faction.buildingIds.length }}</strong> Structures</span>
-                      <span><strong>{{ faction.upgradeIds.length }}</strong> Upgrades</span>
-                      <span><strong>{{ faction.spellIds.length }}</strong> Abilities</span>
+                      <span
+                        ><strong>{{ faction.unitIds.length }}</strong> Units</span
+                      >
+                      <span
+                        ><strong>{{ faction.buildingIds.length }}</strong> Structures</span
+                      >
+                      <span
+                        ><strong>{{ faction.upgradeIds.length }}</strong> Upgrades</span
+                      >
+                      <span
+                        ><strong>{{ faction.spellIds.length }}</strong> Abilities</span
+                      >
                     </div>
 
                     <div class="faction-preview-actions">
-                      <a
-                        class="faction-inspect-btn"
-                        [routerLink]="[]"
-                        [queryParams]="getFactionQueryParams(faction)"
-                      >
+                      <a class="faction-inspect-btn" [routerLink]="[]" [queryParams]="getFactionQueryParams(faction)">
                         Inspect {{ faction.name }} →
                       </a>
                       <a
@@ -265,11 +277,7 @@
                       >
                         Tech Tree
                       </a>
-                      <a
-                        class="quick-chip"
-                        [routerLink]="[]"
-                        [queryParams]="getFactionQueryParams(faction, 'units')"
-                      >
+                      <a class="quick-chip" [routerLink]="[]" [queryParams]="getFactionQueryParams(faction, 'units')">
                         Units
                       </a>
                     </div>
@@ -389,7 +397,9 @@
                               }
                               <div class="mini-entity-meta">
                                 <strong>{{ actor.name }}</strong>
-                                <span>{{ actor.kind === "unit" ? (actor.unitRole ?? "Unit") : actor.categoryLabel }}</span>
+                                <span>{{
+                                  actor.kind === "unit" ? (actor.unitRole ?? "Unit") : actor.categoryLabel
+                                }}</span>
                               </div>
                             </a>
                           }
@@ -397,7 +407,10 @@
                       } @else {
                         <p class="empty-message">
                           No {{ faction.name }} units or buildings match "{{ searchQuery().trim() }}". Try
-                          <a class="inline-link" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('upgrades')"
+                          <a
+                            class="inline-link"
+                            [routerLink]="[]"
+                            [queryParams]="getActiveFactionTabQueryParams('upgrades')"
                             >Upgrades &amp; Abilities</a
                           >
                           or
@@ -411,17 +424,26 @@
 
                   <div class="faction-hero" [style.--faction-accent]="faction.accentColor">
                     <div class="faction-hero-main">
-                      <div class="faction-hero-emblem">
-                        @if (getActor(faction.mainBuildingId)?.sprite; as sprite) {
-                          <fuzzy-waddle-atlas-sprite
-                            [atlasKey]="sprite.atlasKey"
-                            [spriteName]="sprite.frame"
-                            [width]="84"
-                            [height]="84"
-                            [preserveAspect]="true"
-                            [fallbackLabel]="faction.name"
-                          />
-                        }
+                      @let heroPresentation = getFactionPresentation(faction.factionType);
+                      <div class="faction-hero-emblem" [attr.data-faction-theme]="heroPresentation.themeKey">
+                        <fuzzy-waddle-atlas-sprite
+                          class="faction-emblem-citadel"
+                          [atlasKey]="heroPresentation.secondarySprite.atlasKey"
+                          [spriteName]="heroPresentation.secondarySprite.frame"
+                          [width]="72"
+                          [height]="72"
+                          [preserveAspect]="true"
+                          [fallbackLabel]="heroPresentation.secondarySprite.label"
+                        />
+                        <fuzzy-waddle-atlas-sprite
+                          class="faction-emblem-hero"
+                          [atlasKey]="heroPresentation.heroSprite.atlasKey"
+                          [spriteName]="heroPresentation.heroSprite.frame"
+                          [width]="80"
+                          [height]="80"
+                          [preserveAspect]="true"
+                          [fallbackLabel]="faction.name"
+                        />
                       </div>
                       <div class="faction-hero-copy">
                         <span class="faction-subtitle">{{ faction.subtitle }}</span>
@@ -482,7 +504,11 @@
                     <div class="overview-card">
                       <div class="overview-card-head">
                         <h3>Signature Units</h3>
-                        <a class="text-link-btn" [routerLink]="[]" [queryParams]="getActiveFactionTabQueryParams('units')">
+                        <a
+                          class="text-link-btn"
+                          [routerLink]="[]"
+                          [queryParams]="getActiveFactionTabQueryParams('units')"
+                        >
                           View All Units
                         </a>
                       </div>
@@ -828,7 +854,11 @@
                               <div class="codex-links">
                                 @if (upgrade.targetUnitId) {
                                   @if (getActor(upgrade.targetUnitId); as unit) {
-                                    <a class="quick-chip" [routerLink]="[]" [queryParams]="getActorQueryParams(unit.id)">
+                                    <a
+                                      class="quick-chip"
+                                      [routerLink]="[]"
+                                      [queryParams]="getActorQueryParams(unit.id)"
+                                    >
                                       Unit: {{ unit.name }}
                                     </a>
                                   }

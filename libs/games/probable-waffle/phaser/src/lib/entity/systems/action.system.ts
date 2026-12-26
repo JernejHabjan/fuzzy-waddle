@@ -41,6 +41,7 @@ import { VisionComponent } from "../components/vision-component";
 import { MovementSystem } from "./movement.system";
 import { canUseStandingOrder, getPatrolStartTile } from "./standing-order-target";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { NavigationService } from "../../world/services/navigation.service";
 import { MoatComponent } from "../components/building/moat-component";
 import { TunnelHoleComponent } from "../components/building/tunnel-hole-component";
 import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
@@ -222,7 +223,8 @@ export class ActionSystem {
       targetGameObject,
       cmd.tileVec3,
       cmd.queue,
-      cmd.execution ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds } : undefined
+      cmd.execution ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds } : undefined,
+      cmd.actorIds
     );
   }
 
@@ -231,7 +233,8 @@ export class ActionSystem {
     targetGameObject?: Phaser.GameObjects.GameObject,
     tileVec3?: ActorActionCommand["tileVec3"],
     queue: boolean = false,
-    commandContext?: { execution: GameCommandExecution; playerNumber: PlayerNumber; actorIds: readonly ActorId[] }
+    commandContext?: { execution: GameCommandExecution; playerNumber: PlayerNumber; actorIds: readonly ActorId[] },
+    commandActorIds?: readonly ActorId[]
   ): boolean {
     const payerPawnAiController = getActorComponent(this.gameObject, PawnAiController);
     if (!payerPawnAiController) return false;
@@ -303,6 +306,36 @@ export class ActionSystem {
     }
 
     if (!action) return false;
+
+    // Right-clicking (or Move-ordering) a navigable structure (WatchTower, Wall, Stairs) or ground tile
+    // must go through MovementSystem's formation planner so multi-unit groups spread across all tiles
+    // instead of contending for the single structure center tile via MoveToTarget.
+    if (action.orderType === OrderType.Move && !getActorComponent(this.gameObject, FlyingComponent)) {
+      const movementSystem = getActorSystem<MovementSystem>(this.gameObject, MovementSystem);
+      if (movementSystem) {
+        let formationTile = action.data.targetTileLocation;
+        if (!formationTile && action.data.targetGameObject) {
+          const navigable = getActorComponent(action.data.targetGameObject, NavigableComponent);
+          if (navigable && navigable.isActive()) {
+            const navigation = getSceneService(this.gameObject.scene, NavigationService);
+            const center =
+              navigation?.getCenterTileCoordUnderObject(action.data.targetGameObject) ??
+              getGameObjectCurrentTile(action.data.targetGameObject);
+            if (center) {
+              formationTile = { x: center.x, y: center.y, z: navigable.getDestinationHeight() };
+            }
+          }
+        }
+        if (formationTile) {
+          const selfId = getActorComponent(this.gameObject, IdComponent)?.id;
+          const actorIds = commandActorIds ?? commandContext?.actorIds ?? (selfId ? [selfId] : []);
+          if (actorIds.length > 0) {
+            void movementSystem.applyFormationMoveOrder(formationTile, actorIds, queue, commandContext);
+            return true;
+          }
+        }
+      }
+    }
 
     // If this unit is already garrisoned in a tunnel hole and ordered to enter another allied tunnel hole,
     // immediately start underground transit when not queued behind another active order.

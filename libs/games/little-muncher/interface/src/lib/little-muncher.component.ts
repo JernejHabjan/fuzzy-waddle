@@ -21,15 +21,21 @@ import { HomeComponent } from "./home/home.component";
 import { MainComponent } from "./main/main.component";
 import { NgbToast } from "@ng-bootstrap/ng-bootstrap";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
+import { PortraitPromptState } from "@fuzzy-waddle/platform-game-host/angular/state/portrait-prompt-state";
 
 @Component({
   templateUrl: "./little-muncher.component.html",
   styleUrls: ["./little-muncher.component.scss"],
   imports: [FaIconComponent, HomeComponent, MainComponent, NgbToast],
   changeDetection: ChangeDetectionStrategy.Eager,
-  host: AngularHost.contentFlexFullHeight
+  host: {
+    ...AngularHost.contentFlexFullHeight,
+    "(window:resize)": "portraitPrompt.refresh()",
+    "(window:orientationchange)": "portraitPrompt.refresh()"
+  }
 })
 export class LittleMuncherComponent implements OnInit, OnDestroy {
+  protected readonly portraitPrompt = new PortraitPromptState();
   protected readonly faSpinner = faSpinner;
   protected loading = false;
   private spectatorDisconnectedSubscription?: Subscription;

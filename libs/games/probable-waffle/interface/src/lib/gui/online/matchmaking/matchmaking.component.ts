@@ -12,9 +12,10 @@ import {
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
-import { FactionDefinitions } from "@fuzzy-waddle/probable-waffle-phaser";
-import { MatchmakingTeamConfiguration } from "@fuzzy-waddle/probable-waffle-protocol";
+import { FactionType, MatchmakingTeamConfiguration } from "@fuzzy-waddle/probable-waffle-protocol";
 import { PartyClientService } from "../../../social/party-client.service";
+import { FactionSelectorComponent } from "../../shared/faction-selector/faction-selector.component";
+import { getFactionThemeKey } from "../../shared/faction-selector/faction-presentation";
 import { MatchmakingService } from "./matchmaking.service";
 
 @Component({
@@ -22,16 +23,19 @@ import { MatchmakingService } from "./matchmaking.service";
   templateUrl: "./matchmaking.component.html",
   styleUrls: ["./matchmaking.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule]
+  imports: [FormsModule, FactionSelectorComponent]
 })
 export class MatchmakingComponent implements OnInit, OnDestroy {
-  protected readonly FactionDefinitions = FactionDefinitions;
   protected readonly matchmakingService = inject(MatchmakingService);
   protected readonly activity = toSignal(this.matchmakingService.watchActivity());
   protected readonly partyClient = inject(PartyClientService);
   private readonly auth = inject(AuthService);
   private wasConfirming = false;
 
+  protected readonly selectedFaction = signal<FactionType | null>(
+    this.matchmakingService.matchmakingOptions.factionType
+  );
+  protected readonly selectedFactionTheme = computed(() => getFactionThemeKey(this.selectedFaction()));
   protected readonly soloMode = signal(false);
   protected readonly actionBusy = signal(false);
   protected readonly currentParty = computed(() => this.partyClient.state()?.party ?? null);
@@ -77,6 +81,12 @@ export class MatchmakingComponent implements OnInit, OnDestroy {
     this.soloMode.set(enabled);
     this.matchmakingService.matchmakingOptions.solo = enabled || undefined;
     this.matchmakingService.searchError.set(null);
+  }
+
+  protected onFactionSelected(factionType: FactionType | null): void {
+    this.selectedFaction.set(factionType);
+    this.matchmakingService.matchmakingOptions.factionType = factionType;
+    this.matchmakingService.factionChanged();
   }
 
   protected async confirmReadyCheck(): Promise<void> {
@@ -154,6 +164,7 @@ export class MatchmakingComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    this.selectedFaction.set(this.matchmakingService.matchmakingOptions.factionType);
     this.matchmakingService.matchmakingOptions.solo = undefined;
     await this.matchmakingService.init();
     await this.partyClient.refresh();

@@ -1,0 +1,121 @@
+<fieldset
+  class="faction-selector"
+  [disabled]="disabled()"
+  [attr.data-variant]="variant()"
+  [attr.data-selected-theme]="selectedPresentation().themeKey"
+>
+  <legend class="visually-hidden">{{ ariaLabel() }}</legend>
+
+  <div class="faction-card-grid">
+    @for (option of options; track option.themeKey) {
+      @let active = isSelected(option.value);
+      <label
+        class="faction-card"
+        [attr.data-faction-theme]="option.themeKey"
+        [class.faction-card--selected]="active"
+        [class.faction-card--disabled]="disabled()"
+        [style.--faction-accent]="option.accentColor"
+      >
+        <input
+          type="radio"
+          class="visually-hidden"
+          [name]="groupName"
+          [value]="option.themeKey"
+          [checked]="active"
+          [disabled]="disabled()"
+          (change)="selectFaction(option.value)"
+        />
+
+        <div class="faction-card__art" aria-hidden="true">
+          @if (option.value === null) {
+            <div class="faction-card__duel">
+              <fuzzy-waddle-atlas-sprite
+                class="faction-card__duel-left"
+                [atlasKey]="option.heroSprite.atlasKey"
+                [spriteName]="option.heroSprite.frame"
+                [width]="variant() === 'showcase' ? 42 : 28"
+                [height]="variant() === 'showcase' ? 42 : 28"
+                [preserveAspect]="true"
+                [fallbackLabel]="option.heroSprite.label"
+              />
+              <span class="faction-card__mystery-badge">?</span>
+              <fuzzy-waddle-atlas-sprite
+                class="faction-card__duel-right"
+                [atlasKey]="option.secondarySprite.atlasKey"
+                [spriteName]="option.secondarySprite.frame"
+                [width]="variant() === 'showcase' ? 42 : 28"
+                [height]="variant() === 'showcase' ? 42 : 28"
+                [preserveAspect]="true"
+                [fallbackLabel]="option.secondarySprite.label"
+              />
+            </div>
+          } @else {
+            <fuzzy-waddle-atlas-sprite
+              class="faction-card__citadel"
+              [atlasKey]="option.secondarySprite.atlasKey"
+              [spriteName]="option.secondarySprite.frame"
+              [width]="variant() === 'showcase' ? 54 : 34"
+              [height]="variant() === 'showcase' ? 54 : 34"
+              [preserveAspect]="true"
+              [fallbackLabel]="option.secondarySprite.label"
+            />
+            <fuzzy-waddle-atlas-sprite
+              class="faction-card__hero"
+              [atlasKey]="option.heroSprite.atlasKey"
+              [spriteName]="option.heroSprite.frame"
+              [width]="variant() === 'showcase' ? 58 : 38"
+              [height]="variant() === 'showcase' ? 58 : 38"
+              [preserveAspect]="true"
+              [fallbackLabel]="option.heroSprite.label"
+            />
+          }
+        </div>
+
+        <span class="faction-card__body">
+          <span class="faction-card__name">{{ option.name }}</span>
+          <span class="faction-card__tagline">{{ option.shortTagline }}</span>
+        </span>
+
+        @if (active) {
+          <span class="faction-card__check" aria-hidden="true">✓</span>
+        }
+      </label>
+    }
+  </div>
+
+  @if (variant() === "showcase") {
+    @let activeFaction = selectedPresentation();
+    <div
+      class="faction-spotlight"
+      [attr.data-faction-theme]="activeFaction.themeKey"
+      [style.--faction-accent]="activeFaction.accentColor"
+    >
+      <div class="faction-spotlight__header">
+        <div class="faction-spotlight__titles">
+          <span class="faction-spotlight__eyebrow">{{ activeFaction.subtitle }}</span>
+          <span class="faction-spotlight__title">{{ activeFaction.name }}</span>
+        </div>
+
+        @if (activeFaction.featuredUnits.length > 0) {
+          <div class="faction-spotlight__units" aria-label="Signature units">
+            @for (unit of activeFaction.featuredUnits; track unit.frame) {
+              <span class="faction-spotlight__unit" [title]="unit.label">
+                <fuzzy-waddle-atlas-sprite
+                  [atlasKey]="unit.atlasKey"
+                  [spriteName]="unit.frame"
+                  [width]="30"
+                  [height]="30"
+                  [preserveAspect]="true"
+                  [fallbackLabel]="unit.label"
+                />
+                <span class="faction-spotlight__unit-label">{{ unit.label }}</span>
+              </span>
+            }
+          </div>
+        }
+      </div>
+
+      <p class="faction-spotlight__overview">{{ activeFaction.overview }}</p>
+    </div>
+  }
+</fieldset>

@@ -1,6 +1,7 @@
 @use "variables" as *;
 
 .lobby-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -8,6 +9,81 @@
   max-width: 1800px;
   margin: 0 auto;
   padding: 1.25rem;
+  border-radius: 1rem;
+  transition: box-shadow 0.45s ease;
+
+  /* Ambient lobby atmosphere driven by the local player's selected faction. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.9;
+    transition: opacity 0.4s ease;
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  &[data-faction-theme="tivara"]::before {
+    background:
+      radial-gradient(ellipse at 18% 8%, rgba(240, 196, 107, 0.16), transparent 52%),
+      radial-gradient(ellipse at 86% 88%, rgba(186, 108, 34, 0.14), transparent 55%);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lobby-theme-fade-tivara 0.42s ease-out;
+    }
+  }
+
+  &[data-faction-theme="skaduwee"]::before {
+    background:
+      radial-gradient(ellipse at 18% 8%, rgba(99, 198, 232, 0.18), transparent 52%),
+      radial-gradient(ellipse at 86% 88%, rgba(44, 104, 174, 0.16), transparent 55%);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lobby-theme-fade-skaduwee 0.42s ease-out;
+    }
+  }
+
+  &[data-faction-theme="random"]::before {
+    background:
+      radial-gradient(ellipse at 16% 10%, rgba(240, 196, 107, 0.09), transparent 46%),
+      radial-gradient(ellipse at 84% 12%, rgba(99, 198, 232, 0.09), transparent 46%);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: lobby-theme-fade-random 0.42s ease-out;
+    }
+  }
+}
+
+@keyframes lobby-theme-fade-tivara {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes lobby-theme-fade-skaduwee {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes lobby-theme-fade-random {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.9;
+  }
 }
 
 .lobby-header {

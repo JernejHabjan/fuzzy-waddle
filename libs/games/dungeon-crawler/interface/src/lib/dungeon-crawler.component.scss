@@ -6,3 +6,78 @@
   overflow: hidden;
   background: #201d28;
 }
+
+/* Full-screen prompt advising mobile portrait players to rotate to landscape, styled to match The Market Below. */
+.dc-rotate-prompt {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: #1b1721eb;
+  backdrop-filter: blur(0.35rem);
+  font:
+    500 14px/1.4 "Trebuchet MS",
+    system-ui,
+    sans-serif;
+  color: #fff0c8;
+}
+
+.dc-rotate-card {
+  width: min(100%, 380px);
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem 1.35rem;
+  text-align: center;
+  background: #231e25;
+  border: 2px solid #c28b6b;
+  border-radius: 16px;
+  box-shadow:
+    0 12px 36px #16121cce,
+    inset 0 0 0 5px #513746;
+
+  h2 {
+    margin: 0;
+    font:
+      700 clamp(22px, 6vw, 28px) / 1.1 Georgia,
+      serif;
+    color: #f5c379;
+  }
+
+  p {
+    margin: 0;
+    color: #fff0c8;
+  }
+}
+
+.dc-rotate-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+  color: #f5c379;
+}
+
+.dc-rotate-dismiss {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: 7px;
+  border: 1px solid #dfb277;
+  background: #513746;
+  color: #fff0c8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: #704756;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff5bb;
+    outline-offset: 3px;
+  }
+}

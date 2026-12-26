@@ -7,11 +7,18 @@ jest.mock("@fuzzy-waddle/dungeon-crawler-gameplay/game-config", () => ({
   dungeonCrawlerGameConfig: {}
 }));
 
+function setViewportSize(width: number, height: number): void {
+  Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
+  Object.defineProperty(window, "innerHeight", { value: height, configurable: true });
+  window.dispatchEvent(new Event("resize"));
+}
+
 describe("DungeonCrawlerComponent", () => {
   let component: DungeonCrawlerComponent;
   let fixture: ComponentFixture<DungeonCrawlerComponent>;
 
   beforeEach(async () => {
+    setViewportSize(1024, 768);
     await TestBed.configureTestingModule({
       imports: [DungeonCrawlerComponent]
     }).compileComponents();
@@ -19,6 +26,11 @@ describe("DungeonCrawlerComponent", () => {
     fixture = TestBed.createComponent(DungeonCrawlerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    setViewportSize(1024, 768);
   });
 
   it("should create", () => {
@@ -30,5 +42,28 @@ describe("DungeonCrawlerComponent", () => {
     expect(host.fillParent()).toBe(true);
     expect(host.fullscreenOnInit()).toBe(false);
     expect(host.gameData()).toBeUndefined();
+  });
+
+  it("prompts mobile portrait users to rotate to landscape and hides once rotated or dismissed", () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector(".dc-rotate-prompt")).toBeNull();
+
+    setViewportSize(390, 844);
+    fixture.detectChanges();
+    expect(root.querySelector(".dc-rotate-prompt")?.textContent).toContain("Rotate to landscape");
+
+    root.querySelector<HTMLButtonElement>(".dc-rotate-dismiss")?.click();
+    fixture.detectChanges();
+    expect(root.querySelector(".dc-rotate-prompt")).toBeNull();
+
+    setViewportSize(844, 390);
+    fixture.detectChanges();
+    setViewportSize(390, 844);
+    fixture.detectChanges();
+    expect(root.querySelector(".dc-rotate-prompt")).not.toBeNull();
+
+    setViewportSize(844, 390);
+    fixture.detectChanges();
+    expect(root.querySelector(".dc-rotate-prompt")).toBeNull();
   });
 });
