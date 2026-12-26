@@ -56,7 +56,24 @@ export class MovementSystem {
     this.runtime = new MovementRuntime(gameObject);
     this.presentation = new MovementPresentation(this.runtime);
     this.tween = new MovementTween(this.runtime, this.presentation);
-    this.pathExecution = new MovementPathExecution(this.runtime, this.tween, this.presentation);
+    this.pathExecution = new MovementPathExecution(
+      this.runtime,
+      this.tween,
+      this.presentation,
+      (blocker, tile, height) => {
+        if (!isGameObjectActiveInActiveScene(blocker)) return;
+        const blockerMovement = getActorSystem<MovementSystem>(blocker, MovementSystem);
+        if (!blockerMovement) return;
+        const blockerId = getActorComponent(blocker, IdComponent)?.id;
+        const occupancy = this.runtime.movementOccupancyService;
+        if (blockerId) occupancy?.setActorWaiting?.(blockerId, true);
+        void blockerMovement.moveToLocationByFollowingStaticPath({ x: tile.x, y: tile.y, z: height }).finally(() => {
+          if (blockerId && !occupancy?.hasActiveStepReservation(blockerId)) {
+            occupancy?.setActorWaiting?.(blockerId, false);
+          }
+        });
+      }
+    );
     this.formation = new MovementFormation(this.runtime);
     this.listenToMoveEvents();
     onObjectReady(gameObject, this.init, this);
@@ -176,7 +193,8 @@ export class MovementSystem {
     let path: Vector2Simple[] | null;
     try {
       const terrain =
-        this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ?? MovementTerrainType.Ground;
+        this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ??
+        MovementTerrainType.Ground;
       path =
         allowClosestReachable && !navigation.isWithinGridBounds(tileVec3, terrain)
           ? null
@@ -313,7 +331,10 @@ export class MovementSystem {
   }
 
   /** Reserve a nearby tile when a group Move resolves to a friendly actor. */
-  getAirMoveDestination(target: Phaser.GameObjects.GameObject, actorIds: readonly ActorId[]): Vector3Simple | undefined {
+  getAirMoveDestination(
+    target: Phaser.GameObjects.GameObject,
+    actorIds: readonly ActorId[]
+  ): Vector3Simple | undefined {
     if (!isGameObjectActiveInActiveScene(target) || target.scene !== this.gameObject.scene) return undefined;
     const tile = getGameObjectCurrentTile(target);
     return tile && this.formation.getAirMoveDestination(tile, actorIds);

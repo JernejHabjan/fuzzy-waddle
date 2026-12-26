@@ -1,9 +1,19 @@
-import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
+import type Phaser from "phaser";
+import type { ActorId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import type { PathMoveConfig } from "@fuzzy-waddle/probable-waffle-gameplay/entity/systems/path-move-config";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { MovementTerrainType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/movement-terrain-type";
 import { getActorComponent } from "../../data/actor-component";
-import { getGameObjectCurrentTile, isGameObjectActiveInActiveScene, isSceneActive } from "../../data/game-object-helper";
+import {
+  getGameObjectCurrentTile,
+  isGameObjectActiveInActiveScene,
+  isSceneActive
+} from "../../data/game-object-helper";
+import { OwnerComponent } from "../components/owner-component";
+import { PawnAiController } from "../../prefabs/ai-agents/controller/pawn-ai-controller";
+import { getSceneService } from "../../world/services/scene-component-helpers";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
+import { isGroundTransitionTile } from "./fortification-formation";
 import { MovementStepBlockedError } from "./movement-step-blocked-error";
 import { MovementRouteBlockedError } from "./movement-route-blocked-error";
 import { findStaticallyBlockedRouteTile } from "./movement-route-validation";
@@ -18,8 +28,17 @@ import type { MovementCompletionObservation } from "./movement-completion-observ
 // When another actor is already stepping through the blocked tile, wait briefly
 // a couple of times before trying more disruptive recovery.
 const BLOCKED_STEP_MAX_WAIT_ATTEMPTS = 2;
+// Elevated choke points (stairs, walls, tower fades up to ~1060 ms per unit) cannot be bypassed
+// laterally; allow a longer bounded wait while blockers remain actively in transit (e.g. 20-unit queue).
+const BLOCKED_STEP_ELEVATED_MAX_WAIT_ATTEMPTS = 120;
 // Congestion waits use scene time so they pause with the simulation lifecycle.
 const BLOCKED_STEP_WAIT_MS = 120;
+// Sustained choke-point waits use a slightly wider interval after the first couple of polls.
+const BLOCKED_STEP_ELEVATED_WAIT_MS = 240;
+// Idle friendly units parked on narrow elevated choke points can step aside a bounded number of times.
+const BLOCKED_STEP_MAX_YIELD_ATTEMPTS = 2;
+// Connected cross-height fallback scan limit when no same-height fallback tile is reachable.
+const FALLBACK_CONNECTED_MAX_TILES = 64;
 // Small local side-steps are the first spatial recovery option after waiting.
 const BLOCKED_STEP_MAX_SIDE_STEP_ATTEMPTS = 2;
 // Full repaths are more expensive and can reshuffle routes, so cap retries.
@@ -42,6 +61,8 @@ export class MovementPathExecution {
 
   cancel(): void {
     this.generation++;
+    const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
+    if (actorId) this.runtime.movementOccupancyService?.setActorWaiting?.(actorId, false);
   }
 
   private ensureCurrent(generation: number | undefined): void {
@@ -52,7 +73,12 @@ export class MovementPathExecution {
   constructor(
     private readonly runtime: MovementRuntime,
     private readonly tween: MovementTween,
-    private readonly presentation: MovementPresentation
+    private readonly presentation: MovementPresentation,
+    private readonly yieldFriendlyBlocker?: (
+      blocker: Phaser.GameObjects.GameObject,
+      tile: Vector2Simple,
+      height: number
+    ) => void
   ) {}
 
   /**
@@ -91,8 +117,28 @@ export class MovementPathExecution {
     completion?: MovementCompletionObservation
   ): Promise<void> {
     // A new root path also supersedes recovery that is between tweens and has nothing to stop.
+    const isRootPath = recoveryState.generation === undefined;
     recoveryState.generation ??= ++this.generation;
     this.ensureCurrent(recoveryState.generation);
+    const rootActorId = isRootPath ? getActorComponent(this.runtime.gameObject, IdComponent)?.id : undefined;
+    const rootOccupancy = isRootPath ? this.runtime.movementOccupancyService : undefined;
+    if (rootActorId) rootOccupancy?.setActorWaiting?.(rootActorId, true);
+    try {
+      await this.executePathStep(path, config, recoveryState, queryContext, completion);
+    } finally {
+      if (rootActorId && recoveryState.generation === this.generation) {
+        rootOccupancy?.setActorWaiting?.(rootActorId, false);
+      }
+    }
+  }
+
+  private async executePathStep(
+    path: Vector2Simple[],
+    config: PathMoveConfig | undefined,
+    recoveryState: BlockedStepRecoveryState,
+    queryContext: MovementQueryContext | undefined,
+    completion: MovementCompletionObservation | undefined
+  ): Promise<void> {
     if (!path.length) {
       completion?.terminal("arrived");
       // A safe fallback is physical movement, but cannot complete the original destination's action.
@@ -169,15 +215,29 @@ export class MovementPathExecution {
     const finalDestination = remainingPath[remainingPath.length - 1] ?? blockedTile;
     const blockedTileKey = `${blockedTile.x},${blockedTile.y}`;
     const waitAttempts = recoveryState.waitAttemptsByTile.get(blockedTileKey) ?? 0;
-    // Prefer a short wait when the blocker is another actor's active step.
-    // That case usually clears without changing the selected path, which keeps
-    // groups from scattering when they briefly meet at a choke point.
-    if (
-      waitAttempts < BLOCKED_STEP_MAX_WAIT_ATTEMPTS &&
-      this.runtime.movementOccupancyService?.hasAnyActiveStepReservation(error.blockers)
-    ) {
+    const navigationService = this.runtime.navigationService;
+    const currentTile = getGameObjectCurrentTile(this.runtime.gameObject);
+    const blockedHeight = navigationService?.getNavigableHeightAtTile(blockedTile) ?? 0;
+    const currentHeight = currentTile ? (navigationService?.getNavigableHeightAtTile(currentTile) ?? 0) : 0;
+    const destinationHeight = navigationService?.getNavigableHeightAtTile(finalDestination) ?? 0;
+    const isElevatedChoke = blockedHeight > 0 || currentHeight > 0 || destinationHeight > 0;
+    const maxWaitAttempts = isElevatedChoke ? BLOCKED_STEP_ELEVATED_MAX_WAIT_ATTEMPTS : BLOCKED_STEP_MAX_WAIT_ATTEMPTS;
+    const occupancy = this.runtime.movementOccupancyService;
+    const blockerInTransit =
+      occupancy?.hasAnyActiveTransit?.(error.blockers) ??
+      occupancy?.hasAnyActiveStepReservation(error.blockers) ??
+      false;
+
+    // Prefer waiting when the blocker is actively stepping or queued in a choke point.
+    // Elevated transitions (stairs/tower fades) cannot be bypassed laterally, so give
+    // single-file queues enough bounded patience to clear without aborting.
+    if (waitAttempts < maxWaitAttempts && blockerInTransit) {
       recoveryState.waitAttemptsByTile.set(blockedTileKey, waitAttempts + 1);
-      await this.waitForBlockedStep();
+      const waitMs =
+        isElevatedChoke && waitAttempts >= BLOCKED_STEP_MAX_WAIT_ATTEMPTS
+          ? BLOCKED_STEP_ELEVATED_WAIT_MS
+          : BLOCKED_STEP_WAIT_MS;
+      await this.waitForBlockedStep(waitMs);
       await this.moveAlongPathByFollowingPreCalculatedStaticPath(
         [blockedTile, ...remainingPath],
         config,
@@ -186,6 +246,27 @@ export class MovementPathExecution {
         completion
       );
       return;
+    }
+
+    // On elevated choke points (tower entrance, 1-wide wall, stairs), nudge an idle same-owner
+    // blocker onto an adjacent free tile so a second wave does not permanently deadlock.
+    if (!blockerInTransit && isElevatedChoke && (recoveryState.yieldAttempts ?? 0) < BLOCKED_STEP_MAX_YIELD_ATTEMPTS) {
+      const yieldedTile = this.tryYieldFriendlyBlocker(error.blockers, blockedTile, currentTile, finalDestination);
+      if (yieldedTile) {
+        recoveryState.yieldAttempts = (recoveryState.yieldAttempts ?? 0) + 1;
+        await this.waitForBlockedStep();
+        // If the yielding unit stepped directly into our finalDestination, swap slots by stopping on blockedTile.
+        const nextRemaining =
+          yieldedTile.x === finalDestination.x && yieldedTile.y === finalDestination.y ? [] : remainingPath;
+        await this.moveAlongPathByFollowingPreCalculatedStaticPath(
+          [blockedTile, ...nextRemaining],
+          config,
+          recoveryState,
+          queryContext,
+          completion
+        );
+        return;
+      }
     }
 
     if (recoveryState.sideStepAttempts < BLOCKED_STEP_MAX_SIDE_STEP_ATTEMPTS) {
@@ -201,14 +282,28 @@ export class MovementPathExecution {
           // Continue with the bounded repath budget for the original destination.
         }
         this.ensureCurrent(recoveryState.generation);
-        const recovered = await this.repathToDestination(finalDestination, config, recoveryState, queryContext, "repath", completion);
+        const recovered = await this.repathToDestination(
+          finalDestination,
+          config,
+          recoveryState,
+          queryContext,
+          "repath",
+          completion
+        );
         if (recovered) return;
       }
     }
 
     if (recoveryState.repathAttempts < BLOCKED_STEP_MAX_REPATH_ATTEMPTS) {
       recoveryState.repathAttempts++;
-      const recovered = await this.repathToDestination(finalDestination, config, recoveryState, queryContext, "repath", completion);
+      const recovered = await this.repathToDestination(
+        finalDestination,
+        config,
+        recoveryState,
+        queryContext,
+        "repath",
+        completion
+      );
       if (recovered) return;
     }
 
@@ -306,15 +401,15 @@ export class MovementPathExecution {
     throw new Error("Movement reached fallback instead of destination");
   }
 
-  private waitForBlockedStep(): Promise<void> {
-    return new Promise((resolve) => {
+  private async waitForBlockedStep(delayMs = BLOCKED_STEP_WAIT_MS): Promise<void> {
+    await new Promise<void>((resolve) => {
       const scene = this.runtime.gameObject.scene;
       if (!isSceneActive(scene)) {
         resolve();
         return;
       }
       // Use Phaser scene time so congestion waits pause with the simulation scene lifecycle.
-      scene.time.delayedCall(BLOCKED_STEP_WAIT_MS, () => resolve());
+      scene.time.delayedCall(delayMs, () => resolve());
     });
   }
 
@@ -378,7 +473,13 @@ export class MovementPathExecution {
     if (!newPath || !newPath.length) return false;
     completion?.destination(newPath[newPath.length - 1], queryStage === "fallback");
     newPath.shift();
-    await this.moveAlongPathByFollowingPreCalculatedStaticPath(newPath, config, recoveryState, queryContext, completion);
+    await this.moveAlongPathByFollowingPreCalculatedStaticPath(
+      newPath,
+      config,
+      recoveryState,
+      queryContext,
+      completion
+    );
     return true;
   }
 
@@ -434,6 +535,142 @@ export class MovementPathExecution {
       );
       if (fallback) return fallback;
     }
+
+    // When the target platform is full or its entrance is blocked (e.g. all 9 WatchTower tiles
+    // occupied), fall back across heights along connected fortifications before ground tiles.
+    return this.findConnectedCrossHeightFallbackTile(destinationTile, attemptedWithBlockers, generation, queryContext);
+  }
+
+  private async findConnectedCrossHeightFallbackTile(
+    destinationTile: Vector2Simple,
+    attemptedWithBlockers: Map<string, string>,
+    generation: number,
+    queryContext?: MovementQueryContext
+  ): Promise<Vector2Simple | undefined> {
+    const navigationService = this.runtime.navigationService;
+    const movementOccupancy = this.runtime.movementOccupancyService;
+    const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
+    if (!navigationService || !movementOccupancy || !actorId) return undefined;
+
+    const destinationHeight = navigationService.getNavigableHeightAtTile(destinationTile);
+    const connected = navigationService.getConnectedNavigableTiles(destinationTile, {
+      sameHeightOnly: false,
+      maxTiles: FALLBACK_CONNECTED_MAX_TILES
+    });
+    if (connected.length === 0) return undefined;
+
+    const getHeight = (tile: Vector2Simple) => navigationService.getNavigableHeightAtTile(tile);
+    const canTraverse = (from: Vector2Simple, to: Vector2Simple) => navigationService.canTraverseBetweenTiles(from, to);
+
+    const elevatedCandidates: Vector2Simple[] = [];
+    const lowerCandidates: Vector2Simple[] = [];
+    for (const candidate of connected) {
+      if (candidate.x === destinationTile.x && candidate.y === destinationTile.y) continue;
+      if (!navigationService.isWithinGridBounds(candidate)) continue;
+      if (!navigationService.isTileNavigable(candidate)) continue;
+      const candidateHeight = getHeight(candidate);
+      if (candidateHeight === destinationHeight) continue;
+      const footprint = movementOccupancy.getActorFootprintAtTile(this.runtime.gameObject, candidate);
+      if (
+        !movementOccupancy.isFootprintFree(actorId, footprint, candidateHeight, {
+          includeDestinationReservations: false
+        })
+      ) {
+        continue;
+      }
+      if (candidateHeight > 0 && !isGroundTransitionTile(candidate, getHeight, canTraverse)) {
+        elevatedCandidates.push(candidate);
+      } else {
+        lowerCandidates.push(candidate);
+      }
+    }
+
+    for (const group of [elevatedCandidates, lowerCandidates]) {
+      if (group.length === 0) continue;
+      this.ensureCurrent(generation);
+      const fallback = await this.getFirstReachableCandidate(
+        group,
+        destinationTile,
+        attemptedWithBlockers,
+        generation,
+        queryContext
+      );
+      if (fallback) return fallback;
+    }
+    return undefined;
+  }
+
+  /**
+   * Nudges an idle same-owner unit standing on an elevated choke tile into an adjacent free tile
+   * so an incoming wave can pass onto empty deeper tiles.
+   */
+  private tryYieldFriendlyBlocker(
+    blockerIds: readonly ActorId[],
+    blockedTile: Vector2Simple,
+    currentTile: Vector2Simple | undefined,
+    finalDestination: Vector2Simple
+  ): Vector2Simple | undefined {
+    if (!this.yieldFriendlyBlocker) return undefined;
+    const navigationService = this.runtime.navigationService;
+    const occupancy = this.runtime.movementOccupancyService;
+    const actorIndex = getSceneService(this.runtime.gameObject.scene, ActorIndexSystem);
+    const ownOwner = getActorComponent(this.runtime.gameObject, OwnerComponent)?.getOwner();
+    if (!navigationService || !occupancy || !actorIndex || ownOwner === undefined) return undefined;
+
+    const terrainType =
+      this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ?? MovementTerrainType.Ground;
+    const blockedHeight = navigationService.getNavigableHeightAtTile(blockedTile);
+
+    for (const blockerId of blockerIds) {
+      const blocker = actorIndex.getActorById(blockerId);
+      if (!blocker || !isGameObjectActiveInActiveScene(blocker)) continue;
+      if (getActorComponent(blocker, OwnerComponent)?.getOwner() !== ownOwner) continue;
+      if (occupancy.hasAnyActiveTransit?.([blockerId]) ?? occupancy.hasAnyActiveStepReservation([blockerId])) continue;
+      const blackboard = getActorComponent(blocker, PawnAiController)?.blackboard;
+      if (blackboard && (blackboard.getCurrentOrder() || blackboard.getStandingOrder())) continue;
+
+      const yieldCandidates: { tile: Vector2Simple; height: number; sameHeight: boolean }[] = [];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const candidate = { x: blockedTile.x + dx, y: blockedTile.y + dy };
+          if (currentTile && candidate.x === currentTile.x && candidate.y === currentTile.y) continue;
+          if (!navigationService.isWithinGridBounds(candidate, terrainType)) continue;
+          if (!navigationService.isTileNavigable(candidate, terrainType)) continue;
+          if (!navigationService.canTraverseBetweenTiles(blockedTile, candidate)) continue;
+          const candidateHeight = navigationService.getNavigableHeightAtTile(candidate);
+          const footprint = occupancy.getActorFootprintAtTile(blocker, candidate);
+          if (
+            !occupancy.isFootprintFree(blockerId, footprint, candidateHeight, {
+              includeDestinationReservations: false
+            })
+          ) {
+            continue;
+          }
+          yieldCandidates.push({
+            tile: candidate,
+            height: candidateHeight,
+            sameHeight: candidateHeight === blockedHeight
+          });
+        }
+      }
+
+      if (yieldCandidates.length === 0) continue;
+      yieldCandidates.sort((a, b) => {
+        if (a.sameHeight !== b.sameHeight) return a.sameHeight ? -1 : 1;
+        if (a.height !== b.height) return b.height - a.height;
+        const distDestDelta =
+          this.getTileDistance(b.tile, finalDestination) - this.getTileDistance(a.tile, finalDestination);
+        if (distDestDelta !== 0) return distDestDelta;
+        if (a.tile.y !== b.tile.y) return a.tile.y - b.tile.y;
+        return a.tile.x - b.tile.x;
+      });
+
+      const chosen = yieldCandidates[0]!;
+      this.yieldFriendlyBlocker(blocker, chosen.tile, chosen.height);
+      return chosen.tile;
+    }
+
     return undefined;
   }
 
@@ -499,14 +736,24 @@ export class MovementPathExecution {
   ): Promise<void> {
     const actorId = getActorComponent(this.runtime.gameObject, IdComponent)?.id;
     const heightLayer = this.runtime.navigationService?.getNavigableHeightAtTile(fallbackTile) ?? 0;
-    const footprint = this.runtime.movementOccupancyService?.getActorFootprintAtTile(this.runtime.gameObject, fallbackTile);
+    const footprint = this.runtime.movementOccupancyService?.getActorFootprintAtTile(
+      this.runtime.gameObject,
+      fallbackTile
+    );
     if (actorId && footprint) {
       this.runtime.movementOccupancyService?.releaseDestination(actorId);
       this.runtime.movementOccupancyService?.reserveDestination(actorId, footprint, heightLayer);
     }
     // Reserve the escape slot before repathing so another actor cannot claim it
     // while this unit is recalculating its route.
-    const recovered = await this.repathToDestination(fallbackTile, config, recoveryState, queryContext, "fallback", completion);
+    const recovered = await this.repathToDestination(
+      fallbackTile,
+      config,
+      recoveryState,
+      queryContext,
+      "fallback",
+      completion
+    );
     if (!recovered) {
       throw new Error("Failed to repath to fallback destination");
     }

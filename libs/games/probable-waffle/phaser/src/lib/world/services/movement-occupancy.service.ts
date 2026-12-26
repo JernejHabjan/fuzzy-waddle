@@ -62,6 +62,9 @@ export class MovementOccupancyService {
   private static readonly DISABLED = false;
   private readonly stepReservations = new Map<ActorId, Reservation>();
   private readonly destinationReservations = new Map<ActorId, Reservation>();
+  // Actors paused in choke-point congestion waits; lets trailing units distinguish
+  // an active single-file queue from a permanently parked stationary blocker.
+  private readonly activeWaitingActors = new Set<ActorId>();
   // Air destinations deliberately do not participate in ground occupancy or
   // navigation. They only keep flyers on the same logical flight layer from
   // receiving the same final formation slot.
@@ -117,6 +120,7 @@ export class MovementOccupancyService {
     this.releaseStep(actorId);
     this.releaseDestination(actorId);
     this.releaseAirDestination(actorId);
+    this.activeWaitingActors.delete(actorId);
   }
 
   /**
@@ -293,6 +297,18 @@ export class MovementOccupancyService {
     return actorIds.some((actorId) => this.hasActiveStepReservation(actorId));
   }
 
+  /** Marks whether an actor is paused in a bounded congestion wait behind another moving actor. */
+  setActorWaiting(actorId: ActorId, waiting: boolean): void {
+    if (waiting) this.activeWaitingActors.add(actorId);
+    else this.activeWaitingActors.delete(actorId);
+  }
+
+  /** True when at least one blocker is either stepping or queued behind an active mover. */
+  hasAnyActiveTransit(actorIds: ActorId[]): boolean {
+    if (MovementOccupancyService.DISABLED) return false;
+    return actorIds.some((actorId) => this.stepReservations.has(actorId) || this.activeWaitingActors.has(actorId));
+  }
+
   private reserve(
     actorId: ActorId,
     footprint: Vector2Simple[],
@@ -400,6 +416,7 @@ export class MovementOccupancyService {
     this.stepReservations.clear();
     this.destinationReservations.clear();
     this.airDestinationReservations.clear();
+    this.activeWaitingActors.clear();
   }
 }
 
