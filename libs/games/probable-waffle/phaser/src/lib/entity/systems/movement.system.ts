@@ -66,9 +66,10 @@ export class MovementSystem {
         if (!blockerMovement) return;
         const blockerId = getActorComponent(blocker, IdComponent)?.id;
         const occupancy = this.runtime.movementOccupancyService;
+        const expectedRequest = blockerMovement.movementRequest + 1;
         if (blockerId) occupancy?.setActorWaiting?.(blockerId, true);
         void blockerMovement.moveToLocationByFollowingStaticPath({ x: tile.x, y: tile.y, z: height }).finally(() => {
-          if (blockerId && !occupancy?.hasActiveStepReservation(blockerId)) {
+          if (blockerId && blockerMovement.movementRequest === expectedRequest) {
             occupancy?.setActorWaiting?.(blockerId, false);
           }
         });

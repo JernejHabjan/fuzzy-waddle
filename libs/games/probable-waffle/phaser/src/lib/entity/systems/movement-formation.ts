@@ -244,7 +244,7 @@ export class MovementFormation {
       targetTile: { x: tileVec3.x, y: tileVec3.y },
       connectedSameHeight,
       connectedAnyHeight,
-      unitCount: Math.max(neededFromGroup, 1),
+      unitCount: Math.max(neededFromGroup + occupiedSameHeightCount, 1),
       getHeight: (tile) => navigationService.getNavigableHeightAtTile(tile),
       canTraverseBetween: (from, to) => navigationService.canTraverseBetweenTiles(from, to)
     });

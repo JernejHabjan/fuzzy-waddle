@@ -265,19 +265,11 @@ export class MovementPathExecution {
       if (yieldResult) {
         recoveryState.yieldAttempts = (recoveryState.yieldAttempts ?? 0) + 1;
         await this.waitForYieldedBlocker(yieldResult.yieldedActorId, recoveryState.generation);
-        // If the shift filled our finalDestination, pull finalDestination one step back along the chain
-        // so we settle cleanly into the newly vacated tile without fighting the unit that just filled it.
+        // If the shift filled our finalDestination, pull finalDestination one step back along the
+        // exact traversable BFS chain so we never synthesize a non-adjacent jump.
         let nextPath: Vector2Simple[] = [blockedTile, ...remainingPath];
         if (yieldResult.toTile.x === finalDestination.x && yieldResult.toTile.y === finalDestination.y) {
-          if (yieldResult.fromTile.x === blockedTile.x && yieldResult.fromTile.y === blockedTile.y) {
-            nextPath = [blockedTile];
-          } else {
-            const idx = remainingPath.findIndex(
-              (t) => t.x === yieldResult.fromTile.x && t.y === yieldResult.fromTile.y
-            );
-            nextPath =
-              idx >= 0 ? [blockedTile, ...remainingPath.slice(0, idx + 1)] : [blockedTile, yieldResult.fromTile];
-          }
+          nextPath = yieldResult.pathToFromTile;
         }
         await this.moveAlongPathByFollowingPreCalculatedStaticPath(
           nextPath,
@@ -680,7 +672,9 @@ export class MovementPathExecution {
     blockedTile: Vector2Simple,
     currentTile: Vector2Simple | undefined,
     finalDestination: Vector2Simple
-  ): { yieldedActorId: ActorId; fromTile: Vector2Simple; toTile: Vector2Simple } | undefined {
+  ):
+    | { yieldedActorId: ActorId; fromTile: Vector2Simple; toTile: Vector2Simple; pathToFromTile: Vector2Simple[] }
+    | undefined {
     if (!this.yieldFriendlyBlocker) return undefined;
     const navigationService = this.runtime.navigationService;
     const occupancy = this.runtime.movementOccupancyService;
@@ -720,11 +714,19 @@ export class MovementPathExecution {
       actorId: ActorId;
       actor: Phaser.GameObjects.GameObject;
       depth: number;
+      pathFromBlocked: Vector2Simple[];
     }
     const visited = new Set<string>([`${blockedTile.x},${blockedTile.y}`]);
     if (currentTile) visited.add(`${currentTile.x},${currentTile.y}`);
     const queue: ChainNode[] = [
-      { tile: blockedTile, height: blockedHeight, actorId: rootBlocker.id, actor: rootBlocker.actor, depth: 0 }
+      {
+        tile: blockedTile,
+        height: blockedHeight,
+        actorId: rootBlocker.id,
+        actor: rootBlocker.actor,
+        depth: 0,
+        pathFromBlocked: [blockedTile]
+      }
     ];
 
     let bestMove:
@@ -733,6 +735,7 @@ export class MovementPathExecution {
           actor: Phaser.GameObjects.GameObject;
           fromTile: Vector2Simple;
           toTile: Vector2Simple;
+          pathToFromTile: Vector2Simple[];
           height: number;
           depth: number;
           sameHeight: boolean;
@@ -775,6 +778,7 @@ export class MovementPathExecution {
               actor: node.actor,
               fromTile: node.tile,
               toTile: candidate,
+              pathToFromTile: node.pathFromBlocked,
               height: candidateHeight,
               depth: node.depth,
               sameHeight,
@@ -802,7 +806,8 @@ export class MovementPathExecution {
                 height: candidateHeight,
                 actorId: nextBlocker.id,
                 actor: nextBlocker.actor,
-                depth: node.depth + 1
+                depth: node.depth + 1,
+                pathFromBlocked: [...node.pathFromBlocked, candidate]
               });
             }
           }
@@ -812,7 +817,12 @@ export class MovementPathExecution {
 
     if (!bestMove) return undefined;
     this.yieldFriendlyBlocker(bestMove.actor, bestMove.toTile, bestMove.height);
-    return { yieldedActorId: bestMove.yieldedActorId, fromTile: bestMove.fromTile, toTile: bestMove.toTile };
+    return {
+      yieldedActorId: bestMove.yieldedActorId,
+      fromTile: bestMove.fromTile,
+      toTile: bestMove.toTile,
+      pathToFromTile: bestMove.pathToFromTile
+    };
   }
 
   /**
