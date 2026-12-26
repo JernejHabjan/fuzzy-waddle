@@ -179,17 +179,60 @@ export class MovementFormation {
       { sameHeightOnly: true, maxTiles }
     );
     const movementOccupancy = this.runtime.movementOccupancyService;
+    const sameHeightKeys = new Set(connectedSameHeight.map((tile) => `${tile.x},${tile.y}`));
+    const actorIndex = getSceneService(this.runtime.gameObject.scene, ActorIndexSystem);
+    const alreadyOnPlatformIds = new Set<ActorId>();
+    if (unitCount > 1 && actorIndex) {
+      for (const id of selectedActorObjectIds) {
+        const actor = actorIndex.getActorById(id);
+        const tile =
+          actor && isGameObjectActiveInActiveScene(actor)
+            ? getGameObjectCurrentTile(actor)
+            : id === ownId
+              ? getGameObjectCurrentTile(this.runtime.gameObject)
+              : undefined;
+        if (tile && sameHeightKeys.has(`${tile.x},${tile.y}`)) {
+          alreadyOnPlatformIds.add(id);
+        }
+      }
+    }
+    // Fellow selected units NOT already on the clicked platform are actively relocating, so their
+    // current tiles do not block destination claims; units already on the platform keep their slots
+    // so re-clicking a crowded tower does not cause head-on shuffling deadlocks.
+    const relocatingGroupIds =
+      unitCount > 1 ? new Set(selectedActorObjectIds.filter((id) => !alreadyOnPlatformIds.has(id))) : undefined;
+    const slotOccupancyOptions =
+      relocatingGroupIds && relocatingGroupIds.size > 0
+        ? { ignoreCurrentOccupancyActorIds: relocatingGroupIds }
+        : undefined;
+
+    const ownCurrentTile = getGameObjectCurrentTile(this.runtime.gameObject);
+    if (ownCurrentTile && sameHeightKeys.has(`${ownCurrentTile.x},${ownCurrentTile.y}`)) {
+      const ownHeight = navigationService.getNavigableHeightAtTile(ownCurrentTile);
+      const ownFootprint = movementOccupancy?.getActorFootprintAtTile(this.runtime.gameObject, ownCurrentTile);
+      if (
+        !ownFootprint ||
+        !movementOccupancy ||
+        movementOccupancy.reserveDestination(ownId, ownFootprint, ownHeight, slotOccupancyOptions)
+      ) {
+        return { x: ownCurrentTile.x, y: ownCurrentTile.y, z: ownHeight } satisfies Vector3Simple;
+      }
+    }
+
     let occupiedSameHeightCount = 0;
     if (movementOccupancy) {
       for (const tile of connectedSameHeight) {
         const height = navigationService.getNavigableHeightAtTile(tile);
         const footprint = movementOccupancy.getActorFootprintAtTile(this.runtime.gameObject, tile);
-        if (!movementOccupancy.isFootprintFree(ownId, footprint, height)) occupiedSameHeightCount++;
+        if (!movementOccupancy.isFootprintFree(ownId, footprint, height, slotOccupancyOptions)) {
+          occupiedSameHeightCount++;
+        }
       }
     }
-    const hasOccupiedSameHeight = occupiedSameHeightCount > 0;
     const hasFreeSameHeight = occupiedSameHeightCount < connectedSameHeight.length;
-    const needsOverflow = connectedSameHeight.length < unitCount || unitCount < 2 || hasOccupiedSameHeight;
+    const neededFromGroup = unitCount - alreadyOnPlatformIds.size;
+    const freeSameHeightCount = connectedSameHeight.length - occupiedSameHeightCount;
+    const needsOverflow = freeSameHeightCount < neededFromGroup;
     const connectedAnyHeight = needsOverflow
       ? navigationService.getConnectedNavigableTiles(
           { x: tileVec3.x, y: tileVec3.y },
@@ -201,13 +244,17 @@ export class MovementFormation {
       targetTile: { x: tileVec3.x, y: tileVec3.y },
       connectedSameHeight,
       connectedAnyHeight,
-      unitCount,
+      unitCount: Math.max(neededFromGroup, 1),
       getHeight: (tile) => navigationService.getNavigableHeightAtTile(tile),
       canTraverseBetween: (from, to) => navigationService.canTraverseBetweenTiles(from, to)
     });
     if (orderedSlots.length === 0) return tileVec3;
 
-    const ownRank = this.getArrivalOrderRank(ownId, selectedActorObjectIds, entranceReference);
+    const rankingIds =
+      relocatingGroupIds && relocatingGroupIds.size > 0
+        ? selectedActorObjectIds.filter((id) => relocatingGroupIds.has(id))
+        : selectedActorObjectIds;
+    const ownRank = this.getArrivalOrderRank(ownId, rankingIds, entranceReference);
     const startIndex = ownRank % orderedSlots.length;
     const orderedCandidates = [...orderedSlots.slice(startIndex), ...orderedSlots.slice(0, startIndex)];
 
@@ -216,7 +263,11 @@ export class MovementFormation {
       if (!navigationService.isTileNavigable(destinationTile, terrainType)) continue;
       const destinationHeight = navigationService.getNavigableHeightAtTile(destinationTile);
       const footprint = movementOccupancy?.getActorFootprintAtTile(this.runtime.gameObject, destinationTile);
-      if (footprint && movementOccupancy && !movementOccupancy.isFootprintFree(ownId, footprint, destinationHeight)) {
+      if (
+        footprint &&
+        movementOccupancy &&
+        !movementOccupancy.isFootprintFree(ownId, footprint, destinationHeight, slotOccupancyOptions)
+      ) {
         continue;
       }
       const dynamicBlockers = this.filterSquadmateBlockers(
@@ -241,7 +292,10 @@ export class MovementFormation {
       const currentTile = path?.length === 0 ? getGameObjectCurrentTile(this.runtime.gameObject) : undefined;
       const arrived = currentTile?.x === destinationTile.x && currentTile?.y === destinationTile.y;
       if (path !== null && (path.length > 0 || arrived)) {
-        if (footprint && !movementOccupancy?.reserveDestination(ownId, footprint, destinationHeight)) {
+        if (
+          footprint &&
+          !movementOccupancy?.reserveDestination(ownId, footprint, destinationHeight, slotOccupancyOptions)
+        ) {
           continue;
         }
         return {

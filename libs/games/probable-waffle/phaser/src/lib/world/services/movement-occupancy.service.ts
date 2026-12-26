@@ -29,6 +29,12 @@ export interface MovementOccupancyOptions {
    * its own assigned endpoints into temporary walls while units are still moving.
    */
   includeDestinationReservations?: boolean;
+  /**
+   * Fellow actors moving as part of the same group command whose current footprints
+   * should not prevent other members from claiming their vacated tiles (destination
+   * reservations still strictly prevent two members from claiming the same slot).
+   */
+  ignoreCurrentOccupancyActorIds?: ReadonlySet<ActorId>;
 }
 
 export interface MovementOccupancyDebugEntry {
@@ -103,9 +109,14 @@ export class MovementOccupancyService {
     });
   }
 
-  reserveDestination(actorId: ActorId, footprint: Vector2Simple[], heightLayer: number): boolean {
+  reserveDestination(
+    actorId: ActorId,
+    footprint: Vector2Simple[],
+    heightLayer: number,
+    options?: MovementOccupancyOptions
+  ): boolean {
     if (MovementOccupancyService.DISABLED) return true;
-    return this.reserve(actorId, footprint, heightLayer, this.destinationReservations).reserved;
+    return this.reserve(actorId, footprint, heightLayer, this.destinationReservations, options).reserved;
   }
 
   releaseStep(actorId: ActorId): void {
@@ -208,7 +219,13 @@ export class MovementOccupancyService {
     if (includeDestinationReservations) {
       this.collectReservationBlockers(blockers, actorId, keys, this.destinationReservations);
     }
-    this.collectCurrentOccupancyBlockers(blockers, actorId, footprint, heightLayer);
+    this.collectCurrentOccupancyBlockers(
+      blockers,
+      actorId,
+      footprint,
+      heightLayer,
+      options.ignoreCurrentOccupancyActorIds
+    );
 
     return Array.from(blockers).sort();
   }
@@ -344,13 +361,14 @@ export class MovementOccupancyService {
     blockers: Set<ActorId>,
     actorId: ActorId,
     footprint: readonly Vector2Simple[],
-    heightLayer: number
+    heightLayer: number,
+    ignoreActorIds?: ReadonlySet<ActorId>
   ): void {
     const actorIndex = getSceneService(this.scene, ActorIndexSystem);
     if (!actorIndex) return;
     for (const actor of actorIndex.getActiveActorsAtTiles(footprint, isGroundOccupant)) {
       const id = getActorComponent(actor, IdComponent)?.id;
-      if (!id || id === actorId) continue;
+      if (!id || id === actorId || ignoreActorIds?.has(id)) continue;
 
       // Use the actor's live logical height so units standing on walls/stairs
       // block only that elevated layer instead of the ground below.

@@ -308,7 +308,15 @@ function createFortificationSimulation(startPositions: Vector2Simple[]) {
         throw new MovementStepBlockedError(nextTile, reservation.blockers);
       }
       const isFadeStep = sim.z !== targetHeight && (sim.z === 156 || targetHeight === 156);
-      const durationMs = isFadeStep ? 750 : 500;
+      // Mirror MovementTween.calculateDuration isometric step distances (tileWidth=64, tileHeight=32):
+      // cardinal = 500ms, vertical iso diagonal = 447ms, horizontal iso diagonal = 894ms, x1.5 on tower fade.
+      const dx = nextTile.x - sim.tile.x;
+      const dy = nextTile.y - sim.tile.y;
+      const isoDx = (dx - dy) * 32;
+      const isoDy = (dx + dy) * 16;
+      const standardStep = Math.hypot(32, 16);
+      const baseDuration = Math.round((Math.hypot(isoDx, isoDy) / standardStep) * 500) || 500;
+      const durationMs = isFadeStep ? Math.round(baseDuration * 1.5) : baseDuration;
       await new Promise<void>((resolve) => {
         scheduleAt(durationMs, () => {
           sim.tile = { ...nextTile };
@@ -661,6 +669,44 @@ describe("fortification formation and multi-unit tower spreading", () => {
     expect(occupiedKeys.size).toBe(9);
     expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
     for (const tile of sim.world.tower1Tiles) {
+      expect(occupiedKeys.has(`${tile.x},${tile.y},156`)).toBe(true);
+    }
+  });
+
+  it("keeps all 9 selected units on the WatchTower when re-clicking with 8 already on the tower and 1 on ground", async () => {
+    const world = buildFortificationWorld();
+    const occupied8 = world.tower1Tiles.filter((t) => !(t.x === 2 && t.y === 2));
+    const sim = createFortificationSimulation([...occupied8, { x: 3, y: 6 }]);
+
+    await sim.issueGroupMove(sim.simActors, { x: 3, y: 3 });
+    const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
+    expect(occupiedKeys.size).toBe(9);
+    expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
+    for (const tile of world.tower1Tiles) {
+      expect(occupiedKeys.has(`${tile.x},${tile.y},156`)).toBe(true);
+    }
+  });
+
+  it("fills all 9 WatchTower tiles when 4 selected units are already on the tower and 5 are on ground/stairs", async () => {
+    const world = buildFortificationWorld();
+    const starts: Vector2Simple[] = [
+      { x: 3, y: 4 },
+      { x: 3, y: 3 },
+      { x: 4, y: 3 },
+      { x: 4, y: 4 },
+      { x: 3, y: 5 },
+      { x: 2, y: 6 },
+      { x: 3, y: 6 },
+      { x: 4, y: 6 },
+      { x: 3, y: 7 }
+    ];
+    const sim = createFortificationSimulation(starts);
+
+    await sim.issueGroupMove(sim.simActors, { x: 3, y: 3 });
+    const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
+    expect(occupiedKeys.size).toBe(9);
+    expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
+    for (const tile of world.tower1Tiles) {
       expect(occupiedKeys.has(`${tile.x},${tile.y},156`)).toBe(true);
     }
   });

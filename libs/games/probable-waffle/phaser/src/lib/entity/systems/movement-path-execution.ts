@@ -522,39 +522,75 @@ export class MovementPathExecution {
     if (!navigationService || !movementOccupancy || !actorId) return undefined;
 
     const destinationHeight = navigationService.getNavigableHeightAtTile(destinationTile);
-    const candidates: Vector2Simple[] = [];
     const attemptedWithBlockers = new Map<string, string>();
     const generation = this.generation;
-    // Search outward in Manhattan rings so the first accepted tile is the
-    // closest deterministic fallback on the destination's height layer.
-    for (let radius = 1; radius <= BLOCKED_STEP_FALLBACK_RADIUS; radius++) {
-      this.ensureCurrent(generation);
-      for (let dy = -radius; dy <= radius; dy++) {
-        for (let dx = -radius; dx <= radius; dx++) {
-          if (Math.abs(dx) + Math.abs(dy) !== radius) continue;
-          const candidate = { x: destinationTile.x + dx, y: destinationTile.y + dy };
-          if (!navigationService.isWithinGridBounds(candidate)) continue;
-          if (!navigationService.isTileNavigable(candidate)) continue;
-          if (navigationService.getNavigableHeightAtTile(candidate) !== destinationHeight) continue;
-          const footprint = movementOccupancy.getActorFootprintAtTile(this.runtime.gameObject, candidate);
-          if (
-            !movementOccupancy.isFootprintFree(actorId, footprint, destinationHeight, {
-              includeDestinationReservations: false
-            })
-          ) {
-            continue;
+    const maxSameHeightPasses = destinationHeight > 0 ? 5 : 1;
+
+    for (let pass = 0; pass < maxSameHeightPasses; pass++) {
+      const candidates: Vector2Simple[] = [];
+      let sawInTransitSameHeight = false;
+      // Search outward in Manhattan rings so the first accepted tile is the
+      // closest deterministic fallback on the destination's height layer.
+      for (let radius = 1; radius <= BLOCKED_STEP_FALLBACK_RADIUS; radius++) {
+        this.ensureCurrent(generation);
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            if (Math.abs(dx) + Math.abs(dy) !== radius) continue;
+            const candidate = { x: destinationTile.x + dx, y: destinationTile.y + dy };
+            if (!navigationService.isWithinGridBounds(candidate)) continue;
+            if (!navigationService.isTileNavigable(candidate)) continue;
+            if (navigationService.getNavigableHeightAtTile(candidate) !== destinationHeight) continue;
+            const footprint = movementOccupancy.getActorFootprintAtTile(this.runtime.gameObject, candidate);
+            if (typeof movementOccupancy.getBlockingActors === "function") {
+              const blockers = movementOccupancy.getBlockingActors(actorId, footprint, destinationHeight, {
+                includeDestinationReservations: false
+              });
+              if (blockers.length > 0) {
+                if (
+                  destinationHeight > 0 &&
+                  (movementOccupancy.hasAnyActiveTransit?.(blockers) ??
+                    movementOccupancy.hasAnyActiveStepReservation(blockers))
+                ) {
+                  sawInTransitSameHeight = true;
+                }
+                continue;
+              }
+            } else if (
+              !movementOccupancy.isFootprintFree(actorId, footprint, destinationHeight, {
+                includeDestinationReservations: false
+              })
+            ) {
+              continue;
+            }
+            candidates.push(candidate);
           }
-          candidates.push(candidate);
         }
+        const fallback = await this.getFirstReachableCandidate(
+          candidates,
+          destinationTile,
+          attemptedWithBlockers,
+          generation,
+          queryContext
+        );
+        if (fallback) return fallback;
       }
-      const fallback = await this.getFirstReachableCandidate(
-        candidates,
-        destinationTile,
-        attemptedWithBlockers,
-        generation,
-        queryContext
-      );
-      if (fallback) return fallback;
+
+      // If another unit on this elevated platform is still mid-step/yielding, wait briefly before
+      // concluding the platform is full and spilling off onto a lower wall or ground tile.
+      if (!sawInTransitSameHeight || pass + 1 >= maxSameHeightPasses) break;
+      await this.waitForBlockedStep(BLOCKED_STEP_ELEVATED_WAIT_MS);
+      this.ensureCurrent(generation);
+    }
+
+    // If we are already standing on the target elevated platform (e.g. WatchTower or Wall), stay
+    // put on this platform rather than walking off it onto a lower wall, stairs, or ground tile.
+    const currentTile = getGameObjectCurrentTile(this.runtime.gameObject);
+    if (
+      destinationHeight > 0 &&
+      currentTile &&
+      navigationService.getNavigableHeightAtTile(currentTile) === destinationHeight
+    ) {
+      return undefined;
     }
 
     // When the target platform is full or its entrance is blocked (e.g. all 9 WatchTower tiles
