@@ -148,43 +148,12 @@
       "category": "Tivara Buildings",
       "status": "auto-convert",
       "sourceBuckets": [
-        "Cyan/Teal",
-        "Green"
+        "Cyan/Teal"
       ],
       "sourceHexColors": [
         "#5c9999",
         "#8db8b8",
-        "#afcdcd",
-        "#4dbd33",
-        "#006400",
-        "#3eab29",
-        "#3e9729",
-        "#319d21",
-        "#328921",
-        "#005000",
-        "#27911a",
-        "#4d924d",
-        "#688e23",
-        "#00ff7f",
-        "#277e1a",
-        "#004600",
-        "#368424",
-        "#83d171",
-        "#99ffcc",
-        "#4d934d",
-        "#1f8815",
-        "#c2e9ba",
-        "#329d21",
-        "#a8df9c",
-        "#327921",
-        "#4dffa6",
-        "#a0bd93",
-        "#286e1a",
-        "#27921a",
-        "#004000",
-        "#28911a",
-        "#002800",
-        "#198111"
+        "#afcdcd"
       ]
     },
     "TivaraDock": {
