@@ -1,0 +1,111 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const target = process.argv[2];
+const mobileTauriDir = path.join(process.cwd(), "apps", "fuzzy-waddle-mobile", "src-tauri");
+const BRAND_BG_HEX = "#16335f";
+
+function configureAndroid() {
+  const androidResValuesDir = path.join(mobileTauriDir, "gen", "android", "app", "src", "main", "res", "values");
+  fs.mkdirSync(androidResValuesDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(androidResValuesDir, "ic_launcher_background.xml"),
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">${BRAND_BG_HEX}</color>\n</resources>\n`
+  );
+
+  const mainActivityPath = path.join(
+    mobileTauriDir,
+    "gen",
+    "android",
+    "app",
+    "src",
+    "main",
+    "java",
+    "com",
+    "fuzzywaddle",
+    "app",
+    "MainActivity.kt"
+  );
+
+  if (!fs.existsSync(mainActivityPath)) {
+    throw new Error(`Expected MainActivity.kt at ${mainActivityPath}`);
+  }
+
+  const mainActivitySource = `package com.fuzzywaddle.app
+
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+class MainActivity : TauriActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      window.attributes.layoutInDisplayCutoutMode =
+        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+    }
+    enableImmersiveMode()
+  }
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (hasFocus) {
+      enableImmersiveMode()
+    }
+  }
+
+  private fun enableImmersiveMode() {
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.systemBarsBehavior =
+      WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    controller.hide(WindowInsetsCompat.Type.systemBars())
+  }
+}
+`;
+
+  fs.writeFileSync(mainActivityPath, mainActivitySource);
+  console.log("[mobile-native] Configured Android immersive fullscreen + adaptive icon background.");
+}
+
+function configureIos() {
+  const appleDir = path.join(mobileTauriDir, "gen", "apple");
+  if (!fs.existsSync(appleDir)) {
+    throw new Error(`Expected gen/apple directory at ${appleDir}`);
+  }
+
+  const plistCandidates = fs
+    .readdirSync(appleDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(appleDir, entry.name, "Info.plist"))
+    .filter((plistPath) => fs.existsSync(plistPath));
+
+  if (plistCandidates.length === 0) {
+    throw new Error(`Could not find Info.plist under ${appleDir}`);
+  }
+
+  for (const plistPath of plistCandidates) {
+    let plist = fs.readFileSync(plistPath, "utf8");
+    if (!plist.includes("<key>UIStatusBarHidden</key>")) {
+      plist = plist.replace(
+        "</dict>\n</plist>",
+        "  <key>UIStatusBarHidden</key>\n  <true/>\n  <key>UIViewControllerBasedStatusBarAppearance</key>\n  <false/>\n</dict>\n</plist>"
+      );
+      fs.writeFileSync(plistPath, plist);
+    }
+  }
+
+  console.log(`[mobile-native] Configured iOS status bar hidden in ${plistCandidates.length} Info.plist file(s).`);
+}
+
+if (target === "android") {
+  configureAndroid();
+} else if (target === "ios") {
+  configureIos();
+} else {
+  console.error("Usage: node tools/ci/configure-mobile-native.mjs <android|ios>");
+  process.exit(1);
+}

@@ -4,6 +4,7 @@
   background: $primary;
   box-shadow: 0 8px 20px $app-shadow-soft;
   color: $app-text-on-dark;
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 :host ::ng-deep .home-nav :is(.nav-link, .nav-link.active) {
