@@ -26,16 +26,11 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
 
     /* START-USER-CTR-CODE */
     const navigableComponent = new NavigableComponent(this, { shrinkPathToRight: 4 } satisfies NavigableDefinition);
-    // TODO #387 - until this is properly implemented, we are marking the bridge as navigable from all sides
+    // BridgeStone's 1x5 walkable strip runs along the logical Y axis (top-right <-> bottom-left in iso view).
+    // Keep only the two bridge ends open so units cannot step sideways through the stone parapets onto shore tiles.
     navigableComponent.allowNavigablePath({
-      bottomLeft: true,
-      topRight: true,
-      bottom: true,
-      bottomRight: true,
-      left: true,
-      right: true,
       top: true,
-      topLeft: true
+      bottom: true
     });
     setActorData(
       this,

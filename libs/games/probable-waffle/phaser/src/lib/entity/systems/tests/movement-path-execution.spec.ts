@@ -247,7 +247,13 @@ describe("native static path execution/recovery extraction", () => {
       return true;
     });
     await expect(
-      f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([tile], { onComplete }, undefined, context, completion)
+      f.execution.moveAlongPathByFollowingPreCalculatedStaticPath(
+        [tile],
+        { onComplete },
+        undefined,
+        context,
+        completion
+      )
     ).rejects.toThrow("Movement reached fallback instead of destination");
     expect(onComplete).not.toHaveBeenCalled();
     expect(callers.map((caller) => caller?.stage)).toEqual(["repath", "repath", "repath", "fallback", "fallback"]);
@@ -285,7 +291,8 @@ describe("native static path execution/recovery extraction", () => {
     f.occupancy.getDynamicBlockersForActor
       .mockReturnValueOnce([{ tile: { x: 2, y: 0 }, heightLayer: 0 }])
       .mockReturnValue([]);
-    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockResolvedValueOnce(null)
+    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers
+      .mockResolvedValueOnce(null)
       .mockResolvedValue([{ x: 0, y: 0 }, candidate]);
     const search = f.execution as unknown as {
       findReachableFallbackTile(destination: Vector2Simple): Promise<Vector2Simple | undefined>;
@@ -482,5 +489,42 @@ describe("native static path execution/recovery extraction", () => {
     expect(events.at(-1)).toMatchObject({ phase: "arrived", actualTile: { x: 1, y: 0 }, fallback: false });
     expect(f.animate).not.toHaveBeenCalled();
     release();
+  });
+
+  it("waits beyond the flat-ground cap on an elevated choke point while blockers remain in transit", async () => {
+    const f = fixture();
+    const towerEntry = { x: 1, y: 0 };
+    const error = new MovementStepBlockedError(towerEntry, ["actor:2"]);
+    f.navigation.getNavigableHeightAtTile.mockImplementation((tile) => (tile.x === 1 && tile.y === 0 ? 156 : 24));
+    // Simulate a 750ms+ fade step blocking 6 consecutive 120ms wait ticks before clearing.
+    for (let i = 0; i < 6; i++) f.move.mockRejectedValueOnce(error);
+    await f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([towerEntry]);
+    expect(f.delayedCall).toHaveBeenCalledTimes(6);
+    expect(f.move).toHaveBeenCalledTimes(7);
+  });
+
+  it("falls back across heights to a connected lower tile when an elevated platform is full", async () => {
+    const f = fixture();
+    const towerTile = { x: 2, y: 2 };
+    const wallFallback = { x: 3, y: 2 };
+    const error = new MovementStepBlockedError(towerTile, ["actor:2"]);
+    f.move.mockRejectedValueOnce(error);
+    f.occupancy.hasAnyActiveStepReservation.mockReturnValue(false);
+    jest.mocked(getGameObjectCurrentTile).mockReturnValue({ x: 3, y: 3 });
+    f.navigation.isWithinGridBounds.mockReturnValue(true);
+    f.navigation.getNavigableHeightAtTile.mockImplementation((tile) => {
+      if (tile.x === towerTile.x && tile.y === towerTile.y) return 156;
+      if (tile.x === wallFallback.x && tile.y === wallFallback.y) return 42;
+      return 0;
+    });
+    f.navigation.getConnectedNavigableTiles.mockReturnValue([towerTile, wallFallback, { x: 3, y: 3 }]);
+    f.navigation.findPathFromGameObjectToTileAvoidingDynamicBlockers.mockImplementation(async (_actor, dest) =>
+      dest.x === wallFallback.x && dest.y === wallFallback.y ? [{ x: 3, y: 3 }, wallFallback] : null
+    );
+
+    await expect(f.execution.moveAlongPathByFollowingPreCalculatedStaticPath([towerTile])).rejects.toThrow(
+      "Movement reached fallback instead of destination"
+    );
+    expect(f.occupancy.reserveDestination).toHaveBeenCalledWith("actor:1", [wallFallback], 42);
   });
 });

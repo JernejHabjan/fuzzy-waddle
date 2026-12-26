@@ -56,7 +56,24 @@ export class MovementSystem {
     this.runtime = new MovementRuntime(gameObject);
     this.presentation = new MovementPresentation(this.runtime);
     this.tween = new MovementTween(this.runtime, this.presentation);
-    this.pathExecution = new MovementPathExecution(this.runtime, this.tween, this.presentation);
+    this.pathExecution = new MovementPathExecution(
+      this.runtime,
+      this.tween,
+      this.presentation,
+      (blocker, tile, height) => {
+        if (!isGameObjectActiveInActiveScene(blocker)) return;
+        const blockerMovement = getActorSystem<MovementSystem>(blocker, MovementSystem);
+        if (!blockerMovement) return;
+        const blockerId = getActorComponent(blocker, IdComponent)?.id;
+        const occupancy = this.runtime.movementOccupancyService;
+        if (blockerId) occupancy?.setActorWaiting?.(blockerId, true);
+        void blockerMovement.moveToLocationByFollowingStaticPath({ x: tile.x, y: tile.y, z: height }).finally(() => {
+          if (blockerId && !occupancy?.hasActiveStepReservation(blockerId)) {
+            occupancy?.setActorWaiting?.(blockerId, false);
+          }
+        });
+      }
+    );
     this.formation = new MovementFormation(this.runtime);
     this.listenToMoveEvents();
     onObjectReady(gameObject, this.init, this);
@@ -82,58 +99,81 @@ export class MovementSystem {
       const actorId = myId ?? getActorComponent(this.gameObject, IdComponent)?.id;
       if (!actorId || !cmd.actorIds.includes(actorId)) return;
 
-      try {
-        if (!cmd.queue) this.movementRequest++;
-        this.destinationGeneration++;
-        this.runtime.movementOccupancyService?.releaseDestination(actorId);
-        const blackboard = getActorComponent(this.gameObject, PawnAiController)?.blackboard;
-        const standingAtDispatch = blackboard?.getStandingOrder();
-        const standingRevision = blackboard?.standingOrderRevision;
-        const mayApplyMove = () =>
-          isGameObjectActiveInActiveScene(this.gameObject) &&
-          blackboard?.standingOrderRevision === standingRevision &&
-          blackboard?.getStandingOrder() === standingAtDispatch;
-        const flying = !!getActorComponent(this.gameObject, FlyingComponent);
-        // Queued flyers must not replace the active order's reservation before they start moving.
-        const deferredAirFormation = flying && !!blackboard;
-        // Pawn flights also start in command order without a path-query microtask.
-        let newWorldVec3 = cmd.tileVec3;
-        if (flying) {
-          if (!deferredAirFormation && mayApplyMove()) {
-            newWorldVec3 = this.formation.getAirDestination(cmd.tileVec3, cmd.actorIds);
-          }
-        } else {
-          newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(cmd.tileVec3, cmd.actorIds, mayApplyMove);
-        }
-        // A later standing order can apply while this earlier Move is planning its formation slot.
-        if (!mayApplyMove()) {
-          commandBus.reportOutcome(cmd, "cancelled", "cancelled", [actorId]);
-          return;
-        }
-        if (blackboard) {
-          const newOrder = new OrderData(OrderType.Move, {
-            targetTileLocation: newWorldVec3,
-            pendingAirFormationActorIds: deferredAirFormation ? [...cmd.actorIds] : undefined,
-            commandContext: cmd.execution
-              ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds }
-              : undefined
-          });
-          blackboard.applyPlayerOrder(newOrder, cmd.queue);
-          this.presentation.playOrderSound(blackboard.peekNextPlayerOrder()!);
-          commandBus.reportOutcome(cmd, "applied", "applied", [actorId]);
-        } else {
-          const accepted = await this.moveToLocationByFollowingStaticPath(newWorldVec3, undefined, undefined, true);
-          commandBus.reportOutcome(
-            cmd,
-            accepted ? "completed" : "failed",
-            accepted ? "applied" : "application_failed",
-            [actorId]
-          );
-        }
-      } catch {
+      const commandContext = cmd.execution
+        ? { execution: cmd.execution, playerNumber: cmd.playerNumber, actorIds: cmd.actorIds }
+        : undefined;
+      const outcome = await this.applyFormationMoveOrder(cmd.tileVec3, cmd.actorIds, cmd.queue, commandContext);
+      if (outcome === "cancelled") {
+        commandBus.reportOutcome(cmd, "cancelled", "cancelled", [actorId]);
+      } else if (outcome === "applied") {
+        commandBus.reportOutcome(cmd, "applied", "applied", [actorId]);
+      } else if (outcome === "completed") {
+        commandBus.reportOutcome(cmd, "completed", "applied", [actorId]);
+      } else if (outcome === "failed") {
+        commandBus.reportOutcome(cmd, "failed", "application_failed", [actorId]);
+      } else {
         commandBus.reportOutcome(cmd, "failed", "application_failed", [actorId], [], "movement_application_failed");
       }
     });
+  }
+
+  /**
+   * Shared formation-aware Move admission used by both terrain MOVE commands and ActionSystem Move orders
+   * targeting navigable structures (WatchTowers, Walls, Stairs).
+   */
+  async applyFormationMoveOrder(
+    tileVec3: Vector3Simple,
+    actorIds: readonly ActorId[],
+    queue: boolean,
+    commandContext?: {
+      execution: NonNullable<import("../../data/commands/game-command").MoveCommand["execution"]>;
+      playerNumber: import("@fuzzy-waddle/platform-game-sessions").PlayerNumber;
+      actorIds: readonly ActorId[];
+    }
+  ): Promise<"applied" | "completed" | "cancelled" | "failed" | "error"> {
+    const actorId = getActorComponent(this.gameObject, IdComponent)?.id;
+    if (!actorId) return "error";
+
+    try {
+      if (!queue) this.movementRequest++;
+      this.destinationGeneration++;
+      this.runtime.movementOccupancyService?.releaseDestination(actorId);
+      const blackboard = getActorComponent(this.gameObject, PawnAiController)?.blackboard;
+      const standingAtDispatch = blackboard?.getStandingOrder();
+      const standingRevision = blackboard?.standingOrderRevision;
+      const mayApplyMove = () =>
+        isGameObjectActiveInActiveScene(this.gameObject) &&
+        blackboard?.standingOrderRevision === standingRevision &&
+        blackboard?.getStandingOrder() === standingAtDispatch;
+      const flying = !!getActorComponent(this.gameObject, FlyingComponent);
+      // Queued flyers must not replace the active order's reservation before they start moving.
+      const deferredAirFormation = flying && !!blackboard;
+      // Pawn flights also start in command order without a path-query microtask.
+      let newWorldVec3 = tileVec3;
+      if (flying) {
+        if (!deferredAirFormation && mayApplyMove()) {
+          newWorldVec3 = this.formation.getAirDestination(tileVec3, actorIds);
+        }
+      } else {
+        newWorldVec3 = await this.formation.getTileVec3ByDynamicFlocking(tileVec3, actorIds, mayApplyMove);
+      }
+      // A later standing order can apply while this earlier Move is planning its formation slot.
+      if (!mayApplyMove()) return "cancelled";
+      if (blackboard) {
+        const newOrder = new OrderData(OrderType.Move, {
+          targetTileLocation: newWorldVec3,
+          pendingAirFormationActorIds: deferredAirFormation ? [...actorIds] : undefined,
+          commandContext
+        });
+        blackboard.applyPlayerOrder(newOrder, queue);
+        this.presentation.playOrderSound(blackboard.peekNextPlayerOrder()!);
+        return "applied";
+      }
+      const accepted = await this.moveToLocationByFollowingStaticPath(newWorldVec3, undefined, undefined, true);
+      return accepted ? "completed" : "failed";
+    } catch {
+      return "error";
+    }
   }
 
   instantlyMoveToWorldCoordinates(logicalWorldTransform: Vector3Simple): void {
@@ -176,7 +216,8 @@ export class MovementSystem {
     let path: Vector2Simple[] | null;
     try {
       const terrain =
-        this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ?? MovementTerrainType.Ground;
+        this.runtime.actorTranslateComponent?.actorTranslateDefinition.movementTerrainType ??
+        MovementTerrainType.Ground;
       path =
         allowClosestReachable && !navigation.isWithinGridBounds(tileVec3, terrain)
           ? null
@@ -313,7 +354,10 @@ export class MovementSystem {
   }
 
   /** Reserve a nearby tile when a group Move resolves to a friendly actor. */
-  getAirMoveDestination(target: Phaser.GameObjects.GameObject, actorIds: readonly ActorId[]): Vector3Simple | undefined {
+  getAirMoveDestination(
+    target: Phaser.GameObjects.GameObject,
+    actorIds: readonly ActorId[]
+  ): Vector3Simple | undefined {
     if (!isGameObjectActiveInActiveScene(target) || target.scene !== this.gameObject.scene) return undefined;
     const tile = getGameObjectCurrentTile(target);
     return tile && this.formation.getAirMoveDestination(tile, actorIds);
