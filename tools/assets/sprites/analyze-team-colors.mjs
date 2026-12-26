@@ -14,6 +14,8 @@
  *   node tools/assets/sprites/analyze-team-colors.mjs
  */
 
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +24,8 @@ import { readProject } from "./atlas-project.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "../../..");
+const gitRefIdx = process.argv.indexOf("--git-ref");
+const GIT_REF = gitRefIdx >= 0 ? process.argv[gitRefIdx + 1] : null;
 const PHASER_SRC = join(ROOT, "libs/games/probable-waffle/phaser/src");
 const PREFABS_DIR = join(PHASER_SRC, "lib/prefabs");
 const ACTOR_DEFS_PATH = join(PREFABS_DIR, "definitions/actor-definitions.ts");
@@ -589,13 +593,23 @@ function expandAtlasFrameFolder(resolvedRef, atlasMap) {
 }
 
 /** Load image (or single frame crop from spritesheet / multiatlas) into RGBA buffer + PNG data URI. */
+function readImageSource(absPath) {
+  if (!GIT_REF) return absPath;
+  try {
+    return execFileSync("git", ["show", `${GIT_REF}:${relRoot(absPath)}`], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+  } catch {
+    return absPath;
+  }
+}
+
 async function loadSpritePixels(spec) {
-  let img = sharp(spec.path).ensureAlpha();
+  const input = readImageSource(spec.path);
+  let img = sharp(input).ensureAlpha();
   const meta = await img.metadata();
   if (spec.kind === "multiatlas" && spec.crop) {
     const { x, y, w, h } = spec.crop;
     if (x + w <= meta.width && y + h <= meta.height) {
-      img = sharp(spec.path).ensureAlpha().extract({ left: x, top: y, width: w, height: h });
+      img = sharp(input).ensureAlpha().extract({ left: x, top: y, width: w, height: h });
     }
   } else if (spec.kind === "spritesheet" && spec.frameWidth && spec.frameHeight) {
     const cols = Math.max(1, Math.floor((meta.width ?? spec.frameWidth) / spec.frameWidth));
@@ -605,7 +619,7 @@ async function loadSpritePixels(spec) {
     const left = col * spec.frameWidth;
     const top = row * spec.frameHeight;
     if (left + spec.frameWidth <= meta.width && top + spec.frameHeight <= meta.height) {
-      img = sharp(spec.path)
+      img = sharp(input)
         .ensureAlpha()
         .extract({ left, top, width: spec.frameWidth, height: spec.frameHeight });
     }
@@ -1029,6 +1043,7 @@ function buildReviewHtml(records, existingRuleCount) {
       <div class="stats" id="stats"></div>
     </div>
     <div class="actions">
+      <button id="maskToggleBtn">Show Magenta Mask: OFF</button>
       <button id="copyBtn" class="primary">Copy team-color-rules.json</button>
       <button id="downloadBtn">Download JSON</button>
       <button id="resetBtn">Reset to Saved Rules</button>
@@ -1050,7 +1065,7 @@ function buildReviewHtml(records, existingRuleCount) {
 const ITEMS = ${dataJson};
 const TEAM_COLORS = ${teamColorsJson};
 const CATEGORIES = ${categoriesJson};
-const STORAGE_KEY = "pw-team-color-review-v2";
+const STORAGE_KEY = "pw-team-color-review-${createHash("sha256").update(dataJson).digest("hex").slice(0, 12)}";
 
 function hexToRgb(hex) {
   const v = parseInt(hex.replace("#", ""), 16);
@@ -1065,24 +1080,35 @@ function lum(r, g, b) {
 }
 function clampByte(n) { return Math.max(0, Math.min(255, Math.round(n))); }
 
-function teamRamp(hex, t) {
-  const [r, g, b] = hexToRgb(hex);
-  const u = Math.max(0, Math.min(1, t));
-  if (u <= 0.5) {
-    const k = u / 0.5;
-    return [
-      clampByte(r * (0.24 + 0.76 * k)),
-      clampByte(g * (0.24 + 0.76 * k)),
-      clampByte(b * (0.24 + 0.76 * k))
-    ];
+function encodeToMagentaRamp(r, g, b) {
+  const rawL = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const L = Math.max(0.12, Math.min(0.88, rawL));
+  if (L <= 0.5) {
+    const v = clampByte(Math.max(32, Math.round((L / 0.5) * 255)));
+    return [v, 0, v];
   }
-  const k = (u - 0.5) / 0.5;
+  const mg = clampByte(Math.min(220, Math.round(((L - 0.5) / 0.5) * 255)));
+  return [255, mg, 255];
+}
+
+function recolorMagentaPixel(r, g, b, targetRgb) {
+  const L = g <= 2 ? (Math.min(r, b) / 255) * 0.5 : 0.5 + (g / 255) * 0.5;
+  const [tr, tg, tb] = targetRgb;
+  if (L <= 0.5) {
+    const t = L / 0.5;
+    const scale = 0.18 + 0.82 * t;
+    return [clampByte(tr * scale), clampByte(tg * scale), clampByte(tb * scale)];
+  }
+  const t = (L - 0.5) / 0.5;
+  const lift = t * 0.78;
   return [
-    clampByte(r + (255 - r) * k * 0.62),
-    clampByte(g + (255 - g) * k * 0.62),
-    clampByte(b + (255 - b) * k * 0.62)
+    clampByte(tr + (255 - tr) * lift),
+    clampByte(tg + (255 - tg) * lift),
+    clampByte(tb + (255 - tb) * lift)
   ];
 }
+
+let showMask = false;
 
 function defaultState() {
   const s = {};
@@ -1205,24 +1231,42 @@ async function renderPreviews(item, cardEl) {
   const span = Math.max(0.08, maxL - minL);
 
   const canvases = cardEl.querySelectorAll("canvas[data-team-hex]");
-  canvases.forEach((canvas) => {
+  canvases.forEach((canvas, idx) => {
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     const out = new ImageData(new Uint8ClampedArray(base.data), w, h);
-    const targetHex = canvas.dataset.teamHex;
+    const targetRgb = hexToRgb(canvas.dataset.teamHex);
     if (selected.size > 0) {
       for (let i = 0; i < out.data.length; i += 4) {
         if (out.data[i + 3] < 128) continue;
         const r = out.data[i], g = out.data[i + 1], b = out.data[i + 2];
         const hex = "#" + r.toString(16).padStart(2, "0") + g.toString(16).padStart(2, "0") + b.toString(16).padStart(2, "0");
         if (selected.has(hex)) {
-          const t = maxL > minL ? (lum(r, g, b) - minL) / span : 0.5;
-          const [nr, ng, nb] = teamRamp(targetHex, 0.1 + t * 0.8);
-          out.data[i] = nr;
-          out.data[i + 1] = ng;
-          out.data[i + 2] = nb;
+          const [mr, mg, mb] = encodeToMagentaRamp(r, g, b);
+          if (showMask) {
+            out.data[i] = mr;
+            out.data[i + 1] = mg;
+            out.data[i + 2] = mb;
+          } else {
+            const [nr, ng, nb] = recolorMagentaPixel(mr, mg, mb, targetRgb);
+            out.data[i] = nr;
+            out.data[i + 1] = ng;
+            out.data[i + 2] = nb;
+          }
+        } else if (showMask && idx === 1) {
+          // Second cell in mask mode dims non-selected pixels so the exact mask pops unmistakably
+          out.data[i] = Math.round(r * 0.25);
+          out.data[i + 1] = Math.round(g * 0.25);
+          out.data[i + 2] = Math.round(b * 0.25);
         }
+      }
+    } else if (showMask && idx === 1) {
+      for (let i = 0; i < out.data.length; i += 4) {
+        if (out.data[i + 3] < 128) continue;
+        out.data[i] = Math.round(out.data[i] * 0.25);
+        out.data[i + 1] = Math.round(out.data[i + 1] * 0.25);
+        out.data[i + 2] = Math.round(out.data[i + 2] * 0.25);
       }
     }
     ctx.putImageData(out, 0, 0);
@@ -1451,6 +1495,15 @@ document.getElementById("downloadBtn").addEventListener("click", () => {
   a.download = "team-color-rules.json";
   a.click();
 });
+document.getElementById("maskToggleBtn").addEventListener("click", (e) => {
+  showMask = !showMask;
+  const btn = e.currentTarget;
+  btn.textContent = showMask ? "Show Magenta Mask: ON" : "Show Magenta Mask: OFF";
+  btn.style.background = showMask ? "#a21caf" : "";
+  btn.style.borderColor = showMask ? "#e879f9" : "";
+  btn.style.color = showMask ? "#ffffff" : "";
+  render();
+});
 document.getElementById("resetBtn").addEventListener("click", () => {
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
   state = defaultState();
@@ -1539,7 +1592,7 @@ async function main() {
       frameSpecs.push(spec);
     };
 
-    const isAuxFrame = (spec) => /foundation|ruins-flat/i.test(spec.path);
+    const isAuxFrame = (spec) => /foundation|ruins-flat|-floor\.png/i.test(spec.path);
     let representativeSpec = null;
 
     for (const tex of mainTextures) {
@@ -1897,6 +1950,147 @@ async function main() {
     });
   }
 
+  // Separate entry for AnkGuardFlag so the animated AnkGuard banner/flag is triaged & converted independently
+  {
+    const factions = atlasMap.get("factions");
+    const flagFiles = [];
+    let flagRep = null;
+    if (factions) {
+      for (const [fName, fPath] of factions.entries()) {
+        if (fName.includes("ankguard-flag/")) {
+          flagFiles.push(relRoot(fPath));
+          if (fName.endsWith("ankguard-flag/flag-0.png")) {
+            flagRep = { kind: "atlas-source", key: "factions", frame: fName, path: fPath };
+          }
+        }
+      }
+    }
+    const flagId = "AnkGuardFlag";
+    const flagSaved = existingRules[flagId] ?? null;
+    let flagPalette = null;
+    let flagDataUri = null;
+    let flagW = 0;
+    let flagH = 0;
+    if (flagRep) {
+      const pixels = await loadSpritePixels(flagRep);
+      flagPalette = analyzePalette(pixels);
+      flagDataUri = pixels.dataUri;
+      flagW = pixels.width;
+      flagH = pixels.height;
+    }
+    const flagSugg = suggestClassification(flagId, "Tivara Buildings", [], flagPalette);
+    records.push({
+      objectName: flagId,
+      displayName: "AnkGuard Flag",
+      category: "Tivara Buildings",
+      kind: "buildings",
+      faction: "tivara",
+      rankLevel: 1,
+      isWrapper: false,
+      reviewed: Boolean(flagSaved),
+      savedRule: flagSaved,
+      definitionPath: "libs/games/probable-waffle/phaser/src/lib/prefabs/buildings/tivara/AnkGuard/ank-guard.definition.ts",
+      ownerColors: [],
+      suggestedStatus: flagSugg.suggestedStatus,
+      defaultBuckets: flagSugg.defaultBuckets,
+      reason: "Separate animated flag layer for AnkGuard (2 frames in factions atlas).",
+      representativeSprite: flagRep
+        ? {
+            kind: flagRep.kind,
+            key: flagRep.key,
+            frame: flagRep.frame,
+            sourcePath: relRoot(flagRep.path),
+            frameWidth: null,
+            frameHeight: null
+          }
+        : null,
+      frameCount: [...new Set(flagFiles)].length,
+      sourceFrames: [...new Set(flagFiles)].sort(),
+      iconCount: 0,
+      icons: [],
+      palette: flagPalette,
+      preview: {
+        worldDataUri: flagDataUri,
+        worldWidth: flagW,
+        worldHeight: flagH,
+        icons: []
+      }
+    });
+  }
+
+  // Separate entry for SandholdCrystal so the floating crystal on top of Sandhold is triaged & converted independently
+  {
+    const factions = atlasMap.get("factions");
+    const crystalFiles = [];
+    let crystalRep = null;
+    if (factions) {
+      for (const [fName, fPath] of factions.entries()) {
+        if (fName.endsWith("sandhold-crystal.png")) {
+          crystalFiles.push(relRoot(fPath));
+          crystalRep = { kind: "atlas-source", key: "factions", frame: fName, path: fPath };
+        }
+      }
+    }
+    const crystalId = "SandholdCrystal";
+    const crystalSaved = existingRules[crystalId] ?? null;
+    let crystalPalette = null;
+    let crystalDataUri = null;
+    let crystalW = 0;
+    let crystalH = 0;
+    if (crystalRep) {
+      const pixels = await loadSpritePixels(crystalRep);
+      crystalPalette = analyzePalette(pixels);
+      crystalDataUri = pixels.dataUri;
+      crystalW = pixels.width;
+      crystalH = pixels.height;
+    }
+    const crystalSugg = suggestClassification(crystalId, "Tivara Buildings", [], crystalPalette);
+    records.push({
+      objectName: crystalId,
+      displayName: "Sandhold Crystal",
+      category: "Tivara Buildings",
+      kind: "buildings",
+      faction: "tivara",
+      rankLevel: 1,
+      isWrapper: false,
+      reviewed: Boolean(crystalSaved),
+      savedRule: crystalSaved,
+      definitionPath: "libs/games/probable-waffle/phaser/src/lib/prefabs/buildings/tivara/Sandhold/sandhold.definition.ts",
+      ownerColors: [],
+      suggestedStatus: crystalSugg.suggestedStatus,
+      defaultBuckets: crystalSugg.defaultBuckets,
+      reason: "Separate floating crystal sprite on top of Sandhold.",
+      representativeSprite: crystalRep
+        ? {
+            kind: crystalRep.kind,
+            key: crystalRep.key,
+            frame: crystalRep.frame,
+            sourcePath: relRoot(crystalRep.path),
+            frameWidth: null,
+            frameHeight: null
+          }
+        : null,
+      frameCount: [...new Set(crystalFiles)].length,
+      sourceFrames: [...new Set(crystalFiles)].sort(),
+      iconCount: 1,
+      icons: [
+        {
+          kind: "atlas-source",
+          key: "factions",
+          frame: "building_icons/tivara/sandhold.png",
+          sourcePath: "libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/building_icons/tivara/sandhold.png"
+        }
+      ],
+      palette: crystalPalette,
+      preview: {
+        worldDataUri: crystalDataUri,
+        worldWidth: crystalW,
+        worldHeight: crystalH,
+        icons: []
+      }
+    });
+  }
+
   // Re-sort records by category order, keeping lvl2/lvl3 right next to their base prefab
   records.sort((a, b) => {
     const ci = CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category);
@@ -1905,6 +2099,32 @@ async function main() {
   });
 
   mkdirSync(OUT_DIR, { recursive: true });
+
+  // Deduplicate parent vs child/variant ownership so a base prefab NEVER overwrites its lvl2/lvl3/flag/crystal/carpet sprites
+  const CHILD_PARENT_PAIRS = [
+    ["AnkGuardFlag", "AnkGuard"],
+    ["SandholdCrystal", "Sandhold"],
+    ["TivaraAlchemistCarpet", "TivaraAlchemist"]
+  ];
+  for (const r of records) {
+    if (/__lvl\d+$/.test(r.objectName)) {
+      CHILD_PARENT_PAIRS.push([r.objectName, r.objectName.replace(/__lvl\d+$/, "")]);
+    }
+  }
+  const byName = new Map(records.map((r) => [r.objectName, r]));
+  for (const [childName, parentName] of CHILD_PARENT_PAIRS) {
+    const child = byName.get(childName);
+    const parent = byName.get(parentName);
+    if (!child || !parent) continue;
+    const childFrames = new Set(child.sourceFrames ?? []);
+    parent.sourceFrames = (parent.sourceFrames ?? []).filter((f) => !childFrames.has(f));
+    parent.frameCount = parent.sourceFrames.length;
+    if (/__lvl\d+$/.test(childName)) {
+      const childIcons = new Set((child.icons ?? []).map((i) => i.sourcePath));
+      parent.icons = (parent.icons ?? []).filter((i) => !childIcons.has(i.sourcePath));
+      parent.iconCount = parent.icons.length;
+    }
+  }
 
   const reviewedCount = records.filter((r) => r.reviewed).length;
   const needsReviewCount = records.length - reviewedCount;

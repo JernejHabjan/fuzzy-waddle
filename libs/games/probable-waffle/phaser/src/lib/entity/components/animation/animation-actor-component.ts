@@ -224,7 +224,7 @@ export class AnimationActorComponent {
     this.currentAnimation = type;
     this.currentAnimationReturnToIdle = shouldReturnToIdle;
 
-    const ownerColorHex = getActorComponent(this.gameObject, OwnerComponent)?.ownerColor?.color;
+    const ownerColorHex = getActorComponent(this.gameObject, OwnerComponent)?.getVisualColorHex();
     const resolvedAnimKey =
       ownerColorHex !== undefined
         ? getOrCreateTeamColorAnimationKey(this.sprite.scene, effectiveDef.key, ownerColorHex)

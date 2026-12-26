@@ -47,9 +47,13 @@ function rgbKey(r, g, b) {
 function isProtectedSharedAsset(relPath, ownerId) {
   const lower = relPath.toLowerCase();
   if (lower.includes("/foundation/") || lower.includes("/ruins-flat/")) return true;
+  if (lower.endsWith("-floor.png")) return true;
+  if (lower.endsWith("/bolt.png")) return true;
   if (lower.endsWith("/cloud-vertical.png")) return true;
   // FrostForgeLevel1.scene borrows cloud-vertical.png from infantry_inn/, pulling infantry_inn.png in as a sibling.
   if (ownerId === "FrostForge" && lower.includes("/infantry_inn/")) return true;
+  // Emberstone borrows olival_small frames for a particle/visual; never let Emberstone recolor Olival's crystals.
+  if (ownerId === "Emberstone" && lower.includes("/olival_small/")) return true;
   return false;
 }
 

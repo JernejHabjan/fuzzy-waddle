@@ -57,9 +57,32 @@ export class OwnerPresentation {
   }
 
   tryToSetComponents() {
-    if (!this.ready || !this.readOwner()) return;
+    if (!this.ready) return;
     this.assignOwnerColor();
     this.setOwnerColorToActor();
+  }
+
+  /** Visual color hex used for sprite baking: player color when owned, or original/neutral default when unowned. */
+  getVisualColorHex(): number {
+    if (this.ownerColor !== undefined) {
+      return this.ownerColor.color;
+    }
+    return this.resolveUnownedColorHex();
+  }
+
+  private resolveUnownedColorHex(): number {
+    const definedOriginal = this.ownerDefinition.color.find((entry) => entry.originalColor > 0)?.originalColor;
+    if (definedOriginal !== undefined) {
+      return definedOriginal;
+    }
+    const name = `${this.gameObject.name ?? ""} ${this.gameObject.constructor?.name ?? ""}`.toLowerCase();
+    if (name.includes("tivara") || name.includes("olival") || name.includes("sandhold") || name.includes("ankguard")) {
+      return 0x3ca628;
+    }
+    if (name.includes("skaduwee") || name.includes("frost") || name.includes("emberstone") || name.includes("owl")) {
+      return 0x5b8bd9;
+    }
+    return 0x94a3b8;
   }
 
   playBlinkEffect() {
@@ -115,7 +138,7 @@ export class OwnerPresentation {
   setOwnerColorToActor() {
     this.replaceColorUsingPipeline();
     if (!this.colorReplacePipelinePlugin) {
-      applyTeamColorToGameObject(this.gameObject, this.ownerColor?.color);
+      applyTeamColorToGameObject(this.gameObject, this.getVisualColorHex());
     }
     if (this.ownerColor) {
       setTimeout(() => {

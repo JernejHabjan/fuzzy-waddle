@@ -42,18 +42,24 @@ Use these swatch stops when painting team-color banners, shields, capes, or trim
 
 ## Repeatable Asset Conversion Workflow
 
-1. **Analyze sprites** across the tech tree:
+1. **Analyze sprites** across the tech tree (pass `--git-ref develop` to inspect pre-conversion originals when tweaking already-converted assets):
    ```sh
    pnpm assets:team-colors:analyze
+   # or against pre-conversion originals:
+   node tools/assets/sprites/analyze-team-colors.mjs --git-ref develop
    ```
-2. **Review** `tmp/team-colors/review.html` to verify dominant color buckets and candidate masks.
-3. **Update rules** in [`tools/assets/sprites/team-color-rules.json`](../tools/assets/sprites/team-color-rules.json) (`status`: `"auto-convert"` or `"needs-art"`, plus `sourceBuckets` / `sourceHexColors`).
-4. **Apply the magenta ramp** to converted source PNGs:
+2. **Review** `tmp/team-colors/review.html` to verify dominant color buckets and toggle **Show Magenta Mask: ON/OFF** in the header to verify exact pixel-for-pixel masks.
+3. **Update rules** in [`tools/assets/sprites/team-color-rules.json`](../tools/assets/sprites/team-color-rules.json) (`status`: `"auto-convert"`, `"needs-art"`, or `"none"`, plus `sourceBuckets` / `sourceHexColors`).
+4. **Apply the magenta ramp** to converted source PNGs (automatically protects `foundation/*`, `*-floor.png`, `bolt.png`, and cross-prefab shared assets, and deduplicates parent vs. child/variant frames such as `lvl2`/`lvl3`, `AnkGuardFlag`, `SandholdCrystal`, and `TivaraAlchemistCarpet`):
    ```sh
    pnpm assets:team-colors:apply
    ```
-5. **Inspect** `tmp/team-colors/qa.html` across all 8 team colors to verify shading and silhouette readability.
-6. **Rebuild atlases**:
+5. **Regenerate character icons** (`64x64`, nearest-neighbor, including both 2-worker composite `worker.png` icons and `alchemist.png`) so icons carry the exact converted magenta-ramp pixels:
+   ```sh
+   pnpm assets:team-colors:icons
+   ```
+6. **Inspect** `tmp/team-colors/qa.html` across all 8 team colors to verify shading and silhouette readability.
+7. **Rebuild atlases**:
    ```sh
    pnpm assets:generate
    ```
@@ -65,8 +71,8 @@ Remaining prefabs that lack a distinct team-color cloth/banner/trim region are t
 - **Phaser world & HUD** ([`team-color-texture.service.ts`](../libs/games/probable-waffle/phaser/src/lib/world/services/team-color-texture.service.ts)):
   - Lazily bakes and caches `${baseKey}__tc_${hex6}` textures on `scene.textures` for single images, spritesheets (including `lvl2`/`lvl3` rank upgrades), and multi-page atlases, preserving trim/pivot/customData and `NEAREST` filtering.
   - Skips duplicate texture creation for textures with zero magenta pixels using a `WeakSet` fast-path.
-  - `OwnerPresentation` applies the baked team-color texture directly to actors (and composite container children) with no floating owner badge bar.
-  - `AnimationActorComponent` maps active animation keys through `getOrCreateTeamColorAnimationKey`, so movement, attack, gather, and `lvl2`/`lvl3` `swapAnimationSet` upgrades automatically preserve the owner's color.
+  - `OwnerPresentation` applies the baked team-color texture directly to actors (and composite container children) with no floating owner badge bar. When an actor has no owner (`owner === undefined`), `OwnerPresentation.getVisualColorHex()` falls back to the actor's original/faction default color (never raw magenta).
+  - `AnimationActorComponent` maps active animation keys through `getOrCreateTeamColorAnimationKey` using `OwnerComponent.getVisualColorHex()`, so movement, attack, gather, unowned idle animations, and `lvl2`/`lvl3` `swapAnimationSet` upgrades automatically preserve the actor's color.
   - `IconHelper.setIcon` recolors HUD action buttons, tooltips, selected-actor icons, contained-unit icons, and control-group icons.
 - **Angular UI & Learn previews** ([`atlas-sprite.component.ts`](../libs/games/probable-waffle/interface/src/lib/components/atlas-sprite/atlas-sprite.component.ts)):
   - Defaults `teamColor` input to `DEFAULT_PREVIEW_TEAM_COLOR_HEX` (Royal Blue `#2563EB`) and recolors drawn canvas `ImageData` via `recolorMagentaImageData` (pass `[teamColor]="null"` to disable).

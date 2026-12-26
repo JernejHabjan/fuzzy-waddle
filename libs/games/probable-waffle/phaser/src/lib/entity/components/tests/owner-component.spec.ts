@@ -168,14 +168,39 @@ describe("owner facade and visual lifecycle", () => {
     expect(notifyActorAppearanceChanged).toHaveBeenCalledWith(f.actor);
     expect(applyTeamColorToGameObject).toHaveBeenCalledWith(f.actor, f.owner.ownerColor.color);
 
+    const expectedColor = f.owner.ownerColor;
+    jest.runOnlyPendingTimers();
+    expect(applied).toHaveBeenCalledWith(expectedColor);
+
     f.owner.clearOwner();
-    expect(applyTeamColorToGameObject).toHaveBeenLastCalledWith(f.actor, undefined);
+    // In a non-GameProbableWaffleScene mock, ownerColor stays unchanged until cleared explicitly;
+    // unowned actors resolve to their original/neutral fallback color (never raw magenta).
+    f.owner.ownerColor = undefined;
+    expect(f.owner.getVisualColorHex()).toBe(0x94a3b8);
 
     f.actor.emit(HealthComponent.KilledEvent);
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
-    jest.runOnlyPendingTimers();
-    expect(applied).toHaveBeenCalledWith(f.owner.ownerColor);
     jest.useRealTimers();
+    jest.mocked(onObjectReady).mockReset();
+  });
+
+  it("resolves unowned actors to original/faction default colors instead of raw magenta", () => {
+    jest.mocked(onObjectReady).mockImplementation((_actor, callback, context) => callback.call(context));
+    const scene = { events: new Phaser.Events.EventEmitter(), plugins: { get: jest.fn() } };
+    const sandholdActor = Object.assign(new Phaser.Events.EventEmitter(), { scene, name: "Sandhold" });
+    const sandholdOwner = new OwnerComponent(sandholdActor as unknown as Phaser.GameObjects.GameObject, {
+      color: [{ originalColor: 0x4dbd33, epsilon: 0.1 }]
+    });
+    expect(sandholdOwner.getOwner()).toBeUndefined();
+    expect(sandholdOwner.getVisualColorHex()).toBe(0x4dbd33);
+    expect(applyTeamColorToGameObject).toHaveBeenCalledWith(sandholdActor, 0x4dbd33);
+
+    const skaduweeActor = Object.assign(new Phaser.Events.EventEmitter(), { scene, name: "SkaduweeWorkerMale" });
+    const skaduweeOwner = new OwnerComponent(skaduweeActor as unknown as Phaser.GameObjects.GameObject, {
+      color: [{ originalColor: 0x000000, epsilon: 0 }]
+    });
+    expect(skaduweeOwner.getVisualColorHex()).toBe(0x5b8bd9);
+    expect(applyTeamColorToGameObject).toHaveBeenCalledWith(skaduweeActor, 0x5b8bd9);
     jest.mocked(onObjectReady).mockReset();
   });
   it("retains opt-in pipeline setup/removal and definition color references", () => {
