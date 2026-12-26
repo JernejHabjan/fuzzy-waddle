@@ -18,11 +18,18 @@ jest.mock("@fuzzy-waddle/little-muncher-gameplay/const/game-config", () => ({
   littleMuncherGameConfig: {}
 }));
 
+function setViewportSize(width: number, height: number): void {
+  Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
+  Object.defineProperty(window, "innerHeight", { value: height, configurable: true });
+  window.dispatchEvent(new Event("resize"));
+}
+
 describe("LittleMuncherComponent", () => {
   let component: LittleMuncherComponent;
   let fixture: ComponentFixture<LittleMuncherComponent>;
 
   beforeEach(async () => {
+    setViewportSize(1024, 768);
     await TestBed.configureTestingModule({
       imports: [LittleMuncherComponent, FontAwesomeTestingModule],
       providers: [
@@ -47,7 +54,35 @@ describe("LittleMuncherComponent", () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    fixture.destroy();
+    setViewportSize(1024, 768);
+  });
+
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("prompts mobile landscape users to rotate to portrait and hides once rotated or dismissed", () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector(".lm-rotate-prompt")).toBeNull();
+
+    setViewportSize(844, 390);
+    fixture.detectChanges();
+    expect(root.querySelector(".lm-rotate-prompt")?.textContent).toContain("Rotate to portrait");
+
+    root.querySelector<HTMLButtonElement>(".lm-rotate-dismiss")?.click();
+    fixture.detectChanges();
+    expect(root.querySelector(".lm-rotate-prompt")).toBeNull();
+
+    setViewportSize(390, 844);
+    fixture.detectChanges();
+    setViewportSize(844, 390);
+    fixture.detectChanges();
+    expect(root.querySelector(".lm-rotate-prompt")).not.toBeNull();
+
+    setViewportSize(390, 844);
+    fixture.detectChanges();
+    expect(root.querySelector(".lm-rotate-prompt")).toBeNull();
   });
 });

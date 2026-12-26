@@ -35,3 +35,14 @@
     {{ toastData.text }}
   </ngb-toast>
 }
+
+@if (portraitPrompt.visible()) {
+  <div class="lm-rotate-prompt" role="dialog" aria-modal="true" aria-labelledby="lm-rotate-title">
+    <div class="lm-rotate-card">
+      <div class="lm-rotate-icon" aria-hidden="true">↻</div>
+      <h2 id="lm-rotate-title">Rotate to portrait</h2>
+      <p>Turn your device upright for the best view of Little Muncher.</p>
+      <button type="button" class="lm-rotate-dismiss" (click)="portraitPrompt.dismiss()">Continue in landscape</button>
+    </div>
+  </div>
+}
