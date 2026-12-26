@@ -1,0 +1,19 @@
+<!-- Custom frameless title bar (Tauri desktop only, hidden in fullscreen) -->
+@if (isTauriDesktop() && !tauriService.windowIsFullscreen()) {
+  <fuzzy-waddle-tauri-titlebar />
+}
+
+<main class="h-100" [style.paddingTop]="titlebarPadding()">
+  <router-outlet />
+</main>
+
+@if (!isTauri()) {
+  <fuzzy-waddle-sw-refresh />
+}
+
+<app-toast-container />
+
+<ng-content />
+
+<!-- Cinematic splash overlay (Tauri desktop only, auto-hides after ~3 s) -->
+<fuzzy-waddle-tauri-splash />

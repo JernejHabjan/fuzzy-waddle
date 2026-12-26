@@ -1,5 +1,6 @@
 import { Component, provideZonelessChangeDetection } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { AppComponent } from "./app.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
@@ -7,8 +8,8 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/auth.service.stub";
 import { SwRefreshTestingComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component.spec";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
+import { PortalShellComponent } from "@fuzzy-waddle/platform-portal-shell";
 import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface";
-import { provideRouter } from "@angular/router";
 import { FriendsService } from "./social/friends.service";
 import { friendsServiceStub } from "./social/friends.service.stub";
 
@@ -33,12 +34,20 @@ describe("AppComponent", () => {
         }
       ]
     })
-      .overrideComponent(AppComponent, {
+      .overrideComponent(PortalShellComponent, {
         remove: {
-          imports: [SwRefreshComponent, PartyInviteToastsComponent]
+          imports: [SwRefreshComponent]
         },
         add: {
-          imports: [SwRefreshTestingComponent, PartyInviteToastsStub]
+          imports: [SwRefreshTestingComponent]
+        }
+      })
+      .overrideComponent(AppComponent, {
+        remove: {
+          imports: [PartyInviteToastsComponent]
+        },
+        add: {
+          imports: [PartyInviteToastsStub]
         }
       })
       .compileComponents();

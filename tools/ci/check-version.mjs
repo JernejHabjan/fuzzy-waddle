@@ -6,8 +6,7 @@ const mode = process.argv[2];
 const workspaceRoot = process.cwd();
 
 const packageJsonPath = path.join(workspaceRoot, "package.json");
-const cargoTomlPath = path.join(workspaceRoot, "apps", "probable-waffle-desktop", "src-tauri", "Cargo.toml");
-const tauriConfigPath = path.join(workspaceRoot, "apps", "probable-waffle-desktop", "src-tauri", "tauri.conf.json");
+const tauriApps = ["probable-waffle-desktop", "fuzzy-waddle-mobile"];
 
 function readPackageVersion() {
   return JSON.parse(fs.readFileSync(packageJsonPath, "utf8")).version;
@@ -15,19 +14,24 @@ function readPackageVersion() {
 
 function checkSync() {
   const packageVersion = readPackageVersion();
-  const cargoToml = fs.readFileSync(cargoTomlPath, "utf8");
-  const cargoMatch = cargoToml.match(/^version = "(.*)"$/m);
+  const checkedVersions = [];
 
-  if (!cargoMatch) {
-    console.error("Could not find package version in apps/probable-waffle-desktop/src-tauri/Cargo.toml");
-    process.exit(1);
+  for (const app of tauriApps) {
+    const cargoRel = `apps/${app}/src-tauri/Cargo.toml`;
+    const tauriRel = `apps/${app}/src-tauri/tauri.conf.json`;
+    const cargoToml = fs.readFileSync(path.join(workspaceRoot, cargoRel), "utf8");
+    const cargoMatch = cargoToml.match(/^version = "(.*)"$/m);
+
+    if (!cargoMatch) {
+      console.error(`Could not find package version in ${cargoRel}`);
+      process.exit(1);
+    }
+
+    const tauriVersion = JSON.parse(fs.readFileSync(path.join(workspaceRoot, tauriRel), "utf8")).version;
+    checkedVersions.push([cargoRel, cargoMatch[1]], [tauriRel, tauriVersion]);
   }
 
-  const tauriVersion = JSON.parse(fs.readFileSync(tauriConfigPath, "utf8")).version;
-  const mismatches = [
-    ["apps/probable-waffle-desktop/src-tauri/Cargo.toml", cargoMatch[1]],
-    ["apps/probable-waffle-desktop/src-tauri/tauri.conf.json", tauriVersion]
-  ].filter(([, version]) => version !== packageVersion);
+  const mismatches = checkedVersions.filter(([, version]) => version !== packageVersion);
 
   if (mismatches.length > 0) {
     console.error(`Version mismatch detected. package.json is ${packageVersion}.`);

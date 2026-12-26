@@ -1,23 +1,21 @@
 import { Injectable, signal } from "@angular/core";
 import { Subject } from "rxjs";
-import { isTauri } from "../../game/tauri";
+import { isTauri, isTauriDesktop, isTauriMobile } from "../../game/tauri";
 
-export { isTauri };
+export { isTauri, isTauriDesktop, isTauriMobile };
 
 /**
- * Bridges Angular with Tauri native capabilities when running as a desktop app.
+ * Bridges Angular with Tauri native capabilities when running as a desktop or mobile app.
  *
  * Uses `window.__TAURI_INTERNALS__` (runtime detection) to guard all Tauri calls.
  * This makes the service a safe no-op in browser builds.
- *
- * The Tauri Rust commands are declared in `apps/probable-waffle-desktop/src-tauri/src/lib.rs`.
  */
 
 @Injectable({
   providedIn: "root"
 })
 export class TauriService {
-  /** Emits URLs received via the registered deep-link scheme (`com.fuzzywaddle.probablewaffle://`). */
+  /** Emits URLs received via the app's registered deep-link scheme (e.g. `com.fuzzywaddle.app://`). */
   readonly deepLink$ = new Subject<string>();
 
   private deepLinkListenerPromise: Promise<void> | null = null;
@@ -30,13 +28,19 @@ export class TauriService {
    */
   readonly windowIsFullscreen = signal(true);
 
-  /** Returns true when running inside a Tauri desktop window. */
+  /** Returns true when running inside any Tauri WebView (desktop or mobile). */
   get isTauri(): boolean {
     return isTauri();
   }
 
+  /** Returns true when running inside a Tauri desktop window. */
   get isDesktop(): boolean {
-    return this.isTauri;
+    return isTauriDesktop();
+  }
+
+  /** Returns true when running inside a Tauri mobile WebView (Android or iOS). */
+  get isMobile(): boolean {
+    return isTauriMobile();
   }
 
   /**
@@ -109,7 +113,7 @@ export class TauriService {
    * to OS-level restrictions (known Tauri / WKWebView limitation).
    */
   async setCursorGrab(grab: boolean): Promise<void> {
-    if (!this.isTauri) {
+    if (!this.isDesktop) {
       return;
     }
     try {
@@ -129,9 +133,9 @@ export class TauriService {
     await this.setCursorGrab(false);
   }
 
-  /** Exits the desktop application. No-op in browser builds. */
+  /** Exits the desktop application. No-op in browser and mobile builds. */
   async quit(): Promise<void> {
-    if (!this.isTauri) {
+    if (!this.isDesktop) {
       return;
     }
     try {
@@ -148,10 +152,10 @@ export class TauriService {
    *
    * Automatically releases the cursor grab when switching to windowed mode —
    * keeping the cursor locked in a resizable window would trap it.
-   * No-op in browser builds.
+   * No-op in browser and mobile builds.
    */
   async toggleFullscreen(): Promise<boolean> {
-    if (!this.isTauri) return false;
+    if (!this.isDesktop) return false;
     try {
       const { invoke } = await import("@tauri-apps/api/core");
       const isNowFullscreen = await invoke<boolean>("toggle_fullscreen");
@@ -168,7 +172,7 @@ export class TauriService {
 
   /** Returns whether the main window is currently in fullscreen mode. */
   async isFullscreen(): Promise<boolean> {
-    if (!this.isTauri) return false;
+    if (!this.isDesktop) return false;
     try {
       const { getCurrentWindow } = await import("@tauri-apps/api/window");
       return await getCurrentWindow().isFullscreen();
@@ -182,7 +186,7 @@ export class TauriService {
    * Call once on app startup and whenever an external resize may have changed the state.
    */
   async syncWindowState(): Promise<void> {
-    if (!this.isTauri) return;
+    if (!this.isDesktop) return;
     const fs = await this.isFullscreen();
     this.windowIsFullscreen.set(fs);
   }
