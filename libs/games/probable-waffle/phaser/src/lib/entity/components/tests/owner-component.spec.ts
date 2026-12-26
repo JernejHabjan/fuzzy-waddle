@@ -1,17 +1,13 @@
-import { requireAiTestEntry } from "@fuzzy-waddle/probable-waffle-gameplay/player/ai-controller/testing/fixtures/coordination/ai-test-fixtures";
 import Phaser from "phaser";
-import { Subject } from "rxjs";
 import { OwnerComponent } from "../owner-component";
 import { OwnerPresentation } from "../owner-presentation";
 import { HealthComponent } from "../combat/components/health-component";
-import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { ContainerComponent } from "../building/container-component";
-import { ConstructionSiteComponent } from "../construction/construction-site-component";
-import { VisionComponent } from "../vision-component";
 import { getActorComponent } from "../../../data/actor-component";
-import { onObjectReady, getGameObjectDepth } from "../../../data/game-object-helper";
+import { onObjectReady } from "../../../data/game-object-helper";
 import { getSceneService } from "../../../world/services/scene-component-helpers";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { applyTeamColorToGameObject } from "../../../world/services/team-color-texture.service";
 
 jest.mock("../../../data/actor-component", () => ({ getActorComponent: jest.fn() }));
 jest.mock("../../../data/game-object-helper", () => ({ onObjectReady: jest.fn(), getGameObjectDepth: jest.fn() }));
@@ -19,6 +15,9 @@ jest.mock("../../../data/player-relation", () => ({ arePlayersAllied: jest.fn() 
 jest.mock("../../../world/services/scene-component-helpers", () => ({ getSceneService: jest.fn() }));
 jest.mock("../../../world/services/ActorIndexSystem", () => ({ ActorIndexSystem: class {} }));
 jest.mock("../../../world/scenes/GameProbableWaffleScene", () => ({ __esModule: true, default: class {} }));
+jest.mock("../../../world/services/team-color-texture.service", () => ({
+  applyTeamColorToGameObject: jest.fn()
+}));
 jest.mock("../../../world/services/lighting/scene-lighting.service.ts", () => ({ SceneLightingService: class {} }));
 jest.mock("../../../world/services/lighting/lighting-game-object-meta", () => ({
   markGameObjectAmbientResponsive: jest.fn()
@@ -147,15 +146,10 @@ describe("owner facade and visual lifecycle", () => {
     jest.mocked(onObjectReady).mockReset();
   });
 
-  it("owns ring/vision/movement/health/construction subscriptions with zero UPDATE listeners and keeps delayed color callbacks", () => {
+  it("applies baked team-color textures with zero UPDATE listeners or floating owner badges and keeps delayed color callbacks", () => {
     jest.useFakeTimers();
-    const movement = new Subject<void>(),
-      health = new Subject<boolean>(),
-      construction = new Subject<void>(),
-      vision = { visibilityByCurrentPlayer: false },
-      notifyActorAppearanceChanged = jest.fn();
+    const notifyActorAppearanceChanged = jest.fn();
     jest.mocked(onObjectReady).mockImplementation((_actor, callback, context) => callback.call(context));
-    jest.mocked(getGameObjectDepth).mockReturnValue(7);
     jest.mocked(getSceneService).mockImplementation((_scene, token) =>
       token === ActorIndexSystem
         ? ({
@@ -164,65 +158,21 @@ describe("owner facade and visual lifecycle", () => {
           } as never)
         : undefined
     );
-    jest.mocked(getActorComponent).mockImplementation((_actor, token) => {
-      if (token === ActorTranslateComponent) return { actorMovedLogicalPosition: movement } as never;
-      if (token === HealthComponent)
-        return {
-          uiComponentsVisibilityChanged: health,
-          getHealthUiComponentBounds: () => ({ x: 10, y: 20, width: 30, height: 4 })
-        } as never;
-      if (token === ConstructionSiteComponent)
-        return {
-          isFinished: false,
-          constructionStateChanged: construction,
-          constructionProgressUiComponent: { getBounds: () => ({ width: 40, height: 5 }) }
-        } as never;
-      if (token === VisionComponent) return vision as never;
-      return undefined;
-    });
     const f = fixture(),
       applied = jest.fn();
     f.actor.on(OwnerComponent.OwnerColorAppliedEvent, applied);
     f.owner.ownerColor = new Phaser.Display.Color(1, 2, 3);
     f.owner.setOwner(2);
     expect(f.scene.events.listenerCount(Phaser.Scenes.Events.UPDATE)).toBe(0);
-    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(1);
+    expect(f.rings).toHaveLength(0);
     expect(notifyActorAppearanceChanged).toHaveBeenCalledWith(f.actor);
-    const batchGraphics = requireAiTestEntry(f.rings, 0);
-    // Single shared batch graphics is created for the scene
-    expect(f.rings).toHaveLength(1);
-    // While actor is hidden by FOW, POST_UPDATE draws nothing for the badge
-    f.scene.events.emit(Phaser.Scenes.Events.POST_UPDATE ?? "postupdate");
-    expect(batchGraphics.fillRect).not.toHaveBeenCalled();
+    expect(applyTeamColorToGameObject).toHaveBeenCalledWith(f.actor, f.owner.ownerColor.color);
 
-    movement.next();
-    health.next(true);
-    construction.next();
-
-    // Emitting UPDATE frames performs zero visibility work
-    batchGraphics.fillRect.mockClear();
-    for (let frame = 0; frame < 60; frame++) {
-      f.scene.events.emit(Phaser.Scenes.Events.UPDATE);
-    }
-    expect(batchGraphics.fillRect).not.toHaveBeenCalled();
-
-    // Vision visibility flip event reveals the batched badge on next POST_UPDATE
-    vision.visibilityByCurrentPlayer = true;
-    f.actor.emit(VisionComponent.VisibilityByCurrentPlayerChangedEvent, true);
-    f.scene.events.emit(Phaser.Scenes.Events.POST_UPDATE ?? "postupdate");
-    expect(batchGraphics.fillRect).toHaveBeenCalledWith(8, 18, 44, 9);
-
-    batchGraphics.fillRect.mockClear();
-    f.actor.emit(ContainerComponent.GameObjectVisibilityChanged, false);
-    f.scene.events.emit(Phaser.Scenes.Events.POST_UPDATE ?? "postupdate");
-    expect(batchGraphics.fillRect).not.toHaveBeenCalled();
+    f.owner.clearOwner();
+    expect(applyTeamColorToGameObject).toHaveBeenLastCalledWith(f.actor, undefined);
 
     f.actor.emit(HealthComponent.KilledEvent);
     f.actor.emit(Phaser.GameObjects.Events.DESTROY);
-    expect(movement.observed || health.observed || construction.observed).toBe(false);
-    expect(f.actor.listenerCount(VisionComponent.VisibilityByCurrentPlayerChangedEvent)).toBe(0);
-    f.scene.events.emit(Phaser.Scenes.Events.SHUTDOWN);
-    expect(batchGraphics.destroy).toHaveBeenCalledTimes(1);
     jest.runOnlyPendingTimers();
     expect(applied).toHaveBeenCalledWith(f.owner.ownerColor);
     jest.useRealTimers();

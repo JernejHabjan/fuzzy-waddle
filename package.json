@@ -33,6 +33,8 @@
     "postinstall": "node tools/assets/check-git-lfs.mjs --warn",
     "assets:check": "node tools/assets/check-git-lfs.mjs",
     "assets:generate": "node tools/assets/sprites/generate-sprite-atlases.mjs",
+    "assets:team-colors:analyze": "node tools/assets/sprites/analyze-team-colors.mjs",
+    "assets:team-colors:apply": "node tools/assets/sprites/apply-team-color-ramp.mjs",
     "assets:test-atlases": "node --test tools/assets/sprites/sprite-atlases.test.mjs",
     "assets:hydrate": "git lfs install --local && git lfs pull && git lfs checkout",
     "generate-audio-sprites": "pnpm assets:check && node ./apps/portal/src/metadata/sfx/generate-audio-sprites.js",

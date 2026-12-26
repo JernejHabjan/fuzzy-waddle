@@ -16,6 +16,8 @@ import type { AnimationOptions } from "@fuzzy-waddle/probable-waffle-gameplay/en
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { AnimationDefinitionMap } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/animation/animation-definition-map";
+import { OwnerComponent } from "../owner-component";
+import { getOrCreateTeamColorAnimationKey } from "../../../world/services/team-color-texture.service";
 
 export class AnimationActorComponent {
   private sprite?: Phaser.GameObjects.Sprite;
@@ -222,8 +224,14 @@ export class AnimationActorComponent {
     this.currentAnimation = type;
     this.currentAnimationReturnToIdle = shouldReturnToIdle;
 
+    const ownerColorHex = getActorComponent(this.gameObject, OwnerComponent)?.ownerColor?.color;
+    const resolvedAnimKey =
+      ownerColorHex !== undefined
+        ? getOrCreateTeamColorAnimationKey(this.sprite.scene, effectiveDef.key, ownerColorHex)
+        : effectiveDef.key;
+
     const config: Phaser.Types.Animations.PlayAnimationConfig = {
-      key: effectiveDef.key
+      key: resolvedAnimKey
     };
 
     if (effectiveDef.frameRate !== undefined) {

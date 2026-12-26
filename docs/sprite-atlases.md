@@ -26,3 +26,6 @@ animation definition.
 Tiled sheets preserve tile IDs by packing the numbered sprites in filename order. Probable Waffle's
 larger runtime `tilesets/tiles.png` is tracked because the `tiles.tps` sources generate only the
 intermediate terrain strip.
+
+For runtime team-color authoring, the canonical magenta ramp, and the conversion scripts, see
+[team-colors.md](./team-colors.md).

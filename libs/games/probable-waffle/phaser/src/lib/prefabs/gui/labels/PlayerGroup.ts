@@ -8,6 +8,7 @@ import PushActionScript from "@fuzzy-waddle/platform-game-host/phaser/script-nod
 import OnPointerUpScript from "@fuzzy-waddle/platform-game-host/phaser/script-nodes-basic/OnPointerUpScript";
 import EmitEventActionScript from "@fuzzy-waddle/platform-game-host/phaser/script-nodes-basic/EmitEventActionScript";
 /* START-USER-IMPORTS */
+import { OwnerComponent } from "../../../entity/components/owner-component";
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { getSceneComponent } from "../../../world/services/scene-component-helpers";
 import { SelectionGroupsComponent } from "../../../player/human-controller/selection-groups.component";
@@ -113,10 +114,17 @@ export default class PlayerGroup extends Phaser.GameObjects.Container {
     if (!actorInfo) return;
     const image = actorInfo.infoDefinition.smallImage;
     if (!image) return;
-    IconHelper.setIcon(this.image, image.key, image.frame, image.origin, {
-      maxHeight: 32,
-      maxWidth: 32
-    });
+    IconHelper.setIcon(
+      this.image,
+      image.key,
+      image.frame,
+      image.origin,
+      {
+        maxHeight: 32,
+        maxWidth: 32
+      },
+      getActorComponent(leadActor, OwnerComponent)?.ownerColor?.color
+    );
   }
 
   setCount(count: number) {
