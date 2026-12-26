@@ -4,7 +4,7 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { HomePageNavComponent } from "./home-page-nav/home-page-nav.component";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
@@ -31,10 +31,22 @@ export class HomePageComponent implements OnInit {
   protected isBanned = false;
   protected bannedUntil: string | null = null;
   protected moderationNote: string | null = null;
-  readonly displayGames: readonly DisplayGame[] = inject(GAME_CATALOG);
+  private readonly router = inject(Router);
+  /** Only expose catalog games whose route is actually registered in this app build. */
+  readonly displayGames: readonly DisplayGame[] = this.resolveAvailableGames(inject(GAME_CATALOG));
 
   protected get featuredGame(): DisplayGame | undefined {
     return this.displayGames.find((g) => g.featured) ?? this.displayGames[0];
+  }
+
+  private resolveAvailableGames(catalog: readonly DisplayGame[]): readonly DisplayGame[] {
+    const registeredPaths = new Set(
+      this.router.config.map((route) => route.path).filter((path): path is string => Boolean(path))
+    );
+    if (registeredPaths.size === 0) {
+      return catalog;
+    }
+    return catalog.filter((game) => registeredPaths.has(game.route));
   }
 
   protected readonly authService = inject(AuthService);

@@ -11,7 +11,7 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { HomePageNavComponent } from "./home-page-nav/home-page-nav.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
-import { PORTAL_MODERATION_SUMMARY } from "../../portal-shell.tokens";
+import { GAME_CATALOG, PORTAL_MODERATION_SUMMARY } from "../../portal-shell.tokens";
 
 describe("HomePageComponent", () => {
   let component: HomePageComponent;
@@ -142,5 +142,48 @@ describe("HomePageComponent with moderation summary", () => {
 
     expect(getSummary).toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector(".moderation-count")?.textContent).toContain("3");
+  });
+
+  it("filters out catalog games not registered in the app router and falls back featuredGame", async () => {
+    await TestBed.configureTestingModule({
+      imports: [HomePageComponent, FontAwesomeTestingModule],
+      providers: [
+        provideRouter([{ path: "fly-squasher", redirectTo: "" }]),
+        provideZonelessChangeDetection(),
+        { provide: AuthService, useValue: { ...authServiceStub, isAuthenticated: false } },
+        { provide: ServerHealthService, useValue: serverHealthServiceStub },
+        {
+          provide: GAME_CATALOG,
+          useValue: [
+            {
+              name: "Ashes of the Ancients",
+              description: "RTS",
+              image: "probable-waffle.webp",
+              bannerImage: "probable-waffle-banner.webp",
+              route: "aota",
+              featured: true
+            },
+            {
+              name: "Fly Squasher",
+              description: "Squash dem bugs",
+              image: "fly-squasher.webp",
+              bannerImage: "fly-squasher-banner.webp",
+              route: "fly-squasher"
+            }
+          ]
+        }
+      ]
+    })
+      .overrideComponent(HomePageComponent, {
+        remove: { imports: [HomePageNavComponent] },
+        add: { imports: [HomePageNavTestingComponent] }
+      })
+      .compileComponents();
+
+    const fixture = TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.displayGames.map((g) => g.route)).toEqual(["fly-squasher"]);
+    expect(fixture.nativeElement.querySelector(".tile-featured")?.textContent).toContain("Fly Squasher");
   });
 });
