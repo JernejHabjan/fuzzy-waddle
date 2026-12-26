@@ -10,6 +10,52 @@
   padding: 16px 20px;
 }
 
+.android-app-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 16px 20px 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background-color: $quaternary;
+  border: 2px solid $primary;
+}
+
+.android-app-copy {
+  display: grid;
+  gap: 0.15rem;
+
+  strong {
+    font-family: $app-font-bold;
+    color: $primary;
+  }
+
+  span {
+    font-size: 0.9rem;
+    color: rgba($app-text-main, 0.8);
+  }
+}
+
+.android-app-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  background-color: $primary;
+  color: $app-text-on-dark;
+  font-family: $app-font-bold;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: color.adjust($primary, $lightness: 10%);
+    color: $app-text-on-dark;
+  }
+}
+
 .tile-featured {
   display: block;
   margin-top: 20px;

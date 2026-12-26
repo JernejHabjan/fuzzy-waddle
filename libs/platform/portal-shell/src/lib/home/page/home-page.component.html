@@ -13,6 +13,19 @@
   </section>
 }
 
+@if (androidDownloadUrl) {
+  <section class="android-app-banner card-container">
+    <div class="android-app-copy">
+      <strong>Play Fuzzy Waddle as an Android app</strong>
+      <span>Install the APK for fullscreen play and quick launch.</span>
+    </div>
+    <a class="android-app-button" [href]="androidDownloadUrl" rel="noopener noreferrer">
+      <fa-icon [icon]="faDownload" />
+      Download APK
+    </a>
+  </section>
+}
+
 @if (featuredGame; as featured) {
   <a class="tile-featured cursor-pointer position-relative nav-link" routerLink="{{ featured.route }}">
     <!-- Explicit dimensions keep the hero stable before the banner is decoded. -->

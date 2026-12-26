@@ -8,10 +8,16 @@ import { Router, RouterLink } from "@angular/router";
 import { HomePageNavComponent } from "./home-page-nav/home-page-nav.component";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
-import { faCopyright, faMusic, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
+import { faCopyright, faDownload, faMusic, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
 import { AppUserRole } from "@fuzzy-waddle/platform-database-schema";
+import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
-import { type DisplayGame, GAME_CATALOG, PORTAL_MODERATION_SUMMARY } from "../../portal-shell.tokens";
+import {
+  type DisplayGame,
+  GAME_CATALOG,
+  PORTAL_ANDROID_DOWNLOAD_URL,
+  PORTAL_MODERATION_SUMMARY
+} from "../../portal-shell.tokens";
 
 @Component({
   templateUrl: "./home-page.component.html",
@@ -24,8 +30,11 @@ export class HomePageComponent implements OnInit {
   protected readonly faMusic = faMusic;
   protected readonly faCopyright = faCopyright;
   protected readonly faShieldHalved = faShieldHalved;
+  protected readonly faDownload = faDownload;
   protected readonly environment = environment;
   protected readonly repositoryUrl = "https://github.com/JernejHabjan/fuzzy-waddle";
+  private readonly configuredAndroidDownloadUrl = inject(PORTAL_ANDROID_DOWNLOAD_URL, { optional: true });
+  protected readonly androidDownloadUrl: string | null = this.resolveAndroidDownloadUrl();
   protected pendingModerationCount = 0;
   protected isModerator = false;
   protected isBanned = false;
@@ -47,6 +56,13 @@ export class HomePageComponent implements OnInit {
       return catalog;
     }
     return catalog.filter((game) => registeredPaths.has(game.route));
+  }
+
+  private resolveAndroidDownloadUrl(): string | null {
+    if (!this.configuredAndroidDownloadUrl || isTauri() || typeof navigator === "undefined") {
+      return null;
+    }
+    return /Android/i.test(navigator.userAgent ?? "") ? this.configuredAndroidDownloadUrl : null;
   }
 
   protected readonly authService = inject(AuthService);

@@ -11,7 +11,7 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { HomePageNavComponent } from "./home-page-nav/home-page-nav.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
-import { GAME_CATALOG, PORTAL_MODERATION_SUMMARY } from "../../portal-shell.tokens";
+import { GAME_CATALOG, PORTAL_ANDROID_DOWNLOAD_URL, PORTAL_MODERATION_SUMMARY } from "../../portal-shell.tokens";
 
 describe("HomePageComponent", () => {
   let component: HomePageComponent;
@@ -185,5 +185,39 @@ describe("HomePageComponent with moderation summary", () => {
 
     expect(fixture.componentInstance.displayGames.map((g) => g.route)).toEqual(["fly-squasher"]);
     expect(fixture.nativeElement.querySelector(".tile-featured")?.textContent).toContain("Fly Squasher");
+  });
+
+  it("shows the Android APK banner only on Android browsers outside Tauri", async () => {
+    const originalUserAgent = navigator.userAgent;
+    const apkUrl = "https://example.com/fuzzy-waddle-android.apk";
+    try {
+      Object.defineProperty(navigator, "userAgent", {
+        value: "Mozilla/5.0 (Linux; Android 14; SM-S921B)",
+        configurable: true
+      });
+      await TestBed.configureTestingModule({
+        imports: [HomePageComponent, FontAwesomeTestingModule],
+        providers: [
+          provideRouter([]),
+          provideZonelessChangeDetection(),
+          { provide: AuthService, useValue: { ...authServiceStub, isAuthenticated: false } },
+          { provide: ServerHealthService, useValue: serverHealthServiceStub },
+          { provide: PORTAL_ANDROID_DOWNLOAD_URL, useValue: apkUrl }
+        ]
+      })
+        .overrideComponent(HomePageComponent, {
+          remove: { imports: [HomePageNavComponent] },
+          add: { imports: [HomePageNavTestingComponent] }
+        })
+        .compileComponents();
+
+      const fixture = TestBed.createComponent(HomePageComponent);
+      fixture.detectChanges();
+
+      const link = fixture.nativeElement.querySelector(".android-app-button") as HTMLAnchorElement | null;
+      expect(link?.getAttribute("href")).toBe(apkUrl);
+    } finally {
+      Object.defineProperty(navigator, "userAgent", { value: originalUserAgent, configurable: true });
+    }
   });
 });
