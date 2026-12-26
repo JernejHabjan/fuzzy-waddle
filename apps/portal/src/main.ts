@@ -14,8 +14,16 @@ import { provideHttpClient, withInterceptors, withXhr } from "@angular/common/ht
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { authReadyInterceptor } from "@fuzzy-waddle/platform-identity/client/auth/auth-ready.interceptor";
 import { portalRoutes } from "./app/app.routes";
+import { PORTAL_GAME_CATALOG, PORTAL_MUSIC_TRACKS } from "./app/portal.catalog";
+import { ModerationService } from "./app/data-access/moderation/moderation.service";
 import { provideAppBackNavigation } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
 import { serverHealthInterceptor } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.interceptor";
+import {
+  GAME_CATALOG,
+  MUSIC_TRACKS,
+  PORTAL_MODERATION_SUMMARY,
+  PORTAL_NAV_EXTRA_COMPONENTS
+} from "@fuzzy-waddle/platform-portal-shell";
 
 if (environment.production) {
   enableProdMode();
@@ -29,6 +37,13 @@ bootstrapApplication(AppComponent, {
       withRouterConfig({ canceledNavigationResolution: "computed" })
     ),
     provideAppBackNavigation(),
+    { provide: GAME_CATALOG, useValue: PORTAL_GAME_CATALOG },
+    { provide: MUSIC_TRACKS, useValue: PORTAL_MUSIC_TRACKS },
+    { provide: PORTAL_MODERATION_SUMMARY, useExisting: ModerationService },
+    {
+      provide: PORTAL_NAV_EXTRA_COMPONENTS,
+      useValue: [() => import("./app/social/friends-panel.component").then((m) => m.FriendsPanelComponent)]
+    },
     importProvidersFrom(
       BrowserModule,
       ServiceWorkerModule.register("ngsw-worker.js", {

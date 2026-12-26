@@ -1,9 +1,7 @@
 import { signal, provideZonelessChangeDetection } from "@angular/core";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-
-import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
-import { chatServiceStub } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service.stub";
+import { AppUserRole } from "@fuzzy-waddle/platform-database-schema";
 import { HomePageComponent } from "./home-page.component";
 import { FontAwesomeTestingModule } from "@fortawesome/angular-fontawesome/testing";
 import { HomePageNavTestingComponent } from "./home-page-nav/home-page-nav.component.spec";
@@ -13,6 +11,7 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { HomePageNavComponent } from "./home-page-nav/home-page-nav.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { serverHealthServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service.stub";
+import { PORTAL_MODERATION_SUMMARY } from "../../portal-shell.tokens";
 
 describe("HomePageComponent", () => {
   let component: HomePageComponent;
@@ -25,7 +24,6 @@ describe("HomePageComponent", () => {
       imports: [HomePageComponent, FontAwesomeTestingModule],
       providers: [
         provideRouter([]),
-        { provide: ChatService, useValue: chatServiceStub },
         provideZonelessChangeDetection(),
         {
           provide: AuthService,
@@ -76,6 +74,7 @@ describe("HomePageComponent", () => {
       route: "dungeon-crawler"
     });
   });
+
   it("renders account restrictions after the profile loads", async () => {
     jest.spyOn(TestBed.inject(AuthService), "isAuthenticated", "get").mockReturnValueOnce(true);
     const profileService = TestBed.inject(CurrentUserProfileService);
@@ -88,5 +87,60 @@ describe("HomePageComponent", () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Account restricted");
     expect(fixture.nativeElement.textContent).toContain("Restricted");
+  });
+
+  it("omits moderation tile when no moderation summary provider is configured", async () => {
+    signedIn.set(true);
+    const profileService = TestBed.inject(CurrentUserProfileService);
+    jest.spyOn(profileService, "getCurrentUserProfile").mockResolvedValueOnce({
+      isBanned: false,
+      bannedUntil: null,
+      moderationNote: null,
+      role: AppUserRole.Moderator
+    } as Awaited<ReturnType<CurrentUserProfileService["getCurrentUserProfile"]>>);
+
+    await component.ngOnInit();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector(".moderation-tile")).toBeNull();
+  });
+});
+
+describe("HomePageComponent with moderation summary", () => {
+  it("shows pending moderation reports when a moderator is signed in", async () => {
+    const getSummary = jest.fn().mockResolvedValue({ pendingReportCount: 3 });
+    await TestBed.configureTestingModule({
+      imports: [HomePageComponent, FontAwesomeTestingModule],
+      providers: [
+        provideRouter([]),
+        provideZonelessChangeDetection(),
+        { provide: AuthService, useValue: { ...authServiceStub, isAuthenticated: true } },
+        { provide: ServerHealthService, useValue: serverHealthServiceStub },
+        { provide: PORTAL_MODERATION_SUMMARY, useValue: { getSummary } }
+      ]
+    })
+      .overrideComponent(HomePageComponent, {
+        remove: { imports: [HomePageNavComponent] },
+        add: { imports: [HomePageNavTestingComponent] }
+      })
+      .compileComponents();
+
+    const profileService = TestBed.inject(CurrentUserProfileService);
+    jest.spyOn(profileService, "getCurrentUserProfile").mockResolvedValueOnce({
+      isBanned: false,
+      bannedUntil: null,
+      moderationNote: null,
+      role: AppUserRole.Moderator
+    } as Awaited<ReturnType<CurrentUserProfileService["getCurrentUserProfile"]>>);
+
+    const fixture = TestBed.createComponent(HomePageComponent);
+    fixture.detectChanges();
+    await Promise.resolve();
+    await Promise.resolve();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(getSummary).toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector(".moderation-count")?.textContent).toContain("3");
   });
 });

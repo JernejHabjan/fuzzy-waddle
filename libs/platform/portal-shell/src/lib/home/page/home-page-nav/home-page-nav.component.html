@@ -4,7 +4,9 @@
   }
   <ul class="navbar-nav align-items-start align-items-lg-center gap-2 ms-auto mb-2 mb-lg-0">
     @if (!authService.processing && authService.isAuthenticated) {
-      <li class="nav-item"><fuzzy-waddle-friends-panel /></li>
+      @for (extraComponent of extraNavComponents(); track extraComponent) {
+        <li class="nav-item"><ng-container *ngComponentOutlet="extraComponent" /></li>
+      }
       <li class="nav-item">
         <a class="nav-link active" routerLink="/profile">
           <img

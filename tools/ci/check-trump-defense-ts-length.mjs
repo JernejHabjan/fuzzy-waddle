@@ -6,8 +6,8 @@ const limit = 300;
 const roots = [
   "libs/games/trump-defense",
   "apps/portal/src/app/app.routes.ts",
-  "apps/portal/src/app/home/page/home-page.component.ts",
-  "apps/portal/src/app/home/page/home-page.component.spec.ts"
+  "libs/platform/portal-shell/src/lib/home/page/home-page.component.ts",
+  "libs/platform/portal-shell/src/lib/home/page/home-page.component.spec.ts"
 ];
 const ignored = new Set([
   ts.SyntaxKind.WhitespaceTrivia,

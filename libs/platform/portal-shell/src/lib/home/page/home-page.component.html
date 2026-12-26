@@ -13,26 +13,28 @@
   </section>
 }
 
-<a class="tile-featured cursor-pointer position-relative nav-link" routerLink="{{ featuredGame.route }}">
-  <!-- Explicit dimensions keep the hero stable before the banner is decoded. -->
-  <img
-    [alt]="featuredGame.name"
-    [src]="'assets/games/images/' + featuredGame.bannerImage"
-    class="featured-image"
-    [class.game-icon]="featuredGame.imageIsIcon"
-    decoding="async"
-    fetchpriority="high"
-    height="720"
-    width="1600"
-  />
-  <div class="featured-title">
-    <div>Featured</div>
-    <div style="margin-left: 30px">{{ featuredGame.name }}</div>
-  </div>
-</a>
+@if (featuredGame; as featured) {
+  <a class="tile-featured cursor-pointer position-relative nav-link" routerLink="{{ featured.route }}">
+    <!-- Explicit dimensions keep the hero stable before the banner is decoded. -->
+    <img
+      [alt]="featured.name"
+      [src]="'assets/games/images/' + featured.bannerImage"
+      class="featured-image"
+      [class.game-icon]="featured.imageIsIcon"
+      decoding="async"
+      fetchpriority="high"
+      height="720"
+      width="1600"
+    />
+    <div class="featured-title">
+      <div>Featured</div>
+      <div style="margin-left: 30px">{{ featured.name }}</div>
+    </div>
+  </a>
+}
 
 <div class="card-row">
-  @for (game of displayGames; track game) {
+  @for (game of displayGames; track game.route) {
     <a class="tile-game nav-link card-container" routerLink="{{ game.route }}">
       <img
         [alt]="game.name"
