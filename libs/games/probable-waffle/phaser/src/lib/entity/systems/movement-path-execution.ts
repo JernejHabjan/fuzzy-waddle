@@ -220,7 +220,12 @@ export class MovementPathExecution {
     const blockedHeight = navigationService?.getNavigableHeightAtTile(blockedTile) ?? 0;
     const currentHeight = currentTile ? (navigationService?.getNavigableHeightAtTile(currentTile) ?? 0) : 0;
     const destinationHeight = navigationService?.getNavigableHeightAtTile(finalDestination) ?? 0;
-    const isElevatedChoke = blockedHeight > 0 || currentHeight > 0 || destinationHeight > 0;
+    const hasNavigableSurfaceOnRoute =
+      !!navigationService?.getNavigableComponentAtTile?.(blockedTile) ||
+      (!!currentTile && !!navigationService?.getNavigableComponentAtTile?.(currentTile)) ||
+      remainingPath.some((tile) => !!navigationService?.getNavigableComponentAtTile?.(tile));
+    const isElevatedChoke =
+      blockedHeight > 0 || currentHeight > 0 || destinationHeight > 0 || hasNavigableSurfaceOnRoute;
     const maxWaitAttempts = isElevatedChoke ? BLOCKED_STEP_ELEVATED_MAX_WAIT_ATTEMPTS : BLOCKED_STEP_MAX_WAIT_ATTEMPTS;
     const occupancy = this.runtime.movementOccupancyService;
     const blockerInTransit =

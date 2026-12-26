@@ -222,6 +222,7 @@ function createFortificationSimulation(startPositions: Vector2Simple[]) {
   const navigation = {
     getTileWorldCenter: (tile: Vector2Simple) => ({ x: tile.x * 64, y: tile.y * 64 }),
     getNavigableHeightAtTile: (tile: Vector2Simple) => world.heightGraph.getNavigableHeightAtTile(tile),
+    getNavigableComponentAtTile: (tile: Vector2Simple) => world.heightGraph.getNavigationCell(tile)?.navigableComponent,
     canTraverseBetweenTiles: (from: Vector2Simple, to: Vector2Simple) => world.heightGraph.canTraverseBetween(from, to),
     getConnectedNavigableTiles: (start: Vector2Simple, options?: { sameHeightOnly?: boolean; maxTiles?: number }) =>
       world.heightGraph.getConnectedNavigableTiles(start, options),
@@ -553,5 +554,45 @@ describe("fortification formation and multi-unit tower spreading", () => {
     const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
     expect(occupiedKeys.size).toBe(8);
     expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
+  });
+
+  it("moves all 8 units across a 1-tile ground-level bridge over water", async () => {
+    const starts: Vector2Simple[] = [
+      { x: 2, y: 7 },
+      { x: 3, y: 7 },
+      { x: 4, y: 7 },
+      { x: 2, y: 8 },
+      { x: 3, y: 8 },
+      { x: 4, y: 8 },
+      { x: 2, y: 9 },
+      { x: 3, y: 9 }
+    ];
+    const sim = createFortificationSimulation(starts);
+    // Replace map with Shore A (y=6..11), Water river (y=4..5) bridged at x=3, Shore B (y=0..3)
+    const bridgeComponent = {} as never;
+    for (let y = 0; y < sim.world.height; y++) {
+      for (let x = 0; x < sim.world.width; x++) {
+        const isRiver = y === 4 || y === 5;
+        const isBridge = isRiver && x === 3;
+        const navigable = !isRiver || isBridge;
+        sim.world.grid[y]![x] = navigable ? 0 : 1;
+        sim.world.cells[y]![x] = {
+          x,
+          y,
+          navigableHeight: 0,
+          isNavigable: navigable,
+          ports: navigable ? allPorts(LOW_PORT) : {},
+          ...(isBridge ? { navigableComponent: bridgeComponent } : {})
+        };
+      }
+    }
+    sim.world.graph.edgesByTileKey = buildHeightNavigationEdges(sim.world.cells);
+    sim.world.pathfinder.setup(sim.world.grid);
+
+    const results = await sim.issueGroupMove(sim.simActors, { x: 3, y: 2 });
+    expect(results.every(Boolean)).toBe(true);
+    const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
+    expect(occupiedKeys.size).toBe(8);
+    expect(sim.simActors.every((a) => a.tile.y <= 3)).toBe(true);
   });
 });
