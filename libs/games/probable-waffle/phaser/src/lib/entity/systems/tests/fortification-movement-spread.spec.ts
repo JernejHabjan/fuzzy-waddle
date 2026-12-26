@@ -596,10 +596,11 @@ describe("fortification formation and multi-unit tower spreading", () => {
     expect(sim.simActors.every((a) => a.tile.y <= 3)).toBe(true);
   });
 
-  it("shifts a multi-hop chain of idle units on a WatchTower so a 9th unit fills the last far corner", async () => {
+  it("shifts a multi-hop chain of idle units on a WatchTower without pushing any unit off onto an adjacent wall", async () => {
     const world = buildFortificationWorld();
-    // 8 idle friendly units occupy every tile of WatchTower #1 EXCEPT far back corner (2,2);
-    // every neighbor of the tower entrance (3,4) is occupied, requiring a 2-hop shift.
+    // 8 idle friendly units occupy every tile of WatchTower #1 EXCEPT far back-left corner (2,2),
+    // while Wall (5,3) directly east of tower tile (4,3) is FREE. Entering from the wall side (5,3)
+    // or stairs side (3,5) must shift units within height 156 instead of pushing a resident off onto the wall.
     const occupied8 = world.tower1Tiles.filter((t) => !(t.x === 2 && t.y === 2));
     const sim = createFortificationSimulation([...occupied8, { x: 3, y: 6 }]);
     const ninthUnit = sim.simActors[8]!;
@@ -609,7 +610,57 @@ describe("fortification formation and multi-unit tower spreading", () => {
 
     const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
     expect(occupiedKeys.size).toBe(9);
+    // Every single one of the 9 units must be on WatchTower #1 (z=156), with 0 pushed onto the wall/stairs
+    expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
     for (const tile of world.tower1Tiles) {
+      expect(occupiedKeys.has(`${tile.x},${tile.y},156`)).toBe(true);
+    }
+  });
+
+  it("fills all 9 tiles of a WatchTower via stairs -> wall -> tower without pushing anyone off onto a side wall", async () => {
+    const starts: Vector2Simple[] = [
+      { x: 2, y: 7 },
+      { x: 3, y: 7 },
+      { x: 4, y: 7 },
+      { x: 2, y: 8 },
+      { x: 3, y: 8 },
+      { x: 4, y: 8 },
+      { x: 2, y: 9 },
+      { x: 3, y: 9 },
+      { x: 4, y: 9 }
+    ];
+    const sim = createFortificationSimulation(starts);
+    // Stairs (3,6) -> Wall (3,5) -> WatchTower #1 (2..4, 2..4), with free east Wall (5..7, 3) still attached
+    sim.world.cells[5]![3] = {
+      x: 3,
+      y: 5,
+      navigableHeight: 42,
+      isNavigable: true,
+      ports: { [NavigablePathDirection.Top]: HIGH_PORT, [NavigablePathDirection.Bottom]: HIGH_PORT }
+    };
+    sim.world.cells[6]![3] = {
+      x: 3,
+      y: 6,
+      navigableHeight: 24,
+      isNavigable: true,
+      ports: {
+        [NavigablePathDirection.Top]: HIGH_PORT,
+        [NavigablePathDirection.Bottom]: LOW_PORT,
+        [NavigablePathDirection.Left]: LOW_PORT,
+        [NavigablePathDirection.Right]: LOW_PORT,
+        [NavigablePathDirection.BottomLeft]: LOW_PORT,
+        [NavigablePathDirection.BottomRight]: LOW_PORT
+      }
+    };
+    sim.world.graph.edgesByTileKey = buildHeightNavigationEdges(sim.world.cells);
+    sim.world.pathfinder.setup(sim.world.grid);
+
+    const results = await sim.issueGroupMove(sim.simActors, { x: 3, y: 3 });
+    expect(results.every(Boolean)).toBe(true);
+    const occupiedKeys = new Set(sim.simActors.map((a) => `${a.tile.x},${a.tile.y},${a.z}`));
+    expect(occupiedKeys.size).toBe(9);
+    expect(sim.simActors.every((a) => a.z === 156)).toBe(true);
+    for (const tile of sim.world.tower1Tiles) {
       expect(occupiedKeys.has(`${tile.x},${tile.y},156`)).toBe(true);
     }
   });

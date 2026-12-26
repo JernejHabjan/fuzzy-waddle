@@ -704,9 +704,14 @@ export class MovementPathExecution {
         }
       | undefined;
 
+    const destinationHeight = navigationService.getNavigableHeightAtTile(finalDestination);
+    const keepOnBlockedPlatform = blockedHeight > 0 && destinationHeight === blockedHeight;
+
     while (queue.length > 0) {
       const node = queue.shift()!;
-      if (bestMove && node.depth > bestMove.depth) break;
+      // Only stop early once we have a same-height shift at a shallower depth; never let a
+      // cross-height escape tile at depth 0 preempt a deeper same-height shift on the platform.
+      if (bestMove && bestMove.sameHeight && node.depth > bestMove.depth) break;
 
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
@@ -718,7 +723,9 @@ export class MovementPathExecution {
           if (!navigationService.isTileNavigable(candidate, terrainType)) continue;
           if (!navigationService.canTraverseBetweenTiles(node.tile, candidate)) continue;
           const candidateHeight = navigationService.getNavigableHeightAtTile(candidate);
-          // For multi-hop chains (depth > 0), keep shifts on elevated surfaces so we don't push units off walls/towers unnecessarily.
+          // When filling an elevated platform (e.g. WatchTower or Wall), keep shifts on that platform
+          // instead of pushing a resident off onto an adjacent lower wall, stairs, or ground tile.
+          if (keepOnBlockedPlatform && candidateHeight !== blockedHeight) continue;
           if (node.depth > 0 && candidateHeight === 0) continue;
           const footprint = occupancy.getActorFootprintAtTile(node.actor, candidate);
           const candidateBlockers = occupancy.getBlockingActors(node.actorId, footprint, candidateHeight, {
@@ -726,7 +733,7 @@ export class MovementPathExecution {
           });
           if (candidateBlockers.length === 0) {
             const hitsDestination = candidate.x === finalDestination.x && candidate.y === finalDestination.y;
-            const sameHeight = candidateHeight === node.height;
+            const sameHeight = candidateHeight === blockedHeight;
             const entry = {
               yieldedActorId: node.actorId,
               actor: node.actor,
@@ -741,6 +748,8 @@ export class MovementPathExecution {
               bestMove = entry;
             } else if (entry.sameHeight !== bestMove.sameHeight) {
               if (entry.sameHeight) bestMove = entry;
+            } else if (entry.depth !== bestMove.depth) {
+              if (entry.depth < bestMove.depth) bestMove = entry;
             } else if (entry.depth === 0 && entry.hitsDestination !== bestMove.hitsDestination) {
               if (!entry.hitsDestination) bestMove = entry;
             } else if (entry.depth > 0 && entry.hitsDestination !== bestMove.hitsDestination) {
