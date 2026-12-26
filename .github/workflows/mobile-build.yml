@@ -97,7 +97,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fuzzy-waddle-android-debug-arm64-apk
-          path: apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/arm64/debug/*.apk
+          path: apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/universal/debug/*.apk
+          if-no-files-found: error
 
   ios_build:
     name: Build Unsigned iOS Simulator App
