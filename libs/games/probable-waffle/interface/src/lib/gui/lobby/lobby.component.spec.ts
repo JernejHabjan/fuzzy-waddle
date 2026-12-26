@@ -4,6 +4,7 @@ import { LobbyComponent } from "./lobby.component";
 import { Component, provideZonelessChangeDetection } from "@angular/core";
 import { Subject } from "rxjs";
 import {
+  FactionType,
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility
 } from "@fuzzy-waddle/probable-waffle-protocol";
@@ -132,5 +133,28 @@ describe("ProbableWaffleLobbyLobbyComponent", () => {
     expect(fixture.nativeElement.querySelector(".lobby-invite-panel")).toBeNull();
     expect(component["inviteStatus"]).toBe("");
     listFriends.mockRestore();
+  });
+
+  it("applies the local player's faction theme to the lobby container backdrop", async () => {
+    service.gameInstance = await service.createGameInstance(
+      "Skirmish",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.Skirmish
+    );
+    service.gameInstance.addPlayer({
+      playerNumber: 1,
+      playerController: {
+        data: {
+          playerDefinition: { factionType: FactionType.Skaduwee }
+        }
+      }
+    } as never);
+    (service as { currentPlayerNumber?: number }).currentPlayerNumber = 1;
+
+    lobbyStateChanges.next();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector(".lobby-container")?.getAttribute("data-faction-theme")).toBe(
+      "skaduwee"
+    );
   });
 });

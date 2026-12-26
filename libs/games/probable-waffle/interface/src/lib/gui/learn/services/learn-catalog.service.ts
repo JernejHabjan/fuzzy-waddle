@@ -40,6 +40,7 @@ import {
   resolveTechBranch,
   resolveUnitRole
 } from "./learn-definition-formatters";
+import { FACTION_LORE_BY_TYPE } from "../../shared/faction-selector/faction-presentation";
 import { deriveActorMatchups, type MatchupActorProfile } from "./learn-matchups";
 import { buildLearnMechanicsArticles } from "./learn-mechanics";
 
@@ -66,38 +67,7 @@ function getRankPortraitSprite(actorId: ObjectNames, level: number): LearnSprite
   return level === 2 ? (SIEGE_RANK_TWO_SPRITES[actorId] ?? null) : null;
 }
 
-interface FactionLoreMetadata {
-  readonly subtitle: string;
-  readonly overview: string;
-  readonly playstyleHighlights: readonly string[];
-  readonly accentColor: string;
-}
-
-/** Curated narrative framing per faction; all rosters, stats, costs, and tech graphs are derived from definitions. */
-const FACTION_METADATA: Record<FactionType, FactionLoreMetadata> = {
-  [FactionType.Tivara]: {
-    subtitle: "Desert Citadel & Ritual Siegecraft",
-    overview:
-      "Rooted in ancient sands and ritual stonework, Tivara blends resilient melee frontlines with cursed ranged casters, venomous desert beasts, and formidable fortifications.",
-    playstyleHighlights: [
-      "Durable Anubian Mauler frontlines backed by spell-wielding Cursed Banshees",
-      "Hall of Echoing Rites unlocks specialized creatures like Alchemists, Corpys, and Medusas",
-      "Strong fire, frost, and healing rain spells for sustained pitched battles"
-    ],
-    accentColor: "#f0c46b"
-  },
-  [FactionType.Skaduwee]: {
-    subtitle: "Shadow Frost & Swift Dominion",
-    overview:
-      "Emerging from frozen shadows, Skaduwee combines long-range Ravenmark archers and high-impact Umbramancers with swift aerial Mirks, elusive Banshees, and icy ambush traps.",
-    playstyleHighlights: [
-      "Superior aerial scouting and harassment via the Owlery (Mirks & Banshees)",
-      "High-output frost sorcery, freeze crowd-control, and healing support from Umbramancers",
-      "Exclusive Thin Ice Piranhas traps and shadow ambush tactics"
-    ],
-    accentColor: "#63c6e8"
-  }
-};
+const FACTION_METADATA = FACTION_LORE_BY_TYPE;
 
 interface CollectedFactionGraph {
   readonly factionType: FactionType;

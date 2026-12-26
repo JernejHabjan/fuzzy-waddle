@@ -1,7 +1,7 @@
 import { Component, inject, signal, viewChild, ChangeDetectionStrategy } from "@angular/core";
-import { FactionDefinitions } from "@fuzzy-waddle/probable-waffle-phaser";
 import { faCheck, faSpinner, faTimes } from "@fortawesome/free-solid-svg-icons";
 import {
+  FactionType,
   GameSetupHelpers,
   getMapMaxPlayers,
   type PositionPlayerDefinition,
@@ -22,6 +22,13 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { ModalComponent } from "@fuzzy-waddle/platform-game-host/angular/components/modal/modal.component";
 import { ProfileComponent } from "@fuzzy-waddle/platform-identity/client/profile/profile.component";
 import type { ModalConfig } from "@fuzzy-waddle/platform-game-host/angular/components/modal/modal-config";
+import { AtlasSpriteComponent } from "../../../components/atlas-sprite/atlas-sprite.component";
+import { FactionSelectorComponent } from "../../shared/faction-selector/faction-selector.component";
+import {
+  type FactionPresentation,
+  getFactionPresentation,
+  getFactionThemeKey
+} from "../../shared/faction-selector/faction-presentation";
 
 export class PlayerTypeDefinitions {
   static playerTypes = [
@@ -49,7 +56,14 @@ export class DifficultyDefinitions {
   templateUrl: "./player-definition.component.html",
   styleUrls: ["./player-definition.component.scss"],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, FaIconComponent, ModalComponent, ProfileComponent]
+  imports: [
+    FormsModule,
+    FaIconComponent,
+    ModalComponent,
+    ProfileComponent,
+    AtlasSpriteComponent,
+    FactionSelectorComponent
+  ]
 })
 export class PlayerDefinitionComponent {
   private readonly profileModal = viewChild<ModalComponent>("profileModal");
@@ -60,7 +74,6 @@ export class PlayerDefinitionComponent {
   protected readonly faTimes = faTimes;
   protected PlayerTypeDefinitions = PlayerTypeDefinitions;
   protected PlayerType = ProbableWafflePlayerType;
-  protected FactionDefinitions = FactionDefinitions;
   protected DifficultyDefinitions = DifficultyDefinitions;
   protected readonly selectedProfileUserId = signal<string | null>(null);
   protected readonly profileModalConfig: ModalConfig = {
@@ -151,10 +164,28 @@ export class PlayerDefinitionComponent {
     return PlayerTypeDefinitions.playerTypeLookup[type];
   }
 
-  protected getFactionName(player: ProbableWafflePlayer): string {
-    const factionType = this.definition(player).factionType;
-    const match = FactionDefinitions.factions.find((f) => f.value.factionType === factionType);
-    return match?.value.name ?? "Random";
+  protected getFactionPresentation(player: ProbableWafflePlayer): FactionPresentation {
+    return getFactionPresentation(this.definition(player).factionType);
+  }
+
+  protected getFactionTheme(player: ProbableWafflePlayer): FactionPresentation["themeKey"] {
+    return getFactionThemeKey(this.definition(player).factionType);
+  }
+
+  protected canEditFaction(player: ProbableWafflePlayer): boolean {
+    return this.isHost || this.getPlayerIsCurrentPlayer(player);
+  }
+
+  protected async onFactionSelected(player: ProbableWafflePlayer, factionType: FactionType | null): Promise<void> {
+    const nextFactionType = factionType ?? undefined;
+    this.definition(player).factionType = nextFactionType;
+    await this.gameInstanceClientService.playerChanged(
+      "playerController.data.playerDefinition.factionType" as ProbableWafflePlayerDataChangeEventProperty,
+      {
+        playerNumber: player.playerNumber,
+        playerControllerData: { playerDefinition: { factionType: nextFactionType } as PositionPlayerDefinition }
+      }
+    );
   }
 
   get allFilled() {
@@ -166,13 +197,6 @@ export class PlayerDefinitionComponent {
     setTimeout(async () => {
       const playerDefinition = this.definition(player);
       switch (property) {
-        case "playerController.data.playerDefinition.factionType" as ProbableWafflePlayerDataChangeEventProperty:
-          const factionType = playerDefinition.factionType;
-          await this.gameInstanceClientService.playerChanged(property, {
-            playerNumber: player.playerNumber,
-            playerControllerData: { playerDefinition: { factionType } as PositionPlayerDefinition }
-          });
-          break;
         case "playerController.data.playerDefinition.team" as ProbableWafflePlayerDataChangeEventProperty:
           const team = playerDefinition.team;
           await this.gameInstanceClientService.playerChanged(property, {
@@ -192,13 +216,6 @@ export class PlayerDefinitionComponent {
       }
       console.log("player state changed", property);
     }, 50);
-  }
-
-  changeFaction(player: ProbableWafflePlayer) {
-    this.onValueChange(
-      "playerController.data.playerDefinition.factionType" as ProbableWafflePlayerDataChangeEventProperty,
-      player
-    );
   }
 
   changeTeam(player: ProbableWafflePlayer) {

@@ -4,7 +4,11 @@
 
     <div class="player-grid">
       @for (player of visiblePlayers; track player) {
-        <div class="player-card" [style.border-color]="getColorForPlayer(player)">
+        <div
+          class="player-card"
+          [attr.data-faction-theme]="getFactionTheme(player)"
+          [style.border-color]="getColorForPlayer(player)"
+        >
           <div class="player-header">
             <div class="player-color" [style.background-color]="getColorForPlayer(player)"></div>
             @if (canViewProfile(player)) {
@@ -69,25 +73,36 @@
               </div>
             }
 
-            <div class="detail-row">
-              <label class="detail-label" for="faction-{{ player.playerNumber }}">Faction:</label>
+            <div class="faction-section">
+              <div class="detail-label">Faction:</div>
               @if (isCampaignCoop) {
-                <div class="detail-value">{{ getFactionName(player) }}</div>
-              } @else {
-                <select
-                  (ngModelChange)="changeFaction(player)"
-                  [(ngModel)]="definition(player).factionType"
-                  class="form-select detail-value"
-                  id="faction-{{ player.playerNumber }}"
-                  [disabled]="!isHost && !getPlayerIsCurrentPlayer(player)"
-                >
-                  <option [ngValue]="undefined">Random</option>
-                  @for (factionTypeType of FactionDefinitions.factions; track factionTypeType) {
-                    <option [ngValue]="factionTypeType.value.factionType">
-                      {{ factionTypeType.value.name }}
-                    </option>
+                @let faction = getFactionPresentation(player);
+                <div class="campaign-faction-badge" [style.--faction-accent]="faction.accentColor">
+                  @if (faction.value === null) {
+                    <span class="campaign-faction-badge__mystery" aria-hidden="true">?</span>
+                  } @else {
+                    <fuzzy-waddle-atlas-sprite
+                      [atlasKey]="faction.heroSprite.atlasKey"
+                      [spriteName]="faction.heroSprite.frame"
+                      [width]="32"
+                      [height]="32"
+                      [preserveAspect]="true"
+                      [fallbackLabel]="faction.name"
+                    />
                   }
-                </select>
+                  <div class="campaign-faction-badge__text">
+                    <strong>{{ faction.name }}</strong>
+                    <small>{{ faction.shortTagline }}</small>
+                  </div>
+                </div>
+              } @else {
+                <probable-waffle-faction-selector
+                  variant="compact"
+                  [ariaLabel]="'Faction for ' + getPlayerName(player)"
+                  [selectedFaction]="definition(player).factionType ?? null"
+                  [disabled]="!canEditFaction(player)"
+                  (factionChange)="onFactionSelected(player, $event)"
+                />
               }
             </div>
 

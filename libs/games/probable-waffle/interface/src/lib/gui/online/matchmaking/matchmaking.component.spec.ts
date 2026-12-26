@@ -7,12 +7,18 @@ import { FormsModule } from "@angular/forms";
 import { Component, provideZonelessChangeDetection } from "@angular/core";
 import { Subject } from "rxjs";
 import { MatchmakingService } from "./matchmaking.service";
-import type { MatchmakingActivity, ProbableWaffleGameFoundEvent } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  FactionType,
+  type MatchmakingActivity,
+  type ProbableWaffleGameFoundEvent
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { provideHttpClient } from "@angular/common/http";
 import { AuthenticatedSocketService } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service";
 import { createAuthenticatedSocketServiceStub } from "@fuzzy-waddle/platform-chat/client/data-access/authenticated-socket.service.stub";
 import { GameInstanceClientService } from "../../../communicators/game-instance-client.service";
 import { gameInstanceClientServiceStub } from "../../../communicators/game-instance-client.service.stub";
+import { AtlasService } from "../../../services/atlas/atlas.service";
+import { atlasServiceStub } from "../../../services/atlas/atlas.service.stub";
 
 @Component({ selector: "probable-waffle-matchmaking", template: "", standalone: true, imports: [] })
 export class MatchmakingTestingComponent {}
@@ -29,7 +35,8 @@ describe("MatchmakingComponent", () => {
         provideZonelessChangeDetection(),
         provideHttpClient(),
         { provide: AuthenticatedSocketService, useValue: createAuthenticatedSocketServiceStub },
-        { provide: GameInstanceClientService, useValue: gameInstanceClientServiceStub }
+        { provide: GameInstanceClientService, useValue: gameInstanceClientServiceStub },
+        { provide: AtlasService, useValue: atlasServiceStub }
       ],
       imports: [MatchmakingComponent, FormsModule]
     }).compileComponents();
@@ -102,5 +109,21 @@ describe("MatchmakingComponent", () => {
     await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain("Joining game in 2 seconds");
+  });
+
+  it("updates matchmaking faction theme and persists choice when a faction card is selected", async () => {
+    const service = TestBed.inject(MatchmakingService);
+    const factionChangedSpy = jest.spyOn(service, "factionChanged");
+    const root: HTMLElement = fixture.nativeElement;
+
+    const skaduweeInput = root.querySelector<HTMLInputElement>(
+      '.faction-card[data-faction-theme="skaduwee"] input[type="radio"]'
+    );
+    skaduweeInput?.click();
+    await fixture.whenStable();
+
+    expect(service.matchmakingOptions.factionType).toBe(FactionType.Skaduwee);
+    expect(factionChangedSpy).toHaveBeenCalledTimes(1);
+    expect(root.querySelector(".matchmaking")?.getAttribute("data-faction-theme")).toBe("skaduwee");
   });
 });
