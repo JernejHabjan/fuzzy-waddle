@@ -1,0 +1,60 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { MusicComponent } from "./music.component";
+import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
+import { HomeNavTestingComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component.spec";
+import { CORE_MUSIC_TRACKS, MUSIC_TRACKS } from "../../portal-shell.tokens";
+
+describe("MusicComponent", () => {
+  let component: MusicComponent;
+  let fixture: ComponentFixture<MusicComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MusicComponent]
+    })
+      .overrideComponent(MusicComponent, {
+        remove: {
+          imports: [HomeNavComponent]
+        },
+        add: {
+          imports: [HomeNavTestingComponent]
+        }
+      })
+      .compileComponents();
+
+    fixture = TestBed.createComponent(MusicComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it("should create", () => {
+    expect(component).toBeTruthy();
+  });
+
+  it("renders the default core soundtrack lineup", () => {
+    const items = fixture.nativeElement.querySelectorAll(".music-item");
+    expect(items.length).toBe(CORE_MUSIC_TRACKS.length);
+  });
+
+  it("renders tracks provided via MUSIC_TRACKS", async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [MusicComponent],
+      providers: [
+        {
+          provide: MUSIC_TRACKS,
+          useValue: [{ name: "Custom Track", game: "Custom Game", note: "Test note", path: "assets/test.mp3" }]
+        }
+      ]
+    })
+      .overrideComponent(MusicComponent, {
+        remove: { imports: [HomeNavComponent] },
+        add: { imports: [HomeNavTestingComponent] }
+      })
+      .compileComponents();
+
+    const customFixture = TestBed.createComponent(MusicComponent);
+    customFixture.detectChanges();
+    expect(customFixture.nativeElement.textContent).toContain("Custom Track");
+  });
+});

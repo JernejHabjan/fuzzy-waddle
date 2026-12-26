@@ -13,6 +13,7 @@ import { loginRoute } from "@fuzzy-waddle/platform-identity/client/login/login.r
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { authReadyInterceptor } from "@fuzzy-waddle/platform-identity/client/auth/auth-ready.interceptor";
 import { DESKTOP_AUTH_BRIDGE } from "@fuzzy-waddle/platform-identity/client/auth/desktop-auth-bridge";
+import { GAME_APP_CONFIG } from "@fuzzy-waddle/platform-game-host/angular/game-app-config";
 import { TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { provideAppBackNavigation } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
 import { serverHealthInterceptor } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.interceptor";
@@ -39,6 +40,14 @@ bootstrapApplication(AppComponent, {
       SocketIoModule.forRoot(environment.socketIoConfig)
     ),
     AuthGuard,
+    {
+      provide: GAME_APP_CONFIG,
+      useValue: {
+        appId: "com.fuzzywaddle.probablewaffle",
+        deepLinkScheme: "com.fuzzywaddle.probablewaffle",
+        appName: "Ashes of the Ancients"
+      }
+    },
     { provide: DESKTOP_AUTH_BRIDGE, useExisting: TauriService },
     provideHttpClient(
       withXhr(),

@@ -24,6 +24,8 @@
       "@fuzzy-waddle/platform-game-host": ["libs/platform/game-host/src/index.ts"],
       "@fuzzy-waddle/platform-game-host/angular/*": ["libs/platform/game-host/src/lib/angular/*"],
       "@fuzzy-waddle/platform-game-host/*": ["libs/platform/game-host/src/lib/game/*"],
+      "@fuzzy-waddle/platform-portal-shell": ["libs/platform/portal-shell/src/index.ts"],
+      "@fuzzy-waddle/platform-portal-shell/*": ["libs/platform/portal-shell/src/lib/*"],
       "@fuzzy-waddle/dungeon-crawler-gameplay": ["libs/games/dungeon-crawler/gameplay/src/index.ts"],
       "@fuzzy-waddle/dungeon-crawler-gameplay/*": ["libs/games/dungeon-crawler/gameplay/src/lib/*"],
       "@fuzzy-waddle/dungeon-crawler-interface": ["libs/games/dungeon-crawler/interface/src/index.ts"],

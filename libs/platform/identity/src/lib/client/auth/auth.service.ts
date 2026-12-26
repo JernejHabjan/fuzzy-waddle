@@ -5,17 +5,16 @@ import { type AuthServiceInterface } from "./auth.service.interface";
 import { BehaviorSubject, filter, firstValueFrom, map, Subject, take, takeUntil, timeout, type Observable } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { DESKTOP_AUTH_BRIDGE } from "./desktop-auth-bridge";
+import { GAME_APP_CONFIG } from "@fuzzy-waddle/platform-game-host/angular/game-app-config";
 import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
 
 /** Tracks an outgoing web sign-in in this tab across the provider redirect. */
 const WEB_SIGN_IN_PENDING = "fuzzy-waddle.google-sign-in-pending";
 
-/** Deep-link scheme registered in tauri.conf.json → plugins.deep-link.desktop.schemes */
-const TAURI_DEEP_LINK_SCHEME = "com.fuzzywaddle.probablewaffle";
-const TAURI_DEEP_LINK_PROTOCOL = `${TAURI_DEEP_LINK_SCHEME}:`;
 const TAURI_AUTH_CALLBACK_HOST = "auth";
 const TAURI_AUTH_CALLBACK_PATH = "/callback";
 const TAURI_AUTH_NONCE_PARAM = "desktop_auth_nonce";
+const TAURI_AUTH_SCHEME_PARAM = "scheme";
 const TAURI_AUTH_CALLBACK_TIMEOUT_MS = 120_000;
 
 interface DesktopSignInAttempt {
@@ -34,12 +33,13 @@ interface DesktopSignInAttempt {
  * In dev the Angular dev server serves the file from /assets/.
  * In prod the file is bundled into the Render deploy at the same path.
  */
-function tauriAuthRedirect(nonce: string): string {
+function tauriAuthRedirect(nonce: string, scheme: string): string {
   // Packaged WebView origins are not reachable by the system browser, so only the
   // local Tauri build may use its runtime origin as the hosted callback page.
   const base = environment.production ? environment.clientUrl : window.location.origin;
   const redirectUrl = new URL("/assets/auth-callback.html", base);
   redirectUrl.searchParams.set(TAURI_AUTH_NONCE_PARAM, nonce);
+  redirectUrl.searchParams.set(TAURI_AUTH_SCHEME_PARAM, scheme);
   return redirectUrl.toString();
 }
 
@@ -55,11 +55,11 @@ function createTauriAuthNonce(): string {
  * Requiring both the registered URL shape and the per-attempt nonce prevents unrelated
  * protocol activations from consuming the one-shot callback subscription.
  */
-function parseTauriAuthCallback(callbackUrl: string, expectedNonce: string): URL | null {
+function parseTauriAuthCallback(callbackUrl: string, expectedNonce: string, expectedScheme: string): URL | null {
   try {
     const parsedCallbackUrl = new URL(callbackUrl);
     if (
-      parsedCallbackUrl.protocol !== TAURI_DEEP_LINK_PROTOCOL ||
+      parsedCallbackUrl.protocol !== `${expectedScheme}:` ||
       parsedCallbackUrl.hostname !== TAURI_AUTH_CALLBACK_HOST ||
       parsedCallbackUrl.pathname !== TAURI_AUTH_CALLBACK_PATH ||
       parsedCallbackUrl.searchParams.get(TAURI_AUTH_NONCE_PARAM) !== expectedNonce
@@ -94,6 +94,7 @@ export class AuthService implements AuthServiceInterface {
   readonly isDesktopSignInPending = signal(false);
 
   private readonly desktopAuthBridge = inject(DESKTOP_AUTH_BRIDGE, { optional: true });
+  private readonly appConfig = inject(GAME_APP_CONFIG);
   // Read the callback before Supabase initializes and removes its query parameters.
   private webSignInCallback = this.readWebSignInCallback();
   private readonly dataAccessService = inject(DataAccessService);
@@ -129,10 +130,14 @@ export class AuthService implements AuthServiceInterface {
     return this.sessionState() !== null;
   }
 
+  private get isNativeAuth(): boolean {
+    return !!(this.desktopAuthBridge?.isDesktop || this.desktopAuthBridge?.isMobile);
+  }
+
   async signInWithGoogle() {
     if (this.processing) return;
 
-    if (this.desktopAuthBridge?.isDesktop) {
+    if (this.isNativeAuth) {
       await this.signInWithGoogleTauri();
       return;
     }
@@ -157,7 +162,7 @@ export class AuthService implements AuthServiceInterface {
   }
 
   private readWebSignInCallback(): "code" | "error" | null {
-    if (this.desktopAuthBridge?.isDesktop || sessionStorage.getItem(WEB_SIGN_IN_PENDING) !== "true") return null;
+    if (this.isNativeAuth || sessionStorage.getItem(WEB_SIGN_IN_PENDING) !== "true") return null;
 
     const url = new URL(window.location.href);
     const fragment = new URLSearchParams(url.hash.slice(1));
@@ -220,11 +225,12 @@ export class AuthService implements AuthServiceInterface {
       if (attempt.cancelled) return;
 
       const authNonce = createTauriAuthNonce();
+      const deepLinkScheme = this.appConfig.deepLinkScheme;
 
       const { data, error } = await this.dataAccessService.supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: tauriAuthRedirect(authNonce),
+          redirectTo: tauriAuthRedirect(authNonce, deepLinkScheme),
           skipBrowserRedirect: true
         }
       });
@@ -238,7 +244,7 @@ export class AuthService implements AuthServiceInterface {
       if (data?.url) {
         const callbackPromise = firstValueFrom(
           desktopAuthBridge.deepLink$.pipe(
-            map((url) => parseTauriAuthCallback(url, authNonce)),
+            map((url) => parseTauriAuthCallback(url, authNonce, deepLinkScheme)),
             filter((url): url is URL => url !== null),
             take(1),
             takeUntil(attempt.cancellation$),

@@ -47,6 +47,11 @@
           },
           {
             "glob": "**/*",
+            "input": "libs/platform/portal-shell/src/assets",
+            "output": "assets"
+          },
+          {
+            "glob": "**/*",
             "input": "libs/games/dungeon-crawler/gameplay/src/assets",
             "output": "assets"
           },
@@ -128,6 +133,11 @@
               "input": "libs/platform/game-host/src/assets",
               "output": "assets",
               "ignore": ["favicon.ico"]
+            },
+            {
+              "glob": "**/*",
+              "input": "libs/platform/portal-shell/src/assets",
+              "output": "assets"
             },
             {
               "glob": "**/*",

@@ -5,6 +5,7 @@ import { TestBed } from "@angular/core/testing";
 import { AuthService } from "./auth.service";
 import { DataAccessService } from "../data-access.service";
 import { DESKTOP_AUTH_BRIDGE } from "./desktop-auth-bridge";
+import { GAME_APP_CONFIG } from "@fuzzy-waddle/platform-game-host/angular/game-app-config";
 import { Subject } from "rxjs";
 import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
 
@@ -263,5 +264,30 @@ describe("AuthService", () => {
       access_token: "access",
       refresh_token: "refresh"
     });
+  });
+
+  it("uses GAME_APP_CONFIG deepLinkScheme on mobile Tauri builds", async () => {
+    TestBed.overrideProvider(GAME_APP_CONFIG, {
+      useValue: { appId: "com.fuzzywaddle.app", deepLinkScheme: "com.fuzzywaddle.app", appName: "Fuzzy Waddle" }
+    });
+    TestBed.overrideProvider(DESKTOP_AUTH_BRIDGE, {
+      useValue: { ...desktopAuthBridge, isDesktop: false, isMobile: true }
+    });
+    service = getService();
+    desktopAuthBridge.openInBrowser.mockImplementation(async () => {
+      if (!oauthRedirectUrl) throw new Error("OAuth redirect URL was not captured");
+      const redirect = new URL(oauthRedirectUrl);
+      expect(redirect.searchParams.get("scheme")).toBe("com.fuzzywaddle.app");
+      const nonce = redirect.searchParams.get("desktop_auth_nonce");
+      if (!nonce) throw new Error("OAuth redirect URL did not contain a nonce");
+
+      // Desktop scheme must be ignored when configured for mobile app scheme.
+      deepLinkSubject.next(`com.fuzzywaddle.probablewaffle://auth/callback?desktop_auth_nonce=${nonce}&code=wrong`);
+      deepLinkSubject.next(`com.fuzzywaddle.app://auth/callback?desktop_auth_nonce=${nonce}&code=mobile-code`);
+    });
+
+    await service.signInWithGoogle();
+
+    expect(supabase.auth.exchangeCodeForSession).toHaveBeenCalledWith("mobile-code");
   });
 });

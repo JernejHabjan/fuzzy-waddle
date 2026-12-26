@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, type OnDestroy, type OnInit, signal } from "@angular/core";
-import { isTauri } from "../../../game/tauri";
+import { isTauriDesktop } from "../../../game/tauri";
 
 /**
  * Cinematic splash screen overlay shown on Tauri desktop app launch.
  *
- * Shown only when running inside a Tauri window. Automatically fades out after
+ * Shown only when running inside a Tauri desktop window. Automatically fades out after
  * ~3 seconds and removes itself from the DOM so it has zero runtime cost after startup.
  *
  * Sequence: visible → fade-out (0.8s) → hidden.
@@ -16,7 +16,7 @@ import { isTauri } from "../../../game/tauri";
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TauriSplashComponent implements OnInit, OnDestroy {
-  protected readonly shouldRender = isTauri();
+  protected readonly shouldRender = isTauriDesktop();
 
   /** Controls CSS animation phase: 'visible' | 'leaving' | 'gone' */
   protected readonly phase = signal<"visible" | "leaving" | "gone">("visible");
