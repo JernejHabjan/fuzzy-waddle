@@ -33,7 +33,7 @@ import { ThreeScene } from "./three-scene";
 import { emptyHud, levelChoices } from "./trump-defense-ui-config";
 import type { TutorialShowcaseSelection } from "@fuzzy-waddle/trump-defense-gameplay";
 import type { TrumpDefensePhase } from "./trump-defense-ui-state";
-import { LandscapePromptState } from "./landscape-prompt-state";
+import { LandscapePromptState } from "@fuzzy-waddle/platform-game-host/angular/state/landscape-prompt-state";
 import { drainGameSounds, SimulationFrameStepper } from "./trump-defense-frame";
 import { handleTrumpDefenseKeydown } from "./trump-defense-shortcuts";
 import { ViewportInput } from "./viewport-input";
