@@ -20,19 +20,29 @@ function createMockTextureManager(pixelData: number[], frames: Record<string, Pa
   };
   textures.set("units", baseTexture);
 
-  const createdFrames: Array<{ name: string; sourceIndex: number; cutX: number; cutY: number; cutWidth: number; cutHeight: number; frame: any }> = [];
+  const createdFrames: Array<{
+    name: string;
+    sourceIndex: number;
+    cutX: number;
+    cutY: number;
+    cutWidth: number;
+    cutHeight: number;
+    frame: any;
+  }> = [];
   const createdTexture = {
-    add: jest.fn((name: string, sourceIndex: number, cutX: number, cutY: number, cutWidth: number, cutHeight: number) => {
-      const frame: any = {
-        setTrim: jest.fn(),
-        customPivot: false,
-        pivotX: 0,
-        pivotY: 0,
-        customData: undefined
-      };
-      createdFrames.push({ name, sourceIndex, cutX, cutY, cutWidth, cutHeight, frame });
-      return frame;
-    }),
+    add: jest.fn(
+      (name: string, sourceIndex: number, cutX: number, cutY: number, cutWidth: number, cutHeight: number) => {
+        const frame: any = {
+          setTrim: jest.fn(),
+          customPivot: false,
+          pivotX: 0,
+          pivotY: 0,
+          customData: undefined
+        };
+        createdFrames.push({ name, sourceIndex, cutX, cutY, cutWidth, cutHeight, frame });
+        return frame;
+      }
+    ),
     setFilter: jest.fn()
   };
 
@@ -81,29 +91,26 @@ describe("team-color-texture.service", () => {
   });
 
   it("bakes a team-colored texture once, copies multi-page frames/trim/pivot, and preserves NEAREST filter", () => {
-    const mock = createMockTextureManager(
-      [255, 0, 255, 255, 100, 100, 100, 255],
-      {
-        "idle_0.png": {
-          sourceIndex: 0,
-          cutX: 0,
-          cutY: 0,
-          cutWidth: 1,
-          cutHeight: 1,
-          trimmed: true,
-          realWidth: 4,
-          realHeight: 4,
-          x: 1,
-          y: 2,
-          width: 1,
-          height: 1,
-          customPivot: true,
-          pivotX: 0.5,
-          pivotY: 0.9,
-          customData: { tag: "unit" }
-        }
+    const mock = createMockTextureManager([255, 0, 255, 255, 100, 100, 100, 255], {
+      "idle_0.png": {
+        sourceIndex: 0,
+        cutX: 0,
+        cutY: 0,
+        cutWidth: 1,
+        cutHeight: 1,
+        trimmed: true,
+        realWidth: 4,
+        realHeight: 4,
+        x: 1,
+        y: 2,
+        width: 1,
+        height: 1,
+        customPivot: true,
+        pivotX: 0.5,
+        pivotY: 0.9,
+        customData: { tag: "unit" }
       }
-    );
+    });
     const scene = { textures: mock.manager } as unknown as Phaser.Scene;
 
     const first = getOrCreateTeamColorTextureKey(scene, "units", 0x2563eb);
@@ -188,6 +195,35 @@ describe("team-color-texture.service", () => {
 
     applyTeamColorToGameObject(container, undefined);
     expect(child.setTexture).toHaveBeenLastCalledWith("units", "0");
+
+    mock.restore();
+  });
+
+  it("preserves custom originX/originY when setTexture resets origin from customPivot", () => {
+    const mock = createMockTextureManager([255, 0, 255, 255, 100, 100, 100, 255]);
+    const scene = { textures: mock.manager } as unknown as Phaser.Scene;
+    const towerSprite = {
+      scene,
+      texture: { key: "units" },
+      frame: { name: "watchtower.png" },
+      originX: 0.5,
+      originY: 0.8364,
+      setOrigin: jest.fn(function (this: any, ox: number, oy: number) {
+        this.originX = ox;
+        this.originY = oy;
+      }),
+      setTexture: jest.fn(function (this: any, key: string) {
+        this.texture = { key };
+        // Simulate Phaser's setFrame() overwriting origin from frame.customPivot (0.5, 0.5)
+        this.originX = 0.5;
+        this.originY = 0.5;
+      })
+    };
+    const towerContainer = { scene, list: [towerSprite] } as unknown as Phaser.GameObjects.GameObject;
+
+    applyTeamColorToGameObject(towerContainer, 0x2563eb);
+    expect(towerSprite.setOrigin).toHaveBeenCalledWith(0.5, 0.8364);
+    expect(towerSprite.originY).toBeCloseTo(0.8364, 4);
 
     mock.restore();
   });

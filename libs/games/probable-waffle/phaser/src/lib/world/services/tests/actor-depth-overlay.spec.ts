@@ -9,7 +9,13 @@ import { WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildi
 import { TALL_WOODEN_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/shared/tall-wooden-tower/TallWoodenTower";
 import { WATCH_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/tivara/wall/WatchTower";
 import { TALL_STONE_TOWER_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/buildings/tivara/tall-stone-tower/TallStoneTower";
-import { BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET } from "../../../prefabs/outside/architecture/river/BridgeStone";
+import {
+  BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS,
+  BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET,
+  BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS,
+  BRIDGE_STONE_SLICE_COUNT,
+  BRIDGE_STONE_SLICE_TILE_OFFSETS_V
+} from "../../../prefabs/outside/architecture/river/BridgeStone";
 
 function createFakeImage(x: number, y: number, texture: string, frame: string) {
   const data = new Map<string, unknown>();
@@ -248,10 +254,26 @@ describe("ActorDepthOverlay & DepthHelper integration", () => {
     expect(setUnitDepth(tallStoneTowerY + 32, 220)).toBeLessThan(tallStoneTowerOverlayDepth);
     expect(tallStoneTowerOverlayDepth).toBeLessThan(setUnitDepth(tallStoneTowerY + 48, 220));
 
-    // BridgeStone (z=0): walkable bottom-left ramp reaches bridgeY + 75, south exit clears parapet past bridgeY + 84
+    // BridgeStone (z=0): last walkable tile is at bridgeY + 48, exit shore tiles start at bridgeY + 64
     const bridgeY = 864;
     const bridgeOverlayDepth = bridgeY + BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET;
-    expect(setUnitDepth(bridgeY + 75, 0)).toBeLessThan(bridgeOverlayDepth);
-    expect(bridgeOverlayDepth).toBeLessThan(setUnitDepth(bridgeY + 84, 0));
+    expect(setUnitDepth(bridgeY + 48, 0)).toBeLessThan(bridgeOverlayDepth);
+    expect(bridgeOverlayDepth).toBeLessThan(setUnitDepth(bridgeY + 64, 0));
+
+    // Per-tile BridgeStone slices: for every walkable tile j in [-2..+2], base < walkable < front < south shore
+    expect(BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS).toHaveLength(BRIDGE_STONE_SLICE_COUNT);
+    expect(BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS).toHaveLength(BRIDGE_STONE_SLICE_COUNT);
+    for (let s = 1; s <= 5; s++) {
+      const j = BRIDGE_STONE_SLICE_TILE_OFFSETS_V[s]!;
+      const walkableY = bridgeY + j * 16 + 8;
+      const northShoreY = walkableY - 16;
+      const southShoreY = walkableY + 16;
+      const baseDepth = bridgeY + BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS[s]!;
+      const frontDepth = bridgeY + BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[s]!;
+      expect(northShoreY).toBeLessThan(baseDepth);
+      expect(baseDepth).toBeLessThan(walkableY);
+      expect(walkableY).toBeLessThan(frontDepth);
+      expect(frontDepth).toBeLessThan(southShoreY);
+    }
   });
 });

@@ -3,7 +3,8 @@ import { getGameObjectLogicalTransform } from "../../data/game-object-helper";
 import { getActorComponent } from "../../data/actor-component";
 import { FlyingComponent } from "../../entity/components/movement/flying-component";
 import { isActorArmedGroundTrap } from "../../entity/components/building/trap-visibility.helper";
-import { isManagedDepthOverlay, syncActorDepthOverlays } from "./actor-depth-overlay";
+import { getActorBaseDepthOffset, isManagedDepthOverlay, syncActorDepthOverlays } from "./actor-depth-overlay";
+import { markSceneDepthDirty } from "./iso-depth-sort.service";
 
 export class DepthHelper {
   constructor(private readonly scene: Phaser.Scene) {
@@ -22,7 +23,7 @@ export class DepthHelper {
     const actorWithDepth = actor as any as Phaser.GameObjects.Components.Depth;
     const transform = getGameObjectLogicalTransform(actor);
     if (!transform || !actorWithDepth.setDepth) return;
-    let newDepth = transform.y;
+    let newDepth = transform.y + getActorBaseDepthOffset(actor);
     if (transform.z) {
       const z = transform.z;
       newDepth = transform.y + z * 2;
@@ -38,5 +39,6 @@ export class DepthHelper {
     }
     actorWithDepth.setDepth(newDepth);
     syncActorDepthOverlays(actor, newDepth);
+    markSceneDepthDirty(actor.scene);
   }
 }
