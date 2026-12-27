@@ -31,7 +31,7 @@
                     "scope": "CLASS",
                     "texture": {
                         "key": "factions",
-                        "frame": "buildings/misc/ruins-flat/ruins-flat-1.png"
+                        "frame": "buildings/shared/field/field.png"
                     },
                     "x": -0.24104731556548842,
                     "y": -29.384973477389252,
@@ -46,7 +46,7 @@
                     "scope": "CLASS",
                     "texture": {
                         "key": "factions",
-                        "frame": "buildings/misc/ruins-flat/ruins-flat-1.png"
+                        "frame": "buildings/shared/field/field.png"
                     },
                     "x": -0.24104731556548842,
                     "y": -29.384973477389252

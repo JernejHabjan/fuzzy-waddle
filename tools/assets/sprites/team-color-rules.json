@@ -214,13 +214,13 @@
     },
     "InfantryInn": {
       "category": "Skaduwee Buildings",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "Owlery": {
       "category": "Skaduwee Buildings",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
@@ -297,49 +297,19 @@
     },
     "Field": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
-      "sourceBuckets": [
-        "Brown/Tan"
-      ],
-      "sourceHexColors": [
-        "#36322e",
-        "#45413b",
-        "#796755",
-        "#52463b",
-        "#4d4741",
-        "#534e47",
-        "#514b44",
-        "#555048",
-        "#534d46",
-        "#565149",
-        "#544f47",
-        "#5a554d"
-      ]
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
     },
     "Granary": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
-      "sourceBuckets": [
-        "Brown/Tan"
-      ],
-      "sourceHexColors": [
-        "#36322e",
-        "#45413b",
-        "#796755",
-        "#52463b",
-        "#4d4741",
-        "#534e47",
-        "#514b44",
-        "#555048",
-        "#534d46",
-        "#565149",
-        "#544f47",
-        "#5a554d"
-      ]
+      "status": "none",
+      "sourceBuckets": [],
+      "sourceHexColors": []
     },
     "MiningCamp": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
@@ -351,73 +321,73 @@
     },
     "SpikeTrap": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "Stairs": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "StoneGate": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "TallStoneTower": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "TallWoodenTower": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "Wall": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "WatchTower": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "WoodenGate": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "WoodenStairs": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "WoodenTower": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "WoodenWall": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "WorkMill": {
       "category": "Shared & Defenses",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
@@ -676,7 +646,7 @@
     },
     "SkaduweeOwl": {
       "category": "Skaduwee Units",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
@@ -829,7 +799,7 @@
     },
     "Ballista": {
       "category": "Siege & Boats",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
@@ -847,15 +817,13 @@
     },
     "Cannon": {
       "category": "Siege & Boats",
-      "status": "needs-art",
-      "sourceBuckets": [
-        "Brown/Tan"
-      ],
+      "status": "auto-convert",
+      "sourceBuckets": [],
       "sourceHexColors": []
     },
     "Catapult": {
       "category": "Siege & Boats",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
@@ -873,13 +841,13 @@
     },
     "CommonBoat": {
       "category": "Siege & Boats",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
     "HeavyCatapult": {
       "category": "Siege & Boats",
-      "status": "needs-art",
+      "status": "auto-convert",
       "sourceBuckets": [],
       "sourceHexColors": []
     },
