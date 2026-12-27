@@ -158,6 +158,7 @@ export function preloadMarketArt(scene: Scene): void {
     `${legacyDirectory}/items/treasure.png`,
     `${legacyDirectory}/items/treasure.json`
   );
+  scene.load.image(AssetsDungeon.knife, `${legacyDirectory}/weapons/weapon_knife.png`);
   scene.load.spritesheet(vaultTilesTexture, vaultTilesPath, {
     frameWidth: marketTileSize,
     frameHeight: marketTileSize
@@ -178,6 +179,41 @@ export function createMarketAnimations(scene: Scene): void {
       frames: [0, 1, 2, 3].map((index) => ({
         key: AssetsDungeon.lizard,
         frame: `lizard_m_${action}_anim_f${index}.png`
+      }))
+    });
+  }
+  for (const [key, frame] of [
+    [AnimationsFaune.idleDown, "walk-down-3.png"],
+    [AnimationsFaune.idleUp, "walk-up-3.png"],
+    [AnimationsFaune.idleSide, "walk-side-3.png"]
+  ] as const) {
+    if (scene.anims.exists(key)) continue;
+    scene.anims.create({ key, frames: [{ key: AssetsDungeon.faune, frame }] });
+  }
+  for (const [key, prefix] of [
+    [AnimationsFaune.runDown, "run-down"],
+    [AnimationsFaune.runUp, "run-up"],
+    [AnimationsFaune.runSide, "run-side"]
+  ] as const) {
+    if (scene.anims.exists(key)) continue;
+    scene.anims.create({
+      key,
+      frameRate: 15,
+      repeat: -1,
+      frames: Array.from({ length: 8 }, (_, index) => ({
+        key: AssetsDungeon.faune,
+        frame: `${prefix}-${index + 1}.png`
+      }))
+    });
+  }
+  if (!scene.anims.exists(AnimationsFaune.faint)) {
+    scene.anims.create({
+      key: AnimationsFaune.faint,
+      frameRate: 12,
+      repeat: 0,
+      frames: [1, 2, 3, 4].map((index) => ({
+        key: AssetsDungeon.faune,
+        frame: `faint-${index}.png`
       }))
     });
   }

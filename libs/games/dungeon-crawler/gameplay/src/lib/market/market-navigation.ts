@@ -10,13 +10,21 @@ import { enemyTells } from "./market-story-underground";
 import type { MarketTutorialStep } from "./market-tutorial";
 import type { MarketUi } from "./market-ui";
 import { marketSpotVisible, type MarketLandmarkId } from "./market-world";
-import { point, type MarketRoom, type MarketRoomId, type MarketSpot } from "./market-world-types";
+import {
+  point,
+  type MarketRoom,
+  type MarketRoomId,
+  type MarketSpecialRun,
+  type MarketSpot
+} from "./market-world-types";
 
 const warningHints: Record<MarketWarningStyle, string> = {
   slime: "Slime landing • Leave the circle",
   bat: "Bat dive • Step out of the lane",
   archer: "Arrow incoming • Take cover or sidestep",
   sentinel: "Sentinel charge • Step out of the lane",
+  lizard: "Lizard lunge • Step out of the lane",
+  faune: "Knife throw • Take cover behind a pillar or dodge",
   spore: "Spore burst • Leave the circle",
   till: "Till’s charge • Aim it at a marked barrel",
   bram: "Bram’s charge • Aim it at an empty bay",
@@ -52,12 +60,18 @@ export class MarketNavigation {
     this.world.chase(this.flourSlime(), save.settings.reducedMotion);
   }
 
-  nearest(room: MarketRoom, save: MarketSave, player: MarketPoint, practice: boolean): MarketSpot | undefined {
+  nearest(
+    room: MarketRoom,
+    save: MarketSave,
+    player: MarketPoint,
+    specialRun: MarketSpecialRun
+  ): MarketSpot | undefined {
     let best: MarketSpot | undefined;
     let nearest = Infinity;
     for (const spot of room.spots) {
       if (!marketSpotVisible(room, spot, save)) continue;
-      if (practice && spot.id !== "drill-exit") continue;
+      if (specialRun === "bram" && spot.id !== "drill-exit") continue;
+      if (specialRun === "faune" && spot.id !== "vault-square") continue;
       if (spot.id === "flour-slime" && this.flourX > 13.2) continue;
       const at = this.spotPoint(spot);
       const distance = Math.hypot(at.x - player.x, at.y - player.y);
@@ -73,14 +87,14 @@ export class MarketNavigation {
     room: MarketRoom,
     save: MarketSave,
     player: MarketPoint,
-    practice: boolean,
+    specialRun: MarketSpecialRun,
     toast: string | undefined,
     tutorial?: (promptVisible: boolean) => { step: MarketTutorialStep; index: number; total: number } | undefined
   ): void {
-    const spot = this.nearest(room, save, player, practice);
+    const spot = this.nearest(room, save, player, specialRun);
     this.world.mark(spot?.id, spot && this.spotPoint(spot), this.ui.touch ? "Interact" : "E · Interact");
     const errand = marketErrand(save, room.id);
-    const vault = practice ? undefined : marketVaultErrand(save, room.id);
+    const vault = specialRun ? undefined : marketVaultErrand(save, room.id);
     const available = !!vault && marketVaultAvailable(save);
     const tracked = vault && (!available || this.trackingVault) ? vault : errand;
     const guide =
@@ -90,26 +104,40 @@ export class MarketNavigation {
     const returningReceipt =
       room.id === "village" && spot?.id === "bea" && save.doors.includes("receipt-taken") && save.chapter === "pantry";
     const warning = this.combat.warnings.find(({ area, active }) => !active && overlaps(player, area));
-    const lizardWarning =
-      warning?.style === "sentinel" &&
-      this.combat.enemies.some((enemy) => enemy.id === warning.enemyId && enemy.appearance === "lizard");
     const resolvedTutorial = tutorial?.(!!spot);
     this.ui.hud({
-      room: practice ? "Bram’s delivery drill" : room.name,
-      subtitle: room.subtitle,
+      room:
+        specialRun === "bram"
+          ? "Bram’s delivery drill"
+          : specialRun === "faune"
+            ? "Faune’s night-shift trial"
+            : room.name,
+      subtitle: specialRun === "faune" ? "Lit Lamp Vault • Sparring duel" : room.subtitle,
       hearts: this.combat.hearts,
       maxHearts: this.combat.maxHearts,
       tea: this.combat.tea,
       maxTea: this.combat.maxTea,
-      objective: practice ? "Unload all three plates" : errand.label,
+      objective:
+        specialRun === "bram"
+          ? "Unload all three plates"
+          : specialRun === "faune"
+            ? "Outrun Faune’s knives and lizards"
+            : errand.label,
       vaultAvailable: available,
       vaultStatus: vault && !available && vault.label !== errand.label ? `Lamp Vault · ${vault.label}` : undefined,
-      prompt: returningReceipt ? "Return the bakery receipt" : spot?.label,
+      prompt:
+        specialRun === "faune" && spot?.id === "vault-square"
+          ? "Leave the trial"
+          : returningReceipt
+            ? "Return the bakery receipt"
+            : spot?.label,
       pulse: flag(save, "poster"),
       dodge: this.combat.dodgeProgress,
       arrow:
-        guide && !practice && !this.ui.modeActive ? this.camera.edgeArrow(guide, this.ui.headerBottom + 24) : undefined,
-      toast: lizardWarning ? "Lizard charge • Step out of the lane" : warning ? warningHints[warning.style] : toast,
+        guide && !specialRun && !this.ui.modeActive
+          ? this.camera.edgeArrow(guide, this.ui.headerBottom + 24)
+          : undefined,
+      toast: warning ? warningHints[warning.style] : toast,
       tutorial: resolvedTutorial ? { ...resolvedTutorial, reducedMotion: save.settings.reducedMotion } : undefined
     });
   }

@@ -8,7 +8,7 @@ import { marketUiCss } from "./market-ui-css";
 import type { MarketTutorialStep } from "./market-tutorial";
 import { MarketTutorialView } from "./market-tutorial-view";
 import { marketLandmarkLock, marketLandmarks, marketRooms, type MarketLandmarkId } from "./market-world";
-import type { MarketRoomId } from "./market-world-types";
+import type { MarketRoomId, MarketSpecialRun } from "./market-world-types";
 
 type MarketPanel = "title" | "dialogue" | "pause" | "map" | "defeat" | "settings";
 
@@ -271,6 +271,14 @@ export class MarketUi {
     this.showDialoguePage();
   }
 
+  dismissDialogue(): boolean {
+    const dismiss = this.currentDialogue?.onDismiss;
+    if (!dismiss) return false;
+    this.handlers.resume();
+    dismiss();
+    return true;
+  }
+
   advanceDialogue(): void {
     const dialogue = this.currentDialogue;
     if (!dialogue) return;
@@ -447,13 +455,22 @@ export class MarketUi {
     this.focus();
   }
 
-  defeat(practice: boolean, settings: MarketSettings): void {
-    this.open("defeat", practice ? "A plate slipped!" : "Take a breather", [
-      practice ? "The drill is ready for another run." : "Retry from the room entrance with full hearts and tea."
-    ]);
+  defeat(specialRun: MarketSpecialRun, settings: MarketSettings, onLeave?: () => void): void {
+    const title =
+      specialRun === "bram" ? "A plate slipped!" : specialRun === "faune" ? "Outpaced by Faune!" : "Take a breather";
+    const detail =
+      specialRun === "bram"
+        ? "The drill is ready for another run."
+        : specialRun === "faune"
+          ? "Faune’s blunted blades caught up. Retry with full supplies or step out."
+          : "Retry from the room entrance with full hearts and tea.";
+    this.open("defeat", title, [detail]);
     this.choice("Retry", undefined, this.handlers.retry);
+    if (specialRun && onLeave) {
+      this.choice(specialRun === "faune" ? "Leave trial" : "Leave drill", undefined, onLeave);
+    }
     this.choice("Settings", "Change difficulty before retrying.", () =>
-      this.settings(settings, () => this.defeat(practice, settings))
+      this.settings(settings, () => this.defeat(specialRun, settings, onLeave))
     );
     this.focus();
   }
@@ -493,7 +510,7 @@ export class MarketUi {
     if (this.page < dialogue.pages.length - 1) this.choice("Continue", undefined, () => this.advanceDialogue());
     else if (dialogue.options?.length) {
       for (const option of dialogue.options) this.dialogueChoice(option);
-      this.choice("Leave", undefined, this.handlers.resume);
+      if (!dialogue.onDismiss) this.choice("Leave", undefined, this.handlers.resume);
     } else this.choice("Done", undefined, this.handlers.resume);
     this.focus();
   }

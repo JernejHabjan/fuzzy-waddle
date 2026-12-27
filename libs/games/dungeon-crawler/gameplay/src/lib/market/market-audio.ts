@@ -6,6 +6,8 @@ const notes: Partial<Record<MarketCombatCue | "vanish", readonly number[]>> = {
   "warn-bat": [640, 450],
   "warn-archer": [760, 760, 545],
   "warn-sentinel": [225, 225, 155],
+  "warn-lizard": [330, 495, 370],
+  "warn-faune": [880, 660, 990],
   "warn-spore": [345, 530, 390],
   "warn-till": [185, 344],
   "warn-bram": [103, 103],

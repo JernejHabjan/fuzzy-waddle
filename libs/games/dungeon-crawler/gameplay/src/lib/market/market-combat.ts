@@ -105,13 +105,12 @@ export class MarketCombat {
     const warnings: MarketCombatWarning[] = [];
     for (const enemy of this.enemies) {
       if (!enemy.area || enemy.hp <= 0) continue;
-      warnings.push({
-        style: enemy.kind,
-        area: enemy.area,
-        enemyId: enemy.id,
-        active: enemy.phase === "attack",
-        progress: clamp((this.now - enemy.phaseStarted) / (enemy.phaseUntil - enemy.phaseStarted), 0, 1)
-      });
+      const progress = clamp((this.now - enemy.phaseStarted) / (enemy.phaseUntil - enemy.phaseStarted), 0, 1);
+      const active = enemy.phase === "attack";
+      warnings.push({ style: enemy.kind, area: enemy.area, enemyId: enemy.id, active, progress });
+      for (const extra of enemy.extraAreas ?? []) {
+        warnings.push({ style: enemy.kind, area: extra, enemyId: enemy.id, active, progress });
+      }
     }
     const wickWarning = this.wick.warning(this.now);
     if (wickWarning) warnings.push(wickWarning);
@@ -223,6 +222,7 @@ export class MarketCombat {
     for (const enemy of this.enemies) {
       enemy.phaseStarted += elapsed;
       enemy.phaseUntil += elapsed;
+      if (enemy.hopUntil !== undefined) enemy.hopUntil += elapsed;
     }
     this.wick.pause(elapsed);
   }
@@ -265,7 +265,7 @@ export class MarketCombat {
       if (!magnitude(direction)) direction = { x: -this.facing.x, y: -this.facing.y };
     }
     this.dodgeVelocity = { x: direction.x * 235, y: direction.y * 235 };
-    this.dodgeDuration = options.charm === "dodge" ? 570 : 800;
+    this.dodgeDuration = (options.charm === "dodge" ? 570 : 800) - (options.courierPin ? 120 : 0);
     this.dodgeAt = this.now + this.dodgeDuration;
     this.dodgeUntil = this.now + DODGE_PROTECTION;
     if (this.snack === "pepper-toast" && !this.pepperUsed) this.pepperReady = true;
@@ -339,7 +339,7 @@ export class MarketCombat {
         if (enemy.phase === "recover" && this.now >= enemy.phaseUntil) enemy.phase = "idle";
         if (prepareMarketEnemyAttack(enemy, encounter, player, this.now))
           this.emit(`warn-${enemy.kind}`, enemy, enemy.id);
-        else approachMarketPlayer(enemy, encounter, player, this.now - priorTime);
+        else approachMarketPlayer(enemy, encounter, player, this.now - priorTime, this.now);
         continue;
       }
 
@@ -347,7 +347,8 @@ export class MarketCombat {
       const attack = stepMarketEnemyAttack(enemy, this.now, priorTime);
       if (!attack) continue;
       const { area, bay, barrel } = interceptMarketAttack(enemy, attack, this.bays, this.barrels);
-      if (!enemy.landedHit && overlaps(player, area)) {
+      const hit = overlaps(player, area) || !!attack.extraAreas?.some((extra) => overlaps(player, extra));
+      if (!enemy.landedHit && hit) {
         enemy.landedHit = true;
         this.hurt(player, source, enemy.id);
       }

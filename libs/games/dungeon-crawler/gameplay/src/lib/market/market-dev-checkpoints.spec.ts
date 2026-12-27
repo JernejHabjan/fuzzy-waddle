@@ -18,12 +18,16 @@ describe("Market developer checkpoints", () => {
     const offer = checkpoints.get("Wick’s vault offer")!;
     const fight = checkpoints.get("Lamp Vault fight")!;
     const puzzle = checkpoints.get("Lamp Vault puzzle")!;
+    const trial = checkpoints.get("Faune’s night-shift trial")!;
     const vault = marketRooms["lamp-vault"];
     expect(marketVaultAvailable(offer)).toBe(true);
     expect(vault.encounter?.(fight)?.enemies.length).toBeGreaterThan(0);
     expect(vault.encounter?.(puzzle)).toBeNull();
     expect(puzzle.flags).not.toContain("vault-west-lamp");
     expect(puzzle.flags).not.toContain("vault-east-lamp");
+    expect(trial.safe).toEqual({ room: "landing", entry: "square" });
+    expect(trial.flags).toContain("vault-reward");
+    expect(trial.flags).not.toContain("faune-duel-won");
     fight.settings.difficulty = "story";
     expect(puzzle.settings.difficulty).toBe("hard");
     expect(settings.difficulty).toBe("hard");
