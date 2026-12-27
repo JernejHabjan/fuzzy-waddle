@@ -37,6 +37,13 @@ export class EffectsAnims {
   static readonly ANIM_SAND_WORM_ERUPTION = "sand-worm-eruption";
   // TODO(#951) Replace AI-generated placeholder vase break effect sprites
   static readonly ANIM_VASE_BREAK = "vase-break";
+  // TODO(#951) Replace placeholder building damage FX sprites (see docs/placeholder-assets.md)
+  static readonly ANIM_BUILDING_DAMAGE_FIRE_SMALL = "building-damage-fire-small";
+  static readonly ANIM_BUILDING_DAMAGE_FIRE_LARGE = "building-damage-fire-large";
+  static readonly ANIM_BUILDING_DAMAGE_SMOKE_LIGHT = "building-damage-smoke-light";
+  static readonly ANIM_BUILDING_DAMAGE_SMOKE_HEAVY = "building-damage-smoke-heavy";
+  static readonly ANIM_BUILDING_DAMAGE_SPARKS_EMBER = "building-damage-sparks-ember";
+  static readonly ANIM_BUILDING_DAMAGE_SPARKS_FROST = "building-damage-sparks-frost";
 
   static readonly createAndPlayEffectAnimation = (
     scene: Phaser.Scene,

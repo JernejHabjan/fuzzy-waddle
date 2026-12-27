@@ -33,6 +33,7 @@
     "publishing:check-ai-disclosure": "node tools/publishing/sync-ai-disclosure.mjs --check",
     "publishing:sync-achievements": "node tools/publishing/export-steam-achievements.mjs",
     "publishing:check-achievements": "node tools/publishing/export-steam-achievements.mjs --check",
+    "damage-editor": "node tools/probable-waffle/damage-overlay-editor/server.mjs",
     "skills:check": "node tools/skills/check-index.mjs",
     "postinstall": "node tools/assets/check-git-lfs.mjs --warn",
     "assets:check": "node tools/assets/check-git-lfs.mjs",

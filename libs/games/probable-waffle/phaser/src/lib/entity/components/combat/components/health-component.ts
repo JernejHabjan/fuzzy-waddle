@@ -351,6 +351,7 @@ export class HealthComponent {
     const appliedDamage = Math.max(0, this.healthComponentData.health - value);
     this.healthComponentData.health = value;
     this.healthChanged.emit(value);
+    this.presentation.refreshDamageVisuals();
 
     if (!triggerReactions) return appliedDamage;
 
