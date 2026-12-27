@@ -254,11 +254,11 @@ describe("ActorDepthOverlay & DepthHelper integration", () => {
     expect(setUnitDepth(tallStoneTowerY + 32, 220)).toBeLessThan(tallStoneTowerOverlayDepth);
     expect(tallStoneTowerOverlayDepth).toBeLessThan(setUnitDepth(tallStoneTowerY + 48, 220));
 
-    // BridgeStone (z=0): walkable bottom-left ramp reaches bridgeY + 75, south exit clears parapet past bridgeY + 84
+    // BridgeStone (z=0): last walkable tile is at bridgeY + 48, exit shore tiles start at bridgeY + 64
     const bridgeY = 864;
     const bridgeOverlayDepth = bridgeY + BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET;
-    expect(setUnitDepth(bridgeY + 75, 0)).toBeLessThan(bridgeOverlayDepth);
-    expect(bridgeOverlayDepth).toBeLessThan(setUnitDepth(bridgeY + 84, 0));
+    expect(setUnitDepth(bridgeY + 48, 0)).toBeLessThan(bridgeOverlayDepth);
+    expect(bridgeOverlayDepth).toBeLessThan(setUnitDepth(bridgeY + 64, 0));
 
     // Per-tile BridgeStone slices: for every walkable tile j in [-2..+2], base < walkable < front < south shore
     expect(BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS).toHaveLength(BRIDGE_STONE_SLICE_COUNT);

@@ -89,7 +89,7 @@ export function getOrCreateTeamColorTextureKey(
   let anyChanged = false;
 
   for (const source of baseTexture.source) {
-    const img = source.image as CanvasImageSource & { width?: number; height?: number } | null;
+    const img = source.image as (CanvasImageSource & { width?: number; height?: number }) | null;
     if (!img) {
       return baseKey;
     }
@@ -236,10 +236,24 @@ function applyTeamColorToSingleObject(
   const currentKey = obj.texture.key;
   const currentFrame = obj.frame?.name;
   const nextKey =
-    targetHex === undefined ? getBaseTeamColorKey(currentKey) : getOrCreateTeamColorTextureKey(scene, currentKey, targetHex);
+    targetHex === undefined
+      ? getBaseTeamColorKey(currentKey)
+      : getOrCreateTeamColorTextureKey(scene, currentKey, targetHex);
 
   if (nextKey !== currentKey) {
+    const prevOriginX = obj.originX;
+    const prevOriginY = obj.originY;
     obj.setTexture(nextKey, currentFrame);
+    // Atlas frames with customPivot (e.g. anchor 0.5, 0.5) cause Phaser's setTexture()
+    // to overwrite prefab-configured origins (such as WatchTowerLevel1's originY = 0.836).
+    if (
+      typeof obj.setOrigin === "function" &&
+      typeof prevOriginX === "number" &&
+      typeof prevOriginY === "number" &&
+      (obj.originX !== prevOriginX || obj.originY !== prevOriginY)
+    ) {
+      obj.setOrigin(prevOriginX, prevOriginY);
+    }
   }
 
   const sprite = obj as Phaser.GameObjects.Sprite;

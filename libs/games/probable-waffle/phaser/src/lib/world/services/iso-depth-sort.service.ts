@@ -360,7 +360,9 @@ export class IsoDepthSortService {
       minU: walkU + 0.4,
       maxU: walkU + 0.6,
       minV,
-      maxV,
+      // Clamp the bottom-leftmost ramp end-cap so units stepping off the bridge onto the
+      // exit shore tile (`v = centerV + 3.5`) sort strictly in front of the tapered parapet.
+      maxV: tileOffsetV >= 3 ? centerV + 3.0 : maxV,
       minZ: 0,
       maxZ: UNIT_DEPTH_HEIGHT
     };

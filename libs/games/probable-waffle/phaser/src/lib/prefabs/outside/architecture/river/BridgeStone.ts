@@ -129,12 +129,13 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
  * At each slice `j`, the walkable centerline sits at `bridgeY + j * 16 + 8`:
  * - Base slice (deck + back parapet) sorts at `j * 16 - 2` (in front of north shore, behind units on the bridge).
  * - Front parapet slice sorts at `j * 16 + 18` (in front of units on the bridge, behind south shore),
- *   with the bottom-leftmost ramp slice (`j = +3`) at `+80` to cover the ramp exit down to `bridgeY + 75`.
+ *   with the bottom-leftmost ramp cap (`j = +3`) at `+56` (above the last walkable bridge tile at `+48`,
+ *   below units exiting onto the south/west shore at `+64`).
  */
 export const BRIDGE_STONE_SLICE_COUNT = 7;
 export const BRIDGE_STONE_SLICE_TILE_OFFSETS_V = [-3, -2, -1, 0, 1, 2, 3] as const;
 export const BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS = [-50, -34, -18, -2, 14, 30, 46] as const;
-export const BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS = [-30, -14, 2, 18, 34, 50, 80] as const;
+export const BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS = [-30, -14, 2, 18, 34, 50, 56] as const;
 
-/** Depth offset of the southernmost front parapet slice (covers the bottom-left ramp down to `bridgeY + 75`). */
+/** Depth offset of the southernmost front parapet slice (above last bridge tile `+48`, below shore exit `+64`). */
 export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[6];
