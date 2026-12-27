@@ -55,6 +55,7 @@ export const marketFlags = [
   "vault-east-lamp",
   "vault-heart",
   "vault-reward",
+  "faune-duel-won",
   "festival-first-delivery",
   "festival-decor",
   "dessert-a",

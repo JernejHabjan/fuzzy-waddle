@@ -14,16 +14,23 @@ const vaultEncounter: MarketEncounter = {
   bounds: zone(3, 3, 22, 11),
   cover: vaultWalls,
   enemies: [
-    { id: "vault-lizard", kind: "sentinel", appearance: "lizard", ...point(12.5, 10.5) },
-    { id: "vault-bat", kind: "bat", ...point(16, 5.5) },
-    { id: "vault-spore", kind: "spore", ...point(20, 7.5) },
-    {
-      id: "vault-lizard-east",
-      kind: "sentinel",
-      appearance: "lizard",
-      requiresDifficulty: "hard",
-      ...point(18.5, 10.5)
-    }
+    { id: "vault-lizard-west", kind: "lizard", ...point(12.5, 10.5) },
+    { id: "vault-lizard-north", kind: "lizard", ...point(15.5, 6.5) },
+    { id: "vault-lizard-east", kind: "lizard", requiresDifficulty: "normal", ...point(19.5, 7.5) },
+    { id: "vault-lizard-hard", kind: "lizard", requiresDifficulty: "hard", ...point(18.5, 11.5) }
+  ]
+};
+
+/** Optional sparring duel in the relit vault against Faune and her trained cellar-lizards. */
+export const fauneDuelEncounter: MarketEncounter = {
+  bounds: zone(3, 3, 22, 11),
+  cover: vaultWalls,
+  practice: true,
+  enemies: [
+    { id: "faune", kind: "faune", ...point(17.5, 7.5) },
+    { id: "faune-lizard-south", kind: "lizard", ...point(14.5, 11.5) },
+    { id: "faune-lizard-north", kind: "lizard", requiresDifficulty: "normal", ...point(13.5, 5.5) },
+    { id: "faune-lizard-hard", kind: "lizard", requiresDifficulty: "hard", ...point(19.5, 11.5) }
   ]
 };
 

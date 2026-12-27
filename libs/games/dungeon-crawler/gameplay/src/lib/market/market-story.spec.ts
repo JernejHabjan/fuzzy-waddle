@@ -16,7 +16,8 @@ function harness(initial = newMarketSave()) {
     snack: jest.fn(),
     refreshEncounter: jest.fn(),
     enterWell: jest.fn(),
-    practice: jest.fn()
+    practice: jest.fn(),
+    fauneDuel: jest.fn()
   };
   return {
     ctx,
@@ -42,11 +43,13 @@ describe("Market story", () => {
     expect(entrance?.locked?.(game.ctx.save)).toBeUndefined();
     const combat = new MarketCombat();
     const encounter = vault.encounter?.(game.ctx.save) ?? null;
+    combat.enter(encounter, "story");
+    expect(combat.enemies.filter(({ kind }) => kind === "lizard")).toHaveLength(2);
     combat.enter(encounter, "normal");
     expect(combat.enemies).toHaveLength(3);
-    expect(combat.enemies.filter(({ appearance }) => appearance === "lizard")).toHaveLength(1);
+    expect(combat.enemies.filter(({ kind }) => kind === "lizard")).toHaveLength(3);
     combat.enter(encounter, "hard");
-    expect(combat.enemies.filter(({ appearance }) => appearance === "lizard")).toHaveLength(2);
+    expect(combat.enemies.filter(({ kind }) => kind === "lizard")).toHaveLength(4);
     game.use("vault-west-lamp");
     expect(game.ctx.save.flags).not.toContain("vault-west-lamp");
     recordClear(game.ctx.save, vault.id, { type: "clear", x: 0, y: 0 });
@@ -67,6 +70,26 @@ describe("Market story", () => {
     expect(resumed.ctx.save.flags.filter((flag) => flag === "vault-reward")).toHaveLength(1);
     expect(resumed.ctx.restock).toHaveBeenCalledTimes(1);
     expect(resumed.ctx.save.chapter).toBe("dispatch");
+  });
+
+  it("unlocks Faune’s separate night-shift duel after the vault reward and allows rematches", () => {
+    const game = harness();
+    game.ctx.save.chapter = "festival";
+    game.use("landing-scout");
+    expect(game.ctx.fauneDuel).not.toHaveBeenCalled();
+
+    addMarketFlag(game.ctx.save, "vault-reward");
+    game.use("landing-scout");
+    game.choose("Accept Faune’s trial");
+    expect(game.ctx.fauneDuel).toHaveBeenCalledTimes(1);
+
+    addMarketFlag(game.ctx.save, "faune-duel-won");
+    const restored = decodeMarketSave(JSON.parse(JSON.stringify(game.ctx.save)));
+    expect(restored?.flags).toContain("faune-duel-won");
+    const rematch = harness(restored!);
+    rematch.use("landing-scout");
+    rematch.choose("Spar with Faune again");
+    expect(rematch.ctx.fauneDuel).toHaveBeenCalledTimes(1);
   });
 
   it.each(["fed", "barrels"] as const)("returns the bakery after resolving Till via %s", (resolution) => {

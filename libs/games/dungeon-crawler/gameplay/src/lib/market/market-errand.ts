@@ -30,7 +30,7 @@ export function marketVaultErrand(save: MarketSave, room: MarketRoomId): Errand 
 
 export function marketErrand(save: MarketSave, room: MarketRoomId): Errand {
   if (room === "lamp-vault") {
-    if (!flag(save, "vault-cleared")) return errand("Drive off the vault monsters", room, 12.5, 10.5);
+    if (!flag(save, "vault-cleared")) return errand("Calm Faune’s spooked lizards", room, 12.5, 10.5);
     const cold = vaultLamps.find(({ lit }) => !flag(save, lit));
     if (cold) return errand(`Relight the ${cold.side.toLowerCase()} lamp`, room, cold.at[0], cold.at[1]);
     if (!flag(save, "vault-heart")) return errand("Recover the lamp heart", room, 15.5, 4.5);

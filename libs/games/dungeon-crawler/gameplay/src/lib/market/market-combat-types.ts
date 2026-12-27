@@ -10,12 +10,11 @@ export interface MarketRect extends MarketPoint {
   height: number;
 }
 
-export type MarketEnemyKind = "slime" | "bat" | "archer" | "spore" | "sentinel" | "till" | "bram";
+export type MarketEnemyKind = "slime" | "bat" | "archer" | "spore" | "sentinel" | "lizard" | "faune" | "till" | "bram";
 
 export interface MarketEnemySpawn extends MarketPoint {
   id: string;
   kind: MarketEnemyKind;
-  appearance?: "lizard";
   requiresDifficulty?: Exclude<MarketDifficulty, "story">;
 }
 
@@ -35,6 +34,7 @@ export interface MarketCombatOptions {
   snack?: MarketSnack;
   pulseUnlocked?: boolean;
   pulseTuned?: boolean;
+  courierPin?: boolean;
 }
 
 export interface MarketCombatInput {
@@ -105,9 +105,16 @@ export interface MarketEnemy extends MarketEnemySpawn {
   phaseStarted: number;
   phaseUntil: number;
   area?: MarketAttackArea;
+  extraAreas?: readonly Extract<MarketAttackArea, { shape: "lane" }>[];
   facing: MarketPoint;
   hitAt: number;
   landedHit: boolean;
+  hopDir?: MarketPoint;
+  hopUntil?: number;
+  hopIndex: number;
+  attackCount: number;
+  moved?: boolean;
+  stunnedUntil?: number;
 }
 
 export interface MarketBay extends MarketPoint {

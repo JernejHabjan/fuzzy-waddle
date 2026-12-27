@@ -21,6 +21,8 @@ export type MarketRoomId =
   | "dispatch"
   | "picnic-drill";
 
+export type MarketSpecialRun = "bram" | "faune" | null;
+
 /** Positions use world pixels. A prop and its obstacle share a foot anchor. */
 export interface MarketProp {
   art: MarketArtKey;

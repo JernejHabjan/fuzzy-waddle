@@ -1,6 +1,8 @@
 import { marketErrand, marketGuide, marketVaultAvailable, marketVaultErrand } from "./market-errand";
+import { inside } from "./market-combat-geometry";
 import { drawMarketPocketMap, marketMapPosition } from "./market-pocket-map";
 import { addMarketFlag, newMarketSave } from "./market-save";
+import { fauneDuelEncounter } from "./market-vault";
 import { entryPoint, marketRooms, marketSpotVisible, roomWalkable } from "./market-world";
 import { point } from "./market-world-types";
 
@@ -16,6 +18,14 @@ describe("Market rooms", () => {
     expect(roomWalkable(vault, save, point(15.5, 5.5))).toBe(true);
     for (const spot of vault.spots.filter(({ id }) => id !== "vault-heart")) {
       expect(roomWalkable(vault, save, spot.at)).toBe(true);
+    }
+    const vaultFight = vault.encounter?.(save);
+    expect(vaultFight).not.toBeNull();
+    for (const encounter of [vaultFight!, fauneDuelEncounter]) {
+      for (const enemy of encounter.enemies) {
+        expect(inside(enemy, encounter.bounds)).toBe(true);
+        expect(roomWalkable(vault, save, enemy)).toBe(true);
+      }
     }
   });
 
