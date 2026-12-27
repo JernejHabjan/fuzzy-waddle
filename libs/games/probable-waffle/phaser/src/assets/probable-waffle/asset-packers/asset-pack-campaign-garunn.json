@@ -1,0 +1,17 @@
+{
+  "section1": {
+    "files": [
+      {
+        "type": "multiatlas",
+        "url": "assets/probable-waffle/atlas/campaign-garunn.json",
+        "path": "assets/probable-waffle/atlas",
+        "key": "campaign-garunn"
+      },
+      {
+        "type": "animation",
+        "url": "assets/probable-waffle/animations/campaign-garunn.json",
+        "key": "campaign-garunn-anims"
+      }
+    ]
+  }
+}

@@ -11,6 +11,24 @@ function resolveDefaultHudTeamColor(scene: Phaser.Scene | undefined): number | u
   return GameSetupHelpers.getHexColorForPlayer(playerNumber);
 }
 
+const campaignPortraitTextures = new Set(["campaign-maurai", "campaign-garunn", "campaign-sivra", "campaign-skardin"]);
+
+/** Use the packed visible pixels for portraits while retaining the padded frame for world animation. */
+function campaignPortraitFrame(scene: Phaser.Scene, textureKey: string, baseKey: string, frameName: string): string {
+  if (!campaignPortraitTextures.has(baseKey) || !scene.textures.exists(textureKey)) return frameName;
+
+  const texture = scene.textures.get(textureKey);
+  if (!texture.has(frameName)) return frameName;
+  const frame = texture.get(frameName);
+  if (!frame.trimmed) return frameName;
+
+  const portraitFrameName = `__portrait__${frameName}`;
+  if (!texture.has(portraitFrameName)) {
+    texture.add(portraitFrameName, frame.sourceIndex, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight);
+  }
+  return texture.has(portraitFrameName) ? portraitFrameName : frameName;
+}
+
 export class IconHelper {
   static setIcon(
     image: Phaser.GameObjects.Image,
@@ -23,7 +41,8 @@ export class IconHelper {
     const resolvedColor = teamColorHex ?? resolveDefaultHudTeamColor(image.scene);
     const textureKey =
       resolvedColor !== undefined ? getOrCreateTeamColorTextureKey(image.scene, key, resolvedColor) : key;
-    image.setTexture(textureKey, frame);
+    const iconFrame = campaignPortraitFrame(image.scene, textureKey, key, frame);
+    image.setTexture(textureKey, iconFrame);
     image.setOrigin(origin.x, origin.y);
 
     const { maxWidth, maxHeight } = size;

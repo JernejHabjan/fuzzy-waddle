@@ -1,0 +1,17 @@
+{
+  "section1": {
+    "files": [
+      {
+        "type": "multiatlas",
+        "url": "assets/probable-waffle/atlas/campaign-skardin.json",
+        "path": "assets/probable-waffle/atlas",
+        "key": "campaign-skardin"
+      },
+      {
+        "type": "animation",
+        "url": "assets/probable-waffle/animations/campaign-skardin.json",
+        "key": "campaign-skardin-anims"
+      }
+    ]
+  }
+}

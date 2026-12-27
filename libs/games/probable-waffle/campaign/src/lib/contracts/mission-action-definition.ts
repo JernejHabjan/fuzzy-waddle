@@ -193,6 +193,11 @@ export type MissionActionDefinition =
       readonly angle?: number;
     })
   | (MissionActionDefinitionBase & {
+      readonly kind: "set-actor-look";
+      readonly actorId: ScenarioActorId;
+      readonly lookId: string;
+    })
+  | (MissionActionDefinitionBase & {
       readonly kind: "set-actor-flag";
       readonly actorId: ScenarioActorId;
       readonly flag: "invulnerable" | "selectable" | "controllable";

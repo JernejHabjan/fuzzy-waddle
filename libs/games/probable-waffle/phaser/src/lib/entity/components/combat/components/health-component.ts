@@ -243,7 +243,9 @@ export class HealthComponent {
 
   private playDeathAnimation() {
     if (this.animationActorComponent) {
-      this.animationActorComponent.playCustomAnimation(AnimationType.Death);
+      if (this.animationActorComponent.hasAnimation(AnimationType.Death)) {
+        this.animationActorComponent.playCustomAnimation(AnimationType.Death);
+      }
     } else {
       // this is just fallback - ensure that you handle this case correctly
       const visibleComponent = this.gameObject as unknown as Phaser.GameObjects.Components.Visible;

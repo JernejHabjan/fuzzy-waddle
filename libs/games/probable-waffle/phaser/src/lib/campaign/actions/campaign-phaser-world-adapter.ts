@@ -55,6 +55,7 @@ import { CampaignOwnedResourceRegistry } from "./campaign-owned-resource-registr
 import { CampaignTrustedHookRegistry } from "./campaign-trusted-hook-registry";
 import { applyCampaignTerrainMutation, parsePersistedTerrainMutationState } from "./campaign-terrain-mutator";
 import { AiPlayerHandler } from "../../player/ai-controller/commands/ai-player-handler";
+import { applyCampaignLook } from "../../prefabs/characters/campaign/campaign-looks";
 
 /**
  * Defines the closed campaign presentation request value set. Keeping this union named preserves exhaustive
@@ -141,6 +142,14 @@ export class CampaignPhaserWorldAdapter
       }
       case "face-actor":
         return this.faceActor(definition);
+      case "set-actor-look": {
+        const actor = this.actor(definition.actorId);
+        if (!actor) return missingReference(definition.actorId);
+        if (!applyCampaignLook(actor, definition.lookId)) {
+          return executionFailed(`Actor '${definition.actorId}' does not support look '${definition.lookId}'`);
+        }
+        return completed();
+      }
       case "set-actor-flag":
         return this.setActorFlag(context, definition);
       case "revive-actor": {

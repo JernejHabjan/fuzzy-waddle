@@ -8,6 +8,7 @@ Use the smallest matching set of repo-local skills. Read each selected skill onc
 - Debugging or regression work: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-debugging/SKILL.md`
 - Plans, progress records, or explicit stage handoffs: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-task-tracking/SKILL.md`
 - Phaser gameplay, editor, or sprite assets: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-phaser/SKILL.md`
+- Bind a reviewed LPC character export to the campaign: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-lpc-integration/SKILL.md`
 - Angular UI or services: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-angular/SKILL.md`
 - NestJS API or gateways: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-nestjs/SKILL.md`
 - Skirmish AI implementation, diagnosis, or difficulty: `plugins/fuzzy-waddle-skills/skills/fuzzy-waddle-skirmish-ai/SKILL.md`

@@ -1,0 +1,1991 @@
+{
+  "anims": [
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.idle.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.idle.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.idle.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.idle.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.walk.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.walk.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.walk.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.walk.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.slash.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.slash.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.slash.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.slash.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/slash/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.thrust.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.thrust.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.thrust.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.thrust.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/thrust/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.cast.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.cast.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.cast.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.cast.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-empty-basic.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-empty-basic/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.idle.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.idle.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.idle.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.idle.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.walk.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.walk.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.walk.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.walk.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.idle.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.idle.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.idle.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.idle.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.walk.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.walk.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.walk.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.walk.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.thrust.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.thrust.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.thrust.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.thrust.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/thrust/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.cast.north",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.cast.west",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.cast.south",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.cast.east",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-skardin.skardin-wizard-lvl2-with-staff.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-skardin",
+          "frame": "skardin-wizard-lvl2-with-staff/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    }
+  ],
+  "globalTimeScale": 1,
+  "meta": {
+    "app": "Phaser Editor 2D v3",
+    "contentType": "Phaser v3 Animations"
+  },
+  "settings": {
+    "sourceLang": "TYPE_SCRIPT",
+    "esModule": true,
+    "generateCode": false
+  }
+}

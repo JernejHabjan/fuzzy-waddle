@@ -1,0 +1,40 @@
+{
+  "id": "2d170278-a2bf-8716-8cb8-ef893f0cc286",
+  "sceneType": "PREFAB",
+  "settings": {
+    "exportClass": true,
+    "autoImport": true,
+    "preloadMethodName": "",
+    "preloadPackFiles": [],
+    "createMethodName": "",
+    "compilerOutputLanguage": "TYPE_SCRIPT",
+    "borderWidth": 192,
+    "borderHeight": 192
+  },
+  "displayList": [
+    {
+      "type": "Sprite",
+      "id": "0880f119-d0ae-83f7-85d5-3fd552046ae8",
+      "label": "sprite",
+      "texture": {
+        "key": "campaign-skardin",
+        "frame": "skardin-wizard-lvl2-with-staff/idle/south/01.png"
+      },
+      "x": 96,
+      "y": 120,
+      "originX": 0.5,
+      "originY": 0.625,
+      "hitArea.shape": "RECTANGLE",
+      "hitArea.x": 80,
+      "hitArea.y": 72,
+      "hitArea.width": 32,
+      "hitArea.height": 48
+    }
+  ],
+  "plainObjects": [],
+  "meta": {
+    "app": "Phaser Editor - Scene Editor",
+    "contentType": "phasereditor2d.core.scene.SceneContentType",
+    "version": 5
+  }
+}

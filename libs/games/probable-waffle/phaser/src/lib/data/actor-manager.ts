@@ -38,6 +38,7 @@ import { ConvertibleComponent } from "../entity/components/convertible-component
 import { actorPrefabs } from "./actor-prefabs";
 import { QueueComponent } from "../entity/components/queue/queue-component";
 import { MovementOccupancyService } from "../world/services/movement-occupancy.service";
+import { getCampaignLook } from "../prefabs/characters/campaign/campaign-looks";
 
 export class ActorManager {
   public static actorMap = actorPrefabs;
@@ -50,6 +51,7 @@ export class ActorManager {
     }
     // noinspection UnnecessaryLocalVariableJS
     const actorId = getActorComponent(actor, IdComponent)?.id;
+    const campaignLook = getCampaignLook(actor);
     const actorDefinition: ActorDefinition = {
       name: actorName,
       airDestination: actorId
@@ -59,6 +61,7 @@ export class ActorManager {
       selected: getActorComponent(actor, SelectableComponent)?.getData(),
       id: getActorComponent(actor, IdComponent)?.getData(),
       scenario: getActorComponent(actor, ScenarioActorReferenceComponent)?.getData(),
+      ...(campaignLook === undefined ? {} : { campaignLook }),
       constructionSite: getActorComponent(actor, ConstructionSiteComponent)?.getData(),
       health: getActorComponent(actor, HealthComponent)?.getData(),
       housing: getActorComponent(actor, HousingComponent)?.getData(),

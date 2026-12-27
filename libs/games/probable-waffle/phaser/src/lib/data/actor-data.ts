@@ -30,6 +30,7 @@ import { HealingComponent } from "../entity/components/combat/components/healing
 import { AudioActorComponent } from "../entity/components/actor-audio/audio-actor-component";
 import { AnimationActorComponent } from "../entity/components/animation/animation-actor-component";
 import { ShipAnimationComponent } from "../entity/components/animation/ship-animation-component";
+import { applyCampaignLook } from "../prefabs/characters/campaign/campaign-looks";
 import { RepresentableComponent } from "../entity/components/representable-component";
 import { FlyingComponent } from "../entity/components/movement/flying-component";
 import { NavigableComponent } from "../entity/components/movement/navigable-component";
@@ -115,6 +116,9 @@ export function applyActorDefinitionToActor(
   if (actorDefinition.constructionSite)
     getActorComponent(actor, ConstructionSiteComponent)?.setData(actorDefinition.constructionSite);
   if (actorDefinition.housing) getActorComponent(actor, HousingComponent)?.setData(actorDefinition.housing);
+  // Restore the loadout before restoring any pending attack, whose index belongs to that loadout.
+  const look = actorDefinition.campaignLook;
+  if (typeof look === "string") applyCampaignLook(actor, look);
   if (actorDefinition.health) getActorComponent(actor, HealthComponent)?.setData(actorDefinition.health);
   if (actorDefinition.vision) getActorComponent(actor, VisionComponent)?.setData(actorDefinition.vision);
   if (actorDefinition.attack) getActorComponent(actor, AttackComponent)?.setData(actorDefinition.attack);
