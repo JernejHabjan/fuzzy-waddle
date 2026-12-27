@@ -57,4 +57,28 @@ describe("AttributionComponent", () => {
     expect(compiled.querySelector("h3 a").getAttribute("href")).toBe("http://test.com");
     expect(compiled.querySelector(".attribution-card .card-details .card-text").textContent).toContain("voice-acting");
   });
+
+  it("filters attributions by game tab without dropping entries", () => {
+    const mockAttributions = [
+      { type: "Art", name: "AOTA Asset", games: ["aota"] },
+      { type: "Music", name: "Trump Track", games: ["trump-defense"] }
+    ];
+
+    fixture.detectChanges();
+    httpMock.expectOne("assets/general/attributions.json").flush(mockAttributions);
+    fixture.detectChanges();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.textContent).toContain("AOTA Asset");
+    expect(el.textContent).toContain("Trump Track");
+
+    const aotaTab = Array.from(el.querySelectorAll<HTMLButtonElement>("button.scope-tab")).find((btn) =>
+      btn.textContent?.includes("Ashes of the Ancients")
+    );
+    aotaTab?.click();
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain("AOTA Asset");
+    expect(el.textContent).not.toContain("Trump Track");
+  });
 });

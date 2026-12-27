@@ -3,7 +3,13 @@
 import { provideHttpClient, withInterceptors, withXhr } from "@angular/common/http";
 import { enableProdMode, importProvidersFrom } from "@angular/core";
 import { bootstrapApplication, BrowserModule } from "@angular/platform-browser";
-import { provideRouter, type Routes, withComponentInputBinding, withRouterConfig } from "@angular/router";
+import {
+  provideRouter,
+  type Routes,
+  withComponentInputBinding,
+  withHashLocation,
+  withRouterConfig
+} from "@angular/router";
 import { ServiceWorkerModule } from "@angular/service-worker";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { probableWaffleRoutes } from "@fuzzy-waddle/probable-waffle-interface/probable-waffle.routes";
@@ -30,9 +36,15 @@ if (environment.production) {
   enableProdMode();
 }
 
+const routerFeatures = [
+  withComponentInputBinding(),
+  withRouterConfig({ canceledNavigationResolution: "computed" }),
+  ...(environment.distribution === "itch-web" ? [withHashLocation()] : [])
+];
+
 bootstrapApplication(AppComponent, {
   providers: [
-    provideRouter(routes, withComponentInputBinding(), withRouterConfig({ canceledNavigationResolution: "computed" })),
+    provideRouter(routes, ...routerFeatures),
     provideAppBackNavigation(),
     importProvidersFrom(
       BrowserModule,

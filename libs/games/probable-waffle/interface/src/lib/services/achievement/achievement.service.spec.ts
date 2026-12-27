@@ -7,10 +7,13 @@ import { audioAtlasServiceStub } from "../audio-atlas/audio-atlas.service.stub";
 import { AchievementNotificationService } from "../achievement-notification.service";
 import { AchievementService } from "./achievement.service";
 import { AchievementType } from "./achievement-type";
+import { SteamService } from "@fuzzy-waddle/platform-game-host/angular/services/steam.service";
+import { SteamServiceStub } from "@fuzzy-waddle/platform-game-host/angular/services/steam.service.stub";
 
 describe("AchievementService", () => {
   let service: AchievementService;
   let http: { get: jest.Mock; post: jest.Mock };
+  let steamStub: SteamServiceStub;
   const auth = {
     isAuthenticated: true,
     userId: "user-1" as string | null,
@@ -19,6 +22,9 @@ describe("AchievementService", () => {
 
   beforeEach(() => {
     jest.spyOn(console, "error").mockImplementation(() => undefined);
+    auth.isAuthenticated = true;
+    auth.userId = "user-1";
+    steamStub = new SteamServiceStub();
     http = {
       get: jest.fn(() => of([])),
       post: jest.fn(() => of(undefined))
@@ -27,6 +33,7 @@ describe("AchievementService", () => {
       providers: [
         { provide: HttpClient, useValue: http },
         { provide: AuthService, useValue: auth },
+        { provide: SteamService, useValue: steamStub },
         {
           provide: AudioAtlasService,
           useValue: { ...audioAtlasServiceStub, playSound: jest.fn().mockResolvedValue(0) }
@@ -77,5 +84,14 @@ describe("AchievementService", () => {
 
     await expect(service.unlockAchievement(AchievementType.FIRST_STEPS)).resolves.toBe(false);
     expect(http.post).toHaveBeenCalledTimes(1);
+  });
+
+  it("unlocks achievements on Steam even when the player is not signed in to Supabase", async () => {
+    auth.isAuthenticated = false;
+    steamStub.status = { enabled: true, initialized: true, appId: 480, personaName: "Commander" };
+
+    await expect(service.unlockAchievement(AchievementType.FIRST_STEPS)).resolves.toBe(true);
+    expect(steamStub.unlockedAchievements).toEqual([AchievementType.FIRST_STEPS]);
+    expect(http.post).not.toHaveBeenCalled();
   });
 });

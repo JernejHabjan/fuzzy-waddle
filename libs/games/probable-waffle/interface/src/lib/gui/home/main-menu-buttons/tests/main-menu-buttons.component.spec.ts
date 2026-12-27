@@ -118,6 +118,26 @@ describe("MainMenuButtonsComponent", () => {
     expect(fixture.nativeElement.querySelector("a.desktop-download")).toBeNull();
   });
 
+  it("omits the download recommendation in itch.io HTML5 web builds", () => {
+    const originalProduction = environment.production;
+    const originalDistribution = environment.distribution;
+    const uaSpy = jest
+      .spyOn(window.navigator, "userAgent", "get")
+      .mockReturnValue("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    environment.production = true;
+    environment.distribution = "itch-web";
+    tauriService.isTauri = false;
+    try {
+      const itchFixture = TestBed.createComponent(MainMenuButtonsComponent);
+      itchFixture.detectChanges();
+      expect(itchFixture.nativeElement.querySelector("a.desktop-download")).toBeNull();
+    } finally {
+      environment.production = originalProduction;
+      environment.distribution = originalDistribution;
+      uaSpy.mockRestore();
+    }
+  });
+
   it("links a signed-out desktop user to the shared sign-in page", () => {
     const link = fixture.nativeElement.querySelector('a[href="/login"]');
     expect(link?.textContent).toContain("Sign In");

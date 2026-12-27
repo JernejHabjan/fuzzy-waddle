@@ -85,14 +85,27 @@
           "namedChunks": true
         },
         "tauri": {
-          "optimization": false,
-          "extractLicenses": false,
-          "sourceMap": true,
-          "namedChunks": true,
+          "optimization": true,
+          "extractLicenses": true,
+          "sourceMap": false,
+          "outputHashing": "all",
           "fileReplacements": [
             {
               "replace": "libs/platform/game-host/src/lib/environments/environment.ts",
               "with": "libs/platform/game-host/src/lib/environments/environment.prod.ts"
+            }
+          ]
+        },
+        "itch-web": {
+          "baseHref": "./",
+          "optimization": true,
+          "extractLicenses": true,
+          "sourceMap": false,
+          "outputHashing": "all",
+          "fileReplacements": [
+            {
+              "replace": "libs/platform/game-host/src/lib/environments/environment.ts",
+              "with": "libs/platform/game-host/src/lib/environments/environment.itch.ts"
             }
           ]
         },
@@ -156,7 +169,7 @@
       "options": {
         "commands": [
           "nx serve probable-waffle-desktop --configuration=tauri-local",
-          "cd apps/probable-waffle-desktop && pnpm exec tauri dev"
+          "cd apps/probable-waffle-desktop && pnpm exec tauri dev --features devtools"
         ],
         "parallel": true,
         "cwd": "{workspaceRoot}"

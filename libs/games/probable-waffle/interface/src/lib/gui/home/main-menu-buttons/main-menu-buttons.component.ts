@@ -64,7 +64,11 @@ export class MainMenuButtonsComponent implements OnInit {
 
   private readonly tauriService = inject(TauriService);
   protected readonly isTauri = this.tauriService.isTauri;
-  protected readonly showDesktopDownload = environment.production && !this.isTauri && isDesktopDownloadSupported();
+  protected readonly showDesktopDownload =
+    environment.production &&
+    environment.distribution !== "itch-web" &&
+    !this.isTauri &&
+    isDesktopDownloadSupported();
   protected readonly authService = inject(AuthService);
   protected readonly avatarProviderService = inject(AvatarProviderService);
   protected readonly loginUrl = LOGIN_URL;

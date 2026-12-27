@@ -14,6 +14,7 @@ import { AchievementPort } from "@fuzzy-waddle/probable-waffle-phaser";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ExponentialBackoff } from "@fuzzy-waddle/platform-game-host/angular/http/exponential-backoff";
 import { isTransientHttpOutageError } from "@fuzzy-waddle/platform-game-host/angular/http/http-error-classification";
+import { SteamService } from "@fuzzy-waddle/platform-game-host/angular/services/steam.service";
 
 interface AchievementRecord {
   id: number;
@@ -36,6 +37,7 @@ export class AchievementService extends AchievementPort implements AchievementSe
   private readonly audioAtlasService = inject(AudioAtlasService);
   private readonly authService = inject(AuthService);
   private readonly httpClient = inject(HttpClient);
+  private readonly steamService = inject(SteamService);
   private readonly retryBackoff = new ExponentialBackoff();
   private readonly rejectedUnlockIds = new Set<AchievementType>();
 
@@ -152,20 +154,6 @@ export class AchievementService extends AchievementPort implements AchievementSe
    */
   async unlockAchievement(achievementId: AchievementType, showNotification = true, metadata?: any): Promise<boolean> {
     try {
-      await this.ensureAuthReady();
-
-      // Make sure we're authenticated
-      if (!this.authService.isAuthenticated) {
-        console.warn("Cannot unlock achievement: Not authenticated");
-        return false;
-      }
-
-      const userId = this.authService.userId;
-      if (!userId) {
-        console.warn("Cannot unlock achievement: No user ID available");
-        return false;
-      }
-
       // Check if achievement exists
       const achievementDef = PROBABLE_WAFFLE_ACHIEVEMENTS[achievementId];
       if (!achievementDef) {
@@ -173,22 +161,44 @@ export class AchievementService extends AchievementPort implements AchievementSe
         return false;
       }
 
+      // Always mirror unlocks to Steamworks when running inside a Steam desktop build,
+      // even if the player has not signed in with a web/Supabase account.
+      const unlockedOnSteam = await this.steamService.unlockAchievement(achievementId);
+
+      await this.ensureAuthReady();
+
+      // Make sure we're authenticated for remote profile persistence
+      if (!this.authService.isAuthenticated) {
+        if (!unlockedOnSteam) {
+          console.warn("Cannot unlock achievement: Not authenticated");
+        }
+        return unlockedOnSteam;
+      }
+
+      const userId = this.authService.userId;
+      if (!userId) {
+        if (!unlockedOnSteam) {
+          console.warn("Cannot unlock achievement: No user ID available");
+        }
+        return unlockedOnSteam;
+      }
+
       if (this.rejectedUnlockIds.has(achievementId) || !this.retryBackoff.canAttempt()) {
-        return false;
+        return unlockedOnSteam;
       }
 
       // Ensure achievements are loaded before checking if already unlocked
       if (!this.achievementsLoaded) {
         await this.loadUserAchievements();
         if (!this.retryBackoff.canAttempt()) {
-          return false;
+          return unlockedOnSteam;
         }
       }
 
       // Check if already unlocked
       if (this.isAchievementUnlocked(achievementId)) {
-        // Achievement already unlocked, no need to continue
-        return false;
+        // Achievement already unlocked remotely, return whether Steam just unlocked it
+        return unlockedOnSteam;
       }
 
       await firstValueFrom(

@@ -46,4 +46,10 @@ export type Environment = {
    * App version shown in the client, sourced from the root package.json.
    */
   version: string;
+
+  /**
+   * Optional distribution channel override for web builds hosted inside store iframes
+   * (e.g. itch.io HTML5), where hash routing is required and external desktop download links are hidden.
+   */
+  distribution?: "web" | "itch-web";
 };

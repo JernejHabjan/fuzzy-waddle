@@ -1,0 +1,46 @@
+<div class="privacy-page">
+  <div class="privacy-toolbar">
+    <button type="button" class="back-btn" (click)="goBack()">Back</button>
+  </div>
+
+  <article class="privacy-card">
+    <span class="eyebrow">Legal &amp; Data</span>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: 2026-12-27</p>
+
+    <section>
+      <h2>1. Single-Player &amp; Offline Data</h2>
+      <p>
+        Single-player modes (Skirmish, Campaign, Load Game, Replays, and Learn) work without an account. Game settings,
+        campaign progress, and saved games are stored locally on your device. No third-party advertising SDKs or ad
+        trackers are included.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Optional Online Account &amp; Multiplayer</h2>
+      <p>
+        Signing in is optional and only required for online multiplayer, matchmaking, friends, match history, and
+        cloud-synced profiles. When used, authentication and profile storage are handled by <strong>Supabase</strong>
+        (Google OAuth identifier, display name, and email), and real-time lobbies/matches are processed by the
+        <strong>Fuzzy Waddle API</strong> hosted on Render.
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Storefront Integrations (Steam &amp; itch.io)</h2>
+      <p>
+        Steam builds use the Steamworks SDK to verify Steam launch state and sync unlocked achievements with your Steam
+        account. itch.io builds do not send telemetry beyond standard storefront hosting.
+      </p>
+    </section>
+
+    <section>
+      <h2>4. Data Retention &amp; Deletion</h2>
+      <p>
+        Local saves can be cleared directly on your device. To request export or deletion of online account data,
+        contact the developer via the support link on the game's store page or the project issue tracker.
+      </p>
+    </section>
+  </article>
+</div>
