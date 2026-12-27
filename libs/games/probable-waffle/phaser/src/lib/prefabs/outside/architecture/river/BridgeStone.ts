@@ -10,7 +10,7 @@ import { NavigableComponent } from "../../../../entity/components/movement/navig
 import { ObjectDescriptorComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-component";
 import type { ObjectDescriptorDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-definition";
 import type { NavigableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-definition";
-import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
+import { ActorDepthOverlay, setActorBaseDepthOffset } from "../../../../world/services/actor-depth-overlay";
 /* END-USER-IMPORTS */
 
 export default class BridgeStone extends Phaser.GameObjects.Image {
@@ -42,34 +42,81 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
       ],
       []
     );
-    this.frontOverlay.setFrame({
-      texture: "outside",
-      frame: "architecture/river/bridge_stone_front.png",
-      originX: this.originX,
-      originY: this.originY,
-      depthOffset: BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET
-    });
+    this.setupPerTileDepthSlices();
     /* END-USER-CTR-CODE */
   }
 
   /* START-USER-CODE */
   override name = ObjectNames.BridgeStone;
-  private readonly frontOverlay = new ActorDepthOverlay(this);
+  private readonly sliceOverlays: ActorDepthOverlay[] = [];
+
+  /**
+   * Splits the 1x5 diagonal bridge into 7 per-tile isometric strips (base deck +
+   * back parapet, and front parapet) so units crossing the upper half sort in
+   * front of the deck while units on the south shore sort in front of the front
+   * parapet at every tile along the bridge.
+   */
+  private setupPerTileDepthSlices(): void {
+    const firstBaseFrame = "architecture/river/bridge_stone_base_0.png";
+    if (this.scene?.textures?.getFrame?.("outside", firstBaseFrame)) {
+      this.setFrame(firstBaseFrame);
+    }
+    setActorBaseDepthOffset(this, BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS[0]);
+
+    for (let s = 1; s < BRIDGE_STONE_SLICE_COUNT; s++) {
+      const overlay = new ActorDepthOverlay(this);
+      overlay.setFrame({
+        texture: "outside",
+        frame: `architecture/river/bridge_stone_base_${s}.png`,
+        originX: this.originX,
+        originY: this.originY,
+        depthOffset: BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS[s],
+        anchorToOwnerY: true,
+        isoBoxMode: "bridge-slice",
+        sliceTileOffsetV: BRIDGE_STONE_SLICE_TILE_OFFSETS_V[s],
+        sliceLayer: "base"
+      });
+      this.sliceOverlays.push(overlay);
+    }
+
+    for (let s = 0; s < BRIDGE_STONE_SLICE_COUNT; s++) {
+      const overlay = new ActorDepthOverlay(this);
+      overlay.setFrame({
+        texture: "outside",
+        frame: `architecture/river/bridge_stone_front_${s}.png`,
+        originX: this.originX,
+        originY: this.originY,
+        depthOffset: BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[s],
+        anchorToOwnerY: true,
+        isoBoxMode: "bridge-slice",
+        sliceTileOffsetV: BRIDGE_STONE_SLICE_TILE_OFFSETS_V[s],
+        sliceLayer: "front"
+      });
+      this.sliceOverlays.push(overlay);
+    }
+  }
 
   override setVisible(value: boolean): this {
     super.setVisible(value);
-    this.frontOverlay.syncFromOwner();
+    for (const overlay of this.sliceOverlays) {
+      overlay.syncFromOwner();
+    }
     return this;
   }
 
   override setAlpha(topLeft?: number, topRight?: number, bottomLeft?: number, bottomRight?: number): this {
     super.setAlpha(topLeft, topRight, bottomLeft, bottomRight);
-    this.frontOverlay.syncFromOwner();
+    for (const overlay of this.sliceOverlays) {
+      overlay.syncFromOwner();
+    }
     return this;
   }
 
   override destroy(fromScene?: boolean) {
-    this.frontOverlay.destroy();
+    for (const overlay of this.sliceOverlays) {
+      overlay.destroy();
+    }
+    this.sliceOverlays.length = 0;
     super.destroy(fromScene);
   }
   /* END-USER-CODE */
@@ -78,10 +125,16 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
 /* END OF COMPILED CODE */
 
 /**
- * The diagonal stone bridge spans down to `bridgeY + 75` along its walkable
- * bottom-left ramp (hit polygon bottom at y=171 in a 192px sprite with 0.5
- * origin) while the front stone parapet ends around `bridgeY + 84`. Using `+80`
- * keeps the front parapet in front of units crossing the bridge without
- * occluding units standing south of the bridge exit.
+ * 7 isometric tile slices along the bridge's `dv` axis (`j = -3..+3`).
+ * At each slice `j`, the walkable centerline sits at `bridgeY + j * 16 + 8`:
+ * - Base slice (deck + back parapet) sorts at `j * 16 - 2` (in front of north shore, behind units on the bridge).
+ * - Front parapet slice sorts at `j * 16 + 18` (in front of units on the bridge, behind south shore),
+ *   with the bottom-leftmost ramp slice (`j = +3`) at `+80` to cover the ramp exit down to `bridgeY + 75`.
  */
-export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = 80;
+export const BRIDGE_STONE_SLICE_COUNT = 7;
+export const BRIDGE_STONE_SLICE_TILE_OFFSETS_V = [-3, -2, -1, 0, 1, 2, 3] as const;
+export const BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS = [-50, -34, -18, -2, 14, 30, 46] as const;
+export const BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS = [-30, -14, 2, 18, 34, 50, 80] as const;
+
+/** Depth offset of the southernmost front parapet slice (covers the bottom-left ramp down to `bridgeY + 75`). */
+export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[6];

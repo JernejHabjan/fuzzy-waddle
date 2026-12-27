@@ -3,6 +3,7 @@ import { ProbableWaffleScene } from "../../core/probable-waffle.scene";
 import { ScaleHandler } from "../../player/human-controller/scale.handler";
 import { CameraMovementHandler } from "../../player/human-controller/cameraMovementHandler";
 import { DepthHelper } from "../services/depth.helper";
+import { IsoDepthSortService } from "../services/iso-depth-sort.service";
 import { AnimatedTilemap } from "../tilemap/animated-tiles/animated-tile.helper";
 import { SingleSelectionHandler } from "../../player/human-controller/single-selection.handler";
 import HudProbableWaffle from "./hud-scenes/HudProbableWaffle";
@@ -120,6 +121,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     if (!isReplay) new SceneGameState(this);
     new ScaleHandler(this, this.tilemap, { margins: { left: 150, bottom: 100 }, maxLayers: 8 });
     new DepthHelper(this);
+    const isoDepthSortService = new IsoDepthSortService(this, this.tilemap);
     const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
@@ -176,6 +178,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
       new CrossSceneCommunicationService(),
       actorIndex,
       new FlatViewService(this, this.tilemap, actorIndex),
+      isoDepthSortService,
       scenarioReferenceRegistry,
       campaignContentAllowances,
       new TechTreeService(campaignContentAllowances),
