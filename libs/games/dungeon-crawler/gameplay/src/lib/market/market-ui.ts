@@ -53,6 +53,8 @@ export interface MarketUiActions {
 
 const controlsText =
   "Move  WASD / arrows   •   Interact  E   •   Swing  J / click   •   Dodge  Space   •   Pulse  K   •   Tea  Q";
+const typewriterDelayMs = 26;
+const typewriterPauseMs = (char: string): number => (".!?".includes(char) ? 120 : ",;:—".includes(char) ? 50 : 0);
 const element = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   name?: string,
@@ -98,6 +100,8 @@ export class MarketUi {
   private readonly tutorialView: MarketTutorialView;
   private mode?: MarketPanel;
   private currentDialogue?: MarketDialogue;
+  private dialogueReducedMotion = false;
+  private typewriter?: { timer?: ReturnType<typeof setTimeout>; finish: () => void; cancel: () => void };
   private backFromSettings?: () => void;
   private page = 0;
   private lastHud?: MarketHud;
@@ -265,8 +269,9 @@ export class MarketUi {
     this.focus();
   }
 
-  dialogue(dialogue: MarketDialogue): void {
+  dialogue(dialogue: MarketDialogue, reducedMotion = false): void {
     this.currentDialogue = dialogue;
+    this.dialogueReducedMotion = reducedMotion;
     this.page = 0;
     this.showDialoguePage();
   }
@@ -280,6 +285,14 @@ export class MarketUi {
   }
 
   advanceDialogue(): void {
+    if (this.typewriter) {
+      this.typewriter.finish();
+      return;
+    }
+    this.nextDialoguePage();
+  }
+
+  private nextDialoguePage(): void {
     const dialogue = this.currentDialogue;
     if (!dialogue) return;
     if (this.page + 1 < dialogue.pages.length) {
@@ -476,6 +489,7 @@ export class MarketUi {
   }
 
   close(): void {
+    this.stopTypewriter();
     this.overlay.hidden = true;
     this.mode = undefined;
     this.currentDialogue = undefined;
@@ -483,12 +497,14 @@ export class MarketUi {
   }
 
   destroy(): void {
+    this.stopTypewriter();
     this.tutorialView.destroy();
     this.root.remove();
     this.parent.style.position = this.originalPosition;
   }
 
   private open(mode: MarketPanel, title: string, paragraphs: readonly string[] = [], tag?: string): void {
+    this.stopTypewriter();
     this.mode = mode;
     this.overlay.classList.toggle("market-dialogue", mode === "dialogue");
     this.overlay.classList.toggle("market-title", mode === "title");
@@ -505,14 +521,71 @@ export class MarketUi {
     const dialogue = this.currentDialogue;
     if (!dialogue) return;
     const page = dialogue.pages[this.page] ?? "";
-    this.open("dialogue", dialogue.speaker, [page]);
+    this.open("dialogue", dialogue.speaker);
+    const paragraph = element("p");
+    this.panel.append(paragraph);
+    this.renderDialogueText(paragraph, page);
     this.handlers.dialoguePage(dialogue.speaker, page);
-    if (this.page < dialogue.pages.length - 1) this.choice("Continue", undefined, () => this.advanceDialogue());
+    if (this.page < dialogue.pages.length - 1) this.choice("Continue", undefined, () => this.nextDialoguePage());
     else if (dialogue.options?.length) {
       for (const option of dialogue.options) this.dialogueChoice(option);
       if (!dialogue.onDismiss) this.choice("Leave", undefined, this.handlers.resume);
     } else this.choice("Done", undefined, this.handlers.resume);
     this.focus();
+  }
+
+  private renderDialogueText(paragraph: HTMLParagraphElement, page: string): void {
+    const reduced =
+      this.dialogueReducedMotion ||
+      (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const chars = Array.from(page);
+    if (reduced || chars.length === 0) {
+      paragraph.textContent = page;
+      return;
+    }
+
+    const shown = element("span", "market-type-shown");
+    const rest = element("span", "market-type-rest", page);
+    paragraph.classList.add("market-typing");
+    paragraph.append(shown, rest);
+
+    let index = 0;
+    const onClick = () => finish();
+    const clear = () => {
+      if (state.timer !== undefined) clearTimeout(state.timer);
+      state.timer = undefined;
+      if (this.typewriter === state) this.typewriter = undefined;
+      paragraph.removeEventListener("click", onClick);
+      paragraph.classList.remove("market-typing");
+    };
+    const finish = () => {
+      clear();
+      paragraph.textContent = page;
+    };
+    const state: { timer?: ReturnType<typeof setTimeout>; finish: () => void; cancel: () => void } = {
+      finish,
+      cancel: clear
+    };
+    this.typewriter = state;
+    paragraph.addEventListener("click", onClick);
+
+    const step = () => {
+      index += 1;
+      if (index >= chars.length) {
+        finish();
+        return;
+      }
+      shown.textContent = chars.slice(0, index).join("");
+      rest.textContent = chars.slice(index).join("");
+      const char = chars[index - 1] ?? "";
+      state.timer = setTimeout(step, typewriterDelayMs + typewriterPauseMs(char));
+    };
+
+    state.timer = setTimeout(step, typewriterDelayMs);
+  }
+
+  private stopTypewriter(): void {
+    this.typewriter?.cancel();
   }
 
   private dialogueChoice({ label, effect, run }: MarketOption): void {

@@ -160,6 +160,8 @@ export const marketUiCss = `
 .market-map-help small { margin-top:4px; }
 .market-dialogue .market-panel { align-self:end; margin-bottom:clamp(0px,5vh,50px); }
 .market-dialogue .market-panel p { min-height:2.7em; }
+.market-dialogue .market-panel p.market-typing { cursor:pointer; }
+.market-type-rest { opacity:0; }
 @media (max-width:530px) {
   .market-ui { font-size:13px; }
   .market-top {
