@@ -15,15 +15,21 @@ import {
   isGameObjectActiveInActiveScene
 } from "../../../../data/game-object-helper";
 import { EffectsAnims } from "../../../../animations/effects";
+import {
+  applyTintToStructuralVisuals,
+  BuildingDamageVisualPresentation
+} from "../../building/building-damage-visual-presentation";
 
 /** Render-only health feedback; mutable health and definitions remain owned by the public facade. */
 export class HealthPresentation {
   private healthUiComponent: HealthUiComponent;
   private armorUiComponent?: HealthUiComponent;
+  private readonly buildingDamageVisuals: BuildingDamageVisualPresentation;
   private uiComponentsVisible = true;
   private shouldUiElementsBeVisible = false;
   private constructionProgressSubscription?: Subscription;
   private healthUiHideOnTimeout?: Phaser.Time.TimerEvent;
+  private structuralHitFlashTimeout?: Phaser.Time.TimerEvent;
   private actorTranslateComponent?: ActorTranslateComponent;
 
   constructor(
@@ -37,6 +43,11 @@ export class HealthPresentation {
     if (this.readData().armour > 0) {
       this.armorUiComponent = new HealthUiComponent(this.gameObject, "armor");
     }
+    this.buildingDamageVisuals = new BuildingDamageVisualPresentation(
+      this.gameObject,
+      this.readDefinition,
+      this.readData
+    );
   }
 
   /** Attach only after the facade stores this helper; ready initialization may run synchronously. */
@@ -69,6 +80,7 @@ export class HealthPresentation {
     } else {
       this.setVisibilityUiComponent(false);
     }
+    this.buildingDamageVisuals.init();
   }
 
   showOnDamage() {
@@ -101,15 +113,16 @@ export class HealthPresentation {
         }
         break;
       case ActorPhysicalType.Structural:
-        asTint = this.gameObject as unknown as Phaser.GameObjects.Components.Tint & { clearTint?: () => void };
-        if (asTint.setTint) {
-          asTint.setTint(0xff0000);
-          // Clear the hit-flash tint after a short delay so it doesn't stick
-          // Intentional wall-clock timer: tint cleanup is visual-only.
-          this.gameObject.scene.time.delayedCall(500, () => {
-            if (this.gameObject.active) asTint.clearTint?.();
-          });
-        }
+        this.structuralHitFlashTimeout?.remove();
+        this.buildingDamageVisuals.setHitFlashActive(true);
+        applyTintToStructuralVisuals(this.gameObject, 0xff0000, this.buildingDamageVisuals.overlayContainerRef);
+        // Clear the hit-flash tint after a short delay and restore any low-HP tier tint
+        // Intentional wall-clock timer: tint cleanup is visual-only.
+        this.structuralHitFlashTimeout = this.gameObject.scene.time.delayedCall(500, () => {
+          if (!this.gameObject.active) return;
+          applyTintToStructuralVisuals(this.gameObject, null, this.buildingDamageVisuals.overlayContainerRef);
+          this.buildingDamageVisuals.setHitFlashActive(false);
+        });
         break;
       case ActorPhysicalType.Organic:
         asTint = this.gameObject as unknown as Phaser.GameObjects.Components.Tint & { clearTint?: () => void };
@@ -127,6 +140,7 @@ export class HealthPresentation {
 
   private refreshVisibility() {
     this.setVisibilityUiComponent(this.shouldUiElementsBeVisible);
+    this.buildingDamageVisuals.refresh();
   }
 
   private gameObjectVisibilityChanged(visible: boolean) {
@@ -205,12 +219,18 @@ export class HealthPresentation {
   refreshUiComponents() {
     this.healthUiComponent.refresh();
     this.armorUiComponent?.refresh();
+    this.buildingDamageVisuals.refresh();
+  }
+
+  refreshDamageVisuals() {
+    this.buildingDamageVisuals.refresh();
   }
 
   /** Timer/subscription disposal precedes the facade's simulation destruction-delay disposal. */
   disposeTimers() {
     this.constructionProgressSubscription?.unsubscribe();
     this.healthUiHideOnTimeout?.remove();
+    this.buildingDamageVisuals.destroy();
   }
 
   detach() {

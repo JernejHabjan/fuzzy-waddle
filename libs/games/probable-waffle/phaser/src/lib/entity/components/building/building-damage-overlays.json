@@ -1,0 +1,2859 @@
+{
+  "version": 1,
+  "thresholds": {
+    "tier1": 0.75,
+    "tier2": 0.5,
+    "tier3": 0.25
+  },
+  "buildings": {
+    "Sandhold": {
+      "faction": "tivara",
+      "label": "Sandhold",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/sandhold/sandhold.png",
+        "x": 0,
+        "y": -80,
+        "originX": 0.5,
+        "originY": 0.5,
+        "extras": [
+          {
+            "sprite": "buildings/tivara/sandhold/sandhold-crystal.png",
+            "x": 0,
+            "y": -192,
+            "originX": 0.5,
+            "originY": 0.5
+          }
+        ]
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -15,
+          "y": -2,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 55,
+          "y": -89,
+          "zOrder": 1,
+          "scale": 0.85
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 15,
+          "y": -48,
+          "zOrder": 2,
+          "scale": 0.5
+        },
+        {
+          "id": "d4",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": -133,
+          "y": 23,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -35,
+          "y": -48,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": -17,
+          "y": -99,
+          "zOrder": 3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -46,
+          "y": -103,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 71,
+          "y": -63,
+          "zOrder": 7
+        },
+        {
+          "id": "d9",
+          "assetId": "sandstone-scorch",
+          "minTier": 2,
+          "x": 49,
+          "y": -48,
+          "zOrder": 1
+        },
+        {
+          "id": "d10",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 3,
+          "x": 30,
+          "y": 73,
+          "flipX": true,
+          "zOrder": 2
+        },
+        {
+          "id": "d11",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -45,
+          "y": -88,
+          "scale": 0.9,
+          "zOrder": 7
+        },
+        {
+          "id": "oaqzc26",
+          "assetId": "fx-smoke-light",
+          "minTier": 3,
+          "x": 77,
+          "y": -86,
+          "zOrder": 6
+        },
+        {
+          "id": "oh5e8jf",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": -64,
+          "y": -93,
+          "zOrder": 2,
+          "scale": 0.55
+        },
+        {
+          "id": "oozy8un",
+          "assetId": "fx-sparks-ember",
+          "minTier": 3,
+          "x": -1,
+          "y": -166,
+          "zOrder": 6
+        },
+        {
+          "id": "oucap0m",
+          "assetId": "timber-hole-broken",
+          "minTier": 3,
+          "x": -35,
+          "y": 35,
+          "zOrder": 2,
+          "scale": 0.55
+        },
+        {
+          "id": "ozmekvr",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -36,
+          "y": -41,
+          "zOrder": 6
+        },
+        {
+          "id": "o9enjad",
+          "assetId": "fx-smoke-light",
+          "minTier": 3,
+          "x": -35,
+          "y": -54,
+          "zOrder": 6
+        }
+      ]
+    },
+    "AnkGuard": {
+      "faction": "tivara",
+      "label": "AnkGuard",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/ankguard/ankguard.png",
+        "x": 0,
+        "y": -55,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": 15,
+          "y": -29,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 48,
+          "y": -31,
+          "zOrder": 1
+        },
+        {
+          "id": "d4",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": -20,
+          "y": 26,
+          "zOrder": 2
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 48,
+          "y": -57,
+          "zOrder": 3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 84,
+          "y": -50,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 82,
+          "y": -32,
+          "zOrder": 7
+        },
+        {
+          "id": "d10",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 3,
+          "x": 53,
+          "y": 18,
+          "flipX": true,
+          "zOrder": 2
+        },
+        {
+          "id": "ofwo1np",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -7,
+          "y": -94,
+          "zOrder": 6
+        },
+        {
+          "id": "oowvl51",
+          "assetId": "sandstone-crack-left",
+          "minTier": 2,
+          "x": -30,
+          "y": -55,
+          "zOrder": 2,
+          "scale": 0.9
+        },
+        {
+          "id": "o8msqnh",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -4,
+          "y": -74,
+          "zOrder": 6
+        },
+        {
+          "id": "oz6rpe2",
+          "assetId": "sandstone-scorch",
+          "minTier": 3,
+          "x": -3,
+          "y": -74,
+          "zOrder": 2
+        }
+      ]
+    },
+    "Temple": {
+      "faction": "tivara",
+      "label": "Temple",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/temple/temple.png",
+        "x": 0,
+        "y": -37,
+        "originX": 0.5,
+        "originY": 0.5,
+        "extras": [
+          {
+            "sprite": "buildings/tivara/temple/temple-olival.png",
+            "x": -2,
+            "y": -13,
+            "originX": 0.5,
+            "originY": 0.5
+          }
+        ]
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -69,
+          "y": -26,
+          "zOrder": 1,
+          "scale": 0.85
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 57,
+          "y": 8,
+          "zOrder": 1,
+          "scale": 0.8
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 21,
+          "y": 21,
+          "zOrder": 2,
+          "scale": 0.6
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": 3,
+          "y": -37,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": -28,
+          "y": -83,
+          "zOrder": 3,
+          "scale": 0.85
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 0,
+          "y": -45,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 8,
+          "y": -28,
+          "zOrder": 7
+        },
+        {
+          "id": "oxcy392",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -16,
+          "y": -28,
+          "zOrder": 6
+        },
+        {
+          "id": "oh7keg5",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -17,
+          "y": -44,
+          "zOrder": 6,
+          "scale": 1.05
+        },
+        {
+          "id": "okz8062",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": 0,
+          "y": -37,
+          "zOrder": 6
+        }
+      ]
+    },
+    "WorkMill": {
+      "faction": "tivara",
+      "label": "Work Mill",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/workmill/workmill.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -2,
+          "y": -56,
+          "zOrder": 1
+        },
+        {
+          "id": "d4",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": -8,
+          "y": 17,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": 3,
+          "y": -38,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": -40,
+          "y": -31,
+          "zOrder": 3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -12,
+          "y": 0,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -9,
+          "y": 17,
+          "zOrder": 7
+        },
+        {
+          "id": "owaprtw",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -36,
+          "y": -2,
+          "zOrder": 6
+        },
+        {
+          "id": "om8dh1n",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -39,
+          "y": -19,
+          "zOrder": 6
+        },
+        {
+          "id": "ooxjx3m",
+          "assetId": "fx-fire-large",
+          "minTier": 2,
+          "x": 9,
+          "y": -11,
+          "zOrder": 6
+        }
+      ]
+    },
+    "Olival": {
+      "faction": "tivara",
+      "label": "Olival",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/olival/olival.png",
+        "x": 0,
+        "y": -22,
+        "originX": 0.5,
+        "originY": 0.5,
+        "extras": [
+          {
+            "sprite": "buildings/tivara/olival/olival-floor.png",
+            "x": 0,
+            "y": 4,
+            "originX": 0.5,
+            "originY": 0.5
+          }
+        ]
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "opsez2b",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": -2,
+          "y": -25,
+          "zOrder": 2
+        },
+        {
+          "id": "o4mpgwn",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": -1,
+          "y": -14,
+          "zOrder": 2,
+          "scale": 0.65
+        },
+        {
+          "id": "orj9o30",
+          "assetId": "froststone-crack-left",
+          "minTier": 2,
+          "x": -8,
+          "y": -5,
+          "zOrder": 2,
+          "scale": 0.65
+        }
+      ]
+    },
+    "MiningCamp": {
+      "faction": "tivara",
+      "label": "Mining Camp",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/mining_camp/mining-camp.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -29,
+          "y": -19,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 11,
+          "y": -8,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 19,
+          "y": -27,
+          "zOrder": 2,
+          "scale": 0.65
+        },
+        {
+          "id": "d4",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": 4,
+          "y": 27,
+          "zOrder": 2
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 41,
+          "y": -38,
+          "zOrder": 3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -19,
+          "y": -59,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -19,
+          "y": -58,
+          "zOrder": 7
+        },
+        {
+          "id": "ogeffbi",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": 43,
+          "y": 21,
+          "zOrder": 2
+        }
+      ]
+    },
+    "TivaraGranary": {
+      "faction": "tivara",
+      "label": "Tivara Granary",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/granary/tivara-granary3.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -1,
+          "y": -11,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 23,
+          "y": 52,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 73,
+          "y": -22,
+          "zOrder": 2
+        },
+        {
+          "id": "d4",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": -23,
+          "y": 84,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -46,
+          "y": -10,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 6,
+          "y": -54,
+          "zOrder": 3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -63,
+          "y": -22,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -62,
+          "y": -10,
+          "zOrder": 7
+        },
+        {
+          "id": "oya2t97",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -33,
+          "y": 9,
+          "zOrder": 6
+        },
+        {
+          "id": "owt4lwh",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -33,
+          "y": -10,
+          "zOrder": 6
+        },
+        {
+          "id": "ot3jaqj",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -49,
+          "y": 3,
+          "zOrder": 6,
+          "maxTier": 2
+        },
+        {
+          "id": "o01vt8m",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 83,
+          "y": 28,
+          "zOrder": 6
+        },
+        {
+          "id": "oa5ysxg",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 82,
+          "y": 8,
+          "zOrder": 6
+        },
+        {
+          "id": "o5clvxf",
+          "assetId": "sandstone-scorch",
+          "minTier": 2,
+          "x": -47,
+          "y": 3,
+          "zOrder": 2,
+          "maxTier": 2
+        },
+        {
+          "id": "ohrt6hx",
+          "assetId": "sandstone-scorch",
+          "minTier": 3,
+          "x": -34,
+          "y": 11,
+          "zOrder": 2
+        }
+      ]
+    },
+    "TivaraDock": {
+      "faction": "tivara",
+      "label": "Tivara Dock",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/tivara/dock/tivara-dock3.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d2",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "maxTier": 1,
+          "x": -27,
+          "y": -15,
+          "zOrder": 5
+        },
+        {
+          "id": "d3",
+          "assetId": "timber-scorch-char",
+          "minTier": 2,
+          "x": -11,
+          "y": 3,
+          "zOrder": 1
+        },
+        {
+          "id": "d4",
+          "assetId": "timber-hole-broken",
+          "minTier": 2,
+          "x": 24,
+          "y": -86,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "maxTier": 3,
+          "x": -81,
+          "y": -37,
+          "zOrder": 6
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 13,
+          "y": -5,
+          "zOrder": 7
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -10,
+          "y": -11,
+          "zOrder": 6
+        },
+        {
+          "id": "d9",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -44,
+          "y": -22,
+          "zOrder": 7
+        },
+        {
+          "id": "okggwcw",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -47,
+          "y": -36,
+          "zOrder": 6
+        },
+        {
+          "id": "ocxzx3o",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -13,
+          "y": 5,
+          "zOrder": 6
+        },
+        {
+          "id": "o2f7emf",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": 52,
+          "y": 9,
+          "zOrder": 6,
+          "maxTier": 3
+        },
+        {
+          "id": "oeddex1",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": -11,
+          "y": -14,
+          "zOrder": 6
+        },
+        {
+          "id": "oks3dd1",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": 51,
+          "y": -4,
+          "zOrder": 6,
+          "maxTier": 3
+        },
+        {
+          "id": "oq2a4ic",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": -86,
+          "y": -52,
+          "zOrder": 6,
+          "maxTier": 3
+        },
+        {
+          "id": "ofvx0jq",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -26,
+          "y": 2,
+          "zOrder": 6,
+          "maxTier": 1
+        },
+        {
+          "id": "oqjs20g",
+          "assetId": "timber-crack-splinter",
+          "minTier": 1,
+          "x": -1,
+          "y": -33,
+          "zOrder": 2,
+          "maxTier": 1
+        },
+        {
+          "id": "ov7w61b",
+          "assetId": "sandstone-crack-right",
+          "minTier": 3,
+          "x": -73,
+          "y": 25,
+          "zOrder": 2
+        },
+        {
+          "id": "oqz8hyg",
+          "assetId": "sandstone-crack-left",
+          "minTier": 3,
+          "x": 80,
+          "y": 27,
+          "zOrder": 2
+        },
+        {
+          "id": "otvle18",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 12,
+          "y": -22,
+          "zOrder": 6
+        },
+        {
+          "id": "o8hmh6y",
+          "assetId": "sandstone-scorch",
+          "minTier": 3,
+          "x": 16,
+          "y": 1,
+          "zOrder": 2
+        }
+      ]
+    },
+    "TivaraSiegeWorkshop": {
+      "faction": "tivara",
+      "label": "Tivara Siege Workshop",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/workshop/tivara-siege-workshop3.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -13,
+          "y": -81,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 45,
+          "y": 2,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 98,
+          "y": -27,
+          "zOrder": 2,
+          "scale": 0.45
+        },
+        {
+          "id": "d4",
+          "assetId": "sandstone-rubble-base",
+          "minTier": 2,
+          "x": -13,
+          "y": 57,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -78,
+          "y": -68,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 25,
+          "y": -61,
+          "zOrder": 3,
+          "scale": 0.7
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 33,
+          "y": -48,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 30,
+          "y": -26,
+          "zOrder": 7
+        },
+        {
+          "id": "og9xsrj",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -78,
+          "y": -45,
+          "zOrder": 6
+        },
+        {
+          "id": "oit0cni",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -77,
+          "y": -62,
+          "zOrder": 6
+        }
+      ]
+    },
+    "HealingTotem": {
+      "faction": "tivara",
+      "label": "Healing Totem",
+      "material": "arcane",
+      "preview": {
+        "sprite": "buildings/skaduwee/healing_totem/healing_totem1.png",
+        "x": 0,
+        "y": -18.5,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "froststone-crack-left",
+          "minTier": 1,
+          "x": 1,
+          "y": -11,
+          "scale": 0.72,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": -13,
+          "y": 31,
+          "scale": 0.72,
+          "zOrder": 2
+        },
+        {
+          "id": "d4",
+          "assetId": "fx-sparks-frost",
+          "minTier": 2,
+          "x": -1,
+          "y": -64,
+          "scale": 0.72,
+          "zOrder": 6
+        },
+        {
+          "id": "d5",
+          "assetId": "froststone-crack-large",
+          "minTier": 3,
+          "x": -1,
+          "y": -33,
+          "scale": 0.55,
+          "zOrder": 3
+        },
+        {
+          "id": "d6",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 0,
+          "y": -53,
+          "scale": 0.8,
+          "zOrder": 5
+        }
+      ]
+    },
+    "WatchTower": {
+      "faction": "tivara",
+      "label": "Watch Tower",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/watchtower/watchtower.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.836
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -36,
+          "y": -42,
+          "zOrder": 1,
+          "scale": 1.05
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 39,
+          "y": -64,
+          "zOrder": 1,
+          "scale": 1.2
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 75,
+          "y": -43,
+          "scale": 0.7,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -4,
+          "y": -152,
+          "scale": 0.85,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 32,
+          "y": -37,
+          "zOrder": 3,
+          "scale": 1.05
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 23,
+          "y": -161,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -38,
+          "y": -143,
+          "scale": 0.85,
+          "zOrder": 7
+        },
+        {
+          "id": "oixv6s2",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -4,
+          "y": -135,
+          "zOrder": 6
+        },
+        {
+          "id": "ogo7x8e",
+          "assetId": "sandstone-crack-right",
+          "minTier": 2,
+          "x": -37,
+          "y": -22,
+          "zOrder": 2
+        },
+        {
+          "id": "ou5pp6k",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 23,
+          "y": -142,
+          "zOrder": 6
+        },
+        {
+          "id": "oi5j7v9",
+          "assetId": "fx-smoke-light",
+          "minTier": 3,
+          "x": -39,
+          "y": -164,
+          "zOrder": 6
+        },
+        {
+          "id": "o5vlegi",
+          "assetId": "sandstone-scorch",
+          "minTier": 2,
+          "x": -4,
+          "y": -134,
+          "zOrder": 2
+        },
+        {
+          "id": "oepmhhd",
+          "assetId": "sandstone-scorch",
+          "minTier": 3,
+          "x": 22,
+          "y": -139,
+          "zOrder": 2
+        },
+        {
+          "id": "oz5xv56",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 3,
+          "x": -66,
+          "y": -33,
+          "zOrder": 2
+        }
+      ]
+    },
+    "TallStoneTower": {
+      "faction": "tivara",
+      "label": "Tall Stone Tower",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/tall_stone_tower/tall_stone_tower.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.902
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -23,
+          "y": -62,
+          "scale": 0.85,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 31,
+          "y": -116,
+          "scale": 0.85,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 37,
+          "y": -58,
+          "scale": 0.65,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": 1,
+          "y": -222,
+          "scale": 0.85,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": -23,
+          "y": -126,
+          "scale": 0.85,
+          "zOrder": 3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -4,
+          "y": -233,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 29,
+          "y": -218,
+          "scale": 0.85,
+          "zOrder": 7
+        },
+        {
+          "id": "ozjjfhj",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -4,
+          "y": -218,
+          "zOrder": 6
+        },
+        {
+          "id": "oe31umt",
+          "assetId": "sandstone-scorch",
+          "minTier": 3,
+          "x": -3,
+          "y": -217,
+          "zOrder": 2
+        },
+        {
+          "id": "omr2u1h",
+          "assetId": "sandstone-crack-right",
+          "minTier": 2,
+          "x": -26,
+          "y": -42,
+          "zOrder": 2
+        },
+        {
+          "id": "ob069qs",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 28,
+          "y": -93,
+          "zOrder": 2
+        }
+      ]
+    },
+    "StoneGate": {
+      "faction": "tivara",
+      "label": "Stone Gate",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/stone_gate/stone_gate_bottom_right/stone_gate3.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.818
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -50,
+          "y": -19,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": 53,
+          "y": -54,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": -22,
+          "y": -39,
+          "zOrder": 2,
+          "scale": 0.7
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -4,
+          "y": -97,
+          "zOrder": 5
+        },
+        {
+          "id": "d6",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": -20,
+          "y": -6,
+          "zOrder": 3,
+          "scale": 0.8
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 27,
+          "y": -117,
+          "zOrder": 6
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 28,
+          "y": -102,
+          "zOrder": 7
+        },
+        {
+          "id": "oxl43ns",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": -3,
+          "y": -85,
+          "zOrder": 6
+        }
+      ]
+    },
+    "Drawbridge": {
+      "faction": "tivara",
+      "label": "Drawbridge",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/tivara/stone_gate/drawbridge/bottom_right/drawbridge_front1.png",
+        "x": -10,
+        "y": 46,
+        "originX": 0.5,
+        "originY": 0.818
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d5",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -7,
+          "y": 5,
+          "scale": 0.72,
+          "zOrder": 6
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -1,
+          "y": 6,
+          "scale": 0.72,
+          "zOrder": 7
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 6,
+          "y": -44,
+          "scale": 0.8,
+          "zOrder": 6
+        },
+        {
+          "id": "o9atwf4",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": 13,
+          "y": -11,
+          "zOrder": 2
+        },
+        {
+          "id": "on79uv9",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": -8,
+          "y": -8,
+          "zOrder": 6
+        },
+        {
+          "id": "oavq0kx",
+          "assetId": "sandstone-scorch",
+          "minTier": 3,
+          "x": 0,
+          "y": 5,
+          "zOrder": 2
+        },
+        {
+          "id": "oa5hrb6",
+          "assetId": "sandstone-crack-left",
+          "minTier": 3,
+          "x": -17,
+          "y": 2,
+          "zOrder": 2,
+          "scale": 0.7
+        }
+      ]
+    },
+    "Wall": {
+      "faction": "tivara",
+      "label": "Stone Wall",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/wall/wall_full.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.827
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -14,
+          "y": -24,
+          "scale": 0.72,
+          "zOrder": 1,
+          "alpha": 0.65
+        },
+        {
+          "id": "d5",
+          "assetId": "sandstone-crack-large",
+          "minTier": 3,
+          "x": 20,
+          "y": -20,
+          "scale": 0.72,
+          "zOrder": 3
+        },
+        {
+          "id": "oja3leb",
+          "assetId": "sandstone-crack-right",
+          "minTier": 2,
+          "x": 14,
+          "y": -2,
+          "zOrder": 2,
+          "scale": 0.7
+        }
+      ]
+    },
+    "Stairs": {
+      "faction": "tivara",
+      "label": "Stone Stairs",
+      "material": "sandstone",
+      "preview": {
+        "sprite": "buildings/tivara/stairs/stairs_bottom_right.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.75
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "of1pfe3",
+          "assetId": "sandstone-crack-left",
+          "minTier": 1,
+          "x": -10,
+          "y": -3,
+          "zOrder": 2,
+          "scale": 0.5
+        },
+        {
+          "id": "oznmqz7",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": 23,
+          "y": -15,
+          "zOrder": 2,
+          "scale": 0.45
+        },
+        {
+          "id": "orljlux",
+          "assetId": "sandstone-crack-right",
+          "minTier": 3,
+          "x": 15,
+          "y": -9,
+          "zOrder": 2,
+          "scale": 0.5
+        }
+      ]
+    },
+    "FrostForge": {
+      "faction": "skaduwee",
+      "label": "Frost Forge",
+      "material": "arcane",
+      "preview": {
+        "sprite": "buildings/skaduwee/frost_forge/frost_forge.png",
+        "x": -1,
+        "y": -18,
+        "originX": 0.5,
+        "originY": 0.796
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "froststone-crack-left",
+          "minTier": 1,
+          "x": 46,
+          "y": -69,
+          "zOrder": 1
+        },
+        {
+          "id": "d2",
+          "assetId": "froststone-frost-fissure",
+          "minTier": 2,
+          "x": -56,
+          "y": -79,
+          "zOrder": 2,
+          "flipX": true
+        },
+        {
+          "id": "d3",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": -11,
+          "y": 45,
+          "zOrder": 2
+        },
+        {
+          "id": "d5",
+          "assetId": "froststone-crack-large",
+          "minTier": 3,
+          "x": -34,
+          "y": -38,
+          "zOrder": 3,
+          "scale": 0.8
+        },
+        {
+          "id": "d6",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -24,
+          "y": -138,
+          "zOrder": 5
+        },
+        {
+          "id": "d7",
+          "assetId": "froststone-ember-fissure",
+          "minTier": 3,
+          "x": 68,
+          "y": -42,
+          "scale": 0.95,
+          "zOrder": 2
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -29,
+          "y": -68,
+          "scale": 0.95,
+          "zOrder": 7
+        },
+        {
+          "id": "ozezucl",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -18,
+          "y": -28,
+          "zOrder": 6
+        },
+        {
+          "id": "oewlje0",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": 82,
+          "y": -39,
+          "zOrder": 6
+        },
+        {
+          "id": "o72ntwm",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -76,
+          "y": -40,
+          "zOrder": 6
+        },
+        {
+          "id": "oo4sw8w",
+          "assetId": "timber-crack-splinter",
+          "minTier": 1,
+          "x": -51,
+          "y": -130,
+          "zOrder": 2
+        },
+        {
+          "id": "on642p7",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": 93,
+          "y": 22,
+          "zOrder": 2
+        },
+        {
+          "id": "oi1gkrm",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 2,
+          "x": 19,
+          "y": -140,
+          "zOrder": 6
+        }
+      ]
+    },
+    "Emberstone": {
+      "faction": "skaduwee",
+      "label": "Emberstone",
+      "material": "arcane",
+      "preview": {
+        "sprite": "buildings/skaduwee/ember_stone/ember_stone1.png",
+        "x": 0,
+        "y": -32.5,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "olab4bw",
+          "assetId": "froststone-ember-fissure",
+          "minTier": 1,
+          "x": -21,
+          "y": -3,
+          "zOrder": 2,
+          "scale": 0.45
+        },
+        {
+          "id": "o78y0sq",
+          "assetId": "timber-scorch-char",
+          "minTier": 1,
+          "x": 15,
+          "y": 0,
+          "zOrder": 2,
+          "scale": 0.65
+        },
+        {
+          "id": "oobrfs0",
+          "assetId": "timber-scorch-char",
+          "minTier": 2,
+          "x": -10,
+          "y": 0,
+          "zOrder": 2,
+          "scale": 0.5
+        },
+        {
+          "id": "on6i29t",
+          "assetId": "froststone-ember-fissure",
+          "minTier": 2,
+          "x": 15,
+          "y": -38,
+          "zOrder": 2,
+          "scale": 0.45
+        },
+        {
+          "id": "om9r7fc",
+          "assetId": "timber-debris-base",
+          "minTier": 3,
+          "x": -18,
+          "y": 16,
+          "zOrder": -2
+        },
+        {
+          "id": "on36i7e",
+          "assetId": "timber-debris-base",
+          "minTier": 3,
+          "x": 12,
+          "y": 16,
+          "zOrder": 2
+        }
+      ]
+    },
+    "InfantryInn": {
+      "faction": "skaduwee",
+      "label": "Infantry Inn",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/skaduwee/infantry_inn/infantry_inn.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "oo1f2a3",
+          "assetId": "froststone-frost-fissure",
+          "minTier": 2,
+          "x": -1,
+          "y": -12,
+          "zOrder": 2
+        },
+        {
+          "id": "o6yfx9t",
+          "assetId": "froststone-frost-fissure",
+          "minTier": 1,
+          "x": -19,
+          "y": -71,
+          "zOrder": 2,
+          "flipX": true
+        },
+        {
+          "id": "oj7ea3k",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": 15,
+          "y": -69,
+          "zOrder": 6
+        },
+        {
+          "id": "ob5wdem",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -36,
+          "y": 7,
+          "zOrder": 6
+        },
+        {
+          "id": "o344huh",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 52,
+          "y": -18,
+          "zOrder": 6
+        },
+        {
+          "id": "oepvxk1",
+          "assetId": "froststone-crack-right",
+          "minTier": 3,
+          "x": 38,
+          "y": -55,
+          "zOrder": 2
+        },
+        {
+          "id": "ommiwbl",
+          "assetId": "froststone-rubble-base",
+          "minTier": 3,
+          "x": 1,
+          "y": 29,
+          "zOrder": 2
+        },
+        {
+          "id": "o6tzoup",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": 51,
+          "y": 11,
+          "zOrder": 2
+        }
+      ]
+    },
+    "Owlery": {
+      "faction": "skaduwee",
+      "label": "Owlery",
+      "material": "froststone",
+      "preview": {
+        "sprite": "buildings/skaduwee/owlery/owlery.png",
+        "x": 0,
+        "y": -80,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d4",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": 10,
+          "y": 15,
+          "zOrder": 2
+        },
+        {
+          "id": "o0jdfuv",
+          "assetId": "froststone-frost-fissure",
+          "minTier": 1,
+          "x": -10,
+          "y": -34,
+          "zOrder": 2
+        },
+        {
+          "id": "os0kav9",
+          "assetId": "froststone-breach-hole",
+          "minTier": 1,
+          "x": -12,
+          "y": -102,
+          "zOrder": 2,
+          "scale": 0.5
+        },
+        {
+          "id": "oiwh79j",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": 2,
+          "y": -137,
+          "zOrder": 6
+        },
+        {
+          "id": "om7lish",
+          "assetId": "froststone-crack-right",
+          "minTier": 2,
+          "x": 20,
+          "y": -88,
+          "zOrder": 2,
+          "scale": 0.55,
+          "flipX": true
+        },
+        {
+          "id": "o49pgjz",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 12,
+          "y": -135,
+          "zOrder": 6
+        },
+        {
+          "id": "oih36mh",
+          "assetId": "froststone-rubble-base",
+          "minTier": 3,
+          "x": -15,
+          "y": 16,
+          "zOrder": 2
+        },
+        {
+          "id": "o1bma6w",
+          "assetId": "sandstone-crack-right",
+          "minTier": 3,
+          "x": -16,
+          "y": -154,
+          "zOrder": 2
+        }
+      ]
+    },
+    "SkaduweeGranary": {
+      "faction": "skaduwee",
+      "label": "Frostbarn",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/skaduwee/granary/skaduwee-granary3.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "ocrfs40",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -52,
+          "y": 42,
+          "zOrder": 6
+        },
+        {
+          "id": "o7k3y7x",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": 57,
+          "y": -4,
+          "zOrder": 6
+        },
+        {
+          "id": "ojhvbd2",
+          "assetId": "froststone-crack-left",
+          "minTier": 2,
+          "x": 17,
+          "y": -10,
+          "zOrder": 2
+        },
+        {
+          "id": "op7eas6",
+          "assetId": "froststone-crack-right",
+          "minTier": 2,
+          "x": 18,
+          "y": 35,
+          "zOrder": 2
+        },
+        {
+          "id": "o0xjlb0",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": 58,
+          "y": -24,
+          "zOrder": 6
+        },
+        {
+          "id": "o52i96v",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": -54,
+          "y": 20,
+          "zOrder": 6
+        },
+        {
+          "id": "ohyeip6",
+          "assetId": "fx-fire-large",
+          "minTier": 2,
+          "x": 106,
+          "y": 0,
+          "zOrder": 6
+        },
+        {
+          "id": "oa8vusk",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -3,
+          "y": -102,
+          "zOrder": 6,
+          "scale": 1.25
+        },
+        {
+          "id": "o1q4cao",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -2,
+          "y": -129,
+          "zOrder": 6
+        },
+        {
+          "id": "oqx4z90",
+          "assetId": "timber-debris-base",
+          "minTier": 3,
+          "x": -29,
+          "y": 74,
+          "zOrder": 2,
+          "scale": 1.2
+        },
+        {
+          "id": "o8r2cir",
+          "assetId": "timber-debris-base",
+          "minTier": 3,
+          "x": 42,
+          "y": 69,
+          "zOrder": 2,
+          "scale": 1.35
+        }
+      ]
+    },
+    "SkaduweeDock": {
+      "faction": "skaduwee",
+      "label": "Rimehaven Dock",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/skaduwee/dock/skaduwee-dock3.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "timber-crack-splinter",
+          "minTier": 1,
+          "x": 58,
+          "y": 9,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "timber-scorch-char",
+          "minTier": 2,
+          "x": 73,
+          "y": -41,
+          "zOrder": 1
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": 72,
+          "y": -42,
+          "zOrder": 6
+        },
+        {
+          "id": "d6",
+          "assetId": "timber-debris-base",
+          "minTier": 2,
+          "x": -2,
+          "y": 39,
+          "zOrder": 2
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 74,
+          "y": -42,
+          "zOrder": 7
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 78,
+          "y": -66,
+          "zOrder": 6
+        },
+        {
+          "id": "d9",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -49,
+          "y": 19,
+          "zOrder": 7
+        },
+        {
+          "id": "ouctuxl",
+          "assetId": "timber-scorch-char",
+          "minTier": 3,
+          "x": -49,
+          "y": 16,
+          "zOrder": 2
+        },
+        {
+          "id": "oi5ma50",
+          "assetId": "fx-smoke-light",
+          "minTier": 3,
+          "x": -49,
+          "y": 7,
+          "zOrder": 6
+        },
+        {
+          "id": "o2vkgqu",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -72,
+          "y": -55,
+          "zOrder": 6
+        },
+        {
+          "id": "ooa1xuh",
+          "assetId": "sandstone-crack-right",
+          "minTier": 1,
+          "x": -57,
+          "y": 10,
+          "zOrder": 2
+        },
+        {
+          "id": "oynhh1v",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -6,
+          "y": -21,
+          "zOrder": 6
+        },
+        {
+          "id": "oenuh45",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -5,
+          "y": -40,
+          "zOrder": 6
+        },
+        {
+          "id": "oo65vi7",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 2,
+          "x": 73,
+          "y": -54,
+          "zOrder": 6
+        },
+        {
+          "id": "ozx69n3",
+          "assetId": "sandstone-breach-hole",
+          "minTier": 2,
+          "x": -77,
+          "y": -55,
+          "zOrder": 2,
+          "scale": 0.65
+        },
+        {
+          "id": "oinboh4",
+          "assetId": "sandstone-crack-left",
+          "minTier": 3,
+          "x": 84,
+          "y": 24,
+          "zOrder": 2
+        }
+      ]
+    },
+    "SkaduweeSiegeWorkshop": {
+      "faction": "skaduwee",
+      "label": "Ironfrost Siegeworks",
+      "material": "froststone",
+      "preview": {
+        "sprite": "buildings/skaduwee/workshop/skaduwee-siege-workshop3.png",
+        "x": 0,
+        "y": -32,
+        "originX": 0.5,
+        "originY": 0.5
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "ompw5ie",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -17,
+          "y": -19,
+          "zOrder": 6
+        },
+        {
+          "id": "oy1au0v",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": 73,
+          "y": -97,
+          "zOrder": 6
+        },
+        {
+          "id": "ofk5fqs",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -18,
+          "y": -38,
+          "zOrder": 6
+        },
+        {
+          "id": "onxchny",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": 73,
+          "y": -106,
+          "zOrder": 6
+        },
+        {
+          "id": "ovm3e08",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": -17,
+          "y": 84,
+          "zOrder": 2,
+          "scale": 1.25
+        },
+        {
+          "id": "o5uhlmj",
+          "assetId": "froststone-rubble-base",
+          "minTier": 2,
+          "x": 111,
+          "y": 56,
+          "zOrder": 2,
+          "scale": 1.3
+        },
+        {
+          "id": "o6bu3rw",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -75,
+          "y": -42,
+          "zOrder": 6
+        },
+        {
+          "id": "oreelpn",
+          "assetId": "fx-fire-large",
+          "minTier": 2,
+          "x": -67,
+          "y": 44,
+          "zOrder": 6
+        },
+        {
+          "id": "oevhih2",
+          "assetId": "sandstone-scorch",
+          "minTier": 2,
+          "x": -66,
+          "y": 45,
+          "zOrder": 2
+        },
+        {
+          "id": "ox4gacs",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 2,
+          "x": -64,
+          "y": 22,
+          "zOrder": 6
+        },
+        {
+          "id": "obcc7qz",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -73,
+          "y": -60,
+          "zOrder": 6
+        },
+        {
+          "id": "ob1mhaa",
+          "assetId": "timber-hole-broken",
+          "minTier": 3,
+          "x": 93,
+          "y": -15,
+          "zOrder": 2
+        },
+        {
+          "id": "on91zjw",
+          "assetId": "timber-hole-broken",
+          "minTier": 3,
+          "x": 7,
+          "y": -62,
+          "zOrder": 2
+        }
+      ]
+    },
+    "WoodenWall": {
+      "faction": "shared",
+      "label": "Wooden Wall",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/shared/wooden_wall/wall_full.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.827
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "orav29u",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -21,
+          "y": -18,
+          "zOrder": 6,
+          "scale": 0.55
+        },
+        {
+          "id": "o4sse0s",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -23,
+          "y": -34,
+          "zOrder": 6
+        },
+        {
+          "id": "owt4d1d",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": 20,
+          "y": 1,
+          "zOrder": 6,
+          "scale": 0.5
+        },
+        {
+          "id": "outob1j",
+          "assetId": "timber-debris-base",
+          "minTier": 2,
+          "x": 17,
+          "y": 13,
+          "zOrder": 2
+        },
+        {
+          "id": "o7ptclx",
+          "assetId": "timber-hole-broken",
+          "minTier": 2,
+          "x": 24,
+          "y": -33,
+          "zOrder": 2,
+          "scale": 0.4
+        },
+        {
+          "id": "ocsm8yz",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": 23,
+          "y": -55,
+          "zOrder": 6,
+          "scale": 0.7
+        },
+        {
+          "id": "oqibkg1",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 25,
+          "y": -55,
+          "zOrder": 6
+        },
+        {
+          "id": "o0jgile",
+          "assetId": "timber-debris-base",
+          "minTier": 3,
+          "x": -23,
+          "y": 12,
+          "zOrder": 2
+        }
+      ]
+    },
+    "WoodenGate": {
+      "faction": "shared",
+      "label": "Wooden Gate",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/shared/wooden_gate/wooden_gate_top_left_open.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.818
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d1",
+          "assetId": "timber-crack-splinter",
+          "minTier": 1,
+          "x": -9,
+          "y": -86,
+          "zOrder": 1
+        },
+        {
+          "id": "d3",
+          "assetId": "timber-scorch-char",
+          "minTier": 2,
+          "x": 26,
+          "y": -95,
+          "zOrder": 1
+        },
+        {
+          "id": "d4",
+          "assetId": "timber-hole-broken",
+          "minTier": 2,
+          "x": -42,
+          "y": -26,
+          "zOrder": 2,
+          "scale": 0.75
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": 25,
+          "y": -96,
+          "zOrder": 6
+        },
+        {
+          "id": "d6",
+          "assetId": "timber-debris-base",
+          "minTier": 2,
+          "x": -39,
+          "y": 30,
+          "zOrder": 2
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 27,
+          "y": -95,
+          "zOrder": 7
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 27,
+          "y": -109,
+          "zOrder": 6
+        },
+        {
+          "id": "d9",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -34,
+          "y": -64,
+          "zOrder": 7
+        },
+        {
+          "id": "okj5jn7",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -38,
+          "y": -19,
+          "zOrder": 6,
+          "scale": 0.7
+        },
+        {
+          "id": "ogrj549",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": 39,
+          "y": -71,
+          "zOrder": 6,
+          "scale": 0.45
+        },
+        {
+          "id": "ovbcz10",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": -37,
+          "y": -32,
+          "zOrder": 6
+        },
+        {
+          "id": "o29wi5w",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -34,
+          "y": -82,
+          "zOrder": 6
+        }
+      ]
+    },
+    "WoodenTower": {
+      "faction": "shared",
+      "label": "Wooden Tower",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/shared/wooden_tower/wooden_tower_with_roof_base.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.879,
+        "extras": [
+          {
+            "sprite": "buildings/shared/wooden_tower/wooden_tower_with_roof_only_roof.png",
+            "x": 0,
+            "y": 0,
+            "originX": 0.5,
+            "originY": 0.879
+          }
+        ]
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d3",
+          "assetId": "timber-scorch-char",
+          "minTier": 2,
+          "x": 10,
+          "y": -60,
+          "scale": 0.85,
+          "zOrder": 1
+        },
+        {
+          "id": "d5",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": 41,
+          "y": -59,
+          "scale": 0.85,
+          "zOrder": 6
+        },
+        {
+          "id": "d6",
+          "assetId": "timber-debris-base",
+          "minTier": 2,
+          "x": -35,
+          "y": 20,
+          "zOrder": 2,
+          "scale": 1.4
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 9,
+          "y": -90,
+          "scale": 0.85,
+          "zOrder": 7
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 11,
+          "y": -100,
+          "zOrder": 6
+        },
+        {
+          "id": "d9",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -43,
+          "y": -57,
+          "scale": 0.85,
+          "zOrder": 7
+        },
+        {
+          "id": "oeeq7bu",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -50,
+          "y": -66,
+          "zOrder": 6,
+          "scale": 0.8
+        },
+        {
+          "id": "okeoh3f",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": 38,
+          "y": -33,
+          "zOrder": 6,
+          "scale": 0.75
+        },
+        {
+          "id": "o32giaa",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": 37,
+          "y": -53,
+          "zOrder": 6
+        },
+        {
+          "id": "ov7qk3g",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": -51,
+          "y": -85,
+          "zOrder": 6
+        },
+        {
+          "id": "ovxws9m",
+          "assetId": "sandstone-crack-right",
+          "minTier": 2,
+          "x": -18,
+          "y": -164,
+          "zOrder": 2
+        },
+        {
+          "id": "oi41cjp",
+          "assetId": "sandstone-crack-large",
+          "minTier": 2,
+          "x": 23,
+          "y": -167,
+          "zOrder": 2
+        }
+      ]
+    },
+    "TallWoodenTower": {
+      "faction": "shared",
+      "label": "Tall Wooden Tower",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/shared/tall_wooden_tower/tall_wooden_tower.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.913
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "d5",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "maxTier": 2,
+          "x": -44,
+          "y": -160,
+          "scale": 0.85,
+          "zOrder": 6
+        },
+        {
+          "id": "d6",
+          "assetId": "timber-debris-base",
+          "minTier": 2,
+          "x": 27,
+          "y": 23,
+          "zOrder": 2,
+          "scale": 1.3
+        },
+        {
+          "id": "d7",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": 38,
+          "y": -122,
+          "scale": 0.85,
+          "zOrder": 7
+        },
+        {
+          "id": "d8",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": 40,
+          "y": -143,
+          "zOrder": 6
+        },
+        {
+          "id": "d9",
+          "assetId": "fx-fire-small",
+          "minTier": 3,
+          "x": -41,
+          "y": -103,
+          "scale": 0.85,
+          "zOrder": 7
+        },
+        {
+          "id": "ok832u5",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": -34,
+          "y": -51,
+          "zOrder": 6
+        },
+        {
+          "id": "obtlhlq",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -36,
+          "y": -33,
+          "zOrder": 6
+        },
+        {
+          "id": "on8lb1a",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": 24,
+          "y": -108,
+          "zOrder": 6,
+          "scale": 0.8
+        },
+        {
+          "id": "ost86oq",
+          "assetId": "fx-smoke-light",
+          "minTier": 1,
+          "x": 22,
+          "y": -126,
+          "zOrder": 6
+        },
+        {
+          "id": "osn86yb",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 2,
+          "x": -43,
+          "y": -177,
+          "zOrder": 6
+        },
+        {
+          "id": "oz1lepc",
+          "assetId": "fx-fire-large",
+          "minTier": 3,
+          "x": -42,
+          "y": -162,
+          "zOrder": 6
+        }
+      ]
+    },
+    "WoodenStairs": {
+      "faction": "shared",
+      "label": "Wooden Stairs",
+      "material": "timber",
+      "preview": {
+        "sprite": "buildings/shared/wooden_stairs/stairs_bottom_right.png",
+        "x": 0,
+        "y": 0,
+        "originX": 0.5,
+        "originY": 0.75
+      },
+      "tintByTier": {
+        "2": 15130844,
+        "3": 13156024
+      },
+      "overlays": [
+        {
+          "id": "ozsw4s9",
+          "assetId": "fx-fire-small",
+          "minTier": 1,
+          "x": -7,
+          "y": -16,
+          "zOrder": 6,
+          "scale": 0.65
+        },
+        {
+          "id": "o11ezt8",
+          "assetId": "fx-fire-small",
+          "minTier": 2,
+          "x": 13,
+          "y": -33,
+          "zOrder": 6,
+          "scale": 0.6
+        },
+        {
+          "id": "o5kx6t7",
+          "assetId": "fx-smoke-light",
+          "minTier": 2,
+          "x": 14,
+          "y": -37,
+          "zOrder": 6
+        },
+        {
+          "id": "olme40v",
+          "assetId": "fx-smoke-heavy",
+          "minTier": 3,
+          "x": -11,
+          "y": -24,
+          "zOrder": 6
+        }
+      ]
+    }
+  }
+}

@@ -2241,6 +2241,102 @@
       "frameRate": 12,
       "skipMissedFrames": true,
       "randomFrame": false
+    },
+    {
+      "key": "building-damage-fire-small",
+      "type": "frame",
+      "frames": [
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-small/fire-small-1.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-small/fire-small-2.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-small/fire-small-3.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-small/fire-small-4.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-small/fire-small-5.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-small/fire-small-6.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 10,
+      "repeat": -1,
+      "skipMissedFrames": true,
+      "randomFrame": true
+    },
+    {
+      "key": "building-damage-fire-large",
+      "type": "frame",
+      "frames": [
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-large/fire-large-1.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-large/fire-large-2.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-large/fire-large-3.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-large/fire-large-4.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-large/fire-large-5.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/fire-large/fire-large-6.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 10,
+      "repeat": -1,
+      "skipMissedFrames": true,
+      "randomFrame": true
+    },
+    {
+      "key": "building-damage-smoke-light",
+      "type": "frame",
+      "frames": [
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-light/smoke-light-1.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-light/smoke-light-2.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-light/smoke-light-3.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-light/smoke-light-4.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-light/smoke-light-5.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-light/smoke-light-6.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 6,
+      "repeat": -1,
+      "skipMissedFrames": true,
+      "randomFrame": true
+    },
+    {
+      "key": "building-damage-smoke-heavy",
+      "type": "frame",
+      "frames": [
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-heavy/smoke-heavy-1.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-heavy/smoke-heavy-2.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-heavy/smoke-heavy-3.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-heavy/smoke-heavy-4.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-heavy/smoke-heavy-5.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/smoke-heavy/smoke-heavy-6.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 7,
+      "repeat": -1,
+      "skipMissedFrames": true,
+      "randomFrame": true
+    },
+    {
+      "key": "building-damage-sparks-ember",
+      "type": "frame",
+      "frames": [
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-ember/sparks-ember-1.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-ember/sparks-ember-2.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-ember/sparks-ember-3.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-ember/sparks-ember-4.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-ember/sparks-ember-5.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-ember/sparks-ember-6.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 9,
+      "repeat": -1,
+      "skipMissedFrames": true,
+      "randomFrame": true
+    },
+    {
+      "key": "building-damage-sparks-frost",
+      "type": "frame",
+      "frames": [
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-frost/sparks-frost-1.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-frost/sparks-frost-2.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-frost/sparks-frost-3.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-frost/sparks-frost-4.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-frost/sparks-frost-5.png", "duration": 0, "keyframe": false },
+        { "key": "factions", "frame": "effects/building-damage/fx/sparks-frost/sparks-frost-6.png", "duration": 0, "keyframe": false }
+      ],
+      "frameRate": 9,
+      "repeat": -1,
+      "skipMissedFrames": true,
+      "randomFrame": true
     }
   ],
   "globalTimeScale": 1,

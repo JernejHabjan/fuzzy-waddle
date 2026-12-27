@@ -159,6 +159,24 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 
 **Replacement:** replace the five looping MP3 tracks with final human-authored seamless ambient loops (keeping the same filenames and asset-pack keys) and remove the `TODO(#951)` comment in `weather-audio.ts`.
 
+### Building Damage State Decals & Looping FX (packed in `factions` atlas — introduced for #1075)
+
+- **Tivara sandstone decals** (`28x28`–`36x36`, transparent pixel art):
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/sandstone/{crack-left,crack-right,crack-large,breach-hole,rubble-base,scorch}.png`
+- **Skaduwee frost-stone / iron decals** (`28x28`–`36x36`, transparent pixel art):
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/froststone/{crack-left,crack-right,crack-large,breach-hole,rubble-base,ember-fissure,frost-fissure}.png`
+- **Shared timber decals** (`28x28`–`36x20`, transparent pixel art):
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/timber/{crack-splinter,hole-broken,scorch-char,debris-base}.png`
+- **Shared looping damage FX** (6 frames each, packed in `factions` atlas, animated in `assets/probable-waffle/animations/effects.json`):
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/fx/fire-small/fire-small-{1..6}.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/fx/fire-large/fire-large-{1..6}.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/fx/smoke-light/smoke-light-{1..6}.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/fx/smoke-heavy/smoke-heavy-{1..6}.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/fx/sparks-ember/sparks-ember-{1..6}.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/effects/building-damage/fx/sparks-frost/sparks-frost-{1..6}.png`
+
+**Replacement:** replace the placeholder PNGs under `effects/building-damage/`, run `pnpm assets:generate`, and remove the `TODO(#951)` comments in `effects.ts` and `building-damage-overlay-catalog.ts`.
+
 ## Fly Squasher
 
 ### Pop-Up Spike Sprites (introduced in #385)
