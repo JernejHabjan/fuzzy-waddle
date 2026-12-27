@@ -385,7 +385,7 @@ export default class MarketScene extends Phaser.Scene {
     onDismiss?: () => void
   ): void {
     this.pauseInput();
-    this.ui.dialogue({ speaker, pages, options, onDismiss });
+    this.ui.dialogue({ speaker, pages, options, onDismiss }, this.save.settings.reducedMotion);
   }
 
   private openMap(): void {
