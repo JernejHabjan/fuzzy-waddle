@@ -111,6 +111,8 @@ import { pirateScimitarDefinition } from "../characters/mobs/pirates/pirate_scim
 import { orcMagicianDefinition } from "../characters/mobs/orcs/orc_magician/orc-magician.definition";
 import { mummyDefinition } from "../characters/mobs/mummy/mummy.definition";
 import { healingTotemDefinition } from "../buildings/tivara/HealingTotem/healing-totem.definition";
+import { flySwarmDefinition } from "../spells/fly-swarm/fly-swarm.definition";
+import { tivaraMagicianMaleDefinition } from "../characters/tivara/tivara-magician-male/tivara-magician-male.definition";
 import { tivaraAlchemistDefinition } from "../characters/tivara/tivara-alchemist/tivara_alchemist.definition";
 import { roosterDefinition } from "../animals/rooster/rooster.definition";
 import { pigletDefinition } from "../animals/piglet/piglet.definition";
@@ -273,6 +275,7 @@ export const pwActorDefinitions: {
   TivaraSiegeWorkshop: tivaraSiegeWorkshopDefinition,
   // Tivara units
   TivaraMacemanMale: tivaraMacemanMaleDefinition,
+  TivaraMagicianMale: tivaraMagicianMaleDefinition,
   TivaraAlchemist: tivaraAlchemistDefinition,
   TivaraSlingshotFemale: tivaraSlingshotFemaleDefinition,
   TivaraWorker: tivaraWorkerDefinition,
@@ -654,7 +657,8 @@ export const pwActorDefinitions: {
   RockPilesSnow: createBasicActorDefinition(0xdce6f0, true, 64, 64, 0.5, 0.75),
   StoneWater1: createBasicActorDefinition(0x95a083, true, 64, 32, 0.5, 0.5),
   // Spells
-  HealingTotem: healingTotemDefinition
+  HealingTotem: healingTotemDefinition,
+  FlySwarm: flySwarmDefinition
 };
 
 const leveledActorDefinitionCache = new Map<string, PrefabDefinition>();

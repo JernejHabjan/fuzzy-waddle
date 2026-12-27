@@ -1,0 +1,6130 @@
+{
+  "textures": [
+    {
+      "image": "tivara-magician-male-0.png",
+      "format": "RGBA8888",
+      "size": {
+        "w": 2039,
+        "h": 328
+      },
+      "scale": 1,
+      "frames": [
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 71,
+            "w": 32,
+            "h": 63
+          },
+          "frame": {
+            "x": 1,
+            "y": 1,
+            "w": 32,
+            "h": 63
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 71,
+            "w": 33,
+            "h": 62
+          },
+          "frame": {
+            "x": 34,
+            "y": 1,
+            "w": 33,
+            "h": 62
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 71,
+            "w": 33,
+            "h": 61
+          },
+          "frame": {
+            "x": 68,
+            "y": 1,
+            "w": 33,
+            "h": 61
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 68,
+            "w": 35,
+            "h": 60
+          },
+          "frame": {
+            "x": 102,
+            "y": 1,
+            "w": 35,
+            "h": 60
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 68,
+            "w": 30,
+            "h": 60
+          },
+          "frame": {
+            "x": 138,
+            "y": 1,
+            "w": 30,
+            "h": 60
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 69,
+            "w": 36,
+            "h": 59
+          },
+          "frame": {
+            "x": 169,
+            "y": 1,
+            "w": 36,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 69,
+            "w": 36,
+            "h": 59
+          },
+          "frame": {
+            "x": 206,
+            "y": 1,
+            "w": 36,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 69,
+            "w": 35,
+            "h": 59
+          },
+          "frame": {
+            "x": 243,
+            "y": 1,
+            "w": 35,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 69,
+            "w": 35,
+            "h": 59
+          },
+          "frame": {
+            "x": 279,
+            "y": 1,
+            "w": 35,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 69,
+            "w": 35,
+            "h": 59
+          },
+          "frame": {
+            "x": 315,
+            "y": 1,
+            "w": 35,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 69,
+            "w": 35,
+            "h": 59
+          },
+          "frame": {
+            "x": 351,
+            "y": 1,
+            "w": 35,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 69,
+            "w": 34,
+            "h": 59
+          },
+          "frame": {
+            "x": 387,
+            "y": 1,
+            "w": 34,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 69,
+            "w": 34,
+            "h": 59
+          },
+          "frame": {
+            "x": 422,
+            "y": 1,
+            "w": 34,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 457,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 488,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 519,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 550,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 581,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 612,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 643,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 30,
+            "h": 59
+          },
+          "frame": {
+            "x": 674,
+            "y": 1,
+            "w": 30,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 29,
+            "h": 59
+          },
+          "frame": {
+            "x": 705,
+            "y": 1,
+            "w": 29,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 69,
+            "w": 29,
+            "h": 59
+          },
+          "frame": {
+            "x": 735,
+            "y": 1,
+            "w": 29,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 69,
+            "w": 28,
+            "h": 59
+          },
+          "frame": {
+            "x": 765,
+            "y": 1,
+            "w": 28,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 69,
+            "w": 28,
+            "h": 59
+          },
+          "frame": {
+            "x": 794,
+            "y": 1,
+            "w": 28,
+            "h": 59
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 52,
+            "h": 58
+          },
+          "frame": {
+            "x": 823,
+            "y": 1,
+            "w": 52,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 57,
+            "y": 70,
+            "w": 52,
+            "h": 58
+          },
+          "frame": {
+            "x": 876,
+            "y": 1,
+            "w": 52,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 929,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 980,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 1031,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 1082,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 1133,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 1184,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 59,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 1235,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 59,
+            "y": 70,
+            "w": 50,
+            "h": 58
+          },
+          "frame": {
+            "x": 1286,
+            "y": 1,
+            "w": 50,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 70,
+            "w": 48,
+            "h": 58
+          },
+          "frame": {
+            "x": 1337,
+            "y": 1,
+            "w": 48,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 70,
+            "w": 48,
+            "h": 58
+          },
+          "frame": {
+            "x": 1386,
+            "y": 1,
+            "w": 48,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 70,
+            "w": 48,
+            "h": 58
+          },
+          "frame": {
+            "x": 1435,
+            "y": 1,
+            "w": 48,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 70,
+            "w": 48,
+            "h": 58
+          },
+          "frame": {
+            "x": 1484,
+            "y": 1,
+            "w": 48,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 46,
+            "h": 58
+          },
+          "frame": {
+            "x": 1533,
+            "y": 1,
+            "w": 46,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 46,
+            "h": 58
+          },
+          "frame": {
+            "x": 1580,
+            "y": 1,
+            "w": 46,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 65,
+            "y": 70,
+            "w": 46,
+            "h": 58
+          },
+          "frame": {
+            "x": 1627,
+            "y": 1,
+            "w": 46,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 65,
+            "y": 70,
+            "w": 46,
+            "h": 58
+          },
+          "frame": {
+            "x": 1674,
+            "y": 1,
+            "w": 46,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 43,
+            "h": 58
+          },
+          "frame": {
+            "x": 1721,
+            "y": 1,
+            "w": 43,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 66,
+            "y": 70,
+            "w": 43,
+            "h": 58
+          },
+          "frame": {
+            "x": 1765,
+            "y": 1,
+            "w": 43,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 41,
+            "h": 58
+          },
+          "frame": {
+            "x": 1809,
+            "y": 1,
+            "w": 41,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 41,
+            "h": 58
+          },
+          "frame": {
+            "x": 1851,
+            "y": 1,
+            "w": 41,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 68,
+            "y": 70,
+            "w": 41,
+            "h": 58
+          },
+          "frame": {
+            "x": 1893,
+            "y": 1,
+            "w": 41,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 68,
+            "y": 70,
+            "w": 41,
+            "h": 58
+          },
+          "frame": {
+            "x": 1935,
+            "y": 1,
+            "w": 41,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 40,
+            "h": 58
+          },
+          "frame": {
+            "x": 1977,
+            "y": 1,
+            "w": 40,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 39,
+            "h": 58
+          },
+          "frame": {
+            "x": 1,
+            "y": 65,
+            "w": 39,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 39,
+            "h": 58
+          },
+          "frame": {
+            "x": 41,
+            "y": 65,
+            "w": 39,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 81,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 120,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 159,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 198,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 237,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 76,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 276,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 315,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 354,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 393,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 432,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 471,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 38,
+            "h": 58
+          },
+          "frame": {
+            "x": 510,
+            "y": 65,
+            "w": 38,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 549,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 586,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 623,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 660,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 697,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 734,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 771,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 808,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 845,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 36,
+            "h": 58
+          },
+          "frame": {
+            "x": 882,
+            "y": 65,
+            "w": 36,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 919,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 955,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 991,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1027,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1063,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1099,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1135,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1171,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1207,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1243,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1279,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1315,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 35,
+            "h": 58
+          },
+          "frame": {
+            "x": 1351,
+            "y": 65,
+            "w": 35,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1387,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1422,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/east/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1457,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1492,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1527,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/west/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1562,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1597,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 76,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1632,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/north/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1667,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1702,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 34,
+            "h": 58
+          },
+          "frame": {
+            "x": 1737,
+            "y": 65,
+            "w": 34,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 33,
+            "h": 58
+          },
+          "frame": {
+            "x": 1772,
+            "y": 65,
+            "w": 33,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 33,
+            "h": 58
+          },
+          "frame": {
+            "x": 1806,
+            "y": 65,
+            "w": 33,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 33,
+            "h": 58
+          },
+          "frame": {
+            "x": 1840,
+            "y": 65,
+            "w": 33,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 1874,
+            "y": 65,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 1907,
+            "y": 65,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 1940,
+            "y": 65,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 1973,
+            "y": 65,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 2006,
+            "y": 65,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 1,
+            "y": 124,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 34,
+            "y": 124,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 32,
+            "h": 58
+          },
+          "frame": {
+            "x": 67,
+            "y": 124,
+            "w": 32,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 31,
+            "h": 58
+          },
+          "frame": {
+            "x": 100,
+            "y": 124,
+            "w": 31,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 31,
+            "h": 58
+          },
+          "frame": {
+            "x": 132,
+            "y": 124,
+            "w": 31,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 31,
+            "h": 58
+          },
+          "frame": {
+            "x": 164,
+            "y": 124,
+            "w": 31,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 31,
+            "h": 58
+          },
+          "frame": {
+            "x": 196,
+            "y": 124,
+            "w": 31,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 31,
+            "h": 58
+          },
+          "frame": {
+            "x": 228,
+            "y": 124,
+            "w": 31,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 260,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 291,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 322,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 353,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 384,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 415,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 446,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/north/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 477,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 508,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 539,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 570,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 601,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 632,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 663,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 694,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 725,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 756,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 30,
+            "h": 58
+          },
+          "frame": {
+            "x": 787,
+            "y": 124,
+            "w": 30,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 818,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 848,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 878,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 908,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 938,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 968,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 998,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1028,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1058,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/cast/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1088,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1118,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/idle/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1148,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1178,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1208,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1238,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 29,
+            "h": 58
+          },
+          "frame": {
+            "x": 1268,
+            "y": 124,
+            "w": 29,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1298,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1327,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1356,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1385,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1414,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/cast/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1443,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1472,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/idle/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1501,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1530,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1559,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 70,
+            "w": 28,
+            "h": 58
+          },
+          "frame": {
+            "x": 1588,
+            "y": 124,
+            "w": 28,
+            "h": 58
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 70,
+            "y": 71,
+            "w": 43,
+            "h": 57
+          },
+          "frame": {
+            "x": 1617,
+            "y": 124,
+            "w": 43,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/hurt/any/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 71,
+            "w": 42,
+            "h": 57
+          },
+          "frame": {
+            "x": 1661,
+            "y": 124,
+            "w": 42,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 42,
+            "h": 57
+          },
+          "frame": {
+            "x": 1704,
+            "y": 124,
+            "w": 42,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 42,
+            "h": 57
+          },
+          "frame": {
+            "x": 1747,
+            "y": 124,
+            "w": 42,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/thrust/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 42,
+            "h": 57
+          },
+          "frame": {
+            "x": 1790,
+            "y": 124,
+            "w": 42,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 69,
+            "y": 71,
+            "w": 40,
+            "h": 57
+          },
+          "frame": {
+            "x": 1833,
+            "y": 124,
+            "w": 40,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 71,
+            "w": 40,
+            "h": 57
+          },
+          "frame": {
+            "x": 1874,
+            "y": 124,
+            "w": 40,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 70,
+            "y": 71,
+            "w": 40,
+            "h": 57
+          },
+          "frame": {
+            "x": 1915,
+            "y": 124,
+            "w": 40,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 40,
+            "h": 57
+          },
+          "frame": {
+            "x": 1956,
+            "y": 124,
+            "w": 40,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 35,
+            "h": 57
+          },
+          "frame": {
+            "x": 1997,
+            "y": 124,
+            "w": 35,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/hurt/any/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 71,
+            "w": 35,
+            "h": 57
+          },
+          "frame": {
+            "x": 1,
+            "y": 183,
+            "w": 35,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 71,
+            "w": 34,
+            "h": 57
+          },
+          "frame": {
+            "x": 37,
+            "y": 183,
+            "w": 34,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 70,
+            "w": 32,
+            "h": 57
+          },
+          "frame": {
+            "x": 72,
+            "y": 183,
+            "w": 32,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 71,
+            "w": 32,
+            "h": 57
+          },
+          "frame": {
+            "x": 105,
+            "y": 183,
+            "w": 32,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 71,
+            "w": 30,
+            "h": 57
+          },
+          "frame": {
+            "x": 138,
+            "y": 183,
+            "w": 30,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/south/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 71,
+            "w": 30,
+            "h": 57
+          },
+          "frame": {
+            "x": 169,
+            "y": 183,
+            "w": 30,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 200,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 230,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 260,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 290,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/walk/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 320,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 350,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/walk/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 29,
+            "h": 57
+          },
+          "frame": {
+            "x": 380,
+            "y": 183,
+            "w": 29,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 70,
+            "w": 28,
+            "h": 57
+          },
+          "frame": {
+            "x": 410,
+            "y": 183,
+            "w": 28,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 28,
+            "h": 57
+          },
+          "frame": {
+            "x": 439,
+            "y": 183,
+            "w": 28,
+            "h": 57
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 28,
+            "h": 56
+          },
+          "frame": {
+            "x": 468,
+            "y": 183,
+            "w": 28,
+            "h": 56
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/thrust/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 71,
+            "w": 28,
+            "h": 56
+          },
+          "frame": {
+            "x": 497,
+            "y": 183,
+            "w": 28,
+            "h": 56
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/hurt/any/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 78,
+            "w": 42,
+            "h": 50
+          },
+          "frame": {
+            "x": 526,
+            "y": 183,
+            "w": 42,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/hurt/any/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 78,
+            "w": 42,
+            "h": 50
+          },
+          "frame": {
+            "x": 569,
+            "y": 183,
+            "w": 42,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 78,
+            "w": 30,
+            "h": 50
+          },
+          "frame": {
+            "x": 612,
+            "y": 183,
+            "w": 30,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 78,
+            "w": 30,
+            "h": 50
+          },
+          "frame": {
+            "x": 643,
+            "y": 183,
+            "w": 30,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 78,
+            "w": 28,
+            "h": 50
+          },
+          "frame": {
+            "x": 674,
+            "y": 183,
+            "w": 28,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 78,
+            "w": 26,
+            "h": 50
+          },
+          "frame": {
+            "x": 703,
+            "y": 183,
+            "w": 26,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 78,
+            "w": 26,
+            "h": 50
+          },
+          "frame": {
+            "x": 730,
+            "y": 183,
+            "w": 26,
+            "h": 50
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 79,
+            "w": 50,
+            "h": 49
+          },
+          "frame": {
+            "x": 757,
+            "y": 183,
+            "w": 50,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 79,
+            "w": 48,
+            "h": 49
+          },
+          "frame": {
+            "x": 808,
+            "y": 183,
+            "w": 48,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 43,
+            "h": 49
+          },
+          "frame": {
+            "x": 857,
+            "y": 183,
+            "w": 43,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 66,
+            "y": 79,
+            "w": 43,
+            "h": 49
+          },
+          "frame": {
+            "x": 901,
+            "y": 183,
+            "w": 43,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 41,
+            "h": 49
+          },
+          "frame": {
+            "x": 945,
+            "y": 183,
+            "w": 41,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 41,
+            "h": 49
+          },
+          "frame": {
+            "x": 987,
+            "y": 183,
+            "w": 41,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 68,
+            "y": 79,
+            "w": 41,
+            "h": 49
+          },
+          "frame": {
+            "x": 1029,
+            "y": 183,
+            "w": 41,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 68,
+            "y": 79,
+            "w": 41,
+            "h": 49
+          },
+          "frame": {
+            "x": 1071,
+            "y": 183,
+            "w": 41,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 79,
+            "w": 38,
+            "h": 49
+          },
+          "frame": {
+            "x": 1113,
+            "y": 183,
+            "w": 38,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 79,
+            "w": 38,
+            "h": 49
+          },
+          "frame": {
+            "x": 1152,
+            "y": 183,
+            "w": 38,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 79,
+            "w": 38,
+            "h": 49
+          },
+          "frame": {
+            "x": 1191,
+            "y": 183,
+            "w": 38,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 38,
+            "h": 49
+          },
+          "frame": {
+            "x": 1230,
+            "y": 183,
+            "w": 38,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 38,
+            "h": 49
+          },
+          "frame": {
+            "x": 1269,
+            "y": 183,
+            "w": 38,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 79,
+            "w": 36,
+            "h": 49
+          },
+          "frame": {
+            "x": 1308,
+            "y": 183,
+            "w": 36,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 79,
+            "w": 36,
+            "h": 49
+          },
+          "frame": {
+            "x": 1345,
+            "y": 183,
+            "w": 36,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 79,
+            "w": 36,
+            "h": 49
+          },
+          "frame": {
+            "x": 1382,
+            "y": 183,
+            "w": 36,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/east/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 79,
+            "w": 35,
+            "h": 49
+          },
+          "frame": {
+            "x": 1419,
+            "y": 183,
+            "w": 35,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/west/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 79,
+            "w": 35,
+            "h": 49
+          },
+          "frame": {
+            "x": 1455,
+            "y": 183,
+            "w": 35,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 79,
+            "w": 35,
+            "h": 49
+          },
+          "frame": {
+            "x": 1491,
+            "y": 183,
+            "w": 35,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 79,
+            "w": 35,
+            "h": 49
+          },
+          "frame": {
+            "x": 1527,
+            "y": 183,
+            "w": 35,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 77,
+            "y": 79,
+            "w": 35,
+            "h": 49
+          },
+          "frame": {
+            "x": 1563,
+            "y": 183,
+            "w": 35,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 79,
+            "w": 35,
+            "h": 49
+          },
+          "frame": {
+            "x": 1599,
+            "y": 183,
+            "w": 35,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 79,
+            "w": 34,
+            "h": 49
+          },
+          "frame": {
+            "x": 1635,
+            "y": 183,
+            "w": 34,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 79,
+            "w": 34,
+            "h": 49
+          },
+          "frame": {
+            "x": 1670,
+            "y": 183,
+            "w": 34,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/east/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 79,
+            "w": 34,
+            "h": 49
+          },
+          "frame": {
+            "x": 1705,
+            "y": 183,
+            "w": 34,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 79,
+            "w": 34,
+            "h": 49
+          },
+          "frame": {
+            "x": 1740,
+            "y": 183,
+            "w": 34,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/west/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 79,
+            "w": 34,
+            "h": 49
+          },
+          "frame": {
+            "x": 1775,
+            "y": 183,
+            "w": 34,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 79,
+            "w": 31,
+            "h": 49
+          },
+          "frame": {
+            "x": 1810,
+            "y": 183,
+            "w": 31,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 31,
+            "h": 49
+          },
+          "frame": {
+            "x": 1842,
+            "y": 183,
+            "w": 31,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 1874,
+            "y": 183,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 1905,
+            "y": 183,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 1936,
+            "y": 183,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 1967,
+            "y": 183,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 79,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 1998,
+            "y": 183,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 1,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 32,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 63,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 94,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 125,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 156,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 187,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 218,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 249,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 280,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 311,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 342,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 30,
+            "h": 49
+          },
+          "frame": {
+            "x": 373,
+            "y": 241,
+            "w": 30,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/east/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 79,
+            "w": 29,
+            "h": 49
+          },
+          "frame": {
+            "x": 404,
+            "y": 241,
+            "w": 29,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/west/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 29,
+            "h": 49
+          },
+          "frame": {
+            "x": 434,
+            "y": 241,
+            "w": 29,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 79,
+            "w": 28,
+            "h": 49
+          },
+          "frame": {
+            "x": 464,
+            "y": 241,
+            "w": 28,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 79,
+            "w": 28,
+            "h": 49
+          },
+          "frame": {
+            "x": 493,
+            "y": 241,
+            "w": 28,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/east/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 79,
+            "w": 27,
+            "h": 49
+          },
+          "frame": {
+            "x": 522,
+            "y": 241,
+            "w": 27,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/west/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 27,
+            "h": 49
+          },
+          "frame": {
+            "x": 550,
+            "y": 241,
+            "w": 27,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 79,
+            "w": 27,
+            "h": 49
+          },
+          "frame": {
+            "x": 578,
+            "y": 241,
+            "w": 27,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 606,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/east/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 633,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 660,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/west/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 687,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 714,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/idle/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 741,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 768,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/08.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 79,
+            "w": 26,
+            "h": 49
+          },
+          "frame": {
+            "x": 795,
+            "y": 241,
+            "w": 26,
+            "h": 49
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 80,
+            "w": 50,
+            "h": 48
+          },
+          "frame": {
+            "x": 822,
+            "y": 241,
+            "w": 50,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/north/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 80,
+            "w": 48,
+            "h": 48
+          },
+          "frame": {
+            "x": 873,
+            "y": 241,
+            "w": 48,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/hurt/any/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 72,
+            "y": 80,
+            "w": 42,
+            "h": 48
+          },
+          "frame": {
+            "x": 922,
+            "y": 241,
+            "w": 42,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 69,
+            "y": 80,
+            "w": 40,
+            "h": 48
+          },
+          "frame": {
+            "x": 965,
+            "y": 241,
+            "w": 40,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 80,
+            "w": 40,
+            "h": 48
+          },
+          "frame": {
+            "x": 1006,
+            "y": 241,
+            "w": 40,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 80,
+            "w": 36,
+            "h": 48
+          },
+          "frame": {
+            "x": 1047,
+            "y": 241,
+            "w": 36,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 80,
+            "w": 36,
+            "h": 48
+          },
+          "frame": {
+            "x": 1084,
+            "y": 241,
+            "w": 36,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 80,
+            "w": 34,
+            "h": 48
+          },
+          "frame": {
+            "x": 1121,
+            "y": 241,
+            "w": 34,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 80,
+            "w": 32,
+            "h": 48
+          },
+          "frame": {
+            "x": 1156,
+            "y": 241,
+            "w": 32,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 80,
+            "w": 32,
+            "h": 48
+          },
+          "frame": {
+            "x": 1189,
+            "y": 241,
+            "w": 32,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 78,
+            "y": 79,
+            "w": 31,
+            "h": 48
+          },
+          "frame": {
+            "x": 1222,
+            "y": 241,
+            "w": 31,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 80,
+            "w": 30,
+            "h": 48
+          },
+          "frame": {
+            "x": 1254,
+            "y": 241,
+            "w": 30,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/cast/north/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 80,
+            "w": 30,
+            "h": 48
+          },
+          "frame": {
+            "x": 1285,
+            "y": 241,
+            "w": 30,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 80,
+            "w": 30,
+            "h": 48
+          },
+          "frame": {
+            "x": 1316,
+            "y": 241,
+            "w": 30,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/north/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 80,
+            "w": 30,
+            "h": 48
+          },
+          "frame": {
+            "x": 1347,
+            "y": 241,
+            "w": 30,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 80,
+            "w": 30,
+            "h": 48
+          },
+          "frame": {
+            "x": 1378,
+            "y": 241,
+            "w": 30,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/south/07.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 80,
+            "w": 30,
+            "h": 48
+          },
+          "frame": {
+            "x": 1409,
+            "y": 241,
+            "w": 30,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/east/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 80,
+            "w": 28,
+            "h": 48
+          },
+          "frame": {
+            "x": 1440,
+            "y": 241,
+            "w": 28,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/walk/west/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 80,
+            "w": 28,
+            "h": 48
+          },
+          "frame": {
+            "x": 1469,
+            "y": 241,
+            "w": 28,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 79,
+            "w": 27,
+            "h": 48
+          },
+          "frame": {
+            "x": 1498,
+            "y": 241,
+            "w": 27,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 84,
+            "y": 80,
+            "w": 26,
+            "h": 48
+          },
+          "frame": {
+            "x": 1526,
+            "y": 241,
+            "w": 26,
+            "h": 48
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/01.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 82,
+            "y": 81,
+            "w": 35,
+            "h": 47
+          },
+          "frame": {
+            "x": 1553,
+            "y": 241,
+            "w": 35,
+            "h": 47
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 81,
+            "w": 28,
+            "h": 47
+          },
+          "frame": {
+            "x": 1589,
+            "y": 241,
+            "w": 28,
+            "h": 47
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/north/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 81,
+            "w": 28,
+            "h": 47
+          },
+          "frame": {
+            "x": 1618,
+            "y": 241,
+            "w": 28,
+            "h": 47
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 80,
+            "w": 26,
+            "h": 47
+          },
+          "frame": {
+            "x": 1647,
+            "y": 241,
+            "w": 26,
+            "h": 47
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/thrust/south/06.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 83,
+            "y": 80,
+            "w": 26,
+            "h": 47
+          },
+          "frame": {
+            "x": 1674,
+            "y": 241,
+            "w": 26,
+            "h": 47
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/hurt/any/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 83,
+            "w": 42,
+            "h": 45
+          },
+          "frame": {
+            "x": 1701,
+            "y": 241,
+            "w": 42,
+            "h": 45
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/hurt/any/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 80,
+            "y": 83,
+            "w": 42,
+            "h": 45
+          },
+          "frame": {
+            "x": 1744,
+            "y": 241,
+            "w": 42,
+            "h": 45
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/hurt/any/02.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 87,
+            "w": 42,
+            "h": 41
+          },
+          "frame": {
+            "x": 1787,
+            "y": 241,
+            "w": 42,
+            "h": 41
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/hurt/any/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 81,
+            "y": 88,
+            "w": 39,
+            "h": 40
+          },
+          "frame": {
+            "x": 1830,
+            "y": 241,
+            "w": 39,
+            "h": 40
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/hurt/any/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 88,
+            "w": 42,
+            "h": 39
+          },
+          "frame": {
+            "x": 1870,
+            "y": 241,
+            "w": 42,
+            "h": 39
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/hurt/any/03.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 91,
+            "w": 42,
+            "h": 37
+          },
+          "frame": {
+            "x": 1913,
+            "y": 241,
+            "w": 42,
+            "h": 37
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl3/hurt/any/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 92,
+            "w": 52,
+            "h": 36
+          },
+          "frame": {
+            "x": 1956,
+            "y": 241,
+            "w": 52,
+            "h": 36
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl2/hurt/any/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 71,
+            "y": 92,
+            "w": 45,
+            "h": 36
+          },
+          "frame": {
+            "x": 1,
+            "y": 291,
+            "w": 45,
+            "h": 36
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/hurt/any/05.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 92,
+            "w": 43,
+            "h": 36
+          },
+          "frame": {
+            "x": 47,
+            "y": 291,
+            "w": 43,
+            "h": 36
+          }
+        },
+        {
+          "filename": "tivara_magician_male_lvl1/hurt/any/04.png",
+          "rotated": false,
+          "trimmed": true,
+          "sourceSize": {
+            "w": 192,
+            "h": 192
+          },
+          "spriteSourceSize": {
+            "x": 73,
+            "y": 97,
+            "w": 42,
+            "h": 30
+          },
+          "frame": {
+            "x": 91,
+            "y": 291,
+            "w": 42,
+            "h": 30
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "app": "fuzzy-waddle",
+    "version": "1.0"
+  }
+}

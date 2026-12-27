@@ -237,6 +237,25 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     requiresResearch: ResearchType.HealingTotemSpell
   },
 
+  // ========== FLY SWARM - Summon Attacking Fly Cloud ==========
+  [SpellType.FlySwarm]: {
+    type: SpellType.FlySwarm,
+    name: "Fly Swarm",
+    description: "Summons a buzzing cloud of flies that chases and attacks nearby enemies for 15 seconds",
+    cooldown: 25000,
+    targeting: { mode: "circle", range: 7, radius: 1, filter: { allies: false, enemies: true, self: false } },
+    tintColor: 0x5c7a33,
+    spawnPrefab: {
+      prefabName: ObjectNames.FlySwarm,
+      duration: 15000,
+      inheritOwner: true
+    },
+    castAnimation: AnimationType.Cast,
+    sounds: { cast: fireCastSound },
+    icon: { key: "factions", frame: "spell_icons/firestorm.png" }, // TODO(#951) Replace placeholder fly swarm icon
+    autocastDefault: true
+  },
+
   // ========== MEDUSA GAZE - Cone Petrify Stun ==========
   [SpellType.MedusaGaze]: {
     type: SpellType.MedusaGaze,

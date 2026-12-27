@@ -19,6 +19,7 @@ export enum SpellType {
 
   // Summon spells
   HealingTotem = "healingTotem", // Spawns healing totem prefab
+  FlySwarm = "flySwarm", // Spawns an attacking cloud of flies
 
   // Utility / transport abilities
   DigTunnel = "digTunnel" // TunnelingBadger digs a tunnel entrance at current tile and exit at target tile

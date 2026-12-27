@@ -89,6 +89,8 @@ export const sandholdDefinition = {
         ResearchType.TivaraSlingshotUpgradeLevel3,
         ResearchType.TivaraMacemanUpgradeLevel2,
         ResearchType.TivaraMacemanUpgradeLevel3,
+        ResearchType.TivaraMagicianUpgradeLevel2,
+        ResearchType.TivaraMagicianUpgradeLevel3,
         ResearchType.SkaduweeWarriorUpgradeLevel2,
         ResearchType.SkaduweeWarriorUpgradeLevel3,
         ResearchType.SkaduweeMagicianUpgradeLevel2,

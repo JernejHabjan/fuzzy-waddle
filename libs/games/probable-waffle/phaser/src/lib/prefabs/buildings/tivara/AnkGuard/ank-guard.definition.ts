@@ -64,6 +64,7 @@ export const ankGuardDefinition = {
     },
     production: {
       availableProduceActors: [
+        ObjectNames.TivaraMagicianMale,
         ObjectNames.TivaraSlingshotFemale,
         ObjectNames.TivaraMacemanMale,
         ObjectNames.ForestWendigo

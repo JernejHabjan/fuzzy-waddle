@@ -6,6 +6,7 @@ import Garunn from "../prefabs/characters/campaign/garunn/Garunn";
 import Sivra from "../prefabs/characters/campaign/sivra/Sivra";
 import Skardin from "../prefabs/characters/campaign/skardin/Skardin";
 import TivaraMacemanMale from "../prefabs/characters/tivara/tivara-maceman-male/TivaraMacemanMale";
+import TivaraMagicianMale from "../prefabs/characters/tivara/tivara-magician-male/TivaraMagicianMale";
 import TivaraSlingshotFemale from "../prefabs/characters/tivara/tivara-slingshot-female/TivaraSlingshotFemale";
 import TivaraWorkerFemale from "../prefabs/characters/tivara/tivara-worker/tivara-worker-female/TivaraWorkerFemale";
 import TivaraWorkerMale from "../prefabs/characters/tivara/tivara-worker/tivara-worker-male/TivaraWorkerMale";
@@ -74,6 +75,7 @@ import Zombie2 from "../prefabs/characters/mobs/zombies/zombie2/Zombie2";
 import SkeletonSwordsman from "../prefabs/characters/mobs/skeleton/skeleton_swordsman/SkeletonSwordsman";
 import Zombie3 from "../prefabs/characters/mobs/zombies/zombie3/Zombie3";
 import HealingTotem from "../prefabs/buildings/tivara/HealingTotem/HealingTotem";
+import FlySwarm from "../prefabs/spells/fly-swarm/FlySwarm";
 import TivaraAlchemist from "../prefabs/characters/tivara/tivara-alchemist/TivaraAlchemist";
 import Hare from "../prefabs/animals/hare/Hare";
 import Shark from "../prefabs/animals/shark/Shark";
@@ -265,6 +267,7 @@ const tivaraWorkers: ActorMap = {
 
 const tivaraUnits: ActorMap = {
   [ObjectNames.TivaraMacemanMale]: TivaraMacemanMale,
+  [ObjectNames.TivaraMagicianMale]: TivaraMagicianMale,
   [ObjectNames.TivaraSlingshotFemale]: TivaraSlingshotFemale,
   [ObjectNames.TivaraAlchemist]: TivaraAlchemist
 };
@@ -352,6 +355,7 @@ const resources: ActorMap = {
 
 const spells: ActorMap = {
   [ObjectNames.HealingTotem]: HealingTotem,
+  [ObjectNames.FlySwarm]: FlySwarm,
   [ObjectNames.TunnelingBadger]: TunnelingBadger,
   [ObjectNames.BadgerTunnelHole]: BadgerTunnelHole,
   [ObjectNames.TunnelTransitGroup]: TunnelTransitGroup

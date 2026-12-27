@@ -1164,5 +1164,25 @@ export const weaponDefinitions = {
       fire: 400,
       hit: 0
     }
+  },
+  [WeaponType.FlySwarmBite]: {
+    weaponType: WeaponType.FlySwarmBite,
+    canTargetAir: true,
+    damage: 4,
+    damageType: DamageType.Poison,
+    cooldown: 750,
+    range: 2,
+    minRange: 0,
+    highGroundRangeBonus: 0,
+    animationType: AnimationType.Idle,
+    sounds: {
+      preparing: null,
+      fire: null,
+      hit: null
+    },
+    delays: {
+      fire: 150,
+      hit: 200
+    }
   }
 };

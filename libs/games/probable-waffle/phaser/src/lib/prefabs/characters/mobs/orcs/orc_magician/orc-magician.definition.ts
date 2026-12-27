@@ -6,6 +6,7 @@ import { PaymentType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { AiType } from "../../../../ai-agents/controller/ai-type";
 import { type PrefabDefinition } from "../../../../definitions/prefab-definition";
 import { bruteMobAudio } from "../../../../../sfx/actor-mobs-sfx";
+import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 
 export const orcMagicianDefinition = {
   components: {
@@ -44,6 +45,9 @@ export const orcMagicianDefinition = {
     attack: {
       attacks: [weaponDefinitions.FireSpell]
     },
+    spell: {
+      availableSpells: [SpellType.FlySwarm]
+    },
     productionCost: {
       resources: {
         [ResourceType.Food]: 120
@@ -68,6 +72,7 @@ export const orcMagicianDefinition = {
   },
   systems: {
     movement: { enabled: true },
-    action: { enabled: true }
+    action: { enabled: true },
+    spellCasting: { enabled: true }
   }
 } satisfies PrefabDefinition;

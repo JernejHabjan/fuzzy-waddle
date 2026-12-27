@@ -1,0 +1,17 @@
+{
+  "section1": {
+    "files": [
+      {
+        "type": "multiatlas",
+        "url": "assets/probable-waffle/atlas/tivara-magician-male.json",
+        "path": "assets/probable-waffle/atlas",
+        "key": "tivara-magician-male"
+      },
+      {
+        "type": "animation",
+        "url": "assets/probable-waffle/animations/tivara-magician-male.json",
+        "key": "tivara-magician-male-anims"
+      }
+    ]
+  }
+}

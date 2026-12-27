@@ -161,6 +161,31 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
     prerequisiteResearch: [ResearchType.TivaraMacemanUpgradeLevel2]
   },
 
+  [ResearchType.TivaraMagicianUpgradeLevel2]: {
+    type: ResearchType.TivaraMagicianUpgradeLevel2,
+    name: "Dune Conjurer Elite",
+    description: "Upgrades all Dune Conjurers to Elite rank with amplified fire and desert magic",
+    upgradesUnit: { unitType: ObjectNames.TivaraMagicianMale, targetLevel: 2 },
+    cost: { [ResourceType.Minerals]: 200, [ResourceType.Wood]: 150 },
+    researchTime: 40000,
+    icon: { key: "tivara-magician-male", frame: "tivara_magician_male_lvl2/idle/south/01.png" },
+    requiredBuilding: ObjectNames.Sandhold,
+    refundFactor: 0.5
+  },
+
+  [ResearchType.TivaraMagicianUpgradeLevel3]: {
+    type: ResearchType.TivaraMagicianUpgradeLevel3,
+    name: "Dune Conjurer Master",
+    description: "Upgrades all Dune Conjurers to Master rank with devastating scorching sorcery",
+    upgradesUnit: { unitType: ObjectNames.TivaraMagicianMale, targetLevel: 3 },
+    cost: { [ResourceType.Minerals]: 400, [ResourceType.Wood]: 300, [ResourceType.Stone]: 200 },
+    researchTime: 60000,
+    icon: { key: "tivara-magician-male", frame: "tivara_magician_male_lvl3/idle/south/01.png" },
+    requiredBuilding: ObjectNames.Sandhold,
+    refundFactor: 0.5,
+    prerequisiteResearch: [ResearchType.TivaraMagicianUpgradeLevel2]
+  },
+
   [ResearchType.SkaduweeWarriorUpgradeLevel2]: {
     type: ResearchType.SkaduweeWarriorUpgradeLevel2,
     name: "Garruk Elite",
