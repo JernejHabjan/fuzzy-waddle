@@ -6,9 +6,11 @@ import Phaser from "phaser";
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { setActorData } from "../../../../data/actor-data";
+import { ColliderComponent } from "../../../../entity/components/movement/collider-component";
 import { NavigableComponent } from "../../../../entity/components/movement/navigable-component";
 import { ObjectDescriptorComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-component";
 import type { ObjectDescriptorDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-definition";
+import type { ColliderDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/collider-definition";
 import type { NavigableDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/movement/navigable-definition";
 import { ActorDepthOverlay, setActorBaseDepthOffset } from "../../../../world/services/actor-depth-overlay";
 /* END-USER-IMPORTS */
@@ -38,6 +40,10 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
         new ObjectDescriptorComponent({
           color: 0x97a09e
         } satisfies ObjectDescriptorDefinition),
+        new ColliderComponent(this, {
+          enabled: true,
+          blockingTileOffsets: BRIDGE_STONE_BLOCKING_TILE_OFFSETS
+        } satisfies ColliderDefinition),
         navigableComponent
       ],
       []
@@ -143,3 +149,25 @@ export const BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS = [-49, -14, 2, 18, 34, 50, 
 
 /** Depth offset of the southernmost raised front parapet slice (above last bridge tile `+48`, below shore exit `+64`). */
 export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[5];
+
+/**
+ * Tile offsets under BridgeStone's stone parapets (both sides of the 1x5 walkable
+ * center strip, including the sloped ramp ends) that must remain unwalkable even
+ * when placed over walkable terrain such as sand or grass.
+ */
+export const BRIDGE_STONE_BLOCKING_TILE_OFFSETS = [
+  { x: -1, y: -3 },
+  { x: -1, y: -2 },
+  { x: -1, y: -1 },
+  { x: -1, y: 0 },
+  { x: -1, y: 1 },
+  { x: -1, y: 2 },
+  { x: -1, y: 3 },
+  { x: 1, y: -3 },
+  { x: 1, y: -2 },
+  { x: 1, y: -1 },
+  { x: 1, y: 0 },
+  { x: 1, y: 1 },
+  { x: 1, y: 2 },
+  { x: 1, y: 3 }
+] as const;
