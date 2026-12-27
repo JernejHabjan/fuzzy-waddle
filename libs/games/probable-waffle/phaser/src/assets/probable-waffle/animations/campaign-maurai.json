@@ -1,0 +1,3011 @@
+{
+  "anims": [
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.idle.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.idle.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.idle.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.idle.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.walk.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.walk.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.walk.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic-empty.walk.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic-empty/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.idle.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.idle.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.idle.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.idle.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.walk.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.walk.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.walk.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.walk.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.slash.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.slash.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.slash.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.slash.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/slash/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.cast.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.cast.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.cast.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.cast.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-basic.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-basic/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.idle.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.idle.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.idle.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.idle.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.walk.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.walk.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.walk.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor-empty.walk.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor-empty/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.idle.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.idle.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.idle.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.idle.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.walk.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.walk.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.walk.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.walk.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.slash.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.slash.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.slash.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.slash.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/slash/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.cast.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.cast.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.cast.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.cast.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-medium-armor.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-medium-armor/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.idle.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.idle.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.idle.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.idle.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.walk.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.walk.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.walk.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor-empty.walk.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor-empty/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.idle.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.idle.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.idle.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.idle.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.walk.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.walk.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.walk.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.walk.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.slash.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.slash.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.slash.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.slash.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/slash/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.cast.north",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.cast.west",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.cast.south",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.cast.east",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-maurai.maurai-tivara-full-armor.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-maurai",
+          "frame": "maurai-tivara-full-armor/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    }
+  ],
+  "globalTimeScale": 1,
+  "meta": {
+    "app": "Phaser Editor 2D v3",
+    "contentType": "Phaser v3 Animations"
+  },
+  "settings": {
+    "sourceLang": "TYPE_SCRIPT",
+    "esModule": true,
+    "generateCode": false
+  }
+}

@@ -77,6 +77,8 @@ export interface ActorDefinition {
    * for producers, validators, and consumers; do not replace it with a broader inferred shape.
    */
   scenario?: ScenarioActorReferenceData;
+  /** Persisted campaign appearance, including the equipment available to actors with switchable loadouts. */
+  campaignLook?: string;
   /**
    * Optional health value carried by {@link ActorDefinition}. Its declared type is the compatibility boundary
    * for producers, validators, and consumers; do not replace it with a broader inferred shape.

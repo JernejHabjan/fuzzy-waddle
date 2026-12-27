@@ -8,6 +8,10 @@ import Phaser from "phaser";
 import EditorWeatherArea from "../editor-components/EditorWeatherArea";
 import Spawn from "../../../prefabs/buildings/misc/Spawn";
 import EditorOwner from "../editor-components/EditorOwner";
+import Maurai from "../../../prefabs/characters/campaign/maurai/Maurai";
+import Garunn from "../../../prefabs/characters/campaign/garunn/Garunn";
+import Sivra from "../../../prefabs/characters/campaign/sivra/Sivra";
+import Skardin from "../../../prefabs/characters/campaign/skardin/Skardin";
 import SkaduweeGranary from "../../../prefabs/buildings/skaduwee/SkaduweeGranary";
 import Wall from "../../../prefabs/buildings/tivara/wall/Wall";
 import SkaduweeSiegeWorkshop from "../../../prefabs/buildings/skaduwee/SkaduweeSiegeWorkshop";
@@ -244,6 +248,22 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
 
     // tilemap_level_1
     tilemap.createLayer("TileMap_level_1", ["tiles", "tiles_2"], 0, 0);
+
+    // maurai
+    const maurai = new Maurai(this, 160, 608);
+    this.add.existing(maurai);
+
+    // garunn
+    const garunn = new Garunn(this, 192, 624);
+    this.add.existing(garunn);
+
+    // sivra
+    const sivra = new Sivra(this, 224, 640);
+    this.add.existing(sivra);
+
+    // skardin
+    const skardin = new Skardin(this, 256, 656);
+    this.add.existing(skardin);
 
     // spawn
     const spawn = new Spawn(this, 96, 608);
@@ -1727,6 +1747,22 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     dunesWeatherAreaEditorWeatherArea.baselineWeather = "sandstorm";
     dunesWeatherAreaEditorWeatherArea.baselineIntensity = 0.07;
     dunesWeatherAreaEditorWeatherArea.priority = 10;
+
+    // maurai (components)
+    const mauraiEditorOwner = new EditorOwner(maurai);
+    mauraiEditorOwner.owner_id = "1";
+
+    // garunn (components)
+    const garunnEditorOwner = new EditorOwner(garunn);
+    garunnEditorOwner.owner_id = "1";
+
+    // sivra (components)
+    const sivraEditorOwner = new EditorOwner(sivra);
+    sivraEditorOwner.owner_id = "1";
+
+    // skardin (components)
+    const skardinEditorOwner = new EditorOwner(skardin);
+    skardinEditorOwner.owner_id = "1";
 
     // spawn (components)
     const spawnEditorOwner = new EditorOwner(spawn);

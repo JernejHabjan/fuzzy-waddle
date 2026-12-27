@@ -109,6 +109,66 @@
             ]
         },
         {
+            "prefabId": "014ee1f1-ff3d-8753-8c95-f4dd855540ae",
+            "id": "3abe3e5a-76c7-4613-bcdd-1a39a111618e",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "maurai",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 160,
+            "y": 608
+        },
+        {
+            "prefabId": "ed7f0392-3cb8-8910-8b4c-aefdd76b3b04",
+            "id": "8f857f4e-dd46-443f-b014-06c09bb32506",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "garunn",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 192,
+            "y": 624
+        },
+        {
+            "prefabId": "bc393622-20c6-81dc-854f-147e1dce436b",
+            "id": "32c6139b-cd94-4e35-9179-3c316d839c57",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "sivra",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 224,
+            "y": 640
+        },
+        {
+            "prefabId": "2d170278-a2bf-8716-8cb8-ef893f0cc286",
+            "id": "613b8940-57d0-4d04-80ef-736bfe4987a7",
+            "unlock": [
+                "x",
+                "y"
+            ],
+            "label": "skardin",
+            "components": [
+                "EditorOwner"
+            ],
+            "EditorOwner.owner_id": "1",
+            "x": 256,
+            "y": 656
+        },
+        {
             "prefabId": "c91c72f2-a5b5-4fea-abde-27ebfc228ae5",
             "id": "88aa0a36-cef4-4314-8225-c215a3ba8515",
             "unlock": [

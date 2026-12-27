@@ -43,6 +43,10 @@ import { skaduweeWarriorMaleDefinition } from "../characters/skaduwee/skaduwee-w
 import { tivaraWorkerFemaleDefinition } from "../characters/tivara/tivara-worker/tivara-worker-female/tivara-worker-female.definition";
 import { tivaraWorkerMaleDefinition } from "../characters/tivara/tivara-worker/tivara-worker-male/tivara-worker-male.definition";
 import { tivaraMacemanMaleDefinition } from "../characters/tivara/tivara-maceman-male/tivara-maceman-male.definition";
+import { mauraiDefinition } from "../characters/campaign/maurai/maurai.definition";
+import { garunnDefinition } from "../characters/campaign/garunn/garunn.definition";
+import { sivraDefinition } from "../characters/campaign/sivra/sivra.definition";
+import { skardinDefinition } from "../characters/campaign/skardin/skardin.definition";
 import { generalWarriorDefinition } from "../characters/general/general-warrior/general-warrior.definition";
 import { wolfDefinition } from "../animals/wolf/wolf.definition";
 import { stagDefinition } from "../animals/stag/stag.definition";
@@ -200,6 +204,10 @@ export const pwActorDefinitions: {
   Shark: sharkDefinition,
   // Units - mobs and generic
   GeneralWarrior: generalWarriorDefinition,
+  Maurai: mauraiDefinition,
+  Garunn: garunnDefinition,
+  Sivra: sivraDefinition,
+  Skardin: skardinDefinition,
   CommonBoat: commonBoatDefinition,
   TunnelingBadger: tunnelingBadgerDefinition,
   BadgerTunnelHole: badgerTunnelHoleDefinition,

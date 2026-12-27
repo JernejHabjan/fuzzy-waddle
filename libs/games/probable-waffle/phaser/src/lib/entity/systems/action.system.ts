@@ -143,7 +143,7 @@ export class ActionSystem {
     const allied = relation === "self" || relation === "ally";
     switch (cmd.orderType) {
       case OrderType.Attack: {
-        if (!getActorComponent(this.gameObject, AttackComponent)) return "unsupported_action";
+        if (!getActorComponent(this.gameObject, AttackComponent)?.getAttacks().length) return "unsupported_action";
         if (!target) return cmd.tileVec3 ? null : "invalid_target";
         if (getActorComponent(target, MoatComponent)) {
           return "invalid_target";
@@ -494,7 +494,10 @@ export class ActionSystem {
         }
 
         const selfAttackComponent = getActorComponent(this.gameObject, AttackComponent);
-        if (selfAttackComponent && !isActorUntargetableByEnemy(targetGameObject, selfPlayerNumber)) {
+        if (
+          selfAttackComponent?.getAttacks().length &&
+          !isActorUntargetableByEnemy(targetGameObject, selfPlayerNumber)
+        ) {
           // self is attacker
 
           return new OrderData(OrderType.Attack, { targetGameObject });

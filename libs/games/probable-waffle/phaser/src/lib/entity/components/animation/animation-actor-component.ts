@@ -117,9 +117,10 @@ export class AnimationActorComponent {
 
     // Restart current animation with new definition if one was playing
     if (this.currentAnimation && this.isAnimating) {
-      this.playAnimation(this.currentAnimation, {
+      const current = this.getDirectionalAnimation(this.currentAnimation);
+      this.playAnimation(current ? this.currentAnimation : AnimationType.Idle, {
         forceRestart: true,
-        returnToIdle: this.currentAnimationReturnToIdle
+        returnToIdle: !!current && this.currentAnimationReturnToIdle
       });
     }
   }

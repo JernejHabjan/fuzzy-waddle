@@ -1,0 +1,17 @@
+{
+  "section1": {
+    "files": [
+      {
+        "type": "multiatlas",
+        "url": "assets/probable-waffle/atlas/campaign-maurai.json",
+        "path": "assets/probable-waffle/atlas",
+        "key": "campaign-maurai"
+      },
+      {
+        "type": "animation",
+        "url": "assets/probable-waffle/animations/campaign-maurai.json",
+        "key": "campaign-maurai-anims"
+      }
+    ]
+  }
+}

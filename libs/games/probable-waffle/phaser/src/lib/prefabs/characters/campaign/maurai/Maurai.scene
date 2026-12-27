@@ -1,0 +1,40 @@
+{
+  "id": "014ee1f1-ff3d-8753-8c95-f4dd855540ae",
+  "sceneType": "PREFAB",
+  "settings": {
+    "exportClass": true,
+    "autoImport": true,
+    "preloadMethodName": "",
+    "preloadPackFiles": [],
+    "createMethodName": "",
+    "compilerOutputLanguage": "TYPE_SCRIPT",
+    "borderWidth": 192,
+    "borderHeight": 192
+  },
+  "displayList": [
+    {
+      "type": "Sprite",
+      "id": "e5236a93-575e-8a61-87e9-ed4a27a9487c",
+      "label": "sprite",
+      "texture": {
+        "key": "campaign-maurai",
+        "frame": "maurai-tivara-basic/idle/south/01.png"
+      },
+      "x": 96,
+      "y": 120,
+      "originX": 0.5,
+      "originY": 0.625,
+      "hitArea.shape": "RECTANGLE",
+      "hitArea.x": 80,
+      "hitArea.y": 72,
+      "hitArea.width": 32,
+      "hitArea.height": 48
+    }
+  ],
+  "plainObjects": [],
+  "meta": {
+    "app": "Phaser Editor - Scene Editor",
+    "contentType": "phasereditor2d.core.scene.SceneContentType",
+    "version": 5
+  }
+}

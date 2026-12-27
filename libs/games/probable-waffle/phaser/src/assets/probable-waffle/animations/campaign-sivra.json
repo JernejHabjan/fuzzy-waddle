@@ -1,0 +1,1232 @@
+{
+  "anims": [
+    {
+      "key": "campaign-sivra.sivra-witch-empty.idle.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.idle.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.idle.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.idle.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.walk.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.walk.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.walk.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.walk.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.cast.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.cast.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.cast.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.cast.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-empty.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-empty/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.idle.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.idle.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.idle.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.idle.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.walk.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.walk.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.walk.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.walk.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.slash.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.slash.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.slash.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.slash.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/slash/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.cast.north",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.cast.west",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.cast.south",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.cast.east",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "campaign-sivra.sivra-witch-wand.hurt.any",
+      "frames": [
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "campaign-sivra",
+          "frame": "sivra-witch-wand/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    }
+  ],
+  "globalTimeScale": 1,
+  "meta": {
+    "app": "Phaser Editor 2D v3",
+    "contentType": "Phaser v3 Animations"
+  },
+  "settings": {
+    "sourceLang": "TYPE_SCRIPT",
+    "esModule": true,
+    "generateCode": false
+  }
+}

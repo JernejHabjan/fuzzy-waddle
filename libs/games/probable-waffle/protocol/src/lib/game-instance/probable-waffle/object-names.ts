@@ -25,6 +25,10 @@ export enum ObjectNames {
   WaterSeagull = "WaterSeagull",
   // Units - mobs and generic
   GeneralWarrior = "GeneralWarrior",
+  Maurai = "Maurai",
+  Garunn = "Garunn",
+  Sivra = "Sivra",
+  Skardin = "Skardin",
   VikingBoat = "VikingBoat",
   CommonBoat = "CommonBoat",
   TunnelingBadger = "TunnelingBadger",

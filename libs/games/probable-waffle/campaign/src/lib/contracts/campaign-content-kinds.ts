@@ -35,6 +35,7 @@ export const CAMPAIGN_ACTION_KINDS = [
   "issue-order",
   "teleport-actor",
   "face-actor",
+  "set-actor-look",
   "set-actor-flag",
   "revive-actor",
   "damage-actor",
