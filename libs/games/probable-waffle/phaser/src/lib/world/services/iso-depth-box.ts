@@ -95,7 +95,7 @@ export function resolveIsoDepths(items: readonly IsoDepthSortableItem[]): Float6
   const resolved = new Float64Array(count);
   if (count === 0) return resolved;
   if (count === 1) {
-    resolved[0] = items[0].baseDepth;
+    resolved[0] = items[0]!.baseDepth;
     return resolved;
   }
 
@@ -103,7 +103,7 @@ export function resolveIsoDepths(items: readonly IsoDepthSortableItem[]): Float6
   // screen-overlapping pairs are tested.
   const cells = new Map<string, number[]>();
   for (let i = 0; i < count; i++) {
-    const item = items[i];
+    const item = items[i]!;
     const minCx = Math.floor(item.screenMinX / SPATIAL_CELL_SIZE);
     const maxCx = Math.floor(item.screenMaxX / SPATIAL_CELL_SIZE);
     const minCy = Math.floor(item.screenMinY / SPATIAL_CELL_SIZE);
@@ -130,26 +130,26 @@ export function resolveIsoDepths(items: readonly IsoDepthSortableItem[]): Float6
     const len = bucket.length;
     if (len < 2) continue;
     for (let aIdx = 0; aIdx < len; aIdx++) {
-      const i = bucket[aIdx];
-      const itemA = items[i];
+      const i = bucket[aIdx]!;
+      const itemA = items[i]!;
       for (let bIdx = aIdx + 1; bIdx < len; bIdx++) {
-        const j = bucket[bIdx];
+        const j = bucket[bIdx]!;
         const lo = i < j ? i : j;
         const hi = i < j ? j : i;
         const pairKey = lo * count + hi;
         if (testedPairs.has(pairKey)) continue;
         testedPairs.add(pairKey);
 
-        const itemB = items[j];
+        const itemB = items[j]!;
         if (!screenRectsOverlap(itemA, itemB)) continue;
 
         const cmp = compareIsoDepthBoxes(itemA.box, itemB.box);
         if (cmp === -1) {
-          edges[i].push(j);
-          inDegree[j]++;
+          edges[i]!.push(j);
+          inDegree[j]!++;
         } else if (cmp === 1) {
-          edges[j].push(i);
-          inDegree[i]++;
+          edges[j]!.push(i);
+          inDegree[i]!++;
         }
       }
     }
@@ -160,30 +160,33 @@ export function resolveIsoDepths(items: readonly IsoDepthSortableItem[]): Float6
   const visited = new Uint8Array(count);
   const minRequired = new Float64Array(count);
   for (let i = 0; i < count; i++) {
-    minRequired[i] = items[i].baseDepth;
+    minRequired[i] = items[i]!.baseDepth;
   }
 
   // Binary min-heap keyed by `(baseDepth, id)`.
   const heap: number[] = [];
   const compareIndex = (a: number, b: number): number => {
-    const diff = items[a].baseDepth - items[b].baseDepth;
+    const itemA = items[a]!;
+    const itemB = items[b]!;
+    const diff = itemA.baseDepth - itemB.baseDepth;
     if (diff !== 0) return diff;
-    return items[a].id - items[b].id;
+    return itemA.id - itemB.id;
   };
   const heapPush = (idx: number): void => {
     heap.push(idx);
     let pos = heap.length - 1;
     while (pos > 0) {
       const parent = (pos - 1) >> 1;
-      if (compareIndex(heap[pos], heap[parent]) >= 0) break;
-      const tmp = heap[parent];
-      heap[parent] = heap[pos];
-      heap[pos] = tmp;
+      const curVal = heap[pos]!;
+      const parVal = heap[parent]!;
+      if (compareIndex(curVal, parVal) >= 0) break;
+      heap[parent] = curVal;
+      heap[pos] = parVal;
       pos = parent;
     }
   };
   const heapPop = (): number => {
-    const top = heap[0];
+    const top = heap[0]!;
     const last = heap.pop()!;
     if (heap.length > 0) {
       heap[0] = last;
@@ -193,11 +196,11 @@ export function resolveIsoDepths(items: readonly IsoDepthSortableItem[]): Float6
         const left = pos * 2 + 1;
         const right = left + 1;
         let smallest = pos;
-        if (left < n && compareIndex(heap[left], heap[smallest]) < 0) smallest = left;
-        if (right < n && compareIndex(heap[right], heap[smallest]) < 0) smallest = right;
+        if (left < n && compareIndex(heap[left]!, heap[smallest]!) < 0) smallest = left;
+        if (right < n && compareIndex(heap[right]!, heap[smallest]!) < 0) smallest = right;
         if (smallest === pos) break;
-        const tmp = heap[pos];
-        heap[pos] = heap[smallest];
+        const tmp = heap[pos]!;
+        heap[pos] = heap[smallest]!;
         heap[smallest] = tmp;
         pos = smallest;
       }
@@ -233,18 +236,18 @@ export function resolveIsoDepths(items: readonly IsoDepthSortableItem[]): Float6
     visited[current] = 1;
     visitedCount++;
 
-    const depth = Math.max(items[current].baseDepth, minRequired[current]);
+    const depth = Math.max(items[current]!.baseDepth, minRequired[current]!);
     resolved[current] = depth;
 
-    const neighbors = edges[current];
+    const neighbors = edges[current]!;
     const nextMin = depth + ISO_DEPTH_STEP;
     for (let k = 0; k < neighbors.length; k++) {
-      const next = neighbors[k];
+      const next = neighbors[k]!;
       if (visited[next]) continue;
-      if (nextMin > minRequired[next]) {
+      if (nextMin > minRequired[next]!) {
         minRequired[next] = nextMin;
       }
-      inDegree[next]--;
+      inDegree[next]!--;
       if (inDegree[next] === 0) {
         heapPush(next);
       }

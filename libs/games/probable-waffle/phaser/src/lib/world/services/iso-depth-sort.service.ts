@@ -128,8 +128,8 @@ export class IsoDepthSortService {
     const resolved = resolveIsoDepths(items);
 
     for (let i = 0; i < entries.length; i++) {
-      const target = entries[i].target;
-      const nextDepth = resolved[i];
+      const target = entries[i]!.target;
+      const nextDepth = resolved[i]!;
       if (Math.abs((target.depth ?? 0) - nextDepth) > 1e-4) {
         target.setDepth(nextDepth);
       }
@@ -382,13 +382,15 @@ export class IsoDepthSortService {
         ? getTileCoordsUnderObject(this.tilemap, actor)
         : [];
     if (tiles.length > 0) {
-      minU = tiles[0].x;
-      maxU = tiles[0].x + 1;
-      minV = tiles[0].y;
-      maxV = tiles[0].y + 1;
+      const firstTile = tiles[0]!;
+      minU = firstTile.x;
+      maxU = firstTile.x + 1;
+      minV = firstTile.y;
+      maxV = firstTile.y + 1;
       for (let i = 1; i < tiles.length; i++) {
-        const tx = tiles[i].x;
-        const ty = tiles[i].y;
+        const tile = tiles[i]!;
+        const tx = tile.x;
+        const ty = tile.y;
         if (tx < minU) minU = tx;
         if (tx + 1 > maxU) maxU = tx + 1;
         if (ty < minV) minV = ty;
