@@ -54,14 +54,14 @@ export type FoliageObject = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite
 
 let cachedGroups:
   | {
-      trees: readonly (abstract new (...args: never[]) => FoliageObject)[];
-      ornamentalTrees: readonly (abstract new (...args: never[]) => FoliageObject)[];
-      grass: readonly (abstract new (...args: never[]) => FoliageObject)[];
-      bushes: readonly (abstract new (...args: never[]) => FoliageObject)[];
+      trees: readonly (abstract new (...args: never[]) => unknown)[];
+      ornamentalTrees: readonly (abstract new (...args: never[]) => unknown)[];
+      grass: readonly (abstract new (...args: never[]) => unknown)[];
+      bushes: readonly (abstract new (...args: never[]) => unknown)[];
     }
   | undefined;
 
-function getFoliageGroups() {
+function getFoliageGroups(): NonNullable<typeof cachedGroups> {
   if (!cachedGroups) {
     cachedGroups = {
       trees: [
