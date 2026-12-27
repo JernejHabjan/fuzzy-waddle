@@ -1,0 +1,34 @@
+{
+  "id": "ashes-of-the-ancients",
+  "slug": "probable-waffle",
+  "title": "Ashes of the Ancients",
+  "nxProject": "probable-waffle-desktop",
+  "tauriDir": "apps/probable-waffle-desktop/src-tauri",
+  "distDir": "dist/apps/probable-waffle-desktop",
+  "binaryName": "probable-waffle",
+  "macosAppName": "Ashes of the Ancients.app",
+  "placeholderSection": "Probable Waffle",
+  "docsDir": "docs/publishing/ashes-of-the-ancients",
+  "achievementsSource": {
+    "typesFile": "libs/games/probable-waffle/protocol/src/lib/probable-waffle/achievement-type.ts",
+    "definitionsFile": "libs/games/probable-waffle/interface/src/lib/services/achievement/PROBABLE_WAFFLE_ACHIEVEMENTS.ts",
+    "outputFile": "docs/publishing/ashes-of-the-ancients/steam-achievements.json"
+  },
+  "itch": {
+    "project": "REPLACE_WITH_ITCH_USER/ashes-of-the-ancients",
+    "channels": {
+      "windows": "windows-x64",
+      "linux": "linux-x64",
+      "macos": "macos-universal",
+      "html5": "html5"
+    }
+  },
+  "steam": {
+    "appId": "REPLACE_WITH_STEAM_APP_ID",
+    "depots": {
+      "windows": "REPLACE_WITH_WINDOWS_DEPOT_ID",
+      "linux": "REPLACE_WITH_LINUX_DEPOT_ID",
+      "macos": "REPLACE_WITH_MACOS_DEPOT_ID"
+    }
+  }
+}

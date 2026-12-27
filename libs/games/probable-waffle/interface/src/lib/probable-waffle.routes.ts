@@ -4,6 +4,8 @@ import type { ProbableWaffleGameComponent } from "./gui/main/probable-waffle-gam
 import { GameExitConfirmationService } from "@fuzzy-waddle/platform-game-host/angular/services/game-exit-confirmation.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
+import { CreditsComponent } from "@fuzzy-waddle/platform-game-host/angular/components/credits/credits.component";
+import { PrivacyPolicyComponent } from "@fuzzy-waddle/platform-game-host/angular/components/privacy-policy/privacy-policy.component";
 
 /**
  * Defers the game-instance guard and its Phaser-facing service graph until a protected game route is requested.
@@ -127,6 +129,23 @@ export const probableWaffleRoutes = [
           {
             path: "options",
             loadComponent: () => import("./gui/options/options.component").then((m) => m.OptionsComponent)
+          },
+          {
+            path: "credits",
+            component: CreditsComponent,
+            data: {
+              gameScope: "aota",
+              includeShared: true,
+              title: "Ashes of the Ancients — Credits",
+              backFallback: "/aota"
+            }
+          },
+          {
+            path: "privacy",
+            component: PrivacyPolicyComponent,
+            data: {
+              backFallback: "/aota"
+            }
           },
           {
             path: "lobby",

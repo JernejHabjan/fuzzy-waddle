@@ -89,6 +89,36 @@
   font-size: 1.15rem;
 }
 
+.scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.scope-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 999px;
+  background: $app-surface-plain-soft;
+  color: $primary;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: $primary;
+    color: #fff;
+    border-color: $primary;
+  }
+}
+
+.scope-count {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
 .type-group {
   display: grid;
   gap: 1rem;

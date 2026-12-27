@@ -1,53 +1,47 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import type { OnInit } from "@angular/core";
-import { AsyncPipe } from "@angular/common";
-import { map, Observable } from "rxjs";
+import { ChangeDetectionStrategy, Component, computed, inject, type OnInit, signal } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { type Attribution } from "./attribution";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
-
-interface GroupedAttribution {
-  type: string;
-  items: Attribution[];
-}
+import {
+  type Attribution,
+  type AttributionFilterScope,
+  filterAttributionsByGame,
+  GAME_CREDIT_SCOPES,
+  groupAttributionsByType
+} from "@fuzzy-waddle/platform-game-host/angular/components/credits/attribution";
 
 @Component({
   selector: "fuzzy-waddle-attribution",
-  imports: [HomeNavComponent, AsyncPipe],
+  imports: [HomeNavComponent],
   templateUrl: "./attribution.component.html",
   styleUrl: "./attribution.component.scss",
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: AngularHost.contentFlexFullHeight
 })
 export class AttributionComponent implements OnInit {
-  groupedAttributions$?: Observable<GroupedAttribution[]>;
   private readonly httpClient = inject(HttpClient);
 
+  protected readonly scopes = GAME_CREDIT_SCOPES;
+  protected readonly allAttributions = signal<Attribution[]>([]);
+  protected readonly selectedScope = signal<AttributionFilterScope>("all");
+
+  protected readonly filteredAttributions = computed(() =>
+    filterAttributionsByGame(this.allAttributions(), this.selectedScope(), false)
+  );
+
+  protected readonly groupedAttributions = computed(() => groupAttributionsByType(this.filteredAttributions()));
+
   ngOnInit(): void {
-    this.groupedAttributions$ = this.httpClient
-      .get<Attribution[]>("assets/general/attributions.json")
-      .pipe(map((attributions) => this.groupByType(attributions)));
+    this.httpClient.get<Attribution[]>("assets/general/attributions.json").subscribe((attributions) => {
+      this.allAttributions.set(attributions);
+    });
   }
 
-  private groupByType(attributions: Attribution[]): GroupedAttribution[] {
-    const grouped: { [key: string]: Attribution[] } = {};
-
-    for (const attribution of attributions) {
-      if (!grouped[attribution.type]) {
-        grouped[attribution.type] = [];
-      }
-      grouped[attribution.type]!.push(attribution);
-    }
-
-    const sortedTypes = Object.keys(grouped).sort();
-    return sortedTypes.map((type) => ({
-      type,
-      items: grouped[type]!.sort((a, b) => a.name.localeCompare(b.name))
-    }));
+  protected selectScope(scope: AttributionFilterScope): void {
+    this.selectedScope.set(scope);
   }
 
-  protected getTotalEntries(groupedAttributions: GroupedAttribution[]): number {
-    return groupedAttributions.reduce((total, group) => total + group.items.length, 0);
+  protected countForScope(scope: AttributionFilterScope): number {
+    return filterAttributionsByGame(this.allAttributions(), scope, false).length;
   }
 }
