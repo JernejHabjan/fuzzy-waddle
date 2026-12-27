@@ -246,7 +246,7 @@ export class MarketRoomView {
         }
         if (enemy.kind === "faune") {
           const dir = marketDirection(enemy.facing);
-          const running = !!enemy.moved && enemy.phase === "idle";
+          const running = !!enemy.moved && (enemy.phase === "idle" || enemy.phase === "recover");
           const anim =
             dir === "up"
               ? running

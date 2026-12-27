@@ -268,12 +268,40 @@ describe("Market Below vault and Faune duel combat", () => {
     const hardCombat = start({ enemies: [{ id: "faune", kind: "faune", x: 140, y: 110 }] }, "hard");
     advance(hardCombat, 380, { x: 210, y: 110 });
     expect(hardCombat.warnings).toHaveLength(1);
-    advance(hardCombat, 1400, { x: 210, y: 110 });
-    advance(hardCombat, 600, { x: 210, y: 110 });
+    // Finish warning (486.4ms) + attack (420ms) + recover (682.5ms) with step-by-step ticks so Faune repositions
+    for (let i = 0; i < 105; i++) {
+      advance(hardCombat, 16, { x: 210, y: 110 });
+    }
     expect(hardCombat.warnings).toHaveLength(3);
-    const stunned = hardCombat.step(16, { x: 185, y: 110 }, { ...neutral, pulse: true }, { pulseUnlocked: true });
+    const faune = hardCombat.enemies[0]!;
+    const stunned = hardCombat.step(
+      16,
+      { x: faune.x + 40, y: faune.y },
+      { ...neutral, pulse: true },
+      { pulseUnlocked: true }
+    );
     expect(stunned.events.map(({ type }) => type)).toContain("stagger");
     expect(hardCombat.warnings).toHaveLength(0);
+    const stunnedPos = { x: faune.x, y: faune.y };
+    advance(hardCombat, 200, { x: faune.x + 40, y: faune.y });
+    expect({ x: faune.x, y: faune.y }).toEqual(stunnedPos);
+    expect(faune.moved).toBe(false);
+  });
+
+  it("walks Faune to a new position after each knife throw", () => {
+    const combat = start({ enemies: [{ id: "faune", kind: "faune", x: 180, y: 110 }] });
+    const target = { x: 80, y: 110 };
+    advance(combat, 380, target);
+    expect(combat.enemies[0]!.phase).toBe("warning");
+    advance(combat, 640, target);
+    advance(combat, 420, target);
+    expect(combat.enemies[0]!.phase).toBe("recover");
+    const afterThrow = { x: combat.enemies[0]!.x, y: combat.enemies[0]!.y };
+    for (let i = 0; i < 40; i++) {
+      advance(combat, 16, target);
+    }
+    expect(combat.enemies[0]!.moved).toBe(true);
+    expect(Math.hypot(combat.enemies[0]!.x - afterThrow.x, combat.enemies[0]!.y - afterThrow.y)).toBeGreaterThan(25);
   });
 
   it("shortens dodge cooldown with Faune’s courier pin alone and stacked with the dodge charm", () => {

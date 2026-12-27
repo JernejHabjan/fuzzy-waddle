@@ -26,7 +26,7 @@ const enemyRules = {
   spore: { hp: 2, warning: 800, duration: 240, rest: 1060, reach: 168, speed: 0, radius: 29 },
   sentinel: { hp: 3, warning: 820, duration: 400, rest: 1040, reach: 142, speed: 50, radius: 15 },
   lizard: { hp: 2, warning: 660, duration: 290, rest: 740, reach: 136, speed: 78, radius: 12 },
-  faune: { hp: 6, warning: 640, duration: 420, rest: 780, reach: 300, speed: 74, radius: 8 },
+  faune: { hp: 6, warning: 640, duration: 420, rest: 1050, reach: 300, speed: 84, radius: 8 },
   till: { hp: 1, warning: 770, duration: 380, rest: 840, reach: 380, speed: 0, radius: 16 },
   bram: { hp: 1, warning: 1050, duration: 590, rest: 970, reach: 440, speed: 0, radius: 19 }
 } satisfies Record<
@@ -144,6 +144,10 @@ export function recoverMarketEnemy(
   enemy.area = undefined;
   enemy.extraAreas = undefined;
   enemy.moved = false;
+  if (enemy.kind === "faune") {
+    enemy.hopIndex++;
+    enemy.hopUntil = now + duration;
+  }
 }
 
 export function prepareMarketEnemyAttack(
@@ -209,7 +213,16 @@ export function approachMarketPlayer(
   now = 0
 ): void {
   enemy.moved = false;
-  if (enemy.phase === "recover") return;
+  if (enemy.stunnedUntil !== undefined && now < enemy.stunnedUntil) return;
+  if (enemy.phase === "recover") {
+    if (enemy.kind === "faune") {
+      if (now - enemy.phaseStarted < 140) return;
+    } else if (enemy.kind === "lizard") {
+      if (now - enemy.phaseStarted < 340) return;
+    } else {
+      return;
+    }
+  }
   const rules = enemyRules[enemy.kind];
   const toward = offset(enemy, player);
   const distance = magnitude(toward);

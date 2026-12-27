@@ -114,6 +114,7 @@ export interface MarketEnemy extends MarketEnemySpawn {
   hopIndex: number;
   attackCount: number;
   moved?: boolean;
+  stunnedUntil?: number;
 }
 
 export interface MarketBay extends MarketPoint {

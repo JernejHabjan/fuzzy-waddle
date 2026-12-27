@@ -223,6 +223,7 @@ export class MarketCombat {
       enemy.phaseStarted += elapsed;
       enemy.phaseUntil += elapsed;
       if (enemy.hopUntil !== undefined) enemy.hopUntil += elapsed;
+      if (enemy.stunnedUntil !== undefined) enemy.stunnedUntil += elapsed;
     }
     this.wick.pause(elapsed);
   }
@@ -326,6 +327,7 @@ export class MarketCombat {
       if (enemy.hp <= 0 || magnitude(offset(player, enemy)) > 76 || !this.hasLine(player, enemy)) continue;
       if (enemy.kind === "bram") this.buildStagger(enemy, 2, player);
       else if (enemy.kind !== "till") {
+        enemy.stunnedUntil = this.now + 780;
         recoverMarketEnemy(enemy, this.now, 780);
         this.emit("stagger", enemy, enemy.id);
       }
