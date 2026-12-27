@@ -80,6 +80,10 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
     }
 
     for (let s = 0; s < BRIDGE_STONE_SLICE_COUNT; s++) {
+      // The two tapered ramp end-caps (slices 0 and 6) slope down to ground level,
+      // so treat them as base-layer ramp geometry rather than raised front parapets
+      // to prevent them from clipping units entering or exiting the bridge.
+      const isRampCap = s === 0 || s === BRIDGE_STONE_SLICE_COUNT - 1;
       const overlay = new ActorDepthOverlay(this);
       overlay.setFrame({
         texture: "outside",
@@ -90,7 +94,7 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
         anchorToOwnerY: true,
         isoBoxMode: "bridge-slice",
         sliceTileOffsetV: BRIDGE_STONE_SLICE_TILE_OFFSETS_V[s],
-        sliceLayer: "front"
+        sliceLayer: isRampCap ? "base" : "front"
       });
       this.sliceOverlays.push(overlay);
     }
@@ -135,7 +139,7 @@ export default class BridgeStone extends Phaser.GameObjects.Image {
 export const BRIDGE_STONE_SLICE_COUNT = 7;
 export const BRIDGE_STONE_SLICE_TILE_OFFSETS_V = [-3, -2, -1, 0, 1, 2, 3] as const;
 export const BRIDGE_STONE_BASE_SLICE_DEPTH_OFFSETS = [-50, -34, -18, -2, 14, 30, 46] as const;
-export const BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS = [-30, -14, 2, 18, 34, 50, 56] as const;
+export const BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS = [-49, -14, 2, 18, 34, 50, 47] as const;
 
-/** Depth offset of the southernmost front parapet slice (above last bridge tile `+48`, below shore exit `+64`). */
-export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[6];
+/** Depth offset of the southernmost raised front parapet slice (above last bridge tile `+48`, below shore exit `+64`). */
+export const BRIDGE_STONE_FRONT_OVERLAY_DEPTH_OFFSET = BRIDGE_STONE_FRONT_SLICE_DEPTH_OFFSETS[5];

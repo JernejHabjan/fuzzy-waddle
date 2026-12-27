@@ -274,7 +274,23 @@ export class IsoDepthSortService {
     // BridgeStone (or any actor with bridge-slice overlays): owner is top-rightmost base slice (`j = -3`).
     const overlays = getActorDepthOverlays(actor);
     if (overlays && this.hasBridgeSliceOverlay(overlays)) {
-      return makeEntry(transform.y + getActorBaseDepthOffset(actor), this.buildBridgeSliceBox(u, v, -3, "base"));
+      const sliceBounds = this.computeBridgeSliceScreenBounds(transform.x, transform.y, -3);
+      return {
+        centerU: u,
+        centerV: v,
+        entry: {
+          target,
+          item: {
+            id,
+            baseDepth: transform.y + getActorBaseDepthOffset(actor),
+            box: this.buildBridgeSliceBox(transform.x, transform.y, u, v, -3, "base"),
+            screenMinX: sliceBounds.minX,
+            screenMaxX: sliceBounds.maxX,
+            screenMinY: sliceBounds.minY,
+            screenMaxY: sliceBounds.maxY
+          }
+        }
+      };
     }
 
     // Static structures (towers, walls, stairs, buildings, props): derive exact tilemap footprint bounds.
@@ -297,16 +313,17 @@ export class IsoDepthSortService {
     if (frameConfig.isoBoxMode === "bridge-slice") {
       const tileOffsetV = frameConfig.sliceTileOffsetV ?? 0;
       const layer = frameConfig.sliceLayer ?? "front";
+      const sliceBounds = this.computeBridgeSliceScreenBounds(ownerTransform.x, ownerTransform.y, tileOffsetV);
       return {
         target: sprite,
         item: {
           id,
           baseDepth: ownerTransform.y + frameConfig.depthOffset,
-          box: this.buildBridgeSliceBox(centerU, centerV, tileOffsetV, layer),
-          screenMinX: ownerItem.screenMinX,
-          screenMaxX: ownerItem.screenMaxX,
-          screenMinY: ownerItem.screenMinY,
-          screenMaxY: ownerItem.screenMaxY
+          box: this.buildBridgeSliceBox(ownerTransform.x, ownerTransform.y, centerU, centerV, tileOffsetV, layer),
+          screenMinX: sliceBounds.minX,
+          screenMaxX: sliceBounds.maxX,
+          screenMinY: sliceBounds.minY,
+          screenMaxY: sliceBounds.maxY
         }
       };
     }
@@ -336,20 +353,44 @@ export class IsoDepthSortService {
     };
   }
 
+  private computeBridgeSliceScreenBounds(
+    ownerX: number,
+    ownerY: number,
+    tileOffsetV: number
+  ): { minX: number; maxX: number; minY: number; maxY: number } {
+    const tileWidth = this.tilemap?.tileWidth || TilemapComponent.tileWidth;
+    const tileHeight = this.tilemap?.tileHeight || tileWidth / 2;
+    const sliceX = ownerX - tileOffsetV * (tileWidth / 2);
+    const sliceY = ownerY + tileOffsetV * (tileHeight / 2);
+    return {
+      minX: sliceX - 80 - SCREEN_BOUNDS_PADDING,
+      maxX: sliceX + 80 + SCREEN_BOUNDS_PADDING,
+      minY: sliceY - 64 - SCREEN_BOUNDS_PADDING,
+      maxY: sliceY + 64 + SCREEN_BOUNDS_PADDING
+    };
+  }
+
   private buildBridgeSliceBox(
+    ownerX: number,
+    ownerY: number,
     centerU: number,
     centerV: number,
     tileOffsetV: number,
     layer: "base" | "front"
   ): IsoDepthBox {
-    // BridgeStone's walkable strip runs along the V axis centered near `u = centerU + 0.5`.
-    const walkU = centerU + 0.5;
+    // Derive the exact walkable column U from the tilemap (matching `getTileCoordsUnderObject`'s
+    // `origin.y + 32` lookup), falling back to `centerU + 0.5` when no tilemap lookup is available.
+    const centerTile = this.tilemap?.getTileAtWorldXY?.(ownerX, ownerY + 32);
+    const walkU = centerTile ? centerTile.x + 0.5 : centerU + 0.5;
     const minV = centerV + tileOffsetV - 0.5;
     const maxV = centerV + tileOffsetV + 0.5;
     if (layer === "base") {
+      // Keep base slice within `[walkU - 0.5, walkU + 0.5]` so north-shore units (`maxU <= walkU - 0.5`)
+      // fall back to `baseDepth` (behind the back parapet), while units on the bridge (`u = walkU`)
+      // sort strictly above the deck (`base.maxZ <= unit.minZ`).
       return {
-        minU: walkU - 0.85,
-        maxU: walkU + 0.35,
+        minU: walkU - 0.5,
+        maxU: walkU + 0.5,
         minV,
         maxV,
         minZ: -16,
@@ -358,11 +399,9 @@ export class IsoDepthSortService {
     }
     return {
       minU: walkU + 0.4,
-      maxU: walkU + 0.6,
+      maxU: walkU + 0.55,
       minV,
-      // Clamp the bottom-leftmost ramp end-cap so units stepping off the bridge onto the
-      // exit shore tile (`v = centerV + 3.5`) sort strictly in front of the tapered parapet.
-      maxV: tileOffsetV >= 3 ? centerV + 3.0 : maxV,
+      maxV,
       minZ: 0,
       maxZ: UNIT_DEPTH_HEIGHT
     };
