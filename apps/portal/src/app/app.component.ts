@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { PortalShellComponent } from "@fuzzy-waddle/platform-portal-shell";
-import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface";
+import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface/social/party-invite-toasts.component";
 import { ChatFloatComponent } from "./home/chat/chat-float/chat-float.component";
 import { FriendsService } from "./social/friends.service";
 

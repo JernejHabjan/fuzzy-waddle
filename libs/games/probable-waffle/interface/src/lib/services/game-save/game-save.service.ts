@@ -17,7 +17,7 @@ import { GameSaveSyncService } from "./game-save-sync.service";
 import { GameSaveCodecService } from "./game-save-codec.service";
 import { GameSaveServiceInterface } from "./game-save.service.interface";
 import type { SaveGameRequest } from "./save-game-request";
-import { GameSavePort } from "@fuzzy-waddle/probable-waffle-phaser";
+import { GameSavePort } from "@fuzzy-waddle/probable-waffle-gameplay/core/ports/game-save.port";
 import { migrateGameSaveRecord, unsupportedGameSaveRecord } from "./game-save-migration";
 
 @Injectable({ providedIn: "root" })

@@ -53,6 +53,10 @@ jest.mock("../../combat/components/health-component", () => ({
 jest.mock("../../combat/components/attack-component", () => ({ AttackComponent: class {} }));
 jest.mock("../../movement/actor-translate-component", () => ({ ActorTranslateComponent: class {} }));
 jest.mock("../../resource/gatherer-component", () => ({ GathererComponent: class {} }));
+jest.mock("../../owner-component", () => ({ OwnerComponent: class {} }));
+jest.mock("../../../../world/services/team-color-texture.service", () => ({
+  getOrCreateTeamColorAnimationKey: jest.fn((_scene: unknown, key: string) => key)
+}));
 jest.mock("@fuzzy-waddle/environments/environment", () => ({ environment: { production: true } }));
 
 const animationsDefinition: ActorAnimationsDefinition = {

@@ -9,7 +9,7 @@ import { authServiceStub } from "@fuzzy-waddle/platform-identity/client/auth/aut
 import { SwRefreshTestingComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component.spec";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
 import { PortalShellComponent } from "@fuzzy-waddle/platform-portal-shell";
-import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface";
+import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface/social/party-invite-toasts.component";
 import { FriendsService } from "./social/friends.service";
 import { friendsServiceStub } from "./social/friends.service.stub";
 
