@@ -827,6 +827,41 @@
         "key": "land-of-ice"
       },
       {
+        "url": [
+          "assets/probable-waffle/sfx/weather/weather-rain-storm.mp3"
+        ],
+        "type": "audio",
+        "key": "weather-rain-storm"
+      },
+      {
+        "url": [
+          "assets/probable-waffle/sfx/weather/weather-snow-wind.mp3"
+        ],
+        "type": "audio",
+        "key": "weather-snow-wind"
+      },
+      {
+        "url": [
+          "assets/probable-waffle/sfx/weather/weather-blizzard.mp3"
+        ],
+        "type": "audio",
+        "key": "weather-blizzard"
+      },
+      {
+        "url": [
+          "assets/probable-waffle/sfx/weather/weather-sandstorm.mp3"
+        ],
+        "type": "audio",
+        "key": "weather-sandstorm"
+      },
+      {
+        "url": [
+          "assets/probable-waffle/sfx/weather/weather-ash-storm.mp3"
+        ],
+        "type": "audio",
+        "key": "weather-ash-storm"
+      },
+      {
         "url": "assets/probable-waffle/spritesheets/characters/tivara/maceman_male/tivara_maceman_male_anims.json",
         "path": "assets/probable-waffle/spritesheets/characters/tivara/maceman_male/tivara_maceman_male_anims.json",
         "type": "animation",

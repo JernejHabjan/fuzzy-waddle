@@ -148,6 +148,17 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 
 **Replacement:** replace all four `64x128` transparent pixel-art frames (≤ 20 colors, `#0044dd` team-colorable sash), run `pnpm assets:generate`, and remove the `TODO(#951)` comment in `HealingTotem.ts`.
 
+### Synthesized Placeholder Peak Weather Ambience Loops (introduced in #1043)
+
+- **Looping peak weather ambience (`6s` seamless mono MP3 loops — `weather-audio.ts` / `asset-pack-probable-waffle.json`):**
+  - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/sfx/weather/weather-rain-storm.mp3`
+  - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/sfx/weather/weather-snow-wind.mp3`
+  - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/sfx/weather/weather-blizzard.mp3`
+  - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/sfx/weather/weather-sandstorm.mp3`
+  - `libs/games/probable-waffle/phaser/src/assets/probable-waffle/sfx/weather/weather-ash-storm.mp3`
+
+**Replacement:** replace the five looping MP3 tracks with final human-authored seamless ambient loops (keeping the same filenames and asset-pack keys) and remove the `TODO(#951)` comment in `weather-audio.ts`.
+
 ## Fly Squasher
 
 ### Pop-Up Spike Sprites (introduced in #385)
@@ -164,3 +175,4 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 - Introduced placeholder spell icons, spell SFX, and status-effect visual tracking in #778.
 - Introduced synthesized placeholder actor SFX for buildings, critters, boats, siege selection, mobs, and units in #337.
 - Introduced AI-generated isometric flying carpet, vase break effect, and synthesized vase throw/break SFX in #953.
+- Introduced synthesized placeholder peak weather ambience loops in #1043.
