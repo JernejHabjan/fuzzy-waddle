@@ -2,6 +2,7 @@
 
 This folder holds prepared store copy, metadata checklists, synced AI disclosures, and exported Steam achievements for **Ashes of the Ancients** (`apps/probable-waffle-desktop`). Nothing here is published automatically.
 
+- **Remaining Manual TODOs:** [TODO.md](./TODO.md)
 - **AI Disclosure (auto-synced from `docs/placeholder-assets.md`):** [ai-disclosure.md](./ai-disclosure.md)
 - **Steam Achievements Export (auto-synced from `PROBABLE_WAFFLE_ACHIEVEMENTS.ts`):** [steam-achievements.json](./steam-achievements.json)
 - **License Audit:** [../license-audit.md](../license-audit.md)
@@ -101,12 +102,4 @@ STEAM_APP_ID=<your_app_id> STEAM_DEPOT_WINDOWS=<your_depot_id> \
 
 ## 5. Manual Pre-Publish Checklist (Developer Action)
 
-- [ ] Register Steamworks Partner account, pay App ID fee, and replace placeholder IDs in `tools/publishing/games/ashes-of-the-ancients.json` (or pass via env vars).
-- [ ] Create itch.io project page and set `ITCH_PROJECT` (`<user>/ashes-of-the-ancients`).
-- [ ] Resolve or replace the 5 flagged AOTA asset licenses in [../license-audit.md](../license-audit.md).
-- [ ] Decide whether to replace remaining AI placeholders in `docs/placeholder-assets.md` or submit the disclosure in [./ai-disclosure.md](./ai-disclosure.md).
-- [ ] Decide whether `enabledCampaign` in `main-menu-buttons.component.ts` (currently `!environment.production`) should be enabled for store release.
-- [ ] Configure Steamworks achievements using [./steam-achievements.json](./steam-achievements.json).
-- [ ] Test Steam Overlay (`Shift+Tab`), offline single-player launch, Windows WebView2, and Linux/Steam Deck compatibility on a private Steam beta branch.
-- [ ] For macOS distribution: configure Apple Developer signing & notarization before publishing public macOS builds.
-- [ ] Publish `PRIVACY.md` at a public URL (e.g., GitHub/website) and link it in Steamworks and itch.io settings.
+See the full consolidated checklist in [TODO.md](./TODO.md) (remaining `Owl.wav` license replacement, Steamworks/itch.io accounts & IDs, storefront visual assets, AI placeholders & `enabledCampaign`, runtime testing, macOS signing, Privacy Policy URL, and optional Steam Cloud follow-up).

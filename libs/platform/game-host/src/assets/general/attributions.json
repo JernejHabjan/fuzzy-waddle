@@ -212,6 +212,9 @@
     "type": "Music, sound, art and general support",
     "name": "Manca Krivec Habjan",
     "reason": "Composed and prepared the music, some art and sound effects for the game.",
+    "license": {
+      "name": "Original work — all rights reserved (co-creator)"
+    },
     "games": [
       "aota",
       "shared"
@@ -1429,10 +1432,11 @@
   {
     "type": "Art",
     "url": "https://wenrexa.itch.io/cursors4",
-    "name": "32 x 32 Pixel Isometric Tiles",
+    "name": "Cursors 4",
     "author": "wenrexa - https://wenrexa.itch.io/",
     "license": {
-      "name": "CC-1"
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
     "reason": "Assets for Ashes of the Ancients - Cursors",
     "games": [
@@ -1458,6 +1462,10 @@
     "url": "https://minzinn.itch.io/pixel-boats-top-down-game-assets-32x32-64x64-pixel-art-free",
     "name": "Pixel Boats - Top Down Game Assets - 32x32 - 64x64 Pixel Art - Free",
     "author": "https://minzinn.itch.io/",
+    "license": {
+      "name": "Creative Commons Attribution v4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
     "reason": "Boat assets for Ashes of the Ancients",
     "games": [
       "aota"
@@ -1468,6 +1476,10 @@
     "url": "https://helianthus-games.itch.io/pixel-art-viking-ship-16-directions",
     "name": "FREE pixel art Viking ship 16 directions",
     "author": "https://helianthus-games.itch.io/",
+    "license": {
+      "name": "Commercial use permitted by author (itch.io comment)",
+      "url": "https://itch.io/post/15535834"
+    },
     "reason": "Boat assets for Ashes of the Ancients",
     "games": [
       "aota"
@@ -1478,6 +1490,10 @@
     "url": "https://rdallafior.itch.io/frozen-depths",
     "name": "Exploration of the Frozen Depths",
     "author": "https://rdallafior.itch.io/",
+    "license": {
+      "name": "CC0 1.0 (commercial use confirmed with author)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
     "reason": "Environment assets for Ashes of the Ancients",
     "games": [
       "aota"

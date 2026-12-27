@@ -2,6 +2,10 @@
 
 Publishing tooling under [tools/publishing/](../../tools/publishing/) is game-agnostic so **Ashes of the Ancients** is ready first and future standalone Fuzzy Waddle games can reuse the same pipeline.
 
+- **Ashes of the Ancients — Remaining Pre-Publish TODOs:** [ashes-of-the-ancients/TODO.md](./ashes-of-the-ancients/TODO.md)
+- **Ashes of the Ancients — Store Kit:** [ashes-of-the-ancients/store-kit.md](./ashes-of-the-ancients/store-kit.md)
+- **License Audit (Per Game):** [license-audit.md](./license-audit.md)
+
 ## Adding Another Game Later
 
 1. Add a manifest JSON file under `tools/publishing/games/<game-id>.json` (copy `ashes-of-the-ancients.json`).
