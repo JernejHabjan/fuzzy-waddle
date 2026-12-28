@@ -35,6 +35,7 @@ export class OwnerComponent {
 
   get ownerColor(): Phaser.Display.Color | undefined { return this.presentation.ownerColor; }
   set ownerColor(value: Phaser.Display.Color | undefined) { this.presentation.ownerColor = value; }
+  getVisualColorHex(): number { return this.presentation.getVisualColorHex(); }
 
   setOwner(playerNumber?: PlayerNumber) {
     const oldOwner = this.owner;

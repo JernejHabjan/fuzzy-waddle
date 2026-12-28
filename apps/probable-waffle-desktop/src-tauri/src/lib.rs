@@ -4,7 +4,8 @@ use tauri::{
     AppHandle, Manager, Runtime,
 };
 
-#[cfg(any(windows, target_os = "linux"))]
+mod steam;
+#[cfg(all(any(windows, target_os = "linux"), feature = "self-updater"))]
 mod updates;
 
 /// Locks or unlocks the cursor to the application window.
@@ -63,7 +64,10 @@ fn toggle_fullscreen<R: Runtime>(app: AppHandle<R>) -> Result<bool, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let steam_state = steam::SteamState::init();
+
     tauri::Builder::default()
+        .manage(steam_state)
         // Prevent multiple instances — focuses the existing window instead of opening another.
         // When Windows fires a protocol URL (e.g. OAuth callback), it spawns a new process with
         // the URL in argv. The plugin's `deep-link` feature forwards it before this callback.
@@ -92,10 +96,8 @@ pub fn run() {
                 }
             }
 
-            // ── DevTools (debug builds only) ─────────────────────────────────────
-            // Auto-open the WebView inspector on startup so console logs are
-            // visible immediately. Remove or gate behind a flag for release.
-            #[cfg(debug_assertions)]
+            // ── DevTools (debug builds with explicit `devtools` feature only) ──────
+            #[cfg(all(debug_assertions, feature = "devtools"))]
             if let Some(window) = app.get_webview_window("main") {
                 window.open_devtools();
             }
@@ -169,7 +171,7 @@ pub fn run() {
                 })
                 .build(app)?;
 
-            #[cfg(any(windows, target_os = "linux"))]
+            #[cfg(all(any(windows, target_os = "linux"), feature = "self-updater"))]
             if let Err(error) = updates::check_on_startup(app.handle()) {
                 eprintln!("[updater] {error}");
             }
@@ -180,7 +182,9 @@ pub fn run() {
             set_cursor_grab,
             quit,
             get_app_version,
-            toggle_fullscreen
+            toggle_fullscreen,
+            steam::get_steam_status,
+            steam::steam_unlock_achievement
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

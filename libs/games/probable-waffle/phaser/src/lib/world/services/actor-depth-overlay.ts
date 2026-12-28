@@ -10,10 +10,62 @@ export interface ActorDepthOverlayFrame {
   originX: number;
   originY: number;
   depthOffset: number;
+  /**
+   * When true, `depthOffset` is applied relative to the owner's logical Y
+   * rather than the owner's current `depth` (useful when the owner itself
+   * carries a non-zero base depth offset, such as a sliced bridge).
+   */
+  anchorToOwnerY?: boolean;
+  /** Controls how the 2.5D iso-box depth sorter constructs this overlay's 3D box. */
+  isoBoxMode?: "front-parapet" | "bridge-slice";
+  /** Tile offset along the bridge's isometric V axis when `isoBoxMode === "bridge-slice"`. */
+  sliceTileOffsetV?: number;
+  /** Whether a bridge slice represents the deck/back parapet or front parapet. */
+  sliceLayer?: "base" | "front";
 }
 
 const ownerOverlays = new WeakMap<Phaser.GameObjects.GameObject, Set<ActorDepthOverlay>>();
 const managedOverlayObjects = new WeakSet<Phaser.GameObjects.GameObject>();
+const ownerBaseDepthOffsets = new WeakMap<Phaser.GameObjects.GameObject, number>();
+const sceneDepthDirtyNotifiers = new WeakMap<Phaser.Scene, () => void>();
+
+/**
+ * Registers a scene-level callback invoked whenever an actor's depth or overlay
+ * state changes so the scene depth sorter can re-run on the next `POST_UPDATE`.
+ */
+export function registerSceneDepthDirtyNotifier(scene: Phaser.Scene, notify: () => void): void {
+  sceneDepthDirtyNotifiers.set(scene, notify);
+}
+
+/**
+ * Unregisters the scene-level depth dirty notifier during scene shutdown.
+ */
+export function unregisterSceneDepthDirtyNotifier(scene: Phaser.Scene): void {
+  sceneDepthDirtyNotifiers.delete(scene);
+}
+
+/**
+ * Marks `scene` as needing a depth sort pass on the next `POST_UPDATE`.
+ */
+export function notifySceneDepthDirty(scene?: Phaser.Scene): void {
+  if (!scene) return;
+  sceneDepthDirtyNotifiers.get(scene)?.();
+}
+
+/**
+ * Registers a base depth offset for an actor (relative to its logical Y) used
+ * when computing its standalone baseline depth.
+ */
+export function setActorBaseDepthOffset(owner: Phaser.GameObjects.GameObject, offset: number): void {
+  ownerBaseDepthOffsets.set(owner, offset);
+}
+
+/**
+ * Returns any registered base depth offset for `owner` (defaults to `0`).
+ */
+export function getActorBaseDepthOffset(owner: Phaser.GameObjects.GameObject): number {
+  return ownerBaseDepthOffsets.get(owner) ?? 0;
+}
 
 /**
  * Returns true for scene-level overlay sprites managed by {@link ActorDepthOverlay}
@@ -21,6 +73,15 @@ const managedOverlayObjects = new WeakSet<Phaser.GameObjects.GameObject>();
  */
 export function isManagedDepthOverlay(gameObject: Phaser.GameObjects.GameObject): boolean {
   return managedOverlayObjects.has(gameObject);
+}
+
+/**
+ * Returns all depth overlays currently attached to `owner`.
+ */
+export function getActorDepthOverlays(
+  owner: Phaser.GameObjects.GameObject
+): ReadonlySet<ActorDepthOverlay> | undefined {
+  return ownerOverlays.get(owner);
 }
 
 /**
@@ -36,8 +97,8 @@ export function syncActorDepthOverlays(owner: Phaser.GameObjects.GameObject, own
 
 /**
  * Renders a scene-level foreground sprite tied to an actor so parts of the actor
- * (such as wall front merlons) can sort above units standing on the actor while
- * the actor itself remains a single logical container.
+ * (such as wall front merlons or sliced bridge segments) can sort independently
+ * while the actor itself remains a single logical container/image.
  */
 export class ActorDepthOverlay {
   private sprite?: Phaser.GameObjects.Image;
@@ -51,6 +112,18 @@ export class ActorDepthOverlay {
       ownerOverlays.set(owner, overlays);
     }
     overlays.add(this);
+  }
+
+  getOwner(): Phaser.GameObjects.GameObject {
+    return this.owner;
+  }
+
+  getFrameConfig(): ActorDepthOverlayFrame | null {
+    return this.frameConfig;
+  }
+
+  isOverlayActive(): boolean {
+    return this.isActive;
   }
 
   setFrame(config: ActorDepthOverlayFrame | null): void {
@@ -78,11 +151,13 @@ export class ActorDepthOverlay {
       getSceneService(scene, SceneLightingService)?.syncGameObjectTree(this.sprite);
     }
     this.syncFromOwner();
+    notifySceneDepthDirty(this.owner.scene);
   }
 
   setActive(active: boolean): void {
     this.isActive = active;
     this.syncFromOwner();
+    notifySceneDepthDirty(this.owner.scene);
   }
 
   syncFromOwner(ownerDepth?: number): void {
@@ -101,9 +176,10 @@ export class ActorDepthOverlay {
     const y = ownerTransform.y ?? 0;
     this.sprite.setPosition(x, y);
 
-    const baseDepth =
-      ownerDepth ??
-      (ownerDepthComponent.depth !== undefined && ownerDepthComponent.depth !== 0 ? ownerDepthComponent.depth : y);
+    const baseDepth = this.frameConfig.anchorToOwnerY
+      ? y
+      : (ownerDepth ??
+        (ownerDepthComponent.depth !== undefined && ownerDepthComponent.depth !== 0 ? ownerDepthComponent.depth : y));
     this.sprite.setDepth(baseDepth + this.frameConfig.depthOffset);
 
     const visible = this.isActive && (ownerVisible.visible ?? true);
@@ -112,6 +188,8 @@ export class ActorDepthOverlay {
     if (typeof ownerAlpha.alpha === "number") {
       this.sprite.setAlpha(ownerAlpha.alpha);
     }
+
+    notifySceneDepthDirty(this.owner.scene);
   }
 
   getSprite(): Phaser.GameObjects.Image | undefined {

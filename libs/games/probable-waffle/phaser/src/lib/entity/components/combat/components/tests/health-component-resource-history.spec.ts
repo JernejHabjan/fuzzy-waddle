@@ -21,6 +21,7 @@ jest.mock("../health-presentation", () => ({
     init() {}
     initializeArmorFromData() {}
     reactToDamageVisually() {}
+    refreshDamageVisuals() {}
     reactToHeal() {}
     showOnDamage() {}
     syncArmorUiComponent() {}

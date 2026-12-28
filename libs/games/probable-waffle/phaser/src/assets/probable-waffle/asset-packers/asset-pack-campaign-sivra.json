@@ -1,0 +1,17 @@
+{
+  "section1": {
+    "files": [
+      {
+        "type": "multiatlas",
+        "url": "assets/probable-waffle/atlas/campaign-sivra.json",
+        "path": "assets/probable-waffle/atlas",
+        "key": "campaign-sivra"
+      },
+      {
+        "type": "animation",
+        "url": "assets/probable-waffle/animations/campaign-sivra.json",
+        "key": "campaign-sivra-anims"
+      }
+    ]
+  }
+}

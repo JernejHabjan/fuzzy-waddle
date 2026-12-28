@@ -1,6 +1,10 @@
 import Hedgehog from "../prefabs/animals/hedgehog/Hedgehog";
 import Sheep from "../prefabs/animals/sheep/Sheep";
 import GeneralWarrior from "../prefabs/characters/general/general-warrior/GeneralWarrior";
+import Maurai from "../prefabs/characters/campaign/maurai/Maurai";
+import Garunn from "../prefabs/characters/campaign/garunn/Garunn";
+import Sivra from "../prefabs/characters/campaign/sivra/Sivra";
+import Skardin from "../prefabs/characters/campaign/skardin/Skardin";
 import TivaraMacemanMale from "../prefabs/characters/tivara/tivara-maceman-male/TivaraMacemanMale";
 import TivaraSlingshotFemale from "../prefabs/characters/tivara/tivara-slingshot-female/TivaraSlingshotFemale";
 import TivaraWorkerFemale from "../prefabs/characters/tivara/tivara-worker/tivara-worker-female/TivaraWorkerFemale";
@@ -354,6 +358,10 @@ const spells: ActorMap = {
 };
 
 export const actorPrefabs: ActorMap = {
+  [ObjectNames.Maurai]: Maurai,
+  [ObjectNames.Garunn]: Garunn,
+  [ObjectNames.Sivra]: Sivra,
+  [ObjectNames.Skardin]: Skardin,
   ...animals,
   ...crops,
   ...general,

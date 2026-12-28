@@ -73,7 +73,7 @@
   <body>
     <div class="card">
       <div class="emblem">⚔</div>
-      <h1>Ashes of the Ancients</h1>
+      <h1 id="app-title">Ashes of the Ancients</h1>
       <p class="status" id="status">Sign-in successful!</p>
       <p class="hint" id="hint">Returning you to the app…</p>
       <p class="note" id="note">You can close this tab.</p>
@@ -81,14 +81,21 @@
 
     <script>
       (function () {
-        var SCHEME = "com.fuzzywaddle.probablewaffle";
         var search = window.location.search;
         var hash = window.location.hash;
         var callbackParams = search + hash;
+        var titleEl = document.getElementById("app-title");
         var statusEl = document.getElementById("status");
         var hintEl = document.getElementById("hint");
         var noteEl = document.getElementById("note");
         var allParams = new URLSearchParams((search ? search.slice(1) + "&" : "") + (hash ? hash.slice(1) : ""));
+        var requestedScheme = allParams.get("scheme");
+        var isMobileScheme = requestedScheme === "com.fuzzywaddle.app";
+        var appName = isMobileScheme ? "Fuzzy Waddle" : "Ashes of the Ancients";
+        document.title = appName + " — Sign In";
+        if (titleEl) {
+          titleEl.textContent = appName;
+        }
         var error = allParams.get("error");
         var errorDescription = allParams.get("error_description");
         var authCode = allParams.get("code");
@@ -129,11 +136,11 @@
             }
           });
 
-          var deepLinkUrl = SCHEME + "://auth/callback";
+          var deepLinkBase = isMobileScheme
+            ? "com.fuzzywaddle.app://auth/callback"
+            : "com.fuzzywaddle.probablewaffle://auth/callback";
           var serializedParams = deepLinkParams.toString();
-          if (serializedParams) {
-            deepLinkUrl += "?" + serializedParams;
-          }
+          var deepLinkUrl = serializedParams ? deepLinkBase + "?" + serializedParams : deepLinkBase;
 
           window.location.href = deepLinkUrl;
 

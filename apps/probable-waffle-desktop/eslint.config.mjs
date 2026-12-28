@@ -3,6 +3,9 @@ import angular from "angular-eslint";
 import nx from "@nx/eslint-plugin";
 
 export default [
+  {
+    ignores: ["**/src-tauri/target/**"]
+  },
   ...baseConfig,
   ...nx.configs["flat/angular"],
   {

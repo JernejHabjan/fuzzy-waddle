@@ -10,6 +10,7 @@ export interface MarketDialogue {
   speaker: string;
   pages: readonly string[];
   options?: readonly MarketOption[];
+  onDismiss?: () => void;
 }
 
 /** Story handlers issue room operations through the same mounted scene used by doors and combat. */
@@ -22,4 +23,5 @@ export interface MarketStoryContext {
   refreshEncounter: () => void;
   enterWell: () => void;
   practice: () => void;
+  fauneDuel: () => void;
 }

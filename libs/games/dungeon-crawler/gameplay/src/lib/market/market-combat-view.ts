@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { AssetsDungeon } from "../assets";
 import type { MarketCombat } from "./market-combat";
 import { clamp, interpolate, magnitude, offset, unit } from "./market-combat-geometry";
 import type {
@@ -20,6 +21,8 @@ const warningColors: Record<MarketWarningStyle, number> = {
   bat: 0xe7bdff,
   archer: 0xff9c69,
   sentinel: 0x9fe0fa,
+  lizard: 0x9ef09a,
+  faune: 0x7ce8ff,
   spore: 0xd9ed8a,
   till: 0xfbbc79,
   bram: 0xffcf70,
@@ -41,12 +44,15 @@ const effectDuration: Partial<Record<MarketCombatCue, number>> = {
 };
 
 export class MarketCombatView {
+  private readonly scene: Phaser.Scene;
   private readonly ground: Phaser.GameObjects.Graphics;
   private readonly overlay: Phaser.GameObjects.Graphics;
+  private readonly knives: Phaser.GameObjects.Image[] = [];
   private readonly healthTrails = new Map<string, number>();
   private effects: { event: MarketCombatEvent; elapsed: number; duration: number }[] = [];
 
   constructor(scene: Phaser.Scene, groundDepth = 4, overlayDepth = 60) {
+    this.scene = scene;
     this.ground = scene.add.graphics().setDepth(groundDepth);
     this.overlay = scene.add.graphics().setDepth(overlayDepth);
   }
@@ -56,6 +62,7 @@ export class MarketCombatView {
     this.healthTrails.clear();
     this.ground.clear();
     this.overlay.clear();
+    for (const knife of this.knives) knife.setVisible(false);
   }
 
   render(
@@ -67,7 +74,27 @@ export class MarketCombatView {
     this.ground.clear();
     this.overlay.clear();
 
-    for (const warning of combat.warnings) this.drawWarning(warning, !!settings.reducedMotion);
+    let knifeIndex = 0;
+    for (const warning of combat.warnings) {
+      this.drawWarning(warning, !!settings.reducedMotion);
+      if (warning.style === "faune" && warning.active && warning.area.shape === "lane") {
+        const tip = interpolate(warning.area.from, warning.area.to, warning.progress);
+        const angle = Math.atan2(warning.area.to.y - warning.area.from.y, warning.area.to.x - warning.area.from.x);
+        const knife =
+          this.knives[knifeIndex] ??
+          this.scene.add
+            .image(tip.x, tip.y, AssetsDungeon.knife)
+            .setOrigin(0.5, 0.5)
+            .setScale(1.15)
+            .setDepth(this.overlay.depth - 1);
+        this.knives[knifeIndex++] = knife;
+        knife
+          .setVisible(true)
+          .setPosition(tip.x, tip.y - 6)
+          .setRotation(angle);
+      }
+    }
+    for (let i = knifeIndex; i < this.knives.length; i++) this.knives[i]?.setVisible(false);
     for (const bay of combat.bays) {
       const color = bay.lit ? 0xabf0a2 : 0xe7c58c;
       this.ground.fillStyle(color, bay.lit ? 0.3 : 0.12).fillRoundedRect(bay.x - 15, bay.y - 14, 30, 28, 4);
@@ -94,7 +121,8 @@ export class MarketCombatView {
         const hp = enemy.hp / enemy.maxHp;
         const trail = Math.max(hp, (this.healthTrails.get(enemy.id) ?? 1) - delta / 650);
         this.healthTrails.set(enemy.id, trail);
-        this.drawBar(enemy.x, enemy.y - 23, 24, hp, trail, 0xfd8278);
+        const boss = enemy.kind === "faune";
+        this.drawBar(enemy.x, enemy.y - (boss ? 28 : 23), boss ? 34 : 24, hp, trail, boss ? 0x7ce8ff : 0xfd8278);
       }
     }
 
@@ -122,6 +150,7 @@ export class MarketCombatView {
 
   destroy(): void {
     this.reset();
+    for (const knife of this.knives.splice(0)) knife.destroy();
     this.ground.destroy();
     this.overlay.destroy();
   }
@@ -206,7 +235,7 @@ export class MarketCombatView {
         if (style !== "bat") this.ground.strokePath();
         for (let distance = 4; distance < length - 2; distance += style === "bram" ? 14 : 12) {
           const start = interpolate(area.from, area.to, distance / length);
-          if (style === "bram" || style === "till" || style === "sentinel") {
+          if (style === "bram" || style === "till" || style === "sentinel" || style === "lizard") {
             this.ground.lineBetween(
               start.x + cross.x,
               start.y + cross.y,

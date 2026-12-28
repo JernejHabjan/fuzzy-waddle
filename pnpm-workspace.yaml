@@ -3,6 +3,7 @@ packages:
   - 'libs/**'
 strictDepBuilds: true
 allowBuilds:
+  '@ffmpeg-installer/darwin-arm64@4.1.5': true
   '@ffmpeg-installer/linux-x64@4.1.0': true
   '@parcel/watcher@2.5.1': true
   '@parcel/watcher@2.6.0': true

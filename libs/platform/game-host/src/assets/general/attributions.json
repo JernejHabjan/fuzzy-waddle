@@ -8,7 +8,10 @@
     "license": {
       "name": "Commercial license obtained via Fiverr order",
       "url": ""
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Voice Acting",
@@ -19,7 +22,10 @@
     "license": {
       "name": "Commercial license obtained via Fiverr order",
       "url": ""
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Voice Acting",
@@ -30,7 +36,10 @@
     "license": {
       "name": "Commercial license obtained via Fiverr order",
       "url": ""
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -41,19 +50,28 @@
     "reason": "Siege engines sound effects",
     "license": {
       "name": "Commercial license obtained via purchase"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Software",
     "name": "Pixilart",
     "url": "https://www.pixilart.com/",
-    "author": "Pixilart Inc"
+    "author": "Pixilart Inc",
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
     "name": "Aseprite",
     "url": "https://www.aseprite.org/",
-    "author": "David Capello"
+    "author": "David Capello",
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -63,7 +81,10 @@
     "license": {
       "name": "MIT License",
       "url": "https://github.com/photonstorm/phaser/blob/master/LICENSE.md"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -73,7 +94,10 @@
     "license": {
       "name": "All Rights Reserved",
       "url": "https://phaser.io/editor"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -83,7 +107,10 @@
     "license": {
       "name": "GNU General Public License v3.0",
       "url": "https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/master/LICENSE"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -93,7 +120,10 @@
     "license": {
       "name": "GNU GPL v3.0",
       "url": "http://www.gnu.org/licenses/gpl-3.0.html"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -103,13 +133,19 @@
     "license": {
       "name": "3 licenses",
       "url": "https://github.com/mapeditor/tiled"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
     "name": "TexturePacker",
     "url": "https://www.codeandweb.com/texturepacker",
-    "author": "CodeAndWeb GmbH"
+    "author": "CodeAndWeb GmbH",
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -119,13 +155,19 @@
     "license": {
       "name": "Commercial license obtained via Steam order",
       "url": ""
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
     "name": "Laigter",
     "url": "https://azagaya.itch.io/laigter",
-    "author": "Azagaya"
+    "author": "Azagaya",
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -135,7 +177,10 @@
     "license": {
       "name": "MIT License",
       "url": "https://github.com/angular/angular/blob/master/LICENSE"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -145,7 +190,10 @@
     "license": {
       "name": "MIT License",
       "url": "https://github.com/nestjs/nest/blob/master/LICENSE"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Software",
@@ -155,12 +203,22 @@
     "license": {
       "name": "Apache License 2.0",
       "url": "https://github.com/supabase/supabase/blob/master/LICENSE"
-    }
+    },
+    "games": [
+      "shared"
+    ]
   },
   {
     "type": "Music, sound, art and general support",
     "name": "Manca Krivec Habjan",
-    "reason": "Composed and prepared the music, some art and sound effects for the game."
+    "reason": "Composed and prepared the music, some art and sound effects for the game.",
+    "license": {
+      "name": "Original work — all rights reserved (co-creator)"
+    },
+    "games": [
+      "aota",
+      "shared"
+    ]
   },
   {
     "type": "Sound effects",
@@ -170,7 +228,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -180,7 +241,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -190,7 +254,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -200,7 +267,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -210,7 +280,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -220,7 +293,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -230,7 +306,10 @@
     "license": {
       "name": "Attribution 4.0",
       "url": "https://creativecommons.org/licenses/by/4.0/"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -240,7 +319,10 @@
     "license": {
       "name": "Creative Commons 0",
       "url": "http://creativecommons.org/publicdomain/zero/1.0/"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -250,7 +332,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -260,7 +345,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -270,7 +358,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -280,7 +371,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -290,7 +384,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -300,7 +397,10 @@
     "license": {
       "url": "http://creativecommons.org/licenses/by/3.0/",
       "name": "Attribution 3.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -310,7 +410,10 @@
     "license": {
       "name": "Creative Commons 0",
       "url": "http://creativecommons.org/publicdomain/zero/1.0/"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -320,7 +423,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -330,7 +436,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -340,7 +449,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -350,7 +462,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -360,7 +475,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -370,7 +488,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -380,7 +501,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -390,7 +514,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -400,7 +527,10 @@
     "license": {
       "url": "http://creativecommons.org/licenses/sampling+/1.0/",
       "name": "Sampling+"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -410,7 +540,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -420,7 +553,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -430,7 +566,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -440,7 +579,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -450,7 +592,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -460,7 +605,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -470,7 +618,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -480,7 +631,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -490,7 +644,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -500,7 +657,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -510,7 +670,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -520,7 +683,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -530,7 +696,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -540,7 +709,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -550,7 +722,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -560,7 +735,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -570,7 +748,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -580,7 +761,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -590,7 +774,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -600,7 +787,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -610,7 +800,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -620,7 +813,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -630,7 +826,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -640,7 +839,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -650,7 +852,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -660,7 +865,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -670,7 +878,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -680,7 +891,10 @@
     "license": {
       "url": "http://creativecommons.org/licenses/by/3.0/",
       "name": "Attribution 3.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -690,7 +904,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -700,7 +917,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -710,7 +930,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -720,7 +943,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -730,7 +956,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -740,7 +969,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -750,7 +982,10 @@
     "license": {
       "url": "http://creativecommons.org/licenses/by/3.0/",
       "name": "Attribution 3.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -760,7 +995,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -770,7 +1008,10 @@
     "license": {
       "url": "http://creativecommons.org/licenses/by/3.0/",
       "name": "Attribution 3.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -780,7 +1021,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -790,7 +1034,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -800,7 +1047,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -810,7 +1060,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -820,7 +1073,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -830,7 +1086,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -840,7 +1099,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -850,7 +1112,10 @@
     "license": {
       "url": "http://creativecommons.org/licenses/by/3.0/",
       "name": "Attribution 3.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -860,7 +1125,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -870,7 +1138,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -880,7 +1151,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -890,7 +1164,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -900,7 +1177,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -910,7 +1190,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -920,7 +1203,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -930,7 +1216,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -940,7 +1229,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -950,7 +1242,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -960,7 +1255,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -970,7 +1268,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -980,7 +1281,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -990,7 +1294,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -1000,7 +1307,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -1010,7 +1320,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -1020,7 +1333,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -1030,7 +1346,10 @@
     "license": {
       "url": "http://creativecommons.org/publicdomain/zero/1.0/",
       "name": "Creative Commons 0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Sound effects",
@@ -1040,7 +1359,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "Attribution 4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1050,7 +1372,10 @@
     "license": {
       "name": "CC-BY 3.0"
     },
-    "reason": "Assets for Ashes of the Ancients"
+    "reason": "Assets for Ashes of the Ancients",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1060,7 +1385,10 @@
     "license": {
       "name": "CC-BY 3.0"
     },
-    "reason": "Assets for Ashes of the Ancients"
+    "reason": "Assets for Ashes of the Ancients",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1070,7 +1398,10 @@
     "license": {
       "name": "CC-0"
     },
-    "reason": "Assets for Dungeon Crawler"
+    "reason": "Assets for Dungeon Crawler",
+    "games": [
+      "market-below"
+    ]
   },
   {
     "type": "Art",
@@ -1080,7 +1411,10 @@
     "license": {
       "name": "CC-0"
     },
-    "reason": "Assets for Ashes of the Ancients - Frog"
+    "reason": "Assets for Ashes of the Ancients - Frog",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1090,17 +1424,24 @@
     "license": {
       "name": "CC-0"
     },
-    "reason": "Assets for Ashes of the Ancients - Animals"
+    "reason": "Assets for Ashes of the Ancients - Animals",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
     "url": "https://wenrexa.itch.io/cursors4",
-    "name": "32 x 32 Pixel Isometric Tiles",
+    "name": "Cursors 4",
     "author": "wenrexa - https://wenrexa.itch.io/",
     "license": {
-      "name": "CC-1"
+      "name": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
     },
-    "reason": "Assets for Ashes of the Ancients - Cursors"
+    "reason": "Assets for Ashes of the Ancients - Cursors",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1111,28 +1452,52 @@
       "name": "CC BY 4.0",
       "url": "https://creativecommons.org/licenses/by/4.0/"
     },
-    "reason": "GUI assets for Ashes of the Ancients"
+    "reason": "GUI assets for Ashes of the Ancients",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
     "url": "https://minzinn.itch.io/pixel-boats-top-down-game-assets-32x32-64x64-pixel-art-free",
     "name": "Pixel Boats - Top Down Game Assets - 32x32 - 64x64 Pixel Art - Free",
     "author": "https://minzinn.itch.io/",
-    "reason": "Boat assets for Ashes of the Ancients"
+    "license": {
+      "name": "Creative Commons Attribution v4.0 International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "reason": "Boat assets for Ashes of the Ancients",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
     "url": "https://helianthus-games.itch.io/pixel-art-viking-ship-16-directions",
     "name": "FREE pixel art Viking ship 16 directions",
     "author": "https://helianthus-games.itch.io/",
-    "reason": "Boat assets for Ashes of the Ancients"
+    "license": {
+      "name": "Commercial use permitted by author (itch.io comment)",
+      "url": "https://itch.io/post/15535834"
+    },
+    "reason": "Boat assets for Ashes of the Ancients",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
     "url": "https://rdallafior.itch.io/frozen-depths",
     "name": "Exploration of the Frozen Depths",
     "author": "https://rdallafior.itch.io/",
-    "reason": "Environment assets for Ashes of the Ancients"
+    "license": {
+      "name": "CC0 1.0 (commercial use confirmed with author)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "reason": "Environment assets for Ashes of the Ancients",
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1143,7 +1508,10 @@
     "license": {
       "url": "https://creativecommons.org/licenses/by/4.0/",
       "name": "CC-BY-4.0"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1153,7 +1521,10 @@
     "reason": "Siege weapons for Ashes of the Ancients",
     "license": {
       "name": "Can be used for commercial use"
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1162,8 +1533,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "A slime mob for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1172,8 +1547,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "A golem mob for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1182,8 +1561,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Tree assets for  Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1192,8 +1575,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Farming assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1202,8 +1589,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Environment assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1212,8 +1603,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Environment assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1222,8 +1617,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Environment assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1232,8 +1631,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Environment assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1242,8 +1645,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Animal assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1252,8 +1659,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Animal assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1262,8 +1673,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Orc mob assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1272,8 +1687,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Plant mob assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1282,8 +1701,12 @@
     "author": "https://free-game-assets.itch.io/",
     "reason": "Mob assets for Ashes of the Ancients",
     "license": {
-      "url": "https://craftpix.net/file-licenses/"
-    }
+      "url": "https://craftpix.net/file-licenses/",
+      "name": "CraftPix Freebies License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1295,7 +1718,10 @@
     "license": {
       "name": "Personal and commercial project use with modifications permitted. Redistribution or resale of the assets is prohibited.",
       "url": "https://akari21.itch.io/icon-pack"
-    }
+    },
+    "games": [
+      "market-below"
+    ]
   },
   {
     "type": "Art",
@@ -1307,7 +1733,10 @@
     "license": {
       "name": "Personal and commercial use with modifications permitted",
       "url": "https://akari21.itch.io/rpg-pixel-asset-pack"
-    }
+    },
+    "games": [
+      "market-below"
+    ]
   },
   {
     "type": "Art",
@@ -1319,7 +1748,10 @@
     "license": {
       "name": "Personal and commercial use",
       "url": "https://akari21.itch.io/rpg-asset-pack"
-    }
+    },
+    "games": [
+      "market-below"
+    ]
   },
   {
     "type": "Art",
@@ -1331,7 +1763,10 @@
     "license": {
       "name": "Personal and commercial use with modifications permitted. Redistribution or resale of the pack is prohibited.",
       "url": "https://akari21.itch.io/wizards"
-    }
+    },
+    "games": [
+      "market-below"
+    ]
   },
   {
     "type": "Art",
@@ -1343,7 +1778,10 @@
     "license": {
       "name": "Personal and commercial use with modifications permitted. Redistribution or resale of the pack is prohibited.",
       "url": "https://akari21.itch.io/small-fiends"
-    }
+    },
+    "games": [
+      "market-below"
+    ]
   },
   {
     "type": "Art",
@@ -1353,8 +1791,12 @@
     "author": "https://philtacular.itch.io/",
     "reason": "Environment for Ashes of the Ancients",
     "license": {
-      "url": "https://itch.io/blog/500135/general-paid-asset-license"
-    }
+      "url": "https://itch.io/blog/500135/general-paid-asset-license",
+      "name": "Itch.io Paid Asset License"
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Art",
@@ -1365,36 +1807,54 @@
     "reason": "Desert assets for Ashes of the Ancients",
     "license": {
       "name": "We want you to have the freedom to use this asset pack in both your free and commercial projects. Feel free to modify the assets to suit your unique needs. While credit is not required, we genuinely appreciate any attribution given. You may not redistribute or resell the assets on their own, that includes NFT/images asset compilations."
-    }
+    },
+    "games": [
+      "aota"
+    ]
   },
   {
     "type": "Music",
     "name": "SandalMaker.mp3",
     "author": "Stronghold Crusader",
-    "reason": "Used in Trump Defense 2016."
+    "reason": "Used in Trump Defense 2016.",
+    "games": [
+      "trump-defense"
+    ]
   },
   {
     "type": "Music",
     "name": "ReadyTheArmy.mp3",
     "author": "Command & Conquer: Red Alert",
-    "reason": "Used in Trump Defense 2016."
+    "reason": "Used in Trump Defense 2016.",
+    "games": [
+      "trump-defense"
+    ]
   },
   {
     "type": "Music and sound effects",
     "name": "Trump Defense 2016 audio sourced from YouTube",
     "author": "YouTube sources (links unknown)",
-    "reason": "Used in Trump Defense 2016. Source: YouTube (links unknown). Files: Mariachi.mp3, buildWall.wav, mexicoChatter.wav."
+    "reason": "Used in Trump Defense 2016. Source: YouTube (links unknown). Files: Mariachi.mp3, buildWall.wav, mexicoChatter.wav.",
+    "games": [
+      "trump-defense"
+    ]
   },
   {
     "type": "Sound effects",
     "name": "Trump Defense 2016 original sound effects",
     "author": "Jernej Habjan",
-    "reason": "Original sound effects used in Trump Defense 2016: balloon.wav, cannon.wav, cash.wav, constr1.wav–constr7.wav, die.wav, hammer.wav."
+    "reason": "Original sound effects used in Trump Defense 2016: balloon.wav, cannon.wav, cash.wav, constr1.wav–constr7.wav, die.wav, hammer.wav.",
+    "games": [
+      "trump-defense"
+    ]
   },
   {
     "type": "Sound effects",
     "name": "Stronghold Crusader sound effects used in Trump Defense 2016",
     "author": "Stronghold Crusader",
-    "reason": "arrwdth_09.wav, buy.wav, cheer2.wav, firepop2.wav, flamearrow_03.wav, hit_01.wav, mason_chip1.wav, metrock_03.wav, puller_strain.wav, select.wav, towerUpgrade.wav, wallUpgrade.wav, woodhit_06.wav."
+    "reason": "arrwdth_09.wav, buy.wav, cheer2.wav, firepop2.wav, flamearrow_03.wav, hit_01.wav, mason_chip1.wav, metrock_03.wav, puller_strain.wav, select.wav, towerUpgrade.wav, wallUpgrade.wav, woodhit_06.wav.",
+    "games": [
+      "trump-defense"
+    ]
   }
 ]

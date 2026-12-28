@@ -14,4 +14,6 @@ export interface BlockedStepRecoveryState {
   routeChangeRepathAttempts?: number;
   /** Navigation revision at which the remaining route was last confirmed traversable. */
   validatedNavigationRevision?: number;
+  /** Cooperative friendly-yield nudges attempted on narrow elevated choke points. */
+  yieldAttempts?: number;
 }

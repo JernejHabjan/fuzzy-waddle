@@ -5,8 +5,10 @@ import type { MarketSave, MarketSettings } from "./market-save";
 import { marketDifficultySettings, type MarketDifficulty } from "./market-difficulty";
 import type { MarketDialogue, MarketOption } from "./market-story-types";
 import { marketUiCss } from "./market-ui-css";
+import type { MarketTutorialStep } from "./market-tutorial";
+import { MarketTutorialView } from "./market-tutorial-view";
 import { marketLandmarkLock, marketLandmarks, marketRooms, type MarketLandmarkId } from "./market-world";
-import type { MarketRoomId } from "./market-world-types";
+import type { MarketRoomId, MarketSpecialRun } from "./market-world-types";
 
 type MarketPanel = "title" | "dialogue" | "pause" | "map" | "defeat" | "settings";
 
@@ -25,6 +27,7 @@ export interface MarketHud {
   arrow?: { x: number; y: number; angle: number };
   dodge: number;
   toast?: string;
+  tutorial?: { step: MarketTutorialStep; index: number; total: number; reducedMotion: boolean };
 }
 
 export interface MarketUiActions {
@@ -40,11 +43,18 @@ export interface MarketUiActions {
   newGame: () => void;
   change: (key: Exclude<keyof MarketSettings, "difficulty">, persist: boolean) => void;
   difficulty: (difficulty: MarketDifficulty, persist: boolean) => void;
+  tutorialEnabled: () => boolean;
+  toggleTutorial: (persist: boolean) => void;
+  skipTutorial: () => void;
+  advanceTutorial: () => void;
   dialoguePage: (speaker: string, page: string) => void;
   pin: (landmark: MarketLandmarkId) => void;
 }
 
-const controlsText = "Move  WASD / arrows   •   Swing  J / click   •   Dodge  Space   •   Pulse  K   •   Tea  Q";
+const controlsText =
+  "Move  WASD / arrows   •   Interact  E   •   Swing  J / click   •   Dodge  Space   •   Pulse  K   •   Tea  Q";
+const typewriterDelayMs = 26;
+const typewriterPauseMs = (char: string): number => (".!?".includes(char) ? 120 : ",;:—".includes(char) ? 50 : 0);
 const element = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   name?: string,
@@ -64,6 +74,7 @@ export class MarketUi {
   readonly thumb = element("span", "market-stick-thumb");
   readonly actions = element("div", "market-actions");
 
+  private readonly center = element("div", "market-center");
   private readonly top = element("div", "market-top");
   private readonly titleText = element("strong");
   private readonly subtitle = element("small");
@@ -80,11 +91,17 @@ export class MarketUi {
   private readonly overlay = element("div", "market-overlay");
   private readonly panel = element("section", "market-panel");
   private readonly style = element("style");
+  private readonly mapTool: HTMLButtonElement;
+  private readonly pauseTool: HTMLButtonElement;
   private readonly teaAction = this.action("tea", "Tea");
   private readonly pulseAction = this.action("pulse", "Pulse");
   private readonly dodgeAction = this.action("dodge", "Dodge");
+  private readonly attackAction = this.action("attack", "Swing");
+  private readonly tutorialView: MarketTutorialView;
   private mode?: MarketPanel;
   private currentDialogue?: MarketDialogue;
+  private dialogueReducedMotion = false;
+  private typewriter?: { timer?: ReturnType<typeof setTimeout>; finish: () => void; cancel: () => void };
   private backFromSettings?: () => void;
   private page = 0;
   private lastHud?: MarketHud;
@@ -103,19 +120,24 @@ export class MarketUi {
     const heading = element("div", "market-heading");
     heading.append(this.titleText, this.subtitle);
     const tools = element("div", "market-tools");
-    tools.append(this.tool("Map", "M", handlers.map), this.tool("Pause", "Esc", handlers.pause));
-    this.top.append(vitals, heading, tools);
+    this.mapTool = this.tool("Map", "M", handlers.map);
+    this.pauseTool = this.tool("Pause", "Esc", handlers.pause);
+    this.mapTool.dataset["tool"] = "map";
+    this.pauseTool.dataset["tool"] = "pause";
+    tools.append(this.mapTool, this.pauseTool);
     const objectives = element("div", "market-objectives");
     this.vaultOffer.type = "button";
     this.vaultOffer.hidden = this.vaultStatus.hidden = true;
     this.vaultOffer.addEventListener("click", handlers.trackVault);
     objectives.append(this.objective, this.vaultOffer, this.vaultStatus);
+    this.center.append(heading, objectives, this.toast);
+    this.top.append(vitals, this.center, tools);
     const controls = element("div", "market-controls");
     this.stick.append(this.base, this.thumb);
-    this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.action("attack", "Swing"));
+    this.actions.append(this.teaAction, this.pulseAction, this.dodgeAction, this.attackAction);
     controls.append(this.stick, this.actions);
     this.use.type = "button";
-    this.use.append(this.useLabel, element("kbd", undefined, "E"));
+    this.use.append(element("span", "market-use-action", "Interact"), this.useLabel, element("kbd", undefined, "E"));
     this.use.addEventListener("click", handlers.use);
     this.toast.setAttribute("role", "status");
     this.arrow.setAttribute("aria-hidden", "true");
@@ -124,16 +146,22 @@ export class MarketUi {
     this.panel.addEventListener("keydown", this.trapFocus);
     this.overlay.append(this.panel);
     this.overlay.hidden = true;
-    this.root.append(
-      this.style,
-      this.top,
-      objectives,
-      this.arrow,
-      controls,
-      this.use,
-      this.keys,
-      this.toast,
-      this.overlay
+    this.root.append(this.style, this.top, this.arrow, controls, this.use, this.keys, this.overlay);
+    this.tutorialView = new MarketTutorialView(
+      this.root,
+      {
+        stick: this.stick,
+        use: this.use,
+        attack: this.attackAction,
+        dodge: this.dodgeAction,
+        tea: this.teaAction,
+        map: this.mapTool,
+        pause: this.pauseTool
+      },
+      {
+        skip: handlers.skipTutorial,
+        advance: handlers.advanceTutorial
+      }
     );
     this.parent.append(this.root);
   }
@@ -148,6 +176,14 @@ export class MarketUi {
 
   get controlsHeight(): number {
     return this.touch && this.parent.clientHeight > this.parent.clientWidth ? 134 : 0;
+  }
+
+  /** Bottom edge of the center heading/objective stack so navigation arrows never overlap the location or objective. */
+  get headerBottom(): number {
+    const centerRect = this.center.getBoundingClientRect();
+    const rootRect = this.root.getBoundingClientRect();
+    if (centerRect.height <= 0 || rootRect.height <= 0) return 105;
+    return Math.ceil(centerRect.bottom - rootRect.top);
   }
 
   layout(): void {
@@ -170,7 +206,10 @@ export class MarketUi {
     if (hud.vaultStatus !== previous?.vaultStatus) this.vaultStatus.textContent = hud.vaultStatus ?? "";
     this.vaultOffer.hidden = !hud.vaultAvailable;
     this.vaultStatus.hidden = !hud.vaultStatus;
-    if (hud.prompt !== previous?.prompt) this.useLabel.textContent = hud.prompt ?? "";
+    if (hud.prompt !== previous?.prompt) {
+      this.useLabel.textContent = hud.prompt ?? "";
+      this.use.setAttribute("aria-label", hud.prompt ? `Interact: ${hud.prompt}` : "");
+    }
     if (hud.toast !== previous?.toast) this.toast.textContent = hud.toast ?? "";
     this.use.hidden = !hud.prompt;
     this.toast.hidden = !hud.toast;
@@ -183,6 +222,13 @@ export class MarketUi {
     this.teaAction.setAttribute("aria-disabled", String(!hud.tea));
     this.pulseAction.setAttribute("aria-disabled", String(!hud.pulse));
     this.dodgeAction.style.setProperty("--dodge", `${Math.round(hud.dodge * 100)}%`);
+    this.tutorialView.render(
+      hud.tutorial?.step,
+      hud.tutorial?.index ?? 0,
+      hud.tutorial?.total ?? 0,
+      !!hud.tutorial?.reducedMotion,
+      !!this.mode
+    );
   }
 
   title(hasSave: boolean, settings: MarketSettings, warning?: string): void {
@@ -223,13 +269,30 @@ export class MarketUi {
     this.focus();
   }
 
-  dialogue(dialogue: MarketDialogue): void {
+  dialogue(dialogue: MarketDialogue, reducedMotion = false): void {
     this.currentDialogue = dialogue;
+    this.dialogueReducedMotion = reducedMotion;
     this.page = 0;
     this.showDialoguePage();
   }
 
+  dismissDialogue(): boolean {
+    const dismiss = this.currentDialogue?.onDismiss;
+    if (!dismiss) return false;
+    this.handlers.resume();
+    dismiss();
+    return true;
+  }
+
   advanceDialogue(): void {
+    if (this.typewriter) {
+      this.typewriter.finish();
+      return;
+    }
+    this.nextDialoguePage();
+  }
+
+  private nextDialoguePage(): void {
     const dialogue = this.currentDialogue;
     if (!dialogue) return;
     if (this.page + 1 < dialogue.pages.length) {
@@ -290,6 +353,19 @@ export class MarketUi {
       });
       this.panel.append(button);
     }
+    const tutorialButton = element("button", "market-setting", "Tutorial hints");
+    const tutorialOn = this.handlers.tutorialEnabled();
+    tutorialButton.type = "button";
+    tutorialButton.setAttribute("aria-pressed", String(tutorialOn));
+    const tutorialValue = element("span", undefined, tutorialOn ? "On" : "Off");
+    tutorialButton.append(tutorialValue);
+    tutorialButton.addEventListener("click", () => {
+      this.handlers.toggleTutorial(persist);
+      const enabled = this.handlers.tutorialEnabled();
+      tutorialValue.textContent = enabled ? "On" : "Off";
+      tutorialButton.setAttribute("aria-pressed", String(enabled));
+    });
+    this.panel.append(tutorialButton);
     this.choice("Back", undefined, () => this.closeSettings());
     this.focus();
   }
@@ -392,18 +468,28 @@ export class MarketUi {
     this.focus();
   }
 
-  defeat(practice: boolean, settings: MarketSettings): void {
-    this.open("defeat", practice ? "A plate slipped!" : "Take a breather", [
-      practice ? "The drill is ready for another run." : "Retry from the room entrance with full hearts and tea."
-    ]);
+  defeat(specialRun: MarketSpecialRun, settings: MarketSettings, onLeave?: () => void): void {
+    const title =
+      specialRun === "bram" ? "A plate slipped!" : specialRun === "faune" ? "Outpaced by Faune!" : "Take a breather";
+    const detail =
+      specialRun === "bram"
+        ? "The drill is ready for another run."
+        : specialRun === "faune"
+          ? "Faune’s blunted blades caught up. Retry with full supplies or step out."
+          : "Retry from the room entrance with full hearts and tea.";
+    this.open("defeat", title, [detail]);
     this.choice("Retry", undefined, this.handlers.retry);
+    if (specialRun && onLeave) {
+      this.choice(specialRun === "faune" ? "Leave trial" : "Leave drill", undefined, onLeave);
+    }
     this.choice("Settings", "Change difficulty before retrying.", () =>
-      this.settings(settings, () => this.defeat(practice, settings))
+      this.settings(settings, () => this.defeat(specialRun, settings, onLeave))
     );
     this.focus();
   }
 
   close(): void {
+    this.stopTypewriter();
     this.overlay.hidden = true;
     this.mode = undefined;
     this.currentDialogue = undefined;
@@ -411,11 +497,14 @@ export class MarketUi {
   }
 
   destroy(): void {
+    this.stopTypewriter();
+    this.tutorialView.destroy();
     this.root.remove();
     this.parent.style.position = this.originalPosition;
   }
 
   private open(mode: MarketPanel, title: string, paragraphs: readonly string[] = [], tag?: string): void {
+    this.stopTypewriter();
     this.mode = mode;
     this.overlay.classList.toggle("market-dialogue", mode === "dialogue");
     this.overlay.classList.toggle("market-title", mode === "title");
@@ -432,14 +521,71 @@ export class MarketUi {
     const dialogue = this.currentDialogue;
     if (!dialogue) return;
     const page = dialogue.pages[this.page] ?? "";
-    this.open("dialogue", dialogue.speaker, [page]);
+    this.open("dialogue", dialogue.speaker);
+    const paragraph = element("p");
+    this.panel.append(paragraph);
+    this.renderDialogueText(paragraph, page);
     this.handlers.dialoguePage(dialogue.speaker, page);
-    if (this.page < dialogue.pages.length - 1) this.choice("Continue", undefined, () => this.advanceDialogue());
+    if (this.page < dialogue.pages.length - 1) this.choice("Continue", undefined, () => this.nextDialoguePage());
     else if (dialogue.options?.length) {
       for (const option of dialogue.options) this.dialogueChoice(option);
-      this.choice("Leave", undefined, this.handlers.resume);
+      if (!dialogue.onDismiss) this.choice("Leave", undefined, this.handlers.resume);
     } else this.choice("Done", undefined, this.handlers.resume);
     this.focus();
+  }
+
+  private renderDialogueText(paragraph: HTMLParagraphElement, page: string): void {
+    const reduced =
+      this.dialogueReducedMotion ||
+      (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const chars = Array.from(page);
+    if (reduced || chars.length === 0) {
+      paragraph.textContent = page;
+      return;
+    }
+
+    const shown = element("span", "market-type-shown");
+    const rest = element("span", "market-type-rest", page);
+    paragraph.classList.add("market-typing");
+    paragraph.append(shown, rest);
+
+    let index = 0;
+    const onClick = () => finish();
+    const clear = () => {
+      if (state.timer !== undefined) clearTimeout(state.timer);
+      state.timer = undefined;
+      if (this.typewriter === state) this.typewriter = undefined;
+      paragraph.removeEventListener("click", onClick);
+      paragraph.classList.remove("market-typing");
+    };
+    const finish = () => {
+      clear();
+      paragraph.textContent = page;
+    };
+    const state: { timer?: ReturnType<typeof setTimeout>; finish: () => void; cancel: () => void } = {
+      finish,
+      cancel: clear
+    };
+    this.typewriter = state;
+    paragraph.addEventListener("click", onClick);
+
+    const step = () => {
+      index += 1;
+      if (index >= chars.length) {
+        finish();
+        return;
+      }
+      shown.textContent = chars.slice(0, index).join("");
+      rest.textContent = chars.slice(index).join("");
+      const char = chars[index - 1] ?? "";
+      state.timer = setTimeout(step, typewriterDelayMs + typewriterPauseMs(char));
+    };
+
+    state.timer = setTimeout(step, typewriterDelayMs);
+  }
+
+  private stopTypewriter(): void {
+    this.typewriter?.cancel();
   }
 
   private dialogueChoice({ label, effect, run }: MarketOption): void {

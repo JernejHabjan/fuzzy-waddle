@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LPC Character Importer</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="container header">
+        <h1>LPC Character Importer</h1>
+        <button id="open" class="primary" type="button">Open character folder</button>
+        <input id="folder" type="file" webkitdirectory hidden />
+      </div>
+    </header>
+    <main class="container">
+      <p id="status" role="status">Open a folder with the PNG exports for one character.</p>
+      <section id="workspace" hidden aria-label="Character preview">
+        <div class="setup">
+          <label>Prefab name <input id="name" type="text" maxlength="48" spellcheck="false" /></label>
+          <label
+            >Facing
+            <select id="direction">
+              <option value="south">South</option>
+              <option value="west">West</option>
+              <option value="east">East</option>
+              <option value="north">North</option>
+            </select></label
+          >
+          <button id="pause" type="button" aria-pressed="false">Pause previews</button>
+        </div>
+        <div id="looks" class="looks" aria-label="Character looks"></div>
+        <div class="selection">
+          <h2 id="look-heading"></h2>
+          <button id="select-all" type="button">Select all</button>
+          <button id="clear" type="button">Clear selection</button>
+        </div>
+        <div id="clips" class="clips"></div>
+        <footer>
+          <span id="summary"></span>
+          <div class="actions">
+            <button id="load" type="button">Load selection</button>
+            <input id="restore" type="file" accept=".json,application/json" hidden />
+            <button id="save" type="button">Save selection</button>
+            <button id="export" class="primary" type="button">Export selected assets</button>
+          </div>
+        </footer>
+      </section>
+    </main>
+    <template id="clip-card">
+      <article>
+        <label class="clip-title"><input class="include" type="checkbox" /> <span></span></label>
+        <canvas class="preview" width="192" height="192" aria-hidden="true"></canvas>
+        <details>
+          <summary></summary>
+          <div class="frames"></div>
+        </details>
+      </article>
+    </template>
+  </body>
+</html>

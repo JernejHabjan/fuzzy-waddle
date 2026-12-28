@@ -8,7 +8,7 @@ import {
   type ProbableWafflePlayerPreferences,
   type UpdateProbableWafflePlayerPreferencesDto
 } from "@fuzzy-waddle/probable-waffle-protocol";
-import { GameOptionsService } from "@fuzzy-waddle/probable-waffle-phaser";
+import { GameOptionsService } from "@fuzzy-waddle/probable-waffle-phaser/core/game-options.service";
 import { GameSettings } from "@fuzzy-waddle/probable-waffle-phaser/core/gameSettings";
 import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
 

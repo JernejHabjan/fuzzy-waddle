@@ -10,7 +10,8 @@ describe("Market checkpoint", () => {
     save.visited.push("village", "reading", "stacks", "registry");
     save.doors.push("east-gate", "stacks-registry");
     save.settings.music = false;
-    for (const key of ["receipt", "bookmark", "poster", "gate-open"] as const) addMarketFlag(save, key);
+    for (const key of ["receipt", "bookmark", "poster", "gate-open", "tutorial-done"] as const)
+      addMarketFlag(save, key);
     addMarketFlag(save, "receipt");
     const restored = decodeMarketSave(JSON.parse(JSON.stringify(save)));
     expect(restored).toEqual(save);

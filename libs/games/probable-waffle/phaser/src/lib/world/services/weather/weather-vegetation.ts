@@ -1,8 +1,8 @@
 import Phaser from "phaser";
-import { foliageAnchorRow, foliageFlex, foliageRowShift } from "./weather-foliage";
+import { foliageAnchorRow, foliageFlex, foliageRowShift, type FoliageObject } from "./weather-foliage";
 
 type Vegetation = {
-  image: Phaser.GameObjects.Image;
+  image: FoliageObject;
   original: Phaser.Textures.Frame;
   texture: string;
   phase: number;
@@ -12,7 +12,11 @@ type Vegetation = {
 };
 
 const bucketSize = 256;
-const bendSteps = 3;
+const bendSteps = 5;
+
+function isFoliageObject(object: Phaser.GameObjects.GameObject): object is FoliageObject {
+  return object instanceof Phaser.GameObjects.Image || object instanceof Phaser.GameObjects.Sprite;
+}
 
 /** Bends authored pixels around a fixed base using shared frames and the regular image batch. */
 export class WeatherVegetation {
@@ -20,15 +24,15 @@ export class WeatherVegetation {
   private readonly targets = new Map<Phaser.GameObjects.GameObject, Vegetation>();
 
   add(object: Phaser.GameObjects.GameObject): void {
-    if (!(object instanceof Phaser.GameObjects.Image) || this.targets.has(object)) return;
+    if (!isFoliageObject(object) || this.targets.has(object)) return;
     const original = object.frame;
-    if (typeof original.name !== "string" || original.rotated) return;
+    if (!original || typeof original.name !== "string" || original.rotated) return;
     const flex = foliageFlex(object);
     if (!flex) return;
     const anchorRow = foliageAnchorRow(original.cutHeight, object.displayOriginY - original.y);
     const texture = `weather-wind/${object.texture.key}/${original.name}/${anchorRow}`;
     const bucket = this.bucket(Math.floor(object.x / bucketSize), Math.floor(object.y / bucketSize));
-    const vegetation = {
+    const vegetation: Vegetation = {
       image: object,
       original,
       texture,
@@ -60,18 +64,30 @@ export class WeatherVegetation {
         if (!targets) continue;
         for (const vegetation of targets) {
           const { image, phase } = vegetation;
-          if (
-            !image.scene ||
-            !image.visible ||
-            (image.frame !== vegetation.original && image.texture.key !== vegetation.texture)
-          )
-            continue;
+          if (!image.scene || !image.visible) continue;
+          if (image instanceof Phaser.GameObjects.Sprite && image.anims?.isPlaying) continue;
+          if (image.frame !== vegetation.original && image.texture.key !== vegetation.texture) {
+            if (!this.rebindOriginalFrame(vegetation)) continue;
+          }
           const flutter = Math.sin(time * 2.8 + phase) * 0.75 + Math.sin(time * 5 + phase * 2) * 0.25;
           const bend = Math.round(Phaser.Math.Clamp(wind(image.x, image.y) + flutter, -bendSteps, bendSteps));
           this.setBend(vegetation, bend);
         }
       }
     }
+  }
+
+  private rebindOriginalFrame(vegetation: Vegetation): boolean {
+    const { image } = vegetation;
+    const next = image.frame;
+    if (!next || typeof next.name !== "string" || next.rotated || image.texture.key.startsWith("weather-wind/")) {
+      return false;
+    }
+    const anchorRow = foliageAnchorRow(next.cutHeight, image.displayOriginY - next.y);
+    vegetation.original = next;
+    vegetation.anchorRow = anchorRow;
+    vegetation.texture = `weather-wind/${image.texture.key}/${next.name}/${anchorRow}`;
+    return true;
   }
 
   reset(): void {

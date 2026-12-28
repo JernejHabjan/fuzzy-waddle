@@ -243,7 +243,9 @@ export class HealthComponent {
 
   private playDeathAnimation() {
     if (this.animationActorComponent) {
-      this.animationActorComponent.playCustomAnimation(AnimationType.Death);
+      if (this.animationActorComponent.hasAnimation(AnimationType.Death)) {
+        this.animationActorComponent.playCustomAnimation(AnimationType.Death);
+      }
     } else {
       // this is just fallback - ensure that you handle this case correctly
       const visibleComponent = this.gameObject as unknown as Phaser.GameObjects.Components.Visible;
@@ -351,6 +353,7 @@ export class HealthComponent {
     const appliedDamage = Math.max(0, this.healthComponentData.health - value);
     this.healthComponentData.health = value;
     this.healthChanged.emit(value);
+    this.presentation.refreshDamageVisuals();
 
     if (!triggerReactions) return appliedDamage;
 

@@ -204,3 +204,115 @@ describe("Market Below combat", () => {
     expect([combat.hearts, combat.maxHearts, combat.tea]).toEqual([5, 5, 2]);
   });
 });
+
+describe("Market Below vault and Faune duel combat", () => {
+  it("hops lizards deterministically between attacks and stops their lunge at cover", () => {
+    const combat = start({
+      enemies: [{ id: "lizard", kind: "lizard", x: 50, y: 100 }],
+      cover: [{ x: 130, y: 70, width: 16, height: 60 }]
+    });
+    const startPos = { x: combat.enemies[0]!.x, y: combat.enemies[0]!.y };
+    advance(combat, 200, { x: 220, y: 100 });
+    expect(combat.enemies[0]!.moved).toBe(true);
+    expect({ x: combat.enemies[0]!.x, y: combat.enemies[0]!.y }).not.toEqual(startPos);
+    const closer = { x: 165, y: combat.enemies[0]!.y };
+    advance(combat, 200, closer);
+    expect(combat.warnings[0]?.style).toBe("lizard");
+    expect(combat.warnings[0]?.area).toMatchObject({ shape: "lane" });
+    const lane = combat.warnings[0]!.area;
+    if (lane.shape === "lane") expect(lane.to.x).toBeLessThanOrEqual(130);
+  });
+
+  it("has Faune throw knives blocked by cover, kite close players, and fan three knives at low HP", () => {
+    const combat = start({
+      enemies: [{ id: "faune", kind: "faune", x: 40, y: 100 }],
+      cover: [{ x: 100, y: 78, width: 16, height: 44 }]
+    });
+    advance(combat, 380, { x: 180, y: 100 });
+    expect(combat.warnings).toHaveLength(1);
+    expect(combat.warnings[0]).toMatchObject({ style: "faune", active: false });
+    if (combat.warnings[0]?.area.shape === "lane") {
+      expect(combat.warnings[0].area.to.x).toBeLessThanOrEqual(100);
+    }
+    advance(combat, 1060, { x: 180, y: 100 });
+    expect(combat.hearts).toBe(4);
+    expect(combat.enemies[0]).toMatchObject({ x: 40, y: 100 });
+
+    const fanCombat = start({ enemies: [{ id: "faune", kind: "faune", x: 160, y: 110 }] });
+    fanCombat.enemies[0]!.hp = 3;
+    const warn = advance(fanCombat, 380, { x: 260, y: 110 });
+    expect(warn.events.map(({ type }) => type)).toEqual(["warn-faune"]);
+    expect(fanCombat.warnings).toHaveLength(3);
+    advance(fanCombat, 640, { x: 260, y: 110 });
+    expect(advance(fanCombat, 420, { x: 248, y: 142 }).events.map(({ type }) => type)).toContain("hit");
+    expect(fanCombat.hearts).toBe(3);
+
+    const kiteCombat = start({ enemies: [{ id: "faune", kind: "faune", x: 160, y: 110 }] });
+    advance(kiteCombat, 200, { x: 135, y: 110 });
+    expect(kiteCombat.enemies[0]!.x).toBeGreaterThan(160);
+  });
+
+  it("slides Faune around a blocking pillar instead of deadlocking", () => {
+    const combat = start({
+      enemies: [{ id: "faune", kind: "faune", x: 92, y: 100 }],
+      cover: [{ x: 100, y: 80, width: 16, height: 40 }]
+    });
+    const startY = combat.enemies[0]!.y;
+    for (let step = 0; step < 40; step++) {
+      advance(combat, 16, { x: 160, y: 100 });
+    }
+    expect(Math.abs(combat.enemies[0]!.y - startY)).toBeGreaterThan(15);
+  });
+
+  it("alternates three-knife fans on Hard and clears all lanes when interrupted by pulse", () => {
+    const hardCombat = start({ enemies: [{ id: "faune", kind: "faune", x: 140, y: 110 }] }, "hard");
+    advance(hardCombat, 380, { x: 210, y: 110 });
+    expect(hardCombat.warnings).toHaveLength(1);
+    // Finish warning (486.4ms) + attack (420ms) + recover (682.5ms) with step-by-step ticks so Faune repositions
+    for (let i = 0; i < 105; i++) {
+      advance(hardCombat, 16, { x: 210, y: 110 });
+    }
+    expect(hardCombat.warnings).toHaveLength(3);
+    const faune = hardCombat.enemies[0]!;
+    const stunned = hardCombat.step(
+      16,
+      { x: faune.x + 40, y: faune.y },
+      { ...neutral, pulse: true },
+      { pulseUnlocked: true }
+    );
+    expect(stunned.events.map(({ type }) => type)).toContain("stagger");
+    expect(hardCombat.warnings).toHaveLength(0);
+    const stunnedPos = { x: faune.x, y: faune.y };
+    advance(hardCombat, 200, { x: faune.x + 40, y: faune.y });
+    expect({ x: faune.x, y: faune.y }).toEqual(stunnedPos);
+    expect(faune.moved).toBe(false);
+  });
+
+  it("walks Faune to a new position after each knife throw", () => {
+    const combat = start({ enemies: [{ id: "faune", kind: "faune", x: 180, y: 110 }] });
+    const target = { x: 80, y: 110 };
+    advance(combat, 380, target);
+    expect(combat.enemies[0]!.phase).toBe("warning");
+    advance(combat, 640, target);
+    advance(combat, 420, target);
+    expect(combat.enemies[0]!.phase).toBe("recover");
+    const afterThrow = { x: combat.enemies[0]!.x, y: combat.enemies[0]!.y };
+    for (let i = 0; i < 40; i++) {
+      advance(combat, 16, target);
+    }
+    expect(combat.enemies[0]!.moved).toBe(true);
+    expect(Math.hypot(combat.enemies[0]!.x - afterThrow.x, combat.enemies[0]!.y - afterThrow.y)).toBeGreaterThan(25);
+  });
+
+  it("shortens dodge cooldown with Faune’s courier pin alone and stacked with the dodge charm", () => {
+    const combat = start({ enemies: [{ id: "slime", kind: "slime", x: 75, y: 100 }] });
+    combat.step(0, player, { ...neutral, dodge: true }, { courierPin: true });
+    advance(combat, 340);
+    expect(combat.dodgeProgress).toBeCloseTo(340 / 680);
+
+    const stacked = start({ enemies: [{ id: "slime", kind: "slime", x: 75, y: 100 }] });
+    stacked.step(0, player, { ...neutral, dodge: true }, { charm: "dodge", courierPin: true });
+    advance(stacked, 225);
+    expect(stacked.dodgeProgress).toBeCloseTo(225 / 450);
+  });
+});

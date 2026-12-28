@@ -1,0 +1,875 @@
+{
+  "issue": 1019,
+  "teamColors": [
+    {
+      "name": "Royal Blue",
+      "hex": "#2563EB"
+    },
+    {
+      "name": "Crimson Red",
+      "hex": "#DC2626"
+    },
+    {
+      "name": "Sun Gold",
+      "hex": "#EAB308"
+    },
+    {
+      "name": "Royal Purple",
+      "hex": "#9333EA"
+    },
+    {
+      "name": "Bright Teal",
+      "hex": "#0D9488"
+    },
+    {
+      "name": "Flame Orange",
+      "hex": "#EA580C"
+    },
+    {
+      "name": "Magenta Rose",
+      "hex": "#DB2777"
+    },
+    {
+      "name": "Ivory/Silver",
+      "hex": "#E2E8F0"
+    }
+  ],
+  "prefabs": {
+    "AnkGuard": {
+      "category": "Tivara Buildings",
+      "status": "needs-art",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "AnkGuardFlag": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Purple/Magenta"
+      ],
+      "sourceHexColors": [
+        "#800080",
+        "#610061"
+      ]
+    },
+    "HealingTotem": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#0044dd",
+        "#002e9e"
+      ]
+    },
+    "Olival": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": [
+        "#2c7d18",
+        "#236413",
+        "#1c500f",
+        "#5b904d",
+        "#287216",
+        "#183b10",
+        "#1e4a14",
+        "#132d0c",
+        "#225517",
+        "#1b4011",
+        "#3e9729",
+        "#39a11f",
+        "#2b6a1d",
+        "#5b924f"
+      ]
+    },
+    "Sandhold": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#4dbd33",
+        "#688e23",
+        "#496318",
+        "#83d171",
+        "#368424",
+        "#a8df9c",
+        "#c2e9ba",
+        "#265c19",
+        "#94a890"
+      ]
+    },
+    "SandholdCrystal": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#47a82f",
+        "#3f962a",
+        "#4dbd33",
+        "#45a92d",
+        "#8fd57e",
+        "#b0e1a5",
+        "#57b142",
+        "#388625",
+        "#3d9728",
+        "#a8df9c",
+        "#82d170",
+        "#8fd57f",
+        "#6fc959",
+        "#7dc36c",
+        "#8bc87c",
+        "#59b044",
+        "#7ec26d",
+        "#368723",
+        "#9ad98b",
+        "#89c87b",
+        "#52a03f",
+        "#9ad98c",
+        "#83d171",
+        "#50a13d",
+        "#82b376",
+        "#b8e4ae",
+        "#4a9339",
+        "#86bc79",
+        "#4c923b",
+        "#84bd77",
+        "#327821",
+        "#77b668",
+        "#5fc347"
+      ]
+    },
+    "Temple": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Cyan/Teal"
+      ],
+      "sourceHexColors": [
+        "#5c9999",
+        "#8db8b8",
+        "#afcdcd"
+      ]
+    },
+    "TivaraDock": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#046536",
+        "#4e8a3d",
+        "#277045"
+      ]
+    },
+    "TivaraGranary": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#049447",
+        "#07a24e",
+        "#116435",
+        "#138a3c"
+      ]
+    },
+    "TivaraSiegeWorkshop": {
+      "category": "Tivara Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#0c6f4a",
+        "#169a67",
+        "#6b9530"
+      ]
+    },
+    "Emberstone": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": [
+        "#363636"
+      ]
+    },
+    "FrostForge": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#7d9cdb",
+        "#a5bded"
+      ]
+    },
+    "InfantryInn": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Owlery": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "SkaduweeDock": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#575a66",
+        "#1d1f30",
+        "#2449aa",
+        "#0a4fe2",
+        "#6f88bb",
+        "#0543d3"
+      ]
+    },
+    "SkaduweeGranary": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#1a58f7",
+        "#16296d",
+        "#15379c",
+        "#7681a5"
+      ]
+    },
+    "SkaduweeSiegeWorkshop": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#0248f1",
+        "#1537a4",
+        "#7c7f9a"
+      ]
+    },
+    "ThinIcePiranhasTrap": {
+      "category": "Skaduwee Buildings",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": [
+        "#96b3e5"
+      ]
+    },
+    "BadgerTunnelHole": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Purple/Magenta"
+      ],
+      "sourceHexColors": [
+        "#341c27",
+        "#241527"
+      ]
+    },
+    "Drawbridge": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Neutral/Gray"
+      ],
+      "sourceHexColors": [
+        "#65605b",
+        "#68605a",
+        "#8b827b"
+      ]
+    },
+    "Field": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Granary": {
+      "category": "Shared & Defenses",
+      "status": "none",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "MiningCamp": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Moat": {
+      "category": "Shared & Defenses",
+      "status": "none",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "SpikeTrap": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Stairs": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "StoneGate": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "TallStoneTower": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "TallWoodenTower": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Wall": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "WatchTower": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "WoodenGate": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "WoodenStairs": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "WoodenTower": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "WoodenWall": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "WorkMill": {
+      "category": "Shared & Defenses",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "TivaraAlchemist": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Yellow/Gold"
+      ],
+      "sourceHexColors": [
+        "#f3c03f",
+        "#ffe360",
+        "#7f4c31",
+        "#d99431",
+        "#ba5b23"
+      ]
+    },
+    "TivaraAlchemistCarpet": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Red"
+      ],
+      "sourceHexColors": [
+        "#bc3854",
+        "#922440",
+        "#60162c"
+      ]
+    },
+    "TivaraMacemanMale": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#044c19",
+        "#072f00",
+        "#275d0b",
+        "#00330f",
+        "#105704",
+        "#31770f",
+        "#094400",
+        "#042709",
+        "#005a16",
+        "#84ec50",
+        "#2b4b29"
+      ]
+    },
+    "TivaraMacemanMale__lvl2": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#275d0b",
+        "#072f00",
+        "#094400",
+        "#105704",
+        "#31770f",
+        "#84ec50",
+        "#2b4b29",
+        "#26211e",
+        "#211d1a",
+        "#332c28",
+        "#1a1818",
+        "#1e100d",
+        "#3b3430"
+      ]
+    },
+    "TivaraMacemanMale__lvl3": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#00330f",
+        "#275d0b",
+        "#005a16",
+        "#042709",
+        "#072f00",
+        "#31770f",
+        "#105704",
+        "#094400"
+      ]
+    },
+    "TivaraSlingshotFemale": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#044c19",
+        "#00330f",
+        "#275d0b",
+        "#31770f",
+        "#072f00",
+        "#105704",
+        "#005a16",
+        "#042709",
+        "#094400",
+        "#84ec50",
+        "#2b4b29"
+      ]
+    },
+    "TivaraSlingshotFemale__lvl2": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#275d0b",
+        "#31770f",
+        "#072f00",
+        "#00330f",
+        "#044c19",
+        "#105704",
+        "#094400",
+        "#005a16",
+        "#84ec50",
+        "#2b4b29",
+        "#042709"
+      ]
+    },
+    "TivaraSlingshotFemale__lvl3": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#00330f",
+        "#044c19",
+        "#042709",
+        "#005a16",
+        "#84ec50",
+        "#2b4b29"
+      ]
+    },
+    "TivaraWorker": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#042709",
+        "#007c00",
+        "#044c19",
+        "#00330f",
+        "#005a16",
+        "#84ec50",
+        "#2b4b29",
+        "#005000"
+      ]
+    },
+    "TivaraWorkerFemale": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#00330f",
+        "#044c19",
+        "#042709",
+        "#005a16",
+        "#84ec50",
+        "#2b4b29"
+      ]
+    },
+    "TivaraWorkerMale": {
+      "category": "Tivara Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Green"
+      ],
+      "sourceHexColors": [
+        "#044c19",
+        "#00330f",
+        "#005a16",
+        "#84ec50",
+        "#2b4b29",
+        "#005000",
+        "#042709",
+        "#007c00"
+      ]
+    },
+    "SkaduweeMagicianFemale": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue",
+        "Cyan/Teal"
+      ],
+      "sourceHexColors": [
+        "#c6eefd",
+        "#78bac6",
+        "#abeff0",
+        "#00a4da",
+        "#38b5e4",
+        "#646e75",
+        "#7893aa",
+        "#565c75",
+        "#2c323d",
+        "#9fbbcb"
+      ]
+    },
+    "SkaduweeMagicianFemale__lvl2": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#17c6fe",
+        "#00befc",
+        "#00a4da",
+        "#38b5e4",
+        "#78bac6",
+        "#4c5d77",
+        "#2c323d",
+        "#39465a",
+        "#7995bf",
+        "#565c75",
+        "#24242b",
+        "#8dabc5",
+        "#1d1d23",
+        "#7893aa",
+        "#646e75",
+        "#607597"
+      ]
+    },
+    "SkaduweeMagicianFemale__lvl3": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Cyan/Teal"
+      ],
+      "sourceHexColors": [
+        "#c6eefd",
+        "#17c6fe",
+        "#00befc",
+        "#00a4da",
+        "#38b5e4",
+        "#78bac6",
+        "#5e7394",
+        "#4c5d77",
+        "#39465a",
+        "#607597"
+      ]
+    },
+    "SkaduweeOwl": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "SkaduweeRangedFemale": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#9fbbcb",
+        "#2c323d",
+        "#565c75",
+        "#4c5d77",
+        "#8dabc5",
+        "#7995bf",
+        "#607597",
+        "#39465a",
+        "#293d4b"
+      ]
+    },
+    "SkaduweeRangedFemale__lvl2": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Cyan/Teal"
+      ],
+      "sourceHexColors": [
+        "#1e8398",
+        "#2badc2",
+        "#0e4e72",
+        "#293d4b",
+        "#7995bf",
+        "#8dabc5",
+        "#5187b3",
+        "#44d2e0"
+      ]
+    },
+    "SkaduweeRangedFemale__lvl3": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Cyan/Teal"
+      ],
+      "sourceHexColors": [
+        "#1e8398",
+        "#2badc2",
+        "#44d2e0",
+        "#7995bf",
+        "#0e4e72",
+        "#8dabc5",
+        "#4c5d77",
+        "#607597"
+      ]
+    },
+    "SkaduweeWarriorMale": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#5e7394",
+        "#565c75",
+        "#7995bf",
+        "#8dabc5",
+        "#607597",
+        "#39465a",
+        "#4c5d77"
+      ]
+    },
+    "SkaduweeWarriorMale__lvl2": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#607597",
+        "#9fbbcb",
+        "#4c5d77",
+        "#7995bf",
+        "#8dabc5",
+        "#2c323d"
+      ]
+    },
+    "SkaduweeWarriorMale__lvl3": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#607597",
+        "#4c5d77",
+        "#7995bf",
+        "#4d4a5d",
+        "#24242b",
+        "#8dabc5"
+      ]
+    },
+    "SkaduweeWorker": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#7995bf",
+        "#4c5d77",
+        "#1d1d23",
+        "#8dabc5",
+        "#607597",
+        "#39465a",
+        "#293d4b",
+        "#5187b3"
+      ]
+    },
+    "SkaduweeWorkerFemale": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#4c5d77",
+        "#607597",
+        "#8dabc5",
+        "#2c323d",
+        "#7995bf",
+        "#565c75"
+      ]
+    },
+    "SkaduweeWorkerMale": {
+      "category": "Skaduwee Units",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Blue"
+      ],
+      "sourceHexColors": [
+        "#7995bf",
+        "#4c5d77",
+        "#1d1d23",
+        "#8dabc5",
+        "#607597",
+        "#39465a",
+        "#293d4b",
+        "#5187b3"
+      ]
+    },
+    "Ballista": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Ballista__lvl2": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Neutral/Gray",
+        "Red"
+      ],
+      "sourceHexColors": [
+        "#4b444c",
+        "#867e7f"
+      ]
+    },
+    "Cannon": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Catapult": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "Catapult__lvl2": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Neutral/Gray"
+      ],
+      "sourceHexColors": [
+        "#4b444c",
+        "#867e7f",
+        "#1d131e"
+      ]
+    },
+    "CommonBoat": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "HeavyCatapult": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [],
+      "sourceHexColors": []
+    },
+    "TunnelingBadger": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Neutral/Gray"
+      ],
+      "sourceHexColors": [
+        "#a8b5b2"
+      ]
+    },
+    "VikingBoat": {
+      "category": "Siege & Boats",
+      "status": "auto-convert",
+      "sourceBuckets": [
+        "Red"
+      ],
+      "sourceHexColors": [
+        "#d72d2d"
+      ]
+    }
+  }
+}

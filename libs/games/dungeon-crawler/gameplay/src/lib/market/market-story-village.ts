@@ -8,6 +8,7 @@ const storyTitles: Partial<Record<MarketFlag, string>> = {
   "wood-cache": "Mint tea recipe",
   "festival-decor": "Festival bunting",
   "vault-reward": "Wick’s tuned pulse",
+  "faune-duel-won": "Faune’s night-shift pin",
   "bram-medal": "Bram’s picnic ribbon"
 };
 const refreshments = (ctx: MarketStoryContext, name: string) => {

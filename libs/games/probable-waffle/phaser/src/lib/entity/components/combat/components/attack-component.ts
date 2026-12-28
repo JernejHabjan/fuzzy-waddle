@@ -728,6 +728,13 @@ export class AttackComponent {
     return this.attackDefinition.attacks;
   }
 
+  /** Equip a different loadout without carrying pending hits or a selected attack across weapons. */
+  replaceLoadout(attacks: AttackData[]): void {
+    this.resetTransientAttackExecutionState();
+    this.currentAttack = null;
+    this.attackDefinition.attacks = attacks;
+  }
+
   // time till next attack
   getRemainingCooldown(attackIndex: number): number {
     // todo

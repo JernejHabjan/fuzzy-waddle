@@ -8,6 +8,8 @@ export const enemyTells = [
   "Slime • A dotted circle marks the landing. Swing after it lands.",
   "Bat • Folded wings and a dashed lane mark the dive. Step aside or take cover.",
   "Archer • Dashed lines mark the shot. Use the stone knights for cover.",
+  "Lizard • Hops between pillars before lunging along a lane. Strike while it rests.",
+  "Faune • Kites around cover and throws knives down dashed lanes. Use vault pillars as shields.",
   "Bram • Two stamps, then a striped charge lane. Bait a charge into a bay or stagger him.",
   "Wick • A marked gap breaks the fire wall. The fire circle targets where you were standing."
 ] as const;

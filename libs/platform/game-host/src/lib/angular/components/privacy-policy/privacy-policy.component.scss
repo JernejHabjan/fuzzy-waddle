@@ -1,0 +1,70 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+  overflow: auto;
+  background: $tertiary;
+}
+
+.privacy-page {
+  display: grid;
+  gap: 1.25rem;
+  inline-size: min(920px, calc(100% - 2rem));
+  margin-block: 1rem;
+  margin-inline: auto;
+  padding-block: 1rem 2rem;
+}
+
+.back-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 999px;
+  background: $app-surface-plain-soft;
+  color: $primary;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.privacy-card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 20px;
+  background: $app-surface-plain-soft;
+  box-shadow: 0 12px 32px $app-shadow-soft;
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: $app-font-bold;
+    color: $primary;
+  }
+
+  h2 {
+    font-size: 1.15rem;
+    margin-bottom: 0.35rem;
+  }
+
+  p {
+    margin: 0;
+    color: $app-text-muted;
+    line-height: 1.55;
+  }
+}
+
+.eyebrow {
+  justify-self: start;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 999px;
+  color: $secondary;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.updated {
+  font-size: 0.9rem;
+}

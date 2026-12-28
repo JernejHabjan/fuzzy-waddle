@@ -1,0 +1,40 @@
+{
+  "id": "bc393622-20c6-81dc-854f-147e1dce436b",
+  "sceneType": "PREFAB",
+  "settings": {
+    "exportClass": true,
+    "autoImport": true,
+    "preloadMethodName": "",
+    "preloadPackFiles": [],
+    "createMethodName": "",
+    "compilerOutputLanguage": "TYPE_SCRIPT",
+    "borderWidth": 192,
+    "borderHeight": 192
+  },
+  "displayList": [
+    {
+      "type": "Sprite",
+      "id": "ea982e35-6470-883c-8e72-16f277fa5d1b",
+      "label": "sprite",
+      "texture": {
+        "key": "campaign-sivra",
+        "frame": "sivra-witch-wand/idle/south/01.png"
+      },
+      "x": 96,
+      "y": 120,
+      "originX": 0.5,
+      "originY": 0.625,
+      "hitArea.shape": "RECTANGLE",
+      "hitArea.x": 80,
+      "hitArea.y": 72,
+      "hitArea.width": 32,
+      "hitArea.height": 48
+    }
+  ],
+  "plainObjects": [],
+  "meta": {
+    "app": "Phaser Editor - Scene Editor",
+    "contentType": "phasereditor2d.core.scene.SceneContentType",
+    "version": 5
+  }
+}

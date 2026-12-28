@@ -1,6 +1,6 @@
 {
   "plugins": [],
-  "skip": ["src/metadata"],
+  "skip": [],
   "playUrl": "http://localhost:4200/dungeon-crawler",
   "settings": {
     "phasereditor2d.scene.enablePixelArt": true

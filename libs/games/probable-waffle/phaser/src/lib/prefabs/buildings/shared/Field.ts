@@ -53,7 +53,7 @@ export default class Field extends Phaser.GameObjects.Container implements CropR
       -0.24104731556548842,
       -29.384973477389252,
       "factions",
-      "buildings/misc/ruins-flat/ruins-flat-1.png"
+      "buildings/shared/field/field.png"
     );
     fieldCursor.scaleX = 1.2;
     fieldCursor.scaleY = 1.2;
@@ -65,7 +65,7 @@ export default class Field extends Phaser.GameObjects.Container implements CropR
       -0.24104731556548842,
       -29.384973477389252,
       "factions",
-      "buildings/misc/ruins-flat/ruins-flat-1.png"
+      "buildings/shared/field/field.png"
     );
     this.add(fieldLevel1);
 

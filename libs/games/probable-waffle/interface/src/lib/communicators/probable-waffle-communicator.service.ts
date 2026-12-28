@@ -28,9 +28,12 @@ import { type GameInstanceId } from "@fuzzy-waddle/platform-game-sessions";
 import { TwoWayCommunicator } from "@fuzzy-waddle/platform-game-host/communicators/two-way-communicator";
 import { Socket } from "ngx-socket-io";
 import type { CommunicatorService } from "@fuzzy-waddle/platform-game-host/communicators/CommunicatorService";
-import { type ProbableWaffleCommunicatorServiceInterface } from "@fuzzy-waddle/probable-waffle-phaser";
+import { type ProbableWaffleCommunicatorServiceInterface } from "@fuzzy-waddle/probable-waffle-phaser/core/ports/probable-waffle-communicator";
 import { createMultiplayerClientLogger } from "@fuzzy-waddle/probable-waffle-phaser/world/services/multiplayer/multiplayer-client-logger";
-import { getNgxSocketIoRawSocket, type NgxSocketIoRawSocket } from "@fuzzy-waddle/probable-waffle-phaser";
+import {
+  getNgxSocketIoRawSocket,
+  type NgxSocketIoRawSocket
+} from "@fuzzy-waddle/probable-waffle-phaser/core/ngx-socket-io-access";
 
 @Injectable({
   providedIn: "root"

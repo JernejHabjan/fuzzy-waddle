@@ -6,15 +6,17 @@ import InfantryInn from "../../../prefabs/buildings/skaduwee/InfantryInn";
 import type GameProbableWaffleScene from "../../scenes/GameProbableWaffleScene";
 import { FogOfWarComponent } from "../../tilemap/fog-of-war.component";
 import { getSceneComponent, getSceneExternalComponent, getSceneService } from "../scene-component-helpers";
+import { AudioService } from "../audio.service";
 import { SimulationTickService } from "../simulation-tick.service";
 import { WeatherMap } from "./weather-map";
 import { WeatherParticles } from "./weather-particles";
-import { createWeatherEventSampler, type WeatherRegion } from "./weather-profile";
-import { TilemapComponent } from "../../tilemap/tilemap.component";
 import { emitWeatherAir } from "./weather-air";
 import { readWeatherAreas } from "./weather-areas";
+import { WeatherAudio } from "./weather-audio";
 import { emitWeatherHaze } from "./weather-haze";
 import { emitWeatherImpact } from "./weather-impact";
+import { createWeatherEventSampler, type WeatherKind, type WeatherRegion } from "./weather-profile";
+import { TilemapComponent } from "../../tilemap/tilemap.component";
 import { emitWeatherRoofDrip } from "./weather-roof-drip";
 import type { WeatherSample } from "./weather-sample";
 import { WeatherVegetation } from "./weather-vegetation";
@@ -34,6 +36,7 @@ export class WeatherService {
   private readonly fog: FogOfWarComponent;
   private readonly particles: WeatherParticles;
   private readonly vegetation: WeatherVegetation;
+  private readonly audio: WeatherAudio;
   private readonly states: RegionWeather[];
   private readonly seed: string;
   private preview: WeatherPreview = "scheduled";
@@ -58,6 +61,7 @@ export class WeatherService {
     this.map = new WeatherMap(tilemap, this.regions);
     this.particles = new WeatherParticles(scene);
     this.vegetation = new WeatherVegetation();
+    this.audio = new WeatherAudio(scene, () => getSceneService(scene, AudioService)?.sfxVolumeNormalized);
     this.states = this.regions.map((region, index) => {
       const zoneOpacity = (x: number, y: number) => this.map.regionWeightAt(x, y, index);
       return {
@@ -112,6 +116,7 @@ export class WeatherService {
     if (quality === "off") {
       this.vegetation.reset();
       this.particles.destroy();
+      this.audio.stop();
     }
     this.lastTime = -1;
     this.startBudget = true;
@@ -134,6 +139,7 @@ export class WeatherService {
       this.nextClimateUpdate = time + 0.1;
       this.refreshWeather(time);
       this.vegetation.update(view, time, (x, y) => this.wind(time, x, y));
+      if (this.regions.length) this.updateWeatherAudio(view, jumped ? 0.5 : 0.1);
     }
     if (!this.regions.length || (delta <= 0 && !this.startBudget)) return;
     this.particles.advance(delta, view);
@@ -161,8 +167,13 @@ export class WeatherService {
       Math.max(0.35, Math.min(1, (camera.width * camera.height) / (1280 * 720))) *
       Math.min(1, Math.max(0.5, camera.zoom));
     const full = this.quality === "full";
-    this.spawnCredit += delta * density * (full ? 230 : 94);
-    const attempts = this.startBudget ? (full ? 36 : 14) : Math.min(12, Math.floor(this.spawnCredit));
+    let peakStorm = 0;
+    for (const state of this.states) {
+      if (state.event.intensity > peakStorm) peakStorm = state.event.intensity;
+    }
+    this.spawnCredit += delta * density * (full ? 230 + peakStorm * 420 : 94 + peakStorm * 90);
+    const maxAttempts = full ? 28 : 14;
+    const attempts = this.startBudget ? (full ? 72 : 24) : Math.min(maxAttempts, Math.floor(this.spawnCredit));
     this.startBudget = false;
     this.spawnCredit = this.spawnCredit % 1;
     for (let index = 0; index < attempts; index++) {
@@ -171,15 +182,18 @@ export class WeatherService {
       const sample = this.sample(x, y);
       if (sample) emitWeatherAir(this.particles, sample, x, y, this.wind(time, x, y), full, this.onImpact);
     }
-    this.hazeCredit += delta * (full ? 14 : 4);
-    if (this.hazeCredit >= 1) {
+    this.hazeCredit += delta * (full ? 14 + peakStorm * 22 : 4 + peakStorm * 6);
+    const hazeAttempts = Math.min(3, Math.floor(this.hazeCredit));
+    if (hazeAttempts > 0) {
       this.hazeCredit %= 1;
-      const x = view.left + Math.random() * view.width;
-      const y = view.top + Math.random() * view.height;
-      const sample = this.sample(x, y);
-      if (sample) emitWeatherHaze(this.particles, sample, x, y, this.wind(time, x, y));
+      for (let index = 0; index < hazeAttempts; index++) {
+        const x = view.left + Math.random() * view.width;
+        const y = view.top + Math.random() * view.height;
+        const sample = this.sample(x, y);
+        if (sample) emitWeatherHaze(this.particles, sample, x, y, this.wind(time, x, y));
+      }
     }
-    this.roofCredit += delta * (full ? 7 : 3);
+    this.roofCredit += delta * (full ? 7 + peakStorm * 9 : 3 + peakStorm * 3);
     if (this.roofCredit >= 1) {
       this.roofCredit %= 1;
       this.sampleRoofDrip(view);
@@ -214,7 +228,7 @@ export class WeatherService {
       }
     }
     // The slow traveling wave ties the precipitation and nearby vegetation together.
-    return (0.65 + gust * 1.65) * Math.sin(time * 0.7 - x * 0.002 - y * 0.001) + 0.45 + gust * 0.7;
+    return (0.65 + gust * 2.45) * Math.sin(time * (0.7 + gust * 0.55) - x * 0.002 - y * 0.001) + 0.45 + gust * 1.45;
   }
 
   private onImpact = (x: number, y: number): void => {
@@ -261,12 +275,39 @@ export class WeatherService {
     }
   }
 
+  private updateWeatherAudio(view: Phaser.Geom.Rectangle, deltaSeconds: number): void {
+    const samplePoints: readonly (readonly [number, number])[] = [
+      [view.centerX, view.centerY],
+      [view.left + view.width * 0.25, view.top + view.height * 0.25],
+      [view.left + view.width * 0.75, view.top + view.height * 0.25],
+      [view.left + view.width * 0.25, view.top + view.height * 0.75],
+      [view.left + view.width * 0.75, view.top + view.height * 0.75]
+    ];
+    const totals: Partial<Record<WeatherKind, number>> = {};
+    for (const [x, y] of samplePoints) {
+      const cell = this.map.cellAt(x, y);
+      if (!cell) continue;
+      for (let index = 0; index < this.regions.length; index++) {
+        const contribution = cell.weights[index]! * this.states[index]!.event.intensity;
+        if (contribution <= 0) continue;
+        const kind = this.states[index]!.event.kind;
+        totals[kind] = (totals[kind] ?? 0) + contribution;
+      }
+    }
+    const peakByKind: Partial<Record<WeatherKind, number>> = {};
+    for (const [kind, total] of Object.entries(totals) as [WeatherKind, number][]) {
+      peakByKind[kind] = Math.min(1, total / samplePoints.length);
+    }
+    this.audio.update(peakByKind, deltaSeconds, this.quality === "full" ? 1 : 0.65);
+  }
+
   private destroy(): void {
     this.scene.events.off(Phaser.Scenes.Events.ADDED_TO_SCENE, this.onAdded, this);
     this.scene.events.off(Phaser.Scenes.Events.REMOVED_FROM_SCENE, this.onRemoved, this);
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.optionsSubscription?.unsubscribe();
     this.particles.destroy();
+    this.audio.destroy();
     this.debug?.destroy();
     this.roofObjects.length = 0;
   }

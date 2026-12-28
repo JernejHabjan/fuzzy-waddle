@@ -15,10 +15,12 @@ import { MarketRoomView, marketDirection } from "./market-room-view";
 import { addMarketFlag, newMarketSave, type MarketSave, type MarketSettings } from "./market-save";
 import { currentSnack, marketStory, recordClear } from "./market-story";
 import type { MarketOption } from "./market-story-types";
+import { MarketTutorial } from "./market-tutorial";
 import { MarketUi } from "./market-ui";
+import { fauneDuelEncounter } from "./market-vault";
 import { atLeast } from "./market-village";
 import { entryPoint, marketRooms, roomObstacles, roomWalkable } from "./market-world";
-import type { MarketRoomId, MarketZone } from "./market-world-types";
+import type { MarketRoomId, MarketSpecialRun, MarketZone } from "./market-world-types";
 
 /** The scene owns the running attempt. Only story transactions and safe entry points live in MarketSave. */
 export default class MarketScene extends Phaser.Scene {
@@ -31,6 +33,7 @@ export default class MarketScene extends Phaser.Scene {
   private navigation!: MarketNavigation;
   private readonly combat = new MarketCombat();
   private readonly audio = new MarketAudio();
+  private readonly tutorial = new MarketTutorial();
   private player: MarketPoint = { x: 0, y: 0 };
   private room = marketRooms.inn;
   private entry = "bed";
@@ -46,7 +49,7 @@ export default class MarketScene extends Phaser.Scene {
   private lastTime = 0;
   private playTime = 0;
   private lastSwing = -Infinity;
-  private practiceRun = false;
+  private specialRun: MarketSpecialRun = null;
   private chapterBeforeChange: MarketSave["chapter"] = "breakfast";
   private shownFestivalStall = false;
 
@@ -73,6 +76,7 @@ export default class MarketScene extends Phaser.Scene {
     this.hasRegularProgress = !!restored;
     this.chapterBeforeChange = this.save.chapter;
     this.shownFestivalStall = flag(this.save, "festival-stall");
+    this.tutorial.reset(flag(this.save, "tutorial-done"));
     const canvas = this.game.canvas;
     const parent = canvas.parentElement;
     if (!parent) return;
@@ -93,6 +97,12 @@ export default class MarketScene extends Phaser.Scene {
       newGame: () => this.newGame(),
       change: (key, persist) => this.changeSetting(key, persist),
       difficulty: (difficulty, persist) => this.changeDifficulty(difficulty, persist),
+      tutorialEnabled: () => !flag(this.save, "tutorial-done"),
+      toggleTutorial: (persist) => this.toggleTutorial(persist),
+      skipTutorial: () => this.finishTutorial(),
+      advanceTutorial: () => {
+        if (this.tutorial.advance()) this.finishTutorial();
+      },
       dialoguePage: (speaker, page) => this.audio.dialogue(speaker, page, this.save.settings),
       pin: (landmark) => this.navigation.togglePin(landmark, this.save, this.room.id, this.player)
     });
@@ -132,8 +142,17 @@ export default class MarketScene extends Phaser.Scene {
       this.room,
       this.save,
       this.player,
-      this.practiceRun,
-      time < this.toastUntil ? this.toast : undefined
+      this.specialRun,
+      time < this.toastUntil ? this.toast : undefined,
+      (promptVisible) => {
+        const step = this.tutorial.current({
+          touch: this.ui.touch,
+          promptVisible,
+          mapUnlocked: atLeast(this.save, "inspect"),
+          hasTea: this.combat.tea > 0
+        });
+        return step ? { step, index: this.tutorial.index(), total: this.tutorial.total } : undefined;
+      }
     );
   }
 
@@ -144,14 +163,20 @@ export default class MarketScene extends Phaser.Scene {
       snack: currentSnack(this.save),
       charm: this.save.choices.charm,
       pulseTuned: flag(this.save, "vault-reward"),
-      pulseUnlocked: flag(this.save, "poster")
+      pulseUnlocked: flag(this.save, "poster"),
+      courierPin: flag(this.save, "faune-duel-won")
     });
     const length = Math.max(1, Math.hypot(input.moveX, input.moveY));
-    const speed = this.room.kind === "outside" ? 114 : 97;
+    const baseSpeed = this.room.kind === "outside" ? 114 : 97;
+    const speed = flag(this.save, "faune-duel-won") ? Math.round(baseSpeed * 1.1) : baseSpeed;
     const velocity = frame.velocityOverride ?? { x: (input.moveX / length) * speed, y: (input.moveY / length) * speed };
+    const beforeX = this.player.x;
+    const beforeY = this.player.y;
     const next = { x: this.player.x + (velocity.x * delta) / 1000, y: this.player.y + (velocity.y * delta) / 1000 };
     if (roomWalkable(this.room, this.save, { x: next.x, y: this.player.y }, this.obstacles)) this.player.x = next.x;
     if (roomWalkable(this.room, this.save, { x: this.player.x, y: next.y }, this.obstacles)) this.player.y = next.y;
+    if (this.tutorial.recordMove(Math.hypot(this.player.x - beforeX, this.player.y - beforeY))) this.finishTutorial();
+    if (input.attack && this.tutorial.complete("swing")) this.finishTutorial();
     this.navigation.advanceChase(delta, this.room, this.save, this.player);
     const outside = this.room.kind !== "stone";
     this.audio.step(
@@ -164,7 +189,7 @@ export default class MarketScene extends Phaser.Scene {
           : "stone",
       this.save.settings
     );
-    if (input.attack && outside && !this.practiceRun && this.playTime - this.lastSwing > 340) {
+    if (input.attack && outside && !this.specialRun && this.playTime - this.lastSwing > 340) {
       this.lastSwing = this.playTime;
       this.audio.cue("swing-miss", this.save.settings);
     }
@@ -178,7 +203,7 @@ export default class MarketScene extends Phaser.Scene {
       marketDirection(this.combat.facing),
       this.save.settings.reducedMotion
     );
-    this.worldView.syncEnemies(this.combat, this.save.settings.reducedMotion);
+    this.worldView.syncEnemies(this.combat, this.save.settings.reducedMotion, this.playTime);
     this.worldView.syncBarrels(this.combat);
     this.worldView.syncFire(this.combat, this.save.settings);
     this.combatView.render(this.combat, this.player, frame.events, { ...this.save.settings, delta });
@@ -191,13 +216,14 @@ export default class MarketScene extends Phaser.Scene {
       return;
     }
     if (this.ui.modeActive) return;
-    const nearest = this.navigation.nearest(this.room, this.save, this.player, this.practiceRun);
+    const nearest = this.navigation.nearest(this.room, this.save, this.player, this.specialRun);
     if (!nearest) return;
+    if (this.tutorial.complete("interact")) this.finishTutorial();
     const { door } = nearest;
     if (door) {
       const locked = door.locked?.(this.save);
       if (locked) this.say(nearest.label, [locked]);
-      else if (this.practiceRun) this.exitPractice();
+      else if (this.specialRun) this.exitSpecialRun();
       else {
         if (!this.save.doors.includes(nearest.id)) this.save.doors.push(nearest.id);
         this.enter(door.room, door.entry);
@@ -217,10 +243,16 @@ export default class MarketScene extends Phaser.Scene {
         this.refill();
       },
       practice: () => {
-        this.practiceRun = true;
+        this.specialRun = "bram";
         this.enter("picnic-drill", "common", false);
         this.refill(false);
         this.notice("Practice • Unload all three plates.");
+      },
+      fauneDuel: () => {
+        this.specialRun = "faune";
+        this.enter("lamp-vault", "square", false);
+        this.refill(false);
+        this.notice("Night-Shift Trial • Use the vault pillars for cover.");
       }
     });
   }
@@ -231,7 +263,7 @@ export default class MarketScene extends Phaser.Scene {
     this.player = { ...entryPoint(this.room, entry) };
     this.lastSwing = -Infinity;
     this.inputState.clear();
-    this.worldView.load(this.room, this.save);
+    this.worldView.load(this.room, this.save, this.specialRun);
     this.obstacles = roomObstacles(this.room, this.save);
     this.worldView.moveActor(
       this.worldView.player,
@@ -251,7 +283,7 @@ export default class MarketScene extends Phaser.Scene {
   }
 
   private changed(): void {
-    this.worldView.refresh(this.room, this.save);
+    this.worldView.refresh(this.room, this.save, this.specialRun);
     this.obstacles = roomObstacles(this.room, this.save);
     const festival = flag(this.save, "festival-stall") && !this.shownFestivalStall;
     if (festival || this.chapterBeforeChange !== this.save.chapter) {
@@ -264,21 +296,30 @@ export default class MarketScene extends Phaser.Scene {
   }
 
   private refreshEncounter(): void {
-    const encounter = this.practiceRun
-      ? { ...dispatchEncounter, practice: true }
-      : (this.room.encounter?.(this.save) ?? null);
+    const encounter =
+      this.specialRun === "bram"
+        ? { ...dispatchEncounter, practice: true }
+        : this.specialRun === "faune"
+          ? fauneDuelEncounter
+          : (this.room.encounter?.(this.save) ?? null);
     this.combat.enter(encounter, this.save.settings.difficulty);
     this.combatView.reset();
   }
 
   private combatEvent(event: MarketCombatEvent): void {
     this.audio.cue(event.type, this.save.settings);
-    if (event.type === "swing-hit" || event.type === "swing-miss") this.lastSwing = this.playTime;
+    if (event.type === "swing-hit" || event.type === "swing-miss") {
+      this.lastSwing = this.playTime;
+      if (this.tutorial.complete("swing")) this.finishTutorial();
+    }
+    if ((event.type === "dodge" || event.type === "dodge-pass") && this.tutorial.complete("dodge"))
+      this.finishTutorial();
+    if (event.type === "tea" && this.tutorial.complete("tea")) this.finishTutorial();
     if (event.type === "parcel") this.notice(`${3 - this.combat.parcelsDelivered} parcels to unload`);
     if (event.type === "barrel")
       this.notice(`${this.combat.barrels.filter((barrel) => !barrel.broken).length} marked barrels left`);
     if (event.type === "clear") {
-      if (this.practiceRun) {
+      if (this.specialRun === "bram") {
         addMarketFlag(this.save, "bram-medal");
         this.persist();
         this.say(
@@ -288,9 +329,35 @@ export default class MarketScene extends Phaser.Scene {
             {
               label: "Back to the Common",
               effect: "Keep the ribbon and return to the festival.",
-              run: () => this.exitPractice()
+              run: () => this.exitSpecialRun()
             }
-          ]
+          ],
+          () => this.exitSpecialRun()
+        );
+        return;
+      }
+      if (this.specialRun === "faune") {
+        const firstWin = !flag(this.save, "faune-duel-won");
+        addMarketFlag(this.save, "faune-duel-won");
+        this.persist();
+        this.say(
+          "Faune",
+          firstWin
+            ? [
+                "Okay, okay—uncle! Not bad at all for the daytime shift.",
+                "Take my old night-shift pin. It’ll keep your dodge snappy and your stride quick."
+              ]
+            : ["Still got the quickest feet in Glasswick. My lizards can barely keep up!"],
+          [
+            {
+              label: "Back to the well landing",
+              effect: firstWin
+                ? "Keep Faune’s Courier Pin (quicker dodge & stride) and return."
+                : "Return to the well landing.",
+              run: () => this.exitSpecialRun()
+            }
+          ],
+          () => this.exitSpecialRun()
         );
         return;
       }
@@ -302,7 +369,7 @@ export default class MarketScene extends Phaser.Scene {
     }
     if (event.type === "defeat") {
       this.pauseInput();
-      this.ui.defeat(this.practiceRun, this.save.settings);
+      this.ui.defeat(this.specialRun, this.save.settings, this.specialRun ? () => this.exitSpecialRun() : undefined);
     }
   }
 
@@ -311,9 +378,14 @@ export default class MarketScene extends Phaser.Scene {
     this.cameraView.fit(this.room, this.scale.width, this.scale.height, this.ui.controlsHeight, this.player);
   }
 
-  private say(speaker: string, pages: readonly string[], options?: readonly MarketOption[]): void {
+  private say(
+    speaker: string,
+    pages: readonly string[],
+    options?: readonly MarketOption[],
+    onDismiss?: () => void
+  ): void {
     this.pauseInput();
-    this.ui.dialogue({ speaker, pages, options });
+    this.ui.dialogue({ speaker, pages, options, onDismiss }, this.save.settings.reducedMotion);
   }
 
   private openMap(): void {
@@ -326,6 +398,7 @@ export default class MarketScene extends Phaser.Scene {
       this.notice("The pocket map follows the first delivery.");
       return;
     }
+    if (this.tutorial.complete("map")) this.finishTutorial();
     this.pauseInput();
     this.navigation.showMap(this.save, this.room.id, this.player);
   }
@@ -336,11 +409,13 @@ export default class MarketScene extends Phaser.Scene {
       this.ui.closeSettings();
       return;
     }
+    if (this.ui.modeActive === "dialogue" && this.ui.dismissDialogue()) return;
     if (this.ui.modeActive) this.resume();
-    else this.showPause();
+    else this.showPause(true);
   }
 
-  private showPause(): void {
+  private showPause(fromPlayer = false): void {
+    if (fromPlayer && this.tutorial.complete("pause")) this.finishTutorial();
     this.pauseInput();
     this.ui.pause(() => this.ui.settings(this.save.settings, () => this.showPause()));
   }
@@ -359,7 +434,7 @@ export default class MarketScene extends Phaser.Scene {
 
   private resumeFromTitle(): void {
     if (!this.regularSave) this.hasRegularProgress = true;
-    this.practiceRun = false;
+    this.specialRun = null;
     this.enter(this.save.safe.room, this.save.safe.entry, false);
     this.refill();
     this.resume();
@@ -384,7 +459,10 @@ export default class MarketScene extends Phaser.Scene {
       this.save = this.regularSave;
       this.regularSave = undefined;
       this.resetRunState();
-      this.practiceRun = false;
+      this.specialRun = null;
+      this.enter(this.save.safe.room, this.save.safe.entry, false);
+    } else if (this.specialRun) {
+      this.specialRun = null;
       this.enter(this.save.safe.room, this.save.safe.entry, false);
     }
     this.ui.title(
@@ -397,6 +475,7 @@ export default class MarketScene extends Phaser.Scene {
   private resetRunState(): void {
     this.chapterBeforeChange = this.save.chapter;
     this.shownFestivalStall = flag(this.save, "festival-stall");
+    this.tutorial.reset(flag(this.save, "tutorial-done"));
     this.navigation.reset();
     this.toast = undefined;
   }
@@ -412,9 +491,11 @@ export default class MarketScene extends Phaser.Scene {
     this.resume();
   }
 
-  private exitPractice(): void {
-    this.practiceRun = false;
-    this.enter("village", "common", false);
+  private exitSpecialRun(): void {
+    const mode = this.specialRun;
+    this.specialRun = null;
+    if (mode === "faune") this.enter("landing", "square", false);
+    else this.enter("village", "common", false);
     this.refill(false);
     this.resume();
   }
@@ -428,6 +509,26 @@ export default class MarketScene extends Phaser.Scene {
     if (this.save.settings.difficulty === difficulty) return;
     this.save.settings.difficulty = difficulty;
     if (persist) this.persist();
+  }
+
+  private toggleTutorial(persist: boolean): void {
+    const enabled = !flag(this.save, "tutorial-done");
+    if (enabled) {
+      addMarketFlag(this.save, "tutorial-done");
+      this.tutorial.skip();
+    } else {
+      this.save.flags = this.save.flags.filter((item) => item !== "tutorial-done");
+      this.tutorial.reset(false);
+    }
+    if (persist) this.persist();
+  }
+
+  private finishTutorial(): void {
+    this.tutorial.skip();
+    if (!flag(this.save, "tutorial-done")) {
+      addMarketFlag(this.save, "tutorial-done");
+      this.persist();
+    }
   }
 
   private persist(): void {

@@ -1,0 +1,181 @@
+name: Store Artifacts (Manual, No Publish)
+
+# Builds store-ready, updater-free artifacts for Steam and itch.io and uploads
+# them as GitHub Actions workflow artifacts only. Never publishes to any store.
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: "Game manifest ID under tools/publishing/games/"
+        required: true
+        default: "ashes-of-the-ancients"
+        type: string
+      include_steam:
+        description: "Build Steamworks-enabled binaries (--features steam)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  verify_publishing_metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 12.26.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify AI disclosure, achievements export, and version sync
+        run: |
+          pnpm run version:check
+          pnpm run publishing:check-ai-disclosure
+          pnpm run publishing:check-achievements
+
+  itch_html5:
+    needs: verify_publishing_metadata
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max_old_space_size=4096
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 12.26.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build itch.io HTML5 bundle
+        run: pnpm exec nx build probable-waffle-desktop --configuration=itch-web
+
+      - name: Stage itch.io HTML5 archive
+        run: node tools/publishing/package-store.mjs --game "${{ inputs.game }}" --store itch --platform html5
+
+      - name: Upload itch.io HTML5 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.game }}-itch-html5
+          path: dist/publishing/${{ inputs.game }}/itch/html5
+
+  desktop_store_builds:
+    needs: verify_publishing_metadata
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+          - platform: linux
+            os: ubuntu-latest
+          - platform: macos
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_TERM_COLOR: always
+      NODE_OPTIONS: --max_old_space_size=4096
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 12.26.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        with:
+          workspaces: ./apps/probable-waffle-desktop/src-tauri -> target
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build optimized frontend for Tauri
+        run: pnpm exec nx build probable-waffle-desktop --configuration=tauri
+
+      - name: Build updater-free itch.io desktop binary
+        working-directory: apps/probable-waffle-desktop
+        run: |
+          if [ "${{ matrix.platform }}" = "macos" ]; then
+            pnpm exec tauri build --bundles app --no-default-features
+          else
+            pnpm exec tauri build --no-bundle --no-default-features
+          fi
+        shell: bash
+
+      - name: Stage itch.io portable directory
+        run: node tools/publishing/package-store.mjs --game "${{ inputs.game }}" --store itch --platform "${{ matrix.platform }}"
+
+      - name: Upload itch.io desktop artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.game }}-itch-${{ matrix.platform }}
+          path: dist/publishing/${{ inputs.game }}/itch/${{ matrix.platform }}
+
+      - name: Build Steamworks desktop binary (updater-free)
+        if: inputs.include_steam
+        working-directory: apps/probable-waffle-desktop
+        run: |
+          if [ "${{ matrix.platform }}" = "macos" ]; then
+            pnpm exec tauri build --bundles app --no-default-features --features steam
+          else
+            pnpm exec tauri build --no-bundle --no-default-features --features steam
+          fi
+        shell: bash
+
+      - name: Stage Steam depot and VDF templates
+        if: inputs.include_steam
+        run: node tools/publishing/package-store.mjs --game "${{ inputs.game }}" --store steam --platform "${{ matrix.platform }}"
+
+      - name: Upload Steam staging artifact
+        if: inputs.include_steam
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.game }}-steam-${{ matrix.platform }}
+          path: dist/publishing/${{ inputs.game }}/steam

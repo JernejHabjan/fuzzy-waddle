@@ -21,6 +21,7 @@ import {
 import { type CampaignProfileData, FactionType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../components/atlas-sprite/atlas-sprite.component";
 import { CampaignProfileService } from "../campaign/campaign-profile.service";
+import { getFactionPresentation } from "../shared/faction-selector/faction-presentation";
 import { LearnActorDetailComponent } from "./components/learn-actor-detail/learn-actor-detail.component";
 import { LearnCampaignCodexComponent } from "./components/learn-campaign-codex/learn-campaign-codex.component";
 import { LearnTechTreeComponent } from "./components/learn-tech-tree/learn-tech-tree.component";
@@ -172,6 +173,7 @@ export class LearnComponent {
   /** Full definition-derived catalog snapshot. */
   protected readonly catalog = this.catalogService.getCatalog();
   protected readonly factionTabs = FACTION_TABS;
+  protected readonly getFactionPresentation = getFactionPresentation;
   protected readonly welcomeSteps = WELCOME_GUIDE_STEPS;
   protected readonly welcomeFacts = WELCOME_GAME_FACTS;
   protected readonly unitRoleFilters = UNIT_ROLE_FILTERS;
@@ -656,8 +658,7 @@ export class LearnComponent {
         this.catalog.factions[0]?.factionType ??
         FactionType.Tivara;
 
-      const scopedActor =
-        validActor && validActor.factionTypes.includes(resolvedFactionType) ? validActor : null;
+      const scopedActor = validActor && validActor.factionTypes.includes(resolvedFactionType) ? validActor : null;
 
       let resolvedTab: LearnFactionTabId = "overview";
       if (isFactionTab(tabParam)) {

@@ -72,7 +72,7 @@ const checkpoints = [
   ],
   [
     "Lamp Vault fight",
-    "Enter the vault with Wick’s key and the monsters still alive.",
+    "Enter the vault with Wick’s key and Faune’s spooked lizards still active.",
     {
       ...libraryPass,
       chapter: "festival",
@@ -90,6 +90,17 @@ const checkpoints = [
       safe: { room: "lamp-vault", entry: "square" },
       choices: { ...libraryPass.choices, venue: "common", wick: "loaf" },
       flags: [...vaultFlags, "vault-cleared"]
+    }
+  ],
+  [
+    "Faune’s night-shift trial",
+    "Meet Faune at Well Landing after relighting the vault to start her duel.",
+    {
+      ...libraryPass,
+      chapter: "festival",
+      safe: { room: "landing", entry: "square" },
+      choices: { ...libraryPass.choices, venue: "common", wick: "loaf" },
+      flags: [...vaultFlags, "vault-cleared", "vault-west-lamp", "vault-east-lamp", "vault-heart", "vault-reward"]
     }
   ]
 ] satisfies [string, string, CheckpointStory][];

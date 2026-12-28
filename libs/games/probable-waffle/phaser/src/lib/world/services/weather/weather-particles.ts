@@ -52,7 +52,7 @@ export class WeatherParticles {
   constructor(private readonly scene: Phaser.Scene) {}
 
   setLimits(full: boolean): void {
-    this.limits = full ? { air: 300, surface: 64, haze: 24 } : { air: 110, surface: 22, haze: 6 };
+    this.limits = full ? { air: 720, surface: 128, haze: 52 } : { air: 180, surface: 36, haze: 12 };
     for (const band of this.bands) {
       const active = this.active[band];
       const free = this.free[band];

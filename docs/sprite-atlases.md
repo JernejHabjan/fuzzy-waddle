@@ -10,7 +10,8 @@ Probable Waffle's [atlas projects](../libs/games/probable-waffle/phaser/src/meta
 list source folders or PNGs in `fileLists`. Put new sprites under a listed folder or add the source
 path to the owning project. Use `individualSpriteSettings` for per-sprite pivots.
 
-Commit the source PNGs and project settings. Generated pages and atlas JSON are ignored by Git. Each
+Commit the source PNGs and project settings for TexturePacker-based atlases. Their generated pages and
+atlas JSON are ignored by Git. Each
 project is rebuilt when its inputs change or an output is missing. Run `pnpm assets:generate --force`
 to regenerate every project. Run `pnpm assets:generate` again after editing sprites while a dev server
 is running.
@@ -23,6 +24,14 @@ Probable Waffle keeps generated textures in `assets/probable-waffle/atlas/` and 
 definitions in `assets/probable-waffle/animations/`. Update the Phaser asset pack when moving an
 animation definition.
 
+Use the [LPC character importer](../tools/assets/sprites/lpc-importer/README.md) to preview pflat
+exports and stage packed campaign atlases, animations and a prefab. Commit the campaign atlas JSON and
+PNG pages, and retain the original LPC export for future edits. Do not commit individual frame PNGs or
+TexturePacker projects for these LPC characters.
+
 Tiled sheets preserve tile IDs by packing the numbered sprites in filename order. Probable Waffle's
 larger runtime `tilesets/tiles.png` is tracked because the `tiles.tps` sources generate only the
 intermediate terrain strip.
+
+For runtime team-color authoring, the canonical magenta ramp, and the conversion scripts, see
+[team-colors.md](./team-colors.md).

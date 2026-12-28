@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Probable Waffle — Building Damage Overlay Editor</title>
+    <style>
+      :root {
+        --bg: #12151c;
+        --panel: #1a1f2a;
+        --panel-2: #222938;
+        --border: #2f384c;
+        --text: #e6ebf5;
+        --muted: #9aa6be;
+        --accent: #f59e0b;
+        --accent-2: #38bdf8;
+        --danger: #ef4444;
+        --ok: #22c55e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: grid;
+        grid-template-rows: 48px 1fr;
+        grid-template-columns: 250px 1fr 310px;
+        overflow: hidden;
+      }
+      header {
+        grid-column: 1 / 4;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+      }
+      header h1 {
+        font-size: 14px;
+        margin: 0;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      button,
+      select,
+      input {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        font-size: 12px;
+        padding: 5px 9px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--accent-2);
+      }
+      button.active {
+        background: var(--accent);
+        color: #111;
+        border-color: var(--accent);
+        font-weight: 600;
+      }
+      button.primary {
+        background: var(--ok);
+        color: #081c0f;
+        border-color: var(--ok);
+        font-weight: 600;
+      }
+      button.danger {
+        background: #3b1920;
+        border-color: var(--danger);
+        color: #fecaca;
+      }
+      .tier-group {
+        display: flex;
+        gap: 4px;
+      }
+      aside.left {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .search-box {
+        padding: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .search-box input {
+        width: 100%;
+      }
+      .building-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px;
+      }
+      .group-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 8px 6px 4px;
+        letter-spacing: 0.7px;
+      }
+      .building-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 12.5px;
+        margin-bottom: 2px;
+      }
+      .building-item:hover {
+        background: var(--panel-2);
+      }
+      .building-item.selected {
+        background: #2b3650;
+        outline: 1px solid var(--accent-2);
+      }
+      .badge {
+        font-size: 10px;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: #2c3447;
+        color: var(--muted);
+      }
+      main.stage-wrap {
+        position: relative;
+        overflow: hidden;
+        background-color: #181c26;
+        background-image: linear-gradient(45deg, #1e2431 25%, transparent 25%),
+          linear-gradient(-45deg, #1e2431 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #1e2431 75%),
+          linear-gradient(-45deg, transparent 75%, #1e2431 75%);
+        background-size: 24px 24px;
+        background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      canvas {
+        image-rendering: pixelated;
+        cursor: crosshair;
+      }
+      .stage-hud {
+        position: absolute;
+        left: 12px;
+        bottom: 12px;
+        background: rgba(18, 21, 28, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 11px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      aside.right {
+        background: var(--panel);
+        border-left: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        padding: 10px;
+        gap: 12px;
+      }
+      .card {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 9px;
+      }
+      .card h2 {
+        margin: 0 0 8px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--muted);
+      }
+      .prop-grid {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+      }
+      .prop-grid input,
+      .prop-grid select {
+        width: 100%;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .row-actions button {
+        flex: 1;
+      }
+      .palette-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+      }
+      .palette-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 5px 4px;
+        font-size: 10px;
+        text-align: center;
+      }
+      .palette-btn img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        image-rendering: pixelated;
+      }
+      .layer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        max-height: 180px;
+        overflow-y: auto;
+      }
+      .layer-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
+        padding: 4px 6px;
+        border-radius: 4px;
+        cursor: pointer;
+        background: #1a202d;
+      }
+      .layer-item.selected {
+        background: #2b3650;
+        outline: 1px solid var(--accent);
+      }
+      .layer-item.inactive {
+        opacity: 0.45;
+      }
+      .toast {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        background: #14532d;
+        color: #dcfce7;
+        border: 1px solid #22c55e;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Building Damage Overlay Editor</h1>
+      <div class="tier-group" id="tierButtons">
+        <button data-tier="0">Full (100%)</button>
+        <button data-tier="1">Tier 1 (&lt;75%)</button>
+        <button data-tier="2">Tier 2 (&lt;50%)</button>
+        <button data-tier="3" class="active">Tier 3 (&lt;25%)</button>
+      </div>
+      <select id="zoomSelect" title="Canvas zoom">
+        <option value="1">1x</option>
+        <option value="2" selected>2x</option>
+        <option value="3">3x</option>
+        <option value="4">4x</option>
+      </select>
+      <button id="toggleOriginBtn" class="active">Origin</button>
+      <button id="toggleAnimBtn" class="active">Animate FX</button>
+      <div class="spacer"></div>
+      <span id="dirtyBadge" class="badge" style="display: none; background: #78350f; color: #fde68a">Unsaved</span>
+      <button id="saveBtn" class="primary">Save JSON</button>
+    </header>
+
+    <aside class="left">
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Filter buildings..." />
+      </div>
+      <div class="building-list" id="buildingList"></div>
+    </aside>
+
+    <main class="stage-wrap">
+      <canvas id="stage" width="640" height="560"></canvas>
+      <div class="stage-hud">
+        Drag overlays to move · Arrow keys nudge 1px (Shift = 5px) · Delete removes selected · Click palette item to add
+      </div>
+    </main>
+
+    <aside class="right">
+      <div class="card">
+        <h2>Selected Overlay</h2>
+        <div id="inspectorEmpty" style="font-size: 12px; color: var(--muted)">Click an overlay on the canvas or layer list.</div>
+        <div id="inspectorForm" style="display: none">
+          <div class="prop-grid">
+            <label>Asset</label>
+            <select id="propAsset"></select>
+            <label>Min Tier</label>
+            <select id="propMinTier">
+              <option value="1">Tier 1 (&lt;75%)</option>
+              <option value="2">Tier 2 (&lt;50%)</option>
+              <option value="3">Tier 3 (&lt;25%)</option>
+            </select>
+            <label>Max Tier</label>
+            <select id="propMaxTier">
+              <option value="">None (stays)</option>
+              <option value="1">Tier 1 only</option>
+              <option value="2">Up to Tier 2</option>
+              <option value="3">Up to Tier 3</option>
+            </select>
+            <label>X / Y</label>
+            <div style="display: flex; gap: 4px">
+              <input id="propX" type="number" step="1" />
+              <input id="propY" type="number" step="1" />
+            </div>
+            <label>Scale</label>
+            <input id="propScale" type="number" step="0.05" min="0.2" max="3" />
+            <label>Alpha</label>
+            <input id="propAlpha" type="number" step="0.05" min="0.1" max="1" />
+            <label>Z-Order</label>
+            <input id="propZOrder" type="number" step="1" />
+            <label>Flip X</label>
+            <input id="propFlipX" type="checkbox" style="width: auto; justify-self: start" />
+          </div>
+          <div class="row-actions">
+            <button id="duplicateBtn">Duplicate</button>
+            <button id="deleteBtn" class="danger">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add Decal / FX</h2>
+        <select id="kitFilter" style="width: 100%; margin-bottom: 8px">
+          <option value="all">All Kits</option>
+          <option value="sandstone">Tivara Sandstone</option>
+          <option value="froststone">Skaduwee Froststone</option>
+          <option value="timber">Shared Timber</option>
+          <option value="fx">Animated FX (Fire/Smoke/Sparks)</option>
+        </select>
+        <div class="palette-grid" id="paletteGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Layers</h2>
+        <div class="layer-list" id="layerList"></div>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast">Saved!</div>
+
+    <script>
+      const state = {
+        config: null,
+        assets: [],
+        assetMap: new Map(),
+        images: new Map(),
+        selectedBuildingKey: null,
+        selectedOverlayId: null,
+        tier: 3,
+        zoom: 2,
+        showOrigin: true,
+        animateFx: true,
+        dirty: false,
+        dragging: null,
+        animStartMs: performance.now()
+      };
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+
+      function loadImage(relPath) {
+        if (state.images.has(relPath)) return state.images.get(relPath);
+        const img = new Image();
+        img.src = "/sprites/" + encodeURI(relPath);
+        img.onload = () => draw();
+        state.images.set(relPath, img);
+        return img;
+      }
+
+      function markDirty(isDirty = true) {
+        state.dirty = isDirty;
+        document.getElementById("dirtyBadge").style.display = isDirty ? "inline-block" : "none";
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      function getCurrentBuilding() {
+        return state.config?.buildings?.[state.selectedBuildingKey] ?? null;
+      }
+
+      function getVisibleOverlays(building, tier) {
+        if (!building || tier === 0) return [];
+        return building.overlays
+          .filter((o) => tier >= o.minTier && (o.maxTier === undefined || tier <= o.maxTier))
+          .sort((a, b) => (a.zOrder ?? 0) - (b.zOrder ?? 0));
+      }
+
+      function getOriginScreenPos() {
+        return { cx: Math.round(canvas.width / 2), cy: Math.round(canvas.height * 0.68) };
+      }
+
+      function screenToLocal(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = (clientX - rect.left) * (canvas.width / rect.width);
+        const sy = (clientY - rect.top) * (canvas.height / rect.height);
+        const { cx, cy } = getOriginScreenPos();
+        return {
+          x: Math.round((sx - cx) / state.zoom),
+          y: Math.round((sy - cy) / state.zoom)
+        };
+      }
+
+      function drawSprite(img, localX, localY, originX, originY, scale = 1, flipX = false, alpha = 1) {
+        if (!img || !img.complete || img.naturalWidth === 0) return;
+        const { cx, cy } = getOriginScreenPos();
+        const w = img.naturalWidth * scale * state.zoom;
+        const h = img.naturalHeight * scale * state.zoom;
+        const px = cx + localX * state.zoom;
+        const py = cy + localY * state.zoom;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(px, py);
+        if (flipX) ctx.scale(-1, 1);
+        ctx.drawImage(img, -w * originX, -h * originY, w, h);
+        ctx.restore();
+      }
+
+      function getOverlayFrame(asset, nowMs) {
+        if (asset.frames && asset.frames.length > 0 && state.animateFx) {
+          const idx = Math.floor(((nowMs - state.animStartMs) / 1000) * (asset.fps ?? 8)) % asset.frames.length;
+          return asset.frames[idx];
+        }
+        return asset.frame;
+      }
+
+      function draw(nowMs = performance.now()) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const building = getCurrentBuilding();
+        if (!building) return;
+
+        // Building base sprite + extras
+        const mainImg = loadImage(building.preview.sprite);
+        drawSprite(
+          mainImg,
+          building.preview.x,
+          building.preview.y,
+          building.preview.originX,
+          building.preview.originY,
+          1,
+          false,
+          1
+        );
+        for (const extra of building.preview.extras ?? []) {
+          const extraImg = loadImage(extra.sprite);
+          drawSprite(extraImg, extra.x, extra.y, extra.originX ?? 0.5, extra.originY ?? 0.5, 1, false, 1);
+        }
+
+        // Visible damage overlays
+        const visible = getVisibleOverlays(building, state.tier);
+        const { cx, cy } = getOriginScreenPos();
+        for (const item of visible) {
+          const asset = state.assetMap.get(item.assetId);
+          if (!asset) continue;
+          const img = loadImage(getOverlayFrame(asset, nowMs));
+          const scale = item.scale ?? 1;
+          drawSprite(img, item.x, item.y, asset.originX, asset.originY, scale, !!item.flipX, item.alpha ?? 1);
+
+          if (item.id === state.selectedOverlayId && img.complete && img.naturalWidth > 0) {
+            const w = img.naturalWidth * scale * state.zoom;
+            const h = img.naturalHeight * scale * state.zoom;
+            const px = cx + item.x * state.zoom;
+            const py = cy + item.y * state.zoom;
+            ctx.save();
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(px - w * asset.originX, py - h * asset.originY, w, h);
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Origin crosshair
+        if (state.showOrigin) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx - 14, cy);
+          ctx.lineTo(cx + 14, cy);
+          ctx.moveTo(cx, cy - 14);
+          ctx.lineTo(cx, cy + 14);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function renderBuildingList() {
+        const query = document.getElementById("searchInput").value.trim().toLowerCase();
+        const container = document.getElementById("buildingList");
+        container.innerHTML = "";
+        const factions = [
+          ["tivara", "Tivara"],
+          ["skaduwee", "Skaduwee"],
+          ["shared", "Shared"]
+        ];
+        for (const [factionKey, title] of factions) {
+          const entries = Object.entries(state.config.buildings).filter(
+            ([k, v]) =>
+              v.faction === factionKey &&
+              (!query || k.toLowerCase().includes(query) || v.label.toLowerCase().includes(query))
+          );
+          if (!entries.length) continue;
+          const h = document.createElement("div");
+          h.className = "group-title";
+          h.textContent = `${title} (${entries.length})`;
+          container.appendChild(h);
+          for (const [key, entry] of entries) {
+            const row = document.createElement("div");
+            row.className = "building-item" + (key === state.selectedBuildingKey ? " selected" : "");
+            row.innerHTML = `<span>${entry.label}</span><span class="badge">${entry.material} · ${entry.overlays.length}</span>`;
+            row.onclick = () => {
+              state.selectedBuildingKey = key;
+              state.selectedOverlayId = null;
+              renderBuildingList();
+              renderLayerList();
+              renderInspector();
+              draw();
+            };
+            container.appendChild(row);
+          }
+        }
+      }
+
+      function renderLayerList() {
+        const list = document.getElementById("layerList");
+        list.innerHTML = "";
+        const building = getCurrentBuilding();
+        if (!building) return;
+        for (const item of building.overlays) {
+          const asset = state.assetMap.get(item.assetId);
+          const isVisible =
+            state.tier > 0 && state.tier >= item.minTier && (item.maxTier === undefined || state.tier <= item.maxTier);
+          const div = document.createElement("div");
+          div.className =
+            "layer-item" +
+            (item.id === state.selectedOverlayId ? " selected" : "") +
+            (isVisible ? "" : " inactive");
+          const range = item.maxTier ? `T${item.minTier}–T${item.maxTier}` : `T${item.minTier}+`;
+          div.innerHTML = `<span>${asset?.label ?? item.assetId}</span><span class="badge">${range}</span>`;
+          div.onclick = () => {
+            state.selectedOverlayId = item.id;
+            if (!isVisible && state.tier !== item.minTier) {
+              setTier(item.minTier);
+            }
+            renderLayerList();
+            renderInspector();
+            draw();
+          };
+          list.appendChild(div);
+        }
+      }
+
+      function renderInspector() {
+        const building = getCurrentBuilding();
+        const item = building?.overlays.find((o) => o.id === state.selectedOverlayId);
+        document.getElementById("inspectorEmpty").style.display = item ? "none" : "block";
+        document.getElementById("inspectorForm").style.display = item ? "block" : "none";
+        if (!item) return;
+
+        document.getElementById("propAsset").value = item.assetId;
+        document.getElementById("propMinTier").value = String(item.minTier);
+        document.getElementById("propMaxTier").value = item.maxTier ? String(item.maxTier) : "";
+        document.getElementById("propX").value = String(item.x);
+        document.getElementById("propY").value = String(item.y);
+        document.getElementById("propScale").value = String(item.scale ?? 1);
+        document.getElementById("propAlpha").value = String(item.alpha ?? 1);
+        document.getElementById("propZOrder").value = String(item.zOrder ?? 0);
+        document.getElementById("propFlipX").checked = !!item.flipX;
+      }
+
+      function renderPalette() {
+        const kit = document.getElementById("kitFilter").value;
+        const grid = document.getElementById("paletteGrid");
+        grid.innerHTML = "";
+        for (const asset of state.assets) {
+          if (kit !== "all" && asset.kit !== kit) continue;
+          const btn = document.createElement("button");
+          btn.className = "palette-btn";
+          btn.innerHTML = `<img src="/sprites/${encodeURI(asset.frame)}" alt="" /><span>${asset.label}</span>`;
+          btn.onclick = () => addOverlay(asset.id);
+          grid.appendChild(btn);
+        }
+      }
+
+      function addOverlay(assetId) {
+        const building = getCurrentBuilding();
+        if (!building) return;
+        const targetTier = state.tier === 0 ? 1 : state.tier;
+        if (state.tier === 0) setTier(1);
+        const id = "o" + Math.random().toString(36).slice(2, 8);
+        const placement = {
+          id,
+          assetId,
+          minTier: targetTier,
+          x: Math.round(building.preview.x),
+          y: Math.round(building.preview.y),
+          zOrder: assetId.startsWith("fx-") ? 6 : 2
+        };
+        building.overlays.push(placement);
+        state.selectedOverlayId = id;
+        markDirty(true);
+        renderBuildingList();
+        renderLayerList();
+        renderInspector();
+        draw();
+      }
+
+      function setTier(tier) {
+        state.tier = tier;
+        for (const btn of document.querySelectorAll("#tierButtons button")) {
+          btn.classList.toggle("active", Number(btn.dataset.tier) === tier);
+        }
+        renderLayerList();
+        draw();
+      }
+
+      // Canvas hit testing & dragging
+      canvas.addEventListener("mousedown", (e) => {
+        const building = getCurrentBuilding();
+        if (!building || state.tier === 0) return;
+        const pt = screenToLocal(e.clientX, e.clientY);
+        const visible = getVisibleOverlays(building, state.tier).reverse();
+        let hit = null;
+        for (const item of visible) {
+          const asset = state.assetMap.get(item.assetId);
+          if (!asset) continue;
+          const img = loadImage(asset.frame);
+          const scale = item.scale ?? 1;
+          const w = (img.naturalWidth || 28) * scale;
+          const h = (img.naturalHeight || 28) * scale;
+          const left = item.x - w * asset.originX;
+          const top = item.y - h * asset.originY;
+          if (pt.x >= left && pt.x <= left + w && pt.y >= top && pt.y <= top + h) {
+            hit = item;
+            break;
+          }
+        }
+        state.selectedOverlayId = hit?.id ?? null;
+        if (hit) {
+          state.dragging = { item: hit, offsetX: pt.x - hit.x, offsetY: pt.y - hit.y };
+        }
+        renderLayerList();
+        renderInspector();
+        draw();
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!state.dragging) return;
+        const pt = screenToLocal(e.clientX, e.clientY);
+        state.dragging.item.x = Math.round(pt.x - state.dragging.offsetX);
+        state.dragging.item.y = Math.round(pt.y - state.dragging.offsetY);
+        markDirty(true);
+        renderInspector();
+        draw();
+      });
+
+      window.addEventListener("mouseup", () => {
+        state.dragging = null;
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        const building = getCurrentBuilding();
+        const item = building?.overlays.find((o) => o.id === state.selectedOverlayId);
+        if (!item) return;
+        const step = e.shiftKey ? 5 : 1;
+        if (e.key === "ArrowLeft") item.x -= step;
+        else if (e.key === "ArrowRight") item.x += step;
+        else if (e.key === "ArrowUp") item.y -= step;
+        else if (e.key === "ArrowDown") item.y += step;
+        else if (e.key === "Delete" || e.key === "Backspace") {
+          building.overlays = building.overlays.filter((o) => o.id !== item.id);
+          state.selectedOverlayId = null;
+          markDirty(true);
+          renderBuildingList();
+          renderLayerList();
+          renderInspector();
+          draw();
+          return;
+        } else return;
+        e.preventDefault();
+        markDirty(true);
+        renderInspector();
+        draw();
+      });
+
+      // Inspector bindings
+      function bindProp(id, apply) {
+        document.getElementById(id).addEventListener("input", (e) => {
+          const building = getCurrentBuilding();
+          const item = building?.overlays.find((o) => o.id === state.selectedOverlayId);
+          if (!item) return;
+          apply(item, e.target);
+          markDirty(true);
+          renderLayerList();
+          draw();
+        });
+      }
+      bindProp("propAsset", (item, el) => (item.assetId = el.value));
+      bindProp("propMinTier", (item, el) => (item.minTier = Number(el.value)));
+      bindProp("propMaxTier", (item, el) => {
+        if (el.value === "") delete item.maxTier;
+        else item.maxTier = Number(el.value);
+      });
+      bindProp("propX", (item, el) => (item.x = Math.round(Number(el.value) || 0)));
+      bindProp("propY", (item, el) => (item.y = Math.round(Number(el.value) || 0)));
+      bindProp("propScale", (item, el) => {
+        const v = Number(el.value);
+        if (!v || v === 1) delete item.scale;
+        else item.scale = Number(v.toFixed(2));
+      });
+      bindProp("propAlpha", (item, el) => {
+        const v = Number(el.value);
+        if (!v || v >= 1) delete item.alpha;
+        else item.alpha = Number(v.toFixed(2));
+      });
+      bindProp("propZOrder", (item, el) => (item.zOrder = Math.round(Number(el.value) || 0)));
+      bindProp("propFlipX", (item, el) => {
+        if (el.checked) item.flipX = true;
+        else delete item.flipX;
+      });
+
+      document.getElementById("duplicateBtn").onclick = () => {
+        const building = getCurrentBuilding();
+        const item = building?.overlays.find((o) => o.id === state.selectedOverlayId);
+        if (!item) return;
+        const copy = { ...item, id: "o" + Math.random().toString(36).slice(2, 8), x: item.x + 10, y: item.y + 6 };
+        building.overlays.push(copy);
+        state.selectedOverlayId = copy.id;
+        markDirty(true);
+        renderBuildingList();
+        renderLayerList();
+        renderInspector();
+        draw();
+      };
+
+      document.getElementById("deleteBtn").onclick = () => {
+        const building = getCurrentBuilding();
+        if (!building || !state.selectedOverlayId) return;
+        building.overlays = building.overlays.filter((o) => o.id !== state.selectedOverlayId);
+        state.selectedOverlayId = null;
+        markDirty(true);
+        renderBuildingList();
+        renderLayerList();
+        renderInspector();
+        draw();
+      };
+
+      // Toolbar bindings
+      document.querySelectorAll("#tierButtons button").forEach((btn) => {
+        btn.onclick = () => setTier(Number(btn.dataset.tier));
+      });
+      document.getElementById("zoomSelect").onchange = (e) => {
+        state.zoom = Number(e.target.value);
+        draw();
+      };
+      document.getElementById("toggleOriginBtn").onclick = (e) => {
+        state.showOrigin = !state.showOrigin;
+        e.target.classList.toggle("active", state.showOrigin);
+        draw();
+      };
+      document.getElementById("toggleAnimBtn").onclick = (e) => {
+        state.animateFx = !state.animateFx;
+        e.target.classList.toggle("active", state.animateFx);
+        draw();
+      };
+      document.getElementById("searchInput").oninput = renderBuildingList;
+      document.getElementById("kitFilter").onchange = renderPalette;
+
+      document.getElementById("saveBtn").onclick = async () => {
+        const res = await fetch("/api/config", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state.config)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          markDirty(false);
+          showToast(`Saved to ${data.path}`);
+        } else {
+          showToast(`Error: ${data.error}`);
+        }
+      };
+
+      async function boot() {
+        const [assetsRes, configRes] = await Promise.all([fetch("/api/assets"), fetch("/api/config")]);
+        state.assets = await assetsRes.json();
+        state.config = await configRes.json();
+        for (const a of state.assets) {
+          state.assetMap.set(a.id, a);
+          loadImage(a.frame);
+          for (const f of a.frames ?? []) loadImage(f);
+        }
+        const assetSelect = document.getElementById("propAsset");
+        for (const a of state.assets) {
+          const opt = document.createElement("option");
+          opt.value = a.id;
+          opt.textContent = `[${a.kit}] ${a.label}`;
+          assetSelect.appendChild(opt);
+        }
+        state.selectedBuildingKey = Object.keys(state.config.buildings)[0] ?? null;
+        renderBuildingList();
+        renderPalette();
+        renderLayerList();
+        renderInspector();
+        const tick = (now) => {
+          if (state.animateFx) draw(now);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      boot();
+    </script>
+  </body>
+</html>

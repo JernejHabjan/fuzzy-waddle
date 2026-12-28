@@ -312,6 +312,20 @@
             </struct>
             <key type="filename">../sprites/outside/architecture/river/bridge_stone.png</key>
             <key type="filename">../sprites/outside/architecture/river/bridge_stone_front.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_0.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_1.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_2.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_3.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_4.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_5.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_base_6.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_0.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_1.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_2.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_3.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_4.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_5.png</key>
+            <key type="filename">../sprites/outside/architecture/river/bridge_stone_front_6.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>

@@ -12,8 +12,13 @@ import { getSceneService } from "../../world/services/scene-component-helpers";
  * requiring a separate prefab per variant.
  */
 export class RandomSpriteComponent {
+  private readonly baseTextureKey?: string;
+
   constructor(gameObject: Phaser.GameObjects.GameObject, frames: string[]) {
     if (!frames.length) return;
+    if (gameObject instanceof Phaser.GameObjects.Image || gameObject instanceof Phaser.GameObjects.Sprite) {
+      this.baseTextureKey = gameObject.texture?.key;
+    }
 
     const onDestroy = () => {
       subscription.unsubscribe();
@@ -40,7 +45,11 @@ export class RandomSpriteComponent {
     if (!randomService) return;
     const frame: string = randomService.pick(frames);
     if (gameObject instanceof Phaser.GameObjects.Image || gameObject instanceof Phaser.GameObjects.Sprite) {
-      gameObject.setFrame(frame);
+      if (this.baseTextureKey && gameObject.texture?.key !== this.baseTextureKey) {
+        gameObject.setTexture(this.baseTextureKey, frame);
+      } else {
+        gameObject.setFrame(frame);
+      }
     }
   }
 }

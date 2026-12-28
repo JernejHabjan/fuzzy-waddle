@@ -1,0 +1,8 @@
+{
+  "name": "platform-portal-shell",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/platform/portal-shell/src",
+  "projectType": "library",
+  "tags": ["scope:platform", "type:platform"],
+  "targets": {}
+}

@@ -65,6 +65,11 @@ export function getBlockingTileCoordsUnderObject(
   if (dynamicFootprint) {
     return getTileCoordsFromOffsets(tilemap, gameObject, dynamicFootprint.getBlockingTileOffsets());
   }
+  const explicitBlockingOffsets = getActorComponent(gameObject, ColliderComponent)?.colliderDefinition
+    ?.blockingTileOffsets;
+  if (explicitBlockingOffsets) {
+    return getTileCoordsFromOffsets(tilemap, gameObject, explicitBlockingOffsets);
+  }
   return getTileCoordsUnderObject(tilemap, gameObject);
 }
 

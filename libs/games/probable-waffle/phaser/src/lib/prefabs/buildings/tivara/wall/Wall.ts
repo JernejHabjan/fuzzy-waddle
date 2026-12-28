@@ -35,6 +35,7 @@ import type { NavigablePath } from "@fuzzy-waddle/probable-waffle-gameplay/entit
 import { getSceneService } from "../../../../world/services/scene-component-helpers";
 import { SceneLightingService } from "../../../../world/services/lighting/scene-lighting.service";
 import { ActorDepthOverlay } from "../../../../world/services/actor-depth-overlay";
+import { BUILDING_DAMAGE_OVERLAY_CONTAINER_NAME } from "../../../../entity/components/building/building-damage-visual-presentation";
 import { wallDefinition } from "./wall.definition";
 import { StructureTopologyService } from "../navigation-topology.events";
 import { getStructureNeighbourTypes, registerStructureNeighbourType } from "../structure-neighbour-types";
@@ -112,6 +113,10 @@ export default class Wall extends Phaser.GameObjects.Container {
     const definition = WALL_PREFAB_DEFINITIONS[wallKey];
     this.wall = new definition.prefab(this.scene, 0, 0);
     this.add(this.wall);
+    const damageOverlays = this.getByName(BUILDING_DAMAGE_OVERLAY_CONTAINER_NAME);
+    if (damageOverlays) {
+      this.bringToTop(damageOverlays);
+    }
     getSceneService(this.scene, SceneLightingService)?.syncGameObjectTree(this);
     this.syncFrontOverlay(definition);
 

@@ -1,0 +1,187 @@
+{
+  "generatedFrom": "libs/games/probable-waffle/interface/src/lib/services/achievement/PROBABLE_WAFFLE_ACHIEVEMENTS.ts",
+  "game": "Ashes of the Ancients",
+  "count": 20,
+  "achievements": [
+    {
+      "apiName": "probable-waffle:first_steps",
+      "displayName": "First Steps",
+      "description": "Complete the tutorial.",
+      "category": "Progression",
+      "difficulty": "easy",
+      "hidden": false,
+      "iconHint": "achievements/first_steps.png"
+    },
+    {
+      "apiName": "probable-waffle:campaigner",
+      "displayName": "Campaigner",
+      "description": "Complete the first campaign mission.",
+      "category": "Progression",
+      "difficulty": "easy",
+      "hidden": false,
+      "iconHint": "achievements/campaigner.png"
+    },
+    {
+      "apiName": "probable-waffle:war_hero",
+      "displayName": "War Hero",
+      "description": "Complete the entire campaign.",
+      "category": "Progression",
+      "difficulty": "hard",
+      "hidden": false,
+      "iconHint": "achievements/war_hero.png"
+    },
+    {
+      "apiName": "probable-waffle:first_victory",
+      "displayName": "First Victory",
+      "description": "Win your first skirmish or multiplayer game.",
+      "category": "Milestones",
+      "difficulty": "easy",
+      "hidden": false,
+      "iconHint": "achievements/first_victory.png"
+    },
+    {
+      "apiName": "probable-waffle:the_architect",
+      "displayName": "The Architect",
+      "description": "Construct one of every building type in a single match.",
+      "category": "Milestones",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/the_architect.png"
+    },
+    {
+      "apiName": "probable-waffle:unit_collector",
+      "displayName": "Unit Collector",
+      "description": "Train one of every unit type in a single match.",
+      "category": "Milestones",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/unit_collector.png"
+    },
+    {
+      "apiName": "probable-waffle:hundred_wins",
+      "displayName": "Centurion",
+      "description": "Achieve 100 victories.",
+      "category": "Milestones",
+      "difficulty": "hard",
+      "hidden": false,
+      "iconHint": "achievements/hundred_wins.png"
+    },
+    {
+      "apiName": "probable-waffle:resourceful",
+      "displayName": "Resourceful",
+      "description": "Gather 10,000 resources in a single game.",
+      "category": "Economy",
+      "difficulty": "easy",
+      "hidden": false,
+      "iconHint": "achievements/resourceful.png"
+    },
+    {
+      "apiName": "probable-waffle:master_economist",
+      "displayName": "Master Economist",
+      "description": "End a match with over 50,000 resources in the bank.",
+      "category": "Economy",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/master_economist.png"
+    },
+    {
+      "apiName": "probable-waffle:economic_powerhouse",
+      "displayName": "Economic Powerhouse",
+      "description": "Win a game with double the resource income of all opponents.",
+      "category": "Economy",
+      "difficulty": "hard",
+      "hidden": false,
+      "iconHint": "achievements/economic_powerhouse.png"
+    },
+    {
+      "apiName": "probable-waffle:annihilator",
+      "displayName": "Annihilator",
+      "description": "Destroy 1,000 enemy units across all games.",
+      "category": "Military",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/annihilator.png"
+    },
+    {
+      "apiName": "probable-waffle:unstoppable_force",
+      "displayName": "Unstoppable Force",
+      "description": "Build an army that reaches the maximum supply limit.",
+      "category": "Military",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/unstoppable_force.png"
+    },
+    {
+      "apiName": "probable-waffle:swift_victory",
+      "displayName": "Swift Victory",
+      "description": "Win a game in under 10 minutes.",
+      "category": "Military",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/swift_victory.png"
+    },
+    {
+      "apiName": "probable-waffle:comeback_king",
+      "displayName": "Comeback King",
+      "description": "Win a game after your main command center has been destroyed.",
+      "category": "Military",
+      "difficulty": "hard",
+      "hidden": false,
+      "iconHint": "achievements/comeback_king.png"
+    },
+    {
+      "apiName": "probable-waffle:scouts_honor",
+      "displayName": "Scout's Honor",
+      "description": "Reveal the entire map in a single game.",
+      "category": "Challenge",
+      "difficulty": "easy",
+      "hidden": false,
+      "iconHint": "achievements/scouts_honor.png"
+    },
+    {
+      "apiName": "probable-waffle:no_fly_zone",
+      "displayName": "No-Fly Zone",
+      "description": "Destroy 50 enemy air units in a single game.",
+      "category": "Challenge",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/no_fly_zone.png"
+    },
+    {
+      "apiName": "probable-waffle:death_from_above",
+      "displayName": "Death From Above",
+      "description": "Win a game by only building air units (and necessary tech buildings).",
+      "category": "Challenge",
+      "difficulty": "hard",
+      "hidden": false,
+      "iconHint": "achievements/death_from_above.png"
+    },
+    {
+      "apiName": "probable-waffle:turtle_power",
+      "displayName": "Turtle Power",
+      "description": "Win a game that lasts longer than one hour.",
+      "category": "Challenge",
+      "difficulty": "medium",
+      "hidden": false,
+      "iconHint": "achievements/turtle_power.png"
+    },
+    {
+      "apiName": "probable-waffle:master_tactician",
+      "displayName": "Master Tactician",
+      "description": "Win a game without losing a single unit.",
+      "category": "Secret",
+      "difficulty": "hard",
+      "hidden": true,
+      "iconHint": "achievements/master_tactician.png"
+    },
+    {
+      "apiName": "probable-waffle:click_happy",
+      "displayName": "Click Happy",
+      "description": "Click on a single unit 50 times in a row.",
+      "category": "Secret",
+      "difficulty": "easy",
+      "hidden": true,
+      "iconHint": "achievements/click_happy.png"
+    }
+  ]
+}

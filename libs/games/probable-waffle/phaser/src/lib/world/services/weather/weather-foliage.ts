@@ -5,10 +5,26 @@ import Tree4 from "../../../prefabs/outside/foliage/trees/resources/Tree4";
 import Tree5 from "../../../prefabs/outside/foliage/trees/resources/Tree5";
 import Tree6 from "../../../prefabs/outside/foliage/trees/resources/Tree6";
 import Tree7 from "../../../prefabs/outside/foliage/trees/resources/Tree7";
+import Tree8 from "../../../prefabs/outside/foliage/trees/resources/Tree8";
 import Tree9 from "../../../prefabs/outside/foliage/trees/resources/Tree9";
 import Tree10 from "../../../prefabs/outside/foliage/trees/resources/Tree10";
 import Tree11 from "../../../prefabs/outside/foliage/trees/resources/Tree11";
 import ChristmasTree from "../../../prefabs/outside/foliage/trees/resources/special/ChristmasTree";
+import AutumnTree from "../../../prefabs/outside/foliage/trees/tree-variants/AutumnTree";
+import BananaTree from "../../../prefabs/outside/foliage/trees/tree-variants/BananaTree";
+import BurnedTree from "../../../prefabs/outside/foliage/trees/tree-variants/BurnedTree";
+import CoconutTree from "../../../prefabs/outside/foliage/trees/tree-variants/CoconutTree";
+import FestiveFir from "../../../prefabs/outside/foliage/trees/tree-variants/FestiveFir";
+import FloweringTree from "../../../prefabs/outside/foliage/trees/tree-variants/FloweringTree";
+import LemonTree from "../../../prefabs/outside/foliage/trees/tree-variants/LemonTree";
+import MossyTree from "../../../prefabs/outside/foliage/trees/tree-variants/MossyTree";
+import OrnamentalFruitTree from "../../../prefabs/outside/foliage/trees/tree-variants/OrnamentalFruitTree";
+import PlumTree from "../../../prefabs/outside/foliage/trees/tree-variants/PlumTree";
+import RedAppleTree from "../../../prefabs/outside/foliage/trees/tree-variants/RedAppleTree";
+import SnowyChristmasTree from "../../../prefabs/outside/foliage/trees/tree-variants/SnowyChristmasTree";
+import SnowyTree from "../../../prefabs/outside/foliage/trees/tree-variants/SnowyTree";
+import TropicalPalm from "../../../prefabs/outside/foliage/trees/tree-variants/TropicalPalm";
+import WoodlandTree from "../../../prefabs/outside/foliage/trees/tree-variants/WoodlandTree";
 import DesertPalm from "../../../prefabs/outside/environment/desert/DesertPalm";
 import GoblinTree from "../../../prefabs/outside/environment/goblin/GoblinTree";
 import RockyOvalLeafTree3 from "../../../prefabs/outside/environment/rocky/RockyOvalLeafTree3";
@@ -34,36 +50,81 @@ import BushDry from "../../../prefabs/outside/foliage/bushes/BushDry";
 import BushUpwardsLarge from "../../../prefabs/outside/foliage/bushes/BushUpwardsLarge";
 import BushUpwardsSmall from "../../../prefabs/outside/foliage/bushes/BushUpwardsSmall";
 
-const trees = [Tree1, Tree4, Tree5, Tree6, Tree7, Tree9, Tree10, Tree11, ChristmasTree];
-const ornamentalTrees = [
-  DesertPalm,
-  GoblinTree,
-  RockyOvalLeafTree3,
-  UndeadLandTree1,
-  UndeadLandDeadTree1,
-  UndeadLandBrokenTree1
-];
-const grass = [
-  TallGrass0,
-  TallGrass1,
-  TallGrass2,
-  TallGrass3,
-  TallGrass4,
-  TallGrass5,
-  TallGrass6,
-  TallGrass7,
-  Reeds1,
-  GoblinGrass1,
-  GoblinGrass2,
-  GoblinGrass3,
-  GoblinGrass4
-];
-const bushes = [BushDownwardsLarge, BushDownwardsSmall, BushDry, BushUpwardsLarge, BushUpwardsSmall];
+export type FoliageObject = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+
+let cachedGroups:
+  | {
+      trees: readonly (abstract new (...args: never[]) => unknown)[];
+      ornamentalTrees: readonly (abstract new (...args: never[]) => unknown)[];
+      grass: readonly (abstract new (...args: never[]) => unknown)[];
+      bushes: readonly (abstract new (...args: never[]) => unknown)[];
+    }
+  | undefined;
+
+function getFoliageGroups(): NonNullable<typeof cachedGroups> {
+  if (!cachedGroups) {
+    cachedGroups = {
+      trees: [
+        Tree1,
+        Tree4,
+        Tree5,
+        Tree6,
+        Tree7,
+        Tree8,
+        Tree9,
+        Tree10,
+        Tree11,
+        ChristmasTree,
+        AutumnTree,
+        BananaTree,
+        CoconutTree,
+        FestiveFir,
+        FloweringTree,
+        LemonTree,
+        MossyTree,
+        OrnamentalFruitTree,
+        PlumTree,
+        RedAppleTree,
+        SnowyChristmasTree,
+        SnowyTree,
+        TropicalPalm,
+        WoodlandTree
+      ].filter(Boolean),
+      ornamentalTrees: [
+        BurnedTree,
+        DesertPalm,
+        GoblinTree,
+        RockyOvalLeafTree3,
+        UndeadLandTree1,
+        UndeadLandDeadTree1,
+        UndeadLandBrokenTree1
+      ].filter(Boolean),
+      grass: [
+        TallGrass0,
+        TallGrass1,
+        TallGrass2,
+        TallGrass3,
+        TallGrass4,
+        TallGrass5,
+        TallGrass6,
+        TallGrass7,
+        Reeds1,
+        GoblinGrass1,
+        GoblinGrass2,
+        GoblinGrass3,
+        GoblinGrass4
+      ].filter(Boolean),
+      bushes: [BushDownwardsLarge, BushDownwardsSmall, BushDry, BushUpwardsLarge, BushUpwardsSmall].filter(Boolean)
+    };
+  }
+  return cachedGroups;
+}
 
 /** Prefabs opt in by type. The editor component covers individual scenery images. */
-export function foliageFlex(object: Phaser.GameObjects.Image): number {
+export function foliageFlex(object: FoliageObject): number {
   const editor = EditorWindSway.getComponent(object);
   if (editor) return Number.isFinite(editor.flexibility) ? Math.min(3, Math.max(0, editor.flexibility)) : 0;
+  const { trees, ornamentalTrees, grass, bushes } = getFoliageGroups();
   if (trees.some((Prefab) => object instanceof Prefab)) return 2;
   if (ornamentalTrees.some((Prefab) => object instanceof Prefab)) return 1.5;
   if (grass.some((Prefab) => object instanceof Prefab)) return 1.65;

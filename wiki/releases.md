@@ -58,3 +58,7 @@ for both platforms.
 - Web app version comes from root `package.json`
 - Desktop release version is synced from the same root version
 - Release tag format is `vX.Y.Z`
+
+## Store Publishing (Steam & itch.io)
+
+Store-ready packaging templates, SteamPipe VDF generators, `.itch.toml` staging, license audit, and synced AI disclosures live under [docs/publishing/README.md](../docs/publishing/README.md). Store builds are generated via the manual `.github/workflows/store-artifacts.yml` workflow and are never published automatically.

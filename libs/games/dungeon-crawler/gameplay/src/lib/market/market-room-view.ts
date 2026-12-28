@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { AnimationsLizard, AssetsDungeon } from "../assets";
+import { AnimationsFaune, AnimationsLizard, AssetsDungeon } from "../assets";
 import {
   marketActorOriginY,
   marketAnimation,
@@ -24,11 +24,11 @@ import { drawMarketThreshold } from "./market-threshold";
 import { paintMarketVault } from "./market-vault-layout";
 import { atLeast } from "./market-village";
 import { marketSpotVisible } from "./market-world";
-import { marketTileSize, point, type MarketRoom } from "./market-world-types";
+import { marketTileSize, point, type MarketRoom, type MarketSpecialRun } from "./market-world-types";
 
 type RoomProp = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 const terrainKey = "market-room-floor";
-const enemyActors: Record<MarketEnemy["kind"], MarketActorKey> = {
+const enemyActors: Partial<Record<MarketEnemy["kind"], MarketActorKey>> = {
   slime: "slime",
   bat: "bat",
   archer: "archer",
@@ -65,21 +65,21 @@ export class MarketRoomView {
     this.player = this.actor("player", { x: 0, y: 0 });
   }
 
-  load(room: MarketRoom, save: MarketSave): void {
+  load(room: MarketRoom, save: MarketSave, specialRun: MarketSpecialRun = null): void {
     this.clearFire();
     this.clearBarrels();
     this.terrain?.destroy();
     this.terrain = undefined;
     if (this.scene.textures.exists(terrainKey)) this.scene.textures.remove(terrainKey);
     this.drawTerrain(room);
-    this.refresh(room, save);
+    this.refresh(room, save, specialRun);
     for (const spr of this.enemySprites.values()) spr.destroy();
     this.enemySprites.clear();
     this.puffStart = -Infinity;
     this.danceStart = -Infinity;
   }
 
-  refresh(room: MarketRoom, save: MarketSave): void {
+  refresh(room: MarketRoom, save: MarketSave, specialRun: MarketSpecialRun = null): void {
     for (const prop of this.roomObjects.splice(0)) prop.destroy();
     this.spots.clear();
     this.selected = undefined;
@@ -109,13 +109,17 @@ export class MarketRoomView {
       if (spot.sign) {
         const caveEntrance = spot.art === "entrance" || spot.art === "entrance2";
         const offset = caveEntrance ? 41 : spot.door && !spot.art ? 69 : 31;
-        const label = this.text(spot.at, spot.sign, offset);
+        const signText = specialRun === "faune" && spot.id === "vault-square" ? "Well landing" : spot.sign;
+        const label = this.text(spot.at, signText, offset);
         const half = label.width / 2 + 3;
         label.x = Phaser.Math.Clamp(label.x, half, room.width * marketTileSize - half);
         label.y = Math.max(label.y, label.height + 2);
         this.roomObjects.push(label);
       }
-      if (spot.id === "wick-vault" && marketVaultAvailable(save)) {
+      if (
+        (spot.id === "wick-vault" && marketVaultAvailable(save)) ||
+        (spot.id === "landing-scout" && flag(save, "vault-reward") && !flag(save, "faune-duel-won"))
+      ) {
         const badge = this.text({ x: spot.at.x - 16, y: spot.at.y }, "!", 30);
         this.roomObjects.push(badge.setFontSize(13).setColor("#ffcc68").setDepth(4100));
       }
@@ -187,33 +191,87 @@ export class MarketRoomView {
     }
   }
 
-  syncEnemies(combat: MarketCombat, reduced: boolean): void {
+  syncEnemies(combat: MarketCombat, reduced: boolean, playTime = 0): void {
+    const activeIds = new Set(combat.enemies.map(({ id }) => id));
+    for (const [id, sprite] of this.enemySprites.entries()) {
+      if (activeIds.has(id)) continue;
+      sprite.destroy();
+      this.enemySprites.delete(id);
+    }
     for (const enemy of combat.enemies) {
-      const key = enemyActors[enemy.kind];
       const alive = enemy.hp > 0 && !(combat.cleared && enemy.kind === "bram");
+      const keepFaintedFaune = enemy.kind === "faune" && enemy.hp <= 0;
       let sprite = this.enemySprites.get(enemy.id);
-      if (!sprite && alive) {
-        sprite =
-          enemy.appearance === "lizard"
-            ? this.scene.add
-                .sprite(enemy.x, enemy.y, AssetsDungeon.lizard, AnimationsLizard.default)
-                .setOrigin(0.5, 0.95)
-                .setScale(1.25)
-            : this.actor(key, enemy).setScale(enemy.kind === "bram" ? 1.65 : enemy.kind === "archer" ? 1.1 : 1);
-        if (enemy.kind === "sentinel" && !enemy.appearance) sprite.setTint(0x9fe0fa);
-        if (enemy.kind === "spore") sprite.setTint(0xd9ed8a);
+      if (!sprite && (alive || keepFaintedFaune)) {
+        if (enemy.kind === "lizard") {
+          sprite = this.scene.add
+            .sprite(enemy.x, enemy.y, AssetsDungeon.lizard, AnimationsLizard.default)
+            .setOrigin(0.5, 0.95)
+            .setScale(1.25);
+        } else if (enemy.kind === "faune") {
+          sprite = this.scene.add
+            .sprite(enemy.x, enemy.y, AssetsDungeon.faune, AnimationsFaune.default)
+            .setOrigin(0.5, 0.875);
+        } else {
+          const key = enemyActors[enemy.kind] ?? "slime";
+          sprite = this.actor(key, enemy).setScale(enemy.kind === "bram" ? 1.65 : enemy.kind === "archer" ? 1.1 : 1);
+          if (enemy.kind === "sentinel") sprite.setTint(0x9fe0fa);
+          if (enemy.kind === "spore") sprite.setTint(0xd9ed8a);
+        }
         this.enemySprites.set(enemy.id, sprite);
       }
       if (!sprite) continue;
+      if (keepFaintedFaune) {
+        sprite
+          .setVisible(true)
+          .setPosition(Math.round(enemy.x), Math.round(enemy.y))
+          .setDepth(Math.round(enemy.y) + 2);
+        if (!reduced) {
+          if (sprite.anims.currentAnim?.key !== AnimationsFaune.faint) sprite.play(AnimationsFaune.faint, true);
+        } else {
+          sprite.stop().setFrame("faint-4.png");
+        }
+        continue;
+      }
       sprite.setVisible(alive);
       if (alive) {
-        if (enemy.appearance === "lizard") {
-          sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y)).setDepth(Math.round(enemy.y) + 2);
+        if (enemy.kind === "lizard") {
+          const hopping = enemy.phase === "attack" || !!enemy.moved;
+          const hop = !reduced && hopping ? Math.round(Math.abs(Math.sin(playTime / 85)) * 4) : 0;
+          sprite.setPosition(Math.round(enemy.x), Math.round(enemy.y) - hop).setDepth(Math.round(enemy.y) + 2);
           if (enemy.facing.x) sprite.setFlipX(enemy.facing.x < 0);
-          if (!reduced) sprite.play(enemy.phase === "attack" ? marketLizardRun : marketLizardIdle, true);
+          if (!reduced) sprite.play(hopping ? marketLizardRun : marketLizardIdle, true);
           else sprite.stop().setFrame(AnimationsLizard.default);
           continue;
         }
+        if (enemy.kind === "faune") {
+          const dir = marketDirection(enemy.facing);
+          const running = !!enemy.moved && (enemy.phase === "idle" || enemy.phase === "recover");
+          const anim =
+            dir === "up"
+              ? running
+                ? AnimationsFaune.runUp
+                : AnimationsFaune.idleUp
+              : dir === "down"
+                ? running
+                  ? AnimationsFaune.runDown
+                  : AnimationsFaune.idleDown
+                : running
+                  ? AnimationsFaune.runSide
+                  : AnimationsFaune.idleSide;
+          sprite
+            .setPosition(Math.round(enemy.x), Math.round(enemy.y))
+            .setDepth(Math.round(enemy.y) + 2)
+            .setFlipX(dir === "left");
+          if (!reduced) sprite.play(anim, true);
+          else {
+            const first = this.scene.anims.get(anim)?.frames[0];
+            sprite.stop();
+            if (first) sprite.setFrame(first.textureFrame);
+          }
+          continue;
+        }
+        const key = enemyActors[enemy.kind] ?? "slime";
         const action =
           enemy.phase === "attack" || enemy.phase === "warning"
             ? "attack"
@@ -272,14 +330,21 @@ export class MarketRoomView {
     }
   }
 
-  mark(id: string | undefined, at: MarketPoint | undefined): void {
+  mark(id: string | undefined, at: MarketPoint | undefined, label = "Interact"): void {
     if (!id || !at) {
       this.selected?.setVisible(false);
       return;
     }
     if (!this.selected) {
-      this.selected = this.text(at, "◆", 43).setDepth(4100).setFontSize(11);
+      this.selected = this.text(at, label, 43)
+        .setDepth(4100)
+        .setFontSize(8)
+        .setColor("#fff0c8")
+        .setBackgroundColor("#271d29e8")
+        .setPadding(4, 2, 4, 2);
       this.roomObjects.push(this.selected);
+    } else if (this.selected.text !== label) {
+      this.selected.setText(label);
     }
     this.selected.setVisible(true).setPosition(at.x, at.y - 43);
   }
@@ -352,17 +417,24 @@ export class MarketRoomView {
   }
 
   private text(at: MarketPoint, label: string, offset: number): Phaser.GameObjects.Text {
-    return this.scene.add
+    // Render text at a higher backing resolution with linear filtering so zoomed-in world labels stay crisp.
+    const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+    const resolution = Math.min(4, Math.max(3, Math.ceil(dpr * 2)));
+    const text = this.scene.add
       .text(at.x, at.y - offset, label, {
-        fontFamily: "Trebuchet MS, sans-serif",
+        fontFamily: '"Trebuchet MS", system-ui, sans-serif',
         fontSize: "9px",
+        resolution,
         color: "#ffe6b0",
         stroke: "#2e2332",
         strokeThickness: 2,
+        padding: { x: 2, y: 2 },
         align: "center"
       })
       .setOrigin(0.5, 1)
       .setDepth(2400);
+    text.texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    return text;
   }
 
   private drawTerrain(room: MarketRoom): void {
@@ -399,7 +471,8 @@ export class MarketRoomView {
     for (const [i, p] of pots.entries()) {
       if (!atLeast(save, "inspect") || atLeast(save, i === 0 ? "library" : i === 1 ? "dispatch" : "festival")) continue;
       const g = this.scene.add.graphics().setDepth(1);
-      g.lineStyle(1, 0xffe6a1, 0.85).strokeRoundedRect(p.x - 16, p.y - 18, 32, 18, 4);
+      g.fillStyle(0xffe6a1, 0.14).fillRoundedRect(p.x - 16, p.y - 18, 32, 18, 4);
+      g.lineStyle(1, 0xffe6a1, 0.7).strokeRoundedRect(p.x - 16, p.y - 18, 32, 18, 4);
       this.roomObjects.push(g);
       for (const dx of [-13, 0, 13]) foot("flower", (p.x + dx) / 16, p.y / 16 + 0.3, 0.62);
     }

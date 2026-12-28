@@ -53,6 +53,10 @@ jest.mock("../../combat/components/health-component", () => ({
 jest.mock("../../combat/components/attack-component", () => ({ AttackComponent: class {} }));
 jest.mock("../../movement/actor-translate-component", () => ({ ActorTranslateComponent: class {} }));
 jest.mock("../../resource/gatherer-component", () => ({ GathererComponent: class {} }));
+jest.mock("../../owner-component", () => ({ OwnerComponent: class {} }));
+jest.mock("../../../../world/services/team-color-texture.service", () => ({
+  getOrCreateTeamColorAnimationKey: jest.fn((_scene: unknown, key: string) => key)
+}));
 jest.mock("@fuzzy-waddle/environments/environment", () => ({ environment: { production: true } }));
 
 const animationsDefinition: ActorAnimationsDefinition = {
@@ -149,7 +153,12 @@ describe("AnimationActorComponent", () => {
     const onComplete = jest.fn();
     sprite.play.mockClear();
 
-    component.playCustomAnimation(AnimationType.Cast, { forceRestart: true, repeat: 0, returnToIdle: true, onComplete });
+    component.playCustomAnimation(AnimationType.Cast, {
+      forceRestart: true,
+      repeat: 0,
+      returnToIdle: true,
+      onComplete
+    });
     component.playOrderAnimation(OrderType.Move);
 
     expect(sprite.listenerCount("animationcomplete")).toBe(1);
@@ -167,6 +176,17 @@ describe("AnimationActorComponent", () => {
     component.playOrderAnimation(OrderType.Build, { repeat: -1 });
 
     expect(sprite.play).toHaveBeenCalledWith({ key: "mage_build_s", repeat: -1 });
+  });
+
+  it("falls back to the new idle when a look drops the current attack animation", () => {
+    const { sprite, component } = createFixture();
+    component.playCustomAnimation(AnimationType.Cast);
+    component.swapAnimationSet({
+      [AnimationType.Idle]: { south: { key: "unarmed_idle_s" } }
+    });
+
+    expect(sprite.play).toHaveBeenLastCalledWith({ key: "unarmed_idle_s" });
+    expect(sprite.listenerCount("animationcomplete")).toBe(1);
   });
 
   it("prefers Dig animation in playDigOrAttackAnimation when defined", () => {

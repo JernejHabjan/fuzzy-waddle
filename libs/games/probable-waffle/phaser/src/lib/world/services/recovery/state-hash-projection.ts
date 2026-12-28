@@ -103,6 +103,7 @@ export class StateHashProjection {
           combatState,
           orderState,
           scenarioState,
+          ...(actor.campaignLook ? [this.stableSerialize(actor.campaignLook)] : []),
           ...(actor.gate ? [this.stableSerialize(actor.gate)] : []),
           ...(actor.trap ? [this.stableSerialize(actor.trap)] : []),
           ...(actor.snappable ? [this.stableSerialize({ ...actor.snappable })] : []),

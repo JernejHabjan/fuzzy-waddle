@@ -1,0 +1,157 @@
+import { MarketUi, type MarketUiActions } from "./market-ui";
+
+function createHandlers(): MarketUiActions {
+  return {
+    use: jest.fn(),
+    map: jest.fn(),
+    trackVault: jest.fn(),
+    pause: jest.fn(),
+    resume: jest.fn(),
+    resumeTitle: jest.fn(),
+    returnToTitle: jest.fn(),
+    retry: jest.fn(),
+    newGame: jest.fn(),
+    change: jest.fn(),
+    difficulty: jest.fn(),
+    tutorialEnabled: () => false,
+    toggleTutorial: jest.fn(),
+    skipTutorial: jest.fn(),
+    advanceTutorial: jest.fn(),
+    dialoguePage: jest.fn(),
+    pin: jest.fn()
+  };
+}
+
+describe("MarketUi dialogue typewriter", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it("reveals dialogue text progressively while preserving full textContent for layout stability", () => {
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, createHandlers());
+    try {
+      ui.dialogue({ speaker: "Bea", pages: ["Hi, Pip."] });
+      const paragraph = parent.querySelector(".market-panel p") as HTMLParagraphElement;
+      const shown = () => paragraph.querySelector(".market-type-shown")?.textContent ?? "";
+      const rest = () => paragraph.querySelector(".market-type-rest")?.textContent ?? "";
+
+      expect(paragraph.classList.contains("market-typing")).toBe(true);
+      expect(paragraph.textContent).toBe("Hi, Pip.");
+      expect(shown()).toBe("");
+      expect(rest()).toBe("Hi, Pip.");
+
+      jest.advanceTimersByTime(26);
+      expect(shown()).toBe("H");
+      expect(rest()).toBe("i, Pip.");
+
+      jest.advanceTimersByTime(26 * 2);
+      expect(shown()).toBe("Hi,");
+      expect(rest()).toBe(" Pip.");
+
+      // Comma adds a 50ms pause before revealing the next character.
+      jest.advanceTimersByTime(26);
+      expect(shown()).toBe("Hi,");
+      jest.advanceTimersByTime(50);
+      expect(shown()).toBe("Hi, ");
+
+      jest.runAllTimers();
+      expect(paragraph.classList.contains("market-typing")).toBe(false);
+      expect(paragraph.querySelector(".market-type-rest")).toBeNull();
+      expect(paragraph.textContent).toBe("Hi, Pip.");
+    } finally {
+      ui.destroy();
+    }
+  });
+
+  it("finishes the current line on advanceDialogue before advancing to the next page", () => {
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, createHandlers());
+    try {
+      ui.dialogue({ speaker: "Bea", pages: ["First line.", "Second line."] });
+      const paragraph = () => parent.querySelector(".market-panel p") as HTMLParagraphElement;
+
+      jest.advanceTimersByTime(26);
+      expect(paragraph().classList.contains("market-typing")).toBe(true);
+
+      ui.advanceDialogue();
+      expect(paragraph().classList.contains("market-typing")).toBe(false);
+      expect(paragraph().textContent).toBe("First line.");
+
+      ui.advanceDialogue();
+      expect(paragraph().textContent).toBe("Second line.");
+      expect(paragraph().classList.contains("market-typing")).toBe(true);
+    } finally {
+      ui.destroy();
+    }
+  });
+
+  it("finishes the current line immediately when clicking the paragraph", () => {
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, createHandlers());
+    try {
+      ui.dialogue({ speaker: "Bea", pages: ["Click to finish."] });
+      const paragraph = parent.querySelector(".market-panel p") as HTMLParagraphElement;
+      expect(paragraph.classList.contains("market-typing")).toBe(true);
+
+      paragraph.click();
+      expect(paragraph.classList.contains("market-typing")).toBe(false);
+      expect(paragraph.textContent).toBe("Click to finish.");
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      ui.destroy();
+    }
+  });
+
+  it("renders immediately when reducedMotion is enabled", () => {
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, createHandlers());
+    try {
+      ui.dialogue({ speaker: "Bea", pages: ["Instant line."] }, true);
+      const paragraph = parent.querySelector(".market-panel p") as HTMLParagraphElement;
+      expect(paragraph.classList.contains("market-typing")).toBe(false);
+      expect(paragraph.textContent).toBe("Instant line.");
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      ui.destroy();
+    }
+  });
+
+  it("advances to the next page when clicking Continue even while typing", () => {
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, createHandlers());
+    try {
+      ui.dialogue({ speaker: "Bea", pages: ["First line.", "Second line."] });
+      const continueButton = parent.querySelector(".market-choice") as HTMLButtonElement;
+      expect(continueButton.textContent).toBe("Continue");
+
+      continueButton.click();
+      const paragraph = parent.querySelector(".market-panel p") as HTMLParagraphElement;
+      expect(paragraph.textContent).toBe("Second line.");
+      expect(paragraph.classList.contains("market-typing")).toBe(true);
+    } finally {
+      ui.destroy();
+    }
+  });
+
+  it("cancels pending timers on close and destroy", () => {
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, createHandlers());
+    ui.dialogue({ speaker: "Bea", pages: ["Long dialogue line here."] });
+    expect(jest.getTimerCount()).toBe(1);
+
+    ui.close();
+    expect(jest.getTimerCount()).toBe(0);
+
+    ui.dialogue({ speaker: "Bea", pages: ["Another long line here."] });
+    expect(jest.getTimerCount()).toBe(1);
+
+    ui.destroy();
+    expect(jest.getTimerCount()).toBe(0);
+  });
+});

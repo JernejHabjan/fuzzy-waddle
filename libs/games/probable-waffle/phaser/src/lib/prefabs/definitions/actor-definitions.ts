@@ -43,6 +43,10 @@ import { skaduweeWarriorMaleDefinition } from "../characters/skaduwee/skaduwee-w
 import { tivaraWorkerFemaleDefinition } from "../characters/tivara/tivara-worker/tivara-worker-female/tivara-worker-female.definition";
 import { tivaraWorkerMaleDefinition } from "../characters/tivara/tivara-worker/tivara-worker-male/tivara-worker-male.definition";
 import { tivaraMacemanMaleDefinition } from "../characters/tivara/tivara-maceman-male/tivara-maceman-male.definition";
+import { mauraiDefinition } from "../characters/campaign/maurai/maurai.definition";
+import { garunnDefinition } from "../characters/campaign/garunn/garunn.definition";
+import { sivraDefinition } from "../characters/campaign/sivra/sivra.definition";
+import { skardinDefinition } from "../characters/campaign/skardin/skardin.definition";
 import { generalWarriorDefinition } from "../characters/general/general-warrior/general-warrior.definition";
 import { wolfDefinition } from "../animals/wolf/wolf.definition";
 import { stagDefinition } from "../animals/stag/stag.definition";
@@ -200,6 +204,10 @@ export const pwActorDefinitions: {
   Shark: sharkDefinition,
   // Units - mobs and generic
   GeneralWarrior: generalWarriorDefinition,
+  Maurai: mauraiDefinition,
+  Garunn: garunnDefinition,
+  Sivra: sivraDefinition,
+  Skardin: skardinDefinition,
   CommonBoat: commonBoatDefinition,
   TunnelingBadger: tunnelingBadgerDefinition,
   BadgerTunnelHole: badgerTunnelHoleDefinition,
@@ -562,7 +570,7 @@ export const pwActorDefinitions: {
   WaterSeagull: createBasicActorDefinition(null, false, 32, 32, 0.5, 1),
   FenceLeftCorner: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.7659976629828391),
   FenceRightCorner: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.7808154089604854),
-  BridgeStone: createBasicActorDefinition(0x95a083, false, 128, 64, 0.5, 0.5),
+  BridgeStone: createBasicActorDefinition(0x95a083, false, 320, 192, 0.5, 0.5),
   BushDownwardsLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   BushDownwardsSmall: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   BushUpwardsLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),

@@ -1,0 +1,177 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+  overflow: auto;
+  background: $tertiary;
+}
+
+.credits-page {
+  display: grid;
+  gap: 1.25rem;
+  inline-size: min(1200px, calc(100% - 2rem));
+  min-inline-size: 0;
+  margin-block: 1rem;
+  margin-inline: auto;
+  padding-block: 1rem 2rem;
+}
+
+.credits-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+.back-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 999px;
+  background: $app-surface-plain-soft;
+  color: $primary;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.credits-header,
+.type-group,
+.credit-card,
+.stat-card {
+  min-inline-size: 0;
+  border: 1px solid $app-border-ui;
+  border-radius: 20px;
+  background: $app-surface-plain-soft;
+  box-shadow: 0 12px 32px $app-shadow-soft;
+}
+
+.credits-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+  padding: 1.5rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 999px;
+  color: $secondary;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.credits-header h1,
+.group-heading h2 {
+  margin: 0;
+  font-family: $app-font-bold;
+  color: $primary;
+}
+
+.credits-header p,
+.group-heading span {
+  margin: 0.35rem 0 0;
+  color: $app-text-muted;
+}
+
+.header-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(110px, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.85rem 1rem;
+}
+
+.stat-label {
+  color: $app-text-muted;
+  font-size: 0.85rem;
+}
+
+.stat-card strong {
+  color: $primary;
+  font-size: 1.15rem;
+}
+
+.scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.scope-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid $app-border-ui;
+  border-radius: 999px;
+  background: $app-surface-plain-soft;
+  color: $primary;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.active {
+    background: $primary;
+    color: #fff;
+    border-color: $primary;
+  }
+}
+
+.scope-count {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.type-group {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.group-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.credit-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.15rem;
+
+  a {
+    color: $primary;
+    text-decoration: underline;
+  }
+}
+
+.card-details {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.card-text {
+  margin: 0;
+  color: $app-text-muted;
+}

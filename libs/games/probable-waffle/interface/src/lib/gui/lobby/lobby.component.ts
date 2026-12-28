@@ -33,6 +33,7 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { ToastService } from "@fuzzy-waddle/platform-game-host/angular/services/toast.service";
 import type { PublicSocialProfile } from "@fuzzy-waddle/platform-identity";
 import { PartyClientService } from "../../social/party-client.service";
+import { type FactionPresentation, getFactionThemeKey } from "../shared/faction-selector/faction-presentation";
 
 @Component({
   selector: "probable-waffle-lobby",
@@ -300,6 +301,17 @@ export class LobbyComponent implements OnInit {
 
   protected get isWatching(): boolean {
     return this.gameInstanceClientService.currentPlayerNumber === undefined;
+  }
+
+  protected get localPlayerFactionTheme(): FactionPresentation["themeKey"] {
+    const currentPlayerNumber = this.gameInstanceClientService.currentPlayerNumber;
+    if (currentPlayerNumber === undefined) {
+      return "random";
+    }
+    const localPlayer = this.gameInstanceClientService.gameInstance?.players.find(
+      (player) => player.playerNumber === currentPlayerNumber
+    );
+    return getFactionThemeKey(localPlayer?.playerController.data.playerDefinition?.factionType);
   }
 
   protected async setWatching(watch: boolean): Promise<void> {

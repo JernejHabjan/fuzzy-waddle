@@ -1,0 +1,85 @@
+<div class="credits-page">
+  <div class="credits-toolbar">
+    <button type="button" class="back-btn" (click)="goBack()">Back</button>
+  </div>
+
+  <section class="credits-header">
+    <div>
+      <span class="eyebrow">Credits &amp; Licenses</span>
+      <h1>{{ effectiveTitle() }}</h1>
+      <p>{{ filteredAttributions().length }} credited assets, voice actors, and tools grouped by category.</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-card">
+        <span class="stat-label">Categories</span>
+        <strong>{{ groupedAttributions().length }}</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Entries</span>
+        <strong>{{ filteredAttributions().length }}</strong>
+      </div>
+    </div>
+  </section>
+
+  @if (!lockedScope()) {
+    <nav class="scope-tabs" aria-label="Filter credits by game">
+      @for (scope of scopes; track scope.id) {
+        <button
+          type="button"
+          class="scope-tab"
+          [class.active]="selectedScope() === scope.id"
+          (click)="selectScope(scope.id)"
+        >
+          <span>{{ scope.label }}</span>
+          <span class="scope-count">{{ countForScope(scope.id) }}</span>
+        </button>
+      }
+    </nav>
+  }
+
+  @for (typeGroup of groupedAttributions(); track typeGroup.type) {
+    <section class="type-group">
+      <div class="group-heading">
+        <h2>{{ typeGroup.type }}</h2>
+        <span>{{ typeGroup.items.length }} entries</span>
+      </div>
+      <div class="group-grid">
+        @for (attribution of typeGroup.items; track attribution.name + (attribution.reason ?? '') + (attribution.url ?? '')) {
+          <article class="credit-card">
+            @if (attribution.url) {
+              <h3 class="card-title">
+                <a [href]="attribution.url" target="_blank" rel="noreferrer">{{ attribution.name }}</a>
+              </h3>
+            } @else {
+              <h3 class="card-title">{{ attribution.name }}</h3>
+            }
+            <div class="card-details">
+              <p class="card-text"><strong>Type:</strong> {{ attribution.type }}</p>
+              @if (attribution.author) {
+                <p class="card-text"><strong>Author:</strong> {{ attribution.author }}</p>
+              }
+              @if (attribution.reason) {
+                <p class="card-text"><strong>Reason:</strong> {{ attribution.reason }}</p>
+              }
+              @if (attribution.obtained) {
+                <p class="card-text"><strong>Obtained:</strong> {{ attribution.obtained }}</p>
+              }
+              @if (attribution.license?.name || attribution.license?.url) {
+                <p class="card-text">
+                  <strong>License: </strong>
+                  @if (attribution.license?.url) {
+                    <a [href]="attribution.license?.url" target="_blank" rel="noreferrer">{{
+                      attribution.license?.name || "View license"
+                    }}</a>
+                  } @else {
+                    {{ attribution.license?.name }}
+                  }
+                </p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>

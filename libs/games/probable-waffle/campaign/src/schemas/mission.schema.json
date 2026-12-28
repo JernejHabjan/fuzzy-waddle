@@ -2559,6 +2559,7 @@
                 "issue-order",
                 "teleport-actor",
                 "face-actor",
+                "set-actor-look",
                 "set-actor-flag",
                 "revive-actor",
                 "damage-actor",
@@ -2659,6 +2660,10 @@
             "actorId": {
               "$ref": "#/$defs/campaignId",
               "description": "Stable actor Id that links this definition to another authored campaign record."
+            },
+            "lookId": {
+              "$ref": "#/$defs/campaignId",
+              "description": "Appearance ID supported by the referenced actor's prefab."
             },
             "mutationId": {
               "$ref": "#/$defs/campaignId",
@@ -3264,6 +3269,27 @@
                 "required": [
                   "actorId"
                 ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "set-actor-look",
+                    "description": "Change the referenced actor's appearance and equipment in place."
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "actorId": {
+                    "description": "Actor Id is required by this action variant when its discriminator selects the matching branch."
+                  },
+                  "lookId": {
+                    "description": "Look Id is required by this action variant when its discriminator selects the matching branch."
+                  }
+                },
+                "required": ["actorId", "lookId"]
               }
             },
             {
