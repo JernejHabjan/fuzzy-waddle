@@ -1,6 +1,6 @@
 [package]
 name = "fuzzy-waddle-mobile"
-version = "0.3.0"
+version = "0.4.0"
 description = "Fuzzy Waddle mobile app"
 authors = ["Jernej Habjan"]
 license = "MIT"
