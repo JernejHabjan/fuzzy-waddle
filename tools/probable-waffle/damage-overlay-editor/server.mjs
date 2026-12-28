@@ -137,7 +137,8 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       res.end(content);
     } catch (err) {
-      sendJson(res, 500, { error: String(err) });
+      console.error("Failed to read building damage overlay config:", err);
+      sendJson(res, 500, { error: "Failed to read building damage overlay config." });
     }
     return;
   }
@@ -157,7 +158,8 @@ const server = http.createServer((req, res) => {
         fs.writeFileSync(CONFIG_PATH, JSON.stringify(parsed, null, 2) + "\n", "utf8");
         sendJson(res, 200, { ok: true, path: path.relative(REPO_ROOT, CONFIG_PATH) });
       } catch (err) {
-        sendJson(res, 400, { error: String(err) });
+        console.error("Failed to save building damage overlay config:", err);
+        sendJson(res, 400, { error: "Invalid building damage overlay config payload." });
       }
     });
     return;

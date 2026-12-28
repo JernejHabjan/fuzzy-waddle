@@ -81,10 +81,6 @@
 
     <script>
       (function () {
-        var ALLOWED_SCHEMES = {
-          "com.fuzzywaddle.probablewaffle": "Ashes of the Ancients",
-          "com.fuzzywaddle.app": "Fuzzy Waddle"
-        };
         var search = window.location.search;
         var hash = window.location.hash;
         var callbackParams = search + hash;
@@ -94,10 +90,8 @@
         var noteEl = document.getElementById("note");
         var allParams = new URLSearchParams((search ? search.slice(1) + "&" : "") + (hash ? hash.slice(1) : ""));
         var requestedScheme = allParams.get("scheme");
-        var SCHEME = Object.prototype.hasOwnProperty.call(ALLOWED_SCHEMES, requestedScheme)
-          ? requestedScheme
-          : "com.fuzzywaddle.probablewaffle";
-        var appName = ALLOWED_SCHEMES[SCHEME];
+        var isMobileScheme = requestedScheme === "com.fuzzywaddle.app";
+        var appName = isMobileScheme ? "Fuzzy Waddle" : "Ashes of the Ancients";
         document.title = appName + " — Sign In";
         if (titleEl) {
           titleEl.textContent = appName;
@@ -142,11 +136,11 @@
             }
           });
 
-          var deepLinkUrl = SCHEME + "://auth/callback";
+          var deepLinkBase = isMobileScheme
+            ? "com.fuzzywaddle.app://auth/callback"
+            : "com.fuzzywaddle.probablewaffle://auth/callback";
           var serializedParams = deepLinkParams.toString();
-          if (serializedParams) {
-            deepLinkUrl += "?" + serializedParams;
-          }
+          var deepLinkUrl = serializedParams ? deepLinkBase + "?" + serializedParams : deepLinkBase;
 
           window.location.href = deepLinkUrl;
 
