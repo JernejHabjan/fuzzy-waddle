@@ -3281,6 +3281,14 @@
                 }
               },
               "then": {
+                "properties": {
+                  "actorId": {
+                    "description": "Actor Id is required by this action variant when its discriminator selects the matching branch."
+                  },
+                  "lookId": {
+                    "description": "Look Id is required by this action variant when its discriminator selects the matching branch."
+                  }
+                },
                 "required": ["actorId", "lookId"]
               }
             },
