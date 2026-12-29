@@ -1,5 +1,5 @@
-import type { OnInit } from "@angular/core";
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal, type OnInit } from "@angular/core";
+import { RouterLink } from "@angular/router";
 import { HighScoreService } from "./high-score.service";
 import {
   LittleMuncherHillEnum,
@@ -7,6 +7,10 @@ import {
   LittleMuncherScoreDto
 } from "@fuzzy-waddle/little-muncher-protocol";
 import { faExclamationTriangle, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import {
+  loadLeaderboardScores,
+  type LeaderboardResult
+} from "@fuzzy-waddle/platform-game-host/angular/http/load-leaderboard-scores";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
@@ -18,25 +22,33 @@ import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular
   selector: "little-muncher-high-score",
   templateUrl: "./high-score.component.html",
   styleUrls: ["./high-score.component.scss"],
-  imports: [FaIconComponent, HomeNavComponent, CenterWrapperComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [FaIconComponent, HomeNavComponent, CenterWrapperComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: AngularHost.contentFlexFullHeight
 })
 export class HighScoreComponent implements OnInit {
   protected readonly faSpinner = faSpinner;
   protected readonly faExclamationTriangle = faExclamationTriangle;
-  protected loading = true;
-  protected highScores: LittleMuncherScoreDto[] = [];
+  protected readonly loadState = signal<LeaderboardResult<LittleMuncherScoreDto> | { status: "loading" }>({
+    status: "loading"
+  });
 
   private readonly highScoreService = inject(HighScoreService);
-  protected readonly serverHealthService = inject(ServerHealthService);
+  private readonly serverHealthService = inject(ServerHealthService);
 
-  async ngOnInit(): Promise<void> {
-    await this.serverHealthService.checkHealth();
-    if (this.serverHealthService.serverAvailable) {
-      this.highScores = await this.highScoreService.getScores();
+  ngOnInit(): Promise<void> {
+    return this.loadScores();
+  }
+
+  protected retry(): void {
+    if (this.loadState().status !== "loading") {
+      void this.loadScores();
     }
-    this.loading = false;
+  }
+
+  private async loadScores(): Promise<void> {
+    this.loadState.set({ status: "loading" });
+    this.loadState.set(await loadLeaderboardScores(this.serverHealthService, () => this.highScoreService.getScores()));
   }
 
   protected getUniqueHills(highScores: LittleMuncherScoreDto[]) {
@@ -51,7 +63,7 @@ export class HighScoreComponent implements OnInit {
     return highScores.filter((score) => score.hill === hill).sort((a, b) => b.score - a.score);
   }
 
-  protected getTopScoreForHill(hill: LittleMuncherHillEnum): number {
-    return this.getTopScoresForHill(this.highScores, hill)[0]?.score ?? 0;
+  protected getTopScoreForHill(highScores: LittleMuncherScoreDto[], hill: LittleMuncherHillEnum): number {
+    return this.getTopScoresForHill(highScores, hill)[0]?.score ?? 0;
   }
 }
