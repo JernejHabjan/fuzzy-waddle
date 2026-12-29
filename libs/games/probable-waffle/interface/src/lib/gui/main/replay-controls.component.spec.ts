@@ -37,7 +37,7 @@ it("emits viewer controls, displays completion and keeps exit available", async 
   expect(emit).toHaveBeenCalledWith({ name: "quit" });
 });
 
-function makeArchive() {
+function makeArchive(endTick = 2400) {
   const instance = new ProbableWaffleGameInstance();
   instance.gameInstanceMetadata.data.startOptions = {
     replayData: {
@@ -46,7 +46,7 @@ function makeArchive() {
       seed: 1,
       players: [],
       commands: [],
-      endTick: 2400
+      endTick
     }
   };
   const definition = createPlayerLobbyDefinition(2);
@@ -94,4 +94,50 @@ it("previews the scrub time while playback moves and seeks on commit", async () 
   await fixture.whenStable();
   expect(timeline.disabled).toBe(true);
   expect(vision.value).toBe("2");
+});
+
+it("keeps the target visible from a keyframe rebuild through fast-forward and clears it on completion", async () => {
+  TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  const emitter = TestBed.inject(ProbableWaffleCommunicatorService).allScenes;
+  const fixture = TestBed.createComponent(ReplayControlsComponent);
+  fixture.componentRef.setInput("archive", makeArchive(3600));
+  emitter.emit({ name: "replay.ready" });
+  await fixture.whenStable();
+  const status = () => fixture.nativeElement.querySelector('[role="status"]')?.textContent?.trim();
+  const timeline = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+  timeline.value = "3000";
+  timeline.dispatchEvent(new Event("change"));
+  emitter.emit({ name: "replay.rewind", data: { targetTick: 3000, paused: false, speed: 1 } });
+  fixture.componentRef.setInput("gameplayVisible", false);
+  await fixture.whenStable();
+  expect(status()).toBe("Buffering replay for 2:30…");
+  expect(fixture.nativeElement.querySelector("input")).toBeNull();
+
+  emitter.emit({ name: "replay.ready" });
+  emitter.emit({ name: "replay.position", data: { tick: 2400, paused: false, seeking: true } });
+  fixture.componentRef.setInput("gameplayVisible", true);
+  await fixture.whenStable();
+  expect(status()).toBe("Fast-forwarding to 2:30…");
+
+  emitter.emit({ name: "replay.position", data: { tick: 3000, paused: false, seeking: false } });
+  await fixture.whenStable();
+  expect(status()).toBeUndefined();
+  expect(fixture.nativeElement.querySelector("input").disabled).toBe(false);
+});
+
+it("clears the seek status when rebuilding fails and keeps Exit available", async () => {
+  TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  const emitter = TestBed.inject(ProbableWaffleCommunicatorService).allScenes;
+  const fixture = TestBed.createComponent(ReplayControlsComponent);
+  fixture.componentRef.setInput("archive", makeArchive());
+  fixture.componentRef.setInput("gameplayVisible", false);
+  emitter.emit({ name: "replay.rewind", data: { targetTick: 100, paused: false, speed: 1 } });
+  emitter.emit({ name: "replay.finished", data: { error: "Could not restore the recording." } });
+  await fixture.whenStable();
+
+  expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
+  expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
+    "Could not restore the recording."
+  );
+  expect(fixture.nativeElement.textContent).toContain("Exit replay");
 });
