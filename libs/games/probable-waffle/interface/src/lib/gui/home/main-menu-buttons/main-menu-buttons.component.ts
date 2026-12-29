@@ -54,7 +54,7 @@ export function isDesktopDownloadSupported(
 })
 export class MainMenuButtonsComponent implements OnInit {
   protected readonly enabledInstantDemoGame = !environment.production;
-  protected readonly enabledMultiplayer = true; // set to alpha in #606
+  protected readonly enabledMultiplayer = true;
   protected readonly enabledLoadGame = true;
   protected readonly enabledMatchHistory = true; // finished in #588
   protected readonly enabledCampaign = !environment.production;
@@ -65,10 +65,7 @@ export class MainMenuButtonsComponent implements OnInit {
   private readonly tauriService = inject(TauriService);
   protected readonly isTauri = this.tauriService.isTauri;
   protected readonly showDesktopDownload =
-    environment.production &&
-    environment.distribution !== "itch-web" &&
-    !this.isTauri &&
-    isDesktopDownloadSupported();
+    environment.production && environment.distribution !== "itch-web" && !this.isTauri && isDesktopDownloadSupported();
   protected readonly authService = inject(AuthService);
   protected readonly avatarProviderService = inject(AvatarProviderService);
   protected readonly loginUrl = LOGIN_URL;

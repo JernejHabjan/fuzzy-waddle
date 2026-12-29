@@ -58,8 +58,10 @@ describe("MainMenuButtonsComponent", () => {
       const menu: HTMLElement = browserFixture.nativeElement;
       const downloadLink = menu.querySelector<HTMLAnchorElement>("a.desktop-download");
       expect(downloadLink?.href).toBe("https://github.com/JernejHabjan/fuzzy-waddle/releases/latest");
-      expect(downloadLink?.textContent).toContain("Recommended");
+      expect(downloadLink?.textContent).toContain("For the best experience on Windows and Linux");
       expect(menu.textContent).toContain("Skirmish");
+      expect(menu.textContent).toContain("Online");
+      expect(menu.textContent).not.toMatch(/Alpha|Campaign|Instant Game/);
     } finally {
       environment.production = originalProduction;
       uaSpy.mockRestore();
