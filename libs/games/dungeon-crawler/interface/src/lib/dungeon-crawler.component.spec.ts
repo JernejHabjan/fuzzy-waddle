@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DungeonCrawlerComponent } from "./dungeon-crawler.component";
 import { GameContainerComponent } from "@fuzzy-waddle/platform-game-host/game-container/game-container.component";
 import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
 
 jest.mock("@fuzzy-waddle/dungeon-crawler-gameplay/game-config", () => ({
   dungeonCrawlerGameConfig: {}
@@ -20,7 +21,8 @@ describe("DungeonCrawlerComponent", () => {
   beforeEach(async () => {
     setViewportSize(1024, 768);
     await TestBed.configureTestingModule({
-      imports: [DungeonCrawlerComponent]
+      imports: [DungeonCrawlerComponent],
+      providers: [provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DungeonCrawlerComponent);
@@ -35,6 +37,12 @@ describe("DungeonCrawlerComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("offers a direct game navigation link even on direct entry", () => {
+    const back = (fixture.nativeElement as HTMLElement).querySelector(".dc-navigation a");
+    expect(back?.textContent?.trim()).toBe("Back to games");
+    expect(back?.getAttribute("href")).toBe("/");
   });
 
   it("uses the existing host with a resizable canvas and no automatic fullscreen", () => {

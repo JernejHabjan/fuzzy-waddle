@@ -22,6 +22,33 @@ function createHandlers(): MarketUiActions {
   };
 }
 
+describe("MarketUi controls", () => {
+  it.each([
+    { primary: "fine", width: 1440, touch: false },
+    { primary: "fine", width: 500, touch: false },
+    { primary: "coarse", width: 844, touch: true },
+    { primary: "none", width: 390, touch: true }
+  ])("uses touch controls $touch with primary pointer $primary and width $width", ({ primary, width, touch }) => {
+    const previousMedia = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) => ({ matches: query === `(pointer: ${primary})` || query === "(any-pointer: coarse)" })
+    });
+    const parent = document.createElement("div");
+    Object.defineProperty(parent, "clientWidth", { value: width });
+    const ui = new MarketUi(parent, createHandlers());
+
+    try {
+      ui.layout();
+      expect(ui.root.classList.contains("market-touch")).toBe(touch);
+    } finally {
+      ui.destroy();
+      if (previousMedia) Object.defineProperty(window, "matchMedia", previousMedia);
+      else Reflect.deleteProperty(window, "matchMedia");
+    }
+  });
+});
+
 describe("MarketUi dialogue typewriter", () => {
   beforeEach(() => {
     jest.useFakeTimers();

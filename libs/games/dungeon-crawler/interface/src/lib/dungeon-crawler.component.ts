@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { RouterLink } from "@angular/router";
 
 import { dungeonCrawlerGameConfig } from "@fuzzy-waddle/dungeon-crawler-gameplay/game-config";
 import { LandscapePromptState } from "@fuzzy-waddle/platform-game-host/angular/state/landscape-prompt-state";
@@ -6,7 +7,7 @@ import { GameContainerComponent } from "@fuzzy-waddle/platform-game-host/game-co
 
 @Component({
   selector: "fuzzy-waddle-dungeon-crawler",
-  imports: [GameContainerComponent],
+  imports: [GameContainerComponent, RouterLink],
   templateUrl: "./dungeon-crawler.component.html",
   styleUrl: "./dungeon-crawler.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,

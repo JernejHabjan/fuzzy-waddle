@@ -171,7 +171,8 @@ export class MarketUi {
   }
 
   get touch(): boolean {
-    return matchMedia("(any-pointer: coarse)").matches || this.parent.clientWidth <= 560;
+    if (matchMedia("(pointer: fine)").matches) return false;
+    return matchMedia("(pointer: coarse)").matches || this.parent.clientWidth <= 560;
   }
 
   get controlsHeight(): number {
