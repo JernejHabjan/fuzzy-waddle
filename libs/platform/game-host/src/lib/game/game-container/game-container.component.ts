@@ -31,16 +31,31 @@ export class GameContainerComponent implements OnInit, OnDestroy {
   readonly fillParent = input(false);
 
   private gameRef?: BaseGame;
+  private ownsFullscreen = false;
+  private destroyed = false;
+  private readonly onFullscreenChange = () => {
+    if (document.fullscreenElement !== document.documentElement) this.ownsFullscreen = false;
+  };
 
   private _gameContainerElement!: HTMLDivElement;
 
   async ngOnInit(): Promise<void> {
-    if (!isDevMode() && this.fullscreenOnInit()) {
-      try {
-        await document.documentElement.requestFullscreen?.();
-      } catch {
-        // Browsers can deny fullscreen without a user gesture. The hosted game remains usable.
-      }
+    const root = document.documentElement;
+    if (isDevMode() || !this.fullscreenOnInit() || document.fullscreenElement || !root.requestFullscreen) return;
+
+    try {
+      await root.requestFullscreen();
+    } catch {
+      // Browsers can deny fullscreen without a user gesture. The hosted game remains usable.
+      return;
+    }
+
+    this.ownsFullscreen = document.fullscreenElement === root;
+    if (this.destroyed) {
+      // The route may have changed while the browser was processing the request.
+      this.restoreFullscreen();
+    } else if (this.ownsFullscreen) {
+      document.addEventListener("fullscreenchange", this.onFullscreenChange);
     }
   }
 
@@ -60,7 +75,20 @@ export class GameContainerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    document.removeEventListener("fullscreenchange", this.onFullscreenChange);
+    this.restoreFullscreen();
     this.gameRef?.destroy(true);
     this.gameRef = undefined;
+  }
+
+  private restoreFullscreen(): void {
+    if (!this.ownsFullscreen) return;
+    this.ownsFullscreen = false;
+    if (document.fullscreenElement === document.documentElement) {
+      void document.exitFullscreen?.().catch(() => {
+        // Fullscreen may have ended while the browser was processing the exit.
+      });
+    }
   }
 }
