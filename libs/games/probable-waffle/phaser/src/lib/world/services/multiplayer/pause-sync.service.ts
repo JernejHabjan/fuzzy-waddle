@@ -3,7 +3,7 @@ import { getCommunicator, getCurrentPlayerNumber } from "../../../data/scene-dat
 import type { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
 import { SimulationPauseReason, SimulationTickService } from "../simulation-tick.service";
 import { getSceneService } from "../scene-component-helpers";
-import { filter, type Subscription } from "rxjs";
+import { BehaviorSubject, filter, type Subscription } from "rxjs";
 import Phaser from "phaser";
 
 export class PauseSyncService {
@@ -13,7 +13,9 @@ export class PauseSyncService {
   private pauseChangedSub?: Subscription;
   private pauseToggleRequestSub?: Subscription;
   private externalModalPauseSub?: Subscription;
-  private playerPaused = false;
+  private readonly playerPaused = new BehaviorSubject(false);
+  readonly playerPaused$ = this.playerPaused.asObservable();
+  private pausedAnimations = false;
   private playerPauseCount = 0;
   private lastPauseRequestedAt = 0;
 
@@ -47,8 +49,11 @@ export class PauseSyncService {
   }
 
   private togglePause(): void {
-    if (this.scene.isSpectator || this.scene.baseGameData.inputRevoked ||
-        this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()) {
+    if (
+      this.scene.isSpectator ||
+      this.scene.baseGameData.inputRevoked ||
+      this.scene.baseGameData.gameInstance.gameInstanceMetadata.isReplay()
+    ) {
       return;
     }
 
@@ -58,7 +63,7 @@ export class PauseSyncService {
       return;
     }
 
-    const nextPaused = !this.playerPaused;
+    const nextPaused = !this.playerPaused.value;
     if (nextPaused && !this.canRequestPause()) {
       return;
     }
@@ -97,21 +102,35 @@ export class PauseSyncService {
 
   private applyPauseEvent(event: ProbableWafflePauseChangedEvent): void {
     const tickService = getSceneService(this.scene, SimulationTickService);
-    if (!tickService) {
+    if (!tickService || this.playerPaused.value === event.paused) {
       return;
     }
 
-    this.playerPaused = event.paused;
     if (event.paused) {
       tickService.pauseTick(SimulationPauseReason.Player);
+      // Sprite animations advance on Phaser frames independently of the simulation clock.
+      if (!this.scene.anims.paused) {
+        this.pausedAnimations = true;
+        this.scene.anims.pauseAll();
+      }
     } else {
       tickService.resumeTick(SimulationPauseReason.Player);
+      this.resumeAnimations();
     }
+    this.playerPaused.next(event.paused);
+  }
+
+  private resumeAnimations(): void {
+    if (!this.pausedAnimations) return;
+    this.pausedAnimations = false;
+    this.scene.anims.resumeAll();
   }
 
   destroy(): void {
     this.pauseChangedSub?.unsubscribe();
     this.pauseToggleRequestSub?.unsubscribe();
     this.externalModalPauseSub?.unsubscribe();
+    this.resumeAnimations();
+    this.playerPaused.complete();
   }
 }
