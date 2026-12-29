@@ -275,8 +275,9 @@ jobs:
               .platforms[$platform] == .platforms[$platform + "-" + $bundle]
             ' <<< "$manifest"
             url="$(jq -er --arg platform "$platform" '.platforms[$platform].url' <<< "$manifest")"
+            # tauri-apps/tauri-action writes the API asset URL (.url), not browser_download_url, into latest.json.
             asset_id="$(jq -er --arg url "$url" --arg suffix "$suffix" '
-              .[] | select(.browser_download_url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
+              .[] | select(.url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
             ' <<< "$assets")"
             test -n "$asset_id"
             download_asset "$asset_id" > "$work_dir/bundle"
