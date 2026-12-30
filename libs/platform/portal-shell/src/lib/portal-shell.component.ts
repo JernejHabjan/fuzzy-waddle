@@ -8,8 +8,8 @@ import { TauriTitlebarComponent } from "@fuzzy-waddle/platform-game-host/angular
 import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angular/components/toast-container.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { isTauri, isTauriDesktop, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
-import { MusicPlayerComponent } from "./home/music/player/music-player.component";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { MusicPlayerComponent } from "./home/music/player/music-player.component";
 
 @Component({
   selector: "fuzzy-waddle-portal-shell",
