@@ -3,8 +3,8 @@
 # Ashes of the Ancients — AI-Generated Content Disclosure
 
 - **Source of truth:** [docs/placeholder-assets.md](../../../docs/placeholder-assets.md) (section `## Probable Waffle`)
-- **Tracked placeholder categories:** 13
-- **Tracked placeholder entries:** 118
+- **Tracked placeholder categories:** 14
+- **Tracked placeholder entries:** 125
 
 ## Steamworks AI-Generated Content Disclosure (Pre-Rendered)
 
@@ -12,7 +12,7 @@
 
 Copy into the Steamworks Content Survey:
 
-> Pre-rendered placeholder artwork and synthesized placeholder sound effects were created with AI/procedural tools during development and are tracked for human-authored replacement in `docs/placeholder-assets.md`. Specifically, the current build includes temporary placeholder assets across: Skirmish / Multiplayer Loading Backgrounds; Campaign Chapter & Mission Board Images; Faction HUD backplates for #302; Spell & Research Icons; Synthesized Placeholder Spell SFX; Synthesized Placeholder Actor SFX; Status-Effect Looping Visuals; Flying Potter / Alchemist Isometric Carpet, Vase Break Effect & Vase SFX; Sand Worm Spell Placeholder Assets; Healing Totem Pulsating World Sprite; Synthesized Placeholder Peak Weather Ambience Loops; Building Damage State Decals & Looping FX; Condensed AoTA Logo Stroke. No generative AI runs at runtime during gameplay, and all gameplay code, design, music, voice acting, and core unit/environment art are human-authored.
+> Pre-rendered placeholder artwork and synthesized placeholder sound effects were created with AI/procedural tools during development and are tracked for human-authored replacement in `docs/placeholder-assets.md`. Specifically, the current build includes temporary placeholder assets across: Skirmish / Multiplayer Loading Backgrounds; Campaign Chapter & Mission Board Images; Faction HUD backplates for #302; Spell & Research Icons; Synthesized Placeholder Spell SFX; Synthesized Placeholder Actor SFX; Status-Effect Looping Visuals; Flying Potter / Alchemist Isometric Carpet, Vase Break Effect & Vase SFX; Sand Worm Spell Placeholder Assets; Healing Totem Pulsating World Sprite; Synthesized Placeholder Peak Weather Ambience Loops; Building Damage State Decals & Looping FX; Condensed AoTA Logo Stroke; Mineral and Stone Resource Sprites. No generative AI runs at runtime during gameplay, and all gameplay code, design, music, voice acting, and core unit/environment art are human-authored.
 
 ## itch.io AI Content Disclosure
 
@@ -37,3 +37,4 @@ Copy into the itch.io project page:
 - **Synthesized Placeholder Peak Weather Ambience Loops (introduced in #1043)** (6 tracked entries)
 - **Building Damage State Decals & Looping FX (packed in `factions` atlas — introduced for #1075)** (13 tracked entries)
 - **Condensed AoTA Logo Stroke (#1101)** (5 tracked entries)
+- **Mineral and Stone Resource Sprites (#1103)** (7 tracked entries)
