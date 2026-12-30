@@ -1,21 +1,15 @@
-<fuzzy-waddle-home-nav [hasActions]="authService.isAuthenticated">
+<fuzzy-waddle-home-nav>
   @if (!authService.isAuthenticated) {
     <a nav-primary-action [routerLink]="loginUrl" class="btn btn-light ms-auto">Sign In</a>
-  }
-  <ul class="navbar-nav align-items-start align-items-lg-center gap-2 ms-auto mb-2 mb-lg-0">
-    @if (!authService.processing && authService.isAuthenticated) {
+  } @else if (!authService.processing) {
+    <ul nav-primary-action class="home-account-actions navbar-nav flex-row flex-wrap align-items-center gap-2 ms-auto">
       @for (extraComponent of extraNavComponents(); track extraComponent) {
         <li class="nav-item"><ng-container *ngComponentOutlet="extraComponent" /></li>
       }
       <li class="nav-item">
-        <a class="nav-link active" routerLink="/profile">
-          <img
-            alt="avatar"
-            class="avatar"
-            height="32"
-            src="{{ avatarProviderService.getAvatar(authService.userId!) }}"
-          />
-          {{ currentUserProfile?.displayName || authService.fullName || "Profile" }}
+        <a class="nav-link active home-profile-link" routerLink="/profile" aria-label="Your profile">
+          <img alt="" class="avatar" height="32" src="{{ avatarProviderService.getAvatar(authService.userId!) }}" />
+          <span>{{ currentUserProfile?.displayName || authService.fullName || "Profile" }}</span>
           @if (getRoleIcon(currentUserProfile?.role ?? null); as roleIcon) {
             <fa-icon
               [icon]="roleIcon"
@@ -25,6 +19,6 @@
           }
         </a>
       </li>
-    }
-  </ul>
+    </ul>
+  }
 </fuzzy-waddle-home-nav>
