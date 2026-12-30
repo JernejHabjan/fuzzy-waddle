@@ -4,6 +4,7 @@ import { PortalShellComponent } from "@fuzzy-waddle/platform-portal-shell";
 import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface/social/party-invite-toasts.component";
 import { ChatFloatComponent } from "./home/chat/chat-float/chat-float.component";
 import { FriendsService } from "./social/friends.service";
+import { GamePreloadProgressComponent } from "./home/game-preloading/game-preload-progress.component";
 
 @Component({
   selector: "fuzzy-waddle-root",
@@ -11,7 +12,7 @@ import { FriendsService } from "./social/friends.service";
   styleUrls: ["./app.component.scss"],
   host: AngularHost.contentFlexFullHeight,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PortalShellComponent, ChatFloatComponent, PartyInviteToastsComponent]
+  imports: [PortalShellComponent, ChatFloatComponent, PartyInviteToastsComponent, GamePreloadProgressComponent]
 })
 export class AppComponent {
   constructor() {
