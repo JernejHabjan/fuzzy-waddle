@@ -602,15 +602,15 @@ export class PlayerActionsHandler {
     const hasProductionRallyPointOrder =
       orderType === OrderType.Move &&
       this.primarySelectedActor &&
-      getActorComponent(this.primarySelectedActor, ProductionComponent);
+      getActorComponent(this.primarySelectedActor, ProductionComponent)?.supportsRallyPoint;
     if (hasProductionRallyPointOrder && !!tileVec3 && !!worldVec3) {
       const navigationService = getSceneService(this.scene, NavigationService);
       const targetActor = targetGameObjectId
         ? getSceneService(this.scene, ActorIndexSystem)?.getActorById(targetGameObjectId)
         : undefined;
       const rallyTargetTile = (targetActor ? getGameObjectCurrentTile(targetActor) : undefined) ?? tileVec3;
-      const producerActors = this.currentSelectedActors.filter((actor) =>
-        getActorComponent(actor, ProductionComponent)
+      const producerActors = this.currentSelectedActors.filter(
+        (actor) => getActorComponent(actor, ProductionComponent)?.supportsRallyPoint
       );
       const compatibleProducers = navigationService
         ? producerActors.filter((actor) => {
