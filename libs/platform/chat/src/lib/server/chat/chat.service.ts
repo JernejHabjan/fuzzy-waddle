@@ -74,20 +74,8 @@ export class ChatService implements IChatService {
     const channel = await this.getOrCreateChannel(gameInstanceId);
 
     let query = supabase
-      .from("chat_messages")
-      .select(
-        `
-        id,
-        body,
-        sender_user_id,
-        created_at,
-        channel_id,
-        user_profiles:sender_user_id(display_name, app_role)
-      `,
-        { count: "exact" }
-      )
-      .eq("channel_id", channel.id)
-      .eq("message_status", ChatMessageStatus.Visible);
+      .rpc("chat_visible_messages", { p_channel: channel.id }, { count: "exact" })
+      .select("id, body, sender_user_id, created_at, user_profiles:sender_user_id(display_name, app_role)");
     if (cursor?.beforeId !== undefined) query = query.lt("id", cursor.beforeId);
     if (cursor?.afterId !== undefined) query = query.gt("id", cursor.afterId);
     const ascending = cursor?.afterId !== undefined;

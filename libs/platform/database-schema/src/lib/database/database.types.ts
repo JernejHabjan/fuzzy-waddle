@@ -1192,6 +1192,20 @@ export type Database = {
       }
     }
     Functions: {
+      apply_chat_report_status: {
+        Args: { p_report: number; p_actor: string; p_status: Database["public"]["Enums"]["chat_report_status"] }
+        Returns: Json
+      }
+      chat_visible_messages: {
+        Args: { p_channel: string }
+        Returns: Database["public"]["Tables"]["chat_messages"]["Row"][]
+        SetofOptions: {
+          from: "*"
+          to: "chat_messages"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       commit_probable_waffle_campaign_victory: {
         Args: {
           p_base_profile_revision: number
@@ -1207,6 +1221,10 @@ export type Database = {
         Returns: Json
       }
       refresh_game_score_records_full: { Args: never; Returns: undefined }
+      set_user_moderation: {
+        Args: { p_user: string; p_ban: boolean; p_online: string[]; p_until?: string; p_note?: string }
+        Returns: string[]
+      }
       social_apply_friend_action: {
         Args: {
           p_action: Database["public"]["Enums"]["social_friend_action"]

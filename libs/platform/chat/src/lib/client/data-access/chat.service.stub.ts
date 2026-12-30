@@ -1,8 +1,9 @@
 import { type IChatService } from "./chat.service.interface";
 import type { ChatMessage, GetMessagesResponseDto } from "../../chat";
-import { Observable } from "rxjs";
+import { EMPTY, Observable } from "rxjs";
 
 export const chatServiceStub = {
+  moderationChanges: EMPTY,
   view: () => ({ messages: [], hasMore: true }),
   draft: () => "",
   saveDraft: () => undefined,

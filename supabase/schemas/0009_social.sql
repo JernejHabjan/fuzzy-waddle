@@ -101,7 +101,7 @@ as $$
 begin
   if not exists (
     select 1 from public.user_profiles
-    where id = p_user_id and account_status = 'active'
+    where id = p_user_id and account_status <> 'disabled'
       and (banned_until is null or banned_until <= now())
   ) then
     raise exception 'social_user_unavailable' using errcode = 'P0001';
@@ -167,7 +167,7 @@ begin
   from public.user_profiles
   where username is not null
     and lower(username) = lower(btrim(p_username))
-    and account_status = 'active'
+    and account_status <> 'disabled'
     and (banned_until is null or banned_until <= now())
     and not exists (
       select 1 from public.user_blocks b
@@ -198,7 +198,11 @@ begin
     'relationships', coalesce((
       select jsonb_agg(public.social_relationship_projection(r.id, p_actor_user_id) order by r.updated_at desc)
       from public.friend_relationships r
+      join public.user_profiles other_profile on other_profile.id = case
+        when r.user_low_id = p_actor_user_id then r.user_high_id else r.user_low_id end
       where p_actor_user_id in (r.user_low_id, r.user_high_id)
+        and (r.status = 'accepted' or (other_profile.account_status <> 'disabled'
+          and (other_profile.banned_until is null or other_profile.banned_until <= now())))
     ), '[]'::jsonb),
     'blocks', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -259,6 +263,7 @@ begin
   end if;
 
   if p_action = 'send_request' then
+    perform public.social_assert_active_user(p_actor_user_id);
     perform public.social_assert_active_user(p_target_user_id);
     if exists (
       select 1 from public.user_blocks
@@ -307,6 +312,7 @@ begin
   end if;
 
   if p_action = 'accept_request' then
+    perform public.social_assert_active_user(relationship.requester_id);
     if relationship.status = 'accepted' then
       return public.social_relationship_projection(relationship.id, p_actor_user_id);
     end if;

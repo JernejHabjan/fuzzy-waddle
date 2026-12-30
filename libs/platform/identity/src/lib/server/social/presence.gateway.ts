@@ -17,6 +17,7 @@ import { SocketConnectionAuthService } from "../auth/socket-connection-auth.serv
 import { GatewayPresenceEvent, type PresenceChangedEvent, type PresenceSnapshot } from "../../social/presence";
 import { asSocialUserId, type SocialUserId } from "../../social/social-identifiers";
 import { PresenceService } from "./presence.service";
+import { UserProfilesService } from "../user-profiles/user-profiles.service";
 import { SocialService } from "./social.service";
 
 /** Server-owned rooms also carry private party and matchmaking updates. */
@@ -34,7 +35,8 @@ export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect
   constructor(
     private readonly socketConnectionAuthService: SocketConnectionAuthService,
     private readonly presenceService: PresenceService,
-    private readonly socialService: SocialService
+    private readonly socialService: SocialService,
+    private readonly profiles: UserProfilesService
   ) {}
 
   onModuleInit(): void {
@@ -50,6 +52,23 @@ export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect
       this.socialService.relationshipChanges.subscribe((userIds) => {
         const revision = this.presenceService.advanceRevision();
         this.server.to(userIds.map(userPresenceRoom)).emit(GatewayPresenceEvent.SocialChanged, { revision });
+      })
+    );
+    this.subscriptions.add(
+      this.profiles.moderationChanges.subscribe(({ userId, affectedUserIds, isBanned }) => {
+        const socialUserId = asSocialUserId(userId);
+        const ownerRoom = userPresenceRoom(socialUserId);
+        if (isBanned) {
+          this.users.delete(socialUserId);
+          this.presenceService.revokeAccess(socialUserId);
+          this.server.in(ownerRoom).disconnectSockets();
+        }
+        const rooms = affectedUserIds.map((id) => userPresenceRoom(asSocialUserId(id)));
+        if (rooms.length > 0) {
+          this.server
+            .to(rooms)
+            .emit(GatewayPresenceEvent.SocialChanged, { revision: this.presenceService.advanceRevision() });
+        }
       })
     );
   }

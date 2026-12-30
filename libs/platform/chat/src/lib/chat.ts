@@ -24,8 +24,13 @@ export enum GatewayChatEvent {
   CHAT_MESSAGE = "chat-message",
   SUBSCRIBE = "chat:subscribe",
   UNSUBSCRIBE = "chat:unsubscribe",
-  SEND = "chat:send"
+  SEND = "chat:send",
+  MODERATION_CHANGED = "chat:moderation-changed"
 }
+
+export type ChatModerationChange =
+  | { kind: "message-hidden"; messageId: number }
+  | { kind: "author-access"; userId: string; isBanned: boolean; bannedUntil: string | null };
 
 /** Success contains the persisted message for send acknowledgements. */
 export type ChatAck =

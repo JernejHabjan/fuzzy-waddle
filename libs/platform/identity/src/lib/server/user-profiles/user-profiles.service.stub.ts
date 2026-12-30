@@ -44,10 +44,10 @@ export const userProfilesServiceStub = {
   ensureModerator(userId: string): Promise<typeof AppUserRole.Moderator> {
     return Promise.resolve(AppUserRole.Moderator);
   },
-  banUser(targetUserId: string, actorUserId: string, body: BanUserDto): Promise<void> {
+  banUser(targetUserId: string, actorUserId: string, body: BanUserDto, online?: string[]): Promise<void> {
     return Promise.resolve();
   },
-  unbanUser(targetUserId: string, actorUserId: string): Promise<void> {
+  unbanUser(targetUserId: string, actorUserId: string, online?: string[]): Promise<void> {
     return Promise.resolve();
   }
 } satisfies UserProfilesServiceInterface;

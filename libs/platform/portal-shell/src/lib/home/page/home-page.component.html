@@ -1,11 +1,11 @@
 <fuzzy-waddle-home-page-nav />
 
-@if (isBanned) {
+@if (isBanned()) {
   <section class="ban-banner app-danger-banner">
     <h2>Account restricted</h2>
     <p>Online features are disabled for this account.</p>
-    @if (bannedUntil) {
-      <p>Ban until {{ bannedUntil | date: "medium" }}.</p>
+    @if (bannedUntil()) {
+      <p>Ban until {{ bannedUntil() | date: "medium" }}.</p>
     }
     @if (moderationNote) {
       <p>{{ moderationNote }}</p>
@@ -82,7 +82,7 @@
     <h2>Attributions</h2>
   </div>
 
-  @if (isModerator) {
+  @if (isModerator && !isBanned()) {
     <div
       class="general-tile moderation-tile cursor-pointer nav-link card-container"
       [class.needs-attention]="pendingModerationCount > 0"

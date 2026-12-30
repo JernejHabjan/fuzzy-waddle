@@ -13,6 +13,7 @@ import { Subject } from "rxjs";
 import { provideRouter } from "@angular/router";
 
 const chatServiceStub = {
+  moderationChanges: new Subject<"filtered" | "reload">(),
   view: () => ({ messages: [], hasMore: true }),
   draft: () => "",
   saveDraft: () => undefined,

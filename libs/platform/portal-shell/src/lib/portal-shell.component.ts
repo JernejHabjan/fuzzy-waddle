@@ -8,6 +8,7 @@ import { TauriTitlebarComponent } from "@fuzzy-waddle/platform-game-host/angular
 import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angular/components/toast-container.component";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { isTauri, isTauriDesktop, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
+import { ModerationAccessService } from "@fuzzy-waddle/platform-identity/client/profile-data/moderation-access.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 
 @Component({
@@ -29,6 +30,10 @@ export class PortalShellComponent implements OnInit {
   protected readonly titlebarPadding = computed(() =>
     isTauriDesktop() && !this.tauriService.windowIsFullscreen() ? "32px" : "0"
   );
+
+  constructor() {
+    inject(ModerationAccessService);
+  }
 
   ngOnInit(): void {
     // Don't block rendering - let health check and auth run in background

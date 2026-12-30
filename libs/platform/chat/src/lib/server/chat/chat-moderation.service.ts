@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { type AuthUser } from "@supabase/supabase-js";
-import { ChatMessageStatus, ChatReportStatus } from "@fuzzy-waddle/platform-database-schema";
+import { ChatChannelType, ChatReportStatus } from "@fuzzy-waddle/platform-database-schema";
 import type {
   ModerationQueueDto,
   ModerationReportDto,
@@ -9,13 +9,18 @@ import type {
 } from "../../chat";
 import { type BanUserDto } from "@fuzzy-waddle/platform-identity";
 import { SupabaseProviderService } from "@fuzzy-waddle/platform-database-schema/server/supabase-provider/supabase-provider.service";
+import { PresenceService } from "@fuzzy-waddle/platform-identity/server/social/presence.service";
+import { chatChannelFor, chatChannelKey } from "../../channel-reference";
+import { ChatGateway } from "./chat.gateway";
 import { UserProfilesService } from "@fuzzy-waddle/platform-identity/server/user-profiles/user-profiles.service";
 
 @Injectable()
 export class ChatModerationService {
   constructor(
     private readonly supabaseProviderService: SupabaseProviderService,
-    private readonly userProfilesService: UserProfilesService
+    private readonly userProfilesService: UserProfilesService,
+    private readonly presence: PresenceService,
+    private readonly chatGateway: ChatGateway
   ) {}
 
   /**
@@ -126,7 +131,8 @@ export class ChatModerationService {
     const bannedUsers = (bannedUsersRows || [])
       .filter(
         (profile) =>
-          profile.account_status === "disabled" || profile.account_status === "limited" || profile.banned_until != null
+          profile.account_status === "disabled" ||
+          (profile.banned_until != null && new Date(profile.banned_until).getTime() > Date.now())
       )
       .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
       .map((profile) => ({
@@ -159,56 +165,29 @@ export class ChatModerationService {
 
   async updateReportStatus(reportId: number, user: AuthUser, body: UpdateChatReportStatusDto): Promise<void> {
     await this.userProfilesService.ensureModerator(user.id);
-    const supabase = this.supabaseProviderService.supabaseClient;
-    const { data: report, error: reportError } = await supabase
-      .from("chat_message_reports")
-      .select("id, message_id")
-      .eq("id", reportId)
-      .maybeSingle();
-
-    if (reportError) {
-      console.error(reportError);
-      throw reportError;
-    }
-    if (!report) {
-      throw new NotFoundException("Chat report not found");
-    }
-
-    const { error } = await supabase
-      .from("chat_message_reports")
-      .update({
-        report_status: body.status,
-        reviewed_at: new Date().toISOString(),
-        reviewed_by: user.id
-      })
-      .eq("id", reportId);
-
+    const { data: change, error } = await this.supabaseProviderService.supabaseClient.rpc("apply_chat_report_status", {
+      p_report: reportId,
+      p_actor: user.id,
+      p_status: body.status
+    });
     if (error) {
-      console.error(error);
+      if (error.message === "chat_report_not_found") throw new NotFoundException("Chat report not found");
       throw error;
     }
+    if (!change || typeof change !== "object" || Array.isArray(change) || typeof change.messageId !== "number") return;
 
-    if (body.status === ChatReportStatus.Actioned) {
-      const { error: messageError } = await supabase
-        .from("chat_messages")
-        .update({
-          message_status: ChatMessageStatus.Hidden,
-          moderation_reason: "Reported message actioned by moderator"
-        })
-        .eq("id", report.message_id);
-
-      if (messageError) {
-        console.error(messageError);
-        throw messageError;
-      }
+    if (change.channelType === ChatChannelType.GlobalLobby) {
+      this.chatGateway.messageHidden(change.messageId, chatChannelKey(chatChannelFor()));
+    } else if (change.channelType === ChatChannelType.GameSession && typeof change.gameInstanceId === "string") {
+      this.chatGateway.messageHidden(change.messageId, chatChannelKey(chatChannelFor(change.gameInstanceId)));
     }
   }
 
   async banUser(userId: string, user: AuthUser, body: BanUserDto): Promise<void> {
-    await this.userProfilesService.banUser(userId, user.id, body);
+    await this.userProfilesService.banUser(userId, user.id, body, [...this.presence.onlineUserIds()]);
   }
 
   async unbanUser(userId: string, user: AuthUser): Promise<void> {
-    await this.userProfilesService.unbanUser(userId, user.id);
+    await this.userProfilesService.unbanUser(userId, user.id, [...this.presence.onlineUserIds()]);
   }
 }

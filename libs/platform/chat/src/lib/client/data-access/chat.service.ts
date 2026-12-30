@@ -1,7 +1,7 @@
 import { DestroyRef, Injectable, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { HttpClient, HttpParams } from "@angular/common/http";
-import { distinctUntilChanged, filter, firstValueFrom, map, Observable, share, Subscription } from "rxjs";
+import { distinctUntilChanged, filter, firstValueFrom, map, Observable, share, Subject, Subscription } from "rxjs";
 import type { Socket } from "ngx-socket-io";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -10,6 +10,7 @@ import {
   GatewayChatEvent,
   type ChatAck,
   type ChatMessage,
+  type ChatModerationChange,
   type GetMessagesResponseDto,
   type ReportChatMessageDto
 } from "../../chat";
@@ -28,6 +29,13 @@ export class ChatService implements IChatService {
   private readonly views = new Map<string, ChatViewState>();
   private readonly sends = new Map<string, { text: string; id: string }>();
   private sessionGeneration = 0;
+  private historyGeneration = 0;
+  private moderatedSocket?: Socket;
+  private moderationListeners = new Subscription();
+  private readonly hiddenMessages = new Set<number>();
+  private readonly mutedAuthors = new Map<string, number>();
+  private readonly changes = new Subject<"filtered" | "reload">();
+  readonly moderationChanges = this.changes.asObservable();
 
   constructor() {
     this.auth.sessionChanges
@@ -42,7 +50,15 @@ export class ChatService implements IChatService {
         this.drafts.clear();
         this.views.clear();
         this.sends.clear();
+        this.hiddenMessages.clear();
+        this.mutedAuthors.clear();
+        this.moderationListeners.unsubscribe();
+        this.moderatedSocket = undefined;
       });
+    this.destroyRef.onDestroy(() => {
+      this.moderationListeners.unsubscribe();
+      this.changes.complete();
+    });
   }
 
   view(gameInstanceId?: string | null): ChatViewState {
@@ -93,6 +109,7 @@ export class ChatService implements IChatService {
     if (cached) return cached;
     const socket = await this.sockets.getSocket().catch(() => undefined);
     if (!socket || generation !== this.sessionGeneration) return;
+    this.listenForModeration(socket);
     const existing = this.channels.get(key);
     if (existing) return existing;
 
@@ -103,6 +120,7 @@ export class ChatService implements IChatService {
       let socketId: string | undefined;
       let recovered = false;
       const push = (message: ChatMessage) => {
+        if (!this.isVisible(message)) return;
         if (message.id && view.messages.some(({ id }) => id === message.id)) return;
         const index = view.messages.findIndex(({ id }) => (id ?? 0) > (message.id ?? 0));
         if (index < 0) view.messages.push(message);
@@ -179,7 +197,72 @@ export class ChatService implements IChatService {
     if (gameInstanceId) params = params.set("gameInstanceId", gameInstanceId);
     if (cursor?.beforeId !== undefined) params = params.set("beforeId", cursor.beforeId);
     if (cursor?.afterId !== undefined) params = params.set("afterId", cursor.afterId);
-    return await firstValueFrom(this.http.get<GetMessagesResponseDto>(url, { params }));
+    const fetch = () => firstValueFrom(this.http.get<GetMessagesResponseDto>(url, { params }));
+    const generation = this.historyGeneration;
+    let response = await fetch();
+    if (generation !== this.historyGeneration) response = await fetch();
+    return { ...response, messages: response.messages.filter((message) => this.isVisible(message)) };
+  }
+
+  private listenForModeration(socket: Socket): void {
+    if (this.moderatedSocket === socket) return;
+    this.moderationListeners.unsubscribe();
+    this.moderatedSocket = socket;
+    this.moderationListeners = new Subscription();
+    this.moderationListeners.add(
+      socket
+        .fromEvent<ChatModerationChange>(GatewayChatEvent.MODERATION_CHANGED)
+        .subscribe((event) => this.applyModeration(event))
+    );
+    this.moderationListeners.add(
+      socket.fromEvent("connect").subscribe(() => {
+        // Recover moderation events missed while disconnected, including changes behind the resume cursor.
+        this.hiddenMessages.clear();
+        this.mutedAuthors.clear();
+        this.reloadHistory();
+      })
+    );
+  }
+
+  private applyModeration(event: ChatModerationChange): void {
+    ++this.historyGeneration;
+    if (event.kind === "message-hidden") {
+      this.hiddenMessages.add(event.messageId);
+      if (this.hiddenMessages.size > 1_000) {
+        this.hiddenMessages.delete(this.hiddenMessages.values().next().value!);
+      }
+    } else if (event.isBanned) {
+      this.mutedAuthors.set(event.userId, event.bannedUntil ? Date.parse(event.bannedUntil) : Infinity);
+    } else {
+      this.mutedAuthors.delete(event.userId);
+      this.reloadHistory();
+      return;
+    }
+    for (const view of this.views.values()) {
+      // Consumers keep a reference to this array across UI open/close transitions.
+      for (let i = view.messages.length - 1; i >= 0; i--) {
+        const message = view.messages[i];
+        if (message && !this.isVisible(message)) view.messages.splice(i, 1);
+      }
+    }
+    this.changes.next("filtered");
+  }
+
+  private isVisible(message: ChatMessage): boolean {
+    return (
+      (message.id === undefined || !this.hiddenMessages.has(message.id)) &&
+      (this.mutedAuthors.get(message.userId) ?? 0) <= Date.now()
+    );
+  }
+
+  private reloadHistory(): void {
+    ++this.historyGeneration;
+    for (const view of this.views.values()) {
+      view.messages.length = 0;
+      view.oldest = undefined;
+      view.hasMore = true;
+    }
+    this.changes.next("reload");
   }
 
   async reportMessage(messageId: number, report: ReportChatMessageDto): Promise<void> {

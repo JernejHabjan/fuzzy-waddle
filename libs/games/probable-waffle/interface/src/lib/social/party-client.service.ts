@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { distinctUntilChanged, firstValueFrom, interval, map, startWith, Subscription } from "rxjs";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -88,7 +88,14 @@ export class PartyClientService implements PartyClientServiceInterface {
       this.current.set(party);
       this.invitations.set(invitations);
       this.search.set(queue);
-    } catch {
+    } catch (error) {
+      if (
+        this.owner === owner &&
+        this.refreshGeneration === generation &&
+        error instanceof HttpErrorResponse &&
+        error.status === 403
+      )
+        this.clearOnlineState();
       // The next reconnect or scheduled refresh recovers the viewer's state.
     }
   }
@@ -141,9 +148,7 @@ export class PartyClientService implements PartyClientServiceInterface {
     this.listeners = new Subscription();
     this.owner = userId;
     this.matchClaim = undefined;
-    this.current.set(null);
-    this.invitations.set([]);
-    this.search.set({ state: "idle" });
+    this.clearOnlineState();
     if (!userId) return;
 
     void this.refresh();
@@ -168,7 +173,14 @@ export class PartyClientService implements PartyClientServiceInterface {
     ]) {
       this.listeners.add(socket.fromEvent(event).subscribe(() => void this.refresh()));
     }
+    this.listeners.add(socket.fromEvent("disconnect").subscribe(() => this.clearOnlineState()));
     // Sync immediately once the socket is live in case an event was missed before attachment.
     void this.refresh();
+  }
+  private clearOnlineState(): void {
+    ++this.refreshGeneration;
+    this.current.set(null);
+    this.invitations.set([]);
+    this.search.set({ state: "idle" });
   }
 }

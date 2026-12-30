@@ -10,6 +10,7 @@ import { SupabaseAuthGuard } from "./guards/supabase-auth.guard";
 import { OnlineAccessGuard } from "./guards/online-access.guard";
 import { ModeratorAccessGuard } from "./guards/moderator-access.guard";
 import { SocketConnectionAuthService } from "./socket-connection-auth.service";
+import { ModerationNoticeGateway } from "./moderation-notice.gateway";
 import { UserProfilesModule } from "../user-profiles/user-profiles.module";
 
 @Module({
@@ -29,7 +30,8 @@ import { UserProfilesModule } from "../user-profiles/user-profiles.module";
     SupabaseAuthGuard,
     OnlineAccessGuard,
     ModeratorAccessGuard,
-    SocketConnectionAuthService
+    SocketConnectionAuthService,
+    ModerationNoticeGateway
   ],
   exports: [
     UserProfilesModule,
