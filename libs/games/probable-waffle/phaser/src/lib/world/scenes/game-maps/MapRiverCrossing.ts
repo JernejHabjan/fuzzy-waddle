@@ -322,7 +322,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(infantryInn);
 
     // ankGuard
-    const ankGuard = new AnkGuard(this, -224, 672);
+    const ankGuard = new AnkGuard(this, -352, 640);
     this.add.existing(ankGuard);
 
     // temple
@@ -562,7 +562,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(blockStoneWater);
 
     // rockPiles_1
-    const rockPiles_1 = new RockPiles5(this, 352, 992);
+    const rockPiles_1 = new RockPiles5(this, 352, 960);
     this.add.existing(rockPiles_1);
 
     // tree_6
@@ -922,11 +922,11 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(rockPiles2_1);
 
     // rockPiles3_1
-    const rockPiles3_1 = new RockPiles3(this, 1144, 976);
+    const rockPiles3_1 = new RockPiles3(this, 1080, 976);
     this.add.existing(rockPiles3_1);
 
     // rockPiles5_1
-    const rockPiles5_1 = new RockPiles5(this, 1208, 976);
+    const rockPiles5_1 = new RockPiles5(this, 1176, 960);
     this.add.existing(rockPiles5_1);
 
     // rockPiles6_1
@@ -934,11 +934,11 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(rockPiles6_1);
 
     // rockPiles1_2
-    const rockPiles1_2 = new RockPiles1(this, 1096, 968);
+    const rockPiles1_2 = new RockPiles1(this, 1032, 968);
     this.add.existing(rockPiles1_2);
 
     // tree7_1
-    const tree7_1 = new Tree7(this, 1256, 928);
+    const tree7_1 = new Tree7(this, 1192, 896);
     this.add.existing(tree7_1);
 
     // foliage_river_water_lily_png
@@ -1001,7 +1001,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(tree_16);
 
     // tree_17
-    const tree_17 = new Tree4(this, 960, 720);
+    const tree_17 = new Tree4(this, 992, 704);
     this.add.existing(tree_17);
 
     // emberstone
@@ -1009,7 +1009,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(emberstone);
 
     // miningCamp
-    const miningCamp = new MiningCamp(this, -96, 160);
+    const miningCamp = new MiningCamp(this, -128, 144);
     this.add.existing(miningCamp);
 
     // frostForge
@@ -1261,7 +1261,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(tivaraDock);
 
     // tivaraSiegeWorkshop
-    const tivaraSiegeWorkshop = new TivaraSiegeWorkshop(this, -320, 760);
+    const tivaraSiegeWorkshop = new TivaraSiegeWorkshop(this, -384, 824);
     this.add.existing(tivaraSiegeWorkshop);
 
     // skaduweeDock
@@ -1357,7 +1357,7 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     this.add.existing(tropicalPalm);
 
     // ornamentalFruitTree
-    const ornamentalFruitTree = new OrnamentalFruitTree(this, -16, 1456);
+    const ornamentalFruitTree = new OrnamentalFruitTree(this, 16, 1440);
     this.add.existing(ornamentalFruitTree);
 
     // bananaTree
