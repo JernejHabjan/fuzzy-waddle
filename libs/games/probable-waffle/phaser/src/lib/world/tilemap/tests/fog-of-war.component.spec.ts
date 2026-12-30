@@ -153,6 +153,38 @@ it("skips map objects without renderable bounds while shading scenery", () => {
   }
 });
 
+it("shades moving scenery from its new tile rather than its spawn tile", () => {
+  const { fog } = fixture();
+  const sprite = Object.assign(Object.create(Phaser.GameObjects.Sprite.prototype), { scene: {}, name: "sheep" });
+  const apply = jest.fn();
+  Reflect.set(fog, "mapObjects", [sprite]);
+  Reflect.set(fog, "mapScenery", new WeakSet([sprite]));
+  Reflect.set(fog, "sceneryTileCache", new WeakMap());
+  Reflect.set(fog, "sceneryFog", { apply });
+  const lookup = jest.spyOn(actorComponents, "getActorComponent").mockReturnValue(undefined);
+  const oldTile = { x: 0, y: 0 };
+  const newTile = { x: 0, y: 1 };
+  const tile = jest.spyOn(gameObjectHelper, "getGameObjectCurrentTile").mockReturnValue(oldTile);
+  const visibility = jest
+    .spyOn(fog, "getTileVisibility")
+    .mockImplementation((_x, y) => (y === 1 ? "visible" : "explored"));
+  try {
+    Reflect.get(fog, "updateSceneryFog").call(fog);
+    expect(apply).toHaveBeenLastCalledWith(sprite, { color: 0x777777, alpha: 0.5 });
+    tile.mockReturnValue(newTile);
+    Reflect.get(fog, "onSceneryActorMoved").call(fog, sprite);
+    expect(apply).toHaveBeenLastCalledWith(sprite, undefined);
+
+    Reflect.get(fog, "updateSceneryFog").call(fog);
+    expect(apply).toHaveBeenLastCalledWith(sprite, undefined);
+    expect(tile).toHaveBeenCalledTimes(2);
+  } finally {
+    visibility.mockRestore();
+    lookup.mockRestore();
+    tile.mockRestore();
+  }
+});
+
 it("hides an owned enemy outside vision even if it supplies no sight", () => {
   const { fog } = fixture();
   const actor = { visible: true, setVisible: jest.fn() };
