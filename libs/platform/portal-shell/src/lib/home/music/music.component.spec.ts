@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MusicComponent } from "./music.component";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { HomeNavTestingComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component.spec";
+import { MusicPlaybackService } from "./player/music-playback.service";
+import { createMusicPlaybackServiceStub } from "./player/music-playback.service.stub";
 import { CORE_MUSIC_TRACKS, MUSIC_TRACKS } from "../../portal-shell.tokens";
 
 describe("MusicComponent", () => {
@@ -10,7 +12,8 @@ describe("MusicComponent", () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MusicComponent]
+      imports: [MusicComponent],
+      providers: [{ provide: MusicPlaybackService, useValue: createMusicPlaybackServiceStub() }]
     })
       .overrideComponent(MusicComponent, {
         remove: {
@@ -34,6 +37,14 @@ describe("MusicComponent", () => {
   it("renders the default core soundtrack lineup", () => {
     const items = fixture.nativeElement.querySelectorAll(".music-item");
     expect(items.length).toBe(CORE_MUSIC_TRACKS.length);
+  });
+
+  it("plays the selected track through the shared player", () => {
+    const play = jest.spyOn(TestBed.inject(MusicPlaybackService), "play");
+    const host: HTMLElement = fixture.nativeElement;
+    host.querySelector<HTMLButtonElement>(".play-track")?.click();
+    expect(play).toHaveBeenCalledWith(CORE_MUSIC_TRACKS[0]);
+    expect(host.querySelector("audio")).toBeNull();
   });
 
   it("shows the composer and labels a repository date as added", () => {

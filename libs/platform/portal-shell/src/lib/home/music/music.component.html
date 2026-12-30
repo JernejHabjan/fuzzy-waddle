@@ -28,10 +28,9 @@
             <p class="track-note">{{ track.note }}</p>
           }
         </div>
-        <audio controls class="audio-player">
-          <source [src]="track.path" type="audio/mpeg" />
-          Your browser does not support the audio element.
-        </audio>
+        <button type="button" class="btn btn-primary play-track" (click)="playback.play(track)">
+          Play<span class="visually-hidden"> {{ track.name }}</span>
+        </button>
       </article>
     }
   </div>

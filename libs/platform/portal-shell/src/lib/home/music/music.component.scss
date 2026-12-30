@@ -89,8 +89,8 @@
   gap: 0.45rem;
 }
 
-.audio-player {
-  width: 100%;
+.play-track {
+  justify-self: start;
 }
 
 @media (max-width: 720px) {

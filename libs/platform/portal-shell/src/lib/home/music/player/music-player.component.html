@@ -1,0 +1,48 @@
+<div class="music-player-boundary">
+  <aside
+    cdkDrag
+    cdkDragBoundary=".music-player-boundary"
+    class="music-player"
+    aria-label="Soundtrack player"
+    [hidden]="!playback.track()"
+  >
+    <div class="music-player-header">
+      <div cdkDragHandle class="music-drag-handle">
+        <fa-icon [icon]="dragIcon" aria-hidden="true" />
+        <span>{{ playback.track()?.name }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [attr.aria-label]="playback.isPlaying() ? 'Pause music' : 'Resume music'"
+        [title]="playback.isPlaying() ? 'Pause music' : 'Resume music'"
+        (click)="playback.togglePlayback()"
+      >
+        <fa-icon [icon]="playback.isPlaying() ? pauseIcon : playIcon" />
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        aria-label="Play a random next track"
+        title="Next track"
+        [disabled]="!playback.canPlayNext"
+        (click)="playback.playNext()"
+      >
+        <fa-icon [icon]="nextIcon" />
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        aria-label="Stop music and close player"
+        title="Stop and close"
+        (click)="playback.close()"
+      >
+        <fa-icon [icon]="closeIcon" />
+      </button>
+    </div>
+    <div #audioMount></div>
+    @if (playback.hasError()) {
+      <p class="music-player-error" role="status">Couldn’t play this track.</p>
+    }
+  </aside>
+</div>
