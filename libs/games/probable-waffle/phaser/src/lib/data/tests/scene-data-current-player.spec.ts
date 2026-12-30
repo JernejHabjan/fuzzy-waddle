@@ -5,11 +5,15 @@ import {
   getCurrentPlayerNumber,
   getSelectedActors,
   listenToSelectionEvents,
+  sanitizeOwnedActorIds,
   sendPlayerStateEvent
 } from "../scene-data";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { OwnerComponent } from "../../entity/components/owner-component";
+import { ResourceSourceComponent } from "../../entity/components/resource/resource-source-component";
+import { SelectableComponent } from "../../entity/components/selectable-component";
+import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { ProbableWaffleGameInstanceType, ProbableWafflePlayerType } from "@fuzzy-waddle/probable-waffle-protocol";
 
 describe("getCurrentPlayerNumber", () => {
@@ -91,6 +95,60 @@ describe("getCurrentPlayerNumber", () => {
     emitEventSelection(scene, "selection.cleared");
     expect(getSelectedActors(scene)).toEqual([]);
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("allows local inspection of a visible neutral resource without allowing it in owned groups", () => {
+    const send = jest.fn();
+    const sendLocally = jest.fn();
+    const makeActor = (owner?: number, visible = true) => ({
+      active: true,
+      visible,
+      getData: () => ({
+        components: new Map<unknown, unknown>([
+          [OwnerComponent, { getOwner: () => owner }],
+          [SelectableComponent, {}],
+          [ResourceSourceComponent, {}]
+        ])
+      })
+    });
+    const actors = new Map([
+      ["tree", makeActor()],
+      ["enemy-field", makeActor(2)],
+      ["hidden-stone", makeActor(undefined, false)],
+      ["my-field", makeActor(1)]
+    ]);
+    const actorIndex = Object.assign(Object.create(ActorIndexSystem.prototype), {
+      getActorById: (id: string) => actors.get(id)
+    });
+    const scene = Object.create(GameProbableWaffleScene.prototype);
+    Object.defineProperties(scene, {
+      communicator: { value: { playerChanged: { send, sendLocally } } },
+      isSpectator: { value: false },
+      userId: { value: "local-user" },
+      gameInstanceId: { value: "match-1" },
+      getSceneGameData: { value: () => ({ services: [actorIndex] }) },
+      baseGameData: {
+        value: { user: { playerNumber: 1 }, gameInstance: { getPlayerByNumber: () => ({ playerNumber: 1 }) } }
+      }
+    });
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      emitEventSelection(scene, "selection.set", ["tree"], true);
+      expect(sendLocally).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { playerNumber: 1, playerStateData: { selection: ["tree"] } } })
+      );
+      expect(send).not.toHaveBeenCalled();
+
+      emitEventSelection(scene, "selection.set", ["enemy-field", "hidden-stone", "my-field"], true);
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { playerNumber: 1, playerStateData: { selection: ["my-field"] } } })
+      );
+      emitEventSelection(scene, "selection.set", ["hidden-stone"], true);
+      expect(sendLocally).toHaveBeenCalledTimes(1);
+      expect(sanitizeOwnedActorIds(scene, ["tree", "my-field"], 1)).toEqual(["my-field"]);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("does not create a player-owned selection for a spectator when no local selection listeners exist", () => {

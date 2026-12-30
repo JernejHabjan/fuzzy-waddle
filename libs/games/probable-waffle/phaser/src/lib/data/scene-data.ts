@@ -19,6 +19,7 @@ import { BaseScene } from "@fuzzy-waddle/platform-game-host/phaser/scene/base.sc
 import { AttackComponent } from "../entity/components/combat/components/attack-component";
 import { ProductionComponent } from "../entity/components/production/production-component";
 import { GathererComponent } from "../entity/components/resource/gatherer-component";
+import { ResourceSourceComponent } from "../entity/components/resource/resource-source-component";
 import { SelectableComponent } from "../entity/components/selectable-component";
 import { HealthComponent } from "../entity/components/combat/components/health-component";
 import { VisionComponent } from "../entity/components/vision-component";
@@ -209,7 +210,12 @@ export function sendPlayerStateEvent(
   communicator.playerChanged?.send(event);
 }
 
-export function emitEventSelection(scene: Phaser.Scene, property: SpectatorSelectionProperty, actorIds?: string[]) {
+export function emitEventSelection(
+  scene: Phaser.Scene,
+  property: SpectatorSelectionProperty,
+  actorIds?: string[],
+  inspectNeutralResource = false
+) {
   if (!(scene instanceof ProbableWaffleScene)) throw new Error("Scene is not of type ProbableWaffleScene");
   if (scene.isSpectator) {
     const state = getSpectatorSelectionState(scene);
@@ -246,8 +252,17 @@ export function emitEventSelection(scene: Phaser.Scene, property: SpectatorSelec
     console.warn(`[Selection] Skipping ${property} because the local player is not ready yet.`);
     return;
   }
-  const sanitizedActorIds = sanitizeOwnedActorIds(scene, actorIds, player.playerNumber);
-  if (property !== "selection.cleared" && actorIds && sanitizedActorIds.length !== actorIds.length) {
+  const inspectedResourceId =
+    property === "selection.set" && inspectNeutralResource ? getInspectableResourceId(scene, actorIds?.[0]) : undefined;
+  const sanitizedActorIds = inspectedResourceId
+    ? [inspectedResourceId]
+    : sanitizeOwnedActorIds(scene, actorIds, player.playerNumber);
+  if (
+    !inspectedResourceId &&
+    property !== "selection.cleared" &&
+    actorIds &&
+    sanitizedActorIds.length !== actorIds.length
+  ) {
     console.warn(
       `[Selection] Sanitized ${actorIds.length - sanitizedActorIds.length} stale actor IDs before sending ${property}.`
     );
@@ -256,7 +271,7 @@ export function emitEventSelection(scene: Phaser.Scene, property: SpectatorSelec
   if (!playerChanged) {
     return;
   }
-  playerChanged.send({
+  const event: ProbableWafflePlayerDataChangeEvent = {
     property,
     data: {
       playerNumber: player.playerNumber,
@@ -266,7 +281,20 @@ export function emitEventSelection(scene: Phaser.Scene, property: SpectatorSelec
     },
     gameInstanceId: scene.gameInstanceId,
     emitterUserId: scene.userId
-  });
+  };
+  if (inspectedResourceId) playerChanged.sendLocally(event);
+  else playerChanged.send(event);
+}
+
+/** Resource inspection is local presentation. Command groups continue to use owned actor IDs. */
+function getInspectableResourceId(scene: Phaser.Scene, actorId: string | undefined): string | undefined {
+  if (!actorId) return undefined;
+  const actor = getSceneService(scene, ActorIndexSystem)?.getActorById(actorId);
+  if (!actor?.active || getGameObjectVisibility(actor)?.visible === false) return undefined;
+  if (getActorComponent(actor, OwnerComponent)?.getOwner() !== undefined) return undefined;
+  if (!hasActorComponent(actor, SelectableComponent) || !hasActorComponent(actor, ResourceSourceComponent))
+    return undefined;
+  return actorId;
 }
 
 export function sanitizeOwnedActorIds(
