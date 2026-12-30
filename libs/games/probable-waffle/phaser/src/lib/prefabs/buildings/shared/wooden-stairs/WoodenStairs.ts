@@ -5,6 +5,8 @@ import Phaser from "phaser";
 
 import WoodenStairsTopLeft from "./WoodenStairsTopLeft";
 /* START-USER-IMPORTS */
+import { OwnerComponent } from "../../../../entity/components/owner-component";
+import { applyTeamColorToGameObject } from "../../../../world/services/team-color-texture.service";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ConstructionGameObjectInterfaceComponent } from "../../../../entity/components/construction/construction-game-object-interface-component";
 import {
@@ -98,6 +100,8 @@ export default class WoodenStairs extends Phaser.GameObjects.Container {
     const definition = WOODEN_STAIRS_PREFAB_DEFINITIONS[stairsKey];
     this.stairs = new definition.prefab(this.scene, 0, 0);
     this.add(this.stairs);
+    const owner = getActorComponent(this, OwnerComponent);
+    if (owner) applyTeamColorToGameObject(this.stairs, owner.getVisualColorHex());
     getSceneService(this.scene, SceneLightingService)?.syncGameObjectTree(this);
     this.updateNavigablePath(definition);
   }
@@ -183,7 +187,7 @@ export default class WoodenStairs extends Phaser.GameObjects.Container {
   }
 
   private updateCursor(definition: WoodenStairsPrefabDefinition) {
-    this.cursor.setTexture("factions", definition.texture);
+    this.cursor.setFrame(definition.texture);
   }
 
   private handlePrefabVisibility = (progress: number | null) => {

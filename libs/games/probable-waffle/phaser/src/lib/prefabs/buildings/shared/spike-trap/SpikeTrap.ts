@@ -69,8 +69,7 @@ export default class SpikeTrap extends Phaser.GameObjects.Container {
     const state: TrapState = trapComponent?.getState() ?? "armed";
     const isExtended = state === "triggered" || state === "expired";
 
-    this.trapImage.setTexture(
-      "factions",
+    this.trapImage.setFrame(
       isExtended
         ? "buildings/shared/spike_trap/spike_trap_extended.png"
         : "buildings/shared/spike_trap/spike_trap_armed.png"

@@ -5,6 +5,8 @@ import Phaser from "phaser";
 
 import WoodenWallTopRightBottomLeft from "./WoodenWallTopRightBottomLeft";
 /* START-USER-IMPORTS */
+import { OwnerComponent } from "../../../../entity/components/owner-component";
+import { applyTeamColorToGameObject } from "../../../../world/services/team-color-texture.service";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ConstructionGameObjectInterfaceComponent } from "../../../../entity/components/construction/construction-game-object-interface-component";
 import {
@@ -98,6 +100,8 @@ export default class WoodenWall extends Phaser.GameObjects.Container {
     const definition = WOODEN_WALL_PREFAB_DEFINITIONS[wallKey];
     this.wall = new definition.prefab(this.scene, 0, 0);
     this.add(this.wall);
+    const owner = getActorComponent(this, OwnerComponent);
+    if (owner) applyTeamColorToGameObject(this.wall, owner.getVisualColorHex());
     const damageOverlays = this.getByName(BUILDING_DAMAGE_OVERLAY_CONTAINER_NAME);
     if (damageOverlays) {
       this.bringToTop(damageOverlays);
@@ -188,7 +192,7 @@ export default class WoodenWall extends Phaser.GameObjects.Container {
   }
 
   private updateCursor(definition: WoodenWallPrefabDefinition) {
-    this.cursor.setTexture("factions", definition.texture);
+    this.cursor.setFrame(definition.texture);
   }
 
   private handlePrefabVisibility = (progress: number | null) => {

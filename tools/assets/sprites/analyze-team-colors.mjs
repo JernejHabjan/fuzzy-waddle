@@ -30,7 +30,6 @@ const PHASER_SRC = join(ROOT, "libs/games/probable-waffle/phaser/src");
 const PREFABS_DIR = join(PHASER_SRC, "lib/prefabs");
 const ACTOR_DEFS_PATH = join(PREFABS_DIR, "definitions/actor-definitions.ts");
 const ICON_ANIMS_PATH = join(PREFABS_DIR, "icon-animations.ts");
-const ANIM_JSON_DIR = join(PHASER_SRC, "assets/probable-waffle/animations");
 const ASSET_PACK_DIR = join(PHASER_SRC, "assets/probable-waffle/asset-packers");
 const RULES_PATH = join(ROOT, "tools/assets/sprites/team-color-rules.json");
 const OUT_DIR = join(ROOT, "tmp/team-colors");
@@ -291,6 +290,7 @@ function buildAtlasMap() {
 /** Load standalone spritesheets, multiatlases, and images from Phaser asset packs. */
 function buildAssetPackMaps() {
   const spritesheets = new Map();
+  const animationFiles = new Set();
   const multiatlases = new Map();
   const images = new Map();
   const packFiles = [
@@ -305,7 +305,9 @@ function buildAssetPackMaps() {
       for (const entry of section.files) {
         if (!entry.key || typeof entry.url !== "string") continue;
         const absPath = join(PHASER_SRC, entry.url);
-        if (entry.type === "spritesheet") {
+        if (entry.type === "animation" && existsSync(absPath)) {
+          animationFiles.add(absPath);
+        } else if (entry.type === "spritesheet") {
           spritesheets.set(entry.key, {
             key: entry.key,
             absPath,
@@ -336,15 +338,13 @@ function buildAssetPackMaps() {
       }
     }
   }
-  return { spritesheets, multiatlases, images };
+  return { spritesheets, multiatlases, images, animationFiles };
 }
 
-/** Load all Phaser animation definitions from animations/**\/*.json. */
-function buildAnimMap() {
+/** Load animation definitions from their asset-pack entries, including character sheets. */
+function buildAnimMap(animationFiles) {
   const animMap = new Map();
-  const files = globSync("**/*.json", { cwd: ANIM_JSON_DIR }).sort();
-  for (const rel of files) {
-    const abs = join(ANIM_JSON_DIR, rel);
+  for (const abs of animationFiles) {
     try {
       const json = JSON.parse(readText(abs));
       for (const anim of json.anims ?? []) {
@@ -1539,7 +1539,7 @@ async function analyzeOneIcon(spec) {
 async function main() {
   const atlasMap = buildAtlasMap();
   const assetPacks = buildAssetPackMaps();
-  const animMap = buildAnimMap();
+  const animMap = buildAnimMap(assetPacks.animationFiles);
   const iconAnimConstants = parseIconAnimConstants();
   const existingRules = loadExistingRules();
   const prefabs = discoverPrefabs();
