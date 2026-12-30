@@ -107,6 +107,23 @@
   background: #8f341c;
 }
 
+.level-page .level-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-inline-size: 8rem;
+  min-block-size: 3rem;
+  border-color: #9c411d;
+  background: #9c411d;
+  font-size: 1.1rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--fs-ink);
+    outline-offset: 3px;
+  }
+}
+
 .level-page .btn-outline-primary {
   border-color: var(--fs-support);
   color: var(--fs-support);

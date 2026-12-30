@@ -104,6 +104,16 @@
   gap: 1rem;
 }
 
+.action-kicker-play {
+  background: #943d1c;
+  color: #fff7ef;
+}
+
+.action-card:focus-visible {
+  outline: 2px solid var(--fs-accent);
+  outline-offset: 3px;
+}
+
 .action-card {
   display: grid;
   gap: 0.7rem;
