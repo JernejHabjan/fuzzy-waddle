@@ -567,7 +567,9 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
       return bounds.width;
     };
 
-    place(this.gameSpeedModifier, left, bottom, false, true);
+    const showClockInMinimap = minimap.visible && this.dayNightClockLabel.visible;
+    const dayClockRowHeight = 24 * this.dayNightClockLabel.scaleY;
+    place(this.gameSpeedModifier, left, showClockInMinimap ? bottom - dayClockRowHeight : bottom, false, true);
     place(this.idleWorkersButton, right, top, true, false);
     let nextRight = right;
     for (const button of [this.chatButton, this.flatViewButton, this.minimapSignalButton]) {
@@ -576,10 +578,11 @@ export default class HudProbableWaffle extends ProbableWaffleScene {
     }
 
     const overlayY = minimap.visible ? frame.top - 8 : this.scale.height - this.dayNightClockBottomMargin;
-    this.dayNightClockLabel.setPosition(12, overlayY);
-    const messageY = this.dayNightClockLabel.visible
-      ? overlayY - this.dayNightClockLabel.getBounds().height - 6
-      : overlayY;
+    this.dayNightClockLabel.setPosition(showClockInMinimap ? left : 12, showClockInMinimap ? bottom : overlayY);
+    const messageY =
+      !minimap.visible && this.dayNightClockLabel.visible
+        ? overlayY - this.dayNightClockLabel.getBounds().height - 6
+        : overlayY;
     this.hudMessages.setPosition(10, messageY);
     this.chatNotification
       .setPosition(10, messageY)

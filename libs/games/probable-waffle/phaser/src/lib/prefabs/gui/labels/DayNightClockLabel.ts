@@ -142,6 +142,8 @@ export default class DayNightClockLabel extends Phaser.GameObjects.Container {
     const color = phase === "day" ? 0xffdf6b : phase === "dawn" ? 0xffb36b : 0xff8c5a;
     this.phaseIcon.fillStyle(color, 1);
     this.phaseIcon.fillCircle(cx, cy, 6);
+    this.phaseIcon.lineStyle(2, 0x162238, 1);
+    this.phaseIcon.strokeCircle(cx, cy, 6);
   }
 
   private showTooltip(): void {

@@ -76,7 +76,7 @@ export default class GameActionsLayer extends ProbableWaffleScene {
     text_3.text = "Exit";
     text_3.setStyle({
       align: "center",
-      color: "#000000ff",
+      color: "#ffffffff",
       fontFamily: "disposabledroid",
       fontSize: "18px",
       resolution: 10
@@ -549,7 +549,8 @@ export default class GameActionsLayer extends ProbableWaffleScene {
 
   private get isVisibleSaveButton() {
     if (this.isReplay || this.isSpectator) return false;
-    if (this.isNetworkCoopCampaign && !this.baseGameData.gameInstance.isHost(this.baseGameData.user?.userId)) return false;
+    if (this.isNetworkCoopCampaign && !this.baseGameData.gameInstance.isHost(this.baseGameData.user?.userId))
+      return false;
     return true;
   }
 
