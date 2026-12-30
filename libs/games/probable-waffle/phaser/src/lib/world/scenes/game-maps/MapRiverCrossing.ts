@@ -633,6 +633,10 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceTopRight_2 = new FenceTopRight(this, -96, 1232);
     this.add.existing(fenceTopRight_2);
 
+    // fenceTopRight_3
+    const fenceTopRight_3 = new FenceTopRight(this, -64, 1248);
+    this.add.existing(fenceTopRight_3);
+
     // fenceTopLeft
     const fenceTopLeft = new FenceTopLeft(this, -224, 1200);
     this.add.existing(fenceTopLeft);
@@ -641,9 +645,17 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     const fenceTopLeft_1 = new FenceTopLeft(this, -256, 1216);
     this.add.existing(fenceTopLeft_1);
 
+    // fenceTopLeft_2
+    const fenceTopLeft_2 = new FenceTopLeft(this, -288, 1232);
+    this.add.existing(fenceTopLeft_2);
+
     // fenceBottomLeft
     const fenceBottomLeft = new FenceBottomLeft(this, -256, 1280);
     this.add.existing(fenceBottomLeft);
+
+    // fenceBottomLeft_3
+    const fenceBottomLeft_3 = new FenceBottomLeft(this, -288, 1264);
+    this.add.existing(fenceBottomLeft_3);
 
     // fenceBottomLeft_1
     const fenceBottomLeft_1 = new FenceBottomLeft(this, -224, 1296);
@@ -656,6 +668,10 @@ export default class MapRiverCrossing extends GameProbableWaffleScene {
     // fenceBottomRight
     const fenceBottomRight = new FenceBottomRight(this, -96, 1296);
     this.add.existing(fenceBottomRight);
+
+    // fenceBottomRight_2
+    const fenceBottomRight_2 = new FenceBottomRight(this, -64, 1280);
+    this.add.existing(fenceBottomRight_2);
 
     // fenceBottomRight_1
     const fenceBottomRight_1 = new FenceBottomRight(this, -128, 1312);
