@@ -86,5 +86,10 @@ describe("HomePageNavComponent", () => {
     authFixture.detectChanges();
 
     expect(authFixture.nativeElement.querySelector(".extra-nav-marker")?.textContent).toBe("extra");
+    const profileLink = authFixture.nativeElement.querySelector('a[href="/profile"]');
+    expect(profileLink?.textContent).toContain("Player");
+    expect(profileLink?.getAttribute("aria-label")).toBe("Your profile");
+    expect(profileLink?.closest(".navbar-collapse")).toBeNull();
+    expect(authFixture.nativeElement.querySelector(".navbar-toggler")).toBeNull();
   });
 });

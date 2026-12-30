@@ -1,3 +1,20 @@
 .role-icon {
   margin-left: 0.35rem;
 }
+
+.home-account-actions {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.home-profile-link {
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 575px) {
+  .home-account-actions {
+    inline-size: 100%;
+    padding-block-end: 0.65rem;
+  }
+}
