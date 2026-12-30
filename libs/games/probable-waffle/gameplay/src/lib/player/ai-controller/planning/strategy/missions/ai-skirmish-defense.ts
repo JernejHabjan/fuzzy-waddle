@@ -11,6 +11,7 @@ import { AI_TACTICS_ATTACK_RATIO_PERMILLE } from "../../tactics/combat/ai-tactic
 import { retainAiSquadTacticsForActors } from "../../tactics/orders/ai-skirmish-tactics-ownership";
 import {
   baseId,
+  canFight,
   canTarget,
   distance,
   domains,
@@ -158,32 +159,55 @@ export function advanceAiExpansionSecurity(context: AiSkirmishProposalContext): 
 export function advanceAiSkirmishDefense(context: AiSkirmishProposalContext, profile: AiProfileConfig): void {
   const { localThreat, combat, activeDefense, state, observation, homeAccess } = context;
   if (!localThreat || combat.length === 0) return;
-  const threatOrderTarget =
-    localThreat.activeOrder?.status === "known" ? localThreat.activeOrder.value?.targetActorId : undefined;
-  const protectedActorIds = [
+  const protectedActorIds = new Set([
     context.homeBaseActor?.actorId,
-    ...state.bases.filter((base) => base.active).flatMap((base) => [base.anchorActorId, ...base.memberActorIds])
+    ...state.bases.filter((base) => base.active).flatMap((base) => [base.anchorActorId, ...base.memberActorIds]),
+    ...observation.actors
+      .filter(
+        (actor) =>
+          actor.relation === "self" &&
+          actor.visibility === "owned" &&
+          actor.capabilities.some((capability) => capability.family === "gather" || capability.family === "drop_off")
+      )
+      .map((actor) => actor.actorId)
+  ]);
+  const economyThreats = observedAiEconomyThreats(observation);
+  const confirmedHome = context.homeBaseActor?.mainBuilding;
+  const basePositions = [
+    confirmedHome?.status === "known" && confirmedHome.value ? context.home : undefined,
+    ...state.bases.filter((base) => base.active).map((base) => base.anchorPosition)
   ];
-  const threatPosition = position(localThreat);
-  const nearbyProtectedAsset =
-    threatPosition !== undefined &&
-    [context.home, ...state.bases.filter((base) => base.active).map((base) => base.anchorPosition)]
-      .filter((anchor): anchor is NonNullable<typeof anchor> => anchor != null)
-      .some((anchor) => distance(anchor, threatPosition) <= 12);
-  const attacksProtectedAsset =
-    protectedActorIds.some((actorId) => actorId != null && actorId === threatOrderTarget) ||
-    (localThreat.housingCost.status === "known" &&
-      localThreat.housingCost.value > 0 &&
-      (nearbyProtectedAsset ||
-        observedAiEconomyThreats(observation).some((enemy) => enemy.actorId === localThreat.actorId)));
+  const nearbyAttackers = context.visibleEnemies.filter((enemy) => {
+    const enemyPosition = position(enemy);
+    return (
+      canFight(enemy) &&
+      enemyPosition !== undefined &&
+      basePositions.some((anchor) => anchor != null && distance(anchor, enemyPosition) <= 12)
+    );
+  });
+  const threats = [...new Set([localThreat, ...nearbyAttackers, ...economyThreats])];
+  const directAttack = threats.some((enemy) => {
+    const order = enemy.activeOrder?.status === "known" ? enemy.activeOrder.value : null;
+    return (
+      order?.orderType === OrderType.Attack && order.targetActorId != null && protectedActorIds.has(order.targetActorId)
+    );
+  });
+  const mayRecall = directAttack || new Set([...nearbyAttackers, ...economyThreats]).size > 1;
   const committedAttackers = new Set(
-    !attacksProtectedAsset && context.activeAttack && !["completed", "cancelled"].includes(context.activeAttack.state)
-      ? context.activeAttack.actorIds
-      : []
+    [...state.squads, ...(context.activeAttack ? [context.activeAttack] : [])]
+      .filter(
+      (squad) =>
+        squad.role === "attack" &&
+        !["completed", "cancelled", "retreat", "retreating", "recover", "recovering"].includes(squad.state)
+    )
+      .flatMap((squad) => squad.actorIds)
   );
-  let eligibleDefenders = combat.filter(
-    (actor) => canTarget(actor, localThreat) && !committedAttackers.has(actor.actorId)
-  );
+  // Prefer reserves even during an urgent defense. Commit attack squads only for a direct attack or multiple threats.
+  let eligibleDefenders = combat
+    .filter((actor) => canTarget(actor, localThreat) && (mayRecall || !committedAttackers.has(actor.actorId)))
+    .sort(
+      (left, right) => Number(committedAttackers.has(left.actorId)) - Number(committedAttackers.has(right.actorId))
+    );
   const withdrawingActors = new Set(
     state.squads
       .filter((squad) => !["completed", "cancelled"].includes(squad.state))
@@ -232,20 +256,6 @@ export function advanceAiSkirmishDefense(context: AiSkirmishProposalContext, pro
     eligibleDefenders = eligibleDefenders.filter((actor) => !questionScoutActors.has(actor.actorId));
   }
   if (eligibleDefenders.length === 0) return;
-  const confirmedHome =
-    context.homeBaseActor?.mainBuilding?.status === "known" && context.homeBaseActor.mainBuilding.value;
-  const nearbyAttackers = context.visibleEnemies.filter((enemy) => {
-    const enemyPosition = position(enemy);
-    return (
-      enemy.housingCost.status === "known" &&
-      enemy.housingCost.value > 0 &&
-      confirmedHome &&
-      context.home !== undefined &&
-      enemyPosition !== undefined &&
-      distance(context.home, enemyPosition) <= 12
-    );
-  });
-  const economyThreats = observedAiEconomyThreats(observation);
   // A two-to-one response can still arrive too slowly to save a nearby service under focused melee pressure.
   let defenseCount = Math.min(
     eligibleDefenders.length,

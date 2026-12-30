@@ -285,7 +285,7 @@ describe("AI local defense sizing", () => {
     expect(defense?.actorIds.length).toBeGreaterThan(0);
   });
 
-  it("can recruit an active attack force when the visible mobile threat is near home", () => {
+  it.each([false, true])("uses reserves before attackers during a single contact (active attack: %s)", (attacking) => {
     const original = defenseContextFor(1, false, false, 8);
     const attack = {
       squadId: "squad:attack:primary" as const,
@@ -295,8 +295,21 @@ describe("AI local defense sizing", () => {
       objectiveId: "enemy-workmill" as const,
       state: "moving" as const
     };
+    const contact = original.localThreat!;
+    const threat: AiObservedActor = attacking
+      ? {
+          ...contact,
+          activeOrder: {
+            status: "known",
+            observedTick: 20,
+            value: { orderType: OrderType.Attack, targetActorId: "main", targetPosition: null }
+          }
+        }
+      : contact;
     const context: AiSkirmishProposalContext = {
       ...original,
+      localThreat: threat,
+      visibleEnemies: [threat],
       activeAttack: attack,
       state: { ...original.state, squads: [attack] },
       intents: [],
@@ -306,8 +319,9 @@ describe("AI local defense sizing", () => {
 
     advanceAiSkirmishDefense(context, profile);
 
-    const defense = context.nextSquads.find((squad) => squad.role === "defense");
-    expect(defense?.actorIds).toEqual(expect.arrayContaining(["guard-0", "guard-1"]));
+    const defenders = context.nextSquads.find((squad) => squad.role === "defense")?.actorIds ?? [];
+    expect(defenders).toHaveLength(3);
+    expect(defenders.every((id) => !attack.actorIds.includes(id))).toBe(true);
   });
 
   it.each(["engage", "retreat"] as const)(
