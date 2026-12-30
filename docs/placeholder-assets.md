@@ -177,6 +177,14 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 
 **Replacement:** replace the placeholder PNGs under `effects/building-damage/`, run `pnpm assets:generate`, and remove the `TODO(#951)` comments in `effects.ts` and `building-damage-overlay-catalog.ts`.
 
+### Condensed AoTA Logo Stroke (#1101)
+
+- **AI-assisted thicker T stroke** in the existing symbol animation. The four affected frame exports are packed in the GUI atlas.
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/gui/logo/condensed/condensed_04.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/gui/logo/condensed/condensed_05.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/gui/logo/condensed/condensed_06.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/gui/logo/condensed/condensed_07.png`
+
 ## Fly Squasher
 
 ### Pop-Up Spike Sprites (introduced in #385)
