@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 import type Phaser from "phaser";
 import type { ActorId, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
@@ -29,6 +30,8 @@ import { getDynamicBlockedTileKeysForHeightGraph } from "../../../world/services
 import { ActorTranslateComponent } from "../../components/movement/actor-translate-component";
 import { RepresentableComponent } from "../../components/representable-component";
 import { OwnerComponent } from "../../components/owner-component";
+import { PawnAiController } from "../../../prefabs/ai-agents/controller/pawn-ai-controller";
+import { OrderType } from "../../../ai/order-type";
 import { MovementRuntime } from "../movement-runtime";
 import { MovementFormation } from "../movement-formation";
 import { MovementPresentation } from "../movement-presentation";
@@ -165,6 +168,7 @@ interface SimActor {
   tile: Vector2Simple;
   z: number;
   owner: number;
+  holdingPosition?: boolean;
   formation: MovementFormation;
   execution: MovementPathExecution;
 }
@@ -278,6 +282,9 @@ function createFortificationSimulation(startPositions: Vector2Simple[]) {
       return { logicalWorldTransform: { x: sim.tile.x * 64, y: sim.tile.y * 64, z: sim.z } } as never;
     }
     if (comp === OwnerComponent) return { getOwner: () => sim.owner } as never;
+    if (comp === PawnAiController && sim.holdingPosition) {
+      return { blackboard: { getStandingOrder: () => ({ orderType: OrderType.HoldPosition }) } } as never;
+    }
     return undefined;
   });
 
@@ -351,7 +358,7 @@ function createFortificationSimulation(startPositions: Vector2Simple[]) {
     await flushMicrotasks();
     while (!isDone() && nowMs <= maxTimeMs) {
       if (scheduled.length === 0) {
-        await flushMicrotasks();
+        await setImmediate();
         if (scheduled.length === 0) break;
       }
       scheduled.sort((a, b) => a.time - b.time || a.seq - b.seq);
@@ -397,9 +404,97 @@ function createFortificationSimulation(startPositions: Vector2Simple[]) {
   return { world, occupancy, simActors, runUntilIdle, issueGroupMove };
 }
 
+function createBridgeSimulation(starts: Vector2Simple[], shoreTurnout = true) {
+  const sim = createFortificationSimulation(starts);
+  const bridgeComponent = {} as never;
+  for (let y = 0; y < sim.world.height; y++) {
+    for (let x = 0; x < sim.world.width; x++) {
+      const isBridge = x === 3 && y >= 4 && y <= 6;
+      const navigable = x === 3 || (shoreTurnout && x === 4 && y === 3);
+      sim.world.grid[y]![x] = navigable ? 0 : 1;
+      sim.world.cells[y]![x] = {
+        x,
+        y,
+        navigableHeight: 0,
+        isNavigable: navigable,
+        ports: isBridge
+          ? { [NavigablePathDirection.Top]: LOW_PORT, [NavigablePathDirection.Bottom]: LOW_PORT }
+          : navigable
+            ? allPorts(LOW_PORT)
+            : {},
+        ...(isBridge ? { navigableComponent: bridgeComponent } : {})
+      };
+    }
+  }
+  for (const actor of sim.simActors) actor.z = 0;
+  sim.world.graph.edgesByTileKey = buildHeightNavigationEdges(sim.world.cells);
+  sim.world.pathfinder.setup(sim.world.grid);
+  return sim;
+}
+
 describe("fortification formation and multi-unit tower spreading", () => {
   beforeEach(() => jest.clearAllMocks());
   afterEach(() => jest.restoreAllMocks());
+
+  it("clears a one-tile bridge when a parked friendly unit can step into a shore turnout", async () => {
+    const sim = createBridgeSimulation([
+      { x: 3, y: 5 },
+      { x: 3, y: 7 }
+    ]);
+    const [blocker, incoming] = sim.simActors;
+    if (!blocker || !incoming) throw new Error("Missing bridge fixture actors");
+    const destination = { x: 3, y: 0 };
+
+    await expect(sim.issueGroupMove([incoming], destination)).resolves.toEqual([true]);
+    expect(incoming.tile).toEqual(destination);
+    expect(blocker.tile).toEqual({ x: 4, y: 3 });
+  });
+
+  it.each(["hostile", "holding position"])("does not shift a %s unit parked on a bridge", async (kind) => {
+    const blockerTile = { x: 3, y: 5 };
+    const sim = createBridgeSimulation([blockerTile, { x: 3, y: 7 }]);
+    const [blocker, incoming] = sim.simActors;
+    if (!blocker || !incoming) throw new Error("Missing bridge fixture actors");
+    if (kind === "hostile") blocker.owner = 2;
+    else blocker.holdingPosition = true;
+
+    await sim.issueGroupMove([incoming], { x: 3, y: 0 });
+
+    expect(blocker.tile).toEqual(blockerTile);
+    expect(incoming.tile.y).toBeGreaterThan(blockerTile.y);
+    expect(sim.occupancy.hasAnyActiveTransit([incoming.id, blocker.id])).toBe(false);
+  });
+
+  it("bounds recovery when opposing traffic meets on a bridge with no turnout", async () => {
+    const sim = createBridgeSimulation(
+      [
+        { x: 3, y: 4 },
+        { x: 3, y: 6 }
+      ],
+      false
+    );
+    const [north, south] = sim.simActors;
+    if (!north || !south) throw new Error("Missing bridge fixture actors");
+    let remaining = 2;
+    const moves = [
+      north.execution.moveAlongPathByFollowingPreCalculatedStaticPath([
+        { x: 3, y: 5 },
+        { x: 3, y: 6 },
+        { x: 3, y: 7 }
+      ]),
+      south.execution.moveAlongPathByFollowingPreCalculatedStaticPath([
+        { x: 3, y: 5 },
+        { x: 3, y: 4 },
+        { x: 3, y: 3 }
+      ])
+    ].map((move) => move.catch(() => undefined).finally(() => remaining--));
+    await sim.runUntilIdle(() => remaining === 0);
+
+    expect(remaining).toBe(0);
+    await Promise.all(moves);
+    expect(north.tile.y).toBeLessThan(south.tile.y);
+    expect(sim.occupancy.hasAnyActiveTransit([north.id, south.id])).toBe(false);
+  });
 
   it("orders a 20-unit fortification plan as clicked tower (deepest-first) -> walls/adjacent tower -> stairs -> ground", () => {
     const world = buildFortificationWorld();

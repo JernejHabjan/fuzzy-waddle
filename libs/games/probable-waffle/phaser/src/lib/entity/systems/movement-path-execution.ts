@@ -196,9 +196,10 @@ export class MovementPathExecution {
    * route. Recovery keeps the original order alive and escalates from the
    * least disruptive option to the most disruptive one:
    * 1. wait for transient step reservations to clear
-   * 2. sidestep locally and repath to the original destination
-   * 3. repath directly from the current tile
-   * 4. pick a nearby same-height fallback tile and route there instead
+   * 2. ask an idle friendly blocker to yield at a choke
+   * 3. sidestep locally and repath to the original destination
+   * 4. repath directly from the current tile
+   * 5. pick a nearby same-height fallback tile and route there instead
    * @param error Dynamic occupancy details for the blocked next step.
    * @param blockedTile The tile that the actor failed to enter.
    * @param remainingPath The rest of the original path after the blocked step.
@@ -216,7 +217,7 @@ export class MovementPathExecution {
   ): Promise<void> {
     this.ensureCurrent(recoveryState.generation);
     // Escalate from cheapest to most disruptive recovery:
-    // wait -> sidestep -> repath -> same-height fallback tile.
+    // wait -> yield -> sidestep -> repath -> same-height fallback tile.
     const finalDestination = remainingPath[remainingPath.length - 1] ?? blockedTile;
     const blockedTileKey = `${blockedTile.x},${blockedTile.y}`;
     const waitAttempts = recoveryState.waitAttemptsByTile.get(blockedTileKey) ?? 0;
@@ -261,7 +262,13 @@ export class MovementPathExecution {
     // On choke points (tower deck/entrance, 1-wide wall, stairs, bridges), nudge an idle same-owner
     // blocker (or short chain of idle blockers) into a free tile so units can fill the structure.
     if (!blockerInTransit && isElevatedChoke && (recoveryState.yieldAttempts ?? 0) < BLOCKED_STEP_MAX_YIELD_ATTEMPTS) {
-      const yieldResult = this.tryYieldFriendlyBlocker(error.blockers, blockedTile, currentTile, finalDestination);
+      const yieldResult = this.tryYieldFriendlyBlocker(
+        error.blockers,
+        blockedTile,
+        currentTile,
+        finalDestination,
+        remainingPath
+      );
       if (yieldResult) {
         recoveryState.yieldAttempts = (recoveryState.yieldAttempts ?? 0) + 1;
         await this.waitForYieldedBlocker(yieldResult.yieldedActorId, recoveryState.generation);
@@ -671,7 +678,8 @@ export class MovementPathExecution {
     blockerIds: readonly ActorId[],
     blockedTile: Vector2Simple,
     currentTile: Vector2Simple | undefined,
-    finalDestination: Vector2Simple
+    finalDestination: Vector2Simple,
+    remainingPath: readonly Vector2Simple[]
   ):
     | { yieldedActorId: ActorId; fromTile: Vector2Simple; toTile: Vector2Simple; pathToFromTile: Vector2Simple[] }
     | undefined {
@@ -739,12 +747,16 @@ export class MovementPathExecution {
           height: number;
           depth: number;
           sameHeight: boolean;
+          clearsRoute: boolean;
           hitsDestination: boolean;
         }
       | undefined;
 
     const destinationHeight = navigationService.getNavigableHeightAtTile(finalDestination);
     const keepOnBlockedPlatform = blockedHeight > 0 && destinationHeight === blockedHeight;
+    const remainingRoute = keepOnBlockedPlatform
+      ? undefined
+      : new Set(remainingPath.map((tile) => `${tile.x},${tile.y}`));
 
     while (queue.length > 0) {
       const node = queue.shift()!;
@@ -782,6 +794,7 @@ export class MovementPathExecution {
               height: candidateHeight,
               depth: node.depth,
               sameHeight,
+              clearsRoute: !remainingRoute?.has(key),
               hitsDestination
             };
             if (!bestMove) {
@@ -790,6 +803,9 @@ export class MovementPathExecution {
               if (entry.sameHeight) bestMove = entry;
             } else if (entry.depth !== bestMove.depth) {
               if (entry.depth < bestMove.depth) bestMove = entry;
+            } else if (entry.clearsRoute !== bestMove.clearsRoute) {
+              // Prefer a turnout over moving the blocker farther along the same route.
+              if (entry.clearsRoute) bestMove = entry;
             } else if (entry.depth === 0 && entry.hitsDestination !== bestMove.hitsDestination) {
               if (!entry.hitsDestination) bestMove = entry;
             } else if (entry.depth > 0 && entry.hitsDestination !== bestMove.hitsDestination) {
