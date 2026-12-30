@@ -2,6 +2,7 @@ import { FriendRelationshipStatus } from "@fuzzy-waddle/platform-database-schema
 import type { AuthUser } from "@supabase/supabase-js";
 import { Subject } from "rxjs";
 import type { Socket } from "socket.io";
+import type { UserProfilesService } from "../user-profiles/user-profiles.service";
 import type { SocketConnectionAuthService } from "../auth/socket-connection-auth.service";
 import { asSocialUserId, type SocialUserId } from "../../social/social-identifiers";
 import { GatewayPresenceEvent, PresenceState } from "../../social/presence";
@@ -32,6 +33,8 @@ describe("PresenceGateway", () => {
   let emit: jest.Mock;
   let to: jest.Mock;
   let changes: Subject<readonly SocialUserId[]>;
+  let moderation: Subject<{ userId: string; affectedUserIds: string[]; isBanned: boolean; bannedUntil: string | null }>;
+  let disconnectSockets: jest.Mock;
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -39,13 +42,20 @@ describe("PresenceGateway", () => {
     authenticateSocket = jest.fn().mockResolvedValue(true);
     getSnapshot = jest.fn().mockResolvedValue({ relationships: [relationship], blocks: [] });
     changes = new Subject();
+    moderation = new Subject();
+    disconnectSockets = jest.fn();
     emit = jest.fn();
     to = jest.fn().mockReturnValue({ emit });
-    gateway = new PresenceGateway({ authenticateSocket } as unknown as SocketConnectionAuthService, service, {
-      getSnapshot,
-      relationshipChanges: changes
-    } as unknown as SocialService);
-    Object.assign(gateway, { server: { to } });
+    gateway = new PresenceGateway(
+      { authenticateSocket } as unknown as SocketConnectionAuthService,
+      service,
+      {
+        getSnapshot,
+        relationshipChanges: changes
+      } as unknown as SocialService,
+      { moderationChanges: moderation } as unknown as UserProfilesService
+    );
+    Object.assign(gateway, { server: { to, in: () => ({ disconnectSockets }) } });
     gateway.onModuleInit();
   });
 
@@ -96,5 +106,14 @@ describe("PresenceGateway", () => {
       })
     );
     expect(to).not.toHaveBeenCalled();
+  });
+  it("revokes live presence and invalidates friend views after a ban", () => {
+    service.registerConnection("moderated", userId);
+    moderation.next({ userId, affectedUserIds: [userId, friendId], isBanned: true, bannedUntil: null });
+
+    expect(service.getState(userId)).toBe("offline");
+    expect(disconnectSockets).toHaveBeenCalledTimes(1);
+    expect(to).toHaveBeenCalledWith([userPresenceRoom(userId), userPresenceRoom(friendId)]);
+    expect(emit).toHaveBeenCalledWith(GatewayPresenceEvent.SocialChanged, expect.any(Object));
   });
 });

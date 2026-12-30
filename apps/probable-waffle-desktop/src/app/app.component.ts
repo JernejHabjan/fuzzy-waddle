@@ -1,6 +1,7 @@
 import type { OnInit } from "@angular/core";
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
+import { ModerationAccessService } from "@fuzzy-waddle/platform-identity/client/profile-data/moderation-access.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { SwRefreshComponent } from "@fuzzy-waddle/platform-game-host/angular/components/sw-refresh/sw-refresh.component";
 import { TauriSplashComponent } from "@fuzzy-waddle/platform-game-host/angular/components/tauri-splash/tauri-splash.component";
@@ -25,6 +26,10 @@ export class AppComponent implements OnInit {
   protected readonly titlebarPadding = computed(() =>
     isTauri() && !this.tauriService.windowIsFullscreen() ? "32px" : "0"
   );
+
+  constructor() {
+    inject(ModerationAccessService);
+  }
 
   ngOnInit(): void {
     void this.serverHealthService.checkHealth();

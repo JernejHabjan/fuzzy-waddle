@@ -1,14 +1,33 @@
-import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  type OnModuleDestroy
+} from "@nestjs/common";
 import { type AuthUser } from "@supabase/supabase-js";
 import { AppUserRole, GameKey, GameKeys, UserAccountStatus } from "@fuzzy-waddle/platform-database-schema";
-import type { BanUserDto } from "../../user-moderation";
+import { Subject } from "rxjs";
+import type { BanUserDto, ModerationAccess } from "../../user-moderation";
 import type { CurrentUserProfileDto } from "../../current-user-profile";
 import { SupabaseProviderService } from "@fuzzy-waddle/platform-database-schema/server/supabase-provider/supabase-provider.service";
 import { type UserProfilesServiceInterface } from "./user-profiles.service.interface";
 
 @Injectable()
-export class UserProfilesService implements UserProfilesServiceInterface {
+export class UserProfilesService implements UserProfilesServiceInterface, OnModuleDestroy {
+  private readonly logger = new Logger(UserProfilesService.name);
+  private readonly expiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly moderationUpdates = new Subject<ModerationAccess & { userId: string; affectedUserIds: string[] }>();
+  readonly moderationChanges = this.moderationUpdates.asObservable();
+
   constructor(private readonly supabaseProviderService: SupabaseProviderService) {}
+
+  onModuleDestroy(): void {
+    for (const timer of this.expiryTimers.values()) clearTimeout(timer);
+    this.expiryTimers.clear();
+    this.moderationUpdates.complete();
+  }
 
   async getCurrentUserProfile(user: AuthUser): Promise<CurrentUserProfileDto> {
     const profile = await this.getUserProfile(user, user.id);
@@ -39,12 +58,10 @@ export class UserProfilesService implements UserProfilesServiceInterface {
     }
 
     const isViewerSelf = user.id === targetUserId;
-    const accountStatus = profile?.account_status ?? UserAccountStatus.Active;
-    if (!isViewerSelf && accountStatus !== UserAccountStatus.Active) {
-      return null;
-    }
-
-    const bannedUntil = profile?.banned_until ?? null;
+    const bannedUntil = profile.banned_until ?? null;
+    const isBanned = this.isBanned(profile.account_status, bannedUntil);
+    if (!isViewerSelf && isBanned) return null;
+    const accountStatus = isBanned ? profile.account_status : UserAccountStatus.Active;
     const playSummary = await this.getPlaySummary(targetUserId);
 
     return {
@@ -59,11 +76,9 @@ export class UserProfilesService implements UserProfilesServiceInterface {
       websiteUrl: profile?.website_url ?? null,
       role: profile?.app_role ?? AppUserRole.User,
       accountStatus,
-      bannedUntil,
-      moderationNote: isViewerSelf ? (profile?.moderation_note ?? null) : null,
-      isBanned:
-        accountStatus === UserAccountStatus.Disabled ||
-        (bannedUntil != null && new Date(bannedUntil).getTime() > Date.now()),
+      bannedUntil: isBanned && accountStatus !== UserAccountStatus.Disabled ? bannedUntil : null,
+      moderationNote: isViewerSelf && isBanned ? (profile.moderation_note ?? null) : null,
+      isBanned,
       createdAt: profile?.created_at ?? (isViewerSelf ? user.created_at : null) ?? null,
       updatedAt: profile?.updated_at ?? null,
       playSummary
@@ -96,52 +111,92 @@ export class UserProfilesService implements UserProfilesServiceInterface {
     throw new ForbiddenException("Moderator access required");
   }
 
-  async banUser(targetUserId: string, actorUserId: string, body: BanUserDto): Promise<void> {
+  async getModerationAccess(userId: string): Promise<ModerationAccess> {
+    const { accountStatus, bannedUntil } = await this.getProfileAccessState(userId);
+    const isBanned = this.isBanned(accountStatus, bannedUntil);
+    return { isBanned, bannedUntil: isBanned && accountStatus !== UserAccountStatus.Disabled ? bannedUntil : null };
+  }
+
+  private isBanned(accountStatus: UserAccountStatus, bannedUntil: string | null): boolean {
+    return (
+      accountStatus === UserAccountStatus.Disabled || (bannedUntil != null && Date.parse(bannedUntil) > Date.now())
+    );
+  }
+
+  async banUser(targetUserId: string, actorUserId: string, body: BanUserDto, online: string[] = []): Promise<void> {
     await this.ensureModerator(actorUserId);
     if (targetUserId === actorUserId) {
       throw new BadRequestException("You cannot ban yourself");
     }
-
     const bannedUntil = body.bannedUntil ?? null;
-    const accountStatus =
-      bannedUntil && new Date(bannedUntil).getTime() > Date.now()
-        ? UserAccountStatus.Limited
-        : UserAccountStatus.Disabled;
-
-    const { error } = await this.supabaseProviderService.supabaseClient
-      .from("user_profiles")
-      .update({
-        account_status: accountStatus,
-        banned_until: bannedUntil,
-        moderation_note: body.moderationNote?.trim() || "Banned by moderator"
-      })
-      .eq("id", targetUserId);
-
-    if (error) {
-      console.error(error);
-      throw error;
+    if (bannedUntil && !(new Date(bannedUntil).getTime() > Date.now())) {
+      throw new BadRequestException("The ban end time must be in the future");
     }
+    await this.applyModeration(
+      targetUserId,
+      { isBanned: true, bannedUntil },
+      online,
+      body.moderationNote?.trim() || "Banned by moderator"
+    );
   }
 
-  async unbanUser(targetUserId: string, actorUserId: string): Promise<void> {
+  async unbanUser(targetUserId: string, actorUserId: string, online: string[] = []): Promise<void> {
     await this.ensureModerator(actorUserId);
     if (targetUserId === actorUserId) {
       throw new BadRequestException("You cannot unban yourself");
     }
+    await this.applyModeration(targetUserId, { isBanned: false, bannedUntil: null }, online);
+  }
 
-    const { error } = await this.supabaseProviderService.supabaseClient
-      .from("user_profiles")
-      .update({
-        account_status: UserAccountStatus.Active,
-        banned_until: null,
-        moderation_note: null
-      })
-      .eq("id", targetUserId);
+  private async applyModeration(
+    userId: string,
+    access: ModerationAccess,
+    online: string[],
+    note?: string
+  ): Promise<void> {
+    const { data: affectedUserIds, error } = await this.supabaseProviderService.supabaseClient.rpc(
+      "set_user_moderation",
+      {
+        p_user: userId,
+        p_ban: access.isBanned,
+        p_online: online,
+        p_until: access.bannedUntil ?? undefined,
+        p_note: note
+      }
+    );
 
     if (error) {
-      console.error(error);
+      if (error.message === "moderated_user_not_found") throw new NotFoundException("User not found");
       throw error;
     }
+    const affected = affectedUserIds ?? [];
+    this.moderationUpdates.next({ ...access, userId, affectedUserIds: affected });
+    clearTimeout(this.expiryTimers.get(userId));
+    this.expiryTimers.delete(userId);
+    if (access.bannedUntil) this.scheduleExpiry(userId, Date.parse(access.bannedUntil), affected);
+  }
+
+  private scheduleExpiry(userId: string, end: number, affectedUserIds: string[]): void {
+    const delay = Math.min(Math.max(0, end - Date.now()), 2_147_483_647);
+    const timer = setTimeout(() => {
+      if (end > Date.now()) {
+        this.scheduleExpiry(userId, end, affectedUserIds);
+        return;
+      }
+      void this.getModerationAccess(userId)
+        .then((access) => {
+          if (this.expiryTimers.get(userId) !== timer) return;
+          this.expiryTimers.delete(userId);
+          if (!access.isBanned) this.moderationUpdates.next({ ...access, userId, affectedUserIds });
+        })
+        .catch(() => {
+          if (this.expiryTimers.get(userId) !== timer) return;
+          this.expiryTimers.delete(userId);
+          this.logger.warn("Could not publish moderation expiry");
+        });
+    }, delay);
+    timer.unref();
+    this.expiryTimers.set(userId, timer);
   }
 
   private async getProfileAccessState(userId: string): Promise<{

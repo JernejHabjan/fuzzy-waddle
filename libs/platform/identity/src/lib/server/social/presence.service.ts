@@ -60,6 +60,16 @@ export class PresenceService implements PresenceServiceInterface, OnModuleDestro
     }, PRESENCE_RECONNECT_GRACE_MS);
   }
 
+  revokeAccess(userId: SocialUserId): void {
+    const entry = this.connections.get(userId);
+    if (!entry) return;
+    clearTimeout(entry.graceTimer);
+    for (const socketId of entry.socketIds) this.socketOwners.delete(socketId);
+    this.connections.delete(userId);
+    this.activities.delete(userId);
+    this.publish(userId, PresenceState.Offline);
+  }
+
   getState(userId: SocialUserId): PresenceState {
     if (!this.connections.has(userId)) return PresenceState.Offline;
     return this.activities.get(userId) ?? PresenceState.Online;

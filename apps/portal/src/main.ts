@@ -47,7 +47,10 @@ bootstrapApplication(AppComponent, {
     { provide: PORTAL_MODERATION_SUMMARY, useExisting: ModerationService },
     {
       provide: PORTAL_NAV_EXTRA_COMPONENTS,
-      useValue: [() => import("./app/social/friends-panel.component").then((m) => m.FriendsPanelComponent)]
+      useValue: [
+        () => import("./app/home/chat/home-chat/home-chat.component").then((m) => m.HomeChatComponent),
+        () => import("./app/social/friends-panel.component").then((m) => m.FriendsPanelComponent)
+      ]
     },
     importProvidersFrom(
       BrowserModule,

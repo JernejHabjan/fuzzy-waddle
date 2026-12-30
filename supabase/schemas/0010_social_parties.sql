@@ -87,7 +87,7 @@ begin
   select member.user_id into next_leader
   from public.social_party_members member join public.user_profiles profile on profile.id = member.user_id
   where member.party_id = p_party and member.user_id = any(p_online)
-    and profile.account_status = 'active' and (profile.banned_until is null or profile.banned_until <= now())
+    and profile.account_status <> 'disabled' and (profile.banned_until is null or profile.banned_until <= now())
   order by member.join_order limit 1;
 
   if current_leader is distinct from next_leader then

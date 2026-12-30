@@ -77,6 +77,8 @@ export class ChatComponent implements OnInit, OnDestroy {
     [ChatReportReason.Other]: "Other"
   };
   private scrollSubscription?: Subscription;
+  private moderationSubscription?: Subscription;
+  private reloadAfterRequest = false;
   private reportStatusTimeoutId?: ReturnType<typeof setTimeout>;
 
   private scrollSubject = new Subject<void>();
@@ -112,6 +114,14 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.messages = this.view.messages;
     this.hasMoreMessages = this.view.hasMore;
     this.message = this.chatService.draft(this.gameInstanceId());
+    this.moderationSubscription = this.chatService.moderationChanges.subscribe((change) => {
+      if (change === "reload") {
+        this.hasMoreMessages = true;
+        this.reloadAfterRequest = this.isLoading;
+        if (!this.isLoading) void this.loadPreviousMessages(true);
+      }
+      this.cdr.markForCheck();
+    });
     this.scrollSubscription = this.scrollSubject.pipe(debounceTime(200)).subscribe(() => {
       if ((this.chatBody()?.nativeElement.scrollTop ?? Infinity) <= SCROLL_THRESHOLD) {
         void this.loadPreviousMessages(false);
@@ -159,6 +169,11 @@ export class ChatComponent implements OnInit, OnDestroy {
     } finally {
       this.isLoading = false;
       this.cdr.markForCheck();
+      if (this.reloadAfterRequest && !this.destroyRef.destroyed) {
+        this.reloadAfterRequest = false;
+        this.hasMoreMessages = true;
+        void this.loadPreviousMessages(true);
+      }
     }
   }
 
@@ -278,6 +293,7 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.scrollSubscription?.unsubscribe();
+    this.moderationSubscription?.unsubscribe();
     this.scrollSubject.complete();
     this.clearReportStatusTimer();
   }
