@@ -20,13 +20,14 @@ import { GameKey } from "@fuzzy-waddle/platform-database-schema";
 import type { CurrentUserProfileDto, UserGameProfileStatDto } from "../../current-user-profile";
 import { AvatarProviderService } from "../avatar-provider/avatar-provider.service";
 import { RouterLink } from "@angular/router";
+import { ProfileFriendsComponent } from "./profile-friends.component";
 
 @Component({
   selector: "fuzzy-waddle-profile",
   templateUrl: "./profile.component.html",
   styleUrls: ["./profile.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ProfileNavComponent, DatePipe, FaIconComponent, RouterLink],
+  imports: [ProfileNavComponent, DatePipe, FaIconComponent, RouterLink, ProfileFriendsComponent],
   host: { class: "d-flex flex-column h-100" }
 })
 export class ProfileComponent {

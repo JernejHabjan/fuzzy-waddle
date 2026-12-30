@@ -9,6 +9,12 @@ export class FindSocialUserQueryDto implements FindSocialUserDto {
   username!: string;
 }
 
+export class SearchSocialUsersQueryDto {
+  @IsString()
+  @Length(3, 80)
+  query!: string;
+}
+
 /** Validated target for friendship and block commands. */
 export class SocialUserTargetBodyDto implements SocialUserTargetDto {
   @IsUUID()

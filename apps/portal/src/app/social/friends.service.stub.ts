@@ -5,6 +5,6 @@ export const friendsServiceStub = {
   snapshot: signal(null),
   available: signal(false),
   active: signal(false),
-  find: async () => null,
+  search: async () => [],
   change: async () => undefined
 } satisfies FriendsServiceInterface;

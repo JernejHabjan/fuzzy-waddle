@@ -26,21 +26,26 @@ const gameInstanceClientMock = {
 };
 
 describe("FriendsPanelComponent", () => {
-  it("searches by exact username and sends a request for the returned user", async () => {
+  it("searches a display-name fragment and sends a request for the selected match", async () => {
     const profile = {
       id: asSocialUserId("friend"),
       username: "testfriend",
       displayName: "Test Friend",
       avatarUrl: null
     };
-    const find = jest.fn().mockResolvedValue(profile);
+    const search = jest
+      .fn()
+      .mockResolvedValue([
+        profile,
+        { ...profile, id: asSocialUserId("other"), username: "otherfriend", displayName: "Another Friend" }
+      ]);
     const change = jest.fn().mockResolvedValue(undefined);
     await TestBed.configureTestingModule({
       imports: [FriendsPanelComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: FriendsService, useValue: { ...friendsServiceStub, active: signal(true), find, change } },
+        { provide: FriendsService, useValue: { ...friendsServiceStub, active: signal(true), search, change } },
         { provide: PartyClientService, useValue: partyClientServiceStub },
         { provide: GameInstanceClientService, useValue: gameInstanceClientMock }
       ]
@@ -53,13 +58,15 @@ describe("FriendsPanelComponent", () => {
     const fixture = TestBed.createComponent(FriendsPanelComponent);
     fixture.detectChanges();
     const input: HTMLInputElement = fixture.nativeElement.querySelector("input");
-    input.value = "testfriend";
+    input.value = "Friend";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     fixture.detectChanges();
     fixture.nativeElement.querySelector("form").dispatchEvent(new Event("submit"));
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(find).toHaveBeenCalledWith("testfriend");
+    expect(search).toHaveBeenCalledWith("Friend");
+    expect(fixture.nativeElement.querySelectorAll(".search-result")).toHaveLength(2);
+    expect(fixture.nativeElement.textContent).toContain("Another Friend");
     const button = Array.from(fixture.nativeElement.querySelectorAll("button") as NodeListOf<HTMLButtonElement>).find(
       (element) => element.textContent?.includes("Send request")
     );

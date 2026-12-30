@@ -1,6 +1,6 @@
 import type { FriendshipId, SocialUserId } from "./social-identifiers";
 
-/** Exact username lookup query; partial and fuzzy discovery are intentionally unsupported. */
+/** Compatibility query for the exact username lookup endpoint. */
 export interface FindSocialUserDto {
   username: string;
 }

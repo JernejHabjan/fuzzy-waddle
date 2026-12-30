@@ -10,7 +10,7 @@ export const FriendshipDirection = {
 /** Viewer-relative state of a request or accepted friendship. */
 export type FriendshipDirection = (typeof FriendshipDirection)[keyof typeof FriendshipDirection];
 
-/** Minimum active-profile projection exposed by exact username discovery and social snapshots. */
+/** Minimum active-profile projection exposed by player discovery and social snapshots. */
 export interface PublicSocialProfile {
   /** Stable identity shared by later party and generic FFA/team matchmaking tickets. */
   id: SocialUserId;

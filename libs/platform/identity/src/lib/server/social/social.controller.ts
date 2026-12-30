@@ -3,7 +3,7 @@ import type { AuthUser } from "@supabase/supabase-js";
 import type { FriendRelationship, PublicSocialProfile, SocialSnapshot } from "../../social/friendship";
 import { CurrentUser } from "../auth/current-user";
 import { SupabaseAuthGuard } from "../auth/guards/supabase-auth.guard";
-import { FindSocialUserQueryDto, SocialUserTargetBodyDto } from "./social-http.dto";
+import { FindSocialUserQueryDto, SearchSocialUsersQueryDto, SocialUserTargetBodyDto } from "./social-http.dto";
 import { SocialService } from "./social.service";
 
 @Controller("social")
@@ -14,6 +14,14 @@ export class SocialController {
   @Get("users")
   findUser(@CurrentUser() user: AuthUser, @Query() query: FindSocialUserQueryDto): Promise<PublicSocialProfile | null> {
     return this.socialService.findUser(user, query.username);
+  }
+
+  @Get("users/search")
+  searchUsers(
+    @CurrentUser() user: AuthUser,
+    @Query() query: SearchSocialUsersQueryDto
+  ): Promise<PublicSocialProfile[]> {
+    return this.socialService.searchUsers(user, query.query);
   }
 
   @Get()

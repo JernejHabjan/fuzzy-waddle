@@ -14,6 +14,6 @@ export interface FriendsServiceInterface {
   readonly snapshot: Signal<PresenceSnapshot | null>;
   readonly available: Signal<boolean>;
   readonly active: Signal<boolean>;
-  find(username: string): Promise<PublicSocialProfile | null>;
+  search(query: string): Promise<PublicSocialProfile[]>;
   change(command: FriendCommand): Promise<void>;
 }

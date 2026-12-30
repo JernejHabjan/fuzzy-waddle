@@ -125,6 +125,13 @@
         </article>
       </section>
 
+      @if (isViewingSelf() && authService.isAuthenticated) {
+        <section class="games-panel">
+          <div class="section-heading"><h2>Friends</h2></div>
+          <fuzzy-waddle-profile-friends />
+        </section>
+      }
+
       <section class="games-panel">
         <div class="section-heading">
           <fa-icon [icon]="faTrophy" />
