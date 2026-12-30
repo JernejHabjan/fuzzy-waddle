@@ -80,7 +80,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
     // actor_actions_bg
     const actor_actions_bg = scene.add.nineslice(
-      -128,
+      -150,
       -99,
       "gui",
       "cryos_mini_gui/surfaces/surface_parchment.png",
@@ -91,7 +91,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       3,
       3
     );
-    actor_actions_bg.scaleX = 7.344280364470656;
+    actor_actions_bg.scaleX = 8.75;
     actor_actions_bg.scaleY = 5.861319993557232;
     this.add(actor_actions_bg);
 
@@ -100,7 +100,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
 
     // actor_actions_border
     const actor_actions_border = scene.add.nineslice(
-      -256,
+      -300,
       -197,
       "gui",
       "cryos_mini_gui/borders/border_wood.png",
@@ -111,72 +111,93 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       4,
       4
     );
-    actor_actions_border.scaleX = 2.7822944266514025;
+    actor_actions_border.scaleX = 3.260869565217391;
     actor_actions_border.scaleY = 2.138649387365639;
     actor_actions_border.setOrigin(0, 0);
     this.add(actor_actions_border);
 
+    // actor_action_12
+    const actor_action_12 = new ActorAction(scene, -51, -41);
+    actor_action_12.name = "actor_action_12";
+    actor_action_12.scaleX = 1.55;
+    actor_action_12.scaleY = 1.55;
+    this.add(actor_action_12);
+
+    // actor_action_11
+    const actor_action_11 = new ActorAction(scene, -120, -41);
+    actor_action_11.name = "actor_action_11";
+    actor_action_11.scaleX = 1.55;
+    actor_action_11.scaleY = 1.55;
+    this.add(actor_action_11);
+
+    // actor_action_10
+    const actor_action_10 = new ActorAction(scene, -189, -41);
+    actor_action_10.name = "actor_action_10";
+    actor_action_10.scaleX = 1.55;
+    actor_action_10.scaleY = 1.55;
+    this.add(actor_action_10);
+
     // actor_action_9
-    const actor_action_9 = new ActorAction(scene, -51, -40);
+    const actor_action_9 = new ActorAction(scene, -258, -41);
     actor_action_9.name = "actor_action_9";
-    actor_action_9.scaleX = 2;
-    actor_action_9.scaleY = 2;
+    actor_action_9.scaleX = 1.55;
+    actor_action_9.scaleY = 1.55;
     this.add(actor_action_9);
 
     // actor_action_8
-    const actor_action_8 = new ActorAction(scene, -128, -40);
+    const actor_action_8 = new ActorAction(scene, -51, -96);
     actor_action_8.name = "actor_action_8";
-    actor_action_8.scaleX = 2;
-    actor_action_8.scaleY = 2;
+    actor_action_8.scaleX = 1.55;
+    actor_action_8.scaleY = 1.55;
     this.add(actor_action_8);
 
     // actor_action_7
-    const actor_action_7 = new ActorAction(scene, -205, -40);
+    const actor_action_7 = new ActorAction(scene, -120, -96);
     actor_action_7.name = "actor_action_7";
-    actor_action_7.scaleX = 2;
-    actor_action_7.scaleY = 2;
+    actor_action_7.scaleX = 1.55;
+    actor_action_7.scaleY = 1.55;
     this.add(actor_action_7);
 
     // actor_action_6
-    const actor_action_6 = new ActorAction(scene, -51, -98);
+    const actor_action_6 = new ActorAction(scene, -189, -96);
     actor_action_6.name = "actor_action_6";
-    actor_action_6.scaleX = 2;
-    actor_action_6.scaleY = 2;
+    actor_action_6.scaleX = 1.55;
+    actor_action_6.scaleY = 1.55;
     this.add(actor_action_6);
 
     // actor_action_5
-    const actor_action_5 = new ActorAction(scene, -128, -98);
+    const actor_action_5 = new ActorAction(scene, -258, -96);
     actor_action_5.name = "actor_action_5";
-    actor_action_5.scaleX = 2;
-    actor_action_5.scaleY = 2;
+    actor_action_5.scaleX = 1.55;
+    actor_action_5.scaleY = 1.55;
     this.add(actor_action_5);
 
     // actor_action_4
-    const actor_action_4 = new ActorAction(scene, -205, -98);
+    const actor_action_4 = new ActorAction(scene, -51, -151);
     actor_action_4.name = "actor_action_4";
-    actor_action_4.scaleX = 2;
-    actor_action_4.scaleY = 2;
+    actor_action_4.scaleX = 1.55;
+    actor_action_4.scaleY = 1.55;
     this.add(actor_action_4);
 
     // actor_action_3
-    const actor_action_3 = new ActorAction(scene, -51, -156);
+    const actor_action_3 = new ActorAction(scene, -120, -151);
     actor_action_3.name = "actor_action_3";
-    actor_action_3.scaleX = 2;
-    actor_action_3.scaleY = 2;
+    actor_action_3.scaleX = 1.55;
+    actor_action_3.scaleY = 1.55;
     this.add(actor_action_3);
 
     // actor_action_2
-    const actor_action_2 = new ActorAction(scene, -128, -156);
+    const actor_action_2 = new ActorAction(scene, -189, -151);
     actor_action_2.name = "actor_action_2";
-    actor_action_2.scaleX = 2;
-    actor_action_2.scaleY = 2;
+    actor_action_2.scaleX = 1.55;
+    actor_action_2.scaleY = 1.55;
     this.add(actor_action_2);
 
     // actor_action_1
-    const actor_action_1 = new ActorAction(scene, -205, -156);
+    const actor_action_1 = new ActorAction(scene, -258, -151);
     actor_action_1.name = "actor_action_1";
-    actor_action_1.scaleX = 2;
-    actor_action_1.scaleY = 2;
+    actor_action_1.scaleX = 1.55;
+    actor_action_1.scaleY = 1.55;
     this.add(actor_action_1);
 
     // lists
@@ -189,7 +210,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       actor_action_6,
       actor_action_7,
       actor_action_8,
-      actor_action_9
+      actor_action_9,
+      actor_action_10,
+      actor_action_11,
+      actor_action_12
     ];
 
     this.actor_actions = actor_actions;
@@ -227,8 +251,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     for (const [index, button] of this.actor_actions.entries()) {
       const { x, y } = this.neutralActionPositions[index]!;
       // Lower the first row below the top ornament and use the panel's full inner width.
-      button.setPosition(applied ? -203 + (index % 3) * 75 : x, applied ? -143 + Math.floor(index / 3) * 52 : y);
-      button.setScale(applied ? 1.64 : 2);
+      button.setPosition(x, applied ? -140 + Math.floor(index / 4) * 50 : y);
+      button.setScale(applied ? 1.5 : 1.55);
     }
   }
 
@@ -650,8 +674,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     if (constructionSiteComponent && !constructionSiteComponent.isFinished) {
       // Reset category navigation when showing construction site
       this.categoryNavigationStack = [];
-      // Show sword icon as 9th (bottom right) icon
-      const action = this.actor_actions[8];
+      const action = this.actor_actions.at(-1);
       if (!action) {
         console.error("Action button not found at index", index);
         return;
@@ -1330,10 +1353,10 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     allActors: Phaser.GameObjects.GameObject[],
     index: number
   ): number {
-    // Always show delete button as the last action (index 8, bottom-right position)
-    const action = this.actor_actions[8];
+    // Reserve the bottom-right slot for Delete.
+    const action = this.actor_actions.at(-1);
     if (!action) {
-      console.error("Action button not found at index 8");
+      console.error("Delete action slot not found");
       return index;
     }
     action.setup(this.deleteAction(actor, allActors));
@@ -1362,7 +1385,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     // Show categories first
     const categories = currentLevel.constructableCategories || [];
     categories.forEach((category, localIndex) => {
-      if (index >= this.actor_actions.length) {
+      if (index >= this.actor_actions.length - 2) {
         console.error("Not enough slots for category icons");
         return;
       }
@@ -1400,7 +1423,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     // Show buildings at current level
     const buildable = currentLevel.actorNames || [];
     buildable.forEach((building, localIndex) => {
-      if (index >= this.actor_actions.length) {
+      if (index >= this.actor_actions.length - 2) {
         console.error("Not enough slots for building icons");
         return;
       }
@@ -1448,9 +1471,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       index++;
     });
 
-    // increase index until it's at least 6 or higher, as we want back icon in the last row
-    const toSkip = Math.max(6 - index, 0);
-    index += toSkip;
+    // Put Back in the last row and leave the bottom-right slot available for Rotate.
+    index = Math.max(this.actor_actions.length - 4, index);
 
     // add back button
     if (index >= this.actor_actions.length) {
@@ -1498,8 +1520,8 @@ export default class ActorActions extends Phaser.GameObjects.Container {
       });
     }
     if (buildingCursor?.isPlacingRotatable()) {
-      const rotateSlot = this.actor_actions[8];
-      if (rotateSlot && index < 8) {
+      const rotateSlot = this.actor_actions.at(-1);
+      if (rotateSlot && index < this.actor_actions.length - 1) {
         rotateSlot.setup({
           icon: {
             key: "gui",
