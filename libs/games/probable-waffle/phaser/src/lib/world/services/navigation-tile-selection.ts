@@ -135,7 +135,13 @@ export class NavigationTileSelection {
     terrainType: MovementTerrainType = MovementTerrainType.Ground,
     acceptTile?: (tile: Vector2Simple) => boolean
   ): Vector2Simple | undefined {
-    return this.getNavigableTilesAroundBlockedTilesInRadius(fromTile, blockedTiles, radiusTiles, terrainType, acceptTile)[0];
+    return this.getNavigableTilesAroundBlockedTilesInRadius(
+      fromTile,
+      blockedTiles,
+      radiusTiles,
+      terrainType,
+      acceptTile
+    )[0];
   }
 
   /** Returns all legal footprint-adjacent candidates in deterministic distance order, without path queries. */
@@ -209,12 +215,12 @@ export class NavigationTileSelection {
   /**
    * Samples the existing index once for actors with a RepresentableComponent, including their full footprints.
    */
-  private getOccupiedTilesByActors(): Set<string> {
+  private getOccupiedTilesByActors(exclude?: GameObjects.GameObject): Set<string> {
     const occupiedTiles = new Set<string>();
 
     const actorsWithRepresentable = this.actorIndex()
       .getAllIdActors()
-      .filter((child) => getActorComponent(child, RepresentableComponent));
+      .filter((child) => child !== exclude && getActorComponent(child, RepresentableComponent));
     for (const actor of actorsWithRepresentable) {
       const tiles = getTileCoordsUnderObject(this.tilemap, actor);
       tiles.forEach(({ x, y }) => {
@@ -309,7 +315,8 @@ export class NavigationTileSelection {
   public getSpawnPointAroundGameObject(
     gameObject: GameObjects.GameObject,
     maxRange = 10,
-    targetTile?: Vector2Simple
+    targetTile?: Vector2Simple,
+    entry?: { tile: Vector2Simple; returningActor: GameObjects.GameObject }
   ): Vector2Simple | undefined {
     // Compute footprint bounds
     const tiles = getTileCoordsUnderObject(this.tilemap, gameObject);
@@ -320,7 +327,18 @@ export class NavigationTileSelection {
     const minY = Math.min(...tiles.map((t) => t.y));
     const maxY = Math.max(...tiles.map((t) => t.y));
 
-    const occupied = this.getOccupiedTilesByActors();
+    const occupied = this.getOccupiedTilesByActors(entry?.returningActor);
+    if (entry) {
+      const { x, y } = entry.tile;
+      if (
+        (x < minX || x > maxX || y < minY || y > maxY) &&
+        this.navigation.isWithinGridBounds(entry.tile) &&
+        this.navigation.isTileNavigable(entry.tile) &&
+        !occupied.has(`${x},${y}`)
+      ) {
+        return entry.tile;
+      }
+    }
 
     // Try progressively larger radii
     for (let radius = 0; radius <= maxRange; radius++) {

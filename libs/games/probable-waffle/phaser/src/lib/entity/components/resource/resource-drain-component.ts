@@ -39,7 +39,9 @@ export class ResourceDrainComponent {
     private readonly resourceDrainDefinition: ResourceDrainDefinition
   ) {
     // Simulation waits settle on shutdown; that wake-up must release capacity without crediting old cargo.
-    gameObject.scene?.events?.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.sceneStopped = true; });
+    gameObject.scene?.events?.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.sceneStopped = true;
+    });
     onObjectReady(gameObject, this.init, this);
   }
 
@@ -82,7 +84,7 @@ export class ResourceDrainComponent {
       let loaded = false;
       try {
         if (this.gathererMustEnter) {
-          this.containerComponent?.loadGameObject(gatherer);
+          this.containerComponent?.loadGameObject(gatherer, "entry-tile");
           loaded = true;
         }
         await waitForSimulationDuration(scene, this.resourceDrainDefinition.cooldown);
