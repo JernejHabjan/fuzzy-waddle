@@ -1,0 +1,38 @@
+@use "variables" as *;
+
+.chat-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+}
+
+.chat-unread {
+  padding-inline: 0.45rem;
+  border-radius: 999px;
+  color: $app-text-on-dark;
+  background: $primary;
+}
+
+.chat-panel {
+  position: fixed;
+  z-index: 999;
+  inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  inline-size: min(22rem, calc(100vw - 1.5rem));
+  block-size: min(29rem, calc(100dvh - 5rem));
+  overflow: hidden;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  color: $app-text-on-dark;
+  background: $primary;
+}
