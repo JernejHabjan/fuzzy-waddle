@@ -33,7 +33,7 @@ export const zombie1Definition = {
       description: "A shambling undead corpse, slow and mindless but relentless in its hunger",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/zombie1.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

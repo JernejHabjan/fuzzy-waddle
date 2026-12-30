@@ -33,7 +33,7 @@ export const orcBoomerangDefinition = {
       description: "An agile orc skilled in ranged combat, hurling boomerang with deadly accuracy",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/orc_boomerang.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

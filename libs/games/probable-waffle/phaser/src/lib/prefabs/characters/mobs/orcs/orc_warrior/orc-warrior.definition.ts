@@ -33,7 +33,7 @@ export const orcWarriorDefinition = {
       description: "A brutish orc fighter armed with a deadly axe, eager for close combat",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/orc_warrior.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

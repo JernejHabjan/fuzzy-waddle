@@ -33,7 +33,7 @@ export const skeletonMeleeDefinition = {
       description: "A basic skeletal warrior clawing at enemies with bony hands, weak but numerous",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/skeleton_melee.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

@@ -20,6 +20,7 @@ import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSy
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { characterPortraitSources } from "./character-portraits.mjs";
 import { readProject } from "./atlas-project.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -539,6 +540,10 @@ function collectSceneTextures(dir, objectName) {
 }
 
 /** Resolve a { key, frame } reference to an absolute source PNG path (or crop spec). */
+const derivedPortraits = new Map(
+  characterPortraitSources(ROOT).map((source) => [source.name, source])
+);
+
 function resolveTextureRef(ref, atlasMap, assetPacks) {
   if (!ref?.key) return null;
   const atlas = atlasMap.get(ref.key);
@@ -547,6 +552,17 @@ function resolveTextureRef(ref, atlasMap, assetPacks) {
     if (found && existsSync(found)) {
       return { kind: "atlas-source", key: ref.key, frame: String(ref.frame), path: found };
     }
+  }
+  const portrait = ref.key === "factions" ? derivedPortraits.get(String(ref.frame)) : undefined;
+  if (portrait) {
+    return {
+      kind: "spritesheet",
+      key: portrait.sheetKey,
+      frame: portrait.frame,
+      path: portrait.path,
+      frameWidth: portrait.frameWidth,
+      frameHeight: portrait.frameHeight
+    };
   }
   const ma = assetPacks.multiatlases.get(ref.key);
   if (ma && ref.frame !== null && ref.frame !== undefined) {

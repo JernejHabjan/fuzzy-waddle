@@ -59,6 +59,26 @@ const ATLAS_SOURCE_REGISTRY: Record<string, AtlasSourceConfig> = {
   animals: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/animals.json`, imageBasePath: ATLAS_BASE_URL },
   outside: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/outside.json`, imageBasePath: ATLAS_BASE_URL },
   environment_1: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/environment.json`, imageBasePath: ATLAS_BASE_URL },
+  animals_2: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/animals_2.json`, imageBasePath: ATLAS_BASE_URL },
+  mobs_flower_monster: {
+    kind: "multiatlas",
+    jsonUrl: `${ATLAS_BASE_URL}/mobs_flower_monster.json`,
+    imageBasePath: ATLAS_BASE_URL
+  },
+  mobs_golems: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_golems.json`, imageBasePath: ATLAS_BASE_URL },
+  mobs_orcs_2: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_orcs_2.json`, imageBasePath: ATLAS_BASE_URL },
+  mobs_plants: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_plants.json`, imageBasePath: ATLAS_BASE_URL },
+  mobs_sand_work: {
+    kind: "multiatlas",
+    jsonUrl: `${ATLAS_BASE_URL}/mobs_sand_work.json`,
+    imageBasePath: ATLAS_BASE_URL
+  },
+  mobs_snow_wendigo: {
+    kind: "multiatlas",
+    jsonUrl: `${ATLAS_BASE_URL}/mobs_snow_wendigo.json`,
+    imageBasePath: ATLAS_BASE_URL
+  },
+  mobs_vampires: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_vampires.json`, imageBasePath: ATLAS_BASE_URL },
   mobs_wendigo: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_wendigo.json`, imageBasePath: ATLAS_BASE_URL },
   mobs_banshee: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_banshee.json`, imageBasePath: ATLAS_BASE_URL },
   mobs_medusa: { kind: "multiatlas", jsonUrl: `${ATLAS_BASE_URL}/mobs_medusa.json`, imageBasePath: ATLAS_BASE_URL },

@@ -42,6 +42,9 @@
       "{workspaceRoot}/tools/assets/sprites/atlas-project.mjs",
       "{workspaceRoot}/tools/assets/sprites/generate-sprite-atlases.mjs",
       "{workspaceRoot}/tools/assets/sprites/pack-sprites.mjs",
+      "{workspaceRoot}/tools/assets/sprites/character-portraits.mjs",
+      "{workspaceRoot}/libs/games/probable-waffle/phaser/src/assets/probable-waffle/asset-packers/asset-pack-probable-waffle.json",
+      "{workspaceRoot}/libs/games/probable-waffle/phaser/src/assets/probable-waffle/spritesheets/characters/**/*.png",
       "{workspaceRoot}/libs/games/*/{gameplay,phaser}/src/metadata/**/*",
       "{workspaceRoot}/apps/portal/src/metadata/shared/effects/**/*"
     ],

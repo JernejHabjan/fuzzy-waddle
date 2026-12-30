@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Regenerate crisp 64x64 pixel-art character portrait icons directly from each character's
- * current south-facing (front) idle frame (Issue #1019).
+ * Refresh dedicated worker and alchemist icons from their existing source art.
+ * The atlas build derives rank and mob portraits through character-portraits.mjs.
  *
  * Uses nearest-neighbor scaling ONLY (never bilinear/lanczos) so magenta-ramp pixels stay
  * razor-sharp and exact. Run AFTER `apply-team-color-ramp.mjs` so icons automatically carry
@@ -26,24 +26,9 @@ const ICON_SIZE = 64;
 
 const SPRITESHEET_ICONS = [
   // Tivara
-  { src: "tivara/maceman_male/level1/maceman_male_lvl1_idle.png", frame: 4, out: "tivara/maceman_male.png" },
-  { src: "tivara/maceman_male/level2/maceman_male_lvl2_idle.png", frame: 4, out: "tivara/maceman_male_lvl2.png" },
-  { src: "tivara/maceman_male/level3/maceman_male_lvl3_idle.png", frame: 4, out: "tivara/maceman_male_lvl3.png" },
-  { src: "tivara/slingshot_female/level1/slingshot_female_lvl1_long_range_idle.png", frame: 4, out: "tivara/slingshot_female.png" },
-  { src: "tivara/slingshot_female/level2/slingshot_female_lvl2_long_range_idle.png", frame: 4, out: "tivara/slingshot_female_lvl2.png" },
-  { src: "tivara/slingshot_female/level3/slingshot_female_lvl3_long_range_idle.png", frame: 4, out: "tivara/slingshot_female_lvl3.png" },
   { src: "tivara/worker_male/base_idle.png", frame: 4, out: "tivara/worker_male.png" },
   { src: "tivara/worker_female/base_idle.png", frame: 4, out: "tivara/worker_female.png" },
   // Skaduwee
-  { src: "skaduwee/warrior_male/level1/warrior_male_lvl1_idle.png", frame: 4, out: "skaduwee/warrior_male.png" },
-  { src: "skaduwee/warrior_male/level2/warrior_male_lvl2_idle.png", frame: 4, out: "skaduwee/warrior_male_lvl2.png" },
-  { src: "skaduwee/warrior_male/level3/warrior_male_lvl3_idle.png", frame: 4, out: "skaduwee/warrior_male_lvl3.png" },
-  { src: "skaduwee/ranged_female/level1/ranged_female_lvl1_long_range_idle.png", frame: 4, out: "skaduwee/ranged_female.png" },
-  { src: "skaduwee/ranged_female/level2/ranged_female_lvl2_long_range_idle.png", frame: 4, out: "skaduwee/ranged_female_lvl2.png" },
-  { src: "skaduwee/ranged_female/level3/ranged_female_lvl3_long_range_idle.png", frame: 4, out: "skaduwee/ranged_female_lvl3.png" },
-  { src: "skaduwee/magician_female/level1/magician_female_lvl1_idle.png", frame: 4, out: "skaduwee/magician_female.png" },
-  { src: "skaduwee/magician_female/level2/magician_female_lvl2_idle.png", frame: 4, out: "skaduwee/magician_female_lvl2.png" },
-  { src: "skaduwee/magician_female/level3/magician_female_lvl3_idle.png", frame: 4, out: "skaduwee/magician_female_lvl3.png" },
   { src: "skaduwee/worker_male/base_idle.png", frame: 4, out: "skaduwee/worker_male.png" },
   { src: "skaduwee/worker_female/base_idle.png", frame: 4, out: "skaduwee/worker_female.png" }
 ];

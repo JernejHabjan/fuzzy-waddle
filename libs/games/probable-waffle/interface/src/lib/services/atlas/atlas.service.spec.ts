@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { provideHttpClientTesting } from "@angular/common/http/testing";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
 import { AtlasService } from "./atlas.service";
 import { provideHttpClient } from "@angular/common/http";
 
@@ -60,5 +60,21 @@ describe("AtlasService", () => {
 
     await expect(service.getAtlasSprite("unknown-atlas", "foo.png")).resolves.toBeNull();
     await expect(service.getAtlasSprite("gui", "")).resolves.toBeNull();
+  });
+  it.each(["mobs_golems", "mobs_plants", "animals_2"])("loads an existing actor portrait from %s", async (key) => {
+    const source = jest.spyOn(HTMLImageElement.prototype, "src", "set").mockImplementation(function (
+      this: HTMLImageElement
+    ) {
+      this.dispatchEvent(new Event("load"));
+    });
+    try {
+      const http = TestBed.inject(HttpTestingController);
+      const sprite = service.getAtlasSprite(key, "test/sprite.png");
+      http.expectOne(`/assets/probable-waffle/atlas/${key}.json`).flush(mockAtlasData);
+      await expect(sprite).resolves.toMatchObject({ frame: { x: 10, y: 20, w: 30, h: 40 } });
+      http.verify();
+    } finally {
+      source.mockRestore();
+    }
   });
 });
