@@ -9,6 +9,7 @@ import { ChatComponent } from "@fuzzy-waddle/platform-chat/client/components/cha
 import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
+import { ModerationAccessService } from "@fuzzy-waddle/platform-identity/client/profile-data/moderation-access.service";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
 @Component({
@@ -20,6 +21,7 @@ import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/se
 })
 export class ChatFloatComponent {
   private readonly router = inject(Router);
+  private readonly moderation = inject(ModerationAccessService);
   private readonly auth = inject(AuthService);
   private readonly profile = inject(CurrentUserProfileService);
   private readonly health = inject(ServerHealthService);
@@ -37,7 +39,7 @@ export class ChatFloatComponent {
   protected readonly visible = computed(
     () =>
       !!this.account() &&
-      this.allowed() &&
+      !(this.moderation.access()?.isBanned ?? !this.allowed()) &&
       this.health.serverAvailable &&
       !/(?:^|\/)(?:game|lobby|replay)(?:\/|\?|$)/.test(this.path())
   );

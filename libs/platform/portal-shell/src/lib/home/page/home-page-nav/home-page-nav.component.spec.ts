@@ -4,6 +4,7 @@ import { FontAwesomeTestingModule } from "@fortawesome/angular-fontawesome/testi
 import { provideRouter } from "@angular/router";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
+import { currentUserProfileServiceStub } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service.stub";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import { Component, ChangeDetectionStrategy, signal } from "@angular/core";
 import { PORTAL_NAV_EXTRA_COMPONENTS } from "../../../portal-shell.tokens";
@@ -23,7 +24,11 @@ describe("HomePageNavComponent", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HomePageNavComponent, FontAwesomeTestingModule],
-      providers: [provideRouter([]), { provide: AuthService, useValue: { isAuthenticated: false } }]
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { isAuthenticated: false } },
+        { provide: CurrentUserProfileService, useValue: currentUserProfileServiceStub }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePageNavComponent);

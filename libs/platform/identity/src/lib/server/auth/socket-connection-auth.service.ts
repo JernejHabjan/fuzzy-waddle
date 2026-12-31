@@ -18,22 +18,26 @@ export class SocketConnectionAuthService implements SocketConnectionAuthServiceI
    * must still have online access.
    */
   async authenticateSocket(client: Socket): Promise<boolean> {
-    const accessToken = this.getAccessToken(client);
-    if (!accessToken) {
-      return false;
-    }
-
+    const user = await this.authenticateIdentity(client);
+    if (!user) return false;
     try {
-      const { data, error } = await this.supabaseProviderService.supabaseClient.auth.getUser(accessToken);
-      if (error || !data.user) {
-        return false;
-      }
-
-      await this.userProfilesService.ensureOnlineAccess(data.user.id);
-      (client as Socket & { user?: AuthUser }).user = data.user;
+      await this.userProfilesService.ensureOnlineAccess(user.id);
+      (client as Socket & { user?: AuthUser }).user = user;
       return true;
     } catch {
       return false;
+    }
+  }
+
+  /** For the private moderation-only namespace, which must also reach banned accounts. */
+  async authenticateIdentity(client: Socket): Promise<AuthUser | null> {
+    const accessToken = this.getAccessToken(client);
+    if (!accessToken) return null;
+    try {
+      const { data, error } = await this.supabaseProviderService.supabaseClient.auth.getUser(accessToken);
+      return error ? null : data.user;
+    } catch {
+      return null;
     }
   }
 

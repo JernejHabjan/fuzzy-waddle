@@ -5,6 +5,8 @@ import type { CurrentUserProfileDto } from "../../current-user-profile";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ExponentialBackoff } from "@fuzzy-waddle/platform-game-host/angular/http/exponential-backoff";
 import { isTransientHttpOutageError } from "@fuzzy-waddle/platform-game-host/angular/http/http-error-classification";
+import { UserAccountStatus } from "@fuzzy-waddle/platform-database-schema";
+import { ModerationAccessService } from "./moderation-access.service";
 import { AuthService } from "../auth/auth.service";
 import type { ICurrentUserProfileService } from "./current-user-profile.service.interface";
 
@@ -18,6 +20,7 @@ import type { ICurrentUserProfileService } from "./current-user-profile.service.
 export class CurrentUserProfileService implements ICurrentUserProfileService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly httpClient = inject(HttpClient);
+  private readonly moderation = inject(ModerationAccessService);
   private readonly authService = inject(AuthService);
   private readonly retryBackoff = new ExponentialBackoff();
   private cachedProfile: CurrentUserProfileDto | null = null;
@@ -98,14 +101,14 @@ export class CurrentUserProfileService implements ICurrentUserProfileService {
 
     const cached = this.cachedForUserId === currentUserId ? this.cachedProfile : null;
     if (!forceRefresh && cached) {
-      return cached;
+      return this.withModerationAccess(cached);
     }
 
     if (forceRefresh) {
       this.retryBackoff.reset();
     } else {
       if (this.currentProfileRequest) {
-        return await this.currentProfileRequest;
+        return this.withModerationAccess(await this.currentProfileRequest);
       }
       if (!this.retryBackoff.canAttempt()) {
         return cached;
@@ -131,7 +134,22 @@ export class CurrentUserProfileService implements ICurrentUserProfileService {
         this.currentProfileRequest = null;
       });
 
-    return await this.currentProfileRequest;
+    return this.withModerationAccess(await this.currentProfileRequest);
+  }
+
+  private withModerationAccess(profile: CurrentUserProfileDto | null): CurrentUserProfileDto | null {
+    const access = this.moderation.access();
+    if (!profile || !access || profile.id !== this.authService.userId) return profile;
+    return {
+      ...profile,
+      ...access,
+      accountStatus: access.isBanned
+        ? access.bannedUntil
+          ? UserAccountStatus.Limited
+          : UserAccountStatus.Disabled
+        : UserAccountStatus.Active,
+      moderationNote: access.isBanned && profile.isBanned ? profile.moderationNote : null
+    };
   }
 
   clearCache(): void {

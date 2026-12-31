@@ -17,6 +17,7 @@ import type { Json } from "@fuzzy-waddle/platform-database-schema";
 import { SupabaseProviderService } from "@fuzzy-waddle/platform-database-schema/server/supabase-provider/supabase-provider.service";
 import { type PartyCommand, type PartySnapshot } from "../../social/party";
 import { asSocialUserId, type SocialUserId } from "../../social/social-identifiers";
+import { UserProfilesService } from "../user-profiles/user-profiles.service";
 import { PresenceService } from "./presence.service";
 import { SocialService } from "./social.service";
 import type { PartyServiceInterface } from "./party.service.interface";
@@ -34,7 +35,8 @@ export class PartyService implements PartyServiceInterface, OnModuleInit, OnModu
   constructor(
     private readonly supabase: SupabaseProviderService,
     private readonly presence: PresenceService,
-    private readonly social: SocialService
+    private readonly social: SocialService,
+    private readonly profiles: UserProfilesService
   ) {}
 
   onModuleInit(): void {
@@ -43,6 +45,9 @@ export class PartyService implements PartyServiceInterface, OnModuleInit, OnModu
       this.social.relationshipChanges.subscribe((userIds) => {
         for (const id of userIds) this.reconcile(id);
       })
+    );
+    this.subscriptions.add(
+      this.profiles.moderationChanges.subscribe(({ affectedUserIds }) => this.notify(affectedUserIds))
     );
   }
 
@@ -62,7 +67,7 @@ export class PartyService implements PartyServiceInterface, OnModuleInit, OnModu
       }
     }
     const update = await this.apply(user.id, command.action, command);
-    this.notify(update);
+    this.notify(update.affected);
     return update.snapshot;
   }
 
@@ -77,14 +82,14 @@ export class PartyService implements PartyServiceInterface, OnModuleInit, OnModu
 
   private reconcile(userId: SocialUserId): void {
     void this.apply(userId, "reconcile")
-      .then((update) => this.notify(update))
+      .then((update) => this.notify(update.affected))
       .catch(() => {
         this.logger.warn("Could not reconcile party membership");
       });
   }
 
-  private notify(update: PartyUpdate): void {
-    const users = update.affected.map(asSocialUserId);
+  private notify(affectedUserIds: readonly string[]): void {
+    const users = affectedUserIds.map(asSocialUserId);
     if (users.length > 0) this.updates.next(users);
   }
 

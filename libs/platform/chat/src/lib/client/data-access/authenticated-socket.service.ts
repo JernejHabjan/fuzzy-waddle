@@ -1,10 +1,11 @@
-import { ApplicationRef, DestroyRef, Injectable, inject } from "@angular/core";
+import { ApplicationRef, DestroyRef, Injectable, effect, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Socket } from "ngx-socket-io";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
+import { ModerationAccessService } from "@fuzzy-waddle/platform-identity/client/profile-data/moderation-access.service";
 import type { IAuthenticatedSocketService } from "./authenticated-socket.service.interface";
 
 /** The portal shares one authenticated connection across social, chat and game consumers. */
@@ -14,6 +15,7 @@ export class AuthenticatedSocketService implements IAuthenticatedSocketService {
   private readonly health = inject(ServerHealthService);
   private readonly appRef = inject(ApplicationRef);
   private readonly profile = inject(CurrentUserProfileService);
+  private readonly moderation = inject(ModerationAccessService);
   private readonly destroyRef = inject(DestroyRef);
   private socket?: Socket;
   private owner: string | null = null;
@@ -25,6 +27,12 @@ export class AuthenticatedSocketService implements IAuthenticatedSocketService {
       if (userId !== this.owner) this.clear();
       if (this.socket && session) this.socket.auth = { token: session.access_token };
     });
+    effect(() => {
+      const access = this.moderation.access();
+      if (!access || !this.socket) return;
+      if (access.isBanned) this.socket.disconnect();
+      else if (!this.socket.ioSocket.connected) void this.getSocket();
+    });
     this.destroyRef.onDestroy(() => this.clear());
   }
 
@@ -33,7 +41,12 @@ export class AuthenticatedSocketService implements IAuthenticatedSocketService {
     if (!owner || !this.auth.accessToken) return undefined;
     await this.health.checkHealth();
     const profile = await this.profile.getCurrentUserProfile();
-    if (owner !== this.auth.userId || !this.health.serverAvailable || profile?.isBanned) return undefined;
+    if (
+      owner !== this.auth.userId ||
+      !this.health.serverAvailable ||
+      (this.moderation.access()?.isBanned ?? profile?.isBanned)
+    )
+      return undefined;
 
     if (this.owner !== owner) {
       this.clear();

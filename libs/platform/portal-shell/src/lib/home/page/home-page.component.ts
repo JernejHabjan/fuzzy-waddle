@@ -1,4 +1,12 @@
-import { ChangeDetectorRef, Component, inject, type OnInit, ChangeDetectionStrategy } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  computed,
+  inject,
+  signal,
+  type OnInit,
+  ChangeDetectionStrategy
+} from "@angular/core";
 import { DatePipe } from "@angular/common";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
@@ -11,6 +19,7 @@ import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import { faCopyright, faDownload, faMusic, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
 import { AppUserRole } from "@fuzzy-waddle/platform-database-schema";
 import { isTauri } from "@fuzzy-waddle/platform-game-host/tauri";
+import { ModerationAccessService } from "@fuzzy-waddle/platform-identity/client/profile-data/moderation-access.service";
 import { CurrentUserProfileService } from "@fuzzy-waddle/platform-identity/client/profile-data/current-user-profile.service";
 import {
   type DisplayGame,
@@ -37,8 +46,10 @@ export class HomePageComponent implements OnInit {
   protected readonly androidDownloadUrl: string | null = this.resolveAndroidDownloadUrl();
   protected pendingModerationCount = 0;
   protected isModerator = false;
-  protected isBanned = false;
-  protected bannedUntil: string | null = null;
+  private readonly profileAccess = signal({ isBanned: false, bannedUntil: null as string | null });
+  private readonly liveAccess = inject(ModerationAccessService).access;
+  protected readonly isBanned = computed(() => (this.liveAccess() ?? this.profileAccess()).isBanned);
+  protected readonly bannedUntil = computed(() => (this.liveAccess() ?? this.profileAccess()).bannedUntil);
   protected moderationNote: string | null = null;
   private readonly router = inject(Router);
   /** Only expose catalog games whose route is actually registered in this app build. */
@@ -78,8 +89,7 @@ export class HomePageComponent implements OnInit {
 
     try {
       const profile = await this.currentUserProfileService.getCurrentUserProfile();
-      this.isBanned = profile?.isBanned ?? false;
-      this.bannedUntil = profile?.bannedUntil ?? null;
+      this.profileAccess.set({ isBanned: profile?.isBanned ?? false, bannedUntil: profile?.bannedUntil ?? null });
       this.moderationNote = profile?.moderationNote ?? null;
       this.isModerator =
         !!this.moderationSummary &&

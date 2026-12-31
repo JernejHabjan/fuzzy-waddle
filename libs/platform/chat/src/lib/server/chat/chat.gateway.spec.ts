@@ -5,6 +5,7 @@ import { GatewayChatEvent } from "../../chat";
 import { ChatGateway } from "./chat.gateway";
 import type { ChatService } from "./chat.service";
 import { GameChatAccessRegistry } from "./game-chat-access-registry";
+import type { UserProfilesService } from "@fuzzy-waddle/platform-identity/server/user-profiles/user-profiles.service";
 import type { SocketConnectionAuthService } from "@fuzzy-waddle/platform-identity/server/auth/socket-connection-auth.service";
 
 describe("ChatGateway", () => {
@@ -23,7 +24,8 @@ describe("ChatGateway", () => {
     const gateway = new ChatGateway(
       { postMessage: persist } as unknown as ChatService,
       {} as SocketConnectionAuthService,
-      access
+      access,
+      { ensureOnlineAccess: jest.fn().mockResolvedValue(undefined) } as unknown as UserProfilesService
     );
     const member = { data: { chatUser: user }, emit: jest.fn(), leave: jest.fn() };
     const removed = { data: { chatUser: outsider }, emit: jest.fn(), leave: jest.fn() };

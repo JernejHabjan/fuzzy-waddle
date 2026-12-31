@@ -3,6 +3,7 @@ import type { Observable } from "rxjs";
 import type { ChatViewState } from "./chat-view-state";
 
 export interface IChatService {
+  readonly moderationChanges: Observable<"filtered" | "reload">;
   sendMessage(message: ChatMessage): Promise<void>;
   getMessageListener(gameInstanceId?: string | null): Promise<Observable<ChatMessage> | undefined>;
   getMessages(
