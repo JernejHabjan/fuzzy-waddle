@@ -45,6 +45,7 @@ describe("music track routes", () => {
     expect(page?.querySelector("nav a")?.getAttribute("href")).toBe("/music");
     expect(page?.textContent).toContain("Music by Manca Krivec Habjan · Added");
     expect(page?.querySelector("time")?.getAttribute("datetime")).toBe("2023-06-18");
+    expect(page?.querySelector(".track-stage")?.getAttribute("data-game")).toBe("fly-squasher");
     expect(page?.querySelector(".track-ambience")?.getAttribute("aria-hidden")).toBe("true");
     expect(play).not.toHaveBeenCalled();
 
@@ -67,6 +68,7 @@ describe("music track routes", () => {
 
     await harness.navigateByUrl("/music/its-an-adventure");
     expect(harness.routeNativeElement?.querySelector("h1")?.textContent).toBe("It's an Adventure");
+    expect(harness.routeNativeElement?.querySelector(".track-stage")?.getAttribute("data-game")).toBe("little-muncher");
     expect(activeTrack()).toBe(CORE_MUSIC_TRACKS[0]);
     expect(playing()).toBe(true);
     expect(play).toHaveBeenCalledTimes(1);

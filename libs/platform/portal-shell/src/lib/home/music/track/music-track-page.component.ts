@@ -16,6 +16,12 @@ export class MusicTrackPageComponent {
   private readonly playback = inject(MusicPlaybackService);
   private readonly isActiveTrack = computed(() => this.playback.track()?.slug === this.track().slug);
   protected readonly isPlaying = computed(() => this.isActiveTrack() && this.playback.isPlaying());
+  protected readonly gameTheme = computed(() =>
+    this.track()
+      .game.toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+  );
 
   protected toggleTrack(): void {
     if (this.isActiveTrack()) {
