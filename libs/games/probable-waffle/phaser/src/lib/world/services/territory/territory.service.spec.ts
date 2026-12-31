@@ -259,6 +259,42 @@ describe("TerritoryService", () => {
     expect((f.tiles[5]![4] as { tint?: number }).tint).toBe(0x7eb3cb);
   });
 
+  it("uses the authored water corner at a coastal sand claim without changing gameplay terrain", () => {
+    const f = createTerritorySceneFixture();
+    for (let y = 4; y <= 6; y++) {
+      for (let x = 4; x <= 6; x++) f.tiles[y]![x]!.properties.terrainType = TerrainType.Sand;
+    }
+    const center = f.tiles[5]![5]!;
+    center.properties.terrainType = TerrainType.Grass;
+    const water = f.tiles[5]![6]!;
+    water.index = 77;
+    water.properties.terrainType = TerrainType.Water;
+    Object.assign(water, {
+      getTileData: () => ({
+        wangid: { "Tiles terrain set": [undefined, "Sand", undefined, "Sand", undefined, "Water", undefined, "Sand"] }
+      })
+    });
+
+    f.service.registerEmitter({
+      id: "coastal-olival",
+      ownerPlayerNumber: 1,
+      biome: "sand",
+      centerX: 5.5,
+      centerY: 5.5,
+      maxRadius: 0.5,
+      currentRadius: 0.5,
+      targetRadius: 0.5,
+      spreadRateTilesPerSecond: 1.4,
+      recedeRateTilesPerSecond: 1.8
+    });
+
+    // The west-facing corners of the eastern tile are Sand (top) and Water (bottom).
+    expect(center).toMatchObject({ index: 76, properties: { terrainType: TerrainType.Sand } });
+    expect(water).toMatchObject({ index: 77, properties: { terrainType: TerrainType.Water } });
+    f.service.removeEmitterImmediate("coastal-olival");
+    expect(center).toMatchObject({ index: 12, properties: { terrainType: TerrainType.Grass } });
+  });
+
   it("binds SimulationTickService on sceneInitialized even if TerritoryService is constructed before SimulationTickService is pushed", () => {
     const tiles = Array.from({ length: 12 }, (_row, y) =>
       Array.from({ length: 12 }, (_col, x) => ({
