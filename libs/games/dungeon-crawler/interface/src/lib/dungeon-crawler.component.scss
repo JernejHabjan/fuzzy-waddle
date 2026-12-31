@@ -1,31 +1,10 @@
 :host {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: block;
   width: 100%;
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: #201d28;
-}
-
-.dc-navigation {
-  display: flex;
-  align-items: center;
-  padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
-  border-bottom: 1px solid #664d50;
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: #fff0c8;
-    text-underline-offset: 0.2em;
-
-    &:focus-visible {
-      outline: 2px solid #f5c379;
-      outline-offset: -2px;
-    }
-  }
 }
 
 /* Full-screen prompt advising mobile portrait players to rotate to landscape, styled to match The Market Below. */

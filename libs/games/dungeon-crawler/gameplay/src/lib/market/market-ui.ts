@@ -38,6 +38,7 @@ export interface MarketUiActions {
   resume: () => void;
   resumeTitle: () => void;
   returnToTitle: () => void;
+  exit?: () => void;
   startCheckpoint?: (save: MarketSave) => void;
   retry: () => void;
   newGame: () => void;
@@ -267,6 +268,7 @@ export class MarketUi {
         this.choice("Back to title", undefined, () => this.title(hasSave, settings, warning));
         this.focus();
       });
+    if (this.handlers.exit) this.choice("Back to games", undefined, this.handlers.exit);
     this.focus();
   }
 
@@ -307,6 +309,7 @@ export class MarketUi {
     this.choice("Resume", undefined, this.handlers.resume);
     this.choice("Settings", "Adjust difficulty, motion, flashes, sound and vibration.", onSettings);
     this.choice("Return to title", undefined, this.handlers.returnToTitle);
+    if (this.handlers.exit) this.choice("Back to games", undefined, this.handlers.exit);
     this.focus();
   }
 

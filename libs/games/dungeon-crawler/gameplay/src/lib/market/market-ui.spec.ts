@@ -9,6 +9,7 @@ function createHandlers(): MarketUiActions {
     resume: jest.fn(),
     resumeTitle: jest.fn(),
     returnToTitle: jest.fn(),
+    exit: jest.fn(),
     retry: jest.fn(),
     newGame: jest.fn(),
     change: jest.fn(),
@@ -45,6 +46,38 @@ describe("MarketUi controls", () => {
       ui.destroy();
       if (previousMedia) Object.defineProperty(window, "matchMedia", previousMedia);
       else Reflect.deleteProperty(window, "matchMedia");
+    }
+  });
+
+  it("offers Back to games in the title and pause menus", () => {
+    const handlers = createHandlers();
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, handlers);
+    const settings = {
+      difficulty: "normal" as const,
+      reducedMotion: false,
+      noFlashes: false,
+      music: true,
+      effects: true,
+      vibration: true
+    };
+
+    try {
+      ui.title(false, settings);
+      const titleButtons = Array.from(parent.querySelectorAll<HTMLButtonElement>(".market-choice"));
+      const titleBack = titleButtons.find((button) => button.textContent?.trim() === "Back to games");
+      expect(titleBack).toBeTruthy();
+      titleBack?.click();
+      expect(handlers.exit).toHaveBeenCalledTimes(1);
+
+      ui.pause(jest.fn());
+      const pauseButtons = Array.from(parent.querySelectorAll<HTMLButtonElement>(".market-choice"));
+      const pauseBack = pauseButtons.find((button) => button.textContent?.trim() === "Back to games");
+      expect(pauseBack).toBeTruthy();
+      pauseBack?.click();
+      expect(handlers.exit).toHaveBeenCalledTimes(2);
+    } finally {
+      ui.destroy();
     }
   });
 });

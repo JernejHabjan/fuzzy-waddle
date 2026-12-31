@@ -92,6 +92,9 @@ export default class MarketScene extends Phaser.Scene {
       resume: () => this.resume(),
       resumeTitle: () => this.resumeFromTitle(),
       returnToTitle: () => this.showTitle(),
+      exit: () => {
+        this.game.canvas.parentElement?.dispatchEvent(new CustomEvent("market-exit", { bubbles: true }));
+      },
       startCheckpoint: environment.production ? undefined : (save) => this.startCheckpoint(save),
       retry: () => this.retry(),
       newGame: () => this.newGame(),
