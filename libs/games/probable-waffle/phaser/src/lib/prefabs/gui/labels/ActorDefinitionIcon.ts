@@ -22,7 +22,7 @@ export default class ActorDefinitionIcon extends Phaser.GameObjects.Container {
       11.261459892507833,
       20.082984589831902,
       "factions",
-      "character_icons/general/warrior.png"
+      "character_icons/tivara/worker.png"
     );
     character_icons_general_warrior_png.scaleX = 0.35151337898441726;
     character_icons_general_warrior_png.scaleY = 0.35151337898441726;

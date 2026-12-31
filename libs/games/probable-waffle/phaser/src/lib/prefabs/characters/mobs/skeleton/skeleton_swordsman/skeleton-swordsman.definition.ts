@@ -33,7 +33,7 @@ export const skeletonSwordsmanDefinition = {
       description: "An undead warrior wielding a rusty blade, still deadly despite its decayed state",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/skeleton_swordsman.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

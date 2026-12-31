@@ -660,7 +660,6 @@
             <key type="filename">../sprites/factions/buildings/skaduwee/owlery/owlery-owl/owlery-owl-1.png</key>
             <key type="filename">../sprites/factions/buildings/skaduwee/owlery/owlery-owl/owlery-owl-2.png</key>
             <key type="filename">../sprites/factions/buildings/skaduwee/owlery/owlery-owl/owlery-owl-3.png</key>
-            <key type="filename">../sprites/factions/character_icons/skaduwee/owl.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.5</point_f>
@@ -907,17 +906,11 @@
                 <key>scale9FromFile</key>
                 <false/>
             </struct>
-            <key type="filename">../sprites/factions/character_icons/general/warrior.png</key>
             <key type="filename">../sprites/factions/character_icons/skaduwee/magician_female.png</key>
             <key type="filename">../sprites/factions/character_icons/skaduwee/ranged_female.png</key>
             <key type="filename">../sprites/factions/character_icons/skaduwee/warrior_male.png</key>
-            <key type="filename">../sprites/factions/character_icons/skaduwee/worker_female.png</key>
-            <key type="filename">../sprites/factions/character_icons/skaduwee/worker_male.png</key>
-            <key type="filename">../sprites/factions/character_icons/tivara/archer_female.png</key>
             <key type="filename">../sprites/factions/character_icons/tivara/maceman_male.png</key>
             <key type="filename">../sprites/factions/character_icons/tivara/slingshot_female.png</key>
-            <key type="filename">../sprites/factions/character_icons/tivara/worker_female.png</key>
-            <key type="filename">../sprites/factions/character_icons/tivara/worker_male.png</key>
             <struct type="IndividualSpriteSettings">
                 <key>pivotPoint</key>
                 <point_f>0.5,0.9</point_f>

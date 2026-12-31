@@ -41,7 +41,7 @@
                     "scope": "PUBLIC",
                     "texture": {
                         "key": "factions",
-                        "frame": "character_icons/general/warrior.png"
+                        "frame": "character_icons/tivara/worker.png"
                     },
                     "x": 11.261459892507833,
                     "y": 20.082984589831902,

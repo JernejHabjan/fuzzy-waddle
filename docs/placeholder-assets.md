@@ -177,6 +177,16 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 
 **Replacement:** replace the placeholder PNGs under `effects/building-damage/`, run `pnpm assets:generate`, and remove the `TODO(#951)` comments in `effects.ts` and `building-damage-overlay-catalog.ts`.
 
+### Mineral and Stone Resource Sprites (#1103)
+
+- **AI-assisted isometric resource art** for both playable variants and the depleted frame of each material, fitted to the existing 64×64 sprite canvases.
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/outside/nature/resources/minerals_pile_1.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/outside/nature/resources/minerals_pile_2.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/outside/nature/resources/minerals_pile_depleted_1.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/outside/nature/resources/stone_pile_1.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/outside/nature/resources/stone_pile_2.png`
+  - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/outside/nature/resources/stone_pile_depleted_1.png`
+
 ## Fly Squasher
 
 ### Pop-Up Spike Sprites (introduced in #385)

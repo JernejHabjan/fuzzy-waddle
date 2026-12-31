@@ -3,11 +3,12 @@ import { globSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, sta
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readProject } from "./atlas-project.mjs";
+import { buildCharacterPortraits, factionsAtlasProject } from "./character-portraits.mjs";
 import { packSprites } from "./pack-sprites.mjs";
 
 const workspace = fileURLToPath(new URL("../../../", import.meta.url));
 const projectPattern = "libs/games/*/{gameplay,phaser}/src/metadata/**/*.tps";
-const generatorFiles = ["generate-sprite-atlases.mjs", "atlas-project.mjs", "pack-sprites.mjs"];
+const generatorFiles = ["generate-sprite-atlases.mjs", "atlas-project.mjs", "pack-sprites.mjs", "character-portraits.mjs"];
 const readText = (path) => readFileSync(path, "utf8");
 
 function hash(bytes) {
@@ -63,12 +64,15 @@ export async function generateAtlases(root, { force = false } = {}) {
       const path = resolve(root, file);
       const source = readText(path);
       const project = readProject(root, path, source, readText);
+      if (file.replaceAll("\\", "/") === factionsAtlasProject) {
+        project.sprites.push(...(await buildCharacterPortraits(root)));
+      }
       const input = createHash("sha256")
         .update(toolVersion)
         .update(source)
         .update(project.tileset?.source ?? "");
       for (const sprite of project.sprites) {
-        sprite.bytes = readFileSync(sprite.file);
+        sprite.bytes ??= readFileSync(sprite.file);
         input.update(sprite.name).update("\0").update(hash(sprite.bytes));
       }
       const key = input.digest("hex");

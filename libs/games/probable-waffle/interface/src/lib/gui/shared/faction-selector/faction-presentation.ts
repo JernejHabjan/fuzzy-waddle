@@ -114,8 +114,8 @@ const TIVARA_PRESENTATION: FactionPresentation = {
     },
     {
       atlasKey: "factions",
-      frame: "character_icons/tivara/archer_female.png",
-      label: "Desert Archer"
+      frame: "character_icons/tivara/alchemist.png",
+      label: "Alchemist"
     }
   ]
 };
@@ -151,8 +151,8 @@ const SKADUWEE_PRESENTATION: FactionPresentation = {
       label: "Ravenmark"
     },
     {
-      atlasKey: "factions",
-      frame: "character_icons/skaduwee/owl.png",
+      atlasKey: "units",
+      frame: "skaduwee/owl/flying/down_1.png",
       label: "Mirk Owl"
     }
   ]

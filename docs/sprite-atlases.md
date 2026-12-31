@@ -16,6 +16,9 @@ project is rebuilt when its inputs change or an output is missing. Run `pnpm ass
 to regenerate every project. Run `pnpm assets:generate` again after editing sprites while a dev server
 is running.
 
+The factions atlas derives rank and selected mob portraits from registered south-facing idle spritesheet frames. The source mapping is in
+[`character-portraits.mjs`](../tools/assets/sprites/character-portraits.mjs). Custom portraits such as the worker portraits remain authored PNGs.
+
 Check expected frame names in the generated atlas JSON after changing inputs. Run `pnpm phaser-editor:check`
 when an affected atlas is referenced by asset packs, scenes or prefabs, and `pnpm assets:test-atlases`
 when changing the generator.

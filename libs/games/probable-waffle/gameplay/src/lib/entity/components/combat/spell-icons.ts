@@ -7,7 +7,7 @@ export const spellIcons = {
   healingRain: { key: "factions", frame: "building_icons/tivara/temple.png" },
   healingTotem: { key: "environment", frame: "humid/Dark_totem_dark_shadow1.png" },
   gaze: { key: "factions", frame: "buildings/skaduwee/thin_ice_piranhas_trap/ice_broken.png" },
-  scream: { key: "factions", frame: "character_icons/skaduwee/owl.png" },
+  scream: { key: "units", frame: "skaduwee/owl/flying/down_1.png" },
   phaseShift: { key: "factions", frame: "building_icons/skaduwee/owlery.png" },
   livingBranches: { key: "factions", frame: "weapons/arrow.png" },
   stomp: { key: "factions", frame: "weapons/rock.png" }

@@ -33,7 +33,7 @@ export const pirateSwordsmanDefinition = {
       description: "A seasoned pirate brandishing a sharp sword, ready to plunder and fight",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/pirate_swordsman.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

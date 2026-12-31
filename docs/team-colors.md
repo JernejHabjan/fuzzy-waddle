@@ -54,7 +54,7 @@ Use these swatch stops when painting team-color banners, shields, capes, or trim
    ```sh
    pnpm assets:team-colors:apply
    ```
-5. **Regenerate character icons** (`64x64`, nearest-neighbor, including both 2-worker composite `worker.png` icons and `alchemist.png`) so icons carry the exact converted magenta-ramp pixels:
+5. **Regenerate the dedicated worker and alchemist icons** (`64x64`, nearest neighbor, including both two-worker composites) so they carry the exact converted magenta-ramp pixels. Rank and selected mob portraits are derived when the factions atlas is rebuilt.
    ```sh
    pnpm assets:team-colors:icons
    ```

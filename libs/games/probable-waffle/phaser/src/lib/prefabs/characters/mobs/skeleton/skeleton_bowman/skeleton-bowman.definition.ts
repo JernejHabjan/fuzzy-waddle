@@ -33,7 +33,7 @@ export const skeletonBowmanDefinition = {
       description: "An undead archer with deadly aim, firing arrows from beyond the grave",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/skeleton_bowman.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },
