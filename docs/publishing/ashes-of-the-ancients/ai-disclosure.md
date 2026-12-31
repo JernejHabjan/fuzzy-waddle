@@ -3,8 +3,6 @@
 # Ashes of the Ancients — AI-Generated Content Disclosure
 
 - **Source of truth:** [docs/placeholder-assets.md](../../../docs/placeholder-assets.md) (section `## Probable Waffle`)
-- **Tracked placeholder categories:** 13
-- **Tracked placeholder entries:** 121
 
 ## Steamworks AI-Generated Content Disclosure (Pre-Rendered)
 

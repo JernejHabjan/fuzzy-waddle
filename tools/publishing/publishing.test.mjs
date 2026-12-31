@@ -74,8 +74,7 @@ test("parses placeholder sections and generates synced AI disclosure", () => {
     gameHeading: "Probable Waffle",
     categories
   });
-  assert.match(disclosure, /Tracked placeholder categories:\*\* 2/);
-  assert.match(disclosure, /Tracked placeholder entries:\*\* 3/);
+  assert.doesNotMatch(disclosure, /Tracked placeholder (categories|entries):/);
   assert.match(disclosure, /Check \*\*Pre-Generated\*\*/);
 });
 
