@@ -43,7 +43,7 @@ export const tivaraSlingshotFemaleDefinition = {
       range: 10
     },
     info: {
-      name: "Cursed Banshee",
+      name: "Dune Slinger",
       description: "A silent stalker armed with ancient curses and deadly precision",
       tooltipDescription: ["Ranged attacker", "Effective against light units", "Vulnerable in melee combat"],
       smallImage: {
@@ -75,7 +75,7 @@ export const tivaraSlingshotFemaleDefinition = {
       actors: [ObjectNames.Temple]
     },
     spell: {
-      availableSpells: [SpellType.Firestorm, SpellType.FrostNova, SpellType.HealingRain, SpellType.SandWorm]
+      availableSpells: [SpellType.Firestorm, SpellType.FrostNova, SpellType.HealingRain, SpellType.SandWorm, SpellType.RevealTraps]
     },
     selectable: {},
     translatable: {

@@ -97,6 +97,32 @@ describe("TrapStateMachine", () => {
     expect(machine.getState()).toBe("expired");
   });
 
+  it("melts armed ice after consecutive snowless time, with snow resetting the grace period", () => {
+    const machine = new TrapStateMachine({ ...DEFAULT_TRAP_DEFINITION, snowMeltGraceMs: 2000 });
+
+    machine.step(1500, false, false);
+    expect(machine.getData().snowlessElapsedMs).toBe(1500);
+    machine.step(50, false, true);
+    expect(machine.getData().snowlessElapsedMs).toBeUndefined();
+    expect(machine.step(1950, false, false).expiredNow).toBe(false);
+    expect(machine.step(50, true, false)).toEqual({ stateChanged: true, triggeredNow: false, expiredNow: true });
+  });
+
+  it("keeps triggered ice for the full linger even after snow recedes", () => {
+    const machine = new TrapStateMachine({ ...DEFAULT_TRAP_DEFINITION, snowMeltGraceMs: 2000 });
+
+    machine.step(50, true, true);
+    expect(machine.step(2000, false, false).expiredNow).toBe(false);
+    expect(machine.step(500, false, false).expiredNow).toBe(true);
+  });
+
+  it("does not melt spike traps on nonsnow terrain", () => {
+    const machine = new TrapStateMachine(DEFAULT_TRAP_DEFINITION);
+
+    machine.step(5000, false, false);
+    expect(machine.getState()).toBe("armed");
+  });
+
   it("round-trips save/load state through getData and setData", () => {
     const original = new TrapStateMachine(DEFAULT_TRAP_DEFINITION);
     original.step(50, true);

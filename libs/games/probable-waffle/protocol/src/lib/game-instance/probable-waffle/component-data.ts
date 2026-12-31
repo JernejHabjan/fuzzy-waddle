@@ -934,6 +934,10 @@ export interface TrapComponentData {
   state?: TrapState;
   /** Accumulated simulation milliseconds spent in the `"triggered"` extended state. */
   triggeredElapsedMs?: number;
+  /** Consecutive simulation milliseconds the armed trap has gone without snow. */
+  snowlessElapsedMs?: number;
+  /** Per-casting-player concealment overrides, shared by that player's allies. */
+  revealDeadlines?: { playerNumber: PlayerNumber; untilTick: number }[];
 }
 
 /** Side of a target occupied by a snapped actor. */

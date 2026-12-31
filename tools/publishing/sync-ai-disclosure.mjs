@@ -73,8 +73,6 @@ export function renderAiDisclosure({ title, gameHeading, categories }) {
 # ${title} — AI-Generated Content Disclosure
 
 - **Source of truth:** [docs/placeholder-assets.md](../../../docs/placeholder-assets.md) (section \`## ${gameHeading}\`)
-- **Tracked placeholder categories:** ${categories.length}
-- **Tracked placeholder entries:** ${totalItems}
 
 ## Steamworks AI-Generated Content Disclosure (Pre-Rendered)
 

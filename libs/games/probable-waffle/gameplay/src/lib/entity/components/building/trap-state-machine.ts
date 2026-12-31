@@ -14,6 +14,7 @@ import type { TrapStepResult } from "./trap-step-result";
 export class TrapStateMachine {
   private state: TrapState = "armed";
   private triggeredElapsedMs = 0;
+  private snowlessElapsedMs = 0;
 
   constructor(private readonly definition: TrapDefinition) {}
 
@@ -34,17 +35,23 @@ export class TrapStateMachine {
 
   /**
    * Advances the trap by `deltaMs` of simulation time given whether at least one
-   * valid enemy ground unit currently occupies the trap tile.
+   * valid enemy ground unit currently occupies the trap tile and the footprint still has snow.
    */
-  step(deltaMs: number, hasTriggerTarget: boolean): TrapStepResult {
+  step(deltaMs: number, hasTriggerTarget: boolean, hasSnow = true): TrapStepResult {
     const previousState = this.state;
     const safeDelta = Number.isFinite(deltaMs) ? Math.max(0, deltaMs) : 0;
     let triggeredNow = false;
     let expiredNow = false;
 
     if (this.state === "armed") {
-      if (hasTriggerTarget) {
+      const grace = this.definition.snowMeltGraceMs;
+      this.snowlessElapsedMs = hasSnow || grace === undefined ? 0 : this.snowlessElapsedMs + safeDelta;
+      if (!hasSnow && grace !== undefined && this.snowlessElapsedMs >= grace) {
+        this.state = "expired";
+        expiredNow = true;
+      } else if (hasTriggerTarget) {
         triggeredNow = true;
+        this.snowlessElapsedMs = 0;
         this.triggeredElapsedMs = 0;
         if (this.definition.extendedDurationMs <= 0) {
           this.state = "expired";
@@ -73,7 +80,8 @@ export class TrapStateMachine {
   getData(): TrapComponentData {
     return {
       state: this.state,
-      triggeredElapsedMs: this.triggeredElapsedMs
+      triggeredElapsedMs: this.triggeredElapsedMs,
+      ...(this.snowlessElapsedMs > 0 ? { snowlessElapsedMs: this.snowlessElapsedMs } : {})
     };
   }
 
@@ -85,5 +93,8 @@ export class TrapStateMachine {
     if (typeof data.triggeredElapsedMs === "number" && Number.isFinite(data.triggeredElapsedMs)) {
       this.triggeredElapsedMs = Math.max(0, data.triggeredElapsedMs);
     }
+    const snowlessElapsedMs = data.snowlessElapsedMs;
+    this.snowlessElapsedMs =
+      typeof snowlessElapsedMs === "number" && Number.isFinite(snowlessElapsedMs) ? Math.max(0, snowlessElapsedMs) : 0;
   }
 }

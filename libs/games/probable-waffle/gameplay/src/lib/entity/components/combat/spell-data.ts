@@ -26,6 +26,8 @@ export interface SpellData {
   description: string;
   cooldown: number; // ms between casts. Must be non-zero positive integer
   targeting: SpellTargeting;
+  /** How long a ground-targeted scan reveals enemy traps to the casting team. */
+  revealTrapsForMs?: number;
 
   // Damage effects
   damageType?: DamageType;

@@ -34,8 +34,8 @@ export const spikeTrapDefinition = {
       name: "Spike Trap",
       description: "Concealed wooden spike trap",
       tooltipDescription: [
-        "Invisible to enemies once built",
-        "Deals 80 damage to enemy ground units that step on it",
+        "Concealed once built, but detectable with Reveal Traps",
+        "Deals 80 damage to enemy ground units and disappears after 2.5 seconds",
         "Single-use; can be drag-placed"
       ],
       smallImage: {
@@ -67,7 +67,8 @@ export const spikeTrapDefinition = {
     trap: {
       damage: 80,
       damageType: DamageType.Physical,
-      extendedDurationMs: 2500
+      extendedDurationMs: 2500,
+      spikeTriggerSound: true
     }
   }
 } satisfies PrefabDefinition;

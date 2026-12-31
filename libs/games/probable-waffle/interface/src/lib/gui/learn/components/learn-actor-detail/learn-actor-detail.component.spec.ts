@@ -57,7 +57,7 @@ describe("LearnActorDetailComponent", () => {
     expect(emitted.length).toBe(1);
   });
 
-  it("updates the Cursed Banshee portrait on each rank and resets it when changing actors", () => {
+  it("updates the Dune Slinger portrait on each rank and resets it when changing actors", () => {
     const catalog = catalogService.getCatalog();
     fixture.componentRef.setInput("actor", catalog.actorsById[ObjectNames.TivaraSlingshotFemale]);
     fixture.componentRef.setInput("catalog", catalog);

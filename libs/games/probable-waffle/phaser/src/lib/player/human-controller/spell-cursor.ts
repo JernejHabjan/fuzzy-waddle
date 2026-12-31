@@ -372,12 +372,12 @@ export class SpellCursor {
     const casters = this.findReadyCasters(clickedTileXYZ, spellType, hoveredObjects).filter(({ valid }) => valid);
     if (casters.length === 0) return;
 
-    // A summon or blink claims a single destination. Other spells keep multi-caster casting.
+    // Summons, blinks and trap scans use one caster per target click.
     const commandBus = getSceneService(this.scene, CommandBusService);
     const playerNumber = getCurrentPlayerNumber(this.scene);
     if (!commandBus || playerNumber === undefined) return;
     let castSuccess = false;
-    const singleCaster = spellData.spawnPrefab || spellData.targeting.mode === "teleport";
+    const singleCaster = spellData.spawnPrefab || spellData.targeting.mode === "teleport" || spellData.revealTrapsForMs;
     for (const { actorId, targetObjectId, tile } of singleCaster ? casters.slice(0, 1) : casters) {
       const receipt = commandBus.dispatch({
         type: "CAST_SPELL",
