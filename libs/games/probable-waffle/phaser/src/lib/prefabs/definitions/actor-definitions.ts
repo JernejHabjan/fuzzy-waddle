@@ -178,6 +178,17 @@ function createBasicActorDefinition(
   };
 }
 
+/** Each isometric fence segment closes one tile, including the corner sprites. */
+function createFenceDefinition(originY: number): PrefabDefinition {
+  return {
+    components: {
+      representable: { width: 64, height: 80, origin: { x: 0.5, y: originY }, tileFootprintOffsets: [{ x: 0, y: 0 }] },
+      objectDescriptor: { color: 0x6e4b1e },
+      collider: { enabled: true }
+    }
+  };
+}
+
 export const pwActorDefinitions: {
   [key in ObjectNames]: PrefabDefinition;
 } = {
@@ -468,12 +479,12 @@ export const pwActorDefinitions: {
   DoorsLeft: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.7562223169114354),
   DoorsRight: createBasicActorDefinition(0x95a083, true, 64, 64, 0.5, 0.75),
   FallenTree: fallenTreeDefinition,
-  FenceBottom: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9565384869491129),
-  FenceBottomLeft: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9655744749875858),
-  FenceBottomRight: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.9508781860291352),
-  FenceTop: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.6024709370786073),
-  FenceTopLeft: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.6050170621690105),
-  FenceTopRight: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.6022534552698261),
+  FenceBottom: createFenceDefinition(0.9565384869491129),
+  FenceBottomLeft: createFenceDefinition(0.9655744749875858),
+  FenceBottomRight: createFenceDefinition(0.9508781860291352),
+  FenceTop: createFenceDefinition(0.6024709370786073),
+  FenceTopLeft: createFenceDefinition(0.6050170621690105),
+  FenceTopRight: createFenceDefinition(0.6022534552698261),
   GoblinBarrelLying: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   GoblinBarrelStanding: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   GoblinBench: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
@@ -568,8 +579,8 @@ export const pwActorDefinitions: {
   ToxicFrog: createBasicActorDefinition(null, false, 48, 48, 0.5, 0.6793875931157105),
   TreeBird: createBasicActorDefinition(null, false, 32, 32, 0.5, 1),
   WaterSeagull: createBasicActorDefinition(null, false, 32, 32, 0.5, 1),
-  FenceLeftCorner: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.7659976629828391),
-  FenceRightCorner: createBasicActorDefinition(0x6e4b1e, true, 64, 80, 0.5, 0.7808154089604854),
+  FenceLeftCorner: createFenceDefinition(0.7659976629828391),
+  FenceRightCorner: createFenceDefinition(0.7808154089604854),
   BridgeStone: createBasicActorDefinition(0x95a083, false, 320, 192, 0.5, 0.5),
   BushDownwardsLarge: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),
   BushDownwardsSmall: createBasicActorDefinition(null, false, 64, 64, 0.5, 0.75),

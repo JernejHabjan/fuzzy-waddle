@@ -5,10 +5,6 @@ import Phaser from "phaser";
 
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
-import { setActorData } from "../../../../data/actor-data";
-import { ColliderComponent } from "../../../../entity/components/movement/collider-component";
-import { ObjectDescriptorComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-component";
-import type { ObjectDescriptorDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/object-descriptor-definition";
 /* END-USER-IMPORTS */
 
 export default class FenceLeftCorner extends Phaser.GameObjects.Image {
@@ -30,19 +26,6 @@ export default class FenceLeftCorner extends Phaser.GameObjects.Image {
     this.setOrigin(0.337501427689055, 0.7659976629828391);
 
     /* START-USER-CTR-CODE */
-    setActorData(
-      this,
-      [
-        new ObjectDescriptorComponent({
-          color: 0x6e4b1e
-        } satisfies ObjectDescriptorDefinition),
-        new ColliderComponent(this, {
-          enabled: true,
-          colliderFactorReduction: 2
-        })
-      ],
-      []
-    );
     /* END-USER-CTR-CODE */
   }
 
