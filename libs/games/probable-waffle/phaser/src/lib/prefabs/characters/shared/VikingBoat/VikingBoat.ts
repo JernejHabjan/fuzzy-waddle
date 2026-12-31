@@ -5,6 +5,8 @@ import Phaser from "phaser";
 
 /* START-USER-IMPORTS */
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import { onObjectReady } from "../../../../data/game-object-helper";
+import { attachWaterWake } from "../../../animals/shark/shark-wake";
 /* END-USER-IMPORTS */
 
 export default class VikingBoat extends Phaser.GameObjects.Image {
@@ -16,7 +18,14 @@ export default class VikingBoat extends Phaser.GameObjects.Image {
     this.scaleY = 2;
 
     /* START-USER-CTR-CODE */
-    // Write your code here.
+    onObjectReady(this, () => {
+      attachWaterWake(this, {
+        spacing: 16,
+        scale: 2.5,
+        backOffset: 28,
+        waterlineOffsetY: 10
+      });
+    }, this);
     /* END-USER-CTR-CODE */
   }
 
