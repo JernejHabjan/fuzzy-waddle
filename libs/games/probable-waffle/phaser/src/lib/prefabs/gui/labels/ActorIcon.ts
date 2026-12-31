@@ -40,7 +40,7 @@ export default class ActorIcon extends Phaser.GameObjects.Container {
     this.add(nr);
 
     // image
-    const image = scene.add.image(8, 8, "factions", "character_icons/general/warrior.png");
+    const image = scene.add.image(8, 8, "factions", "character_icons/tivara/worker.png");
     image.scaleX = 0.22;
     image.scaleY = 0.22;
     this.add(image);

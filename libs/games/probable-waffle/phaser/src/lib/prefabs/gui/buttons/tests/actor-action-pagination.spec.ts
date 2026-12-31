@@ -15,6 +15,17 @@ function makeAction(title: string): ActorActionSetup {
 }
 
 describe("actor action pagination", () => {
+  it("keeps every action reachable in a 4×3 grid with a fixed Delete slot", () => {
+    const actions = Array.from({ length: 14 }, (_, index) => makeAction(`Action ${index + 1}`));
+    const onSelectPage = jest.fn();
+    const first = paginateActorActions(actions, 0, 11, onSelectPage);
+    const second = paginateActorActions(actions, 1, 11, onSelectPage);
+    expect(first.slots).toHaveLength(11);
+    expect(second.slots).toHaveLength(11);
+    expect(first.slots[10]?.tooltipInfo?.title).toBe("More Actions");
+    expect(second.slots[10]?.tooltipInfo?.title).toBe("Back");
+    expect([...first.slots.slice(0, 10), ...second.slots.slice(0, 10)].filter(Boolean)).toEqual(actions);
+  });
   it("returns all actions directly without a page button when they fit in the non-delete slots", () => {
     const actions = Array.from({ length: 8 }, (_, index) => makeAction(`Action ${index + 1}`));
     const onSelectPage = jest.fn();

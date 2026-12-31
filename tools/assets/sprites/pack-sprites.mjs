@@ -3,7 +3,7 @@ import { basename } from "node:path";
 import { MaxRectsPacker } from "maxrects-packer";
 import sharp from "sharp";
 
-function alphaBounds(pixels, width, height, threshold, margin) {
+export function alphaBounds(pixels, width, height, threshold, margin) {
   let left = width;
   let top = height;
   let right = -1;

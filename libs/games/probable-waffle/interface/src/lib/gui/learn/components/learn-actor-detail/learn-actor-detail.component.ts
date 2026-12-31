@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from "@angular/core";
-import type { ObjectNames, ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { getDefaultTeamColorForFaction, type ObjectNames, type ResourceType } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-type";
 import { AtlasSpriteComponent } from "../../../../components/atlas-sprite/atlas-sprite.component";
 import { formatSeconds as formatDurationSeconds, RESOURCE_LABELS } from "../../services/learn-definition-formatters";
@@ -50,6 +50,8 @@ export class LearnActorDetailComponent {
   });
 
   protected readonly activeSprite = computed(() => this.activeLevelSnapshot()?.sprite ?? this.actor().sprite);
+  /** Default team-color hex used to recolor the inspected actor's portrait preview. */
+  protected readonly actorTeamColor = computed(() => getDefaultTeamColorForFaction(this.actor().factionTypes[0]));
 
   /** Resolved active spells usable by this actor. */
   protected readonly actorSpells = computed<LearnSpellEntry[]>(() => {
@@ -83,6 +85,11 @@ export class LearnActorDetailComponent {
   /** Navigates to another actor referenced by this card. */
   protected navigateToActor(actorId: ObjectNames): void {
     this.selectActor.emit(actorId);
+  }
+
+  /** Resolves the default team-color hex for a linked actor entry. */
+  protected getActorTeamColor(entry: LearnActorEntry): number {
+    return getDefaultTeamColorForFaction(entry.factionTypes[0]);
   }
 
   /** Resolves an actor entry by ID for linked chip rendering. */

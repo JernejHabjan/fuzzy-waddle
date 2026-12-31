@@ -16,7 +16,7 @@ import { ConstructionSiteComponent } from "../../../entity/components/constructi
 import { OwnerComponent } from "../../../entity/components/owner-component";
 import { ActorIndexSystem } from "../ActorIndexSystem";
 import { NavigationService } from "../navigation.service";
-import type { TerrainType } from "../navigation-terrain-type";
+import { TerrainType } from "../navigation-terrain-type";
 import { getSceneService } from "../scene-component-helpers";
 import { SimulationTickService } from "../simulation-tick.service";
 import {
@@ -30,7 +30,7 @@ import {
   territoryBiomeToTerrainType,
   type ResolvedBiomeTiles
 } from "./territory-tile-resolver";
-import { resolveSandWangLocalId } from "./territory-wang-resolver";
+import { resolveSandWangLocalId, type SandWangNeighbor } from "./territory-wang-resolver";
 
 /** Deterministic allied territory gameplay buffs. */
 export const ALLIED_TERRITORY_BUILD_SPEED_MULTIPLIER = 1.2;
@@ -40,6 +40,7 @@ export const ALLIED_TERRITORY_STRUCTURE_REGEN_PER_SECOND = 2;
 const TICKS_PER_SECOND = Math.round(1000 / SimulationTickService.TICK_INTERVAL_MS);
 const TICK_DELTA_SECONDS = SimulationTickService.TICK_INTERVAL_MS / 1000;
 const DEFAULT_TILE_TINT = 0xffffff;
+const TILED_TERRAIN_WANGSET = "Tiles terrain set";
 
 interface OriginalTileSnapshot {
   readonly index: number;
@@ -249,9 +250,15 @@ export class TerritoryService {
   private restitchSandWangTiles(tileKeys: ReadonlySet<number>): void {
     const firstGid = this.biomeTiles.tilesetFirstGid;
     if (firstGid === undefined) return;
-    const getTerrainAt = (tx: number, ty: number): TerrainType | undefined => {
+    const getNeighborAt = (tx: number, ty: number): SandWangNeighbor | undefined => {
       if (tx < 0 || ty < 0 || tx >= this.tilemap.width || ty >= this.tilemap.height) return undefined;
-      return this.getGroundTileAt(tx, ty)?.properties?.terrainType as TerrainType | undefined;
+      const tile = this.getGroundTileAt(tx, ty);
+      if (!tile) return undefined;
+      const terrainType = tile.properties?.terrainType as TerrainType | undefined;
+      // Faction tiles and moats own their current terrain. Use authored corners only for native water.
+      if (terrainType !== TerrainType.Water || tile.rotation || tile.flipX || tile.flipY) return { terrainType };
+      const data = tile.getTileData?.() as { wangid?: Record<string, readonly unknown[]> } | null | undefined;
+      return { terrainType, authoredWaterWangId: data?.wangid?.[TILED_TERRAIN_WANGSET] };
     };
 
     for (const key of tileKeys) {
@@ -263,7 +270,7 @@ export class TerritoryService {
 
       const tile = this.getGroundTileAt(x, y);
       if (!tile) continue;
-      const desiredGid = firstGid + resolveSandWangLocalId(x, y, getTerrainAt);
+      const desiredGid = firstGid + resolveSandWangLocalId(x, y, getNeighborAt);
       if (tile.index !== desiredGid) {
         const replaced = this.replaceTileIndex(tile, x, y, desiredGid);
         replaced.properties = { ...(replaced.properties ?? {}), terrainType: territoryBiomeToTerrainType("sand") };

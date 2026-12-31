@@ -8,6 +8,7 @@ import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { Component } from "@angular/core";
 import { HomeBackgroundEffectComponent } from "./home-background-effect/home-background-effect.component";
 import { AtlasService } from "../../services/atlas/atlas.service";
+import { AppBackService } from "@fuzzy-waddle/platform-game-host/angular/services/app-back.service";
 
 @Component({
   selector: "probable-waffle-home-background-effect",
@@ -52,6 +53,14 @@ describe("HomeComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("takes Back directly to the portal home", () => {
+    const back = jest.spyOn(TestBed.inject(AppBackService), "back").mockImplementation(() => {});
+
+    fixture.nativeElement.querySelector(".btn-home-back").click();
+
+    expect(back).toHaveBeenCalledWith("/", false);
   });
 
   it("should have mobile warning config", () => {

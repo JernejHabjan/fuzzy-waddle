@@ -33,7 +33,7 @@ export const orcMagicianDefinition = {
       description: "A powerful orc shaman wielding destructive fire magic to incinerate enemies from afar",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/orc_magician.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

@@ -1,0 +1,76 @@
+name: release-publish
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      release_id:
+        required: true
+        type: string
+    secrets:
+      AOTA_UPDATER_PUBLIC_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish_desktop_release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE_ID: ${{ inputs.release_id }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - name: Install minisign
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y minisign
+
+      - name: Verify signed update assets and publish the release
+        shell: bash
+        env:
+          AOTA_UPDATER_PUBLIC_KEY: ${{ secrets.AOTA_UPDATER_PUBLIC_KEY }}
+        run: |
+          release_api="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          gh api "$release_api" | jq -e --arg sha "$GITHUB_SHA" --arg tag "v$RELEASE_VERSION" '
+            .draft and .target_commitish == $sha and .tag_name == $tag
+          '
+
+          assets="$(gh api "$release_api/assets?per_page=100")"
+          manifest_id="$(jq -er '.[] | select(.name == "latest.json") | .id' <<< "$assets")"
+          test -n "$manifest_id"
+          download_asset() {
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$1"
+          }
+          manifest="$(download_asset "$manifest_id")"
+          jq -e --arg version "$RELEASE_VERSION" '.version == $version' <<< "$manifest"
+
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$work_dir"' EXIT
+          printf '%s' "$AOTA_UPDATER_PUBLIC_KEY" | tr -d '[:space:]' | base64 --decode > "$work_dir/updater.pub"
+          verify_bundle() {
+            local platform="$1" bundle="$2" suffix="$3" url asset_id
+            jq -e --arg platform "$platform" --arg bundle "$bundle" '
+              .platforms[$platform] == .platforms[$platform + "-" + $bundle]
+            ' <<< "$manifest"
+            url="$(jq -er --arg platform "$platform" '.platforms[$platform].url' <<< "$manifest")"
+            # tauri-apps/tauri-action writes the API asset URL (.url), not browser_download_url, into latest.json.
+            asset_id="$(jq -er --arg url "$url" --arg suffix "$suffix" '
+              .[] | select(.url == $url and .state == "uploaded" and (.name | endswith($suffix))) | .id
+            ' <<< "$assets")"
+            test -n "$asset_id"
+            download_asset "$asset_id" > "$work_dir/bundle"
+            jq -er --arg platform "$platform" '.platforms[$platform].signature' <<< "$manifest" |
+              base64 --decode > "$work_dir/bundle.minisig"
+            minisign -Vm "$work_dir/bundle" -p "$work_dir/updater.pub"
+          }
+          verify_bundle windows-x86_64 nsis -setup.exe
+          verify_bundle linux-x86_64 appimage .AppImage
+
+          # Let GitHub consider release version when runs finish out of order.
+          gh api --silent --method PATCH "$release_api" -F draft=false -f make_latest=legacy

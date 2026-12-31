@@ -10,7 +10,11 @@ import {
   output,
   signal
 } from "@angular/core";
-import type { ObjectNames, ResearchType } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  getDefaultTeamColorForFaction,
+  type ObjectNames,
+  type ResearchType
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../../../components/atlas-sprite/atlas-sprite.component";
 import type {
   LearnActorEntry,
@@ -82,6 +86,9 @@ export class LearnTechTreeComponent {
   });
   /** True while the user is actively dragging the tech tree canvas. */
   protected readonly isDragging = signal(false);
+
+  /** Default team-color hex for the active faction's tech tree sprite previews. */
+  protected readonly factionTeamColor = computed(() => getDefaultTeamColorForFaction(this.faction().factionType));
 
   /** Formatted zoom percentage label (e.g. `100%`). */
   protected readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));

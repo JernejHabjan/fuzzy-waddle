@@ -33,7 +33,7 @@ export const mummyDefinition = {
       description: "An ancient undead warrior wrapped in decaying bandages, relentlessly shambling forward",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/mummy.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

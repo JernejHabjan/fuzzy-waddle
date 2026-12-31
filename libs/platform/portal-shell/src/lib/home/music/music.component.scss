@@ -2,16 +2,16 @@
 
 :host {
   display: block;
-  overflow: auto;
+  min-height: 100%;
   background: $tertiary;
 }
 
 .music-page {
   display: grid;
   gap: 1.25rem;
-  width: min(1000px, calc(100vw - 2rem));
-  margin: 1rem auto;
-  padding: 1rem 0 2rem;
+  width: min(1000px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0;
 }
 
 .music-header,
@@ -54,6 +54,11 @@
   color: $primary;
 }
 
+.track-name {
+  width: fit-content;
+  text-underline-offset: 0.2em;
+}
+
 .music-header p,
 .track-note,
 .stat-label {
@@ -89,14 +94,14 @@
   gap: 0.45rem;
 }
 
-.audio-player {
-  width: 100%;
+.play-track {
+  justify-self: start;
 }
 
 @media (max-width: 720px) {
   .music-page {
-    width: min(100vw, calc(100vw - 1rem));
-    margin: 0.5rem auto;
+    width: min(100%, calc(100% - 1rem));
+    padding: 1.25rem 0 2rem;
   }
 
   .music-header {

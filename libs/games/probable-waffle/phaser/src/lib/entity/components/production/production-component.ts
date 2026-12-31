@@ -78,7 +78,7 @@ export class ProductionComponent {
     if (this.disposed) return;
     this.ownerComponent = getActorComponent(this.gameObject, OwnerComponent);
     this.navigationService = getSceneService(this.gameObject.scene, NavigationService)!;
-    this.rallyPoint.init(this.gameObject);
+    if (this.supportsRallyPoint) this.rallyPoint.init(this.gameObject);
     this.createSharedQueue();
   }
 
@@ -99,6 +99,10 @@ export class ProductionComponent {
     return getActorComponent(this.gameObject, ConstructionSiteComponent)?.isFinished ?? true;
   }
 
+  get supportsRallyPoint(): boolean {
+    return this.productionDefinition.availableProduceActors.length > 0;
+  }
+
   /**
    * Derives production-building rally points from the deterministic command stream, not
    * local UI interaction. Every peer therefore observes the same move/actor target,
@@ -106,6 +110,7 @@ export class ProductionComponent {
    * this building’s spawn destination.
    */
   private listenToMoveEvents() {
+    if (!this.supportsRallyPoint) return;
     const commandBus = getSceneService(this.gameObject.scene, CommandBusService);
     if (!commandBus) {
       return;
@@ -531,6 +536,6 @@ export class ProductionComponent {
       sharedQueue.replaceLegacyItems(QueueItemType.Production, items);
     }
 
-    if (data.rallyPoint) this.rallyPoint.setRallyData(data.rallyPoint);
+    if (data.rallyPoint && this.supportsRallyPoint) this.rallyPoint.setRallyData(data.rallyPoint);
   }
 }

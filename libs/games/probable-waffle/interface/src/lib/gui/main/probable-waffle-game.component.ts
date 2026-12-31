@@ -11,7 +11,8 @@ import {
   ProbableWaffleGameInstance,
   type ProbableWaffleGameInstanceData,
   ProbableWaffleUserInfo,
-  type ReplayViewerSettings
+  type ReplayViewerSettings,
+  type ObserverPlayerOverview
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ProbableWaffleCommunicatorService } from "../../communicators/probable-waffle-communicator.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
@@ -27,6 +28,7 @@ import { AchievementService } from "../../services/achievement/achievement.servi
 import { GameSaveService } from "../../services/game-save/game-save.service";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { ReplayControlsComponent } from "./replay-controls.component";
+import { ObserverOverviewComponent } from "./observer-overview.component";
 import { DebugToolsPanelComponent } from "../debug-tools/debug-tools-panel.component";
 import type { Game, Types } from "phaser";
 import {
@@ -37,13 +39,14 @@ import {
 
 @Component({
   templateUrl: "./probable-waffle-game.component.html",
-  imports: [GameContainerComponent, DebugToolsPanelComponent, ReplayControlsComponent],
+  imports: [GameContainerComponent, DebugToolsPanelComponent, ReplayControlsComponent, ObserverOverviewComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: AngularHost.contentFlexFullHeight.class + " position-relative" }
 })
 export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
   protected readonly showDebugTools = !environment.production;
   protected readonly gameplayVisible = signal(false);
+  protected readonly observerOverview = signal<readonly ObserverPlayerOverview[]>([]);
   protected gameConfig?: Types.Core.GameConfig;
   protected gameData?: ProbableWaffleGameData;
   protected replayArchive?: ProbableWaffleGameInstanceData;
@@ -74,13 +77,18 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
     this.setData();
     this.sceneEventsSubscription = this.communicatorService.allScenes.subscribe((event) => {
       if (event.name === "replay.rewind") this.rebuildReplay(event.data);
-      if (event.name === "gameplay.visibilityChanged") this.gameplayVisible.set(event.data.visible);
+      if (event.name === "observer.overview") this.observerOverview.set(event.data);
+      if (event.name === "gameplay.visibilityChanged") {
+        this.gameplayVisible.set(event.data.visible);
+        if (!event.data.visible) this.observerOverview.set([]);
+      }
     });
 
     this.refreshSubscription = this.gameInstanceClientService.gameInstanceToGameComponentCommunicator.subscribe(
       (data) => {
         if (data === "refresh") {
           this.gameplayVisible.set(false);
+          this.observerOverview.set([]);
           this.clearMultiplayerTestHost();
           this.gameData = undefined;
           this.cdr.detectChanges();
@@ -137,6 +145,7 @@ export class ProbableWaffleGameComponent implements OnInit, OnDestroy {
     const currentWorld = this.replayWorld();
     if (!currentWorld || !this.replayArchive) return;
     this.gameplayVisible.set(false);
+    this.observerOverview.set([]);
     this.clearMultiplayerTestHost();
     // Route local gameplay events to the same restored instance the new canvas simulates.
     const archiveData = structuredClone(this.replayArchive);

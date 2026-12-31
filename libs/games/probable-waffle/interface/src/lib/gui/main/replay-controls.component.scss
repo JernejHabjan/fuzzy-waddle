@@ -8,7 +8,8 @@
 }
 
 .replay-controls,
-.replay-finish {
+.replay-finish,
+.replay-seek {
   background: var(--aota-panel-heavy, #101317);
   border: 1px solid var(--aota-border, #4a3b28);
   border-radius: var(--bs-border-radius);
@@ -29,7 +30,8 @@
   accent-color: var(--aota-gold, #f0c46b);
 }
 
-.replay-finish {
+.replay-finish,
+.replay-seek {
   position: absolute;
   inset: 50% auto auto 50%;
   translate: -50% -50%;

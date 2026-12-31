@@ -33,7 +33,7 @@ export const pirateScimitarDefinition = {
       description: "A swift pirate wielding a curved blade, striking quickly with deadly precision",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/pirate_scimitar.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

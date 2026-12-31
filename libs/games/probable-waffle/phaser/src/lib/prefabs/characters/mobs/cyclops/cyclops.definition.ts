@@ -33,7 +33,7 @@ export const cyclopsDefinition = {
       description: "A massive one-eyed giant wielding a mighty halberd, slow but devastating in combat",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/cyclops.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

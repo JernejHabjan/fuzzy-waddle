@@ -218,7 +218,7 @@ export default class Wall extends Phaser.GameObjects.Container {
    */
   private updateCursor(definition: WallPrefabDefinition) {
     const wall = this.cursor as any as Phaser.GameObjects.Image;
-    wall.setTexture("factions", definition.texture);
+    wall.setFrame(definition.texture);
   }
 
   private handlePrefabVisibility = (progress: number | null) => {

@@ -1,6 +1,6 @@
 @if (gameData && gameConfig) {
   @if (replayArchive) {
-    <probable-waffle-replay-controls [archive]="replayArchive" [hidden]="!gameplayVisible()" />
+    <probable-waffle-replay-controls [archive]="replayArchive" [gameplayVisible]="gameplayVisible()" />
     @for (world of [replayWorld()]; track world) {
       @if (world) {
         <fuzzy-waddle-game-container
@@ -16,4 +16,5 @@
       <probable-waffle-debug-tools-panel />
     }
   }
+  <probable-waffle-observer-overview [players]="gameplayVisible() ? observerOverview() : []" [replay]="!!replayArchive" />
 }

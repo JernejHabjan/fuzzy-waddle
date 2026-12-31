@@ -17,6 +17,7 @@ import { ProbableWaffleCommunicatorService } from "../../communicators/probable-
 })
 export class ReplayControlsComponent {
   readonly archive = input.required<ProbableWaffleGameInstanceData>();
+  readonly gameplayVisible = input(true);
   private readonly events = inject(ProbableWaffleCommunicatorService).allScenes;
   protected readonly speeds = [0.5, 1, 2] as const;
   protected readonly speed = signal<ReplaySpeed>(1);
@@ -29,6 +30,7 @@ export class ReplayControlsComponent {
   protected readonly perspective = signal("all");
   private readonly tick = signal<number | undefined>(undefined);
   private readonly previewTick = signal<number | undefined>(undefined);
+  private readonly seekTarget = signal<number | undefined>(undefined);
 
   protected readonly startTick = computed(() => skirmishReplayStartTick(this.archive()));
   protected readonly endTick = computed(
@@ -37,6 +39,12 @@ export class ReplayControlsComponent {
   protected readonly activeTick = computed(() => this.previewTick() ?? this.tick() ?? this.startTick());
   protected readonly timeLabel = computed(() => this.formatTime(this.activeTick()));
   protected readonly durationLabel = computed(() => this.formatTime(this.endTick()));
+  protected readonly seekStatus = computed(() => {
+    const target = this.seekTarget();
+    if (target === undefined || !this.seeking()) return undefined;
+    const time = this.formatTime(target);
+    return this.ready() && this.gameplayVisible() ? `Fast-forwarding to ${time}…` : `Buffering replay for ${time}…`;
+  });
   protected readonly canSeek = computed(() => this.ready() && !this.seeking() && !this.error());
   protected readonly canPlay = computed(() => this.canSeek() && !this.finished());
   protected readonly players = computed(() =>
@@ -57,18 +65,22 @@ export class ReplayControlsComponent {
         case "replay.position":
           this.tick.set(event.data.tick);
           this.seeking.set(event.data.seeking);
+          if (!event.data.seeking) this.seekTarget.set(undefined);
           this.paused.set(event.data.paused);
           break;
         case "replay.rewind":
           this.ready.set(false);
           this.finished.set(false);
           this.seeking.set(true);
+          this.seekTarget.set(event.data.targetTick);
           break;
         case "replay.diverged":
           this.diverged.set(true);
           break;
         case "replay.finished":
           this.finished.set(true);
+          this.seeking.set(false);
+          this.seekTarget.set(undefined);
           this.error.set(event.data.error);
           break;
       }
@@ -91,6 +103,8 @@ export class ReplayControlsComponent {
 
   protected seek(tick: number): void {
     this.preview(undefined);
+    this.seekTarget.set(tick);
+    this.seeking.set(true);
     this.events.emit({ name: "replay.seek", data: { tick } });
   }
 

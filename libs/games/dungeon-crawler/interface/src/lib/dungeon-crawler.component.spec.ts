@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DungeonCrawlerComponent } from "./dungeon-crawler.component";
 import { GameContainerComponent } from "@fuzzy-waddle/platform-game-host/game-container/game-container.component";
 import { By } from "@angular/platform-browser";
+import { Router, provideRouter } from "@angular/router";
 
 jest.mock("@fuzzy-waddle/dungeon-crawler-gameplay/game-config", () => ({
   dungeonCrawlerGameConfig: {}
@@ -20,7 +21,8 @@ describe("DungeonCrawlerComponent", () => {
   beforeEach(async () => {
     setViewportSize(1024, 768);
     await TestBed.configureTestingModule({
-      imports: [DungeonCrawlerComponent]
+      imports: [DungeonCrawlerComponent],
+      providers: [provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DungeonCrawlerComponent);
@@ -35,6 +37,16 @@ describe("DungeonCrawlerComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("navigates back to the game catalog when the menu emits market-exit without rendering a top bar", () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = jest.spyOn(router, "navigateByUrl").mockResolvedValue(true);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector(".dc-navigation")).toBeNull();
+
+    root.querySelector("fuzzy-waddle-game-container")?.dispatchEvent(new CustomEvent("market-exit", { bubbles: true }));
+    expect(navigateSpy).toHaveBeenCalledWith("/");
   });
 
   it("uses the existing host with a resizable canvas and no automatic fullscreen", () => {

@@ -1,4 +1,5 @@
 export * from "./lib/communicators/probable-waffle/communicators";
+export type * from "./lib/communicators/probable-waffle/observer-overview";
 export * from "./lib/communicators/probable-waffle/communicator-game-events";
 export * from "./lib/communicators/probable-waffle/listeners";
 export * from "./lib/communicators/probable-waffle/construction-state-enum";

@@ -553,8 +553,9 @@ export class NavigationService {
   public getSpawnPointAroundGameObject(
     gameObject: GameObjects.GameObject,
     maxRange: number = 10,
-    targetTile?: Vector2Simple
+    targetTile?: Vector2Simple,
+    entry?: { tile: Vector2Simple; returningActor: GameObjects.GameObject }
   ): Vector2Simple | undefined {
-    return this.selection.getSpawnPointAroundGameObject(gameObject, maxRange, targetTile);
+    return this.selection.getSpawnPointAroundGameObject(gameObject, maxRange, targetTile, entry);
   }
 }

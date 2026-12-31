@@ -10,7 +10,7 @@
         "preloadPackFiles": [],
         "createMethodName": "",
         "compilerOutputLanguage": "TYPE_SCRIPT",
-        "borderWidth": 255,
+        "borderWidth": 300,
         "borderHeight": 196
     },
     "displayList": [
@@ -32,9 +32,9 @@
                         "key": "gui",
                         "frame": "cryos_mini_gui/surfaces/surface_parchment.png"
                     },
-                    "x": -128,
+                    "x": -150,
                     "y": -99,
-                    "scaleX": 7.344280364470656,
+                    "scaleX": 8.75,
                     "scaleY": 5.861319993557232,
                     "leftWidth": 3,
                     "rightWidth": 3,
@@ -60,9 +60,9 @@
                         "key": "gui",
                         "frame": "cryos_mini_gui/borders/border_wood.png"
                     },
-                    "x": -256,
+                    "x": -300,
                     "y": -197,
-                    "scaleX": 2.7822944266514025,
+                    "scaleX": 3.260869565217391,
                     "scaleY": 2.138649387365639,
                     "originX": 0,
                     "originY": 0,
@@ -75,6 +75,54 @@
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
+                    "id": "68bc6c2a-8930-44cc-b569-2bcc72480798",
+                    "unlock": [
+                        "x",
+                        "y",
+                        "scaleX",
+                        "scaleY"
+                    ],
+                    "label": "actor_action_12",
+                    "useGameObjectName": true,
+                    "x": -51,
+                    "y": -41,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
+                },
+                {
+                    "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
+                    "id": "e4c133ff-f4c3-4d9d-8cfb-9385d113e42c",
+                    "unlock": [
+                        "x",
+                        "y",
+                        "scaleX",
+                        "scaleY"
+                    ],
+                    "label": "actor_action_11",
+                    "useGameObjectName": true,
+                    "x": -120,
+                    "y": -41,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
+                },
+                {
+                    "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
+                    "id": "b4779341-adfc-4028-8ea4-1672deb8f06f",
+                    "unlock": [
+                        "x",
+                        "y",
+                        "scaleX",
+                        "scaleY"
+                    ],
+                    "label": "actor_action_10",
+                    "useGameObjectName": true,
+                    "x": -189,
+                    "y": -41,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
+                },
+                {
+                    "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
                     "id": "31eb95a9-c8a5-4536-a80a-1c3db5793661",
                     "unlock": [
                         "x",
@@ -84,10 +132,10 @@
                     ],
                     "label": "actor_action_9",
                     "useGameObjectName": true,
-                    "x": -51,
-                    "y": -40,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -258,
+                    "y": -41,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -100,10 +148,10 @@
                     ],
                     "label": "actor_action_8",
                     "useGameObjectName": true,
-                    "x": -128,
-                    "y": -40,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -51,
+                    "y": -96,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -116,10 +164,10 @@
                     ],
                     "label": "actor_action_7",
                     "useGameObjectName": true,
-                    "x": -205,
-                    "y": -40,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -120,
+                    "y": -96,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -132,10 +180,10 @@
                     ],
                     "label": "actor_action_6",
                     "useGameObjectName": true,
-                    "x": -51,
-                    "y": -98,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -189,
+                    "y": -96,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -148,10 +196,10 @@
                     ],
                     "label": "actor_action_5",
                     "useGameObjectName": true,
-                    "x": -128,
-                    "y": -98,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -258,
+                    "y": -96,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -164,10 +212,10 @@
                     ],
                     "label": "actor_action_4",
                     "useGameObjectName": true,
-                    "x": -205,
-                    "y": -98,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -51,
+                    "y": -151,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -180,10 +228,10 @@
                     ],
                     "label": "actor_action_3",
                     "useGameObjectName": true,
-                    "x": -51,
-                    "y": -156,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -120,
+                    "y": -151,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -196,10 +244,10 @@
                     ],
                     "label": "actor_action_2",
                     "useGameObjectName": true,
-                    "x": -128,
-                    "y": -156,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -189,
+                    "y": -151,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 },
                 {
                     "prefabId": "c59ed76b-a4f9-4939-a4c8-a08eff5f2fcd",
@@ -212,10 +260,10 @@
                     ],
                     "label": "actor_action_1",
                     "useGameObjectName": true,
-                    "x": -205,
-                    "y": -156,
-                    "scaleX": 2,
-                    "scaleY": 2
+                    "x": -258,
+                    "y": -151,
+                    "scaleX": 1.55,
+                    "scaleY": 1.55
                 }
             ]
         }
@@ -240,7 +288,10 @@
                 "edaf18df-bcc8-40a8-9ae6-8263565f696e",
                 "89a8452b-287d-4da4-96ca-da142f19d01e",
                 "92774fff-0573-4757-bf81-26a46dc8375f",
-                "31eb95a9-c8a5-4536-a80a-1c3db5793661"
+                "31eb95a9-c8a5-4536-a80a-1c3db5793661",
+                "b4779341-adfc-4028-8ea4-1672deb8f06f",
+                "e4c133ff-f4c3-4d9d-8cfb-9385d113e42c",
+                "68bc6c2a-8930-44cc-b569-2bcc72480798"
             ]
         }
     ]

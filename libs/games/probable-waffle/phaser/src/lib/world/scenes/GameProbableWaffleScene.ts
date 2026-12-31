@@ -38,6 +38,7 @@ import {
 } from "@fuzzy-waddle/probable-waffle-protocol";
 import { environment } from "@fuzzy-waddle/environments/environment";
 import { GameObjectActionAssigner } from "../../prefabs/gui/game-object-action-assigner";
+import { MovementOrderLinesController } from "../../player/human-controller/movement-order-lines.controller";
 import { PlayerActionsHandler } from "../../player/human-controller/player-actions-handler";
 import { ActorIndexSystem } from "../services/ActorIndexSystem";
 import { TechTreeService } from "../../data/tech-tree/tech-tree.service";
@@ -80,6 +81,7 @@ import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coor
 import { hasMultiplayerCommandRelay } from "../../data/scene-data";
 import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
 import { FlatViewService } from "../services/flat-view/flat-view.service";
+import { ObserverOverviewPublisher } from "../../hud/observer-overview-publisher";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
@@ -125,6 +127,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     const mapObjects = this.children.getChildren().slice();
     new AnimatedTilemap(this, this.tilemap, this.tilemap.tilesets);
     new GameObjectSelectionHandler(this);
+    if (!isReplay) new MovementOrderLinesController(this);
     new GameObjectActionAssigner(this);
     if (!isReplay) {
       new SaveGame(this);
@@ -257,6 +260,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     });
     this.sceneGameData.initializers.sceneInitialized.next(true);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
+    new ObserverOverviewPublisher(this, actorIndex, simTickService);
     this.publishGameplayVisibility();
 
     if (!environment.production && !isReplay) {

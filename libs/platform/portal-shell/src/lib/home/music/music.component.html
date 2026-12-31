@@ -1,4 +1,4 @@
-<fuzzy-waddle-home-nav [showBack]="true" />
+<fuzzy-waddle-home-nav [showBack]="true" [preferHistory]="false" />
 <div class="music-page">
   <section class="music-header">
     <div>
@@ -13,17 +13,24 @@
   </section>
 
   <div class="music-list">
-    @for (track of ost; track track.path) {
+    @for (track of ost; track track.slug) {
       <article class="music-item">
         <div class="track-meta">
           <span class="game-tag">{{ track.game }}</span>
-          <p class="track-name">{{ track.name }}</p>
-          <p class="track-note">{{ track.note }}</p>
+          <a class="track-name" [routerLink]="[libraryUrl, track.slug]">{{ track.name }}</a>
+          @if (track.credit; as credit) {
+            <p class="track-note">
+              Music by {{ credit.composer }} · {{ credit.dateKind === "added" ? "Added" : "Composed" }}
+              <time [attr.datetime]="credit.date">{{ credit.date }}</time>
+            </p>
+          }
+          @if (track.note) {
+            <p class="track-note">{{ track.note }}</p>
+          }
         </div>
-        <audio controls class="audio-player">
-          <source [src]="track.path" type="audio/mpeg" />
-          Your browser does not support the audio element.
-        </audio>
+        <button type="button" class="btn btn-primary play-track" (click)="playback.play(track)">
+          Play<span class="visually-hidden"> {{ track.name }}</span>
+        </button>
       </article>
     }
   </div>

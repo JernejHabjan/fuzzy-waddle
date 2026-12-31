@@ -20,6 +20,7 @@ import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, writeFileSy
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { characterPortraitSources } from "./character-portraits.mjs";
 import { readProject } from "./atlas-project.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -30,7 +31,6 @@ const PHASER_SRC = join(ROOT, "libs/games/probable-waffle/phaser/src");
 const PREFABS_DIR = join(PHASER_SRC, "lib/prefabs");
 const ACTOR_DEFS_PATH = join(PREFABS_DIR, "definitions/actor-definitions.ts");
 const ICON_ANIMS_PATH = join(PREFABS_DIR, "icon-animations.ts");
-const ANIM_JSON_DIR = join(PHASER_SRC, "assets/probable-waffle/animations");
 const ASSET_PACK_DIR = join(PHASER_SRC, "assets/probable-waffle/asset-packers");
 const RULES_PATH = join(ROOT, "tools/assets/sprites/team-color-rules.json");
 const OUT_DIR = join(ROOT, "tmp/team-colors");
@@ -291,6 +291,7 @@ function buildAtlasMap() {
 /** Load standalone spritesheets, multiatlases, and images from Phaser asset packs. */
 function buildAssetPackMaps() {
   const spritesheets = new Map();
+  const animationFiles = new Set();
   const multiatlases = new Map();
   const images = new Map();
   const packFiles = [
@@ -305,7 +306,9 @@ function buildAssetPackMaps() {
       for (const entry of section.files) {
         if (!entry.key || typeof entry.url !== "string") continue;
         const absPath = join(PHASER_SRC, entry.url);
-        if (entry.type === "spritesheet") {
+        if (entry.type === "animation" && existsSync(absPath)) {
+          animationFiles.add(absPath);
+        } else if (entry.type === "spritesheet") {
           spritesheets.set(entry.key, {
             key: entry.key,
             absPath,
@@ -336,15 +339,13 @@ function buildAssetPackMaps() {
       }
     }
   }
-  return { spritesheets, multiatlases, images };
+  return { spritesheets, multiatlases, images, animationFiles };
 }
 
-/** Load all Phaser animation definitions from animations/**\/*.json. */
-function buildAnimMap() {
+/** Load animation definitions from their asset-pack entries, including character sheets. */
+function buildAnimMap(animationFiles) {
   const animMap = new Map();
-  const files = globSync("**/*.json", { cwd: ANIM_JSON_DIR }).sort();
-  for (const rel of files) {
-    const abs = join(ANIM_JSON_DIR, rel);
+  for (const abs of animationFiles) {
     try {
       const json = JSON.parse(readText(abs));
       for (const anim of json.anims ?? []) {
@@ -539,6 +540,10 @@ function collectSceneTextures(dir, objectName) {
 }
 
 /** Resolve a { key, frame } reference to an absolute source PNG path (or crop spec). */
+const derivedPortraits = new Map(
+  characterPortraitSources(ROOT).map((source) => [source.name, source])
+);
+
 function resolveTextureRef(ref, atlasMap, assetPacks) {
   if (!ref?.key) return null;
   const atlas = atlasMap.get(ref.key);
@@ -547,6 +552,17 @@ function resolveTextureRef(ref, atlasMap, assetPacks) {
     if (found && existsSync(found)) {
       return { kind: "atlas-source", key: ref.key, frame: String(ref.frame), path: found };
     }
+  }
+  const portrait = ref.key === "factions" ? derivedPortraits.get(String(ref.frame)) : undefined;
+  if (portrait) {
+    return {
+      kind: "spritesheet",
+      key: portrait.sheetKey,
+      frame: portrait.frame,
+      path: portrait.path,
+      frameWidth: portrait.frameWidth,
+      frameHeight: portrait.frameHeight
+    };
   }
   const ma = assetPacks.multiatlases.get(ref.key);
   if (ma && ref.frame !== null && ref.frame !== undefined) {
@@ -1539,7 +1555,7 @@ async function analyzeOneIcon(spec) {
 async function main() {
   const atlasMap = buildAtlasMap();
   const assetPacks = buildAssetPackMaps();
-  const animMap = buildAnimMap();
+  const animMap = buildAnimMap(assetPacks.animationFiles);
   const iconAnimConstants = parseIconAnimConstants();
   const existingRules = loadExistingRules();
   const prefabs = discoverPrefabs();

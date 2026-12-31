@@ -5,6 +5,8 @@
  * in Phaser and Angular UI previews decode the exact same magenta ramp encoded into source PNGs.
  */
 
+import { FactionType } from "../game-instance/probable-waffle/faction-type";
+
 export interface TeamColorHsl {
   readonly hue: number;
   readonly saturation: number;
@@ -21,6 +23,19 @@ export interface TeamColorDefinition {
 }
 
 export const DEFAULT_PREVIEW_TEAM_COLOR_HEX = 0x2563eb;
+
+export const DEFAULT_FACTION_TEAM_COLOR_HEX: Record<FactionType, number> = {
+  [FactionType.Tivara]: 0x3ca628,
+  [FactionType.Skaduwee]: 0x5b8bd9
+};
+
+/** Returns the default team-color hex for a faction, falling back to {@link DEFAULT_PREVIEW_TEAM_COLOR_HEX}. */
+export function getDefaultTeamColorForFaction(factionType: FactionType | null | undefined): number {
+  if (factionType === FactionType.Tivara || factionType === FactionType.Skaduwee) {
+    return DEFAULT_FACTION_TEAM_COLOR_HEX[factionType];
+  }
+  return DEFAULT_PREVIEW_TEAM_COLOR_HEX;
+}
 
 export function hexNumberToRgb(hexNumber: number): [number, number, number] {
   const clamped = hexNumber & 0xffffff;

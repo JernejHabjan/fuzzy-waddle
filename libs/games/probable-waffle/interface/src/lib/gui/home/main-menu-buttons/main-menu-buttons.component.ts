@@ -7,6 +7,9 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 
+// Restore desktop download links when packaged releases resume.
+const desktopReleasesEnabled: boolean = false;
+
 interface NavigatorWithUserAgentData {
   readonly userAgent?: string;
   readonly platform?: string;
@@ -54,7 +57,7 @@ export function isDesktopDownloadSupported(
 })
 export class MainMenuButtonsComponent implements OnInit {
   protected readonly enabledInstantDemoGame = !environment.production;
-  protected readonly enabledMultiplayer = true; // set to alpha in #606
+  protected readonly enabledMultiplayer = true;
   protected readonly enabledLoadGame = true;
   protected readonly enabledMatchHistory = true; // finished in #588
   protected readonly enabledCampaign = !environment.production;
@@ -65,6 +68,7 @@ export class MainMenuButtonsComponent implements OnInit {
   private readonly tauriService = inject(TauriService);
   protected readonly isTauri = this.tauriService.isTauri;
   protected readonly showDesktopDownload =
+    desktopReleasesEnabled &&
     environment.production &&
     environment.distribution !== "itch-web" &&
     !this.isTauri &&

@@ -81,6 +81,7 @@
             [width]="24"
             [height]="24"
             [preserveAspect]="true"
+            [teamColor]="getFactionTeamColor(faction.factionType)"
             [fallbackLabel]="faction.name"
           />
           <span>{{ faction.name }}</span>
@@ -132,6 +133,7 @@
                             [width]="40"
                             [height]="40"
                             [preserveAspect]="true"
+                            [teamColor]="getActorTeamColor(actor)"
                             [fallbackLabel]="actor.name"
                           />
                         }
@@ -231,6 +233,7 @@
                           [width]="48"
                           [height]="48"
                           [preserveAspect]="true"
+                          [teamColor]="getFactionTeamColor(faction.factionType)"
                           [fallbackLabel]="previewPresentation.secondarySprite.label"
                         />
                         <fuzzy-waddle-atlas-sprite
@@ -240,6 +243,7 @@
                           [width]="54"
                           [height]="54"
                           [preserveAspect]="true"
+                          [teamColor]="getFactionTeamColor(faction.factionType)"
                           [fallbackLabel]="faction.name"
                         />
                       </div>
@@ -433,6 +437,7 @@
                           [width]="72"
                           [height]="72"
                           [preserveAspect]="true"
+                          [teamColor]="getFactionTeamColor(faction.factionType)"
                           [fallbackLabel]="heroPresentation.secondarySprite.label"
                         />
                         <fuzzy-waddle-atlas-sprite
@@ -442,6 +447,7 @@
                           [width]="80"
                           [height]="80"
                           [preserveAspect]="true"
+                          [teamColor]="getFactionTeamColor(faction.factionType)"
                           [fallbackLabel]="faction.name"
                         />
                       </div>
@@ -489,6 +495,7 @@
                                   [width]="22"
                                   [height]="22"
                                   [preserveAspect]="true"
+                                  [teamColor]="getFactionTeamColor(faction.factionType)"
                                   [fallbackLabel]="actor.name"
                                 />
                               }
@@ -522,6 +529,7 @@
                                 [width]="40"
                                 [height]="40"
                                 [preserveAspect]="true"
+                                [teamColor]="getFactionTeamColor(faction.factionType)"
                                 [fallbackLabel]="unit.name"
                               />
                             }
@@ -559,6 +567,7 @@
                                 [width]="40"
                                 [height]="40"
                                 [preserveAspect]="true"
+                                [teamColor]="getFactionTeamColor(faction.factionType)"
                                 [fallbackLabel]="building.name"
                               />
                             }
@@ -654,6 +663,7 @@
                                   [width]="48"
                                   [height]="48"
                                   [preserveAspect]="true"
+                                  [teamColor]="getFactionTeamColor(faction.factionType)"
                                   [fallbackLabel]="unit.name"
                                 />
                               }
@@ -731,6 +741,7 @@
                                           [width]="48"
                                           [height]="48"
                                           [preserveAspect]="true"
+                                          [teamColor]="getFactionTeamColor(faction.factionType)"
                                           [fallbackLabel]="building.name"
                                         />
                                       }

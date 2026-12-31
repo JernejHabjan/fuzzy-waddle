@@ -5,6 +5,7 @@ import Phaser from "phaser";
 
 import ActorInfoLabel from "./ActorInfoLabel";
 /* START-USER-IMPORTS */
+import ActorDefinitionTooltip from "./ActorDefinitionTooltip";
 import { getActorComponent } from "../../../data/actor-component";
 import { HealthComponent } from "../../../entity/components/combat/components/health-component";
 import { Subscription } from "rxjs";
@@ -76,6 +77,11 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
 
     /* START-USER-CTR-CODE */
     this.neutralPositions = attributes.map(({ x, y }) => ({ x, y }));
+    for (const label of attributes) {
+      label.icon.setInteractive();
+      label.icon.on("pointerover", () => this.scheduleAttributeTooltip(label));
+      label.icon.on("pointerout", this.clearAttributeTooltip, this);
+    }
     /* END-USER-CTR-CODE */
   }
 
@@ -88,6 +94,40 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
   private resourcesChangedSubscription?: Subscription;
   private assignedGatherersChangedSubscription?: Subscription;
   private tendableProgressSubscription?: Subscription;
+  private tooltipDelay?: Phaser.Time.TimerEvent;
+  private tooltip?: ActorDefinitionTooltip;
+
+  private scheduleAttributeTooltip(label: ActorInfoLabel): void {
+    this.clearAttributeTooltip();
+    this.tooltipDelay = this.scene.time.delayedCall(500, () => {
+      this.tooltipDelay = undefined;
+      if (!this.visible || !label.visible) return;
+      const frame = label.icon.frame.name;
+      const words = actorDetailDescriptions[frame];
+      if (!words) return;
+
+      const bounds = label.icon.getBounds();
+      const tooltip = new ActorDefinitionTooltip(this.scene, 0, 0);
+      tooltip.setup({
+        title: words[0], description: words[1], iconFrame: frame,
+        iconKey: label.icon.texture.key, iconOrigin: { x: 0.5, y: 0.5 }
+      });
+      this.scene.add.existing(tooltip);
+      const frameBounds = tooltip.getBackgroundBounds();
+      if (frameBounds) {
+        const x = Phaser.Math.Clamp(bounds.centerX - frameBounds.centerX, 4 - frameBounds.left, this.scene.scale.width - 4 - frameBounds.right);
+        tooltip.setPosition(x, bounds.top - frameBounds.bottom - 4);
+      }
+      this.tooltip = tooltip;
+    });
+  }
+
+  private clearAttributeTooltip(): void {
+    this.tooltipDelay?.remove(false);
+    this.tooltipDelay = undefined;
+    this.tooltip?.destroy();
+    this.tooltip = undefined;
+  }
 
   /** Uses light text on faction backplates and restores the authored label color for the neutral panel. */
   setFactionTextColor(color: string | undefined): void {
@@ -98,7 +138,7 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
   setFactionLayout(applied: boolean): void {
     for (const [index, label] of this.attributes.entries()) {
       const { x, y } = this.neutralPositions[index]!;
-      label.setPosition(applied ? 8 + (index % 3) * 57 : x, applied ? 5 + Math.floor(index / 3) * 18 : y);
+      label.setPosition(applied ? 8 + (index % 3) * 63 : x, applied ? 5 + Math.floor(index / 3) * 20 : y);
     }
   }
 
@@ -233,6 +273,7 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
   }
 
   showActorAttributes(actor: GameObject, definition: PrefabDefinition) {
+    this.clearAttributeTooltip();
     const iconsAndTexts = ActorDetails.getActorAttributeIconsAndTexts(definition, actor);
 
     // Check if this is a tendable actor (e.g. Field) — subscribe to live growth updates
@@ -321,6 +362,7 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
     });
   }
   hideAll() {
+    this.clearAttributeTooltip();
     this.attributes.forEach((a) => (a.visible = false));
     this.resourcesChangedSubscription?.unsubscribe();
     this.assignedGatherersChangedSubscription?.unsubscribe();
@@ -328,6 +370,7 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
   }
 
   override destroy(fromScene?: boolean) {
+    this.clearAttributeTooltip();
     this.healthSubscription?.unsubscribe();
     this.armourSubscription?.unsubscribe();
     this.resourcesChangedSubscription?.unsubscribe();
@@ -341,4 +384,18 @@ export default class ActorDetails extends Phaser.GameObjects.Container {
 
 /* END OF COMPILED CODE */
 
-// You can write more code here
+const actorDetailDescriptions: Record<string, readonly [string, string]> = {
+  "actor_info_icons/heart.png": ["Health", "Current and maximum hit points."],
+  "actor_info_icons/shield.png": ["Armour", "Current and maximum armour."],
+  "actor_info_icons/growth.png": ["Growth", "Progress toward the next harvest."],
+  "actor_info_icons/resources.png": ["Resources", "Remaining and maximum resources."],
+  "actor_info_icons/gatherers.png": ["Gatherers", "Workers assigned to this resource."],
+  "actor_info_icons/boot.png": ["Move speed", "Tiles travelled per second."],
+  "actor_info_icons/cargo.png": ["Container", "Occupied and maximum cargo slots."],
+  "actor_info_icons/speed_attack.png": ["Attack speed", "Attacks per second."],
+  "actor_info_icons/element.png": ["Elemental damage", "Elemental damage per attack."],
+  "actor_info_icons/sword.png": ["Attack damage", "Damage per attack."],
+  "actor_info_icons/bow.png": ["Attack range", "Maximum distance to an attack target."],
+  "actor_info_icons/high-ground.png": ["High ground", "Extra attack range from high ground."],
+  "actor_info_icons/training_time.png": ["Training time", "Seconds needed to train this unit."]
+};

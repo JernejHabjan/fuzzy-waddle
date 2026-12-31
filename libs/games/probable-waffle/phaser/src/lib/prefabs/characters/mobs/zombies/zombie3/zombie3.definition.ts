@@ -33,7 +33,7 @@ export const zombie3Definition = {
       description: "A massive zombie with enhanced durability, lumbering toward its prey with unstoppable force",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/zombie3.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

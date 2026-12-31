@@ -47,18 +47,19 @@ describe("AtlasSpriteComponent", () => {
     expect(missingFixture.nativeElement.querySelector(".atlas-sprite-fallback")?.textContent?.trim()).toBe("AM");
   });
 
-  it("recolors magenta ramp pixels using the default Royal Blue team color and respects teamColor = null", async () => {
+  it("recolors source pixels before scaling the Common Boat preview and respects teamColor = null", async () => {
     const mockImage = {} as HTMLImageElement;
     const mockAtlas = {
       ...atlasServiceStub,
       getAtlasSprite: jest.fn().mockResolvedValue({ image: mockImage, frame: { x: 0, y: 0, w: 2, h: 1 } })
     };
     const buffer = new Uint8ClampedArray([255, 0, 255, 255, 100, 100, 100, 255]);
+    const drawImage = jest.fn();
     const putImageData = jest.fn();
     const getImageData = jest.fn(() => ({ data: buffer }));
     const getContextSpy = jest.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       clearRect: jest.fn(),
-      drawImage: jest.fn(),
+      drawImage,
       getImageData,
       putImageData
     } as unknown as CanvasRenderingContext2D);
@@ -70,15 +71,16 @@ describe("AtlasSpriteComponent", () => {
     }).compileComponents();
 
     const colorFixture = TestBed.createComponent(AtlasSpriteComponent);
-    colorFixture.componentRef.setInput("atlasKey", "factions");
-    colorFixture.componentRef.setInput("spriteName", "unit/idle.png");
-    colorFixture.componentRef.setInput("width", 2);
-    colorFixture.componentRef.setInput("height", 1);
+    colorFixture.componentRef.setInput("atlasKey", "units");
+    colorFixture.componentRef.setInput("spriteName", "common/boat/common_boat-24.png");
+    colorFixture.componentRef.setInput("width", 9);
+    colorFixture.componentRef.setInput("height", 5);
     colorFixture.detectChanges();
     await colorFixture.whenStable();
 
     expect(getImageData).toHaveBeenCalledWith(0, 0, 2, 1);
     expect(putImageData).toHaveBeenCalledTimes(1);
+    expect(drawImage).toHaveBeenCalledWith(expect.any(HTMLCanvasElement), 0, 0, 9, 5);
     expect(Array.from(buffer.slice(0, 4))).toEqual([0x25, 0x63, 0xeb, 255]);
 
     putImageData.mockClear();

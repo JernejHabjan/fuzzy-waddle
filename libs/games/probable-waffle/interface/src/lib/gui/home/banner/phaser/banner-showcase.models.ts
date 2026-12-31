@@ -32,4 +32,6 @@ export interface BannerCharacterConfig {
   idleAnimationKey?: string;
   originY?: number;
   scaleMultiplier?: number;
+  /** Team color applied to canonical magenta mask pixels when baking the showcase sprite. */
+  teamColor?: number;
 }

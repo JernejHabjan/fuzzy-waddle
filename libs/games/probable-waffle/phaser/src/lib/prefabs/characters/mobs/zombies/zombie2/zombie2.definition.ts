@@ -33,7 +33,7 @@ export const zombie2Definition = {
       description: "A more decayed zombie with stronger constitution",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/zombie2.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

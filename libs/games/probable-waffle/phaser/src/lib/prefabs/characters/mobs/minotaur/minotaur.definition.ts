@@ -33,7 +33,7 @@ export const minotaurDefinition = {
       description: "A fearsome bull-headed warrior with tremendous strength",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/minotaur.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

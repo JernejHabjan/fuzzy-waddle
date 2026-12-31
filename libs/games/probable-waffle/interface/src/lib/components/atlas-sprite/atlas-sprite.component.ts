@@ -197,19 +197,41 @@ export class AtlasSpriteComponent {
       drawY = (height - drawH) / 2;
     }
 
-    ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, drawX, drawY, drawW, drawH);
-    if (teamColor !== null && width > 0 && height > 0) {
-      try {
-        const imageData = ctx.getImageData(0, 0, width, height);
-        if (recolorMagentaImageData(imageData.data, teamColor)) {
-          ctx.putImageData(imageData, 0, 0);
-        }
-      } catch {
-        // Ignore getImageData errors in headless/JSDOM test canvases or tainted image contexts.
-      }
+    const recoloredFrame =
+      teamColor === null || drawW <= 0 || drawH <= 0
+        ? null
+        : this.recolorFrame(canvas.ownerDocument, image, frame, teamColor);
+    if (recoloredFrame) {
+      ctx.drawImage(recoloredFrame, drawX, drawY, drawW, drawH);
+    } else {
+      ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, drawX, drawY, drawW, drawH);
     }
     this.hasSprite.set(true);
+  }
+
+  /** Work at atlas resolution so scaling cannot blend mask pixels before they are decoded. */
+  private recolorFrame(
+    document: Document,
+    image: HTMLImageElement,
+    frame: { x: number; y: number; w: number; h: number },
+    teamColor: number
+  ): HTMLCanvasElement | null {
+    if (!frame.w || !frame.h) return null;
+    const source = document.createElement("canvas");
+    source.width = frame.w;
+    source.height = frame.h;
+    const ctx = source.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
+    try {
+      const pixels = ctx.getImageData(0, 0, frame.w, frame.h);
+      if (!recolorMagentaImageData(pixels.data, teamColor)) return null;
+      ctx.putImageData(pixels, 0, 0);
+      return source;
+    } catch {
+      return null;
+    }
   }
 
   /** Preserves legacy `getSpriteFrame` compatibility for `gui` sprites and mocks that only stub `getSpriteFrame`. */

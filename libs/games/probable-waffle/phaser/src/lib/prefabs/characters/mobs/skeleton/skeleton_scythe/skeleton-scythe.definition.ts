@@ -33,7 +33,7 @@ export const skeletonScytheDefinition = {
       description: "A formidable skeletal reaper wielding a wicked scythe, harvesting souls with brutal sweeps",
       smallImage: {
         key: "factions",
-        frame: "character_icons/general/warrior.png",
+        frame: "character_icons/mobs/skeleton_scythe.png",
         origin: { x: 0.5, y: 0.6 }
       }
     },

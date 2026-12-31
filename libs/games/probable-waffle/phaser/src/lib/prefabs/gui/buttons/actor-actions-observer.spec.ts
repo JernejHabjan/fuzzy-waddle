@@ -15,9 +15,9 @@ describe("observer actor inspection", () => {
 
   it("lays out all faction slots and restores their authored positions for observers", () => {
     const actions = Object.create(ActorActions.prototype) as ActorActions;
-    const positions = Array.from({ length: 9 }, (_, index) => ({
-      x: -205 + (index % 3) * 77,
-      y: -156 + Math.floor(index / 3) * 58
+    const positions = Array.from({ length: 12 }, (_, index) => ({
+      x: -258 + (index % 4) * 69,
+      y: -151 + Math.floor(index / 4) * 55
     }));
     const buttons = positions.map(() => ({ setPosition: jest.fn(), setScale: jest.fn() }));
     Object.assign(actions, {
@@ -28,12 +28,13 @@ describe("observer actor inspection", () => {
     });
 
     actions.setFactionSkin("tivara");
-    expect(buttons[0]?.setPosition).toHaveBeenLastCalledWith(-203, -143);
-    expect(buttons[8]?.setPosition).toHaveBeenLastCalledWith(-53, -39);
-    expect(buttons.every(({ setScale }) => setScale.mock.lastCall?.[0] === 1.64)).toBe(true);
+    expect(buttons[0]?.setPosition).toHaveBeenLastCalledWith(-258, -140);
+    expect(buttons[3]?.setPosition).toHaveBeenLastCalledWith(-51, -140);
+    expect(buttons[11]?.setPosition).toHaveBeenLastCalledWith(-51, -40);
+    expect(buttons.every(({ setScale }) => setScale.mock.lastCall?.[0] === 1.5)).toBe(true);
 
     actions.setFactionSkin(undefined);
-    expect(buttons[0]?.setPosition).toHaveBeenLastCalledWith(-205, -156);
-    expect(buttons[8]?.setPosition).toHaveBeenLastCalledWith(-51, -40);
+    expect(buttons[0]?.setPosition).toHaveBeenLastCalledWith(-258, -151);
+    expect(buttons[11]?.setPosition).toHaveBeenLastCalledWith(-51, -41);
   });
 });

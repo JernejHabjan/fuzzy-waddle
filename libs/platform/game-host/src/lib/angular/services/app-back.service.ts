@@ -23,8 +23,8 @@ export class AppBackService implements AppBackNavigation {
     });
   }
 
-  back(fallback: string): void {
-    if (this.hasPreviousPage) {
+  back(fallback: string, preferHistory = true): void {
+    if (preferHistory && this.hasPreviousPage) {
       this.location.back();
     } else {
       void this.router.navigateByUrl(fallback, { replaceUrl: true });
