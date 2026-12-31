@@ -1,6 +1,9 @@
 import type { CanActivateFn, Routes } from "@angular/router";
 import { AuthGuard } from "@fuzzy-waddle/platform-identity/client/auth/auth.guard";
 import { loginRoute } from "@fuzzy-waddle/platform-identity/client/login/login.route";
+import { musicTrailingSlashRoute } from "./home/music/music-trailing-slash.route";
+import { resolveMusicTrack } from "./home/music/track/resolve-music-track";
+import { MUSIC_LIBRARY_PATH } from "./music-track";
 
 export interface PortalRoutesOptions {
   gameRoutes: Routes;
@@ -28,9 +31,16 @@ export function buildPortalRoutes(options: PortalRoutesOptions): Routes {
         import("@fuzzy-waddle/platform-identity/client/profile/profile.component").then((m) => m.ProfileComponent),
       canActivate: [AuthGuard]
     },
+    musicTrailingSlashRoute,
     {
-      path: "music",
+      path: MUSIC_LIBRARY_PATH,
       loadComponent: () => import("./home/music/music.component").then((m) => m.MusicComponent)
+    },
+    {
+      path: `${MUSIC_LIBRARY_PATH}/:slug`,
+      resolve: { track: resolveMusicTrack },
+      loadComponent: () =>
+        import("./home/music/track/music-track-page.component").then((m) => m.MusicTrackPageComponent)
     },
     {
       path: "attributions",

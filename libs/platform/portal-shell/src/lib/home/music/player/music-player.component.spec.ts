@@ -28,7 +28,7 @@ describe("MusicPlayerComponent", () => {
     const player = host.querySelector("aside");
     expect(player?.hidden).toBe(true);
 
-    track.set({ name: "Test soundtrack", game: "Test", path: "assets/test.mp3" });
+    track.set({ slug: "test-soundtrack", name: "Test soundtrack", game: "Test", path: "assets/test.mp3" });
     fixture.detectChanges();
 
     expect(player?.hidden).toBe(false);

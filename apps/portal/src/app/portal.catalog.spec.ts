@@ -14,7 +14,13 @@ describe("portal catalog", () => {
   });
 
   it("includes both core and Probable Waffle soundtrack tracks", () => {
-    expect(PORTAL_MUSIC_TRACKS).toHaveLength(5);
+    expect(PORTAL_MUSIC_TRACKS.map((track) => track.slug)).toEqual([
+      "here-and-there",
+      "its-an-adventure",
+      "land-of-ice",
+      "winter-tale",
+      "peaceful-spirit"
+    ]);
     expect(PORTAL_MUSIC_TRACKS.map((track) => track.name)).toEqual([
       "Here and There",
       "It's an Adventure",
