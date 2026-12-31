@@ -18,7 +18,7 @@ begin
         end as rank,
         jsonb_build_object('id', p.id, 'username', p.username, 'displayName', p.display_name, 'avatarUrl', p.avatar_url) as profile
       from public.user_profiles p
-      where p.id <> p_actor_user_id and p.username is not null
+      where p.id <> p_actor_user_id
         and p.account_status <> 'disabled' and (p.banned_until is null or p.banned_until <= now())
         and (lower(p.username) = term or strpos(lower(p.display_name), term) > 0)
         and not exists (
