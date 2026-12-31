@@ -25,18 +25,20 @@ export const PORTAL_MUSIC_TRACKS: readonly MusicTrack[] = [
     name: "Land of Ice",
     game: "Probable Waffle",
     note: "Colder strategy atmosphere from the main tactics roster.",
-    path: "assets/probable-waffle/ost/skaduwee/land-of-ice.mp3"
+    path: "assets/probable-waffle/ost/skaduwee/land-of-ice.mp3",
+    credit: { composer: "Manca Krivec Habjan", date: "2026-07-17", dateKind: "added" }
   },
   {
     name: "Winter Tale",
     game: "Probable Waffle",
     note: "A calmer track from the broader Fuzzy Waddle music library.",
-    path: "assets/probable-waffle/ost/skaduwee/winter-tale.mp3"
+    path: "assets/probable-waffle/ost/skaduwee/winter-tale.mp3",
+    credit: { composer: "Manca Krivec Habjan", date: "2026-07-17", dateKind: "added" }
   },
   {
     name: "Peaceful Spirit",
     game: "Probable Waffle",
-    note: "Composed by Manca Krivec Habjan (2026-12-25).",
-    path: "assets/probable-waffle/ost/skaduwee/peaceful-spirit.mp3"
+    path: "assets/probable-waffle/ost/skaduwee/peaceful-spirit.mp3",
+    credit: { composer: "Manca Krivec Habjan", date: "2026-12-25", dateKind: "composed" }
   }
 ];

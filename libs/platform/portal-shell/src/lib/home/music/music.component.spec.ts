@@ -36,6 +36,12 @@ describe("MusicComponent", () => {
     expect(items.length).toBe(CORE_MUSIC_TRACKS.length);
   });
 
+  it("shows the composer and labels a repository date as added", () => {
+    const track = (fixture.nativeElement as HTMLElement).querySelector(".music-item");
+    expect(track?.textContent).toContain("Music by Manca Krivec Habjan · Added");
+    expect(track?.querySelector("time")?.getAttribute("datetime")).toBe("2023-06-18");
+  });
+
   it("renders tracks provided via MUSIC_TRACKS", async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
