@@ -156,21 +156,26 @@ export class MovementOrderLinesController {
 
   private drawSegment(graphics: Phaser.GameObjects.Graphics, segment: MovementOrderSegment, zoom: number): void {
     const { from, to, kind, queued } = segment;
-    const width = (queued ? 1 : 2) / zoom;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    if (length < 1) return;
+
+    const width = (queued ? 1 : 1.25) / zoom;
+    const alpha = queued ? 0.35 : 0.55;
+    const dashStep = 14 / zoom;
+    const dashRatio = queued ? 0.45 : 0.55;
+    const dashes = Math.min(36, Math.max(1, Math.ceil(length / dashStep)));
+
+    graphics.lineStyle(width, colors[kind], alpha);
+    for (let i = 0; i < dashes; i++) {
+      const a = i / dashes;
+      const b = Math.min(1, (i + dashRatio) / dashes);
+      graphics.lineBetween(from.x + dx * a, from.y + dy * a, from.x + dx * b, from.y + dy * b);
+    }
+
     if (queued) {
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const dashes = Math.min(32, Math.max(1, Math.ceil((Math.hypot(dx, dy) * zoom) / 12)));
-      graphics.lineStyle(width, colors[kind], 0.62);
-      for (let i = 0; i < dashes; i++) {
-        const a = i / dashes;
-        const b = (i + 0.64) / dashes;
-        graphics.lineBetween(from.x + dx * a, from.y + dy * a, from.x + dx * b, from.y + dy * b);
-      }
-      graphics.fillStyle(colors[kind], 0.7).fillCircle(to.x, to.y, 2 / zoom);
-    } else {
-      graphics.lineStyle(width + 2 / zoom, 0x18202b, 0.6).lineBetween(from.x, from.y, to.x, to.y);
-      graphics.lineStyle(width, colors[kind], 0.87).lineBetween(from.x, from.y, to.x, to.y);
+      graphics.fillStyle(colors[kind], 0.45).fillCircle(to.x, to.y, 1.5 / zoom);
     }
   }
 

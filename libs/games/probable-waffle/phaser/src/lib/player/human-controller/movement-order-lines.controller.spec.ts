@@ -119,9 +119,13 @@ describe("MovementOrderLinesController", () => {
     selected = actors.map(({ id }) => id);
 
     events.get("postupdate")?.();
-    expect(graphics.lineBetween).toHaveBeenCalledWith(15, 18, 50, 80);
-    expect(graphics.lineBetween).toHaveBeenCalledWith(25, 24, 50, 80);
+    expect(graphics.lineBetween.mock.calls.some(([x, y]) => x === 15 && y === 18)).toBe(true);
+    expect(graphics.lineBetween.mock.calls.some(([x, y]) => x === 25 && y === 24)).toBe(true);
     expect(graphics.lineBetween.mock.calls.some(([x]) => x === 999)).toBe(false);
+    // Active movement orders are drawn as dashed segments rather than one full-length solid line.
+    expect(graphics.lineBetween.mock.calls.some(([x1, y1, x2, y2]) => x1 === 15 && y1 === 18 && x2 === 50 && y2 === 80)).toBe(
+      false
+    );
     expect(graphics.fillCircle).toHaveBeenCalledTimes(1);
     events.get("postupdate")?.();
     expect(getActorsByIds).toHaveBeenCalledTimes(1);
@@ -135,7 +139,10 @@ describe("MovementOrderLinesController", () => {
 
     owned.orders.push({ orderType: OrderType.Move, data: { targetTileLocation: { x: 60, y: 80, z: 0 } } });
     events.get("postupdate")?.();
-    expect(graphics.lineBetween).toHaveBeenLastCalledWith(15, 18, 60, 80);
+    expect(graphics.lineBetween.mock.calls.some(([x, y]) => x === 15 && y === 18)).toBe(true);
+    const lastDash = graphics.lineBetween.mock.calls.at(-1);
+    expect(lastDash?.[2]).toBeLessThanOrEqual(60);
+    expect(lastDash?.[3]).toBeLessThanOrEqual(80);
 
     selected.length = 0;
     events.get("postupdate")?.();
