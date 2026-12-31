@@ -54,6 +54,16 @@ describe("AppBackService", () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith("/aota", { replaceUrl: true });
   });
 
+  it("goes directly to the selected destination when history is disabled", () => {
+    finishNavigation("/music");
+    finishNavigation("/aota");
+
+    back.back("/", false);
+
+    expect(location.back).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).toHaveBeenCalledWith("/", { replaceUrl: true });
+  });
+
   it("returns to the previous in-app entry after a push and stops at the initial entry", () => {
     finishNavigation("/aota");
     finishNavigation("/aota/match-history");

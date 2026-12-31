@@ -58,6 +58,8 @@ describe("MainMenuButtonsComponent", () => {
       const menu: HTMLElement = browserFixture.nativeElement;
       expect(menu.querySelector("a.desktop-download")).toBeNull();
       expect(menu.textContent).toContain("Skirmish");
+      expect(menu.textContent).toContain("Online");
+      expect(menu.textContent).not.toMatch(/Alpha|Campaign|Instant Game/);
     } finally {
       environment.production = originalProduction;
       uaSpy.mockRestore();

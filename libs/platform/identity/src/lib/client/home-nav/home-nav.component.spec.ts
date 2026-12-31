@@ -17,6 +17,7 @@ export class HomeNavTestingComponent {
   readonly title = input<string>("Fuzzy Waddle");
   readonly imgSrc = input<string>("assets/icons/fuzzy-waddle.svg");
   readonly showBack = input(false);
+  readonly preferHistory = input(true);
   readonly hasActions = input(false);
 }
 
@@ -62,5 +63,16 @@ describe("HomeNavComponent", () => {
     expect(link).not.toBeNull();
     link?.click();
     expect(back).toHaveBeenCalledWith("/aota");
+  });
+
+  it("can go directly to the home link from a back control", () => {
+    const back = jest.spyOn(TestBed.inject(AppBackService), "back").mockImplementation(() => {});
+    fixture.componentRef.setInput("showBack", true);
+    fixture.componentRef.setInput("preferHistory", false);
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector("a[href='/']").click();
+
+    expect(back).toHaveBeenCalledWith("/", false);
   });
 });

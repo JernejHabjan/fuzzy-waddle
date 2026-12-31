@@ -77,6 +77,16 @@
   padding: 2rem 0;
 }
 
+@media (width > 1200px) and (height <= 1100px) {
+  .home-content {
+    padding-block: 1.5rem;
+  }
+
+  .menu-container {
+    padding-block: 0;
+  }
+}
+
 .mobile-warning-content {
   font-size: 1rem;
   line-height: 1.5;
