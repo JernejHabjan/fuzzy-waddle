@@ -856,12 +856,14 @@ export default class ActorActions extends Phaser.GameObjects.Container {
             spellCursor.startCastingSpell.emit(spellType);
           }
         },
-        onRightClick: () => {
-          if (availability === "locked") return;
-          // Toggle autocast on right-click and refresh rendered button state
-          spellComponent.toggleAutocast(spellType);
-          this.refreshForCurrentSelection();
-        },
+        onRightClick: spellData.revealTrapsForMs
+          ? undefined
+          : () => {
+              if (availability === "locked") return;
+              // Toggle autocast on right-click and refresh rendered button state
+              spellComponent.toggleAutocast(spellType);
+              this.refreshForCurrentSelection();
+            },
         tooltipInfo: {
           title: spellData.name,
           description: spellData.description,

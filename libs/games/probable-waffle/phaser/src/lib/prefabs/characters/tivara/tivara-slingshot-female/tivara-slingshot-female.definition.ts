@@ -75,7 +75,7 @@ export const tivaraSlingshotFemaleDefinition = {
       actors: [ObjectNames.Temple]
     },
     spell: {
-      availableSpells: [SpellType.Firestorm, SpellType.FrostNova, SpellType.HealingRain, SpellType.SandWorm]
+      availableSpells: [SpellType.Firestorm, SpellType.FrostNova, SpellType.HealingRain, SpellType.SandWorm, SpellType.RevealTraps]
     },
     selectable: {},
     translatable: {

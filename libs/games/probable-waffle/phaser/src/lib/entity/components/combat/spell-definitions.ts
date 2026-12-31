@@ -333,5 +333,17 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     sounds: { cast: digTunnelSound }, // TODO(#951) Replace synthesized placeholder SFX
     icon: { key: "animals_2", frame: "badger/burrow/se/19.png" },
     autocastDefault: false
+  },
+  [SpellType.RevealTraps]: {
+    type: SpellType.RevealTraps,
+    name: "Reveal Traps",
+    description: "Reveals enemy traps in the target area to your team for 8 seconds while the area is in sight.",
+    cooldown: 20000,
+    targeting: { mode: "circle", range: 8, radius: 3, filter: { allies: false, enemies: false, self: false } },
+    revealTrapsForMs: 8000,
+    tintColor: 0xffd489,
+    castAnimation: AnimationType.Cast,
+    icon: { key: "factions", frame: "buildings/shared/spike_trap/spike_trap_icon.png" },
+    autocastDefault: false
   }
 };

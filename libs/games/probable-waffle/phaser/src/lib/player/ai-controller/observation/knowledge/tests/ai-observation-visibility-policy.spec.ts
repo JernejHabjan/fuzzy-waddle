@@ -172,6 +172,7 @@ describe("observation AI visibility policy", () => {
       const trapComponent = Object.assign(Object.create(TrapComponent.prototype), {
         isConstructed: () => true,
         isConcealedFromEnemies: () => concealed,
+        isRevealedToPlayer: () => false,
         getState: () => (concealed ? "armed" : "triggered")
       });
       return {

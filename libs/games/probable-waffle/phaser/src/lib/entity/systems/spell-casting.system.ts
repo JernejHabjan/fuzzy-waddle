@@ -66,6 +66,7 @@ import { playTeleportDeparture, relocateSpellCaster, resolveTeleportLanding } fr
 import type { SpellTargetFilter } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/combat/spell-targeting";
 import { OrderType } from "../../ai/order-type";
 import { TunnelNetworkService } from "../../world/services/tunnel-network.service";
+import { revealEnemyTraps } from "./reveal-enemy-traps";
 
 export class SpellCastingSystem {
   private spellComponent?: SpellComponent;
@@ -720,6 +721,26 @@ export class SpellCastingSystem {
         getSceneService(this.gameObject.scene, TunnelNetworkService)?.startBadgerDig(this.gameObject, targetPosition) ??
         false
       );
+    }
+
+    if (spellData.revealTrapsForMs && spellData.targeting.mode === "circle") {
+      const scene = this.gameObject.scene;
+      const playerNumber = command?.playerNumber;
+      const index = getSceneService(scene, ActorIndexSystem);
+      if (playerNumber === undefined || !index) return false;
+      revealEnemyTraps(
+        scene,
+        index,
+        playerNumber,
+        targetPosition,
+        spellData.targeting.radius,
+        spellData.revealTrapsForMs
+      );
+      const center = this.navigationService?.getTileWorldCenter(targetPosition);
+      if (center && this.isTileVisible(targetPosition)) {
+        playIsometricShockwave(scene, center, spellData.targeting.radius, spellData.tintColor ?? 0xffd489);
+      }
+      return true;
     }
 
     // Handle persistent zone spells

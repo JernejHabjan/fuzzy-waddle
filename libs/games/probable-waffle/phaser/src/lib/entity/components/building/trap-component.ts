@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import type { PlayerNumber, Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import { Subscription } from "rxjs";
 import type { TrapComponentData, TrapState } from "@fuzzy-waddle/probable-waffle-protocol";
 import type { TrapDefinition } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/building/trap-definition";
@@ -6,6 +7,7 @@ import { TrapStateMachine } from "@fuzzy-waddle/probable-waffle-gameplay/entity/
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { getActorComponent } from "../../../data/actor-component";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
+import { arePlayersAllied } from "../../../data/player-relation";
 import {
   getGameObjectLogicalTransform,
   getGameObjectVisibility,
@@ -19,6 +21,8 @@ import { SharedActorActionsSfx } from "../../../sfx/shared-actor-actions-sfx";
 import { getSceneComponent, getSceneService } from "../../../world/services/scene-component-helpers";
 import { SimulationTickService } from "../../../world/services/simulation-tick.service";
 import { ActorIndexSystem } from "../../../world/services/ActorIndexSystem";
+import { NavigationService } from "../../../world/services/navigation.service";
+import { TerrainType } from "../../../world/services/navigation-terrain-type";
 import { AudioService } from "../../../world/services/audio.service";
 import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
@@ -27,7 +31,6 @@ import { HealthComponent } from "../combat/components/health-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
 import { ContainableComponent } from "./containable-component";
-import { replaceMapTileWithTilesetTile } from "./trap-tile-replacement";
 import type { TrapTriggeredEventPayload } from "./trap-triggered-event-payload";
 import {
   type ConcealableTrapComponent,
@@ -41,15 +44,16 @@ export type { TrapTriggeredEventPayload } from "./trap-triggered-event-payload";
  * Runtime Phaser component for single-use ground traps (e.g. Spike Trap, Thin Ice Piranhas Trap).
  *
  * Bridges the pure {@link TrapStateMachine} to Phaser simulation ticks, enemy
- * ground-unit tile overlap checks, optional broken-tile replacement, deterministic
- * multi-target damage, trigger presentation events / spatial SFX, concealment
- * refresh events, silent post-trigger cleanup, and save/load persistence.
+ * ground-unit overlap, snow-dependent expiry, deterministic multi-target damage,
+ * reveal deadlines, trigger presentation, and save/load persistence.
  */
 export class TrapComponent implements ConcealableTrapComponent {
   static readonly StateChangedEvent = "trap-state-changed";
   static readonly TriggeredEvent = "trap-triggered";
 
   private readonly machine: TrapStateMachine;
+  private readonly revealDeadlines = new Map<PlayerNumber, number>();
+  private tickService?: SimulationTickService;
   private tickSubscription?: Subscription;
   private constructionSubscription?: Subscription;
   private wasConstructed = false;
@@ -83,14 +87,43 @@ export class TrapComponent implements ConcealableTrapComponent {
     return this.isConstructed() && this.machine.isConcealedFromEnemies();
   }
 
+  /** Grants detection to the caster's team while ordinary vision still applies. */
+  revealForPlayer(playerNumber: PlayerNumber, durationMs: number): void {
+    if (!this.isConcealedFromEnemies() || !this.tickService) return;
+    const untilTick = this.tickService.currentTick + Math.ceil(durationMs / SimulationTickService.TICK_INTERVAL_MS);
+    if ((this.revealDeadlines.get(playerNumber) ?? 0) >= untilTick) return;
+    this.revealDeadlines.set(playerNumber, untilTick);
+    this.emitVisibilityChanged();
+  }
+
+  isRevealedToPlayer(playerNumber: PlayerNumber): boolean {
+    const currentTick = this.tickService?.currentTick ?? 0;
+    for (const [casterPlayer, untilTick] of this.revealDeadlines) {
+      if (untilTick > currentTick && arePlayersAllied(this.gameObject.scene, casterPlayer, playerNumber)) return true;
+    }
+    return false;
+  }
+
   /** Captures save/load-safe trap state. */
   getData(): TrapComponentData {
-    return this.machine.getData();
+    const data = this.machine.getData();
+    if (this.revealDeadlines.size) {
+      data.revealDeadlines = [...this.revealDeadlines]
+        .sort(([left], [right]) => left - right)
+        .map(([playerNumber, untilTick]) => ({ playerNumber, untilTick }));
+    }
+    return data;
   }
 
   /** Restores trap state from persisted or replicated actor data. */
   setData(data: Partial<TrapComponentData>): void {
     this.machine.setData(data);
+    this.revealDeadlines.clear();
+    for (const { playerNumber, untilTick } of data.revealDeadlines ?? []) {
+      if (Number.isSafeInteger(playerNumber) && Number.isSafeInteger(untilTick) && untilTick > 0) {
+        this.revealDeadlines.set(playerNumber, untilTick);
+      }
+    }
     this.emitStateAndVisibilityChanged();
   }
 
@@ -106,10 +139,8 @@ export class TrapComponent implements ConcealableTrapComponent {
       });
     }
 
-    const tickService = getSceneService(this.gameObject.scene, SimulationTickService);
-    if (tickService) {
-      this.tickSubscription = tickService.tick$.subscribe(() => this.onSimulationTick());
-    }
+    this.tickService = getSceneService(this.gameObject.scene, SimulationTickService);
+    this.tickSubscription = this.tickService?.tick$.subscribe((tick) => this.onSimulationTick(tick));
 
     this.emitStateAndVisibilityChanged();
   }
@@ -126,7 +157,7 @@ export class TrapComponent implements ConcealableTrapComponent {
     }
   }
 
-  private onSimulationTick(): void {
+  private onSimulationTick(tick: number): void {
     if (this.destroyed || !isGameObjectActiveInActiveScene(this.gameObject)) return;
     if (!this.isConstructed()) return;
 
@@ -135,11 +166,17 @@ export class TrapComponent implements ConcealableTrapComponent {
       return;
     }
 
-    const victims = this.machine.getState() === "armed" ? this.findTriggerTargets() : [];
-    const result = this.machine.step(SimulationTickService.TICK_INTERVAL_MS, victims.length > 0);
+    const armed = this.machine.getState() === "armed";
+    const actorIndex = armed ? getSceneService(this.gameObject.scene, ActorIndexSystem) : undefined;
+    const tiles = actorIndex?.getActorFootprint(this.gameObject) ?? [];
+    const victims = actorIndex ? this.findTriggerTargets(actorIndex, tiles) : [];
+    const result = this.machine.step(SimulationTickService.TICK_INTERVAL_MS, victims.length > 0, this.hasSnow(tiles));
 
     if (result.stateChanged) {
+      this.revealDeadlines.clear();
       this.emitStateAndVisibilityChanged();
+    } else {
+      this.expireReveals(tick);
     }
     if (result.triggeredNow) {
       this.applyTriggerEffects(victims);
@@ -149,16 +186,31 @@ export class TrapComponent implements ConcealableTrapComponent {
     }
   }
 
+  private hasSnow(tiles: readonly Vector2Simple[]): boolean {
+    if (this.trapDefinition.snowMeltGraceMs === undefined || !tiles.length) return true;
+    const navigation = getSceneService(this.gameObject.scene, NavigationService);
+    return !navigation || tiles.every((tile) => navigation.getTerrainTypeAtTile(tile) === TerrainType.Snow);
+  }
+
+  private expireReveals(tick: number): void {
+    let expired = false;
+    for (const [playerNumber, untilTick] of this.revealDeadlines) {
+      if (tick >= untilTick) {
+        this.revealDeadlines.delete(playerNumber);
+        expired = true;
+      }
+    }
+    if (expired) this.emitVisibilityChanged();
+  }
+
   /**
    * Finds all living, uncontained enemy ground units (including siege engines and mobs)
    * currently overlapping the trap's tile(s), sorted deterministically by actor ID.
    */
-  private findTriggerTargets(): Phaser.GameObjects.GameObject[] {
-    const scene = this.gameObject.scene;
-    const actorIndex = getSceneService(scene, ActorIndexSystem);
-    if (!actorIndex) return [];
-
-    const trapTiles = actorIndex.getActorFootprint(this.gameObject);
+  private findTriggerTargets(
+    actorIndex: ActorIndexSystem,
+    trapTiles: readonly Vector2Simple[]
+  ): Phaser.GameObjects.GameObject[] {
     const victims = actorIndex.getEnemyActorsAtTiles(this.gameObject, trapTiles, (enemy) => {
       if (!getActorComponent(enemy, ActorTranslateComponent) || getActorComponent(enemy, FlyingComponent)) return false;
       if (isWaterUnit(enemy) || getActorComponent(enemy, ContainableComponent)?.isContained()) return false;
@@ -184,21 +236,8 @@ export class TrapComponent implements ConcealableTrapComponent {
         undefined)
       : undefined;
 
-    const tileReplaced =
-      tilemap &&
-      trapTile &&
-      this.trapDefinition.brokenTilesetName !== undefined &&
-      this.trapDefinition.brokenTileLocalId !== undefined
-        ? replaceMapTileWithTilesetTile(
-            tilemap,
-            trapTile,
-            this.trapDefinition.brokenTilesetName,
-            this.trapDefinition.brokenTileLocalId
-          )
-        : false;
-
     const visibility = getGameObjectVisibility(this.gameObject);
-    if (this.trapDefinition.brokenTilesetName === undefined && (!visibility || visibility.visible)) {
+    if (this.trapDefinition.spikeTriggerSound && (!visibility || visibility.visible)) {
       const audioService = getSceneService(scene, AudioService);
       audioService?.playSpatialAudioSprite(
         this.gameObject,
@@ -222,7 +261,6 @@ export class TrapComponent implements ConcealableTrapComponent {
       tile: trapTile ?? { x: 0, y: 0 },
       worldX,
       worldY,
-      tileReplaced,
       damagedActorIds
     };
     this.gameObject.emit(TrapComponent.TriggeredEvent, payload);
@@ -258,6 +296,10 @@ export class TrapComponent implements ConcealableTrapComponent {
   private emitStateAndVisibilityChanged(): void {
     if (this.destroyed) return;
     this.gameObject.emit(TrapComponent.StateChangedEvent, this.getData());
+    this.emitVisibilityChanged();
+  }
+
+  private emitVisibilityChanged(): void {
     this.gameObject.scene?.events.emit(TRAP_VISIBILITY_CHANGED_EVENT, this.gameObject);
   }
 

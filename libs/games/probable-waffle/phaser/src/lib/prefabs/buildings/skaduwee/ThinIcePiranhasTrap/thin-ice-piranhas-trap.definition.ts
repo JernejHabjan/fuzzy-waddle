@@ -34,9 +34,9 @@ export const thinIcePiranhasTrapDefinition = {
       name: "Thin Ice Piranhas Trap",
       description: "Concealed thin ice teeming with hungry piranhas that erupt when enemy ground units cross it.",
       tooltipDescription: [
-        "Can only be placed on ice or snow terrain",
-        "Hidden from enemies once constructed",
-        "Breaks under enemy ground units for 60 damage"
+        "Requires snow or ice and melts 2 seconds after it recedes",
+        "Concealed once built, but detectable with Reveal Traps",
+        "Deals 60 damage to enemy ground units and disappears after 2.5 seconds"
       ],
       smallImage: {
         key: "factions",
@@ -69,9 +69,8 @@ export const thinIcePiranhasTrapDefinition = {
     trap: {
       damage: 60,
       damageType: DamageType.Physical,
-      extendedDurationMs: 0,
-      brokenTilesetName: THIN_ICE_BROKEN_TILESET_NAME,
-      brokenTileLocalId: THIN_ICE_BROKEN_TILE_LOCAL_ID
+      extendedDurationMs: 2500,
+      snowMeltGraceMs: 2000
     }
   }
 } satisfies PrefabDefinition;

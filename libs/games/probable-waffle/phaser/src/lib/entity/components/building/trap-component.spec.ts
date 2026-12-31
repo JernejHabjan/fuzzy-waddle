@@ -19,7 +19,10 @@ import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
 import { ContainableComponent } from "./containable-component";
 import { TrapComponent, type TrapTriggeredEventPayload } from "./trap-component";
-import * as trapTileReplacement from "./trap-tile-replacement";
+import { NavigationService } from "../../../world/services/navigation.service";
+import { TerrainType } from "../../../world/services/navigation-terrain-type";
+import { spikeTrapDefinition } from "../../../prefabs/buildings/shared/spike-trap/spike-trap.definition";
+import { thinIcePiranhasTrapDefinition } from "../../../prefabs/buildings/skaduwee/ThinIcePiranhasTrap/thin-ice-piranhas-trap.definition";
 import {
   isActorArmedGroundTrap,
   isActorConcealedFromPlayer,
@@ -53,7 +56,9 @@ function createMockScene() {
         players: [
           { playerNumber: 1, playerController: { data: { playerDefinition: { team: 1 } } } },
           { playerNumber: 2, playerController: { data: { playerDefinition: { team: 2 } } } },
-          { playerNumber: 3, playerController: { data: { playerDefinition: { team: 1 } } } }
+          { playerNumber: 3, playerController: { data: { playerDefinition: { team: 1 } } } },
+          { playerNumber: 4, playerController: { data: { playerDefinition: { team: 2 } } } },
+          { playerNumber: 5, playerController: { data: { playerDefinition: { team: 5 } } } }
         ]
       }
     }
@@ -124,11 +129,14 @@ describe("TrapComponent and concealment helpers", () => {
     constructionFinished?: boolean;
     extendedDurationMs?: number;
     visible?: boolean;
-    brokenTilesetName?: string;
-    brokenTileLocalId?: number;
+    ice?: boolean;
   }) {
     const scene = createMockScene();
     const ticks = new Subject<number>();
+    const tickService = { tick$: ticks, currentTick: 0 };
+    ticks.subscribe((tick) => (tickService.currentTick = tick));
+    const getTerrainTypeAtTile = jest.fn(() => TerrainType.Snow);
+    const putTileAt = jest.fn();
     const enemyCandidates: Phaser.GameObjects.GameObject[] = [];
     const tileByActor = new Map<Phaser.GameObjects.GameObject, Array<{ x: number; y: number }>>();
     const playSpatialAudioSprite = jest.fn();
@@ -137,11 +145,12 @@ describe("TrapComponent and concealment helpers", () => {
       sceneInitialized: new BehaviorSubject(true)
     } as never);
     jest.spyOn(services, "getSceneComponent").mockImplementation((_scene, component) => {
-      if (component === TilemapComponent) return { tilemap: {} } as never;
+      if (component === TilemapComponent) return { tilemap: { putTileAt } } as never;
       return undefined;
     });
     jest.spyOn(services, "getSceneService").mockImplementation((_scene, service) => {
-      if (service === SimulationTickService) return { tick$: ticks } as never;
+      if (service === SimulationTickService) return tickService as never;
+      if (service === NavigationService) return { getTerrainTypeAtTile } as never;
       if (service === ActorIndexSystem) {
         return {
           getActorFootprint: (actor: Phaser.GameObjects.GameObject) => tileByActor.get(actor) ?? [],
@@ -176,12 +185,12 @@ describe("TrapComponent and concealment helpers", () => {
     });
     tileByActor.set(trapMock.actor, [{ x: 5, y: 5 }]);
 
+    const definition = options?.ice
+      ? thinIcePiranhasTrapDefinition.components.trap
+      : spikeTrapDefinition.components.trap;
     const trap = new TrapComponent(trapMock.actor, {
-      damage: 80,
-      damageType: DamageType.Physical,
-      extendedDurationMs: options?.extendedDurationMs ?? 2500,
-      brokenTilesetName: options?.brokenTilesetName,
-      brokenTileLocalId: options?.brokenTileLocalId
+      ...definition,
+      extendedDurationMs: options?.extendedDurationMs ?? definition.extendedDurationMs
     });
     trapMock.components.set(TrapComponent, trap);
 
@@ -191,6 +200,8 @@ describe("TrapComponent and concealment helpers", () => {
       enemyCandidates,
       tileByActor,
       playSpatialAudioSprite,
+      getTerrainTypeAtTile,
+      putTileAt,
       trapMock,
       trap
     };
@@ -321,22 +332,11 @@ describe("TrapComponent and concealment helpers", () => {
     expect(trapMock.destroyActorSilently).toHaveBeenCalledTimes(1);
   });
 
-  it("replaces broken tile, emits TriggeredEvent before silent cleanup, and skips spear SFX when configured for ThinIcePiranhasTrap", () => {
-    const replaceSpy = jest.spyOn(trapTileReplacement, "replaceMapTileWithTilesetTile").mockReturnValue(true);
-    const { scene, ticks, enemyCandidates, tileByActor, playSpatialAudioSprite, trapMock, trap } = setupHarness({
-      extendedDurationMs: 0,
-      brokenTilesetName: "tiles_2",
-      brokenTileLocalId: 22
-    });
-    const eventsOrder: string[] = [];
-    let capturedPayload: TrapTriggeredEventPayload | undefined;
-    trapMock.actor.on(TrapComponent.TriggeredEvent, (payload: TrapTriggeredEventPayload) => {
-      capturedPayload = payload;
-      eventsOrder.push("triggered-event");
-    });
-    trapMock.destroyActorSilently.mockImplementation(() => {
-      eventsOrder.push("destroy-silently");
-    });
+  it("plays the ice trap's trigger effect and keeps the actor for 2500ms without replacing terrain", () => {
+    const { scene, ticks, enemyCandidates, tileByActor, playSpatialAudioSprite, putTileAt, trapMock, trap } =
+      setupHarness({ ice: true });
+    const onTriggered = jest.fn<void, [TrapTriggeredEventPayload]>();
+    trapMock.actor.on(TrapComponent.TriggeredEvent, onTriggered);
 
     const groundEnemy = createMockActor({ id: "unit-ice", owner: 2, scene, isUnit: true });
     tileByActor.set(groundEnemy.actor, [{ x: 5, y: 5 }]);
@@ -344,15 +344,58 @@ describe("TrapComponent and concealment helpers", () => {
 
     ticks.next(1);
 
-    expect(trap.getState()).toBe("expired");
-    expect(replaceSpy).toHaveBeenCalledWith({}, { x: 5, y: 5 }, "tiles_2", 22);
-    expect(groundEnemy.takeDamage).toHaveBeenCalledWith(80, DamageType.Physical, trapMock.actor);
+    expect(trap.getState()).toBe("triggered");
+    expect(groundEnemy.takeDamage).toHaveBeenCalledWith(60, DamageType.Physical, trapMock.actor);
     expect(playSpatialAudioSprite).not.toHaveBeenCalled();
-    expect(capturedPayload).toMatchObject({
-      tile: { x: 5, y: 5 },
-      tileReplaced: true,
-      damagedActorIds: ["unit-ice"]
-    });
-    expect(eventsOrder).toEqual(["triggered-event", "destroy-silently"]);
+    expect(onTriggered).toHaveBeenCalledWith(
+      expect.objectContaining({ tile: { x: 5, y: 5 }, damagedActorIds: ["unit-ice"] })
+    );
+    expect(putTileAt).not.toHaveBeenCalled();
+    const expiryTick = 1 + 2500 / SimulationTickService.TICK_INTERVAL_MS;
+    for (let tick = 2; tick < expiryTick; tick++) ticks.next(tick);
+    expect(trap.getState()).toBe("triggered");
+    ticks.next(expiryTick);
+    expect(trap.getState()).toBe("expired");
+    expect(trapMock.destroyActorSilently).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the current terrain after snow recedes and resumes melting from a snapshot", () => {
+    const { ticks, getTerrainTypeAtTile, trap, trapMock } = setupHarness({ ice: true });
+    getTerrainTypeAtTile.mockReturnValue(TerrainType.Grass);
+    trap.setData({ state: "armed", snowlessElapsedMs: 1900 });
+
+    ticks.next(1);
+    expect(getTerrainTypeAtTile).toHaveBeenCalledWith({ x: 5, y: 5 });
+    expect(trap.getState()).toBe("armed");
+    expect(trap.getData().snowlessElapsedMs).toBe(1950);
+    ticks.next(2);
+    expect(trap.getState()).toBe("expired");
+    expect(trapMock.destroyActorSilently).toHaveBeenCalledTimes(1);
+  });
+
+  it("restores and expires detection for the casting team only", () => {
+    const { scene, ticks, trap, trapMock } = setupHarness();
+    const visibilityChanged = jest.fn();
+    scene.events.on(TRAP_VISIBILITY_CHANGED_EVENT, visibilityChanged);
+
+    ticks.next(3);
+    trap.revealForPlayer(2, 100);
+    expect(isActorConcealedFromPlayer(trapMock.actor, 2)).toBe(false);
+    expect(isActorConcealedFromPlayer(trapMock.actor, 4)).toBe(false);
+    expect(isActorConcealedFromPlayer(trapMock.actor, 5)).toBe(true);
+    expect(isActorArmedGroundTrap(trapMock.actor)).toBe(true);
+
+    const snapshot = trap.getData();
+    expect(snapshot.revealDeadlines).toEqual([{ playerNumber: 2, untilTick: 5 }]);
+    trap.setData({ state: "armed" });
+    expect(isActorConcealedFromPlayer(trapMock.actor, 2)).toBe(true);
+    trap.setData(snapshot);
+    ticks.next(4);
+    expect(isActorConcealedFromPlayer(trapMock.actor, 2)).toBe(false);
+    visibilityChanged.mockClear();
+    ticks.next(5);
+    expect(isActorConcealedFromPlayer(trapMock.actor, 2)).toBe(true);
+    expect(isActorConcealedFromPlayer(trapMock.actor, 4)).toBe(true);
+    expect(visibilityChanged).toHaveBeenCalledWith(trapMock.actor);
   });
 });

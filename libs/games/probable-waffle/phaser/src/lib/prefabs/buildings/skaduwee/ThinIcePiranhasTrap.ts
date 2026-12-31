@@ -7,7 +7,8 @@ import Phaser from "phaser";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 import { ConstructionGameObjectInterfaceComponent } from "../../../entity/components/construction/construction-game-object-interface-component";
 import { TrapComponent, type TrapTriggeredEventPayload } from "../../../entity/components/building/trap-component";
-import { setActorData } from "../../../data/actor-data";
+import { getActorComponent } from "../../../data/actor-component";
+import { ActorDataChangedEvent, setActorData } from "../../../data/actor-data";
 import { MAP_RENDER_DEPTH } from "../../../world/tilemap/tilemap.component";
 import { playThinIcePiranhaJumpEffect } from "./ThinIcePiranhasTrap/piranha-jump-effect";
 /* END-USER-IMPORTS */
@@ -63,6 +64,8 @@ export default class ThinIcePiranhasTrap extends Phaser.GameObjects.Container {
       []
     );
     this.on(TrapComponent.TriggeredEvent, this.handleTrapTriggered, this);
+    this.on(TrapComponent.StateChangedEvent, this.syncTrapAlpha, this);
+    this.on(ActorDataChangedEvent, this.syncTrapAlpha, this);
   }
 
   override setDepth(value: number): this {
@@ -78,13 +81,19 @@ export default class ThinIcePiranhasTrap extends Phaser.GameObjects.Container {
     this.setDepth(this.lastAssignedDepth);
   };
 
+  private syncTrapAlpha(): void {
+    this.trapArmed.setAlpha(getActorComponent(this, TrapComponent)?.getState() === "triggered" ? 1 : 0.45);
+  }
+
   private handleTrapTriggered = (payload: TrapTriggeredEventPayload) => {
-    if (!this.scene) return;
-    playThinIcePiranhaJumpEffect(this.scene, payload.worldX, payload.worldY, payload.tileReplaced);
+    if (!this.scene || !this.visible) return;
+    playThinIcePiranhaJumpEffect(this.scene, payload.worldX, payload.worldY);
   };
 
   override destroy(fromScene?: boolean) {
     this.off(TrapComponent.TriggeredEvent, this.handleTrapTriggered, this);
+    this.off(TrapComponent.StateChangedEvent, this.syncTrapAlpha, this);
+    this.off(ActorDataChangedEvent, this.syncTrapAlpha, this);
     super.destroy(fromScene);
   }
   /* END-USER-CODE */

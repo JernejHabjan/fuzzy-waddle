@@ -1,5 +1,4 @@
 import Phaser from "phaser";
-import { MAP_RENDER_DEPTH } from "../../../../world/tilemap/tilemap.component";
 
 interface PiranhaJumpSpec {
   readonly frameOpen: string;
@@ -44,27 +43,9 @@ const PIRANHA_JUMP_SPECS: readonly PiranhaJumpSpec[] = [
 /**
  * Pure presentation effect played when a Thin Ice Piranhas Trap springs:
  * spawns piranhas leaping vertically out of the cracked ice and splashing back down.
- * Also places a fallback ground broken-ice decal when the map lacks the `tiles_2` tileset.
  */
-export function playThinIcePiranhaJumpEffect(
-  scene: Phaser.Scene,
-  worldX: number,
-  worldY: number,
-  tileReplaced: boolean
-): void {
+export function playThinIcePiranhaJumpEffect(scene: Phaser.Scene, worldX: number, worldY: number): void {
   if (!scene.sys?.isActive?.()) return;
-
-  if (!tileReplaced && scene.textures?.exists("factions")) {
-    const fallbackDecal = scene.add.image(
-      worldX,
-      worldY,
-      "factions",
-      "buildings/skaduwee/thin_ice_piranhas_trap/ice_broken.png"
-    );
-    fallbackDecal.setOrigin(0.5, 0.5);
-    fallbackDecal.setDepth(MAP_RENDER_DEPTH.terrain + 0.5);
-  }
-
   if (!scene.textures?.exists("animals") || !scene.tweens) return;
 
   const activeSprites: Phaser.GameObjects.Image[] = [];

@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { Subject } from "rxjs";
+import type { Vector2Simple } from "@fuzzy-waddle/platform-game-sessions";
 import {
   type CastSpellCommand,
   DamageType,
@@ -11,6 +12,7 @@ import { SpellType } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compone
 import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/components/id-component";
 import { SpellCastingSystem } from "../spell-casting.system";
 import { SpellComponent } from "../../components/combat/components/spell-component";
+import { TrapComponent } from "../../components/building/trap-component";
 import { HealthComponent } from "../../components/combat/components/health-component";
 import { StatusEffectComponent } from "../../components/status-effect/status-effect-component";
 import { OwnerComponent } from "../../components/owner-component";
@@ -52,7 +54,10 @@ jest.mock("../../../data/game-object-helper", () => ({
   getGameObjectLogicalTransform: jest.fn(() => ({ x: 0, y: 0 })),
   isWaterUnit: jest.fn(() => false)
 }));
-jest.mock("../../../data/player-relation", () => ({ getPlayerRelation: jest.fn() }));
+jest.mock("../../../data/player-relation", () => ({
+  getPlayerRelation: jest.fn(),
+  arePlayersAllied: jest.fn((_scene, first, second) => first === second)
+}));
 jest.mock("../../../library/distance-helper", () => ({
   DistanceHelper: { getTileDistanceBetweenGameObjectAndTile: jest.fn(() => 2) }
 }));
@@ -186,7 +191,13 @@ describe("SpellCastingSystem Surströmming execution", () => {
     actorTranslateComponent.moveActorToLogicalPosition.mockImplementation((world: { x: number; y: number }) => {
       tile = { x: world.x / 64, y: world.y / 64 };
     });
+    const revealForPlayer = jest.fn();
+    const enemyTrap = { isConcealedFromEnemies: () => true, revealForPlayer };
     const index = {
+      getActiveActorsAtTiles: jest.fn(
+        (tiles: Vector2Simple[], accepts: (actor: Phaser.GameObjects.GameObject) => boolean) =>
+          new Set(tiles.some(({ x, y }) => x === 2 && y === 2) && accepts(enemy) ? [enemy] : [])
+      ),
       getActorById: (id: string) => (id === "enemy" ? enemy : id === "ally" ? ally : undefined),
       getActorsAtTile: ({ x }: { x: number }) => (x === 2 ? [enemy, ally] : [])
     };
@@ -224,6 +235,7 @@ describe("SpellCastingSystem Surströmming execution", () => {
         if (token === PawnAiController) return pawn;
       }
       if (actor === enemy) {
+        if (token === TrapComponent && spellType === SpellType.RevealTraps) return enemyTrap;
         if (token === HealthComponent) return enemyHealth;
         if (token === StatusEffectComponent) return enemyStatus;
         if (token === OwnerComponent) return enemyOwner;
@@ -273,9 +285,47 @@ describe("SpellCastingSystem Surströmming execution", () => {
       zoneManager,
       enemy,
       ally,
-      scene
+      scene,
+      index,
+      revealForPlayer
     };
   }
+
+  it("applies a ground-targeted trap scan through the shared cast command", () => {
+    const h = setupTestHarness(true, SpellType.RevealTraps);
+    const command = makeCommand("caster-1", 2, 2, SpellType.RevealTraps);
+
+    h.command$.next(command);
+
+    expect(h.index.getActiveActorsAtTiles).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        { x: 2, y: 2 },
+        { x: 6, y: 2 },
+        { x: 5, y: 5 }
+      ]),
+      expect.any(Function)
+    );
+    expect(h.index.getActiveActorsAtTiles.mock.calls[0]?.[0]).not.toContainEqual({ x: 6, y: 6 });
+    expect(h.revealForPlayer).toHaveBeenCalledWith(1, 8000);
+    expect(h.enemyHealth.takeDamage).not.toHaveBeenCalled();
+    expect(h.spellComponent.startCooldown).toHaveBeenCalledWith(SpellType.RevealTraps);
+    expect(h.reportOutcome).toHaveBeenCalledWith(
+      command,
+      "completed",
+      "applied",
+      ["caster-1"],
+      [command.execution?.effectId]
+    );
+  });
+
+  it("spends the scan cooldown even when its target area contains no traps", () => {
+    const h = setupTestHarness(true, SpellType.RevealTraps);
+
+    h.command$.next(makeCommand("caster-1", 10, 10, SpellType.RevealTraps));
+
+    expect(h.revealForPlayer).not.toHaveBeenCalled();
+    expect(h.spellComponent.startCooldown).toHaveBeenCalledWith(SpellType.RevealTraps);
+  });
 
   it("falls back to attack animation for non-caster units and applies instant poison, poison DoT, and stun on impact", () => {
     const h = setupTestHarness(false);

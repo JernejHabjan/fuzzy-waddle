@@ -16,6 +16,7 @@ export const TRAP_VISIBILITY_CHANGED_EVENT = "trap-visibility-changed";
 export interface ConcealableTrapComponent {
   isConstructed(): boolean;
   isConcealedFromEnemies(): boolean;
+  isRevealedToPlayer(playerNumber: PlayerNumber): boolean;
   getState(): TrapState;
 }
 
@@ -79,6 +80,7 @@ export function isActorArmedGroundTrap(actor: Phaser.GameObjects.GameObject): bo
  * A trap is concealed from enemies once constructed and still `"armed"`. It remains
  * visible to its owner, allied players, and neutral/spectator callers (`undefined`),
  * and becomes visible to everyone while under construction or once `"triggered"`.
+ * Detection temporarily removes concealment for the casting team.
  */
 export function isActorConcealedFromPlayer(
   actor: Phaser.GameObjects.GameObject,
@@ -93,7 +95,7 @@ export function isActorConcealedFromPlayer(
     return owner !== undefined && !arePlayersAllied(actor.scene, viewerPlayerNumber, owner);
   }
   const trap = getConcealableTrapComponent(actor);
-  if (!trap || !trap.isConcealedFromEnemies()) return false;
+  if (!trap || !trap.isConcealedFromEnemies() || trap.isRevealedToPlayer(viewerPlayerNumber)) return false;
   const owner = getActorComponent(actor, OwnerComponent)?.getOwner();
   if (owner === undefined) return false;
   return !arePlayersAllied(actor.scene, viewerPlayerNumber, owner);

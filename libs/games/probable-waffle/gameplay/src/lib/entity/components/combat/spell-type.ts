@@ -21,5 +21,6 @@ export enum SpellType {
   HealingTotem = "healingTotem", // Spawns healing totem prefab
 
   // Utility / transport abilities
-  DigTunnel = "digTunnel" // TunnelingBadger digs a tunnel entrance at current tile and exit at target tile
+  DigTunnel = "digTunnel", // TunnelingBadger digs a tunnel entrance at current tile and exit at target tile
+  RevealTraps = "revealTraps"
 }
