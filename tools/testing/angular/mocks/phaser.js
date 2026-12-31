@@ -54,6 +54,14 @@ class Sprite extends Container {
 
 class Image extends Container {}
 class Scene {}
+class ScenePlugin {
+  constructor(scene) {
+    this.systems = scene.sys;
+  }
+  destroy() {
+    this.systems = null;
+  }
+}
 class Text extends Container {}
 class Graphics extends Container {}
 class Group {}
@@ -197,6 +205,7 @@ const Scenes = {
   PAUSED: 6,
   SHUTDOWN: 8,
   Events: {
+    ADDED_TO_SCENE: "addedtoscene",
     SHUTDOWN: "shutdown",
     DESTROY: "destroy"
   }
@@ -228,6 +237,8 @@ const Time = {
 
 const Phaser = {
   Events: { EventEmitter },
+  Plugins: { ScenePlugin },
+  Textures: { FilterMode: { LINEAR: 0, NEAREST: 1 } },
   Game,
   GameObjects: {
     Events: { DESTROY: "destroy" },
