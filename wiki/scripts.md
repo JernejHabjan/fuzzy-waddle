@@ -24,7 +24,7 @@ This page describes command definitions; it is not evidence that every command h
 | `build`            | Build all Nx projects with build targets using the production configuration.                                                       |
 | `nx-build-portal`  | Build the portal using its default Nx build configuration.                                                                         |
 | `build-portal-dev` | Build the portal with source maps and named chunks. Despite the name, it does not explicitly select the development configuration. |
-| `build-gh-pages`   | Build the portal with `/fuzzy-waddle/` as the base URL; does not publish it.                                                       |
+| `build-gh-pages`   | Build the portal with the `/fuzzy-waddle/` base URL and emit direct music page entries for GitHub Pages.                           |
 | `serve-build`      | Serve the existing `dist/apps/portal` output using http-server; does not build first.                                              |
 | `sme`              | Build the portal with source maps and named chunks, then open source-map-explorer to inspect bundle sizes.                         |
 

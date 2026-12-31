@@ -54,6 +54,11 @@
   color: $primary;
 }
 
+.track-name {
+  width: fit-content;
+  text-underline-offset: 0.2em;
+}
+
 .music-header p,
 .track-note,
 .stat-label {

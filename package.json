@@ -11,7 +11,7 @@
     "build": "nx run-many --all --target=build --configuration=production",
     "nx-build-portal": "nx build portal",
     "build-portal-dev": "nx build portal --source-map=true --named-chunks=true",
-    "build-gh-pages": "nx build portal --base-href=/fuzzy-waddle/",
+    "build-gh-pages": "nx build portal --base-href=/fuzzy-waddle/ && node tools/ci/write-github-pages-routes.mjs",
     "serve-build": "http-server dist/apps/portal",
     "sme": "nx build portal --source-map=true --named-chunks=true && source-map-explorer dist/apps/portal/**/*.js",
     "tauri:dev": "nx run probable-waffle-desktop:tauri-dev",

@@ -1,0 +1,26 @@
+<fuzzy-waddle-home-nav [homeLink]="libraryUrl" title="Music Library" />
+
+<article class="track-stage">
+  <div class="track-ambience" aria-hidden="true"></div>
+  <div class="track-content">
+    <p class="track-game">{{ track().game }}</p>
+    <h1>{{ track().name }}</h1>
+    @if (track().credit; as credit) {
+      <p class="track-credit">
+        Music by {{ credit.composer }} · {{ credit.dateKind === "added" ? "Added" : "Composed" }}
+        <time [attr.datetime]="credit.date">{{ credit.date }}</time>
+      </p>
+    }
+    @if (track().note; as note) {
+      <p class="track-note">{{ note }}</p>
+    }
+    <button
+      type="button"
+      class="btn track-play"
+      [attr.aria-label]="(isPlaying() ? 'Pause ' : 'Play ') + track().name"
+      (click)="toggleTrack()"
+    >
+      {{ isPlaying() ? "Pause" : "Play" }}
+    </button>
+  </div>
+</article>

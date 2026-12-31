@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { MusicComponent } from "./music.component";
 import { HomeNavComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component";
 import { HomeNavTestingComponent } from "@fuzzy-waddle/platform-identity/client/home-nav/home-nav.component.spec";
@@ -13,7 +14,7 @@ describe("MusicComponent", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MusicComponent],
-      providers: [{ provide: MusicPlaybackService, useValue: createMusicPlaybackServiceStub() }]
+      providers: [provideRouter([]), { provide: MusicPlaybackService, useValue: createMusicPlaybackServiceStub() }]
     })
       .overrideComponent(MusicComponent, {
         remove: {
@@ -39,6 +40,14 @@ describe("MusicComponent", () => {
     expect(items.length).toBe(CORE_MUSIC_TRACKS.length);
   });
 
+  it("links track titles to their stable pages", () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const hrefs = Array.from(host.querySelectorAll<HTMLAnchorElement>(".track-name")).map((link) =>
+      link.getAttribute("href")
+    );
+    expect(hrefs).toEqual(["/music/here-and-there", "/music/its-an-adventure"]);
+  });
+
   it("plays the selected track through the shared player", () => {
     const play = jest.spyOn(TestBed.inject(MusicPlaybackService), "play");
     const host: HTMLElement = fixture.nativeElement;
@@ -58,9 +67,18 @@ describe("MusicComponent", () => {
     await TestBed.configureTestingModule({
       imports: [MusicComponent],
       providers: [
+        provideRouter([]),
         {
           provide: MUSIC_TRACKS,
-          useValue: [{ name: "Custom Track", game: "Custom Game", note: "Test note", path: "assets/test.mp3" }]
+          useValue: [
+            {
+              slug: "custom-track",
+              name: "Custom Track",
+              game: "Custom Game",
+              note: "Test note",
+              path: "assets/test.mp3"
+            }
+          ]
         }
       ]
     })

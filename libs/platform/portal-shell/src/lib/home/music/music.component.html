@@ -13,11 +13,11 @@
   </section>
 
   <div class="music-list">
-    @for (track of ost; track track.path) {
+    @for (track of ost; track track.slug) {
       <article class="music-item">
         <div class="track-meta">
           <span class="game-tag">{{ track.game }}</span>
-          <p class="track-name">{{ track.name }}</p>
+          <a class="track-name" [routerLink]="[libraryUrl, track.slug]">{{ track.name }}</a>
           @if (track.credit; as credit) {
             <p class="track-note">
               Music by {{ credit.composer }} · {{ credit.dateKind === "added" ? "Added" : "Composed" }}

@@ -1,0 +1,89 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+  background: $tertiary;
+}
+
+.track-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  width: min(58rem, calc(100% - 2rem));
+  min-height: min(28rem, 65dvh);
+  margin: 1.5rem auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border-radius: 1.5rem;
+  background: radial-gradient(ellipse at 82% 18%, #364562, #202638 54%, #151a2a 100%);
+  color: #fff8eb;
+}
+
+/* The ambience layer is decorative and independent of the track controls. */
+.track-ambience {
+  position: absolute;
+  z-index: -1;
+  inset: -2rem;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 35%, #f6dbac 1px, transparent 2px),
+    radial-gradient(circle at 24% 18%, #cadbff 1px, transparent 2px),
+    radial-gradient(circle at 36% 49%, #cadbff 1px, transparent 2px),
+    radial-gradient(circle at 54% 26%, #f6dbac 1px, transparent 2px),
+    radial-gradient(circle at 67% 42%, #f6dbac 2px, transparent 3px),
+    radial-gradient(circle at 75% 15%, #cadbff 1px, transparent 2px),
+    radial-gradient(circle at 86% 32%, #cadbff 1px, transparent 2px),
+    radial-gradient(circle at 92% 63%, #f6dbac 1px, transparent 2px);
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track-ambience {
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(-0.65rem, -1.35rem);
+    opacity: 0.24;
+  }
+}
+
+.track-content {
+  max-width: 37rem;
+}
+
+.track-game,
+.track-credit,
+.track-note {
+  margin: 0 0 0.55rem;
+  color: #e2def3;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-family: $app-font-bold;
+  font-size: clamp(2.2rem, 8vw, 4.25rem);
+}
+
+.track-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6rem;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  background: #ffe4ab;
+  color: #212637;
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible {
+    background: #fff2ce;
+    color: #212637;
+  }
+}
