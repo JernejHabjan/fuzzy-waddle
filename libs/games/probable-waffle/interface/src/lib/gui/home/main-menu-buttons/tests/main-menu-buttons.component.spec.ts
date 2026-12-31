@@ -44,7 +44,7 @@ describe("MainMenuButtonsComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("recommends the latest desktop release in production browsers on Windows and Linux while keeping browser play available", () => {
+  it("hides desktop downloads in supported production browsers while releases are paused", () => {
     const originalProduction = environment.production;
     const uaSpy = jest
       .spyOn(window.navigator, "userAgent", "get")
@@ -56,9 +56,7 @@ describe("MainMenuButtonsComponent", () => {
       browserFixture.detectChanges();
 
       const menu: HTMLElement = browserFixture.nativeElement;
-      const downloadLink = menu.querySelector<HTMLAnchorElement>("a.desktop-download");
-      expect(downloadLink?.href).toBe("https://github.com/JernejHabjan/fuzzy-waddle/releases/latest");
-      expect(downloadLink?.textContent).toContain("Recommended");
+      expect(menu.querySelector("a.desktop-download")).toBeNull();
       expect(menu.textContent).toContain("Skirmish");
     } finally {
       environment.production = originalProduction;

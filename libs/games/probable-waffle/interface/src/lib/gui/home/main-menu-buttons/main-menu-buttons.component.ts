@@ -7,6 +7,9 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
 import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service";
 import { LOGIN_URL } from "@fuzzy-waddle/platform-identity/client/login/login.route";
 
+// Restore desktop download links when packaged releases resume.
+const desktopReleasesEnabled: boolean = false;
+
 interface NavigatorWithUserAgentData {
   readonly userAgent?: string;
   readonly platform?: string;
@@ -65,6 +68,7 @@ export class MainMenuButtonsComponent implements OnInit {
   private readonly tauriService = inject(TauriService);
   protected readonly isTauri = this.tauriService.isTauri;
   protected readonly showDesktopDownload =
+    desktopReleasesEnabled &&
     environment.production &&
     environment.distribution !== "itch-web" &&
     !this.isTauri &&
