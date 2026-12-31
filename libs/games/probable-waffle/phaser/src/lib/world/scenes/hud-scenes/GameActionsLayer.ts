@@ -9,6 +9,9 @@ import OnPointerDownScript from "@fuzzy-waddle/platform-game-host/phaser/script-
 import PushActionScript from "@fuzzy-waddle/platform-game-host/phaser/script-nodes/PushActionScript";
 /* START-USER-IMPORTS */
 import { ProbableWaffleScene } from "../../../core/probable-waffle.scene";
+import { PauseSyncService } from "../../services/multiplayer/pause-sync.service";
+import { getSceneService } from "../../services/scene-component-helpers";
+import type HudProbableWaffle from "./HudProbableWaffle";
 /* END-USER-IMPORTS */
 
 export default class GameActionsLayer extends ProbableWaffleScene {
@@ -527,6 +530,11 @@ export default class GameActionsLayer extends ProbableWaffleScene {
     });
     pauseButton.add(pauseText);
 
+    const world = this.scene.get<HudProbableWaffle>("HudProbableWaffle").probableWaffleScene;
+    const pauseSync = world && getSceneService(world, PauseSyncService);
+    const pauseSub = pauseSync?.playerPaused$.subscribe((paused) => pauseText.setText(paused ? "Resume" : "Pause"));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => pauseSub?.unsubscribe());
+
     pauseButton.on("pointerdown", () => {
       this.communicator.allScenes.emit({ name: "pause-toggle-requested" });
       this.destroySelf();
@@ -549,7 +557,8 @@ export default class GameActionsLayer extends ProbableWaffleScene {
 
   private get isVisibleSaveButton() {
     if (this.isReplay || this.isSpectator) return false;
-    if (this.isNetworkCoopCampaign && !this.baseGameData.gameInstance.isHost(this.baseGameData.user?.userId)) return false;
+    if (this.isNetworkCoopCampaign && !this.baseGameData.gameInstance.isHost(this.baseGameData.user?.userId))
+      return false;
     return true;
   }
 
