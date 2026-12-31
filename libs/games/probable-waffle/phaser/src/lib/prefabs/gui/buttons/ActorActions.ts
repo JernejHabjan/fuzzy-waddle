@@ -795,7 +795,7 @@ export default class ActorActions extends Phaser.GameObjects.Container {
     index: number
   ): number {
     const productionComponent = getActorComponent(actor, ProductionComponent);
-    if (productionComponent) {
+    if (productionComponent?.supportsRallyPoint) {
       const action = this.actor_actions[index];
       if (!action) {
         console.error("Action button not found at index", index);

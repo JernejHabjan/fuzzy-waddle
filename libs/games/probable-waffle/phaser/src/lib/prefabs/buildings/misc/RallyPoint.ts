@@ -66,6 +66,8 @@ export default class RallyPoint extends Phaser.GameObjects.Image {
     this.owner = owner;
 
     this.owner.scene.add.existing(this);
+    // Keep the prefab image as the editor anchor. Gameplay paints a high-contrast banner at its position.
+    this.setAlpha(0);
     this.lineGraphics = this.scene.add.graphics();
     this.lineGraphics.visible = false;
 
@@ -163,7 +165,7 @@ export default class RallyPoint extends Phaser.GameObjects.Image {
     if (!ownerTransform) return;
 
     this.lineGraphics.clear();
-    this.lineGraphics.lineStyle(2, 0x000000, 1);
+    this.lineGraphics.lineStyle(2, 0x4c3827, 0.9);
 
     const startX = this.x;
     const startY = this.y;
@@ -190,6 +192,20 @@ export default class RallyPoint extends Phaser.GameObjects.Image {
 
       currentLength += dashLength + gapLength;
     }
+
+    const marker = this.lineGraphics;
+    marker.fillStyle(0x261a21, 0.85);
+    marker.fillEllipse(startX, startY, 20, 10);
+    marker.lineStyle(2, 0xf0bd68, 1);
+    marker.strokeEllipse(startX, startY, 18, 8);
+    marker.lineStyle(4, 0x261a21, 1);
+    marker.lineBetween(startX, startY, startX, startY - 29);
+    marker.lineStyle(2, 0xf6deb1, 1);
+    marker.lineBetween(startX, startY - 2, startX, startY - 29);
+    marker.fillStyle(0xe4a846, 1);
+    marker.fillTriangle(startX + 1, startY - 29, startX + 17, startY - 25, startX + 1, startY - 18);
+    marker.lineStyle(1, 0x261a21, 1);
+    marker.strokeTriangle(startX, startY - 29, startX + 17, startY - 25, startX, startY - 18);
   }
 
   private playRallyPointSetSound() {
