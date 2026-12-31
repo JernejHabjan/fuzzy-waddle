@@ -36,6 +36,7 @@
                 [width]="variant() === 'showcase' ? 42 : 28"
                 [height]="variant() === 'showcase' ? 42 : 28"
                 [preserveAspect]="true"
+                [teamColor]="tivaraTeamColor"
                 [fallbackLabel]="option.heroSprite.label"
               />
               <span class="faction-card__mystery-badge">?</span>
@@ -46,6 +47,7 @@
                 [width]="variant() === 'showcase' ? 42 : 28"
                 [height]="variant() === 'showcase' ? 42 : 28"
                 [preserveAspect]="true"
+                [teamColor]="skaduweeTeamColor"
                 [fallbackLabel]="option.secondarySprite.label"
               />
             </div>
@@ -57,6 +59,7 @@
               [width]="variant() === 'showcase' ? 54 : 34"
               [height]="variant() === 'showcase' ? 54 : 34"
               [preserveAspect]="true"
+              [teamColor]="getFactionTeamColor(option.value)"
               [fallbackLabel]="option.secondarySprite.label"
             />
             <fuzzy-waddle-atlas-sprite
@@ -66,6 +69,7 @@
               [width]="variant() === 'showcase' ? 58 : 38"
               [height]="variant() === 'showcase' ? 58 : 38"
               [preserveAspect]="true"
+              [teamColor]="getFactionTeamColor(option.value)"
               [fallbackLabel]="option.heroSprite.label"
             />
           }
@@ -106,6 +110,7 @@
                   [width]="30"
                   [height]="30"
                   [preserveAspect]="true"
+                  [teamColor]="getFactionTeamColor(activeFaction.value)"
                   [fallbackLabel]="unit.label"
                 />
                 <span class="faction-spotlight__unit-label">{{ unit.label }}</span>

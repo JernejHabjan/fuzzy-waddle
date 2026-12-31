@@ -1,4 +1,9 @@
 import Phaser from "phaser";
+import { DEFAULT_PREVIEW_TEAM_COLOR_HEX } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  getOrCreateTeamColorAnimationKey,
+  getOrCreateTeamColorTextureKey
+} from "@fuzzy-waddle/probable-waffle-phaser/world/services/team-color-texture.service";
 import { bannerShowcaseCatalog } from "./banner-showcase.catalog";
 import { BannerShowcaseLayout } from "./banner-showcase-layout";
 import type { BannerAssetFile, BannerCharacterConfig } from "./banner-showcase.models";
@@ -23,12 +28,15 @@ export class BannerScene extends Phaser.Scene {
 
   create(): void {
     for (const character of this.selectedCharacters) {
-      const sprite = this.add.sprite(0, 0, character.textureKey, character.frame);
+      const teamColor = character.teamColor ?? DEFAULT_PREVIEW_TEAM_COLOR_HEX;
+      const textureKey = getOrCreateTeamColorTextureKey(this, character.textureKey, teamColor);
+      const sprite = this.add.sprite(0, 0, textureKey, character.frame);
       sprite.setAlpha(0);
       sprite.setOrigin(0.5, character.originY ?? 0.9);
 
       if (character.idleAnimationKey && this.anims.exists(character.idleAnimationKey)) {
-        sprite.play(character.idleAnimationKey);
+        const animKey = getOrCreateTeamColorAnimationKey(this, character.idleAnimationKey, teamColor);
+        sprite.play(animKey);
       }
 
       this.characterSprites.push(sprite);

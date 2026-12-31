@@ -1,5 +1,8 @@
+import { FactionType } from "../game-instance/probable-waffle/faction-type";
 import {
+  DEFAULT_FACTION_TEAM_COLOR_HEX,
   DEFAULT_PREVIEW_TEAM_COLOR_HEX,
+  getDefaultTeamColorForFaction,
   getTeamColorByPlayerNumber,
   isMagentaRampPixel,
   recolorMagentaImageData,
@@ -21,6 +24,15 @@ describe("team-color-palette", () => {
       ["ivory-silver", "#E2E8F0"]
     ]);
     expect(DEFAULT_PREVIEW_TEAM_COLOR_HEX).toBe(0x2563eb);
+  });
+
+  it("defines default team colors for Tivara and Skaduwee", () => {
+    expect(DEFAULT_FACTION_TEAM_COLOR_HEX[FactionType.Tivara]).toBe(0x3ca628);
+    expect(DEFAULT_FACTION_TEAM_COLOR_HEX[FactionType.Skaduwee]).toBe(0x5b8bd9);
+    expect(getDefaultTeamColorForFaction(FactionType.Tivara)).toBe(0x3ca628);
+    expect(getDefaultTeamColorForFaction(FactionType.Skaduwee)).toBe(0x5b8bd9);
+    expect(getDefaultTeamColorForFaction(null)).toBe(DEFAULT_PREVIEW_TEAM_COLOR_HEX);
+    expect(getDefaultTeamColorForFaction(undefined)).toBe(DEFAULT_PREVIEW_TEAM_COLOR_HEX);
   });
 
   it("detects canonical magenta ramp pixels accurately", () => {

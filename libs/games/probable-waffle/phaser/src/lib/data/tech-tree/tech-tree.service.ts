@@ -42,10 +42,11 @@ export class TechTreeService {
    * Build faction membership sets by traversing the graph from main buildings.
    * This discovers all units and buildings reachable from a faction's starting point.
    */
-  private buildFactionSets(): void {
+  private static buildFactionSetsFromGraph(graph: TechTreeGraph): Map<FactionType, Set<ObjectNames>> {
+    const sets = new Map<FactionType, Set<ObjectNames>>();
     for (const faction of FactionDefinitions.factions) {
       const factionObjects = new Set<ObjectNames>();
-      const mainBuilding = this.getMainBuildingForFaction(faction.type);
+      const mainBuilding = faction.value.mainBuildingActorName;
       const visited = new Set<ObjectNames>();
       const toProcess = [mainBuilding];
 
@@ -56,7 +57,7 @@ export class TechTreeService {
         visited.add(current);
         factionObjects.add(current);
 
-        const node = this.graph.nodes[current];
+        const node = graph.nodes[current];
         if (!node) continue;
 
         // Add all units this building can produce
@@ -74,8 +75,55 @@ export class TechTreeService {
         }
       }
 
-      this.factionCache.set(faction.type, factionObjects);
+      sets.set(faction.type, factionObjects);
     }
+    return sets;
+  }
+
+  private static sharedFactionSets: Map<FactionType, Set<ObjectNames>> | null = null;
+
+  /**
+   * Resolves the unique faction owning `objectName` from the canonical tech tree graph,
+   * returning `undefined` when the actor is shared across factions or not in any faction roster.
+   */
+  static getExclusiveFactionForActor(
+    objectName: ObjectNames | string | undefined,
+    factionSets?: Map<FactionType, Set<ObjectNames>>
+  ): FactionType | undefined {
+    if (!objectName) return undefined;
+    const sets =
+      factionSets ??
+      (TechTreeService.sharedFactionSets ??= TechTreeService.buildFactionSetsFromGraph(TechTreeBuilder.build()));
+    const canonicalName = getCanonicalActorNameCached(objectName);
+    let matched: FactionType | undefined;
+    for (const [factionType, factionSet] of sets.entries()) {
+      if (factionSet.has(canonicalName) || factionSet.has(objectName as ObjectNames)) {
+        if (matched !== undefined) {
+          return undefined;
+        }
+        matched = factionType;
+      }
+    }
+    return matched;
+  }
+
+  private buildFactionSets(): void {
+    const sets = TechTreeService.buildFactionSetsFromGraph(this.graph);
+    this.factionCache.clear();
+    for (const [factionType, factionObjects] of sets.entries()) {
+      this.factionCache.set(factionType, factionObjects);
+    }
+  }
+
+  /**
+   * Returns the unique faction owning `objectName` in this service's tech tree graph,
+   * or `undefined` when shared across factions or absent from all faction rosters.
+   */
+  getExclusiveFactionForActor(objectName: ObjectNames | string | undefined): FactionType | undefined {
+    if (this.factionCache.size === 0) {
+      this.buildFactionSets();
+    }
+    return TechTreeService.getExclusiveFactionForActor(objectName, this.factionCache);
   }
 
   /**
