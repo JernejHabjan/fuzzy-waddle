@@ -72,7 +72,7 @@ export class GameObjectSelectionHandler {
                 if (this.debug) console.log("additionalSelect", objectIds);
                 emitEventSelection(this.scene, "selection.added", objectIds!);
               } else {
-                emitEventSelection(this.scene, "selection.set", objectIds!);
+                emitEventSelection(this.scene, "selection.set", objectIds!, true);
                 this.playAudio(objectIds!);
               }
             } else if (isRightClick) {
