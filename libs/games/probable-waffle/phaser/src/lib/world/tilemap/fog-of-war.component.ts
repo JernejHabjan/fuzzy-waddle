@@ -127,7 +127,9 @@ export class FogOfWarComponent {
 
   private needsFullActorScan: boolean = true; // Force full scan on first update
   private sceneryFogNeedsFullRefresh = true;
-  private readonly sceneryTileCache = new WeakMap<GameObject, Vector2Simple | null>();
+  private sceneryTileCache = new WeakMap<GameObject, Vector2Simple | null>();
+  private readonly mapScenery: WeakSet<GameObject>;
+  private readonly sceneryMovementSubscription: Subscription;
   private lastThrottledUpdateAtMs = -Infinity;
   private lastVisionSignature = "";
 
@@ -156,6 +158,7 @@ export class FogOfWarComponent {
     private readonly tilemap: Phaser.Tilemaps.Tilemap,
     private readonly mapObjects: readonly GameObject[]
   ) {
+    this.mapScenery = new WeakSet(mapObjects);
     this.tileWidth = this.tilemap.tileWidth;
     this.tileHeight = this.tilemap.tileHeight;
     this.startX = -this.margin;
@@ -173,6 +176,9 @@ export class FogOfWarComponent {
 
     // Initialize actor tracking
     this.actorIndex = getSceneService(this.scene, ActorIndexSystem)!;
+    this.sceneryMovementSubscription = this.actorIndex.actorMoved.subscribe(({ actor }) =>
+      this.onSceneryActorMoved(actor)
+    );
     this.scanForPlayerActors();
     const currentPlayerNumber = this.isSpectator ? undefined : getCurrentPlayerNumber(this.scene);
     const fogPolicy =
@@ -304,6 +310,7 @@ export class FogOfWarComponent {
   /** Rebind same-ID replacements and apply local visibility before the next render. */
   public refreshAfterSnapshot(): void {
     this.visionTilesCache.clear();
+    this.sceneryTileCache = new WeakMap();
     this.sceneryFogNeedsFullRefresh = true;
     this.lastVisionSignature = "";
     this.markNeedsFullScan();
@@ -724,11 +731,18 @@ export class FogOfWarComponent {
     }
   }
 
+  /** A mobile map prop needs a new fog shade even when every player's vision footprint is unchanged. */
+  private onSceneryActorMoved(actor: GameObject): void {
+    if (!this.mapScenery.has(actor)) return;
+    this.sceneryTileCache.delete(actor);
+    this.updateSceneryFog([actor]);
+  }
+
   /** Scenery takes the same shade as its base tile while owned units and buildings use actor visibility. */
-  private updateSceneryFog(): void {
+  private updateSceneryFog(objects: readonly GameObject[] = this.mapObjects): void {
     const explored = { color: this.COLOR_EXPLORED, alpha: this.ALPHA_EXPLORED };
     const unexplored = { color: this.COLOR_UNEXPLORED, alpha: this.unexploredAlpha };
-    for (const object of this.mapObjects) {
+    for (const object of objects) {
       if (!object.scene || !FogScenery.supports(object)) continue;
       let shade: FogShade | undefined;
       if (
@@ -983,6 +997,7 @@ export class FogOfWarComponent {
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     this.scene.events.off(Phaser.Scenes.Events.DESTROY, this.destroy, this);
     this.replaySubscriptions.unsubscribe();
+    this.sceneryMovementSubscription.unsubscribe();
     this.scene?.events.off(
       NavigationService.UpdateNavigationEvent,
       this.throttleUpdateFogOfWarFrameNonDeterministic,

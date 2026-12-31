@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { onObjectReady } from "../../../data/game-object-helper";
 import { SharkBehavior } from "./shark-behavior";
+import { attachWaterWake } from "./shark-wake";
 import { ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
 
 /** Water animal whose behavior is attached after actor systems are ready. */
@@ -14,6 +15,7 @@ export default class Shark extends Phaser.GameObjects.Sprite {
 
   private init(): void {
     new SharkBehavior(this);
+    attachWaterWake(this);
   }
 
   /** Shared identity used by actor definitions, {@link ActorIndexSystem}, and presentation consumers. */

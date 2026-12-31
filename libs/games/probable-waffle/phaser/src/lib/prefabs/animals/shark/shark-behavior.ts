@@ -45,9 +45,10 @@ export class SharkBehavior {
     this.tree = new BehaviourTree(SHARK_TREE, this);
     const clock = getSceneService(shark.scene, SimulationTickService);
     this.tickSubscription = clock?.tick$.subscribe((tick) => {
-      if (tick % STEP_TICKS !== 0 || !shark.active) return;
+      if (!shark.active) return;
       this.tick = tick;
       this.updateDirection();
+      if (tick % STEP_TICKS !== 0) return;
       if (shark.scene instanceof ProbableWaffleScene && shark.scene.isHost) {
         this.tree.reset();
         this.tree.step();
@@ -100,16 +101,21 @@ export class SharkBehavior {
     return State.SUCCEEDED;
   }
 
-  /** The atlas contains eight fin directions; derive the frame from actual displacement. */
+  /** The atlas contains eight fin directions; face a heading immediately. */
+  private setDirection(dx: number, dy: number): void {
+    if (Math.hypot(dx, dy) < 1) return;
+    const directions = ["e", "se", "s", "sw", "w", "nw", "n", "ne"];
+    const index = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
+    this.shark.setFrame(`Shark/fin/${directions[index]}.png`);
+  }
+
+  /** Keep the fin aligned with actual displacement for non-host peers and mid-route turns. */
   private updateDirection(): void {
     const dx = this.shark.x - this.previousX;
     const dy = this.shark.y - this.previousY;
     this.previousX = this.shark.x;
     this.previousY = this.shark.y;
-    if (Math.hypot(dx, dy) < 1) return;
-    const directions = ["e", "se", "s", "sw", "w", "nw", "n", "ne"];
-    const index = (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
-    this.shark.setFrame(`Shark/fin/${directions[index]}.png`);
+    this.setDirection(dx, dy);
   }
 
   private moveToWorld(kind: string, x: number, y: number): void {
@@ -146,6 +152,7 @@ export class SharkBehavior {
       ? bus.dispatchAi(command, { intentId, effectId: intentId, commitmentKey: intentId })
       : bus.dispatch(command);
     if (receipt.status !== "dispatched") return;
+    this.setDirection(x - this.shark.x, y - this.shark.y);
     this.lastMoveTick = this.tick;
     this.lastKind = kind;
   }
