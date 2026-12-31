@@ -36,7 +36,7 @@ export default class PlayerGroup extends Phaser.GameObjects.Container {
     this.add(nr);
 
     // image
-    const image = scene.add.image(31, 16, "factions", "character_icons/general/warrior.png");
+    const image = scene.add.image(31, 16, "factions", "character_icons/tivara/worker.png");
     image.scaleX = 0.5;
     image.scaleY = 0.5;
     this.add(image);

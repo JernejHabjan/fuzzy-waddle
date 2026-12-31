@@ -12,6 +12,13 @@ const rankFamilies = [
   ["skaduwee", "ranged_female", "long_range_idle"],
   ["skaduwee", "magician_female", "idle"]
 ];
+const extraSpritesheets = {
+  "general/warrior": "warrior_idle",
+  "skaduwee/worker_female": "base_idle",
+  "skaduwee/worker_male": "base_idle_1",
+  "tivara/worker_female": "base_idle_2",
+  "tivara/worker_male": "base_idle_3"
+};
 const mobSpritesheets = {
   cyclops: "cyclops_idle",
   minotaur: "minotaur_idle",
@@ -42,12 +49,17 @@ function portraitSpecs() {
       crop: false
     }))
   );
+  const extras = Object.entries(extraSpritesheets).map(([name, sheetKey]) => ({
+    name: `character_icons/${name}.png`,
+    sheetKey,
+    crop: false
+  }));
   const mobs = Object.entries(mobSpritesheets).map(([name, sheetKey]) => ({
     name: `character_icons/mobs/${name}.png`,
     sheetKey,
     crop: true
   }));
-  return [...ranks, ...mobs];
+  return [...ranks, ...extras, ...mobs];
 }
 
 /** Keeps generated atlas names connected to the same spritesheet registrations as Phaser. */

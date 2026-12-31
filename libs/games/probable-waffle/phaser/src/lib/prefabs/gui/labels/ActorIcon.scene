@@ -63,7 +63,7 @@
                     "scope": "CLASS",
                     "texture": {
                         "key": "factions",
-                        "frame": "character_icons/general/warrior.png"
+                        "frame": "character_icons/tivara/worker.png"
                     },
                     "x": 8,
                     "y": 8,

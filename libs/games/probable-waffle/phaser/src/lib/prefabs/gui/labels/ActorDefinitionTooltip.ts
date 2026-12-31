@@ -49,7 +49,7 @@ export default class ActorDefinitionTooltip extends Phaser.GameObjects.Container
       -169.6949719548286,
       -378.40274978740797,
       "factions",
-      "character_icons/general/warrior.png"
+      "character_icons/tivara/worker.png"
     );
     this.add(icon);
 

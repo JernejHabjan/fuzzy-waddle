@@ -44,7 +44,7 @@ export default class ActorAction extends Phaser.GameObjects.Container {
     this.add(game_action_bg);
 
     // game_action_icon
-    const game_action_icon = scene.add.image(0, 0, "factions", "character_icons/general/warrior.png");
+    const game_action_icon = scene.add.image(0, 0, "factions", "character_icons/tivara/worker.png");
     game_action_icon.scaleX = 0.31509307156922584;
     game_action_icon.scaleY = 0.31509307156922584;
     game_action_icon.setOrigin(0.5, 0.7);

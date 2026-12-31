@@ -10,9 +10,10 @@ const workspace = fileURLToPath(new URL("../../../", import.meta.url));
 test("packs distinct mob icons from readable south idle frames while keeping rank atlas names", async () => {
   const sources = characterPortraitSources(workspace);
   const icons = new Map((await buildCharacterPortraits(workspace)).map((sprite) => [sprite.name, sprite.bytes]));
-  assert.equal(icons.size, 30);
+  assert.equal(icons.size, 35);
   assert(!icons.has("character_icons/tivara/worker.png"));
   assert(!icons.has("character_icons/skaduwee/worker.png"));
+  assert(!icons.has("character_icons/tivara/alchemist.png"));
 
   const mob = sources.find((source) => source.name === "character_icons/mobs/mummy.png");
   assert.equal(mob.sheetKey, "mummy_idle");
