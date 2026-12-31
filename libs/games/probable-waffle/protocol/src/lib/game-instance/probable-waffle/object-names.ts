@@ -94,6 +94,7 @@ export enum ObjectNames {
   TivaraSiegeWorkshop = "TivaraSiegeWorkshop",
   // Tivara units
   TivaraMacemanMale = "TivaraMacemanMale",
+  TivaraMagicianMale = "TivaraMagicianMale",
   TivaraAlchemist = "TivaraAlchemist",
   TivaraSlingshotFemale = "TivaraSlingshotFemale",
   TivaraWorker = "TivaraWorker",
@@ -165,6 +166,7 @@ export enum ObjectNames {
   Tree11 = "Tree11",
   // Spells
   HealingTotem = "HealingTotem",
+  FlySwarm = "FlySwarm",
   // Environment and map actors
   BlockObsidian1 = "BlockObsidian1",
   BlockObsidian2 = "BlockObsidian2",

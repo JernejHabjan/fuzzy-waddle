@@ -42,7 +42,8 @@ const phaserSrcRoot = path.resolve(__dirname, "../..");
 function loadAssetPackEntries(): AssetPackEntry[] {
   const packFiles = [
     path.join(phaserSrcRoot, "assets/probable-waffle/asset-packers/asset-pack-probable-waffle.json"),
-    path.join(phaserSrcRoot, "assets/probable-waffle/asset-packers/asset-pack-probable-waffle-gui.json")
+    path.join(phaserSrcRoot, "assets/probable-waffle/asset-packers/asset-pack-probable-waffle-gui.json"),
+    path.join(phaserSrcRoot, "assets/probable-waffle/asset-packers/asset-pack-tivara-magician-male.json")
   ];
 
   const entries: AssetPackEntry[] = [];

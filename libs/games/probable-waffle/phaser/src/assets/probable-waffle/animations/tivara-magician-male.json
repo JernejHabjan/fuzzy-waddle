@@ -1,0 +1,2219 @@
+{
+  "anims": [
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.idle.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.idle.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.idle.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.idle.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.walk.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.walk.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.walk.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.walk.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.cast.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.cast.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.cast.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.cast.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.thrust.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.thrust.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.thrust.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.thrust.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/thrust/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl1.hurt.any",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl1/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.idle.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.idle.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.idle.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.idle.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.walk.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.walk.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.walk.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.walk.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.cast.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.cast.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.cast.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.cast.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.thrust.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.thrust.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.thrust.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.thrust.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/thrust/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl2.hurt.any",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl2/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.idle.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.idle.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.idle.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.idle.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/idle/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 3,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.walk.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/north/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.walk.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/west/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.walk.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/south/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.walk.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/walk/east/08.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": -1,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.cast.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.cast.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.cast.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.cast.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/cast/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.thrust.north",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/north/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.thrust.west",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/west/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.thrust.south",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/south/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.thrust.east",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/05.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/06.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/thrust/east/07.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 10,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    },
+    {
+      "key": "tivara-magician-male.tivara_magician_male_lvl3.hurt.any",
+      "frames": [
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/hurt/any/01.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/hurt/any/02.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/hurt/any/03.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/hurt/any/04.png",
+          "duration": 0,
+          "keyframe": false
+        },
+        {
+          "key": "tivara-magician-male",
+          "frame": "tivara_magician_male_lvl3/hurt/any/05.png",
+          "duration": 0,
+          "keyframe": false
+        }
+      ],
+      "frameRate": 8,
+      "skipMissedFrames": true,
+      "repeat": 0,
+      "randomFrame": false
+    }
+  ],
+  "globalTimeScale": 1,
+  "meta": {
+    "app": "Phaser Editor 2D v3",
+    "contentType": "Phaser v3 Animations"
+  },
+  "settings": {
+    "sourceLang": "TYPE_SCRIPT",
+    "esModule": true,
+    "generateCode": false
+  }
+}

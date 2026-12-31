@@ -1,0 +1,40 @@
+{
+  "id": "b6d9f482-3e1a-4c7b-8f9e-527000000001",
+  "sceneType": "PREFAB",
+  "settings": {
+    "exportClass": true,
+    "autoImport": true,
+    "preloadMethodName": "",
+    "preloadPackFiles": [],
+    "createMethodName": "",
+    "compilerOutputLanguage": "TYPE_SCRIPT",
+    "borderWidth": 192,
+    "borderHeight": 192
+  },
+  "displayList": [
+    {
+      "type": "Sprite",
+      "id": "b6d9f482-3e1a-4c7b-8f9e-527000000002",
+      "label": "sprite",
+      "texture": {
+        "key": "tivara-magician-male",
+        "frame": "tivara_magician_male_lvl1/idle/south/01.png"
+      },
+      "x": 96,
+      "y": 120,
+      "originX": 0.5,
+      "originY": 0.625,
+      "hitArea.shape": "RECTANGLE",
+      "hitArea.x": 80,
+      "hitArea.y": 72,
+      "hitArea.width": 32,
+      "hitArea.height": 48
+    }
+  ],
+  "plainObjects": [],
+  "meta": {
+    "app": "Phaser Editor - Scene Editor",
+    "contentType": "phasereditor2d.core.scene.SceneContentType",
+    "version": 5
+  }
+}

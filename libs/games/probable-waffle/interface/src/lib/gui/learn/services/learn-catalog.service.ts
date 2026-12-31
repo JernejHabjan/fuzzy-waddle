@@ -59,6 +59,9 @@ const SIEGE_RANK_TWO_SPRITES: Partial<Record<ObjectNames, LearnSpriteRef>> = {
 
 function getRankPortraitSprite(actorId: ObjectNames, level: number): LearnSpriteRef | null {
   if (level === 2 || level === 3) {
+    if (actorId === ObjectNames.TivaraMagicianMale) {
+      return { atlasKey: "tivara-magician-male", frame: `tivara_magician_male_lvl${level}/idle/south/01.png` };
+    }
     const iconBase = RANK_CHARACTER_ICON_PATHS[actorId];
     if (iconBase) {
       return { atlasKey: "factions", frame: `${iconBase}_lvl${level}.png` };

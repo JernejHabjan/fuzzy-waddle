@@ -19,6 +19,8 @@ export enum ResearchType {
   TivaraSlingshotUpgradeLevel3 = "tivaraSlingshotUpgradeLevel3",
   TivaraMacemanUpgradeLevel2 = "tivaraMacemanUpgradeLevel2",
   TivaraMacemanUpgradeLevel3 = "tivaraMacemanUpgradeLevel3",
+  TivaraMagicianUpgradeLevel2 = "tivaraMagicianUpgradeLevel2",
+  TivaraMagicianUpgradeLevel3 = "tivaraMagicianUpgradeLevel3",
 
   // Unit upgrades - Skaduwee
   SkaduweeWarriorUpgradeLevel2 = "skaduweeWarriorUpgradeLevel2",

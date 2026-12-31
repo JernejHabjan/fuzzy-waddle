@@ -698,9 +698,12 @@ export class SpellCastingSystem {
       return;
     }
 
-    if (spellData.type === SpellType.HealingTotem && visibleAtTarget) {
+    if ((spellData.type === SpellType.HealingTotem || spellData.type === SpellType.FlySwarm) && visibleAtTarget) {
       const pos = this.navigationService?.getTileWorldCenter(targetPosition);
-      if (pos) playIsometricShockwave(this.gameObject.scene, pos, 1.4, spellData.tintColor ?? 0x00ff88);
+      if (pos) {
+        const defaultColor = spellData.type === SpellType.FlySwarm ? 0x5c7a33 : 0x00ff88;
+        playIsometricShockwave(this.gameObject.scene, pos, 1.4, spellData.tintColor ?? defaultColor);
+      }
     }
   }
 

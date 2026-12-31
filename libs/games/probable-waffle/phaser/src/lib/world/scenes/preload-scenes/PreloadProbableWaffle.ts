@@ -113,6 +113,10 @@ export default class PreloadProbableWaffle extends ProbableWaffleScene {
     this.center();
 
     this.load.pack("asset-pack", "assets/probable-waffle/asset-packers/asset-pack-probable-waffle.json");
+    this.load.pack(
+      "asset-pack-tivara-magician-male",
+      "assets/probable-waffle/asset-packers/asset-pack-tivara-magician-male.json"
+    );
     if (this.loadingModel.mode === "campaign" || mapInfo.loader.mapSceneKey === "MapRiverCrossing") {
       this.load.pack(
         "asset-pack-campaign-maurai",

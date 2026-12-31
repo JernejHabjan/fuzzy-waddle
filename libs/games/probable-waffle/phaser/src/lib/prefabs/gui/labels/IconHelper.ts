@@ -11,7 +11,13 @@ function resolveDefaultHudTeamColor(scene: Phaser.Scene | undefined): number | u
   return GameSetupHelpers.getHexColorForPlayer(playerNumber);
 }
 
-const campaignPortraitTextures = new Set(["campaign-maurai", "campaign-garunn", "campaign-sivra", "campaign-skardin"]);
+const campaignPortraitTextures = new Set([
+  "campaign-maurai",
+  "campaign-garunn",
+  "campaign-sivra",
+  "campaign-skardin",
+  "tivara-magician-male"
+]);
 
 /** Use the packed visible pixels for portraits while retaining the padded frame for world animation. */
 function campaignPortraitFrame(scene: Phaser.Scene, textureKey: string, baseKey: string, frameName: string): string {
