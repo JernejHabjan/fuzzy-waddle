@@ -1,0 +1,67 @@
+name: release-ios
+
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  tauri_ios_build:
+    continue-on-error: true
+    runs-on: macos-latest
+    env:
+      CARGO_TERM_COLOR: always
+      NODE_OPTIONS: --max_old_space_size=4096
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 12.26.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Setup Rust with iOS targets
+        uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
+        with:
+          workspaces: ./apps/fuzzy-waddle-mobile/src-tauri -> target
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify app versions are in sync
+        run: pnpm run version:check
+
+      - name: Build Angular mobile bundle
+        run: pnpm exec nx build fuzzy-waddle-mobile --configuration=tauri
+
+      - name: Initialize Tauri iOS project
+        working-directory: apps/fuzzy-waddle-mobile
+        run: |
+          pnpm exec tauri ios init --ci
+          pnpm exec tauri icon src-tauri/app-icon.png
+          node ../../tools/ci/configure-mobile-native.mjs ios
+
+      - name: Build unsigned iOS simulator app
+        working-directory: apps/fuzzy-waddle-mobile
+        run: pnpm exec tauri ios build --debug --target aarch64-sim --ci
+
+      - name: Upload unsigned iOS simulator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzzy-waddle-ios-simulator-unsigned
+          path: apps/fuzzy-waddle-mobile/src-tauri/gen/apple/build/**/*.app

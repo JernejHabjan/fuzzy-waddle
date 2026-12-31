@@ -187,6 +187,31 @@ describe("HomePageComponent with moderation summary", () => {
     expect(fixture.nativeElement.querySelector(".tile-featured")?.textContent).toContain("Fly Squasher");
   });
 
+  it("hides the Android APK banner when no download URL is configured", async () => {
+    const userAgent = jest.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Linux; Android 14)");
+    try {
+      await TestBed.configureTestingModule({
+        imports: [HomePageComponent, FontAwesomeTestingModule],
+        providers: [
+          provideRouter([]),
+          provideZonelessChangeDetection(),
+          { provide: AuthService, useValue: { ...authServiceStub, isAuthenticated: false } },
+          { provide: ServerHealthService, useValue: serverHealthServiceStub }
+        ]
+      })
+        .overrideComponent(HomePageComponent, {
+          remove: { imports: [HomePageNavComponent] },
+          add: { imports: [HomePageNavTestingComponent] }
+        })
+        .compileComponents();
+      const fixture = TestBed.createComponent(HomePageComponent);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector(".android-app-button")).toBeNull();
+    } finally {
+      userAgent.mockRestore();
+    }
+  });
+
   it("shows the Android APK banner only on Android browsers outside Tauri", async () => {
     const originalUserAgent = navigator.userAgent;
     const apkUrl = "https://example.com/fuzzy-waddle-android.apk";

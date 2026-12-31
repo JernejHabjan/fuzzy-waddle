@@ -29,16 +29,11 @@ If either condition is not met, the PR checks fail.
 
 ## What Happens After Merge To `main`
 
-After a PR with a new version is merged into `main`:
+GitHub Pages continues to deploy the portal. Native Windows, Linux, Android, and iOS builds and GitHub release publishing are paused. Existing releases and their updater assets remain available.
 
-- Render deploys from `main`
-- GitHub Actions builds and deploys the GitHub Pages mirror
-- GitHub Actions verifies version sync again
-- GitHub Actions builds the signed Windows NSIS installer and uploads it to a draft GitHub release
-- GitHub Actions adds the signed Linux AppImage and the Debian package to the draft
-- GitHub Actions verifies the uploaded Windows installer and Linux AppImage against the signatures in `latest.json` and the configured public key, then publishes the release and tag `vX.Y.Z`
+To resume native releases, change the `prepare` job condition in `.github/workflows/main-release.yml` from `false` to `true`. The version and existing-tag checks will run before the platform workflows. The Windows and Linux builds upload signed bundles, the publish workflow verifies them, and Android uploads a signed APK when its secrets are configured. The iOS workflow produces an unsigned simulator artifact.
 
-The `main` release workflow does not modify version files or commit back to the repository. The merged commit must already contain the final version.
+The platform jobs live in `.github/workflows/release-windows.yml`, `release-linux.yml`, `release-publish.yml`, `release-android.yml`, and `release-ios.yml`. Review the signing secrets and release packaging before resuming them. The portal remains independent of the native release gate.
 
 ## Configure Desktop Update Signing
 
