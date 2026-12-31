@@ -16,4 +16,5 @@
       <probable-waffle-debug-tools-panel />
     }
   }
+  <probable-waffle-observer-overview [players]="gameplayVisible() ? observerOverview() : []" [replay]="!!replayArchive" />
 }

@@ -18,6 +18,7 @@ import type { ProbableWaffleDoubleSelectionData, ProbableWaffleSelectionData } f
 import type { CampaignMissionRuntimeState } from "../../probable-waffle/campaign-runtime";
 import type { PlayerScoreData, PlayerScoreSnapshot } from "../../game-instance/probable-waffle/score-data";
 import type { DebugToolsCommand, DebugToolsState } from "../../probable-waffle/debug-tools";
+import type { ObserverPlayerOverview } from "./observer-overview";
 
 export const ProbableWaffleGameCommunicatorTypes = {
   Selection: "selection"
@@ -637,6 +638,7 @@ export enum ProbableWaffleGatewayEvent {
  * and prevents incompatible free-form values at its boundaries.
  */
 export type AllScenesEventData =
+  | { name: "observer.overview"; data: readonly ObserverPlayerOverview[] }
   | { name: "gameplay.visibilityChanged"; data: { visible: boolean } }
   | { name: "replay.pause"; data: { paused: boolean } }
   | { name: "replay.speed"; data: { speed: ReplaySpeed } }

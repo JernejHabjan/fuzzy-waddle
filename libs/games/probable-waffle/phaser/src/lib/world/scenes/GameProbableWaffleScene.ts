@@ -80,6 +80,7 @@ import { CampaignRestoreCoordinator } from "../../campaign/campaign-restore-coor
 import { hasMultiplayerCommandRelay } from "../../data/scene-data";
 import { MinimapSignalController } from "../../player/human-controller/minimap-signal-controller";
 import { FlatViewService } from "../services/flat-view/flat-view.service";
+import { ObserverOverviewPublisher } from "../../hud/observer-overview-publisher";
 
 export default class GameProbableWaffleScene extends ProbableWaffleScene {
   tilemap!: Phaser.Tilemaps.Tilemap;
@@ -257,6 +258,7 @@ export default class GameProbableWaffleScene extends ProbableWaffleScene {
     });
     this.sceneGameData.initializers.sceneInitialized.next(true);
     simTickService?.resumeTick(SimulationPauseReason.SceneBootstrap);
+    new ObserverOverviewPublisher(this, actorIndex, simTickService);
     this.publishGameplayVisibility();
 
     if (!environment.production && !isReplay) {
