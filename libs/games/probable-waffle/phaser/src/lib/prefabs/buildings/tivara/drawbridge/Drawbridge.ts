@@ -93,8 +93,8 @@ export default class Drawbridge extends Phaser.GameObjects.Container {
     this.drawbridgeImage.setScale(scaleX, 1);
     this.cursor.setScale(scaleX, 1);
 
-    this.drawbridgeImage.setTexture("factions", this.resolveFrame(side, frameIndex));
-    this.cursor.setTexture("factions", this.resolveFrame(side, 1));
+    this.drawbridgeImage.setFrame(this.resolveFrame(side, frameIndex));
+    this.cursor.setFrame(this.resolveFrame(side, 1));
   }
 
   private resolveFrame(side: SnappableSide, frameIndex: 1 | 2 | 3 | 4 | 5): string {

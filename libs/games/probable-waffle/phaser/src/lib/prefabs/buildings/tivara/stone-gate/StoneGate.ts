@@ -85,8 +85,8 @@ export default class StoneGate extends Phaser.GameObjects.Container {
 
     this.gateImage.setScale(scaleX, 1);
     this.cursor.setScale(scaleX, 1);
-    this.gateImage.setTexture("factions", this.resolveFrame(orientation, state));
-    this.cursor.setTexture("factions", this.resolveFrame(orientation, "open"));
+    this.gateImage.setFrame(this.resolveFrame(orientation, state));
+    this.cursor.setFrame(this.resolveFrame(orientation, "open"));
   }
 
   private resolveFrame(orientation: GateOrientation, state: GateState): string {

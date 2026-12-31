@@ -202,7 +202,7 @@ export default class Stairs extends Phaser.GameObjects.Container {
    */
   private updateCursor(definition: StairsPrefabDefinition) {
     const stairs = this.cursor as any as Phaser.GameObjects.Image;
-    stairs.setTexture("factions", definition.texture);
+    stairs.setFrame(definition.texture);
   }
 
   private handlePrefabVisibility = (progress: number | null) => {
