@@ -161,8 +161,9 @@ export default class DayNightClockLabel extends Phaser.GameObjects.Container {
     bg.lineStyle(1, 0x6f8ab7, 0.9);
     bg.fillRoundedRect(0, 0, label.width + 16, label.height + 12, 6);
     bg.strokeRoundedRect(0, 0, label.width + 16, label.height + 12, 6);
-    this.tooltipContainer = this.scene.add.container(0, -(label.height + 36), [bg, label]);
-    this.add(this.tooltipContainer);
+    this.tooltipContainer = this.scene.add.container(this.x, this.y - (label.height + 36) * this.scaleY, [bg, label]);
+    this.tooltipContainer.setScale(this.scaleX, this.scaleY);
+    this.tooltipContainer.setDepth(20_000);
   }
 
   private hideTooltip(): void {
