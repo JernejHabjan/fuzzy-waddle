@@ -24,6 +24,8 @@
   inline-size: min(22rem, calc(100vw - 1.5rem));
   block-size: min(29rem, calc(100dvh - 5rem));
   overflow: hidden;
+  // Reset inherited light navbar text color on the white floating panel.
+  color: $dark;
 }
 
 .chat-header {
