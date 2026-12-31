@@ -21,7 +21,6 @@ import { serverHealthInterceptor } from "@fuzzy-waddle/platform-game-host/angula
 import {
   GAME_CATALOG,
   MUSIC_TRACKS,
-  PORTAL_ANDROID_DOWNLOAD_URL,
   PORTAL_MODERATION_SUMMARY,
   PORTAL_NAV_EXTRA_COMPONENTS
 } from "@fuzzy-waddle/platform-portal-shell";
@@ -40,10 +39,8 @@ bootstrapApplication(AppComponent, {
     provideAppBackNavigation(),
     { provide: GAME_CATALOG, useValue: PORTAL_GAME_CATALOG },
     { provide: MUSIC_TRACKS, useValue: PORTAL_MUSIC_TRACKS },
-    {
-      provide: PORTAL_ANDROID_DOWNLOAD_URL,
-      useValue: "https://github.com/JernejHabjan/fuzzy-waddle/releases/latest/download/fuzzy-waddle-android.apk"
-    },
+    // Restore the PORTAL_ANDROID_DOWNLOAD_URL provider when Android releases resume.
+    // { provide: PORTAL_ANDROID_DOWNLOAD_URL, useValue: "https://github.com/JernejHabjan/fuzzy-waddle/releases/latest/download/fuzzy-waddle-android.apk" },
     { provide: PORTAL_MODERATION_SUMMARY, useExisting: ModerationService },
     {
       provide: PORTAL_NAV_EXTRA_COMPONENTS,
