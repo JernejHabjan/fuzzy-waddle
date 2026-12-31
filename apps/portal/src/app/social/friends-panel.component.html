@@ -11,24 +11,27 @@
         <p class="feedback" role="status">Connecting to friends…</p>
       }
       <form [formGroup]="searchForm" (ngSubmit)="search()">
-        <label class="form-label" for="friends-username">Find by username</label>
+        <label class="form-label" for="friends-search">Find by name or username</label>
         <div class="actions">
           <input
             class="form-control form-control-sm"
-            id="friends-username"
+            id="friends-search"
             type="search"
-            [formControl]="username"
-            maxlength="30"
+            [formControl]="searchTerm"
+            maxlength="80"
           />
-          <button class="btn btn-primary btn-sm" type="submit" [disabled]="username.invalid || searching()">
+          <button class="btn btn-primary btn-sm" type="submit" [disabled]="searchTerm.invalid || searching()">
             Search
           </button>
         </div>
       </form>
-      @if (result(); as profile) {
+      @for (profile of results(); track profile.id) {
         <div class="search-result">
           <strong>{{ profile.displayName }}</strong>
-          @if (resultRelationship(); as relationship) {
+          @if (profile.username; as username) {
+            <span class="feedback">{{ "@" + username }}</span>
+          }
+          @if (resultRelationships().get(profile.id); as relationship) {
             <p class="feedback">
               {{ relationship.direction === direction.Friend ? "Already friends" : "Friend request pending" }}
             </p>

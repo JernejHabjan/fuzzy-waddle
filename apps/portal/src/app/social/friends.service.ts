@@ -48,10 +48,10 @@ export class FriendsService implements FriendsServiceInterface {
     });
   }
 
-  find(username: string): Promise<PublicSocialProfile | null> {
+  search(query: string): Promise<PublicSocialProfile[]> {
     return firstValueFrom(
-      this.http.get<PublicSocialProfile | null>(this.base + "/users", {
-        params: new HttpParams().set("username", username.trim())
+      this.http.get<PublicSocialProfile[]>(this.base + "/users/search", {
+        params: new HttpParams().set("query", query.trim())
       })
     );
   }

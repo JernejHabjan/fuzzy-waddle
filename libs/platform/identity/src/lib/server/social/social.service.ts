@@ -47,6 +47,14 @@ export class SocialService implements SocialServiceInterface {
     return this.execute(() => this.repository.getSnapshot(this.actorId(user)));
   }
 
+  async searchUsers(user: AuthUser, query: string): Promise<PublicSocialProfile[]> {
+    const term = query.trim();
+    if (term.length < 3 || term.length > 80) {
+      throw new BadRequestException("Search requires between 3 and 80 characters");
+    }
+    return this.execute(() => this.repository.searchUsers(this.actorId(user), term));
+  }
+
   async sendFriendRequest(user: AuthUser, body: SocialUserTargetDto): Promise<FriendRelationship> {
     const relationship = await this.execute(() =>
       this.repository.applyFriendAction(

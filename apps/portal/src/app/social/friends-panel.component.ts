@@ -36,24 +36,23 @@ export class FriendsPanelComponent {
   private readonly router = inject(Router);
   private readonly gameInstanceClient = inject(GameInstanceClientService);
 
-  protected readonly username = new FormControl("", {
+  protected readonly searchTerm = new FormControl("", {
     nonNullable: true,
-    validators: [Validators.required, Validators.minLength(3), Validators.maxLength(30)]
+    validators: [Validators.required, Validators.minLength(3), Validators.maxLength(80)]
   });
-  protected readonly searchForm = new FormGroup({ username: this.username });
+  protected readonly searchForm = new FormGroup({ query: this.searchTerm });
   protected readonly searching = signal(false);
   protected readonly changing = signal(false);
   protected readonly spectating = signal(false);
-  protected readonly result = signal<PublicSocialProfile | null>(null);
+  protected readonly results = signal<PublicSocialProfile[]>([]);
   protected readonly status = signal("");
   protected readonly activities = signal<Readonly<Record<string, SpectatableFriendActivity>>>({});
   private activitiesGeneration = 0;
   protected readonly direction = FriendshipDirection;
   protected readonly relationships = computed(() => this.friends.snapshot()?.relationships ?? []);
-  protected readonly resultRelationship = computed(() => {
-    const userId = this.result()?.id;
-    return this.relationships().find((relationship) => relationship.user.id === userId);
-  });
+  protected readonly resultRelationships = computed(
+    () => new Map(this.relationships().map((relationship) => [relationship.user.id, relationship]))
+  );
   protected readonly accepted = computed(() =>
     this.relationships()
       .filter(({ direction }) => direction === FriendshipDirection.Friend)
@@ -146,14 +145,14 @@ export class FriendsPanelComponent {
   }
 
   protected async search(): Promise<void> {
-    if (this.username.invalid || this.searching()) return;
+    if (this.searchTerm.invalid || this.searching()) return;
     this.searching.set(true);
-    this.result.set(null);
+    this.results.set([]);
     this.status.set("");
     try {
-      const profile = await this.friends.find(this.username.value);
-      this.result.set(profile);
-      if (!profile) this.status.set("No player found with that username.");
+      const results = await this.friends.search(this.searchTerm.value);
+      this.results.set(results);
+      if (!results.length) this.status.set("No players found.");
     } catch {
       this.status.set("Could not search for players.");
     } finally {
@@ -167,7 +166,9 @@ export class FriendsPanelComponent {
     this.status.set("");
     try {
       await this.friends.change(command);
-      if (command.action === "block" || command.action === "request") this.result.set(null);
+      if (command.action === "block" || command.action === "request") {
+        this.results.update((results) => results.filter(({ id }) => id !== command.userId));
+      }
     } catch {
       this.status.set("Could not update your friends list.");
     } finally {

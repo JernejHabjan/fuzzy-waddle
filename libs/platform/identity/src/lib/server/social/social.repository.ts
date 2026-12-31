@@ -36,6 +36,15 @@ export class SocialRepository implements SocialRepositoryInterface {
     return decodeSnapshot(data);
   }
 
+  async searchUsers(actorUserId: SocialUserId, query: string): Promise<PublicSocialProfile[]> {
+    const { data, error } = await this.supabaseProviderService.supabaseClient.rpc("social_search_users", {
+      p_actor_user_id: actorUserId,
+      p_query: query
+    });
+    this.throwPersistenceError(error);
+    return requireArray(data, "search results").map(decodeProfile);
+  }
+
   async applyFriendAction(
     actorUserId: SocialUserId,
     action: SocialFriendAction,

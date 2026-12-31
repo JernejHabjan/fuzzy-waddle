@@ -1225,6 +1225,7 @@ export type Database = {
         Returns: Json
       }
       social_get_snapshot: { Args: { p_actor_user_id: string }; Returns: Json }
+      social_search_users: { Args: { p_actor_user_id: string; p_query: string }; Returns: Json }
       social_party_command: {
         Args: {
           p_actor: string;
