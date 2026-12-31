@@ -9,6 +9,7 @@ import { ToastContainerComponent } from "@fuzzy-waddle/platform-game-host/angula
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 import { isTauri, isTauriDesktop, TauriService } from "@fuzzy-waddle/platform-game-host/angular/services/tauri.service";
 import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.service";
+import { MusicPlayerComponent } from "./home/music/player/music-player.component";
 
 @Component({
   selector: "fuzzy-waddle-portal-shell",
@@ -16,7 +17,14 @@ import { AuthService } from "@fuzzy-waddle/platform-identity/client/auth/auth.se
   styleUrls: ["./portal-shell.component.scss"],
   host: AngularHost.contentFlexFullHeight,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SwRefreshComponent, ToastContainerComponent, TauriSplashComponent, TauriTitlebarComponent]
+  imports: [
+    RouterOutlet,
+    SwRefreshComponent,
+    ToastContainerComponent,
+    TauriSplashComponent,
+    TauriTitlebarComponent,
+    MusicPlayerComponent
+  ]
 })
 export class PortalShellComponent implements OnInit {
   protected readonly authService = inject(AuthService);
