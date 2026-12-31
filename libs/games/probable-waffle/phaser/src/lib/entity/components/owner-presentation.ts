@@ -2,7 +2,6 @@ import Phaser from "phaser";
 type GameObject = Phaser.GameObjects.GameObject;
 import { Plugins } from "../../world/const/Plugins";
 import {
-  DEFAULT_FACTION_TEAM_COLOR_HEX,
   FactionType,
   GameSetupHelpers,
   getDefaultTeamColorForFaction,
@@ -11,6 +10,7 @@ import {
 import { Guid, type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
 import { getPlayer } from "../../data/scene-data";
+import { TechTreeService } from "../../data/tech-tree/tech-tree.service";
 import { HealthComponent } from "./combat/components/health-component";
 import { onObjectReady } from "../../data/game-object-helper";
 import { getSceneService } from "../../world/services/scene-component-helpers";
@@ -82,12 +82,12 @@ export class OwnerPresentation {
     if (definedOriginal !== undefined) {
       return definedOriginal;
     }
-    const name = `${this.gameObject.name ?? ""} ${this.gameObject.constructor?.name ?? ""}`.toLowerCase();
-    if (name.includes("tivara") || name.includes("olival") || name.includes("sandhold") || name.includes("ankguard")) {
-      return DEFAULT_FACTION_TEAM_COLOR_HEX[FactionType.Tivara];
-    }
-    if (name.includes("skaduwee") || name.includes("frost") || name.includes("emberstone") || name.includes("owl")) {
-      return DEFAULT_FACTION_TEAM_COLOR_HEX[FactionType.Skaduwee];
+    const techTree = this.gameObject.scene ? getSceneService(this.gameObject.scene, TechTreeService) : undefined;
+    const factionType = techTree
+      ? techTree.getExclusiveFactionForActor(this.gameObject.name)
+      : TechTreeService.getExclusiveFactionForActor(this.gameObject.name);
+    if (factionType !== undefined) {
+      return getDefaultTeamColorForFaction(factionType);
     }
     return 0x94a3b8;
   }
