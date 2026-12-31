@@ -18,7 +18,12 @@ import {
   AOTA_CAMPAIGN_PROGRESSION_REGISTRY,
   createInitialCampaignProfile
 } from "@fuzzy-waddle/probable-waffle-campaign";
-import { type CampaignProfileData, FactionType, ObjectNames } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  type CampaignProfileData,
+  FactionType,
+  getDefaultTeamColorForFaction,
+  ObjectNames
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../components/atlas-sprite/atlas-sprite.component";
 import { CampaignProfileService } from "../campaign/campaign-profile.service";
 import { getFactionPresentation } from "../shared/faction-selector/faction-presentation";
@@ -581,6 +586,16 @@ export class LearnComponent {
   /** Updates the category filter inside the Game Mechanics tab. */
   protected setMechanicCategory(category: string): void {
     this.selectedMechanicCategory.set(category);
+  }
+
+  /** Resolves the default team-color hex used to recolor faction sprites in Learn previews. */
+  protected getFactionTeamColor(factionType: FactionType | null | undefined): number {
+    return getDefaultTeamColorForFaction(factionType);
+  }
+
+  /** Resolves the default team-color hex for a catalog actor (first owning faction when present). */
+  protected getActorTeamColor(actor: LearnActorEntry): number {
+    return getDefaultTeamColorForFaction(actor.factionTypes[0]);
   }
 
   /** Resolves an actor entry by ID for template lookups without arrow functions. */

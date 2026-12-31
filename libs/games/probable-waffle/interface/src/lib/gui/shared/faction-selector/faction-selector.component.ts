@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from "@angular/core";
-import { FactionType } from "@fuzzy-waddle/probable-waffle-protocol";
+import { FactionType, getDefaultTeamColorForFaction } from "@fuzzy-waddle/probable-waffle-protocol";
 import { AtlasSpriteComponent } from "../../../components/atlas-sprite/atlas-sprite.component";
 import { FACTION_PRESENTATIONS, getFactionPresentation } from "./faction-presentation";
 
@@ -25,6 +25,13 @@ export class FactionSelectorComponent {
 
   protected readonly normalizedSelection = computed<FactionType | null>(() => this.selectedFaction() ?? null);
   protected readonly selectedPresentation = computed(() => getFactionPresentation(this.normalizedSelection()));
+
+  protected readonly tivaraTeamColor = getDefaultTeamColorForFaction(FactionType.Tivara);
+  protected readonly skaduweeTeamColor = getDefaultTeamColorForFaction(FactionType.Skaduwee);
+
+  protected getFactionTeamColor(value: FactionType | null): number {
+    return getDefaultTeamColorForFaction(value);
+  }
 
   protected isSelected(value: FactionType | null): boolean {
     return this.normalizedSelection() === value;

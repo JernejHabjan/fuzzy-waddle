@@ -1,3 +1,8 @@
+import {
+  DEFAULT_PREVIEW_TEAM_COLOR_HEX,
+  FactionType,
+  getDefaultTeamColorForFaction
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import type { BannerCharacterConfig } from "./banner-showcase.models";
 
 const CHARACTER_FRAME_64 = {
@@ -17,6 +22,7 @@ export const bannerShowcaseCatalog: BannerCharacterConfig[] = [
     idleAnimationKey: "general_warrior_idle_down",
     originY: 0.9,
     scaleMultiplier: 1.75,
+    teamColor: DEFAULT_PREVIEW_TEAM_COLOR_HEX,
     files: [
       {
         type: "spritesheet",
@@ -38,6 +44,7 @@ export const bannerShowcaseCatalog: BannerCharacterConfig[] = [
     idleAnimationKey: "tivara_worker_male_base_idle_2",
     originY: 0.9,
     scaleMultiplier: 1.75,
+    teamColor: getDefaultTeamColorForFaction(FactionType.Tivara),
     files: [
       {
         type: "spritesheet",
@@ -59,6 +66,7 @@ export const bannerShowcaseCatalog: BannerCharacterConfig[] = [
     idleAnimationKey: "skaduwee_worker_female_base_idle_2",
     originY: 0.9,
     scaleMultiplier: 1.75,
+    teamColor: getDefaultTeamColorForFaction(FactionType.Skaduwee),
     files: [
       {
         type: "spritesheet",

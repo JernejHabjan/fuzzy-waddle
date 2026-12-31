@@ -8,6 +8,7 @@
           [width]="76"
           [height]="76"
           [preserveAspect]="true"
+          [teamColor]="actorTeamColor()"
           [fallbackLabel]="actor().name"
         />
       } @else {
@@ -266,6 +267,7 @@
                               [width]="20"
                               [height]="20"
                               [preserveAspect]="true"
+                              [teamColor]="getActorTeamColor(target)"
                               [fallbackLabel]="target.name"
                             />
                           }
@@ -301,6 +303,7 @@
                               [width]="20"
                               [height]="20"
                               [preserveAspect]="true"
+                              [teamColor]="getActorTeamColor(target)"
                               [fallbackLabel]="target.name"
                             />
                           }
@@ -468,6 +471,7 @@
                   [width]="36"
                   [height]="36"
                   [preserveAspect]="true"
+                  [teamColor]="getActorTeamColor(unit)"
                   [fallbackLabel]="unit.name"
                 />
               }
@@ -562,6 +566,7 @@
                   [width]="20"
                   [height]="20"
                   [preserveAspect]="true"
+                  [teamColor]="getActorTeamColor(building)"
                   [fallbackLabel]="building.name"
                 />
               }

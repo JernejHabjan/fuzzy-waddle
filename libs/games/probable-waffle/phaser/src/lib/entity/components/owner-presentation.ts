@@ -1,9 +1,16 @@
 import Phaser from "phaser";
 type GameObject = Phaser.GameObjects.GameObject;
 import { Plugins } from "../../world/const/Plugins";
-import { GameSetupHelpers, getMapMaxPlayers } from "@fuzzy-waddle/probable-waffle-protocol";
+import {
+  DEFAULT_FACTION_TEAM_COLOR_HEX,
+  FactionType,
+  GameSetupHelpers,
+  getDefaultTeamColorForFaction,
+  getMapMaxPlayers
+} from "@fuzzy-waddle/probable-waffle-protocol";
 import { Guid, type PlayerNumber } from "@fuzzy-waddle/platform-game-sessions";
 import GameProbableWaffleScene from "../../world/scenes/GameProbableWaffleScene";
+import { getPlayer } from "../../data/scene-data";
 import { HealthComponent } from "./combat/components/health-component";
 import { onObjectReady } from "../../data/game-object-helper";
 import { getSceneService } from "../../world/services/scene-component-helpers";
@@ -77,10 +84,10 @@ export class OwnerPresentation {
     }
     const name = `${this.gameObject.name ?? ""} ${this.gameObject.constructor?.name ?? ""}`.toLowerCase();
     if (name.includes("tivara") || name.includes("olival") || name.includes("sandhold") || name.includes("ankguard")) {
-      return 0x3ca628;
+      return DEFAULT_FACTION_TEAM_COLOR_HEX[FactionType.Tivara];
     }
     if (name.includes("skaduwee") || name.includes("frost") || name.includes("emberstone") || name.includes("owl")) {
-      return 0x5b8bd9;
+      return DEFAULT_FACTION_TEAM_COLOR_HEX[FactionType.Skaduwee];
     }
     return 0x94a3b8;
   }
@@ -129,6 +136,14 @@ export class OwnerPresentation {
       return;
     }
     const gameScene = this.gameObject.scene as GameProbableWaffleScene;
+    const isCampaign = Boolean(gameScene.baseGameData?.gameInstance?.gameInstanceMetadata?.data?.campaignContext);
+    if (isCampaign) {
+      const factionType = getPlayer(gameScene, owner)?.factionType;
+      if (factionType === FactionType.Tivara || factionType === FactionType.Skaduwee) {
+        this.ownerColor = Phaser.Display.Color.IntegerToColor(getDefaultTeamColorForFaction(factionType));
+        return;
+      }
+    }
     const maxPlayers = getMapMaxPlayers(gameScene.mapInfo.mapInfo);
     const gameInstanceId = gameScene.gameInstanceId;
     const hex = GameSetupHelpers.getHexColorForPlayer(owner, maxPlayers, gameInstanceId);
