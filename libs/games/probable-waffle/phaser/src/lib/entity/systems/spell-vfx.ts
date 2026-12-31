@@ -63,6 +63,39 @@ export function playIsometricShockwave(
   });
 }
 
+/** Shows an expanding scan wave and lingering outline ellipse for Reveal Traps. */
+export function playRevealTrapsPulse(
+  scene: Phaser.Scene,
+  center: Vector2Simple,
+  radiusTiles: number,
+  color = 0xffd489
+): void {
+  if (!scene.add?.graphics || !scene.tweens?.add) return;
+
+  playIsometricShockwave(scene, center, radiusTiles, color, {
+    durationMs: 900,
+    fillAlpha: 0.16,
+    lineAlpha: 0.85,
+    lineWidth: 2.5
+  });
+
+  const rx = Math.max(12, radiusTiles * TilemapComponent.tileWidth);
+  const ry = rx * getIsoRatio();
+  const outline = scene.add.graphics().setPosition(center.x, center.y).setDepth(center.y + 2);
+  outline.fillStyle(color, 0.08);
+  outline.fillEllipse(0, 0, rx * 2, ry * 2);
+  outline.lineStyle(2, color, 0.7);
+  outline.strokeEllipse(0, 0, rx * 2, ry * 2);
+
+  scene.tweens.add({
+    targets: outline,
+    alpha: 0,
+    duration: 2400,
+    ease: "Quad.easeIn",
+    onComplete: () => outline.destroy()
+  });
+}
+
 /** Spawns a multi-shard falling icicle blizzard scattered across the isometric ellipse. */
 export function playSnowstormBlizzard(scene: Phaser.Scene, targetWorld: Vector2Simple, radiusTiles: number): void {
   if (!scene.add || !scene.tweens?.add || !scene.time?.delayedCall) return;

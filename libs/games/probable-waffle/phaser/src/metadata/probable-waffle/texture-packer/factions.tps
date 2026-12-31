@@ -940,6 +940,7 @@
             <key type="filename">../sprites/factions/spell_icons/healing_rain.png</key>
             <key type="filename">../sprites/factions/spell_icons/healing_totem.png</key>
             <key type="filename">../sprites/factions/spell_icons/medusa_gaze.png</key>
+            <key type="filename">../sprites/factions/spell_icons/reveal_traps.png</key>
             <key type="filename">../sprites/factions/spell_icons/snowstorm.png</key>
             <key type="filename">../sprites/factions/spell_icons/wendigo_branches.png</key>
             <key type="filename">../sprites/factions/spell_icons/wendigo_stomp.png</key>

@@ -58,6 +58,7 @@ import {
   playHealBurst,
   playIsometricShockwave,
   playLivingBranchesLine,
+  playRevealTrapsPulse,
   playSnowstormBlizzard,
   playStompShockwave
 } from "./spell-vfx";
@@ -738,7 +739,7 @@ export class SpellCastingSystem {
       );
       const center = this.navigationService?.getTileWorldCenter(targetPosition);
       if (center && this.isTileVisible(targetPosition)) {
-        playIsometricShockwave(scene, center, spellData.targeting.radius, spellData.tintColor ?? 0xffd489);
+        playRevealTrapsPulse(scene, center, spellData.targeting.radius, spellData.tintColor ?? 0xffd489);
       }
       return true;
     }

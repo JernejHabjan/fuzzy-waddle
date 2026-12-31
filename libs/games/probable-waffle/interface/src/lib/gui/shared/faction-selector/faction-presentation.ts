@@ -37,7 +37,7 @@ export const FACTION_LORE_BY_TYPE: Record<
       "Rooted in ancient sands and ritual stonework, Tivara blends resilient melee frontlines with cursed ranged " +
       "casters, venomous desert beasts, and formidable fortifications.",
     playstyleHighlights: [
-      "Durable Anubian Mauler frontlines backed by spell-wielding Cursed Banshees",
+      "Durable Anubian Mauler frontlines backed by spell-wielding Dune Slingers",
       "Hall of Echoing Rites unlocks specialized creatures like Alchemists, Corpys, and Medusas",
       "Strong fire, frost, and healing rain spells for sustained pitched battles"
     ],
@@ -110,7 +110,7 @@ const TIVARA_PRESENTATION: FactionPresentation = {
     {
       atlasKey: "factions",
       frame: "character_icons/tivara/slingshot_female_lvl3.png",
-      label: "Cursed Banshee"
+      label: "Dune Slinger"
     },
     {
       atlasKey: "factions",

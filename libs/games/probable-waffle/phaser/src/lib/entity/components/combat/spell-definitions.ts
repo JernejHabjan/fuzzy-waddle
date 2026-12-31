@@ -343,7 +343,7 @@ export const spellDefinitions: Record<SpellType, SpellData> = {
     revealTrapsForMs: 8000,
     tintColor: 0xffd489,
     castAnimation: AnimationType.Cast,
-    icon: { key: "factions", frame: "buildings/shared/spike_trap/spike_trap_icon.png" },
+    icon: { key: "factions", frame: "spell_icons/reveal_traps.png" },
     autocastDefault: false
   }
 };

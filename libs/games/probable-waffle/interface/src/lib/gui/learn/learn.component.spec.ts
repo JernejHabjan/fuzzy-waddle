@@ -197,11 +197,11 @@ describe("LearnComponent", () => {
     expect(host.querySelector(".roster-card[aria-current]")).toBeNull();
 
     const search = host.querySelector<HTMLInputElement>("#learn-search")!;
-    search.value = "Cursed Banshee";
+    search.value = "Dune Slinger";
     search.dispatchEvent(new Event("input"));
     harness.detectChanges();
     const card = host.querySelector<HTMLAnchorElement>(".roster-card")!;
-    expect(card.textContent).toContain("Cursed Banshee");
+    expect(card.textContent).toContain("Dune Slinger");
     const opened = firstValueFrom(router.events.pipe(filter((event) => event instanceof NavigationEnd)));
     card.click();
     await opened;
@@ -210,7 +210,7 @@ describe("LearnComponent", () => {
     expect(router.url).toContain("actor=TivaraSlingshotFemale");
     expect(host.querySelector(".workspace-roster")?.hasAttribute("hidden")).toBe(true);
     expect(host.querySelector(".workspace-detail")?.hasAttribute("hidden")).toBe(false);
-    expect(host.querySelector(".detail-name")?.textContent?.trim()).toBe("Cursed Banshee");
+    expect(host.querySelector(".detail-name")?.textContent?.trim()).toBe("Dune Slinger");
     const back = host.querySelector<HTMLAnchorElement>(".actor-back-link")!;
     expect(back.textContent?.trim()).toBe("Back to Units");
     expect(document.activeElement).toBe(back);
@@ -227,7 +227,7 @@ describe("LearnComponent", () => {
     locationStrategy.simulatePopState("/aota/learn?faction=tivara&tab=units&actor=TivaraSlingshotFemale");
     await restored;
     harness.detectChanges();
-    expect(host.querySelector(".detail-name")?.textContent?.trim()).toBe("Cursed Banshee");
+    expect(host.querySelector(".detail-name")?.textContent?.trim()).toBe("Dune Slinger");
     expect(host.querySelector(".workspace-roster")?.hasAttribute("hidden")).toBe(true);
 
     compactLayout.next({ matches: false });

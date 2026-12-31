@@ -113,8 +113,8 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
 
   [ResearchType.TivaraSlingshotUpgradeLevel2]: {
     type: ResearchType.TivaraSlingshotUpgradeLevel2,
-    name: "Cursed Banshee Elite",
-    description: "Upgrades all Cursed Banshees to Elite rank with improved weapons and armor",
+    name: "Dune Slinger Elite",
+    description: "Upgrades all Dune Slingers to Elite rank with improved weapons and armor",
     upgradesUnit: { unitType: ObjectNames.TivaraSlingshotFemale, targetLevel: 2 },
     cost: { [ResourceType.Minerals]: 200, [ResourceType.Wood]: 150 },
     researchTime: 40000,
@@ -125,8 +125,8 @@ export const researchDefinitions: Record<ResearchType, ResearchData> = {
 
   [ResearchType.TivaraSlingshotUpgradeLevel3]: {
     type: ResearchType.TivaraSlingshotUpgradeLevel3,
-    name: "Cursed Banshee Master",
-    description: "Upgrades all Cursed Banshees to Master rank with devastating power",
+    name: "Dune Slinger Master",
+    description: "Upgrades all Dune Slingers to Master rank with devastating power",
     upgradesUnit: { unitType: ObjectNames.TivaraSlingshotFemale, targetLevel: 3 },
     cost: { [ResourceType.Minerals]: 400, [ResourceType.Wood]: 300, [ResourceType.Stone]: 200 },
     researchTime: 60000,

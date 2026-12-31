@@ -8,6 +8,7 @@ import { IdComponent } from "@fuzzy-waddle/probable-waffle-gameplay/entity/compo
 import { getActorComponent } from "../../../data/actor-component";
 import { ActorDataChangedEvent } from "../../../data/actor-data";
 import { arePlayersAllied } from "../../../data/player-relation";
+import { getCurrentPlayerNumber } from "../../../data/scene-data";
 import {
   getGameObjectLogicalTransform,
   getGameObjectVisibility,
@@ -27,6 +28,7 @@ import { AudioService } from "../../../world/services/audio.service";
 import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
+import { OwnerComponent } from "../owner-component";
 import { HealthComponent } from "../combat/components/health-component";
 import { ActorTranslateComponent } from "../movement/actor-translate-component";
 import { FlyingComponent } from "../movement/flying-component";
@@ -53,6 +55,7 @@ export class TrapComponent implements ConcealableTrapComponent {
 
   private readonly machine: TrapStateMachine;
   private readonly revealDeadlines = new Map<PlayerNumber, number>();
+  private revealHighlight?: Phaser.GameObjects.Graphics;
   private tickService?: SimulationTickService;
   private tickSubscription?: Subscription;
   private constructionSubscription?: Subscription;
@@ -178,6 +181,7 @@ export class TrapComponent implements ConcealableTrapComponent {
     } else {
       this.expireReveals(tick);
     }
+    this.updateRevealHighlight();
     if (result.triggeredNow) {
       this.applyTriggerEffects(victims);
     }
@@ -300,12 +304,53 @@ export class TrapComponent implements ConcealableTrapComponent {
   }
 
   private emitVisibilityChanged(): void {
+    this.updateRevealHighlight();
     this.gameObject.scene?.events.emit(TRAP_VISIBILITY_CHANGED_EVENT, this.gameObject);
+  }
+
+  private updateRevealHighlight(): void {
+    const scene = this.gameObject.scene;
+    if (this.destroyed || !scene?.add?.graphics) {
+      this.revealHighlight?.destroy();
+      this.revealHighlight = undefined;
+      return;
+    }
+    const localPlayer = getCurrentPlayerNumber(scene);
+    const trapOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    const visible = getGameObjectVisibility(this.gameObject)?.visible !== false;
+    const shouldHighlight =
+      this.isConcealedFromEnemies() &&
+      localPlayer !== undefined &&
+      trapOwner !== undefined &&
+      !arePlayersAllied(scene, trapOwner, localPlayer) &&
+      this.isRevealedToPlayer(localPlayer) &&
+      visible;
+
+    if (!shouldHighlight) {
+      this.revealHighlight?.destroy();
+      this.revealHighlight = undefined;
+      return;
+    }
+
+    const pos = getGameObjectLogicalTransform(this.gameObject);
+    if (!pos) return;
+
+    if (!this.revealHighlight) {
+      const graphics = scene.add.graphics();
+      graphics.lineStyle(2, 0xffd489, 0.85);
+      graphics.strokeEllipse(0, 0, 38, 19);
+      graphics.fillStyle(0xffd489, 0.12);
+      graphics.fillEllipse(0, 0, 38, 19);
+      this.revealHighlight = graphics;
+    }
+    this.revealHighlight.setPosition(pos.x, pos.y).setDepth(pos.y + 1);
   }
 
   private destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.revealHighlight?.destroy();
+    this.revealHighlight = undefined;
     this.tickSubscription?.unsubscribe();
     this.tickSubscription = undefined;
     this.constructionSubscription?.unsubscribe();

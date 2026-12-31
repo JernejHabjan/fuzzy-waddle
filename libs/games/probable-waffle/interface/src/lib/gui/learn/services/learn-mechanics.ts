@@ -187,7 +187,7 @@ export function buildLearnMechanicsArticles(): readonly LearnMechanicArticle[] {
         "Moats are drag-placed defensive trenches filled with shallow water that block ground units (but cannot host ships or docks). Ground units can right-click a moat tile to dig and refill it back into passable land.",
         "Attach a Drawbridge to a Stone Gate so friendly armies cross your moat seamlessly while sealing the gap whenever the gate closes.",
         "Traps spring when enemy ground units step on them and disappear 2.5 seconds later. Thin Ice traps also melt after 2 seconds without snow or ice.",
-        "The Tivara Cursed Banshee and Skaduwee Umbramancer can cast Reveal Traps to detect enemy traps in an area for 8 seconds while their team has sight there."
+        "The Tivara Dune Slinger and Skaduwee Umbramancer can cast Reveal Traps to detect enemy traps in an area for 8 seconds while their team has sight there."
       ],
       relatedActorIds: [
         ObjectNames.Wall,
