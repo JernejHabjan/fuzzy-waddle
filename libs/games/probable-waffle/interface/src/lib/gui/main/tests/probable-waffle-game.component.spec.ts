@@ -17,6 +17,8 @@ import { AvatarProviderService } from "@fuzzy-waddle/platform-identity/client/av
 import { avatarProviderServiceStub } from "@fuzzy-waddle/platform-identity/client/avatar-provider/avatar-provider.service.stub";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
+import { AtlasService } from "../../../services/atlas/atlas.service";
+import { atlasServiceStub } from "../../../services/atlas/atlas.service.stub";
 import {
   ProbableWaffleGameInstanceType,
   ProbableWaffleGameInstanceVisibility
@@ -41,6 +43,7 @@ describe("ProbableWaffleGameComponent", () => {
         { provide: GameSaveService, useValue: new GameSaveServiceStub() },
         { provide: OptionsService, useValue: optionsService },
         { provide: AuthService, useValue: { userId: null } },
+        { provide: AtlasService, useValue: atlasServiceStub },
         { provide: AvatarProviderService, useValue: avatarProviderServiceStub }
       ],
       imports: [ProbableWaffleGameComponent]
@@ -85,6 +88,43 @@ describe("ProbableWaffleGameComponent", () => {
     events.emit({ name: "gameplay.visibilityChanged", data: { visible: false } });
     fixture.detectChanges();
     expect(panel()).toBeNull();
+  });
+
+  it("only shows an observer projection while gameplay is visible and discards it at shutdown", async () => {
+    fixture.destroy();
+    await gameInstanceClientServiceStub.createGameInstance(
+      "skirmish",
+      ProbableWaffleGameInstanceVisibility.Private,
+      ProbableWaffleGameInstanceType.Skirmish
+    );
+    fixture = TestBed.createComponent(ProbableWaffleGameComponent);
+    fixture.detectChanges();
+    const events = TestBed.inject(ProbableWaffleCommunicatorService).allScenes;
+    const overview = () => fixture.nativeElement.querySelector('[aria-label="Observer overview"]');
+    events.emit({
+      name: "observer.overview",
+      data: [
+        {
+          playerNumber: 1,
+          name: "Tivara",
+          color: 0x2563eb,
+          resources: { food: 10, wood: 12, stone: 14, minerals: 16 },
+          supply: { used: 2, capacity: 8 },
+          production: [],
+          army: []
+        }
+      ]
+    });
+    fixture.detectChanges();
+    expect(overview()).toBeNull();
+    events.emit({ name: "gameplay.visibilityChanged", data: { visible: true } });
+    fixture.detectChanges();
+    expect(overview()).not.toBeNull();
+
+    events.emit({ name: "gameplay.visibilityChanged", data: { visible: false } });
+    events.emit({ name: "gameplay.visibilityChanged", data: { visible: true } });
+    fixture.detectChanges();
+    expect(overview()).toBeNull();
   });
 
   it("publishes a separate local multiplayer observer without replacing the network seed", async () => {
