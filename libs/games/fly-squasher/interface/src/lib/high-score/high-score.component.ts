@@ -1,8 +1,11 @@
-import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
-import type { OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal, type OnInit } from "@angular/core";
 import { HighScoreService } from "./high-score.service";
 import { FlySquasherLevelEnum, FlySquasherLevels, ScoreDto } from "@fuzzy-waddle/fly-squasher-protocol";
 import { faExclamationTriangle, faSpinner } from "@fortawesome/free-solid-svg-icons";
+import {
+  loadLeaderboardScores,
+  type LeaderboardResult
+} from "@fuzzy-waddle/platform-game-host/angular/http/load-leaderboard-scores";
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
 import { FaIconComponent } from "@fortawesome/angular-fontawesome";
@@ -16,24 +19,30 @@ import { CenterWrapperComponent } from "@fuzzy-waddle/platform-game-host/angular
   templateUrl: "./high-score.component.html",
   styleUrls: ["./high-score.component.scss"],
   imports: [FaIconComponent, RouterLink, HomeNavComponent, CenterWrapperComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: AngularHost.contentFlexFullHeight
 })
 export class HighScoreComponent implements OnInit {
   protected readonly faSpinner = faSpinner;
   protected readonly faExclamationTriangle = faExclamationTriangle;
-  protected loading = true;
-  protected highScores: ScoreDto[] = [];
+  protected readonly loadState = signal<LeaderboardResult<ScoreDto> | { status: "loading" }>({ status: "loading" });
 
   private readonly highScoreService = inject(HighScoreService);
-  protected readonly serverHealthService = inject(ServerHealthService);
+  private readonly serverHealthService = inject(ServerHealthService);
 
-  async ngOnInit(): Promise<void> {
-    await this.serverHealthService.checkHealth();
-    if (this.serverHealthService.serverAvailable) {
-      this.highScores = await this.highScoreService.getScores();
+  ngOnInit(): Promise<void> {
+    return this.loadScores();
+  }
+
+  protected retry(): void {
+    if (this.loadState().status !== "loading") {
+      void this.loadScores();
     }
-    this.loading = false;
+  }
+
+  private async loadScores(): Promise<void> {
+    this.loadState.set({ status: "loading" });
+    this.loadState.set(await loadLeaderboardScores(this.serverHealthService, () => this.highScoreService.getScores()));
   }
 
   protected getUniqueLevels(highScores: ScoreDto[]) {
@@ -45,7 +54,7 @@ export class HighScoreComponent implements OnInit {
     return highScores.filter((score) => score.level === level).sort((a, b) => b.score - a.score);
   }
 
-  protected getTopScoreForLevel(level: FlySquasherLevelEnum): number {
-    return this.getTopScoresForLevel(this.highScores, level)[0]?.score ?? 0;
+  protected getTopScoreForLevel(highScores: ScoreDto[], level: FlySquasherLevelEnum): number {
+    return this.getTopScoresForLevel(highScores, level)[0]?.score ?? 0;
   }
 }

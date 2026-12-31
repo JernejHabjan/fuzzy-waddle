@@ -11,20 +11,21 @@
       <button routerLink="/fly-squasher/choose-level" class="btn btn-primary" type="button">Play a Level</button>
     </section>
 
-    @if (highScores.length) {
+    @let state = loadState();
+    @if (state.status === "ready" && state.scores.length) {
       <section class="leaderboard-grid">
-        @for (level of getUniqueLevels(highScores); track level.id) {
+        @for (level of getUniqueLevels(state.scores); track level.id) {
           <article class="leaderboard-card">
             <div class="leaderboard-card-header">
               <div>
                 <h2>{{ level.name }}</h2>
                 <p>{{ level.description }}</p>
               </div>
-              <div class="leader-badge">Top {{ getTopScoreForLevel(level.id) }}</div>
+              <div class="leader-badge">Top {{ getTopScoreForLevel(state.scores, level.id) }}</div>
             </div>
 
             <ol class="leaderboard-list">
-              @for (score of getTopScoresForLevel(highScores, level.id); track score.userName + score.score) {
+              @for (score of getTopScoresForLevel(state.scores, level.id); track score.userName + score.score) {
                 <li>
                   <span>{{ score.userName }}</span>
                   <strong>{{ score.score }}</strong>
@@ -36,24 +37,30 @@
       </section>
     } @else {
       <section class="leaderboard-empty">
-        @if (loading) {
+        @if (state.status === "loading") {
           <div class="status-icon">
             <fa-icon [icon]="faSpinner" animation="spin" />
           </div>
           <h2>Loading score data</h2>
           <p>Checking the Fly Squasher leaderboard feed.</p>
+        } @else if (state.status === "ready") {
+          <h2>No scores posted yet</h2>
+          <p>The board is open. Start a kitchen run and claim the first slot.</p>
+          <button routerLink="/fly-squasher/choose-level" class="btn btn-primary" type="button">Start Playing</button>
         } @else {
-          @if (this.serverHealthService.serverAvailable) {
-            <h2>No scores posted yet</h2>
-            <p>The board is open. Start a kitchen run and claim the first slot.</p>
-            <button routerLink="/fly-squasher/choose-level" class="btn btn-primary" type="button">Start Playing</button>
-          } @else {
+          <div role="alert">
             <div class="status-icon">
               <fa-icon [icon]="faExclamationTriangle" class="text-warning" />
             </div>
-            <h2>Server unavailable</h2>
-            <p>Leaderboard sync is offline right now. Try again later.</p>
-          }
+            @if (state.status === "offline") {
+              <h2>Server unavailable</h2>
+              <p>Leaderboard sync is offline right now. Try again later.</p>
+            } @else {
+              <h2>Couldn’t load scores</h2>
+              <p>Try loading the leaderboard again.</p>
+            }
+          </div>
+          <button (click)="retry()" class="btn btn-primary" type="button">Try again</button>
         }
       </section>
     }
