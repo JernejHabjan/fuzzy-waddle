@@ -1,0 +1,32 @@
+@if (visible()) {
+  <button
+    #toggle
+    type="button"
+    class="btn btn-light chat-toggle"
+    (click)="toggleChatVisibility()"
+    [attr.aria-expanded]="maximized()"
+    [attr.aria-controls]="maximized() ? 'portal-chat-panel' : null"
+  >
+    Chat
+    @if (unread()) {
+      <span class="chat-unread">
+        {{ unread() }}
+        <span class="visually-hidden">{{ unread() === 1 ? "unread message" : "unread messages" }}</span>
+      </span>
+    }
+  </button>
+  @if (maximized()) {
+    <section
+      class="chat-panel app-floating-panel"
+      id="portal-chat-panel"
+      aria-labelledby="portal-chat-title"
+      (keydown.escape)="closeChat(toggle)"
+    >
+      <header class="chat-header">
+        <strong id="portal-chat-title">Global chat</strong>
+        <button type="button" class="btn btn-light btn-sm" (click)="closeChat(toggle)">Close</button>
+      </header>
+      <fuzzy-waddle-chat [messageListener]="listener()" />
+    </section>
+  }
+}

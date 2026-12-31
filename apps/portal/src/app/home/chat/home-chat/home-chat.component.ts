@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter, map, type Observable } from "rxjs";
-import { faWindowMaximize, faWindowMinimize } from "@fortawesome/free-solid-svg-icons";
-import { FaIconComponent } from "@fortawesome/angular-fontawesome";
 import type { ChatMessage } from "@fuzzy-waddle/platform-chat";
 import { ChatComponent } from "@fuzzy-waddle/platform-chat/client/components/chat.component";
 import { ChatService } from "@fuzzy-waddle/platform-chat/client/data-access/chat.service";
@@ -13,13 +11,13 @@ import { ModerationAccessService } from "@fuzzy-waddle/platform-identity/client/
 import { ServerHealthService } from "@fuzzy-waddle/platform-game-host/angular/services/server-health.service";
 
 @Component({
-  selector: "fuzzy-waddle-chat-float",
-  templateUrl: "./chat-float.component.html",
-  styleUrl: "./chat-float.component.scss",
+  selector: "fuzzy-waddle-home-chat",
+  templateUrl: "./home-chat.component.html",
+  styleUrl: "./home-chat.component.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChatComponent, FaIconComponent]
+  imports: [ChatComponent]
 })
-export class ChatFloatComponent {
+export class HomeChatComponent {
   private readonly router = inject(Router);
   private readonly moderation = inject(ModerationAccessService);
   private readonly auth = inject(AuthService);
@@ -41,10 +39,8 @@ export class ChatFloatComponent {
       !!this.account() &&
       !(this.moderation.access()?.isBanned ?? !this.allowed()) &&
       this.health.serverAvailable &&
-      !/(?:^|\/)(?:game|lobby|replay)(?:\/|\?|$)/.test(this.path())
+      this.path().split(/[?#]/, 1)[0] === "/"
   );
-  protected readonly faWindowMinimize = faWindowMinimize;
-  protected readonly faWindowMaximize = faWindowMaximize;
   protected readonly listener = signal<Observable<ChatMessage> | undefined>(undefined);
   protected readonly maximized = signal(false);
   protected readonly unread = signal(0);
@@ -71,17 +67,25 @@ export class ChatFloatComponent {
       });
     });
     effect((onCleanup) => {
-      if (!this.account() || !this.visible()) return;
+      if (!this.account() || !this.visible()) {
+        this.maximized.set(false);
+        return;
+      }
       let active = true;
       let unsubscribe: (() => void) | undefined;
-      void this.chat.getMessageListener().then((listener) => {
-        if (!active) return;
-        this.listener.set(listener);
-        const subscription = listener?.subscribe((message) => {
-          if (!this.maximized() && message.userId !== this.auth.userId) this.unread.update((count) => count + 1);
+      void this.chat
+        .getMessageListener()
+        .then((listener) => {
+          if (!active) return;
+          this.listener.set(listener);
+          const subscription = listener?.subscribe((message) => {
+            if (!this.maximized() && message.userId !== this.account()) this.unread.update((count) => count + 1);
+          });
+          unsubscribe = () => subscription?.unsubscribe();
+        })
+        .catch(() => {
+          if (active) this.listener.set(undefined);
         });
-        unsubscribe = () => subscription?.unsubscribe();
-      });
       onCleanup(() => {
         active = false;
         unsubscribe?.();
@@ -93,5 +97,10 @@ export class ChatFloatComponent {
   protected toggleChatVisibility(): void {
     this.maximized.update((open) => !open);
     if (this.maximized()) this.unread.set(0);
+  }
+
+  protected closeChat(toggle: HTMLButtonElement): void {
+    this.maximized.set(false);
+    toggle.focus();
   }
 }

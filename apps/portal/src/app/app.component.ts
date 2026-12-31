@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { AngularHost } from "@fuzzy-waddle/platform-game-host/angular/consts";
 import { PortalShellComponent } from "@fuzzy-waddle/platform-portal-shell";
 import { PartyInviteToastsComponent } from "@fuzzy-waddle/probable-waffle-interface/social/party-invite-toasts.component";
-import { ChatFloatComponent } from "./home/chat/chat-float/chat-float.component";
 import { FriendsService } from "./social/friends.service";
 
 @Component({
@@ -11,7 +10,7 @@ import { FriendsService } from "./social/friends.service";
   styleUrls: ["./app.component.scss"],
   host: AngularHost.contentFlexFullHeight,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PortalShellComponent, ChatFloatComponent, PartyInviteToastsComponent]
+  imports: [PortalShellComponent, PartyInviteToastsComponent]
 })
 export class AppComponent {
   constructor() {
