@@ -91,6 +91,50 @@ create policy "Service role can manage profiles"
   using (true)
   with check (true);
 
+create or replace function public.generate_unique_username(p_seed text, p_user_id uuid)
+  returns text
+  language plpgsql
+  security definer
+  set search_path = ''
+as $$
+declare
+  base text;
+  candidate text;
+  suffix integer;
+begin
+  base := lower(coalesce(p_seed, ''));
+  base := regexp_replace(base, '[^a-z0-9_-]+', '_', 'g');
+  base := regexp_replace(base, '_{2,}', '_', 'g');
+  base := btrim(base, '_-');
+  base := regexp_replace(base, '^-+', '');
+  if length(base) < 3 then
+    base := 'player_' || substr(replace(p_user_id::text, '-', ''), 1, 8);
+  end if;
+  base := left(base, 30);
+
+  candidate := base;
+  if not exists (select 1 from public.user_profiles where lower(username) = candidate and id <> p_user_id) then
+    return candidate;
+  end if;
+
+  candidate := left(base, 25) || '_' || substr(replace(p_user_id::text, '-', ''), 1, 4);
+  if not exists (select 1 from public.user_profiles where lower(username) = candidate and id <> p_user_id) then
+    return candidate;
+  end if;
+
+  for suffix in 2..99 loop
+    candidate := left(base, 29 - length(suffix::text)) || '_' || suffix;
+    if not exists (select 1 from public.user_profiles where lower(username) = candidate and id <> p_user_id) then
+      return candidate;
+    end if;
+  end loop;
+
+  return 'p_' || substr(replace(p_user_id::text, '-', ''), 1, 28);
+end;
+$$;
+
+revoke all on function public.generate_unique_username(text, uuid) from public, anon, authenticated;
+
 create or replace function public.handle_new_user()
   returns trigger
   language plpgsql
@@ -100,6 +144,7 @@ as $$
 declare
   metadata jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
   generated_name text;
+  generated_username text;
 begin
   generated_name := coalesce(
     nullif(btrim(metadata ->> 'full_name'), ''),
@@ -110,10 +155,20 @@ begin
     'Player ' || substr(replace(new.id::text, '-', ''), 1, 8)
   );
 
+  generated_username := public.generate_unique_username(
+    coalesce(
+      nullif(btrim(metadata ->> 'preferred_username'), ''),
+      nullif(btrim(metadata ->> 'user_name'), ''),
+      generated_name
+    ),
+    new.id
+  );
+
   insert into public.user_profiles (
     id,
     email,
     display_name,
+    username,
     avatar_url,
     locale
   )
@@ -121,11 +176,13 @@ begin
     new.id,
     nullif(lower(new.email), ''),
     generated_name,
+    generated_username,
     coalesce(nullif(metadata ->> 'avatar_url', ''), nullif(metadata ->> 'picture', '')),
     nullif(metadata ->> 'locale', '')
   )
   on conflict (id) do update
     set display_name = excluded.display_name,
+        username = coalesce(public.user_profiles.username, excluded.username),
         email = coalesce(public.user_profiles.email, excluded.email),
         avatar_url = coalesce(public.user_profiles.avatar_url, excluded.avatar_url),
         locale = coalesce(public.user_profiles.locale, excluded.locale);
