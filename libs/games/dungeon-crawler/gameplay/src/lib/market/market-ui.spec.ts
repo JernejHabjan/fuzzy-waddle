@@ -9,6 +9,7 @@ function createHandlers(): MarketUiActions {
     resume: jest.fn(),
     resumeTitle: jest.fn(),
     returnToTitle: jest.fn(),
+    exit: jest.fn(),
     retry: jest.fn(),
     newGame: jest.fn(),
     change: jest.fn(),
@@ -21,6 +22,65 @@ function createHandlers(): MarketUiActions {
     pin: jest.fn()
   };
 }
+
+describe("MarketUi controls", () => {
+  it.each([
+    { primary: "fine", width: 1440, touch: false },
+    { primary: "fine", width: 500, touch: false },
+    { primary: "coarse", width: 844, touch: true },
+    { primary: "none", width: 390, touch: true }
+  ])("uses touch controls $touch with primary pointer $primary and width $width", ({ primary, width, touch }) => {
+    const previousMedia = Object.getOwnPropertyDescriptor(window, "matchMedia");
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: (query: string) => ({ matches: query === `(pointer: ${primary})` || query === "(any-pointer: coarse)" })
+    });
+    const parent = document.createElement("div");
+    Object.defineProperty(parent, "clientWidth", { value: width });
+    const ui = new MarketUi(parent, createHandlers());
+
+    try {
+      ui.layout();
+      expect(ui.root.classList.contains("market-touch")).toBe(touch);
+    } finally {
+      ui.destroy();
+      if (previousMedia) Object.defineProperty(window, "matchMedia", previousMedia);
+      else Reflect.deleteProperty(window, "matchMedia");
+    }
+  });
+
+  it("offers Back to games in the title and pause menus", () => {
+    const handlers = createHandlers();
+    const parent = document.createElement("div");
+    const ui = new MarketUi(parent, handlers);
+    const settings = {
+      difficulty: "normal" as const,
+      reducedMotion: false,
+      noFlashes: false,
+      music: true,
+      effects: true,
+      vibration: true
+    };
+
+    try {
+      ui.title(false, settings);
+      const titleButtons = Array.from(parent.querySelectorAll<HTMLButtonElement>(".market-choice"));
+      const titleBack = titleButtons.find((button) => button.textContent?.trim() === "Back to games");
+      expect(titleBack).toBeTruthy();
+      titleBack?.click();
+      expect(handlers.exit).toHaveBeenCalledTimes(1);
+
+      ui.pause(jest.fn());
+      const pauseButtons = Array.from(parent.querySelectorAll<HTMLButtonElement>(".market-choice"));
+      const pauseBack = pauseButtons.find((button) => button.textContent?.trim() === "Back to games");
+      expect(pauseBack).toBeTruthy();
+      pauseBack?.click();
+      expect(handlers.exit).toHaveBeenCalledTimes(2);
+    } finally {
+      ui.destroy();
+    }
+  });
+});
 
 describe("MarketUi dialogue typewriter", () => {
   beforeEach(() => {
