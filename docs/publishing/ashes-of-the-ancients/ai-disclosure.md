@@ -4,7 +4,7 @@
 
 - **Source of truth:** [docs/placeholder-assets.md](../../../docs/placeholder-assets.md) (section `## Probable Waffle`)
 - **Tracked placeholder categories:** 12
-- **Tracked placeholder entries:** 113
+- **Tracked placeholder entries:** 114
 
 ## Steamworks AI-Generated Content Disclosure (Pre-Rendered)
 
@@ -27,7 +27,7 @@ Copy into the itch.io project page:
 - **Skirmish / Multiplayer Loading Backgrounds** (3 tracked entries)
 - **Campaign Chapter & Mission Board Images** (10 tracked entries)
 - **Faction HUD backplates for #302** (6 tracked entries)
-- **Spell & Research Icons (`32x32`, ≤ 15 colors, packed in `factions` atlas — introduced in #778)** (11 tracked entries)
+- **Spell & Research Icons (`32x32`, ≤ 15 colors, packed in `factions` atlas — introduced in #778)** (12 tracked entries)
 - **Synthesized Placeholder Spell SFX (packed in `shared actor actions` audio sprite — introduced in #778)** (7 tracked entries)
 - **Synthesized Placeholder Actor SFX (introduced in #337)** (38 tracked entries)
 - **Status-Effect Looping Visuals (`status-effect-visual-component.ts` — tracked from #778)** (2 tracked entries)

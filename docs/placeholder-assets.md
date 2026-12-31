@@ -55,6 +55,7 @@ Replace these six AI-generated placeholder textures with final faction artwork. 
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/banshee_teleport.png`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/wendigo_branches.png`
 - `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/wendigo_stomp.png`
+- `libs/games/probable-waffle/phaser/src/metadata/probable-waffle/sprites/factions/spell_icons/reveal_traps.png`
 
 **Replacement:** `32x32` pixel art, transparent background, max `15` colors; repack `factions.tps` and remove `TODO(#951)` comments in `spell-definitions.ts`, `research-definitions.ts`, and `healing-totem.definition.ts`
 
