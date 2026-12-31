@@ -18,6 +18,7 @@ export class HomeNavComponent {
   readonly title = input<string>("Fuzzy Waddle");
   readonly imgSrc = input<string>("assets/icons/fuzzy-waddle.svg");
   readonly showBack = input(false);
+  readonly preferHistory = input(true);
   readonly hasActions = input(false);
   protected readonly faChevronLeft = faChevronLeft;
   protected readonly actionsCollapsed = signal(true);

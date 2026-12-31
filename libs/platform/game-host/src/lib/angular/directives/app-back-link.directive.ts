@@ -11,12 +11,14 @@ import { AppBackService } from "../services/app-back.service";
 })
 export class AppBackLinkDirective {
   readonly fallback = input.required<string>({ alias: "appBackLink" });
+  readonly preferHistory = input(true, { alias: "appBackLinkPreferHistory" });
   protected readonly location = inject(Location);
   private readonly navigation = inject(AppBackService);
 
   protected onClick(event: MouseEvent): void {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    this.navigation.back(this.fallback());
+    if (this.preferHistory()) this.navigation.back(this.fallback());
+    else this.navigation.back(this.fallback(), false);
   }
 }
