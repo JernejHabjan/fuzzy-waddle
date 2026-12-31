@@ -44,15 +44,18 @@
 .eyebrow,
 .action-kicker {
   display: inline-flex;
+  align-items: center;
+  align-self: start;
   width: fit-content;
   margin-bottom: 0.55rem;
-  padding: 0.3rem 0.7rem;
+  padding: 0.35rem 0.8rem;
   border: 1px solid var(--fs-border);
   border-radius: 999px;
   background: rgb(184 193 90 / 12%);
   color: var(--fs-support);
   font-size: 0.8rem;
   font-weight: 700;
+  line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-family: var(--fs-font-body);
@@ -105,6 +108,8 @@
 }
 
 .action-kicker-play {
+  gap: 0.4rem;
+  border-color: #b44b24;
   background: #943d1c;
   color: #fff7ef;
 }
