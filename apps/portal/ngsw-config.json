@@ -10,6 +10,20 @@
       }
     },
     {
+      "name": "game-assets",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": [
+          "/assets/probable-waffle/**",
+          "/assets/little-muncher/**",
+          "/assets/fly-squasher/**",
+          "/assets/trump-defense/**",
+          "/assets/dungeon-crawler/**"
+        ]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",
