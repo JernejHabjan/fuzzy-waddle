@@ -97,13 +97,10 @@ describe("native navigation candidate selection", () => {
   it("never returns a blocked footprint tile even when the navigation grid reports it as navigable", () => {
     const f = fixture();
     f.navigation.isTileNavigable.mockReturnValue(true);
-    expect(
-      f.selection.getClosestNavigableTileAroundBlockedTilesInRadius(
-        { x: 0, y: 0 },
-        [{ x: 0, y: 0 }],
-        1
-      )
-    ).toEqual({ x: 1, y: 0 });
+    expect(f.selection.getClosestNavigableTileAroundBlockedTilesInRadius({ x: 0, y: 0 }, [{ x: 0, y: 0 }], 1)).toEqual({
+      x: 1,
+      y: 0
+    });
   });
 
   it("selects the next legal endpoint when the nearest footprint is occupied", () => {
@@ -146,5 +143,25 @@ describe("native navigation candidate selection", () => {
     expect(f.selection.getSpawnPointAroundGameObject(actor, 1)).toBeUndefined();
     expect(f.index.getAllIdActors).toHaveBeenCalledTimes(2);
     expect(f.query).not.toHaveBeenCalled();
+  });
+
+  it("uses an available entry tile without counting the returning actor as a blocker", () => {
+    const f = fixture();
+    const building = {} as Phaser.GameObjects.GameObject;
+    const returningActor = {} as Phaser.GameObjects.GameObject;
+    const otherActor = {} as Phaser.GameObjects.GameObject;
+    const tile = { x: 1, y: 0 };
+    jest.mocked(getActorComponent).mockReturnValue({} as never);
+    jest
+      .mocked(getTileCoordsUnderObject)
+      .mockImplementation((_map, actor) => [actor === building ? { x: 0, y: 0 } : tile]);
+    f.index.getAllIdActors.mockReturnValue([building, returningActor]);
+
+    expect(f.selection.getSpawnPointAroundGameObject(building, 1, undefined, { tile, returningActor })).toEqual(tile);
+    f.index.getAllIdActors.mockReturnValue([building, returningActor, otherActor]);
+    expect(f.selection.getSpawnPointAroundGameObject(building, 1, undefined, { tile, returningActor })).toEqual({
+      x: 1,
+      y: 1
+    });
   });
 });

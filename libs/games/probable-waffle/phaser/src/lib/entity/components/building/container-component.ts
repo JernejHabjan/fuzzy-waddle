@@ -25,7 +25,7 @@ import { TunnelNetworkService } from "../../../world/services/tunnel-network.ser
  */
 export class ContainerComponent {
   static readonly GameObjectVisibilityChanged = "GameObjectVisibilityChanged";
-  private containedGameObjects = new Set<Phaser.GameObjects.GameObject>();
+  private readonly containedGameObjects = new Map<Phaser.GameObjects.GameObject, Vector2Simple | undefined>();
   /** Units that have issued a boarding request but not yet physically loaded. */
   private pendingBoarders = new Set<Phaser.GameObjects.GameObject>();
   /**
@@ -97,7 +97,7 @@ export class ContainerComponent {
   }
 
   getContainedGameObjects(): Phaser.GameObjects.GameObject[] {
-    return Array.from(this.containedGameObjects);
+    return Array.from(this.containedGameObjects.keys());
   }
 
   private destroyActorsInContainer() {
@@ -107,7 +107,7 @@ export class ContainerComponent {
     if (!isOnShore) {
       // Silently destroy all contained actors — they go down with the ship
       fenceSceneResourceHistory(this.gameObject.scene, "resource_container_change");
-      this.containedGameObjects.forEach((go) => {
+      this.containedGameObjects.forEach((_entryTile, go) => {
         getActorComponent(go, ContainableComponent)?.clearContainerReference();
         const health = getActorComponent(go, HealthComponent);
         if (health) {
@@ -151,15 +151,16 @@ export class ContainerComponent {
   }
 
   unloadAll() {
-    this.containedGameObjects.forEach((gameObject) => {
+    this.containedGameObjects.forEach((_entryTile, gameObject) => {
       this.unloadGameObject(gameObject);
     });
   }
 
   unloadGameObject(gameObject: Phaser.GameObjects.GameObject) {
     fenceSceneResourceHistory(this.gameObject.scene, "resource_container_change");
+    const entryTile = this.containedGameObjects.get(gameObject);
     this.containedGameObjects.delete(gameObject);
-    this.repositionNearContainer(gameObject);
+    this.repositionNearContainer(gameObject, entryTile);
     this.setGameObjectVisible(gameObject, true);
     // Use clearContainerReference() — not leaveContainer() — to avoid infinite recursion
     getActorComponent(gameObject, ContainableComponent)?.clearContainerReference();
@@ -217,13 +218,18 @@ export class ContainerComponent {
     });
   }
 
-  private repositionNearContainer(gameObject: Phaser.GameObjects.GameObject) {
+  private repositionNearContainer(gameObject: Phaser.GameObjects.GameObject, entryTile?: Vector2Simple) {
     // A container can unload its passengers while Phaser destroys the scene. At that point tile-to-world
     // conversion may already have lost the scene camera, so only reposition during live gameplay.
     if (!isSceneActive(this.gameObject.scene)) return;
     const navigationService = getSceneService(this.gameObject.scene, NavigationService);
     if (!navigationService) return;
-    const spawnTile = navigationService.getSpawnPointAroundGameObject(this.gameObject);
+    const spawnTile = entryTile
+      ? navigationService.getSpawnPointAroundGameObject(this.gameObject, undefined, undefined, {
+          tile: entryTile,
+          returningActor: gameObject
+        })
+      : navigationService.getSpawnPointAroundGameObject(this.gameObject);
     if (!spawnTile) return;
     const worldPos = navigationService.getTileWorldCenter(spawnTile);
     if (!worldPos) return;
@@ -247,12 +253,16 @@ export class ContainerComponent {
     return this.containedGameObjects.size < this.containerDefinition.capacity;
   }
 
-  loadGameObject(gameObject: Phaser.GameObjects.GameObject) {
+  loadGameObject(gameObject: Phaser.GameObjects.GameObject, exit: "default" | "entry-tile" = "default") {
     if (!this.canLoadGameObject(gameObject)) {
       return;
     }
     fenceSceneResourceHistory(this.gameObject.scene, "resource_container_change");
-    this.containedGameObjects.add(gameObject);
+    const entryTile =
+      exit === "entry-tile" && !isWaterUnit(this.gameObject)
+        ? getSceneService(this.gameObject.scene, NavigationService)?.getCenterTileCoordUnderObject(gameObject)
+        : undefined;
+    this.containedGameObjects.set(gameObject, entryTile);
     this.setGameObjectVisible(gameObject, false);
     this.containerChanged.next();
   }
@@ -278,7 +288,7 @@ export class ContainerComponent {
 
   getData(): ContainerComponentData {
     const containedIds: string[] = [];
-    this.containedGameObjects.forEach((go) => {
+    this.containedGameObjects.forEach((_entryTile, go) => {
       const id = getActorComponent(go, IdComponent)?.id;
       if (id) containedIds.push(id);
     });

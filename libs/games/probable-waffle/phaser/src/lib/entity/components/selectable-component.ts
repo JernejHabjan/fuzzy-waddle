@@ -21,6 +21,7 @@ import { getFlatViewAdapter } from "../../world/services/flat-view/flat-view-own
 
 export class SelectableComponent {
   private selected: boolean = false;
+  private containerAllowsSelectionCircle = true;
   private selectionCircle!: Phaser.GameObjects.Graphics;
   private selectionCircleGeometryKey?: string;
   private actorMovedSubscription?: Subscription;
@@ -91,7 +92,7 @@ export class SelectableComponent {
     if (this.selected && !this.selectionCircle) this.createSelectionCircle();
     const visionComponent = getActorComponent(this.gameObject, VisionComponent);
     if (visionComponent && !visionComponent.visibilityByCurrentPlayer) selected = false;
-    this.selectionCircle.visible = selected;
+    this.selectionCircle.visible = selected && this.containerAllowsSelectionCircle;
     if (selected) this.update();
     this.selectionChanged.next(selected);
   }
@@ -114,10 +115,7 @@ export class SelectableComponent {
     if (!this.selectionCircle) return;
     const flatBounds = getFlatViewAdapter(this.gameObject.scene)?.getFlatProxyVisualBounds(this.gameObject);
     if (flatBounds) {
-      this.selectionCircle.setPosition(
-        flatBounds.x + flatBounds.width / 2,
-        flatBounds.y + flatBounds.height / 2
-      );
+      this.selectionCircle.setPosition(flatBounds.x + flatBounds.width / 2, flatBounds.y + flatBounds.height / 2);
       return;
     }
     const renderedTransform = getGameObjectRenderedTransform(this.gameObject);
@@ -179,8 +177,9 @@ export class SelectableComponent {
   }
 
   private gameObjectVisibilityChanged(visible: boolean) {
+    this.containerAllowsSelectionCircle = visible;
     if (!this.selectionCircle) return;
-    this.selectionCircle.visible = visible;
+    this.selectionCircle.visible = this.selected && visible;
   }
 
   private destroy = () => {

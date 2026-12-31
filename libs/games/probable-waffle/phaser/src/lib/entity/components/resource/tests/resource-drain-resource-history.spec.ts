@@ -92,7 +92,7 @@ describe("resource drain resource history boundary (authored; final gate pending
     const drain = new ResourceDrainComponent(drainObject, { cooldown: 10, resourceTypes: [ResourceType.Wood] });
     drain.init();
     await expect(drain.returnResources(gatherer, ResourceType.Wood, 3)).rejects.toBe(failure);
-    expect(container.loadGameObject).toHaveBeenCalledWith(gatherer);
+    expect(container.loadGameObject).toHaveBeenCalledWith(gatherer, "entry-tile");
     expect(waitForSimulationDuration).not.toHaveBeenCalled();
     expect(emitResource).not.toHaveBeenCalled();
     expect(losses).toEqual([
@@ -131,7 +131,7 @@ describe("resource drain resource history boundary (authored; final gate pending
     const returned = jest.fn();
     drain.onResourcesReturned.subscribe(returned);
     const pending = drain.returnResources(gatherer, ResourceType.Wood, 3);
-    expect(container.loadGameObject).toHaveBeenCalledWith(gatherer);
+    expect(container.loadGameObject).toHaveBeenCalledWith(gatherer, "entry-tile");
     if (!settle) throw new Error("drain_wait_missing");
     settle();
     await expect(pending).rejects.toBe(failure);
