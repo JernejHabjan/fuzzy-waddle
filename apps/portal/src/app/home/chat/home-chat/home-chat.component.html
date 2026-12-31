@@ -9,7 +9,10 @@
   >
     Chat
     @if (unread()) {
-      <span class="chat-unread" [attr.aria-label]="unread() + ' unread messages'">{{ unread() }}</span>
+      <span class="chat-unread">
+        {{ unread() }}
+        <span class="visually-hidden">{{ unread() === 1 ? "unread message" : "unread messages" }}</span>
+      </span>
     }
   </button>
   @if (maximized()) {

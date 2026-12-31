@@ -67,17 +67,25 @@ export class HomeChatComponent {
       });
     });
     effect((onCleanup) => {
-      if (!this.account() || !this.visible()) return;
+      if (!this.account() || !this.visible()) {
+        this.maximized.set(false);
+        return;
+      }
       let active = true;
       let unsubscribe: (() => void) | undefined;
-      void this.chat.getMessageListener().then((listener) => {
-        if (!active) return;
-        this.listener.set(listener);
-        const subscription = listener?.subscribe((message) => {
-          if (!this.maximized() && message.userId !== this.auth.userId) this.unread.update((count) => count + 1);
+      void this.chat
+        .getMessageListener()
+        .then((listener) => {
+          if (!active) return;
+          this.listener.set(listener);
+          const subscription = listener?.subscribe((message) => {
+            if (!this.maximized() && message.userId !== this.account()) this.unread.update((count) => count + 1);
+          });
+          unsubscribe = () => subscription?.unsubscribe();
+        })
+        .catch(() => {
+          if (active) this.listener.set(undefined);
         });
-        unsubscribe = () => subscription?.unsubscribe();
-      });
       onCleanup(() => {
         active = false;
         unsubscribe?.();

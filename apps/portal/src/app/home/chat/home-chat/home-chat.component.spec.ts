@@ -30,7 +30,10 @@ describe("HomeChatComponent", () => {
     TestBed.configureTestingModule({
       imports: [HomeChatComponent],
       providers: [
-        provideRouter([{ path: "dungeon-crawler", component: LobbyRouteComponent }]),
+        provideRouter([
+          { path: "", component: LobbyRouteComponent },
+          { path: "dungeon-crawler", component: LobbyRouteComponent }
+        ]),
         { provide: AuthService, useValue: { userId: "viewer", session: signedIn, sessionChanges } },
         { provide: CurrentUserProfileService, useValue: { getCurrentUserProfile: async () => ({ isBanned: false }) } },
         { provide: ModerationAccessService, useValue: moderationAccessServiceStub },
@@ -52,6 +55,7 @@ describe("HomeChatComponent", () => {
     messages.next({ userId: "another-player" } as ChatMessage);
     await fixture.whenStable();
     expect(toggle.textContent).toContain("1");
+    expect(toggle.textContent).toContain("unread message");
     toggle.click();
     await fixture.whenStable();
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
@@ -64,9 +68,21 @@ describe("HomeChatComponent", () => {
     expect(fixture.nativeElement.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
     expect(getMessageListener).toHaveBeenCalledTimes(2);
 
+    (fixture.nativeElement.querySelector(".chat-toggle") as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector(".chat-panel")).not.toBeNull();
+
     await TestBed.inject(Router).navigateByUrl("/dungeon-crawler");
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector("button")).toBeNull();
+
+    await TestBed.inject(Router).navigateByUrl("/");
+    await fixture.whenStable();
+    await Promise.resolve();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector(".chat-toggle")?.getAttribute("aria-expanded")).toBe("false");
+    expect(fixture.nativeElement.querySelector(".chat-panel")).toBeNull();
 
     sessionChanges.next(null);
     await fixture.whenStable();
