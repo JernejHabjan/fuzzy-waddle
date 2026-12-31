@@ -92,7 +92,7 @@
                             "align": "center",
                             "fontFamily": "disposabledroid",
                             "fontSize": "18px",
-                            "color": "#000000ff"
+                            "color": "#ffffffff"
                         },
                         {
                             "prefabId": "a06ed60b-79f1-4444-bf35-89046f71f955",

@@ -79,7 +79,7 @@ export default class GameActionsLayer extends ProbableWaffleScene {
     text_3.text = "Exit";
     text_3.setStyle({
       align: "center",
-      color: "#000000ff",
+      color: "#ffffffff",
       fontFamily: "disposabledroid",
       fontSize: "18px",
       resolution: 10

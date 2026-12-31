@@ -65,13 +65,13 @@ export class FlyingComponent {
     markGameObjectAmbientResponsive(graphics);
     // Graphics are added to the scene before their lighting metadata exists, so register again after marking.
     getSceneService(this.gameObject.scene, SceneLightingService)?.registerDynamicGameObject(graphics);
-    graphics.lineStyle(2, 0xffffff, 0.7);
+    graphics.lineStyle(2, 0xffffff, 0.5);
     graphics.beginPath();
     graphics.moveTo(0, 0);
     graphics.lineTo(0, height);
     graphics.closePath();
     graphics.strokePath();
-    graphics.fillStyle(0xffffff, 1);
+    graphics.fillStyle(0xffffff, 0.5);
     graphics.fillCircle(0, height, 4);
     graphics.setPosition(centerX, bottomY);
     graphics.setDepth((this.gameObject as any).depth ? (this.gameObject as any).depth - 1 : 0);
