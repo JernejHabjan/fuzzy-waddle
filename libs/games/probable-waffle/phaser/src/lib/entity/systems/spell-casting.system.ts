@@ -46,7 +46,8 @@ import { isActorUntargetableByEnemy } from "../components/building/trap-visibili
 import { CommandBusService } from "../../world/services/multiplayer/command-bus.service";
 import { SimulationTickService } from "../../world/services/simulation-tick.service";
 import { SummonExpiryService } from "./summon-expiry.service";
-import { getPlayerRelation } from "../../data/player-relation";
+import { arePlayersAllied, getPlayerRelation } from "../../data/player-relation";
+import { getCurrentPlayerNumber } from "../../data/scene-data";
 import { ActorIndexSystem } from "../../world/services/ActorIndexSystem";
 import { FlyingComponent } from "../components/movement/flying-component";
 import { TilemapComponent } from "../../world/tilemap/tilemap.component";
@@ -738,7 +739,8 @@ export class SpellCastingSystem {
         spellData.revealTrapsForMs
       );
       const center = this.navigationService?.getTileWorldCenter(targetPosition);
-      if (center && this.isTileVisible(targetPosition)) {
+      const viewer = getCurrentPlayerNumber(scene);
+      if (center && this.isTileVisible(targetPosition) && viewer !== undefined && arePlayersAllied(scene, playerNumber, viewer)) {
         playRevealTrapsPulse(scene, center, spellData.targeting.radius, spellData.tintColor ?? 0xffd489);
       }
       return true;

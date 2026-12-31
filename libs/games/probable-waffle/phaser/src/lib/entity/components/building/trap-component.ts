@@ -27,6 +27,7 @@ import { TerrainType } from "../../../world/services/navigation-terrain-type";
 import { AudioService } from "../../../world/services/audio.service";
 import { IsoHelper } from "../../../world/tilemap/iso-helper";
 import { TilemapComponent } from "../../../world/tilemap/tilemap.component";
+import { markGameObjectIgnoreSceneLighting } from "../../../world/services/lighting/lighting-game-object-meta";
 import { ConstructionSiteComponent } from "../construction/construction-site-component";
 import { OwnerComponent } from "../owner-component";
 import { HealthComponent } from "../combat/components/health-component";
@@ -310,21 +311,19 @@ export class TrapComponent implements ConcealableTrapComponent {
 
   private updateRevealHighlight(): void {
     const scene = this.gameObject.scene;
-    if (this.destroyed || !scene?.add?.graphics) {
+    const trapOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
+    const visible = getGameObjectVisibility(this.gameObject)?.visible !== false;
+    if (this.destroyed || !scene?.add?.graphics || !this.isConcealedFromEnemies() || trapOwner === undefined || !visible) {
       this.revealHighlight?.destroy();
       this.revealHighlight = undefined;
       return;
     }
+
     const localPlayer = getCurrentPlayerNumber(scene);
-    const trapOwner = getActorComponent(this.gameObject, OwnerComponent)?.getOwner();
-    const visible = getGameObjectVisibility(this.gameObject)?.visible !== false;
     const shouldHighlight =
-      this.isConcealedFromEnemies() &&
       localPlayer !== undefined &&
-      trapOwner !== undefined &&
       !arePlayersAllied(scene, trapOwner, localPlayer) &&
-      this.isRevealedToPlayer(localPlayer) &&
-      visible;
+      this.isRevealedToPlayer(localPlayer);
 
     if (!shouldHighlight) {
       this.revealHighlight?.destroy();
@@ -341,6 +340,7 @@ export class TrapComponent implements ConcealableTrapComponent {
       graphics.strokeEllipse(0, 0, 38, 19);
       graphics.fillStyle(0xffd489, 0.12);
       graphics.fillEllipse(0, 0, 38, 19);
+      markGameObjectIgnoreSceneLighting(graphics);
       this.revealHighlight = graphics;
     }
     this.revealHighlight.setPosition(pos.x, pos.y).setDepth(pos.y + 1);

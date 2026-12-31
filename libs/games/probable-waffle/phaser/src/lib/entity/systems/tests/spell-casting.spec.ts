@@ -58,6 +58,9 @@ jest.mock("../../../data/player-relation", () => ({
   getPlayerRelation: jest.fn(),
   arePlayersAllied: jest.fn((_scene, first, second) => first === second)
 }));
+jest.mock("../../../data/scene-data", () => ({
+  getCurrentPlayerNumber: jest.fn(() => 1)
+}));
 jest.mock("../../../library/distance-helper", () => ({
   DistanceHelper: { getTileDistanceBetweenGameObjectAndTile: jest.fn(() => 2) }
 }));
