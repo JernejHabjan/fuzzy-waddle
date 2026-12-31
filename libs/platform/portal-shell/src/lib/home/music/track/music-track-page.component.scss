@@ -2,8 +2,7 @@
 
 :host {
   display: block;
-  height: 100%;
-  overflow: auto;
+  min-height: 100%;
   background: $tertiary;
 }
 
