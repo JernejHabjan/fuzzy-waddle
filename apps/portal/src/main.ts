@@ -39,8 +39,11 @@ bootstrapApplication(AppComponent, {
     provideAppBackNavigation(),
     { provide: GAME_CATALOG, useValue: PORTAL_GAME_CATALOG },
     { provide: MUSIC_TRACKS, useValue: PORTAL_MUSIC_TRACKS },
-    // Restore the PORTAL_ANDROID_DOWNLOAD_URL provider when Android releases resume.
-    // { provide: PORTAL_ANDROID_DOWNLOAD_URL, useValue: "https://github.com/JernejHabjan/fuzzy-waddle/releases/latest/download/fuzzy-waddle-android.apk" },
+    // Restore the PORTAL_ANDROID_DOWNLOAD_URL provider when Android releases resume:
+    // {
+    //   provide: PORTAL_ANDROID_DOWNLOAD_URL,
+    //   useValue: "https://github.com/JernejHabjan/fuzzy-waddle/releases/latest/download/fuzzy-waddle-android.apk"
+    // },
     { provide: PORTAL_MODERATION_SUMMARY, useExisting: ModerationService },
     {
       provide: PORTAL_NAV_EXTRA_COMPONENTS,

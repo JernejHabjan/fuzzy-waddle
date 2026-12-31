@@ -95,6 +95,7 @@ jobs:
           pnpm exec tauri android build --apk
 
       - name: Sign Android APK and upload to GitHub Release (when signing secrets are configured)
+        id: sign
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -107,11 +108,13 @@ jobs:
           UNSIGNED_APK="$(ls apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk | head -n 1)"
           if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "ANDROID_KEYSTORE_BASE64 secret not set; skipping APK signing and release upload."
+            echo "apk_path=$UNSIGNED_APK" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
           ALIGNED_APK="$RUNNER_TEMP/fuzzy-waddle-android-aligned.apk"
           SIGNED_APK="$RUNNER_TEMP/fuzzy-waddle-android.apk"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
           "$ANDROID_HOME/build-tools/34.0.0/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" sign \
@@ -122,16 +125,16 @@ jobs:
             --out "$SIGNED_APK" \
             "$ALIGNED_APK"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify "$SIGNED_APK"
+          echo "apk_path=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$SIGNED_APK" --clobber
           else
             echo "Release $RELEASE_TAG does not exist (desktop release did not publish); keeping signed APK as workflow artifact only."
           fi
-          rm -f "$KEYSTORE_PATH"
 
       - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: fuzzy-waddle-android-apk
-          path: apps/fuzzy-waddle-mobile/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+          path: ${{ steps.sign.outputs.apk_path }}
           if-no-files-found: error
